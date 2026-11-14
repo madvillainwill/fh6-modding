@@ -20,7 +20,7 @@ Installed mods stay installed across launches. If a game repair or update undoes
 Each mod's folder has a README with what it changes, compatibility notes and how to remove it.
 
 ## Credits
-None of the mods in `mods\` are mine; all credit goes to their authors. Grab them from the original pages and go give them an endorsement.
+This project builds upon programming, modifications and scripts released by **TigerHix**, **MadMERCY** and **TheBlackHand666**, integrating their work with my own tooling, installation fixes and refinements. The mods themselves are theirs, and full credit belongs to them; please visit the original pages and give them an endorsement.
 
 | Mod | Author | Original page |
 |---|---|---|
