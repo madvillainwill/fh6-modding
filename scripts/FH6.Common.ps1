@@ -11,7 +11,10 @@ function Find-FH6GamePath {
     )
     $patterns = New-Object System.Collections.Generic.List[string]
     if (-not $Roots) {
-        $Roots = Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | Where-Object { $_.Root -match '^[A-Z]:\\$' } | ForEach-Object Root
+        # Plain property access on purpose: "ForEach-Object Root" honours -WhatIf
+        # and returns nothing during a preview, which hid every drive.
+        $Roots = @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue |
+            Where-Object { $_.Root -match '^[A-Z]:\\$' }) | Select-Object -ExpandProperty Root
     }
     foreach ($d in $Roots) {
         $d = $d.TrimEnd('\') + '\'
