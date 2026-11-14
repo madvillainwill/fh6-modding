@@ -1,0 +1,11 @@
+# Copies of original game files and install records (large, game-owned)
+backups/
+
+# Files extracted from game archives for inspection (large, copyrighted)
+work/
+
+# Logs and editor noise
+*.log
+.vscode/
+Thumbs.db
+desktop.ini

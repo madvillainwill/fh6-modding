@@ -1,0 +1,90 @@
+<#
+.SYNOPSIS
+  Undoes a mod installed with Deploy-Mod.ps1: puts back the original of every file
+  it replaced and deletes every file it added. -All undoes every installed mod,
+  newest first. A file is skipped (with a warning) if it no longer matches what
+  was deployed, e.g. because a game update replaced it.
+
+.EXAMPLE
+  .\scripts\Restore-Vanilla.ps1 -List
+  .\scripts\Restore-Vanilla.ps1 -ModName MyMod -WhatIf
+  .\scripts\Restore-Vanilla.ps1 -All
+#>
+[CmdletBinding(SupportsShouldProcess, DefaultParameterSetName = 'One')]
+param(
+    [Parameter(Mandatory, ParameterSetName = 'One')][string]$ModName,
+    [Parameter(Mandatory, ParameterSetName = 'All')][switch]$All,
+    [Parameter(Mandatory, ParameterSetName = 'List')][switch]$List,
+    [string]$ConfigPath
+)
+$ErrorActionPreference = 'Stop'
+. "$PSScriptRoot\FH6.Common.ps1"
+$cfg = Get-FH6Config $ConfigPath
+$recordDir = Get-InstallRecordDir $cfg
+$records = @(Get-InstallRecords $cfg)
+
+if ($List) {
+    if ($records.Count -eq 0) { 'No mods installed.'; return }
+    $records | Select-Object ModName, InstalledAt, @{n = 'Files'; e = { $_.Files.Count } }, Source | Format-Table -AutoSize | Out-String -Width 250
+    return
+}
+
+Assert-GameNotRunning $cfg
+$vanillaRoot = Join-Path $cfg.BackupRoot 'vanilla'
+
+if ($All) { $targets = @($records | Sort-Object InstalledAt -Descending) }
+else {
+    $targets = @($records | Where-Object ModName -eq $ModName)
+    if ($targets.Count -eq 0) { throw "No install record for '$ModName'. Use -List to see installed mods." }
+}
+
+foreach ($rec in $targets) {
+    # Files another still-installed mod also touched: leave those for that mod.
+    $others = @{}
+    foreach ($r in $records) {
+        if ($r.ModName -ne $rec.ModName -and -not ($All -and $targets.ModName -contains $r.ModName)) {
+            foreach ($f in $r.Files) { $others[$f.RelPath] = $r.ModName }
+        }
+    }
+
+    "== $($rec.ModName) =="
+    $problems = 0
+    foreach ($f in $rec.Files) {
+        $target = Join-Path $cfg.GamePath $f.RelPath
+        if ($others.ContainsKey($f.RelPath)) {
+            Write-Warning "Skipping $($f.RelPath): also changed by '$($others[$f.RelPath])'."
+            $problems++; continue
+        }
+        if (Test-Path -LiteralPath $target) {
+            if ((Get-FileSha256 $target) -ne $f.DeployedSHA256) {
+                Write-Warning "Skipping $($f.RelPath): it changed since deploy (game update?). Check it by hand."
+                $problems++; continue
+            }
+        }
+        if ($f.Action -eq 'Replaced') {
+            $backup = Join-Path $vanillaRoot $f.RelPath
+            if (-not (Test-Path -LiteralPath $backup)) {
+                Write-Warning "No backup for $($f.RelPath); cannot restore it."
+                $problems++; continue
+            }
+            if ($PSCmdlet.ShouldProcess($target, 'Restore original')) {
+                Copy-Item -LiteralPath $backup -Destination $target -Force
+                "Restored $($f.RelPath)"
+            }
+        } else {
+            if ((Test-Path -LiteralPath $target) -and $PSCmdlet.ShouldProcess($target, 'Delete file the mod added')) {
+                Remove-Item -LiteralPath $target -Force
+                "Removed  $($f.RelPath)"
+            }
+        }
+    }
+
+    if ($WhatIfPreference) { continue }
+    $recPath = Join-Path $recordDir "$($rec.ModName).json"
+    if ($problems -eq 0) {
+        Remove-Item -LiteralPath $recPath -Force
+        "Uninstalled '$($rec.ModName)'."
+    } else {
+        "'$($rec.ModName)' left installed: $problems file(s) need attention (see warnings). Record kept: $recPath"
+    }
+}
