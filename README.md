@@ -3,9 +3,12 @@
 Personal mod workspace for Forza Horizon 6 (PC, Xbox app install). Mods live in `mods\`, and a double-click menu installs or removes them with backups, so getting back to vanilla is always one keypress away.
 
 ## Quick start
-1. Close FH6.
-2. Double-click `Install-Mods.cmd`.
-3. Pick mods by number (or `A` for all) and confirm with `y`.
+1. Install FH6, launch it once to the start screen, then quit.
+2. Download this repo (**Code → Download ZIP**) and unzip it anywhere.
+3. Double-click `Install-Mods.cmd`. If Windows says "Windows protected your PC", click **More info → Run anyway**.
+4. Pick mods by number (or `A` for all) and confirm with `y`.
+
+No setup needed: the menu finds the game by itself (any `...6\Content` folder with `forzahorizon6.exe`, on any drive, or a Steam `steamapps\common` install) and shows the folder it picked at the top. To force a different install, put its path in `GamePath` in `fh6.config.psd1`.
 
 Installed mods stay installed across launches. If a game repair or update undoes one, the menu marks it `[needs reinstall]` and `F` fixes it. `U` removes everything and restores the original files.
 

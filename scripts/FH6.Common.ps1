@@ -1,14 +1,70 @@
 # Shared helpers, dot-sourced by the other scripts.
 
+function Find-FH6GamePath {
+    # Finds folders that hold forzahorizon6.exe, without scanning whole disks:
+    #   <any drive>\*\*6\Content and <any drive>\*\*\*6\Content   (Xbox app libraries, e.g. E:\XBOX\Forza Horizon 6\Content)
+    #   <Xbox library from the drive's .GamingRoot marker>\*6\Content
+    #   <any drive>\*\steamapps\common\*6 and Program Files*\Steam\steamapps\common\*6   (Steam: no Content folder)
+    param(
+        # Folders to search from (default: every drive root). Used by tests.
+        [string[]]$Roots
+    )
+    $patterns = New-Object System.Collections.Generic.List[string]
+    if (-not $Roots) {
+        $Roots = Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | Where-Object { $_.Root -match '^[A-Z]:\\$' } | ForEach-Object Root
+    }
+    foreach ($d in $Roots) {
+        $d = $d.TrimEnd('\') + '\'
+        $marker = Join-Path $d '.GamingRoot'
+        if (Test-Path -LiteralPath $marker) {
+            try {
+                $b = [IO.File]::ReadAllBytes($marker)
+                $rel = [Text.Encoding]::Unicode.GetString($b, 8, $b.Length - 8).Trim([char]0)
+                if ($rel) { $patterns.Add((Join-Path (Join-Path $d $rel) '*6\Content')) }
+            } catch { }
+        }
+        $patterns.Add("${d}*\*6\Content")
+        $patterns.Add("${d}*\*\*6\Content")
+        $patterns.Add("${d}*\steamapps\common\*6")
+        $patterns.Add("${d}Program Files*\Steam\steamapps\common\*6")
+    }
+    $found = foreach ($p in $patterns) {
+        Get-Item -Path $p -Force -ErrorAction SilentlyContinue |
+            Where-Object { $_.PSIsContainer -and $_.FullName -notmatch '\\WindowsApps\\' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'forzahorizon6.exe')) } |
+            ForEach-Object { $_.FullName.TrimEnd('\') }
+    }
+    @($found | Sort-Object -Unique)
+}
+
 function Get-FH6Config {
     param([string]$ConfigPath)
-    if (-not $ConfigPath) { $ConfigPath = Join-Path (Split-Path $PSScriptRoot -Parent) 'fh6.config.psd1' }
+    $repoRoot = Split-Path $PSScriptRoot -Parent
+    if (-not $ConfigPath) { $ConfigPath = Join-Path $repoRoot 'fh6.config.psd1' }
     if (-not (Test-Path -LiteralPath $ConfigPath)) { throw "Config not found: $ConfigPath" }
     $cfg = Import-PowerShellDataFile -LiteralPath $ConfigPath
     foreach ($k in 'GamePath', 'BackupRoot', 'SnapshotDir', 'GameProcess') {
         if (-not $cfg.ContainsKey($k)) { throw "Config is missing '$k': $ConfigPath" }
     }
-    $cfg.GamePath = $cfg.GamePath.TrimEnd('\')
+    # Relative BackupRoot / SnapshotDir are relative to the folder holding the config.
+    $base = Split-Path $ConfigPath -Parent
+    foreach ($k in 'BackupRoot', 'SnapshotDir') {
+        if (-not [IO.Path]::IsPathRooted($cfg[$k])) { $cfg[$k] = Join-Path $base $cfg[$k] }
+    }
+    # GamePath 'auto' (or blank, or a path that no longer exists) finds the game by itself.
+    # An explicit path that exists is always used as is, so a test or custom
+    # folder is never silently swapped for the real game.
+    $gp = "$($cfg.GamePath)".TrimEnd('\')
+    if (-not $gp -or $gp -eq 'auto' -or -not (Test-Path -LiteralPath $gp)) {
+        $hits = @(Find-FH6GamePath)   # @() so a single result stays a list, not a bare string
+        if ($hits.Count -eq 0) {
+            throw "Couldn't find Forza Horizon 6 (a '...6\Content' folder with forzahorizon6.exe). Set GamePath in $ConfigPath to the folder that holds forzahorizon6.exe."
+        }
+        if ($hits.Count -gt 1) {
+            Write-Warning "Found more than one FH6 install; using $($hits[0]). Set GamePath in $ConfigPath to pick another: $($hits -join '; ')"
+        }
+        $gp = $hits[0]
+    }
+    $cfg.GamePath = $gp
     $cfg
 }
 
