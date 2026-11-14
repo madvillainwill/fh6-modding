@@ -1,0 +1,4 @@
+# Keep mod payloads byte-for-byte as shipped (no line-ending conversion),
+# so deployed files match the hashes recorded in each mod's README.
+mods/** -text
+mods/**/README.md text
