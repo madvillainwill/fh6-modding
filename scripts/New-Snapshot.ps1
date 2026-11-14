@@ -23,6 +23,9 @@ $cfg = Get-FH6Config $ConfigPath
 if (-not (Test-Path -LiteralPath $cfg.GamePath)) { throw "Game folder not found: $($cfg.GamePath)" }
 if (-not (Test-Path -LiteralPath $cfg.SnapshotDir)) { New-Item -ItemType Directory -Force $cfg.SnapshotDir | Out-Null }
 
+# "powershell -File" passes '*.exe','*.dll' as one string; split it into a list.
+$HashFilter = @($HashFilter | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().Trim("'", '"') } | Where-Object { $_ })
+
 $safeName = $Name -replace '[^\w\-\.]', '_'
 $out = Join-Path $cfg.SnapshotDir ('{0}_{1}.csv' -f (Get-Date -Format 'yyyy-MM-dd_HHmmss'), $safeName)
 
@@ -48,4 +51,5 @@ Write-Progress -Activity 'Hashing game files' -Completed
 
 $rows | Sort-Object RelPath | Export-Csv -LiteralPath $out -NoTypeInformation -Encoding UTF8
 $sum = ($rows | Measure-Object Length -Sum).Sum
-'{0} files, {1:N1} GB -> {2}' -f $total, ($sum / 1GB), $out
+$hashed = @($rows | Where-Object SHA256).Count
+'{0} files ({1} hashed), {2:N1} GB -> {3}' -f $total, $hashed, ($sum / 1GB), $out
