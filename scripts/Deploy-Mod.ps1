@@ -6,15 +6,23 @@
   backups\vanilla\<same path> (only the first time, so it stays the true original).
   An install record is written so Restore-Vanilla.ps1 can undo it exactly.
 
+  -Reinstall re-applies an installed mod after a game repair or update put some
+  of its files back. Files still as deployed are left alone. A replaced file the
+  game has changed since is treated as the game's new original: it becomes the
+  new backup before the mod's copy goes back in.
+
 .EXAMPLE
   .\scripts\Deploy-Mod.ps1 -ModPath .\mods\MyMod -WhatIf   # show what would happen
   .\scripts\Deploy-Mod.ps1 -ModPath .\mods\MyMod
+  .\scripts\Deploy-Mod.ps1 -ModPath .\mods\MyMod -Reinstall
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter(Mandatory)][string]$ModPath,
     # Name for the install record (default: the mod folder's name).
     [string]$ModName,
+    # Re-apply an already installed mod (after a game repair or update).
+    [switch]$Reinstall,
     # Deploy even if another installed mod already changed some of the same files.
     [switch]$Force,
     [string]$ConfigPath
@@ -30,8 +38,15 @@ Assert-GameNotRunning $cfg
 
 $recordDir = Get-InstallRecordDir $cfg
 $recordPath = Join-Path $recordDir "$ModName.json"
+$previous = @{}
 if (Test-Path -LiteralPath $recordPath) {
-    throw "'$ModName' is already installed. Run Restore-Vanilla.ps1 -ModName '$ModName' first, then deploy again."
+    if (-not $Reinstall) {
+        throw "'$ModName' is already installed. Use -Reinstall to re-apply it, or Restore-Vanilla.ps1 -ModName '$ModName' to remove it."
+    }
+    $old = Get-Content -LiteralPath $recordPath -Raw | ConvertFrom-Json
+    foreach ($f in $old.Files) { $previous[$f.RelPath] = $f }
+} elseif ($Reinstall) {
+    throw "'$ModName' isn't installed, so there's nothing to reinstall. Deploy it without -Reinstall."
 }
 
 $modFiles = @(Get-ChildItem -LiteralPath $ModPath -Recurse -File -Force |
@@ -44,7 +59,10 @@ if ($blocked) { throw "Mod contains Xbox package files that must not be replaced
 
 # Overlap check against other installed mods.
 $owned = @{}
-foreach ($r in Get-InstallRecords $cfg) { foreach ($f in $r.Files) { $owned[$f.RelPath] = $r.ModName } }
+foreach ($r in Get-InstallRecords $cfg) {
+    if ($r.ModName -eq $ModName) { continue }
+    foreach ($f in $r.Files) { $owned[$f.RelPath] = $r.ModName }
+}
 $overlaps = foreach ($f in $modFiles) {
     $rel = Get-RelativePath $ModPath $f.FullName
     if ($owned.ContainsKey($rel)) { "$rel (owned by $($owned[$rel]))" }
@@ -55,38 +73,54 @@ if ($overlaps -and -not $Force) {
 
 $vanillaRoot = Join-Path $cfg.BackupRoot 'vanilla'
 $entries = New-Object System.Collections.Generic.List[object]
+$changedCount = 0
 
 foreach ($f in $modFiles) {
     $rel = Get-RelativePath $ModPath $f.FullName
     $target = Join-Path $cfg.GamePath $rel
+    $backup = Join-Path $vanillaRoot $rel
     $existed = Test-Path -LiteralPath $target
+    $prev = $previous[$rel]
 
-    if (-not $PSCmdlet.ShouldProcess($target, $(if ($existed) { 'Replace (original backed up)' } else { 'Add new file' }))) { continue }
+    # Reinstall: a file still exactly as deployed needs nothing.
+    if ($prev -and $existed -and ((Get-FileSha256 $target) -eq $prev.DeployedSHA256)) {
+        $entries.Add($prev)
+        continue
+    }
 
-    if ($existed) {
-        $backup = Join-Path $vanillaRoot $rel
-        if (-not (Test-Path -LiteralPath $backup)) {
-            New-Item -ItemType Directory -Force (Split-Path $backup -Parent) | Out-Null
-            Copy-Item -LiteralPath $target -Destination $backup
-        }
+    $refreshBackup = $prev -and $existed   # changed since deploy: the game's current file is the new original
+    $verb = if ($refreshBackup) { 'Replace (game changed it; current file becomes the backup)' }
+            elseif ($existed) { 'Replace (original backed up)' }
+            else { 'Add new file' }
+    if (-not $PSCmdlet.ShouldProcess($target, $verb)) { continue }
+
+    if ($existed -and ($refreshBackup -or -not (Test-Path -LiteralPath $backup))) {
+        New-Item -ItemType Directory -Force (Split-Path $backup -Parent) | Out-Null
+        Copy-Item -LiteralPath $target -Destination $backup -Force
     }
     New-Item -ItemType Directory -Force (Split-Path $target -Parent) | Out-Null
     Copy-Item -LiteralPath $f.FullName -Destination $target -Force
 
+    $action = if ($existed -or ($prev -and $prev.Action -eq 'Replaced' -and (Test-Path -LiteralPath $backup))) { 'Replaced' } else { 'Added' }
     $entries.Add([pscustomobject]@{
         RelPath        = $rel
-        Action         = $(if ($existed) { 'Replaced' } else { 'Added' })
+        Action         = $action
         DeployedSHA256 = Get-FileSha256 $target
     })
-    '{0,-8} {1}' -f $(if ($existed) { 'Replaced' } else { 'Added' }), $rel
+    $changedCount++
+    $label = if ($refreshBackup) { 'Updated' } elseif ($prev) { 'Restored' } elseif ($existed) { 'Replaced' } else { 'Added' }
+    '{0,-8} {1}' -f $label, $rel
 }
 
+if ($WhatIfPreference) { return }
+if ($Reinstall -and $changedCount -eq 0) { "'$ModName' was already fully in place; nothing to do."; return }
 if ($entries.Count -gt 0) {
     [pscustomobject]@{
         ModName     = $ModName
         Source      = $ModPath
-        InstalledAt = (Get-Date).ToString('o')
+        InstalledAt = $(if ($Reinstall -and $old) { $old.InstalledAt } else { (Get-Date).ToString('o') })
         Files       = $entries
     } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $recordPath -Encoding UTF8
-    "Installed '$ModName' ($($entries.Count) files). Record: $recordPath"
+    $what = if ($Reinstall) { 'Reinstalled' } else { 'Installed' }
+    "$what '$ModName' ($changedCount of $($entries.Count) files written). Record: $recordPath"
 }

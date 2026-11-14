@@ -40,6 +40,22 @@ function Get-InstallRecordDir {
     $dir
 }
 
+function Get-ModHealth {
+    # Checks an install record against the game folder. Returns Ok (all files
+    # still as deployed) plus the files that are missing or were changed since
+    # deploy (typically by a game repair or update).
+    param($Config, $Record)
+    $problems = foreach ($f in $Record.Files) {
+        $target = Join-Path $Config.GamePath $f.RelPath
+        if (-not (Test-Path -LiteralPath $target)) {
+            [pscustomobject]@{ RelPath = $f.RelPath; Issue = 'missing' }
+        } elseif ((Get-FileSha256 $target) -ne $f.DeployedSHA256) {
+            [pscustomobject]@{ RelPath = $f.RelPath; Issue = 'changed' }
+        }
+    }
+    [pscustomobject]@{ Ok = (@($problems).Count -eq 0); Problems = @($problems) }
+}
+
 function Get-InstallRecords {
     param($Config)
     $dir = Get-InstallRecordDir $Config

@@ -2,8 +2,9 @@
 .SYNOPSIS
   Undoes a mod installed with Deploy-Mod.ps1: puts back the original of every file
   it replaced and deletes every file it added. -All undoes every installed mod,
-  newest first. A file is skipped (with a warning) if it no longer matches what
-  was deployed, e.g. because a game update replaced it.
+  newest first. A file that no longer matches what was deployed (a game repair
+  or update already put the game's own version back) is left as it is, since
+  it's vanilla again.
 
 .EXAMPLE
   .\scripts\Restore-Vanilla.ps1 -List
@@ -55,11 +56,15 @@ foreach ($rec in $targets) {
             Write-Warning "Skipping $($f.RelPath): also changed by '$($others[$f.RelPath])'."
             $problems++; continue
         }
-        if (Test-Path -LiteralPath $target) {
-            if ((Get-FileSha256 $target) -ne $f.DeployedSHA256) {
-                Write-Warning "Skipping $($f.RelPath): it changed since deploy (game update?). Check it by hand."
-                $problems++; continue
-            }
+        if ((Test-Path -LiteralPath $target) -and ((Get-FileSha256 $target) -ne $f.DeployedSHA256)) {
+            # A game repair or update already replaced the mod's copy with the
+            # game's own file, so this path is vanilla again. Leave it as is.
+            "Kept     $($f.RelPath) (the game already put its own version back)"
+            continue
+        }
+        if (-not (Test-Path -LiteralPath $target) -and $f.Action -eq 'Added') {
+            "Gone     $($f.RelPath) (already removed)"
+            continue
         }
         if ($f.Action -eq 'Replaced') {
             $backup = Join-Path $vanillaRoot $f.RelPath
