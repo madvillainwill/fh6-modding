@@ -36,7 +36,7 @@ Top to bottom: must-have → optional QoL (same order as the menu).
 |---|---|
 | `VCCC-DarkMode` | dark glass UI theme |
 | `VCCC-DarkMode-Dim` | *option:* DarkMode + darker picture tiles |
-| `VCCC-Minimap` | vibecheckGPS minimap: 612×512, sharper map tiles, close zoom under 60 mph / 25% out above, small black arrow, purple friends, white players (black borders) |
+| `VCCC-Minimap` | vibecheckGPS minimap: 551×614, sharpest map tiles the game has, close zoom under 60 mph / 25% out above, small black arrow, purple friends, white players (black borders) |
 | `VCCC-Minimap-NorthUp` | *option:* same map, north always up |
 | `Revolusound` | RevoluSound 2.0.1 car audio (code DLL loader: keep it offline). Not in Git (licence): grab it from Nexus #56 |
 | `AtmosphereMax` | grass, fog, god rays, flares, rain, dust (rebased onto current game files). Heavy on FPS |
@@ -55,7 +55,7 @@ Colours, sizes and graphics are kept as plain, commented values in small build s
 
 | What | Where |
 |---|---|
-| minimap size, zoom, arrow and dot colours/sizes | `tools\make_minimap_10.ps1`, `_11`, `_12` (one value per line) |
+| minimap size, zoom, arrow and dot colours/sizes | `tools\make_minimap_10.ps1` … `_13` (one value per line) |
 | menu dimming strength | `tools\make_darkmode_dim.ps1 -Dim 140 -DimFocused 110` |
 | loading-logo size, ring colour, position | `tools\make_loadinglogo_xaml.ps1 -Size 225 -RingColor '#FFFF2BD6' -MarginPx 4` |
 | welcome / loading video | `tools\render_welcome.py` with your own screenshots, then `tools\encode_welcome.ps1` |

@@ -27,9 +27,12 @@ Every `UI.zip` build of `mods\VCCC-Minimap\mediapc\UI.zip`. Each changes only wh
 | `UI_11_speedzoom.zip` | 10 | superseded by 12 (untested) | speed zoom: close under ~55 mph, 25% further out over ~60. MinSpeed 2 → 24.6, MaxSpeed 50 → 26.8 (m/s assumed), MaxDistance 262.5 → 328, `MaxiumProjectionSize` 300 → 375. `tools\make_minimap_11.ps1` | — | `3C93451EE964EEBD` |
 | `UI_11n_speedzoom_northup.zip` | 10n | superseded by 12n | 11 with north up. | — | `23FB87D2A4FC53FA` |
 | `UI_11s_speedzoom_h410.zip` / `UI_11ns_speedzoom_northup_h410.zip` | 10s / 10ns | fallback | 11 / 11n with height 410, if 512 crashes. | — | `B3E1427B8F302E27` / `FFBECF57846B7206` |
-| `UI_12_sharp.zip` | 11 | 🧪 testing (in VCCC-Minimap now) | sharper map: `MapProfileBrioHud.xml` uses the pause map's tile level 3 (8×8, load on demand) instead of 2 (4×4). `tools\make_minimap_12.ps1` | — | `A45F2E0B19CBDB2D` |
-| `UI_12n_sharp_northup.zip` | 11n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 12 with north up. | — | `AFF2830FDF5B0796` |
+| `UI_12_sharp.zip` | 11 | ✅ good (played 2026-11-15, no crash) | sharper map: `MapProfileBrioHud.xml` uses the pause map's tile level 3 (8×8, load on demand) instead of 2 (4×4). `tools\make_minimap_12.ps1` | — | `A45F2E0B19CBDB2D` |
+| `UI_12n_sharp_northup.zip` | 11n | superseded by 13n | 12 with north up. | — | `AFF2830FDF5B0796` |
 | `UI_12s_sharp_h410.zip` / `UI_12ns_sharp_northup_h410.zip` | 11s / 11ns | fallback | 12 / 12n with height 410. | — | `49B3FC485640BD30` / `E58C2C2EAB27B2EA` |
+| `UI_13_tall.zip` | 12 | 🧪 testing (in VCCC-Minimap now) | map 612×512 → **551×614**; arrow 16.5 → **13.2**; other players 7.33 → **5.5** with a thin border (10.5 → 6.5); friends keep 16.5 with a thin border (21.5 → 18). `tools\make_minimap_13.ps1` | `minimap-13-tall` | `D4EF64B5AC72840C` |
+| `UI_13n_tall_northup.zip` | 12n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 13 with north up. | `minimap-13-tall` | `842683824F21A6CD` |
+| `UI_13s_h512.zip` / `UI_13ns_northup_h512.zip` | 12 / 12n | fallback | 13 / 13n with height kept at 512. | — | `6FF4221B7D0E4F1C` / `85C0A9150D4B4714` |
 
 ## Using a build
 Copy it over the mod's file, then press **F** in `Install-Mods.cmd` (the menu shows `[update ready]`):
