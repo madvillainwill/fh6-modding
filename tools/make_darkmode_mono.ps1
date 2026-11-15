@@ -30,8 +30,14 @@ Copy-Item (Join-Path $src 'mediapc') $dst -Recurse
 
 $kit = 'mediapc\UI\Resources\Anthem\Global_KitParts.xaml'
 $t = Read-GameText (Join-Path $src $kit)
-# carousel tile, plain tile, tile background (pictures + videos bind to it), lock background, tile-ish button
-$t = Edit-Exact $t '{Roundtangle CornerRadius=8}' '{Roundtangle CornerRadius=8, Saturation=0}' 5
+# Only materials that show a picture: the tile background (tile art, the hazard-stripe
+# fallback; tile videos bind to its Saturation) and the locked-tile art. v1 also greyed the
+# texture-less ones (carousel tile, H_Style_Tile_Background_NoTexture, H_Template_TileishButton,
+# the plain list button the game's code uses) and the game crashed on opening Options from the
+# start screen (2026-11-15). The game itself only ever desaturates textured materials.
+foreach ($key in 'H_Style_Tile_Background', 'A_Style_ImageTile_LockBackground') {
+    $t = Edit-Regex $t ('(?s)(x:Key="' + $key + '"(?:(?!x:Key=).)*?\{Roundtangle CornerRadius=8)\}') '$1, Saturation=0}'
+}
 Save-GameText (Join-Path $src $kit) (Join-Path $dst $kit) $t
 
 $pause = 'mediapc\UI\Scenes\Anthem\A_PauseMenu.xaml'

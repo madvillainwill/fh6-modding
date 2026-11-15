@@ -409,7 +409,7 @@
             Value="{StaticResource H_Color_Primary_White}" />
         <Setter
             Property="Preset"
-            Value="{Roundtangle CornerRadius=8, Saturation=0}" />
+            Value="{Roundtangle CornerRadius=8}" />
     </Style>
     <Style
         TargetType="FZMaterial"
@@ -3802,7 +3802,7 @@
         TargetType="{Type FZMaterial}">
         <Setter
             Property="Preset"
-            Value="{Roundtangle CornerRadius=8, Saturation=0}" />
+            Value="{Roundtangle CornerRadius=8}" />
         <Setter
             Property="Color"
             Value="{StaticResource H_Color_Primary_White}" />
@@ -5076,7 +5076,7 @@
         <Grid>
             <FZMaterial x:Name="item_background"
                 Color="{StaticResource H_Color_Primary_White}"
-                Preset="{Roundtangle CornerRadius=8, Saturation=0}" />
+                Preset="{Roundtangle CornerRadius=8}" />
             <ContentPresenter />
             <StrokeHighlightControl x:Name="FocusHighlight"
                               Style="{StaticResource H_Style_StrokeHighlight_Animated}"
