@@ -1,48 +1,73 @@
 # FH6 Modding
 
-Personal mod workspace for Forza Horizon 6 (PC, Xbox app install). Mods live in `mods\`, and a double-click menu installs or removes them with backups, so getting back to vanilla is always one keypress away.
+My Forza Horizon 6 mod setup (PC, Xbox app / Game Pass). Double-click menu, installs and removes mods with backups, so vanilla is always one keypress away.
 
-## Quick start
-1. Install FH6, launch it once to the start screen, then quit.
-2. Download this repo (**Code → Download ZIP**) and unzip it anywhere.
-3. Double-click `Install-Mods.cmd`. If Windows says "Windows protected your PC", click **More info → Run anyway**.
-4. Pick mods by number (or `A` for all) and confirm with `y`.
+![The mod menu](docs/menu.png)
 
-No setup needed: the menu finds the game by itself (any `...6\Content` folder with `forzahorizon6.exe`, on any drive, or a Steam `steamapps\common` install) and shows the folder it picked at the top. To force a different install, put its path in `GamePath` in `fh6.config.psd1`.
+## Install
+1. Launch FH6 once to the start screen, then quit.
+2. **Code → Download ZIP**, unzip anywhere.
+3. Double-click `Install-Mods.cmd`. "Windows protected your PC"? **More info → Run anyway**.
+4. Pick a number to install or remove that mod, confirm with `y`. Game must be closed.
 
-Installed mods stay installed across launches. If a game repair or update undoes one, the menu marks it `[needs reinstall]` and `F` fixes it. `U` removes everything and restores the original files.
+The menu finds the game by itself and shows the folder at the top. Wrong install? Put the path in `GamePath` in `fh6.config.psd1`.
 
-## Mods included
+| Key | Does |
+|---|---|
+| number | install / remove / switch that mod (shows a preview first) |
+| `A` | install everything except options and opt-in mods |
+| `F` | fix anything a game repair or update undid, or install updated mods |
+| `U` | remove everything, originals back |
 
-Listed in install order (set by each mod's `mod.json`; `A` in the menu installs top to bottom):
+## Mods
 
-| # | Mod | What it does | Installs to |
-|---|---|---|---|
-| 10 | `FastStartup` | Skips the black-screen hold behind the Turn 10 / Microsoft intro; F8 skips it manually | next to `forzahorizon6.exe` (contains a DLL: play offline only) |
-| 20 | `SilentStartMenu` | Mutes the music on the Continue / Options screen | replaces one bank in `media\audio\fmodbanks\` (original backed up) |
-| 30 | `VCCC-DarkMode` | DARKMODE 1.4.1 dark theme (patched for the VCCC minimap layout) + blanked festival intro videos | `mediapc\UI\...` loose files |
-| 40 | `VCCC-Minimap` | vibecheckGPS minimap: 840×342 bottom-left, LINK + 6-line chat above, silver/yellow player dots | `mediapc\UI.zip`, `mediapc\UI\Textures\...` |
-| 50 | `VCCC-LoadingLogo` | Custom spinning vibecheck loading logo | `mediapc\UI\videos\` |
-| 60 | `RosySunsets` | Pinker, warmer sunrises and sunsets (also tints daytime clouds and turns light rays pink) | `mediapc\colourgrades\`, `mediapc\TimeOfDay\` |
+| Mod | What it does |
+|---|---|
+| `FastStartup` | skips the black-screen hold on the intro (code DLL: keep it offline) |
+| `SilentStartMenu` | mutes the start-screen music |
+| `VCCC-DarkMode` | dark glass UI theme |
+| `VCCC-DarkMode-Dim` | *option:* DarkMode + dims the bright picture tiles (untested) |
+| `VCCC-Minimap` | vibecheckGPS minimap: 680×410, zoomed in, steady zoom, black arrow, green friends |
+| `VCCC-Minimap-NorthUp` | *option:* same map, north always up |
+| `VCCC-LoadingLogo` | custom spinning loading logo |
+| `VCCC-StartScreenVideo` | custom welcome video (21:9, fills 3840×1600) |
+| `VCCC-LoadingScreens` | same video on all loading screens (silent) |
+| `RosySunsets` | pinker, warmer sunrises/sunsets |
+| `NoVignette` / `-Soft` | *opt-in:* no / half-strength dark screen corners |
+| `AtmosphereMax` / `-BloomOff` | *opt-in:* grass, fog, god rays, flares, rain, dust. Heavy on FPS |
+| `AM-DynamicPost` | *opt-in:* AtmosphereMax's vignette/tonemap presets |
+| `BrakeHeat` | *opt-in:* realistic brake heat (third-party, encrypted, keep offline) |
 
-Each mod's folder has a README with what it changes, compatibility notes and how to remove it. The VCCC mods come from the last known good minimap build (`VCCC_mediapc_link_left.zip`); their READMEs flag that `UI.zip`, `Anthem.zip` and parts of DarkMode were built from game files older than the Drift Attack update.
+Each mod folder has a README with details. Big videos and third-party files (AtmosphereMax, BrakeHeat) aren't in Git, so those mods only show up in the menu if you have the files locally (rebuild steps are in their READMEs).
+
+## If it crashes
+- **Check Gaming Services first.** On this PC it crashed 37 times in 3 days (same spot every time), and FH6 died right after it several times. Update it in Microsoft Store → Library → Get updates. Details: [`notes/known-good.md`](notes/known-good.md).
+- `scripts\Test-ModSetup.ps1`: read-only check that every installed file is exactly what was deployed.
+- `Capture-Crash.cmd`: records a session with Process Monitor and writes a crash report. **Offline only:** online, the game closes itself while it runs.
+- `tools\watch_game.ps1`: online-safe watcher (no driver), grabs Windows crash logs after a session.
+- Launch for testing: pick Accessibility first and let "Syncing data…" finish.
 
 ## Credits
-This project builds upon programming, modifications and scripts released by **TigerHix**, **MadMERCY** and **TheBlackHand666**, integrating their work with my own tooling, installation fixes and refinements. The mods themselves are theirs, and full credit belongs to them; please visit the original pages and give them an endorsement.
+Builds on mods by **TigerHix**, **MadMERCY**, **TheBlackHand666** and others. The mods are theirs; go endorse them.
 
-| Mod | Author | Original page |
+| Mod | Author | Page |
 |---|---|---|
-| Fast Startup (ACTUALLY Skips Intro Videos - No Black Screen) | **TigerHix** | [Nexus Mods #522](https://www.nexusmods.com/forzahorizon6/mods/522) · [source on GitHub](https://github.com/TigerHix/fh6_fastboot) |
-| Silent Startup - Completely Silent Start Menu | **MadMERCY** | [Nexus Mods #255](https://www.nexusmods.com/forzahorizon6/mods/255) |
-| Rosy Sunsets And Sunrises | **TheBlackHand666** | [Nexus Mods #1682](https://www.nexusmods.com/forzahorizon6/mods/1682) |
+| Fast Startup | **TigerHix** | [Nexus #522](https://www.nexusmods.com/forzahorizon6/mods/522) · [GitHub](https://github.com/TigerHix/fh6_fastboot) |
+| Silent Startup | **MadMERCY** | [Nexus #255](https://www.nexusmods.com/forzahorizon6/mods/255) |
+| Rosy Sunsets And Sunrises | **TheBlackHand666** | [Nexus #1682](https://www.nexusmods.com/forzahorizon6/mods/1682) |
+| AtmosphereMax 2.3.1 (rebased onto current game files) | its Nexus author | [Nexus #432](https://www.nexusmods.com/forzahorizon6/mods/432) |
+| Realistic Brake Heat & Cooling | its Nexus author | [Nexus #1598](https://www.nexusmods.com/forzahorizon6/mods/1598) |
+| FH6 No Vignette (idea; ours is rebuilt) | its Nexus author | [Nexus #1572](https://www.nexusmods.com/forzahorizon6/mods/1572) |
 | DARKMODE 1.4.1 (in VCCC-DarkMode) | *to be credited* | Nexus Mods |
 | Enhanced Minimap HUD + FullScreen Loading (base of VCCC-Minimap) | *to be credited* | Nexus Mods |
 
-The scripts, installer menu and packaging in this repo are my own.
+Scripts, installer and packaging are mine.
 
 ## What's in here
-- `Install-Mods.cmd`: the double-click menu (runs `scripts\Mod-Menu.ps1`)
-- `scripts\`: snapshot, compare, deploy, restore and menu scripts
+- `Install-Mods.cmd` → `scripts\Mod-Menu.ps1`: the menu
+- `scripts\`: deploy, restore, snapshot, compare, check
+- `tools\`: zip repacker, mod generators (Dim, AtmosphereMax, NoVignette), crash capture
 - `mods\<Name>\`: each mod, laid out like the game's `Content` folder
-- `snapshots\`: manifests of the game folder, for spotting what an update changed
-- `notes\`: working notes (paths, rules, how `mediapc` overrides behave)
+- `snapshots\`: manifests of the game folder (spot what an update changed)
+- `notes\known-good.md`: the last confirmed-good setup
+- `notes\`: working notes
