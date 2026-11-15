@@ -1,6 +1,8 @@
-# FH6 Modding
+# My Forza
 
-My Forza Horizon 6 mod setup (PC, Xbox app / Game Pass). Double-click menu, installs and removes mods with backups, so vanilla is always one keypress away.
+A collection of mods I've made some subtle/major changes to and thrown into a neat package, so I can easily install, remove, revert and test various mods with a simple mouse click. I was tired of having to do this manually every time the game updated/broke/reinstalled/etc.
+
+Forza Horizon 6, PC (Xbox app / Game Pass). Every install backs up the originals, so vanilla is always one keypress away.
 
 ![The mod menu](docs/menu.png)
 
