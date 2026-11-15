@@ -91,7 +91,7 @@ function Show-Preview($mod, [switch]$Reinstall) {
         ForEach-Object { '  ' + ($_ -replace '^What if: Performing the operation ', '') }
 }
 
-function Install-One($mod) {
+function Install-One($mod, [switch]$Yes) {
     Write-Host ''
     Write-Host "== Install $($mod.Name) ==" -ForegroundColor Cyan
     $blockers = @(Get-Blockers $mod '')
@@ -100,12 +100,14 @@ function Install-One($mod) {
         Write-Host 'This mod contains code (a DLL) that runs inside the game.' -ForegroundColor Yellow
         Write-Host 'Only play OFFLINE / single player with it installed (online uses anti-cheat).' -ForegroundColor Yellow
     }
-    Show-Preview $mod
-    if (-not (Confirm-YesNo "Install $($mod.Name)?")) { Write-Host 'Skipped.'; return }
+    if (-not $Yes) {
+        Show-Preview $mod
+        if (-not (Confirm-YesNo "Install $($mod.Name)?")) { Write-Host 'Skipped.'; return }
+    }
     & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $mod.Path @cfgArgs | ForEach-Object { "  $_" }
 }
 
-function Reinstall-One($mod) {
+function Reinstall-One($mod, [switch]$Yes) {
     Write-Host ''
     # an update can add a file another installed mod owns; say so plainly (the menu can't -Force)
     $blockers = @(Get-Blockers $mod '')
@@ -122,8 +124,10 @@ function Reinstall-One($mod) {
         foreach ($p in $mod.Problems) { Write-Host ("  {0,-8} {1}" -f $p.Issue, $p.RelPath) -ForegroundColor Yellow }
         Write-Host "Files the game changed are treated as its new originals and backed up again before the mod's copy goes back in."
     }
-    Show-Preview $mod -Reinstall
-    if (-not (Confirm-YesNo "Reinstall $($mod.Name)?")) { Write-Host 'Skipped.'; return }
+    if (-not $Yes) {
+        Show-Preview $mod -Reinstall
+        if (-not (Confirm-YesNo "Reinstall $($mod.Name)?")) { Write-Host 'Skipped.'; return }
+    }
     & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $mod.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" }
 }
 
@@ -245,8 +249,8 @@ while ($true) {
     $brokenCount = @($mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired }).Count
     Write-Host ''
     Write-Host '  number = install / remove / reinstall that mod'
-    $fix = if ($brokenCount) { "    F = reinstall/update all that need it ($brokenCount)" } else { '' }
-    Write-Host "  A = install all not-installed (top to bottom; skips options and opt-in)    U = remove all installed$fix    Q = quit"
+    Write-Host '  A = install all not-installed (skips options)    A! = same, no questions    U = remove all    Q = quit'
+    if ($brokenCount) { Write-Host "  F = reinstall/update the $brokenCount that need it    F! = same, no questions" -ForegroundColor Cyan }
     $choice = Read-Host 'Choice'
     if ($null -eq $choice) { break }   # input ended (piped or closed)
     $choice = $choice.Trim()
@@ -269,13 +273,15 @@ while ($true) {
                 elseif ($a -match '^x$') { Invoke-Safely { Remove-One $m } }
             }
         }
-    } elseif ($choice -match '^a$') {
+    } elseif ($choice -match '^a!?$') {
+        $yes = $choice -match '!'
         # variants are opt-in, and a mod whose other version is installed is skipped
         foreach ($m in $mods | Where-Object { $_.State -eq 'available' -and -not $_.VariantOf -and -not $_.OptIn -and -not (Get-InstalledSibling $_ $mods) }) {
-            Invoke-Safely { Install-One $m }
+            Invoke-Safely { Install-One $m -Yes:$yes }
         }
-    } elseif ($choice -match '^f$' -and $brokenCount) {
-        foreach ($m in $mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired }) { Invoke-Safely { Reinstall-One $m } }
+    } elseif ($choice -match '^f!?$' -and $brokenCount) {
+        $yes = $choice -match '!'
+        foreach ($m in $mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired }) { Invoke-Safely { Reinstall-One $m -Yes:$yes } }
     } elseif ($choice -match '^u$') {
         Invoke-Safely {
             if (Confirm-YesNo 'Remove ALL installed mods and restore originals?') {

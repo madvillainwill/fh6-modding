@@ -25,8 +25,8 @@ The menu finds the game by itself and shows the folder at the top. Wrong install
 | Key | Does |
 |---|---|
 | number | install / remove / switch that mod (shows a preview first) |
-| `A` | install everything except options |
-| `F` | fix anything a game repair or update undid, or install updated mods |
+| `A` / `A!` | install everything except options (`!` = no questions) |
+| `F` / `F!` | fix anything a game repair or update undid, or install updated mods (`!` = no questions) |
 | `U` | remove everything, originals back |
 
 ## Mods
