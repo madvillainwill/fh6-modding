@@ -1,6 +1,6 @@
 # VCCC-Minimap
 
-The vibecheckGPS minimap (build 09): 680×410 in the bottom-left, zoomed in about 8× vs stock with a steady zoom, rotates with the car. You are a black arrow; friends and convoy are big green dots, other players silver. 1-unit black border, 80% opacity, LINK button and chat above the map.
+The vibecheckGPS minimap (build 09): 680×410 in the bottom-left, zoomed well in, with the zoom held steady at speed, rotates with the car. You are a black arrow; friends and convoy are big green dots, other players silver. 1-unit black border, 80% opacity, LINK button and chat above the map.
 
 - **Author:** built in the VCCC minimap chat on top of "Enhanced Minimap HUD + FullScreen Loading" (Nexus author to be credited).
 - **Source:** extracted from `VCCC_mediapc_link_left.zip` (last known good, 2026-11-14). Originals in `work\VCCC_link_left\`.
