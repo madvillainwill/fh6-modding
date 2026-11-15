@@ -40,9 +40,12 @@ Every `UI.zip` build of `mods\VCCC-Minimap\mediapc\UI.zip`. Each changes only wh
 | `UI_15n_rebased_northup.zip` | 14n | superseded by 16n | 15 with north up. | `minimap-15-rebased` | `2EA8835D3E2AB2A7` |
 | `UI_15s_rebased_h512.zip` / `UI_15ns_rebased_northup_h512.zip` | 14s / 14ns | fallback | 15 / 15n with height 512. | — | `697516D085822976` / `FDE07C0CB76636B4` |
 
-| `UI_16_glow.zip` | 15 | 🧪 testing (in VCCC-Minimap now) | The always-on chase is gone. A soft neon-pink inner glow (4 stroke layers, 2-14 units) fades in while ForzaLink / quick chat is open (0.25 s) and out after (0.6 s). `tools\make_minimap_16.py` | `minimap-16-glow` | `76951B6BC9D39501` |
-| `UI_16n_glow_northup.zip` | 15n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 16 with north up. | `minimap-16-glow` | `14693B02A496595A` |
+| `UI_16_glow.zip` | 15 | superseded by 17 (untested) | The always-on chase is gone. A soft neon-pink inner glow (4 stroke layers, 2-14 units) fades in while ForzaLink / quick chat is open (0.25 s) and out after (0.6 s). `tools\make_minimap_16.py` | `minimap-16-glow` | `76951B6BC9D39501` |
+| `UI_16n_glow_northup.zip` | 15n | superseded by 17n | 16 with north up. | `minimap-16-glow` | `14693B02A496595A` |
 | `UI_16s_glow_h512.zip` / `UI_16ns_glow_northup_h512.zip` | 15s / 15ns | fallback | 16 / 16n with height 512. | — | `8F80626D79C07982` / `DE4B1917C2A43284` |
+| `UI_17_hybrid.zip` | 16 | 🧪 testing (in VCCC-Minimap now) | **Crisp roads up close, map art at speed.** The level-3 art layer (the sharpest the game ships, ~4x stretched at our zoom) gets a `VisibleRange` on the minimap camera distance: none below 295, fading in to full by 322 (camera runs 262.5 slow ... 328 fast). Slow = the game's crisp vector roads only. `tools\make_minimap_17.py --from --full` | `minimap-17-hybrid` | `813370331D9D5D88` |
+| `UI_17n_hybrid_northup.zip` | 16n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 17 with north up. | `minimap-17-hybrid` | `03B13201BDED2574` |
+| `UI_17s_hybrid_h512.zip` / `UI_17ns_hybrid_northup_h512.zip` | 16s / 16ns | fallback | 17 / 17n with height 512. | — | `A24F2ED4F7510304` / `51152C6B3D3C7600` |
 ## Using a build
 Copy it over the mod's file, then press **F** in `Install-Mods.cmd` (the menu shows `[update ready]`):
 ```powershell
