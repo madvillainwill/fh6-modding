@@ -48,6 +48,9 @@
                     Key="{x:Static local:XAMLMapFilterCategory.TimeAttack}"
                     Value="timeattack" />
                 <MappingConverterEntry
+                    Key="{x:Static local:XAMLMapFilterCategory.DriftAttack}"
+                    Value="driftattack" />
+                <MappingConverterEntry
                     Key="{x:Static local:XAMLMapFilterCategory.DragMeets}"
                     Value="dragmeets" />
                 <MappingConverterEntry

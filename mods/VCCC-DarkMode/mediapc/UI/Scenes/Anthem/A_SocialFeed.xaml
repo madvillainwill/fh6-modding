@@ -231,7 +231,8 @@
                                                     MinHeight="20"
                                                     UseLargeIcon="True"
                                                     InputOverride="{Input Command=INPUTCMD_UI_OK_PRESS, Context=INPUTCONTEXT_UI}"
-                                                    VerticalAlignment="Center"/>
+                                                    VerticalAlignment="Center"
+                                                    Command="{Binding OnClaimGiftButtonCommand, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"/>
                             <FZTextBlock Text="{Binding ButtonBarSelectionText, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"
                                          Visibility="Visible"
                                          Style="{StaticResource A_Style_FZTextBlock_DataTemplateContent}"

@@ -344,6 +344,7 @@
                                 </Grid>
 
                                 <FZTextBlock
+                                        Visibility="{Binding IsOnDisc, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"
                                         Style="{StaticResource H_Style_SecondaryText}"
                                         Text="{Binding DateCreated, FallbackValue=-}"
                                         VerticalAlignment="Bottom" />
@@ -518,6 +519,7 @@
                                             Margin="-40,0,0,0"
                                             VerticalAlignment="Top">
                                 <StackPanel x:Name="PopularityInfo_Panel"
+                                            Visibility="{Binding IsOnDisc, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"
                                             Orientation="Vertical"
                                             VerticalAlignment="Top"
                                             Margin="12,0"

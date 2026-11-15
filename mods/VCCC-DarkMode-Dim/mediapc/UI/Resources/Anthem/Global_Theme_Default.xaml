@@ -642,6 +642,9 @@
     <Color x:Key="A_Color_HUD_Team_B_BurdenedKingBackground">#FF005788</Color>
     <Color x:Key="A_Color_HUD_Team_B_NotificationText">#FF47ABDD</Color>
 
+    <Color x:Key="A_Color_DriftAttack_ClippingZoneChevronActive">#FF38E9FC</Color>
+    <Color x:Key="A_Color_DriftAttack_ClippingZoneChevronInactive">#19FFFFFF</Color>
+    
     <Color x:Key="A_Color_ControllerButton_Background">#CC341734</Color>
     <Color x:Key="A_Color_DrivatarIcon">#FFD9D9D9</Color>
 

@@ -52,6 +52,12 @@
             <Setter Property="Preset" Value="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterAll3px}" />
         </Style>
 
+        <Style x:Key="H_Style_CharacterCustomiserTabItem"
+                TargetType="FZButton"
+                BasedOn="{StaticResource H_Style_TabButton}">
+            <Setter Property="Tag" Value="{Binding NotificationCount}" />
+        </Style>
+
         <Style x:Key="H_Style_ContentControl_CustomisationItem_ContainerStyle" TargetType="ContentControl"
            BasedOn="{StaticResource H_Style_ContentControl_Carousel_ContainerStyle}">
                 <Style.Resources>
@@ -451,6 +457,7 @@
                         SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
                         SelectedIndex="{Binding SelectedCategoryIndex, Mode=TwoWay}"
                         Style="{StaticResource H_Style_TabBar_Customisation}"
+                        ItemContainerStyle="{StaticResource H_Style_CharacterCustomiserTabItem}"
                         WrapSelection="True"
                         ItemsSource="{Binding Categories}"
                         Width="895"

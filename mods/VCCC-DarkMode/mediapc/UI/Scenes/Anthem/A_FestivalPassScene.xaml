@@ -202,6 +202,25 @@
             </Style.Triggers>
         </Style>
 
+        <Style x:Key="A_Style_FZTextBlock_ChallengeStateTitle"
+               TargetType="FZTextBlock">
+            <Setter Property="FontFamily" Value="Horizon_A" />
+            <Setter Property="Color" Value="{StaticResource H_Color_Primary_Black}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="CapHeight" Value="16" />
+            <Setter Property="Stretch" Value="None" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="AutoScroll.AllowScrolling" Value="False" />
+            <Setter Property="AutoScroll" Value="{StaticResource H_AutoScrollSettings_Festival_Title}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Path=(Selector.IsSelected), RelativeSource={RelativeSource FindAncestor, AncestorType=ListBoxItem}}" Value="True">
+                    <Setter Property="AutoScroll.AllowScrolling" Value="True"/>
+                    <Setter Property="TextTrimming" Value="None" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <local:FZMaterialPresetRoundtangle x:Key="A_FZMaterialPresetRoundtangle_Gradient_BottomBar"
                                            BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
             CornerRadius="1,1,2,2"
@@ -377,6 +396,7 @@
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.RushRemix}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/Fallbacks/SeasonEvent_Fallback_Active.png"/>
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.TreasureCar}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/Fallbacks/SeasonEvent_Fallback_Active.png"/>
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.HorizonLifeTimeAttack}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/Fallbacks/SeasonEvent_Fallback_Active.png"/>
+            <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.HorizonLifeDriftAttack}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/Fallbacks/SeasonEvent_Fallback_Active.png"/>
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.HorizonLifeDragMeet}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/Fallbacks/SeasonEvent_Fallback_Active.png"/>
         </local:MappingConverter>
 
@@ -423,6 +443,7 @@
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.RushRemix}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/Fallbacks/SeasonEvent_Fallback_Gold.png"/>
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.TreasureCar}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/Fallbacks/SeasonEvent_Fallback_Gold.png"/>
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.HorizonLifeTimeAttack}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/Fallbacks/SeasonEvent_Fallback_Gold.png"/>
+            <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.HorizonLifeDriftAttack}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/Fallbacks/SeasonEvent_Fallback_Gold.png"/>
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.HorizonLifeDragMeet}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/Fallbacks/SeasonEvent_Fallback_Gold.png"/>
         </local:MappingConverter>
 
@@ -558,6 +579,7 @@
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.RushRemix}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/FooterIcons/HorizonRushRemix.png"/>
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.TreasureCar}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/FooterIcons/TreasureCar.png"/>
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.HorizonLifeTimeAttack}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/FooterIcons/HorizonLifeTimeAttack.png"/>
+            <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.HorizonLifeDriftAttack}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/FooterIcons/HorizonLifeDriftAttack.png"/>
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.HorizonLifeDragMeet}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/FooterIcons/HorizonLifeDragMeet.png"/>
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.SeasonalJob}" Value="/ForzaUI;component/Textures/Data_Bound/FestivalPass/FooterIcons/SeasonalJob.png"/>
         </local:MappingConverter>
@@ -608,6 +630,7 @@
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.RushRemix}" Value="{local:Loc DestinationMenu.IDS_FestivalPassEventCategory_RushRemix}"/>
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.TreasureCar}" Value="{local:Loc DestinationMenu.IDS_FestivalPassEventCategory_TreasureCar}"/>
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.HorizonLifeTimeAttack}" Value="{local:Loc DestinationMenu.IDS_FestivalPassEventCategory_HorizonLifeTimeAttack}"/>
+            <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.HorizonLifeDriftAttack}" Value="{local:Loc DestinationMenu.IDS_FestivalPassEventCategory_HorizonLifeDriftAttack}"/>
             <local:MappingConverterEntry Key="{x:Static local:FestivalPassContentType.HorizonLifeDragMeet}" Value="{local:Loc DestinationMenu.IDS_FestivalPassEventCategory_HorizonLifeDragMeet}"/>
         </local:MappingConverter>
 
@@ -827,8 +850,7 @@
 
         <Style x:Key="A_Style_FZTextBlock_FestivalPass_EventTileTitle"
             TargetType="{x:Type local:FZTextBlock}"
-               BasedOn="{StaticResource A_Style_FZTextBlock_TileTitle}">
-            <Setter Property="Color" Value="{StaticResource H_Color_Primary_Green}"/>
+               BasedOn="{StaticResource A_Style_FZTextBlock_FestivalPass_TileTitle}">
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="TextAlignment" Value="Left" />
             <Setter Property="LineAdjust" Value="{Binding LangStr, Source={StaticResource PART_UISceneContext}, Converter={StaticResource  A_LangStrToHeadingTextLineAdjust}}" />
@@ -4215,9 +4237,9 @@
                                           Margin="0,-36,0,0"
                                           Style="{StaticResource A_Style_FZMaterial_ForzaEvents_ChallengeState}">
                             <DockPanel Margin="8,0">
-                                <StackPanel Orientation="Horizontal">
-                                    <Grid Margin="2,0,10,0">
-                                        <local:FZMaterial x:Name="CheckBox"
+                                <Grid Margin="2,0,10,0"
+                                      DockPanel.Dock="Left">
+                                    <local:FZMaterial x:Name="CheckBox"
                                                           HorizontalAlignment="Center"
                                                           VerticalAlignment="Center"
                                                           Width="24"
@@ -4225,28 +4247,17 @@
                                                           Color="{StaticResource H_Color_Primary_Black}" 
                                                           Preset="{RoundtangleStroke Thickness=2}"
                                                           Height="24">
-                                        </local:FZMaterial>
-                                        <local:FZMaterial x:Name="StateIcon"
+                                    </local:FZMaterial>
+                                    <local:FZMaterial x:Name="StateIcon"
                                                           HorizontalAlignment="Center"
                                                           VerticalAlignment="Center"
                                                           ImageSource="{StaticResource A_BitmapImage_FPPill_CheckmarkIcon}"
                                                           Width="24"
                                                           Height="24"
                                                           Visibility="Collapsed" />
-                                    </Grid>
-                                    <local:FZTextBlock x:Name="StateArea"
-                                                       DataContext="{Binding SelectedItem, ElementName=DotSelector}"
-                                                       DockPanel.Dock="Left"
-                                                       Text="{Binding SelectedIndex, ElementName=DotSelector, Converter={StaticResource A_MappingConverter_ChapterIndex_To_ChapterText}}"
-                                                       FontFamily="Horizon_A"
-                                                       Color="{StaticResource H_Color_Primary_Black}"
-                                                       VerticalAlignment="Center"
-                                                       HorizontalAlignment="Left"
-                                                       CapHeight="16" />
-                                </StackPanel>
-                                <Decorator Width="6"
-                                           DockPanel.Dock="Left" />
+                                </Grid>
                                 <DockPanel LastChildFill="False"
+                                           DockPanel.Dock="Right"
                                            HorizontalAlignment="Right">
                                     <local:FZMaterial DockPanel.Dock="Left"
                                                       Style="{StaticResource A_Style_FZMaterial_SelectionDots_Arrow}"
@@ -4261,7 +4272,12 @@
                                                       Style="{StaticResource A_Style_FZMaterial_SelectionDots_Arrow}"
                                                       Data="{StaticResource A_Geometry_Spatial_RightArrow}" />
                                 </DockPanel>
-
+                                <Decorator Width="6"
+                                           DockPanel.Dock="Right" />
+                                <local:FZTextBlock x:Name="StateArea"
+                                                   DataContext="{Binding SelectedItem, ElementName=DotSelector}"
+                                                   Text="{Binding SelectedIndex, ElementName=DotSelector, Converter={StaticResource A_MappingConverter_ChapterIndex_To_ChapterText}}"
+                                                   Style="{StaticResource A_Style_FZTextBlock_ChallengeStateTitle}" />
                             </DockPanel>
                         </local:FZMaterial>
                     </Grid>
@@ -5175,7 +5191,7 @@
                 <StackPanel Margin="{Binding ItemSize, Converter={StaticResource A_Converter_Thickness_MarginFromItemSize}}">
                     <Grid x:Name="TitleGrid" VerticalAlignment="Top">
                         <Decorator VerticalAlignment="Top"
-                                Height="{StaticResource A_Double_Size_Tile_TitlePanel}">
+                                Height="70">
                             <DockPanel VerticalAlignment="Top">
                                 <local:FZTextBlock DockPanel.Dock="Top" Style="{StaticResource A_Style_FZTextBlock_FestivalPass_EventTileTitle}"/>
                                 <Decorator DockPanel.Dock="Top" Height="{StaticResource A_Double_RewardStackItemNameDividerHeight}"/>
@@ -5189,7 +5205,7 @@
                             </DockPanel>
                         </Decorator>
 
-                        <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_FestivalPass_FooterIcon}"/>
+                        <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_FestivalPass_FooterIcon}" Margin="0"/>
                     </Grid>
 
                     <local:FZTextBlock Text="{Binding Title}"
@@ -5200,7 +5216,7 @@
                                        FontFamily="Horizon_A"
                                        CapHeight="24"
                                        Visibility="{Binding Description, Converter={StaticResource A_StringVisConverter}}"
-                                       Margin="0,27,0,0"/>
+                                       Margin="0,0,0,0"/>
                     <local:FZTextBlock Text="{Binding Description}"
                                        Margin="0,15,0,0"
                                        TextWrapping="Wrap"
@@ -5209,7 +5225,8 @@
                                        HorizontalAlignment="Left"
                                        FontFamily="Horizon_B"  
                                        CapHeight="15"
-                                       Visibility="{Binding Description, Converter={StaticResource A_StringVisConverter}}"/>
+                                       Visibility="{Binding Description, Converter={StaticResource A_StringVisConverter}}"
+                                       LineAdjust="-0.5"/>
                 </StackPanel>
 
                 <Grid x:Name="DetailStack"

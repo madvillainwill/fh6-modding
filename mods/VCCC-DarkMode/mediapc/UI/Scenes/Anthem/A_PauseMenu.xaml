@@ -292,11 +292,11 @@
                         </Grid>
                         <DockPanel DockPanel.Dock="Bottom" VerticalAlignment="Center" HorizontalAlignment="Left"
                                    Visibility="{Binding (local:TileMenuNavigationManager.LockState), RelativeSource={RelativeSource AncestorType=Button}, Converter={StaticResource A_Converter_CollapsedIfLocked}}">
-                            <FZTextBlock Style="{StaticResource H_Style_ImageTile_DescriptionText}" DockPanel.Dock="Right" VerticalAlignment="Center"/>
                             <local:FZMaterial DockPanel.Dock="Left"
                                               Width="30" Height="30"
                                               ImageSource="/ForzaUI;component/Textures/Data_Bound/Anthem/Icons/Timer.png"
                                               Color="{StaticResource H_Color_Primary_White}"/>
+                            <FZTextBlock Style="{StaticResource H_Style_ImageTile_DescriptionText}" VerticalAlignment="Center"/>
                         </DockPanel>
                     </DockPanel>
                 </Grid>
@@ -1265,7 +1265,8 @@
                             Grid.Row="7" 
                             Grid.ColumnSpan="1"
                             Grid.RowSpan="1"
-                            Command="{Binding HornCommand, RelativeSource={RelativeSource AncestorType=Page}}">
+                            Command="{Binding HornCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                            BindingProxy.A="{Binding Path=NotificationBadgeCarHorns, RelativeSource={RelativeSource AncestorType=Page, Mode=FindAncestor}}">
                             <FZButton.DataContext>
                                 <TileMenuDataItem
                                     Heading="{Loc PauseMenu.IDS_TileTitle_Horn}" />

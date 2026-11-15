@@ -33,9 +33,12 @@ Every `UI.zip` build of `mods\VCCC-Minimap\mediapc\UI.zip`. Each changes only wh
 | `UI_13_tall.zip` | 12 | superseded by 14 (untested in game) | map 612×512 → **551×614**; arrow 16.5 → **13.2**; other players 7.33 → **5.5** with a thin border (10.5 → 6.5); friends keep 16.5 with a thin border (21.5 → 18). `tools\make_minimap_13.ps1` | `minimap-13-tall` | `D4EF64B5AC72840C` |
 | `UI_13n_tall_northup.zip` | 12n | superseded by 14n | 13 with north up. | `minimap-13-tall` | `842683824F21A6CD` |
 | `UI_13s_h512.zip` / `UI_13ns_northup_h512.zip` | 12 / 12n | fallback | 13 / 13n with height kept at 512. | — | `6FF4221B7D0E4F1C` / `85C0A9150D4B4714` |
-| `UI_14_fx.zip` | 13 | 🧪 testing (in VCCC-Minimap now) | FX pass, same size/zoom/icons as 13: GPS tag in **Horizon_A** leaning like the HUD italics, "GPS" neon pink with a breathing glow; **18** brighter, bigger pink/white/lavender sparks (was 10 faint); thin **neon-pink chase** lapping the map edge every 4.2 s (55%, full while ForzaLink/quick chat is open). `tools\make_minimap_14.py` | `minimap-14-fx` | `E6BCADF17A3DABCC` |
-| `UI_14n_fx_northup.zip` | 13n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 14 with north up. | `minimap-14-fx` | `4BE820F82260BB71` |
+| `UI_14_fx.zip` | 13 | superseded by 15 (untested in game) | FX pass, same size/zoom/icons as 13: GPS tag in **Horizon_A** leaning like the HUD italics, "GPS" neon pink with a breathing glow; **18** brighter, bigger pink/white/lavender sparks (was 10 faint); thin **neon-pink chase** lapping the map edge every 4.2 s (55%, full while ForzaLink/quick chat is open). `tools\make_minimap_14.py` | `minimap-14-fx` | `E6BCADF17A3DABCC` |
+| `UI_14n_fx_northup.zip` | 13n | superseded by 15n | 14 with north up. | `minimap-14-fx` | `4BE820F82260BB71` |
 | `UI_14s_fx_h512.zip` / `UI_14ns_fx_northup_h512.zip` | 13s / 13ns | fallback | 14 / 14n with height 512. | — | `0DC1C567B89E9B4E` / `81B2F3A6BEBF542D` |
+| `UI_15_rebased.zip` | 14 | 🧪 testing (in VCCC-Minimap now) | **Rebased onto the current game** (same look as 14). Built from the stock UI.zip: our 7 rewritten files kept, 11 small edits re-applied, the other ~37 old pre-Drift-Attack copies dropped, which brings back the Drift Attack rivals HUD and the new evolving-world roads. The 28 changed `Anthem.zip` textures now ship loose (`mediapc\UI\Textures\Anthem\HUD\ANNA\`) instead of a whole stale `Anthem.zip`. `tools\make_minimap_15.py` | `minimap-15-rebased` | `9B772A520AC5B787` |
+| `UI_15n_rebased_northup.zip` | 14n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 15 with north up. | `minimap-15-rebased` | `2EA8835D3E2AB2A7` |
+| `UI_15s_rebased_h512.zip` / `UI_15ns_rebased_northup_h512.zip` | 14s / 14ns | fallback | 15 / 15n with height 512. | — | `697516D085822976` / `FDE07C0CB76636B4` |
 
 ## Using a build
 Copy it over the mod's file, then press **F** in `Install-Mods.cmd` (the menu shows `[update ready]`):

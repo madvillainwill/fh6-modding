@@ -1,0 +1,127 @@
+"""Rebase VCCC-DarkMode's loose XAML onto the current game (after tools/rebase_loose.py
+found 10 clean merges and 3 conflicts on 2026-11-15). Writes the merged files over
+mods/VCCC-DarkMode/mediapc/UI/... ; rebuild VCCC-DarkMode-Dim afterwards
+(tools/make_darkmode_dim.ps1).
+
+  clean merges : DarkMode's edits + the game's 11-03/11-05 changes (git merge-file)
+  conflicts    : resolved below, one rule per file
+  base         : old stock copies from the VCCC minimap UI.zip (build 13; pre-Drift-Attack),
+                 except the 4 files VCCC itself edited, whose base is current stock
+
+python -I tools/rebase_darkmode.py [--dry-run]
+"""
+import os
+import subprocess
+import sys
+import tempfile
+import zipfile
+import xml.dom.minidom
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MOD = os.path.join(ROOT, 'mods', 'VCCC-DarkMode', 'mediapc', 'UI')
+OLD = zipfile.ZipFile(os.path.join(ROOT, 'builds', 'minimap', 'UI_13_tall.zip'))
+STOCK = zipfile.ZipFile(r'E:\XBOX\Forza Horizon 6\Content\media\UI.zip')
+BASE_FROM_STOCK = {'Controls/HUDInfoFeedControl.xaml', 'Resources/Anthem/Global_Colors.xaml',
+                   'Resources/Anthem/Global_Controls.xaml', 'Scenes/Anthem/A_Hud.xaml'}
+
+
+def resolve_creation(dm, base, st):
+    # DarkMode's glass header + the game's new popularity-visibility binding
+    vis = [l for l in st if 'IsPopularityEnabled' in l]
+    assert len(dm) == 1 and len(vis) == 1, (dm, st)
+    return dm + vis
+
+
+def resolve_festival(dm, base, st):
+    # the update removed the chapter-state text (DarkMode only fixed a duplicate attribute in it)
+    return st
+
+
+def resolve_whatsnew(dm, base, st):
+    # DarkMode moved this block further up; keep it there (the fix-up below ports the game's change)
+    assert dm == [], dm
+    return dm
+
+
+RESOLVE = {'Resources/Anthem/Shared_CreationScreens.xaml': resolve_creation,
+           'Scenes/Anthem/A_FestivalPassScene.xaml': resolve_festival,
+           'Scenes/Anthem/A_WhatsNew.xaml': resolve_whatsnew}
+FIXUP = {  # exact string -> replacement, applied after merging (must match once)
+    'Scenes/Anthem/A_WhatsNew.xaml': [(
+        '<ContentPresenter x:Name="PART_PageContent"  IsHitTestVisible="False" Focusable="False" Content="{Binding SelectedPage}"',
+        '<ContentPresenter x:Name="PART_PageContent"  IsHitTestVisible="True" Focusable="False" Content="{Binding SelectedPage}"')],
+}
+
+
+def text(raw):
+    return raw.decode('utf-8-sig').replace('\r\n', '\n')
+
+
+def merge(rel, tmp):
+    ours_raw = open(os.path.join(MOD, *rel.split('/')), 'rb').read()
+    theirs_raw = STOCK.read(rel)
+    base_raw = theirs_raw if rel in BASE_FROM_STOCK else OLD.read(rel)
+    o, b, t = text(ours_raw), text(base_raw), text(theirs_raw)
+    if b == t:
+        return None, 'current'
+    ps = []
+    for n, s in (('o', o), ('b', b), ('t', t)):
+        p = os.path.join(tmp, n)
+        with open(p, 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write(s)
+        ps.append(p)
+    r = subprocess.run(['git', 'merge-file', '-p', '--diff3', '-L', 'm', '-L', 'b', '-L', 's'] + ps, capture_output=True)
+    lines, out, i, n_conf = r.stdout.decode('utf-8').split('\n'), [], 0, 0
+    while i < len(lines):
+        if lines[i] == '<<<<<<< m':
+            j = lines.index('||||||| b', i); k = lines.index('=======', j); e = lines.index('>>>>>>> s', k)
+            if rel not in RESOLVE:
+                raise SystemExit(f'{rel}: unexpected conflict at line {i + 1}')
+            out += RESOLVE[rel](lines[i + 1:j], lines[j + 1:k], lines[k + 1:e])
+            n_conf += 1
+            i = e + 1
+            continue
+        out.append(lines[i]); i += 1
+    merged = '\n'.join(out)
+    for old_s, new_s in FIXUP.get(rel, []):
+        if merged.count(old_s) != 1:
+            raise SystemExit(f'{rel}: fix-up target found {merged.count(old_s)} times')
+        merged = merged.replace(old_s, new_s)
+    nl = '\r\n' if b'\r\n' in ours_raw else '\n'
+    data = merged.replace('\n', nl).encode('utf-8')
+    if ours_raw.startswith(b'\xef\xbb\xbf'):
+        data = b'\xef\xbb\xbf' + data
+    try:
+        xml.dom.minidom.parseString(data)
+    except Exception as ex:
+        try:
+            xml.dom.minidom.parseString(theirs_raw)
+        except Exception:
+            pass
+        else:
+            raise SystemExit(f'{rel}: merged file does not parse: {ex}')
+    return data, f'merged ({n_conf} conflict(s) resolved)' if n_conf else 'merged'
+
+
+def main():
+    dry = '--dry-run' in sys.argv
+    tmp = tempfile.mkdtemp()
+    changed = 0
+    for d, _, files in os.walk(MOD):
+        for f in sorted(files):
+            if not f.lower().endswith('.xaml'):
+                continue
+            rel = os.path.relpath(os.path.join(d, f), MOD).replace('\\', '/')
+            data, what = merge(rel, tmp)
+            if data is None:
+                continue
+            print(f'{rel:60} {what}')
+            changed += 1
+            if not dry:
+                with open(os.path.join(MOD, *rel.split('/')), 'wb') as fh:
+                    fh.write(data)
+    print(f'{changed} file(s) {"would be " if dry else ""}rebased; the rest were already current')
+
+
+if __name__ == '__main__':
+    main()

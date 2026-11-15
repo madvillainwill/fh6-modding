@@ -273,6 +273,7 @@
                     TargetType="ContentControl">
         <DockPanel Width="284" HorizontalAlignment="Left">
             <FZMaterial Height="90" Color="{StaticResource H_Color_Glass_Purple_40pc}" Preset="{StaticResource H_GlassRoundtangle_BottomOnly_1px}" 
+                        Visibility="{Binding IsPopularityEnabled, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
                         DockPanel.Dock="Bottom">
                 <DeltaProgressBar Style="{StaticResource A_Style_DeltaProgressBar_Popularity}"
                                   DataContext="{Binding SelectedItem, ElementName=PART_ItemList}"
@@ -284,6 +285,7 @@
                                   BindingProxy.B="{StaticResource A_Color_StarFullBackground}"/>
             </FZMaterial>
             <FZMaterial Height="50" Color="#66000000" Preset="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_Top_1px}, BlurAmount=Medium}"
+                        Visibility="{Binding IsPopularityEnabled, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
                         DockPanel.Dock="Bottom"
                         Margin="0,8,0,0">
                 <FZTextBlock Text="{local:Loc Storefront.IDS_LabelPopularity}"

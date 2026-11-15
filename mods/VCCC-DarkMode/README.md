@@ -8,9 +8,8 @@ Dark interface theme (DARKMODE 1.4.1) as loose files, with `A_Hud.xaml` and `HUD
 - **How it overrides:** loose files in `mediapc\UI\` win over the copies inside `UI.zip`, so these apply whether or not VCCC-Minimap is installed.
 - **Contains no code.**
 
-## Known issue: built for an older game version
-DARKMODE predates the game update that added Drift Attack (the game's `UI.zip` is dated 2026-11-03). Four of its files lack Drift Attack references that the current game has: `Controls\HUDMiniLeaderboardControl.xaml`, `Resources\Anthem\Global_Theme_Default.xaml`, `Scenes\Anthem\A_CarFilter.xaml`, `Scenes\Anthem\A_FestivalPassScene.xaml`. Eight of the 79 files are identical to vanilla and do nothing. Merging the current game's changes into these files is planned.
-
+## Rebased onto the current game (2026-11-15)
+DARKMODE predated the Drift Attack update (game `UI.zip` 2026-11-03). `tools\rebase_darkmode.py` 3-way merged its files onto the current game, using the old stock copies inside VCCC's minimap `UI.zip` as the base: 66 files were already current, 10 merged cleanly, 3 conflicts resolved by rule (`Shared_CreationScreens`: DarkMode glass + the new popularity binding; `A_FestivalPassScene`: the update removed that element; `A_WhatsNew`: DarkMode's moved block keeps the update's clickable page content). `tools\check_dup_keys.py` finds no new duplicate keys. Eight of the 79 files are identical to vanilla and do nothing. VCCC-DarkMode-Dim was rebuilt from it.
 ## Install / remove
 Use `Install-Mods.cmd`, or:
 ```powershell

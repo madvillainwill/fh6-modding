@@ -1,6 +1,6 @@
 # VCCC-Minimap
 
-The vibecheckGPS minimap (build 14): 551×614, sharper map tiles in the bottom-left, close zoom under ~55 mph and 25% further out over ~60, rotates with the car. You: small black arrow; friends/convoy: purple dots with a black border; other players: white dots with a black border. LINK button and chat above the map. Neon-pink chase lapping the map edge (brighter while ForzaLink is open), bold italic GPS tag with a pink glow and rising sparks.
+The vibecheckGPS minimap (build 15, rebased onto the current game): 551×614, sharper map tiles in the bottom-left, close zoom under ~55 mph and 25% further out over ~60, rotates with the car. You: small black arrow; friends/convoy: purple dots with a black border; other players: white dots with a black border. LINK button and chat above the map. Neon-pink chase lapping the map edge (brighter while ForzaLink is open), bold italic GPS tag with a pink glow and rising sparks.
 
 - **Author:** built in the VCCC minimap chat on top of "Enhanced Minimap HUD + FullScreen Loading" (Nexus author to be credited).
 - **Source:** extracted from `VCCC_mediapc_link_left.zip` (last known good, 2026-11-14). Originals in `work\VCCC_link_left\`.
@@ -18,20 +18,18 @@ The vibecheckGPS minimap (build 14): 551×614, sharper map tiles in the bottom-l
 - **2026-11-14, builds 05–08:** see `builds\minimap\BUILDS.md` for every build. Now in the mod: **08** — map 680×410, zoomed in about 2.7× vs stock (`MaxiumProjectionSize` 900; this is the setting that actually zooms), you = black 50% triangle arrow that turns with the car, friends + convoy green and 1.5× bigger. North-up version: **VCCC-Minimap-NorthUp** (install one or the other; the menu switches between them).
 - **2026-11-15, build 09:** 08 zoomed out about 3× once you drove off and stayed there. `MaxiumProjectionSize` 900→300 caps that at about the standing-still view, so the zoom holds steady. `UI_09w_gentle.zip` (450) allows a little zoom-out if you prefer.
 
-- **2026-11-15, builds 10-11:** map 612×512, arrow halved, white/purple dots with black borders (10); speed zoom close/far around 60 mph (11); sharper map tiles from the pause map's level (12); taller/narrower, smaller dots with thin borders (13); FX pass: Horizon_A italic GPS tag with pink glow, 18 sparks, pink chase border (14). Map tiles: the game's highest level is 3 (8×8 tiles of 1024², 8192² for the whole map, BC1); 12+ already uses it. Fallbacks with height 410: `UI_11s_speedzoom_h410.zip`. See `builds\minimap\BUILDS.md`.
+- **2026-11-15, builds 10-11:** map 612×512, arrow halved, white/purple dots with black borders (10); speed zoom close/far around 60 mph (11); sharper map tiles from the pause map's level (12); taller/narrower, smaller dots with thin borders (13); FX pass: Horizon_A italic GPS tag with pink glow, 18 sparks, pink chase border (14); rebased onto the current game files: only our edits ride on top of the stock UI.zip, textures loose (15). Map tiles: the game's highest level is 3 (8×8 tiles of 1024², 8192² for the whole map, BC1); 12+ already uses it. Fallbacks with height 410: `UI_11s_speedzoom_h410.zip`. See `builds\minimap\BUILDS.md`.
 
 ## Rules (from the minimap chat)
 - The game's zips need every entry's data on a 4096-byte boundary (extra field `0x1123`). Repacking with a normal zip tool crashes the game when it loads the menus.
 - Any minimap height above 380 crashed in testing (400–760). Width up to 840 is fine. Lead: the masks and border are exactly 400×380 / 800×760.
 - Launch with Accessibility first and let "Syncing data…" finish; pressing Continue mid-sync crashes even clean builds.
 
-## Known issue: built from an older game version
-Both zips replace the game's whole archive, and both were built from game files that predate the Drift Attack update:
-- `UI.zip`: 51 files differ from the current game, but many are just older versions. 13 current files reference Drift Attack and none of the build's copies do (e.g. `HUDRivalsEverywhereControl.xaml`, 72 references; `MapIncludeMainAmbientGameplay.xml`, 35).
-- `Anthem.zip`: 4 Drift Attack textures are missing (`HUD\Drift_Attack_Chevron`, `Notification_DriftAttack`, `Notification_DriftAttack_Seasonal`, `RP_DriftAttack`).
-
-This can break or crash anything Drift Attack related in game. The fix is to ship only the real edits as loose files on top of the current game's archives instead of whole old zips.
-
+## Rebased onto the current game (build 15, 2026-11-15)
+Builds up to 14 shipped VCCC's whole `UI.zip` and `Anthem.zip`, cut from game files older than the Drift Attack update. With them installed the Drift Attack rivals HUD (chevrons, clipping-zone multiplier), the new evolving-world roads on the maps and other 11-03/11-05 changes were missing.
+- `UI.zip` is now built from the **current** stock `UI.zip`: our 7 rewritten files kept, 11 small edits re-applied as hunks (HUD margins, purple ForzaLink/chat colours, red GPS route, pink evolving-world roads, level-3 map tiles, full-window welcome video, reward thumbnail), everything else stock. `tools\classify_zip_diff.py` sorts edits from old copies; `tools\make_minimap_15.py` builds it.
+- `Anthem.zip` is gone: its 28 changed textures (minimap masks, border, list frames) ship loose in `mediapc\UI\Textures\Anthem\HUD\ANNA\`, like the HiRes ones always did. The 4 Drift Attack textures come from the game again.
+- After the next game update: rerun `tools\make_minimap_15.py` (it refuses if one of our hunks no longer applies).
 ## Install / remove
 Use `Install-Mods.cmd`, or:
 ```powershell

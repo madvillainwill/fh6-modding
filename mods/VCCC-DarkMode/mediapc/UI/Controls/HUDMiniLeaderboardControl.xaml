@@ -1603,6 +1603,7 @@
             <BitmapImage x:Key="A_BitmapImageSource_RichPresence_DragMeet" UriSource="/ForzaUI;component/Textures/Anthem/Icons/RichPresencePlayerListHUD/RP_DragMeet.png"/>
             <BitmapImage x:Key="A_BitmapImageSource_RichPresence_TimeAttack" UriSource="/ForzaUI;component/Textures/Anthem/Icons/RichPresencePlayerListHUD/RP_TimeAttack.png"/>
             <BitmapImage x:Key="A_BitmapImageSource_RichPresence_TestDrive" UriSource="/ForzaUI;component/Textures/Anthem/Icons/RichPresencePlayerListHUD/Test_Drive.png"/>
+            <BitmapImage x:Key="A_BitmapImageSource_RichPresence_DriftAttack" UriSource="/ForzaUI;component/Textures/Anthem/Icons/RichPresencePlayerListHUD/RP_DriftAttack.png"/>
         </ResourceDictionary>
     </UserControl.Resources>
 

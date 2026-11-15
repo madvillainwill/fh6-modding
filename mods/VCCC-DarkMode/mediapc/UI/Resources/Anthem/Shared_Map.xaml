@@ -861,6 +861,15 @@
         <Setter Property="Color" Value="{StaticResource H_Color_Primary_White}"/>
     </Style>
 
+    <Style x:Key="A_Style_FZTextBlock_SeasonalB_AutoScroll"
+           TargetType="local:FZTextBlock"
+           BasedOn="{StaticResource A_Style_FZTextBlock_SeasonalB}">
+        <Setter Property="AutoScroll" Value="{StaticResource H_AutoScrollSettings_Horizontal_Title}"/>
+        <Setter Property="AutoScroll.AllowScrolling" Value="True"/>
+        <Setter Property="Stretch" Value="None"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+    </Style>
+
     <Style x:Key="A_Style_FZTextBlock_SeasonalA"
            TargetType="local:FZTextBlock"
            BasedOn="{StaticResource A_Style_FZTextBlock_HorizonA}">
@@ -967,29 +976,41 @@
         </ControlTemplate.Resources>
         <local:FZMaterial Style="{DynamicResource A_Style_FZMaterial_SeasonalBackground}">
             <Grid Margin="16">
-                <FZMaterial Width="44"
-                            Height="44"
-                            Margin="0,4"
+                <FZMaterial Width="140"
+                            Height="58"
+                            Margin="0,-3,0,0"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Top"
-                            ImageSource="{Binding SeasonalTheme,Converter={StaticResource A_Converter_SeasonalThemeCategoryToTimerImage}}"/>
+                            ImageSource="/ForzaUI;component/Textures/Data_Bound/FestivalPass/Festival_Playlist_Icon.png" />
 
                 <StackPanel>
                     <!--Title-->
-                    <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_SeasonalB}"
+                    <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_SeasonalB_AutoScroll}"
                                        Text="{Binding Title}"
                                        Visibility="{Binding Title, Converter={StaticResource A_StringVisConverter}}"
-                                       Color="{StaticResource H_Color_Primary_White}"/>
+                                       Color="{StaticResource H_Color_Primary_White}"
+                                       MaxWidth="240"/>
 
                     <!--Description-->
-                    <local:NetworkCountdownControl
-                                               x:Name="TimeRemainingControl"
-                                               Style="{StaticResource A_Style_NetworkCountdownControl_TimeRemaining_Map}" />
-                    <local:FZTextBlock Color="{StaticResource H_Color_Primary_White}"
+                    <local:NetworkCountdownControl x:Name="TimeRemainingControl"
+                                                   Style="{StaticResource A_Style_NetworkCountdownControl_TimeRemaining_Map}" />
+
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,10,0,0">
+                        <local:FZMaterial Width="26"
+                                          Height="28"
+                                          Margin="-2,0,0,0"
+                                          ImageSource="{Binding SeasonalTheme,Converter={StaticResource A_Converter_SeasonalThemeCategoryToTimerImage}}" />
+                                          
+                        <local:FZTextBlock Color="{StaticResource H_Color_Primary_White}"
                                        Text="{Binding TimeRemaining, ElementName=TimeRemainingControl}"
                                        Style="{StaticResource A_Style_FZTextBlock_SeasonalA}"
-                                       CapHeight="22"/>
-
+                                       Margin="5,0,0,0"
+                                       CapHeight="16"
+                                       VerticalAlignment="Center"/>
+                        
+                    </StackPanel>
+                    
                     <!--Seasonal Ticket-->
                     <local:FZMaterial x:Name="SeasonalTicketBackground"
                                       Style="{StaticResource A_Style_FZMaterial_Ticket}">

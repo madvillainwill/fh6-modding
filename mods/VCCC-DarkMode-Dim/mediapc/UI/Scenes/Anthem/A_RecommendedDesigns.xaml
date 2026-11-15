@@ -135,7 +135,7 @@
                             <MultiDataTrigger>
                                 <MultiDataTrigger.Conditions>
                                     <Condition Binding="{Binding IsNewItem}" Value="False" />
-                                    <Condition Binding="{Binding IsManufacturingColorOption}" Value="False" />
+                                    <Condition Binding="{Binding IsManufacturingColorOption, FallbackValue=False}" Value="False" />
                                 </MultiDataTrigger.Conditions>
                                 <Setter Property="Visibility" Value="Visible" />
                             </MultiDataTrigger>

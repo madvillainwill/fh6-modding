@@ -1563,7 +1563,7 @@
 
     <DataTemplate x:Key="PART_A_DataTemplate_CampaignSetup_Tile_BasicPoster">
         <Grid Style="{StaticResource A_Style_ScreenReader_EventFlyerButton}"
-              local:ManualPassthroughProperty.Input="{Binding Text, ElementName=EventNameText}">
+              local:ManualPassthroughProperty.Input="{Binding Text, ElementName=EventTypeText}">
             <local:FZMaterial x:Name="BackgroundImage" ImageSource="{Binding BackgroundImage}" Style="{StaticResource A_Style_FZMaterial_FlyerBackgroundImage}" />
 
             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_FlyerHighContrastUnderlay}" />
@@ -2404,19 +2404,6 @@
         <local:MappingConverterEntry Key="{x:Static local:SceneEntryEnum.CampaignBlueprintSelectImport}" Value="{x:Type local:CampaignBlueprintSelectBase}" />
     </local:MappingConverter>
 
-    <Style x:Key="A_Style_MapCustomRenderElement_UIMap_EventBlueprint" 
-                   TargetType="local:MapCustomRenderElement"
-                   BasedOn="{StaticResource A_Style_MapCustomRenderElement_UIMap}">
-        <Setter Property="local:AncestorPropertySetter.Property" Value="SelectedMapCustomRenderElement" />
-        <Setter Property="local:AncestorPropertySetter.Type" Value="{Binding SceneEnum, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_Converter_SceneEnumToType}}" />
-        <Setter Property="local:AncestorPropertySetter.AllowParentBindingFailure" Value="True" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource FindAncestor, AncestorType=ListBoxItem}}" Value="True">
-                <Setter Property="local:AncestorPropertySetter.Value" Value="{Binding RelativeSource={RelativeSource Self}}" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
-
     <local:MappingConverter x:Key="A_Converter_HeavyWeightLoadingState_VisbleIfNotReady"
                             Default="Visible">
         <local:MappingConverterEntry Key="{x:Static local:XAMLHeavyWeightLoadingState.Ready}"
@@ -2446,6 +2433,23 @@
     
     <ControlTemplate x:Key="A_ControlTemplate_Event_AdditionalInfo_PreRacePanel">
         <Grid>
+            <Grid.Style>
+                <Style TargetType="{x:Type Grid}">
+                    <Setter Property="local:AncestorPropertySetter.Property"
+                            Value="SelectedMapCustomRenderElement" />
+                    <Setter Property="local:AncestorPropertySetter.Type"
+                            Value="{Binding SceneEnum, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_Converter_SceneEnumToType}}" />
+                    <Setter Property="local:AncestorPropertySetter.AllowParentBindingFailure"
+                            Value="True" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource FindAncestor, AncestorType=ListBoxItem}}"
+                                     Value="True">
+                            <Setter Property="local:AncestorPropertySetter.Value"
+                                    Value="{Binding ElementName=mapCustomRenderElement}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
             <FZMaterial x:Name="ShadowMaterial"
                         Margin="-24"
                         Style="{StaticResource H_Style_FZMaterial_ShadowBase_ForSubgraph}"/>
@@ -2473,7 +2477,7 @@
                                       HorizontalAlignment="Stretch"
                                       VerticalAlignment="Stretch"
                                       Visibility="{Binding HeavyWeightLoadingState, Converter={StaticResource A_Converter_HeavyWeightLoadingState_VisbleIfReady}}">
-                        <local:MapCustomRenderElement MapId="default" Style="{StaticResource A_Style_MapCustomRenderElement_UIMap_EventBlueprint}"
+                        <local:MapCustomRenderElement MapId="default" Style="{StaticResource A_Style_MapCustomRenderElement_UIMap}"
                                                       DataContext="{Binding RouteMap}"
                                                       ClipToBounds="True"
                                                       MapView="{Binding ElementName=RaceMapMapView}"
@@ -2695,6 +2699,23 @@
 
     <ControlTemplate x:Key="A_ControlTemplate_Event_AdditionalInfo_FlyerPopup">
         <Grid>
+            <Grid.Style>
+                <Style TargetType="{x:Type Grid}">
+                    <Setter Property="local:AncestorPropertySetter.Property"
+                            Value="SelectedMapCustomRenderElement" />
+                    <Setter Property="local:AncestorPropertySetter.Type"
+                            Value="{Binding SceneEnum, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_Converter_SceneEnumToType}}" />
+                    <Setter Property="local:AncestorPropertySetter.AllowParentBindingFailure"
+                            Value="True" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource FindAncestor, AncestorType=ListBoxItem}}"
+                                     Value="True">
+                            <Setter Property="local:AncestorPropertySetter.Value"
+                                    Value="{Binding ElementName=mapCustomRenderElement}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
             <FZMaterial x:Name="ShadowMaterial"
                         Margin="-24"
                         Style="{StaticResource H_Style_FZMaterial_ShadowBase_ForSubgraph}"/>
@@ -2727,7 +2748,7 @@
                                           HorizontalAlignment="Stretch"
                                           VerticalAlignment="Stretch"
                                           Width="276" Height="188">
-                            <local:MapCustomRenderElement MapId="default" Style="{StaticResource A_Style_MapCustomRenderElement_UIMap_EventBlueprint}"
+                            <local:MapCustomRenderElement MapId="default" Style="{StaticResource A_Style_MapCustomRenderElement_UIMap}"
                                                           DataContext="{Binding RouteMap}"
                                                           ClipToBounds="True"
                                                           MapView="{Binding ElementName=RaceMapMapView}"

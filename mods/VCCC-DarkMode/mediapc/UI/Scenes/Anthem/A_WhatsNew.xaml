@@ -55,7 +55,6 @@
             <Setter Property="MarkupConverter" Value="{StaticResource A_MappingConverter_ProgressSliderValue_Markup}" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="Margin" Value="52,39,0,0" />
             <Setter Property="Text" Value="{Binding Title}" />
             <Setter Property="TextAlignment" Value="Left" />
             <Setter Property="LineAdjust" Value="-0.55" />
@@ -68,12 +67,12 @@
             <Setter Property="CapHeight" Value="18" />
             <Setter Property="MarkupConverter" Value="{StaticResource A_MappingConverter_ProgressSliderValue_Markup}" />
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="Margin" Value="52,29,0,0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Stretch" Value="None" />
+            <Setter Property="Margin" Value="0,34,0,0" />
             <Setter Property="Text" Value="{Binding Description}" />
             <Setter Property="TextAlignment" Value="Left" />
             <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="Width" Value="750" />
             <Setter Property="LineAdjust" Value="-0.65" />
         </Style>
 
@@ -166,10 +165,14 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+
+        <Style x:Key="A_Style_ListBoxItem_WhatsNewCarContainer" TargetType="ListBoxItem">
+            <Setter Property="Focusable" Value="False"/>
+        </Style>
         
         <DataTemplate DataType="{x:Type WhatsNewCar}">
-            <DockPanel HorizontalAlignment="Left" Height="216" Margin="32,46,0,0">
-                <FZTextBlock DockPanel.Dock="Top" Text="{Binding CarOrdinal, Converter={StaticResource A_Converter_CarNameShort}}" 
+            <DockPanel HorizontalAlignment="Left" Height="216" Margin="0,42,46,0">
+                <FZTextBlock DockPanel.Dock="Top" Text="{Binding CarOrdinal, Converter={StaticResource A_Converter_CarNameShort}}"
                              Style="{StaticResource A_Style_FZTextBlock_WhatsNew_CarName}"/>
                 <Grid DockPanel.Dock="Bottom" 
                       HorizontalAlignment="Left" Height="34" Width="308">
@@ -203,22 +206,32 @@
 
         <ControlTemplate x:Key="A_ControlTemplate_CommonListBox_NewCars"
                          TargetType="{x:Type local:WrapListBox}">
-            <DockPanel HorizontalAlignment="Center" Height="700">
+            <DockPanel HorizontalAlignment="Center" Height="518">
                 <WrapPanel IsItemsHost="True"
                            Orientation="Vertical" />
             </DockPanel>
         </ControlTemplate>
 
         <DataTemplate DataType="{x:Type WhatsNewPageCars}">
-            <StackPanel HorizontalAlignment="Left">
-                <FZTextBlock Style="{StaticResource A_Style_WhatsNew_PageTitle}"/>
-                <FZTextBlock Style="{StaticResource A_Style_WhatsNew_PageDescription}"/>
-
-                <WrapListBox HorizontalAlignment="Left" ItemsSource="{Binding NewCars}" Template="{StaticResource A_ControlTemplate_CommonListBox_NewCars}" />
-
-            </StackPanel>
+            <FZScrollViewer Style="{StaticResource A_Style_FZScrollViewer_Default_Vertical}"
+                            CanContentScroll="False"
+                            Focusable="False"
+                            HorizontalAlignment="Left"
+                            Margin="24,24,24,20"
+                            Width="694"
+                            AllowUnFocusedScrolling="True"
+                            AllowMouseWheelScrolling="True"
+                            HandleDirectionalInput="False"
+                            HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,0,18,0" IsHitTestVisible="False" >
+                    <FZTextBlock Style="{StaticResource A_Style_WhatsNew_PageTitle}"/>
+                    <FZTextBlock Style="{StaticResource A_Style_WhatsNew_PageDescription}"/>
+                    <WrapListBox HorizontalAlignment="Left" ItemsSource="{Binding NewCars}" Template="{StaticResource A_ControlTemplate_CommonListBox_NewCars}" ItemContainerStyle="{StaticResource A_Style_ListBoxItem_WhatsNewCarContainer}" />
+                </StackPanel>
+            </FZScrollViewer>
         </DataTemplate>
-        
+
         <local:FZMaterialPresetRoundtangle x:Key="A_FZMaterialPreset_Circle_WhatsNew"
                                            CornerRadius="10"/>
 
@@ -243,7 +256,7 @@
         </ControlTemplate>
         
         <DataTemplate DataType="{x:Type WhatsNewPageBulletPoints}">
-            <StackPanel HorizontalAlignment="Left">
+            <StackPanel>
                 <FZTextBlock Style="{StaticResource A_Style_WhatsNew_PageTitle}"/>
                 <FZTextBlock Style="{StaticResource A_Style_WhatsNew_PageDescription}"/>
                 <WrapListBox Template="{StaticResource A_ControlTemplate_ListBox_BulletPoints}"
@@ -464,7 +477,7 @@
                                         ImageSource="{Binding PlaylistPageBackgroundPath}"
                                         Visibility="{Binding SelectedPage.UsePlaylistBranding, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
                     </local:FZMaterial>
-                    <ContentPresenter x:Name="PART_PageContent"  IsHitTestVisible="False" Focusable="False" Content="{Binding SelectedPage}"
+                    <ContentPresenter x:Name="PART_PageContent"  IsHitTestVisible="True" Focusable="False" Content="{Binding SelectedPage}"
                             local:ScreenReader.Line="{Binding NarratorString, Converter={StaticResource A_Converter_TrimInlineMarkup}}"
                             local:ScreenReader.LineType="SelectedDetails"
                             local:ScreenReader.Event="OnChange"/>
@@ -516,7 +529,7 @@
             <local:ControllerButtonPanel x:Name="PART_HelpPanel"
                                          Style="{StaticResource A_Style_ControllerButtonPanel_Default}">
                 <local:ControllerButtonControl Button="A"
-                                               Visibility="{Binding Command.Enabled, ElementName=NextPageCommand, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
+                                               Visibility="{Binding ShowNextPageButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
                                                Description="{Binding Command.Name, ElementName=NextPageCommand}" />
                 <local:ControllerButtonControl Button="B"
                                                Visibility="{Binding ShowPrevPageButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
@@ -525,7 +538,7 @@
                                                Visibility="{Binding Command.Enabled, ElementName=ToggleFullscreenCommand, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
                                                Description="{local:Loc HelpButtons.IDS_ToggleFullscreen}" />
                 <local:ControllerButtonControl Button="Back"
-                                               Visibility="{Binding Command.Enabled, ElementName=ExitCommand, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
+                                               Visibility="{Binding ShowExitButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
                                                Description="{local:Loc HelpButtons.IDS_Exit}" />
             </local:ControllerButtonPanel>
         </ContentControl>
