@@ -25,3 +25,4 @@ mods/AM-DynamicPost/media/
 mods/Revolusound*/*
 !mods/Revolusound*/README.md
 !mods/Revolusound*/mod.json
+mods/AtmosphereMax-Lite/media/
