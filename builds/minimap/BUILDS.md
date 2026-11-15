@@ -24,9 +24,12 @@ Every `UI.zip` build of `mods\VCCC-Minimap\mediapc\UI.zip`. Each changes only wh
 | `UI_10_tall.zip` | 09 | superseded by 11 (untested) | map 680×410 → **612×512** (-10% wide, +25% tall; ⚠ 512 is past the masks' 380, 410 was fine); your arrow 33 → **16.5**; other players **white**, friends/convoy **purple** (155,60,255), both with a **black border** (bigger black dot drawn underneath, sort_order 179). `tools\make_minimap_10.ps1` | — | `B9C4FAB0282A3076` |
 | `UI_10n_tall_northup.zip` | 09n | superseded by 11n | 10 with north up. | — | `2C23765EC3AD1317` |
 | `UI_10s_h410.zip` / `UI_10ns_northup_h410.zip` | 09 / 09n | fallback | 10 / 10n with height kept at 410. | — | `8C50CEE62B75372B` / `2A030868C25C5997` |
-| `UI_11_speedzoom.zip` | 10 | 🧪 testing (in VCCC-Minimap now) | speed zoom: close under ~55 mph, 25% further out over ~60. MinSpeed 2 → 24.6, MaxSpeed 50 → 26.8 (m/s assumed), MaxDistance 262.5 → 328, `MaxiumProjectionSize` 300 → 375. `tools\make_minimap_11.ps1` | — | `3C93451EE964EEBD` |
-| `UI_11n_speedzoom_northup.zip` | 10n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 11 with north up. | — | `23FB87D2A4FC53FA` |
+| `UI_11_speedzoom.zip` | 10 | superseded by 12 (untested) | speed zoom: close under ~55 mph, 25% further out over ~60. MinSpeed 2 → 24.6, MaxSpeed 50 → 26.8 (m/s assumed), MaxDistance 262.5 → 328, `MaxiumProjectionSize` 300 → 375. `tools\make_minimap_11.ps1` | — | `3C93451EE964EEBD` |
+| `UI_11n_speedzoom_northup.zip` | 10n | superseded by 12n | 11 with north up. | — | `23FB87D2A4FC53FA` |
 | `UI_11s_speedzoom_h410.zip` / `UI_11ns_speedzoom_northup_h410.zip` | 10s / 10ns | fallback | 11 / 11n with height 410, if 512 crashes. | — | `B3E1427B8F302E27` / `FFBECF57846B7206` |
+| `UI_12_sharp.zip` | 11 | 🧪 testing (in VCCC-Minimap now) | sharper map: `MapProfileBrioHud.xml` uses the pause map's tile level 3 (8×8, load on demand) instead of 2 (4×4). `tools\make_minimap_12.ps1` | — | `A45F2E0B19CBDB2D` |
+| `UI_12n_sharp_northup.zip` | 11n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 12 with north up. | — | `AFF2830FDF5B0796` |
+| `UI_12s_sharp_h410.zip` / `UI_12ns_sharp_northup_h410.zip` | 11s / 11ns | fallback | 12 / 12n with height 410. | — | `49B3FC485640BD30` / `E58C2C2EAB27B2EA` |
 
 ## Using a build
 Copy it over the mod's file, then press **F** in `Install-Mods.cmd` (the menu shows `[update ready]`):
