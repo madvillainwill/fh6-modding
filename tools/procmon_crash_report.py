@@ -1,0 +1,173 @@
+"""Summarize a Process Monitor CSV export of a Forza Horizon 6 session, focused on how it ended.
+
+Reads the full Procmon CSV (default columns: Time of Day, Process Name, PID, Operation, Path,
+Result, Detail), keeps only forzahorizon6.exe rows, writes them to <out>_fh6.csv, and writes a
+plain-text report:
+  - how the process ended (Process Exit status, e.g. 0xC0000005 = access violation)
+  - the last files/DLLs the game touched before it ended
+  - every file from an installed mod (install records in backups\\installed) the game opened,
+    with first/last time and result
+  - which videos it opened (Bink .bk2), in order
+  - mediapc areas it probed
+
+Usage: python -I procmon_crash_report.py <procmon.csv> <out_prefix> <install-records dir>
+"""
+import csv
+import glob
+import json
+import os
+import sys
+
+GAME = 'forzahorizon6.exe'
+FILE_OPS = ('CreateFile', 'QueryOpen', 'ReadFile', 'Load Image', 'CreateFileMapping', 'QueryDirectory')
+STATUS = {
+    0xC0000005: 'access violation (read/write of bad memory)',
+    0xC0000409: 'stack buffer overrun / fail-fast (often a deliberate crash on a bad state)',
+    0xC00000FD: 'stack overflow',
+    0xC0000374: 'heap corruption',
+    0xE06D7363: 'unhandled C++ exception',
+    0x80000003: 'breakpoint',
+    0x00000000: 'normal exit',
+}
+
+
+def norm(p):
+    return p.lower().replace('/', '\\')
+
+
+def main():
+    src, prefix, recdir = sys.argv[1], sys.argv[2], sys.argv[3]
+    owners = {}   # lower-case path suffix after Content\ -> mod name
+    for f in glob.glob(os.path.join(recdir, '*.json')):
+        try:
+            rec = json.load(open(f, encoding='utf-8-sig'))
+        except Exception:
+            continue
+        for e in rec.get('Files', []):
+            owners[norm(e['RelPath'])] = rec['ModName']
+
+    rows = []
+    with open(src, encoding='utf-8-sig', errors='replace', newline='') as fh, \
+            open(prefix + '_fh6.csv', 'w', encoding='utf-8', newline='') as out:
+        r = csv.reader(fh)
+        header = next(r)
+        col = {h: i for i, h in enumerate(header)}
+        need = ['Time of Day', 'Process Name', 'Operation', 'Path', 'Result', 'Detail']
+        missing = [n for n in need if n not in col]
+        if missing:
+            raise SystemExit(f'unexpected Procmon CSV columns, missing {missing}: {header}')
+        w = csv.writer(out)
+        w.writerow(need)
+        for row in r:
+            if len(row) < len(header) or row[col['Process Name']].lower() != GAME:
+                continue
+            v = [row[col[n]] for n in need]
+            w.writerow(v)
+            rows.append(v)
+
+    lines = []
+    say = lines.append
+    say(f'Procmon report: {len(rows)} forzahorizon6.exe events (from {os.path.basename(src)})')
+    if not rows:
+        say('No forzahorizon6.exe events: the game did not run while Procmon was capturing.')
+        open(prefix + '_report.txt', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+        print('\n'.join(lines))
+        return
+    say(f'First event {rows[0][0]}, last event {rows[-1][0]}')
+
+    def rel(path):
+        p = norm(path)
+        i = p.find('\\content\\')
+        return p[i + 9:] if i >= 0 else None
+
+    # how it ended
+    say('')
+    say('== How the game ended')
+    exits = [v for v in rows if v[2] == 'Process Exit']
+    if exits:
+        d = exits[-1][5]
+        say(f'  {exits[-1][0]}  Process Exit  {d}')
+        for part in d.split(','):
+            if 'Exit Status' in part:
+                try:
+                    code = int(part.split(':')[1].strip()) & 0xFFFFFFFF
+                    say(f'  exit code 0x{code:08X}: {STATUS.get(code, "unknown code")}')
+                except ValueError:
+                    pass
+    else:
+        say('  no Process Exit event captured (capture stopped before the game ended?)')
+
+    # last things touched
+    say('')
+    say('== Last 60 file / DLL events before the end (newest last)')
+    tail = [v for v in rows if v[2] in FILE_OPS or v[2] == 'Process Exit' or v[2] == 'Thread Exit'][-60:]
+    for v in tail:
+        p = rel(v[3]) or v[3]
+        tag = f'   [{owners[rel(v[3])]}]' if rel(v[3]) in owners else ''
+        say(f'  {v[0]}  {v[2]:<17} {v[4]:<18} {p}{tag}')
+
+    # distinct files opened, newest last
+    say('')
+    say('== Last 25 distinct files opened successfully (newest last)')
+    seen, order = set(), []
+    for v in reversed(rows):
+        if v[2] == 'CreateFile' and v[4] == 'SUCCESS' and v[3] not in seen:
+            seen.add(v[3])
+            order.append(v)
+            if len(order) == 25:
+                break
+    for v in reversed(order):
+        p = rel(v[3]) or v[3]
+        tag = f'   [{owners[rel(v[3])]}]' if rel(v[3]) in owners else ''
+        say(f'  {v[0]}  {p}{tag}')
+
+    # files of installed mods
+    say('')
+    say('== Installed mods\' files the game opened (first / last time, result)')
+    stats = {}
+    for v in rows:
+        k = rel(v[3])
+        if k in owners and v[2] in ('CreateFile', 'QueryOpen', 'ReadFile', 'CreateFileMapping'):
+            s = stats.setdefault(k, [v[0], v[0], set(), 0])
+            s[1] = v[0]
+            s[2].add(v[4])
+            s[3] += 1
+    by_mod = {}
+    for k, s in stats.items():
+        by_mod.setdefault(owners[k], []).append((k, s))
+    for mod in sorted(by_mod):
+        say(f'  {mod}:')
+        for k, s in sorted(by_mod[mod], key=lambda x: x[1][0]):
+            say(f'    {s[0]} .. {s[1]}  x{s[3]:<5} {"/".join(sorted(s[2]))}  {k}')
+    unopened = sorted({m for m in owners.values()} - set(by_mod))
+    if unopened:
+        say(f'  never opened: {", ".join(unopened)}')
+
+    # videos
+    say('')
+    say('== Bink videos opened (CreateFile, in order)')
+    for v in rows:
+        if v[2] == 'CreateFile' and norm(v[3]).endswith('.bk2'):
+            p = rel(v[3]) or v[3]
+            tag = f'   [{owners[rel(v[3])]}]' if rel(v[3]) in owners else ''
+            say(f'  {v[0]}  {v[4]:<18} {p}{tag}')
+
+    # mediapc probes
+    say('')
+    say('== mediapc folders the game looked in (any result)')
+    dirs = {}
+    for v in rows:
+        k = rel(v[3])
+        if k and k.startswith('mediapc\\'):
+            d = '\\'.join(k.split('\\')[:3])
+            dirs.setdefault(d, set()).add(v[4])
+    for d in sorted(dirs):
+        say(f'  {d}  ({"/".join(sorted(dirs[d]))})')
+
+    text = '\n'.join(lines) + '\n'
+    open(prefix + '_report.txt', 'w', encoding='utf-8').write(text)
+    print(text)
+
+
+if __name__ == '__main__':
+    main()
