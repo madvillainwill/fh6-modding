@@ -13,6 +13,8 @@ The vibecheckGPS minimap: 840×342 (UI units) in the bottom-left, 1-unit black b
 ## Changes since the link_left build
 - **2026-11-14, 6 px padding:** the whole minimap block's root margin in `Controls\HUDAnnaControl.xaml` went from `Margin="-126,0,0,-55"` (tuned for a pushed-in HUD safe area) to `Margin="7,0,0,7"`. With the **default** safe area at **66% HUD** on 3840×1600, 1 UI unit ≈ 0.98 px, so the map's black border (1 unit outside the map) sits about 6 px from the left and bottom screen edges. Repacked with `tools\fzip_repack.py`; only that one entry differs from the link_left `UI.zip`.
 
+- **2026-11-14, speed zoom (checkpoint `minimap-02-speedzoom`):** 2× zoom when slow, stock zoom from about 60 mph. In `HUDAnnaControl.xaml`: `A_Double_MiniMap_MinSpeed` 2→24, `MaxSpeed` 50→27 (assumed m/s, so about 54→60 mph), `MinDistance` 500→250 (half = 2×), `MaxDistance` 700→600 (about stock at 60 mph). The game blends between the two over that speed range. Applies to both the map and its icon layer.
+
 ## Rules (from the minimap chat)
 - The game's zips need every entry's data on a 4096-byte boundary (extra field `0x1123`). Repacking with a normal zip tool crashes the game when it loads the menus.
 - Any minimap height above 380 crashed in testing (400–760). Width up to 840 is fine. Lead: the masks and border are exactly 400×380 / 800×760.
