@@ -1,0 +1,33 @@
+{
+  "_help": "Loadouts for Install-Mods.cmd (P = pick one, K = known-good). mods: names, or * for every regular mod (what A installs). except: names, or @dll for every mod that ships code. A profile that names a mod's base keeps whichever version of it you have installed (e.g. NorthUp); naming the variant switches to it.",
+  "profiles": [
+    {
+      "name": "everything",
+      "summary": "Every regular mod, DLL ones included. Offline only (FastStartup, Revolusound).",
+      "mods": ["*"]
+    },
+    {
+      "name": "online",
+      "summary": "Everything that's fine online: all the visual/UI/audio file mods, no code DLLs.",
+      "mods": ["*"],
+      "except": ["@dll"]
+    },
+    {
+      "name": "performance",
+      "summary": "Online set minus AtmosphereMax (the FPS cost). Looks stock-ish outdoors, all the UI stuff stays.",
+      "mods": ["*"],
+      "except": ["@dll", "AtmosphereMax"]
+    },
+    {
+      "name": "known-good",
+      "summary": "The set that ran crash-free on 2026-11-15 (current builds of each). Back to safe in one key.",
+      "mods": ["VCCC-DarkMode", "VCCC-Minimap", "AtmosphereMax", "RosySunsets", "NoVignette", "FastStartup",
+               "SilentStartMenu", "VCCC-StartScreenVideo", "VCCC-LoadingScreens", "VCCC-LoadingLogo"]
+    },
+    {
+      "name": "vanilla",
+      "summary": "Nothing installed: every original file back (same as U).",
+      "mods": []
+    }
+  ]
+}

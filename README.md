@@ -27,6 +27,8 @@ The menu finds the game by itself and shows the folder at the top. Wrong install
 | number | install / remove / switch that mod (shows a preview first) |
 | `A` / `A!` | install everything except options (`!` = no questions) |
 | `F` / `F!` | fix anything a game repair or update undid, or install updated mods (`!` = no questions) |
+| `P` | profiles: *everything* / *online* (no DLL mods) / *performance* (online minus AtmosphereMax) / *known-good* / *vanilla*. Shows the plan, one question (`1!` = none) |
+| `K` / `K!` | back to the known-good set in one key |
 | `U` | remove everything, originals back |
 
 ## Mods
@@ -36,7 +38,7 @@ Top to bottom: must-have → optional QoL (same order as the menu).
 |---|---|
 | `VCCC-DarkMode` | dark glass UI theme |
 | `VCCC-DarkMode-Dim` | *option:* DarkMode + darker picture tiles |
-| `VCCC-Minimap` | vibecheckGPS minimap: 551×614, sharpest map tiles the game has, close zoom under 60 mph / 25% out above, small black arrow, purple friends, white players (black borders) |
+| `VCCC-Minimap` | vibecheckGPS minimap: 551×614, sharpest map tiles the game has, close zoom under 60 mph / 25% out above, small black arrow, purple friends, white players (black borders), neon-pink chase around the edge, glowing GPS tag with sparks |
 | `VCCC-Minimap-NorthUp` | *option:* same map, north always up |
 | `Revolusound` | RevoluSound 2.0.1 car audio (code DLL loader: keep it offline). Not in Git (licence): grab it from Nexus #56 |
 | `AtmosphereMax` | grass, fog, god rays, flares, rain, dust (rebased onto current game files). Heavy on FPS |
@@ -44,6 +46,7 @@ Top to bottom: must-have → optional QoL (same order as the menu).
 | `NoVignette` | no dark screen corners |
 | `FastStartup` | skips the black-screen hold on the intro (code DLL: keep it offline) |
 | `SilentStartMenu` | mutes the start-screen music |
+| `VCCC-SkillHUD` | skill chain in one fixed spot: entries cross-fade instead of sliding, no wobble |
 | `VCCC-StartScreenVideo` | custom welcome video (21:9, fills 3840×1600) |
 | `VCCC-LoadingScreens` | that video on every loading screen |
 | `VCCC-LoadingLogo` | spinning loading logo on a black disc with a neon pink ring, top-right corner |
@@ -56,6 +59,8 @@ Colours, sizes and graphics are kept as plain, commented values in small build s
 | What | Where |
 |---|---|
 | minimap size, zoom, arrow and dot colours/sizes | `tools\make_minimap_10.ps1` … `_13` (one value per line) |
+| minimap chase / GPS tag / sparks (colours, lap time, count) | `tools\make_minimap_14.py` (`PINK`, `lap`, `range(1, 19)`) |
+| loadouts | `mods\profiles.json` (names, `*` = everything, `@dll` = code mods) |
 | menu dimming strength | `tools\make_darkmode_dim.ps1 -Dim 140 -DimFocused 110` |
 | loading-logo size, ring colour, position | `tools\make_loadinglogo_xaml.ps1 -Size 225 -RingColor '#FFFF2BD6' -MarginPx 4` |
 | welcome / loading video | `tools\render_welcome.py` with your own screenshots, then `tools\encode_welcome.ps1` |

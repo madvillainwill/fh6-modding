@@ -156,7 +156,7 @@ function Show-Blockers($mod, $blockers) {
     Write-Host "Remove $($owners -join ', ') first (pick it by number), then try again. Nothing was changed." -ForegroundColor Yellow
 }
 
-function Switch-One($from, $to) {
+function Switch-One($from, $to, [switch]$Yes) {
     Write-Host ''
     Write-Host "== Switch $($from.Name) -> $($to.Name) ==" -ForegroundColor Cyan
     if ($to.Description) { Write-Host "  $($to.Description)" -ForegroundColor DarkGray }
@@ -168,7 +168,7 @@ function Switch-One($from, $to) {
     try { Assert-ModDeployable $cfg $to.Path }
     catch { Write-Host "$($to.Name) can't be installed: $($_.Exception.Message)" -ForegroundColor Yellow; Write-Host "Nothing was changed; $($from.Name) stays installed." -ForegroundColor Yellow; return }
     Write-Host "These are two versions of the same mod; only one can be installed. $($from.Name) is removed (originals restored), then $($to.Name) is installed."
-    if (-not (Confirm-YesNo "Switch to $($to.Name)?")) { Write-Host 'Skipped.'; return }
+    if (-not $Yes -and -not (Confirm-YesNo "Switch to $($to.Name)?")) { Write-Host 'Skipped.'; return }
     & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $from.Name @cfgArgs | ForEach-Object { "  $_" }
     if (Test-Path -LiteralPath (Join-Path (Get-InstallRecordDir $cfg) "$($from.Name).json")) {
         Write-Host "$($from.Name) couldn't be removed completely (see above), so $($to.Name) was not installed." -ForegroundColor Yellow
@@ -190,6 +190,103 @@ function Remove-One($mod) {
     Write-Host "== Remove $($mod.Name) ==" -ForegroundColor Cyan
     if (-not (Confirm-YesNo "Remove $($mod.Name) and restore the original files?")) { Write-Host 'Skipped.'; return }
     & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $mod.Name @cfgArgs | ForEach-Object { "  $_" }
+}
+
+# ---- profiles (loadouts): mods\profiles.json ----
+function Get-Profiles {
+    $f = Join-Path $ModsPath 'profiles.json'
+    if (-not (Test-Path -LiteralPath $f)) { return @() }
+    try { @((Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).profiles | Where-Object { $_.name }) }
+    catch { Write-Host "profiles.json can't be read: $($_.Exception.Message)" -ForegroundColor Yellow; @() }
+}
+
+function Get-ProfilePlan($prof, $mods) {
+    # What applying $prof would do: Remove (installed, not wanted), Switch (other version of a wanted
+    # mod installed), Install (wanted, not installed), Reinstall (wanted, undone by the game or updated).
+    $names = @($prof.mods | ForEach-Object { [string]$_ })
+    $except = @($prof.except | ForEach-Object { [string]$_ })
+    $usable = @($mods | Where-Object { -not $_.Retired })
+    $wanted = @($usable | Where-Object {
+        ($names -contains $_.Name -or ($names -contains '*' -and -not $_.VariantOf -and -not $_.OptIn)) -and
+        $except -notcontains $_.Name -and -not ($except -contains '@dll' -and $_.HasDll)
+    })
+    $unknown = @($names | Where-Object { $_ -ne '*' -and -not ($usable | Where-Object Name -eq $_) })
+    $desired = @{}
+    foreach ($w in $wanted) {
+        # a named variant beats its base
+        if (-not $desired.ContainsKey($w.Group) -or $w.VariantOf) { $desired[$w.Group] = $w }
+    }
+    foreach ($g in @($desired.Keys)) {
+        $d = $desired[$g]
+        if ($d.VariantOf) { continue }
+        # the profile only names the base: keep another version you already have (e.g. NorthUp, Dim)
+        $have = $usable | Where-Object { $_.Group -eq $g -and $_.Name -ne $d.Name -and $_.State -ne 'available' } | Select-Object -First 1
+        if ($have) { $desired[$g] = $have }
+    }
+    $plan = [pscustomobject]@{ Remove = @(); Switch = @(); Install = @(); Reinstall = @(); Unknown = $unknown }
+    foreach ($m in $mods | Where-Object { $_.State -ne 'available' }) {
+        $d = $desired[$m.Group]
+        if (-not $d) { $plan.Remove += $m }
+        elseif ($d.Name -ne $m.Name) { $plan.Switch += [pscustomobject]@{ From = $m; To = $d } }
+    }
+    foreach ($d in $desired.Values | Sort-Object Order, Name) {
+        if ($plan.Switch | Where-Object { $_.To.Name -eq $d.Name }) { continue }
+        if ($d.State -eq 'available') { $plan.Install += $d }
+        elseif ($d.State -eq 'broken') { $plan.Reinstall += $d }
+    }
+    $plan
+}
+
+function Test-PlanEmpty($plan) {
+    -not ($plan.Remove.Count + $plan.Switch.Count + $plan.Install.Count + $plan.Reinstall.Count)
+}
+
+function Show-Plan($plan) {
+    foreach ($m in $plan.Remove) { Write-Host "  - remove    $($m.Name)" -ForegroundColor Yellow }
+    foreach ($s in $plan.Switch) { Write-Host "  ~ switch    $($s.From.Name) -> $($s.To.Name)" -ForegroundColor Cyan }
+    foreach ($m in $plan.Install) { Write-Host ("  + install   {0}{1}" -f $m.Name, $(if ($m.HasDll) { '   (DLL: offline only)' } else { '' })) -ForegroundColor Green }
+    foreach ($m in $plan.Reinstall) { Write-Host "  * reinstall $($m.Name)" -ForegroundColor Cyan }
+    foreach ($n in $plan.Unknown) { Write-Host "  ? $n isn't in mods\ (skipped)" -ForegroundColor DarkYellow }
+}
+
+function Invoke-Profile($prof, $mods, [switch]$Yes) {
+    Write-Host ''
+    Write-Host "== Profile: $($prof.name) ==" -ForegroundColor Cyan
+    if ($prof.summary) { Write-Host "  $($prof.summary)" -ForegroundColor DarkGray }
+    $plan = Get-ProfilePlan $prof $mods
+    if (Test-PlanEmpty $plan) { Show-Plan $plan; Write-Host '  Already set up like this. Nothing to do.' -ForegroundColor Green; return }
+    Show-Plan $plan
+    if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { Write-Host 'Close Forza Horizon 6 first. Nothing was changed.' -ForegroundColor Yellow; return }
+    if (-not $Yes -and -not (Confirm-YesNo "Apply profile $($prof.name)?")) { Write-Host 'Skipped.'; return }
+    # removals first, so installs never trip over files a removed mod still owns
+    foreach ($m in $plan.Remove) {
+        Write-Host ''; Write-Host "== Remove $($m.Name) ==" -ForegroundColor Cyan
+        Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $m.Name @cfgArgs | ForEach-Object { "  $_" } }
+    }
+    foreach ($s in $plan.Switch) { Invoke-Safely { Switch-One $s.From $s.To -Yes } }
+    foreach ($m in $plan.Install) { Invoke-Safely { Install-One $m -Yes } }
+    foreach ($m in $plan.Reinstall) { Invoke-Safely { Reinstall-One $m -Yes } }
+    $left = Get-ProfilePlan $prof @(Get-ModList)
+    if (Test-PlanEmpty $left) { Write-Host ''; Write-Host "Profile $($prof.name) is in place." -ForegroundColor Green }
+    else { Write-Host ''; Write-Host "Not everything went through; still to do:" -ForegroundColor Yellow; Show-Plan $left }
+}
+
+function Select-Profile($mods) {
+    $profiles = @(Get-Profiles)
+    if (-not $profiles) { Write-Host 'No profiles (mods\profiles.json).' -ForegroundColor Yellow; return }
+    Write-Host ''
+    Write-Host '  -- profiles '.PadRight(64, '-') -ForegroundColor DarkCyan
+    for ($i = 0; $i -lt $profiles.Count; $i++) {
+        $p = $profiles[$i]
+        $now = if (Test-PlanEmpty (Get-ProfilePlan $p $mods)) { '   <- what you have now' } else { '' }
+        Write-Host (' {0,2}) {1}{2}' -f ($i + 1), $p.name, $now) -ForegroundColor $(if ($now) { 'Green' } else { 'Gray' })
+        if ($p.summary) { Write-Host "       $($p.summary)" -ForegroundColor DarkGray }
+    }
+    $a = "$(Read-Host 'Profile number (add ! to skip the question, Enter = back)')".Trim()
+    if ($a -notmatch '^(\d+)(!?)$') { return }
+    $n = [int]$Matches[1]
+    if ($n -lt 1 -or $n -gt $profiles.Count) { Write-Host 'No profile with that number.' -ForegroundColor Yellow; return }
+    Invoke-Profile $profiles[$n - 1] $mods -Yes:($Matches[2] -eq '!')
 }
 
 function Invoke-Safely([scriptblock]$Action) {
@@ -250,6 +347,7 @@ while ($true) {
     Write-Host ''
     Write-Host '  number = install / remove / reinstall that mod'
     Write-Host '  A = install all not-installed (skips options)    A! = same, no questions    U = remove all    Q = quit'
+    Write-Host '  P = profiles (everything / online / performance / known-good / vanilla)    K = back to known-good'
     if ($brokenCount) { Write-Host "  F = reinstall/update the $brokenCount that need it    F! = same, no questions" -ForegroundColor Cyan }
     $choice = Read-Host 'Choice'
     if ($null -eq $choice) { break }   # input ended (piped or closed)
@@ -282,6 +380,12 @@ while ($true) {
     } elseif ($choice -match '^f!?$' -and $brokenCount) {
         $yes = $choice -match '!'
         foreach ($m in $mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired }) { Invoke-Safely { Reinstall-One $m -Yes:$yes } }
+    } elseif ($choice -match '^p$') {
+        Invoke-Safely { Select-Profile $mods }
+    } elseif ($choice -match '^k!?$') {
+        $kg = Get-Profiles | Where-Object name -eq 'known-good' | Select-Object -First 1
+        if ($kg) { Invoke-Safely { Invoke-Profile $kg $mods -Yes:($choice -match '!') } }
+        else { Write-Host 'No "known-good" profile in mods\profiles.json.' -ForegroundColor Yellow }
     } elseif ($choice -match '^u$') {
         Invoke-Safely {
             if (Confirm-YesNo 'Remove ALL installed mods and restore originals?') {
