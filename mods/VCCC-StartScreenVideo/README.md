@@ -23,8 +23,8 @@ Custom welcome / start-screen video (behind "Welcome, …" and the Continue / Op
 ```powershell
 python -I tools\render_welcome.py Z:\sitegfx\wwelcomescreen work\welcome\master_v3_clean.mp4   # clean master (--scale 0.25 for a quick preview)
 python -I tools\make_badge.py Z:\sitegfx\wwelcomescreen\wmark.png work\welcome\badge.png --crop 1261:805:89:6 --font C:/Windows/Fonts/segoesc.ttf --layers work\welcome\badge
-python -I tools\badge_fx.py work\welcome\master_v3_clean.mp4 work\welcome\final_v3_fx.mp4 --base work\welcome\badge_base.png --neon work\welcome\badge_neon.png
-.\tools\encode_welcome.ps1 -Master work\welcome\final_v3_fx.mp4 -OutDir work\welcome\out_v3 -LowPriority   # 1080p + 4K Bink via RAD Video Tools
+python -I tools\badge_fx.py work\welcome\master_v3_clean.mp4 work\welcome\final_v4_fx.mp4 --base work\welcome\badge_base.png --neon work\welcome\badge_neon.png
+.\tools\encode_welcome.ps1 -Master work\welcome\final_v4_fx.mp4 -OutDir work\welcome\out_v4 -LowPriority   # 1080p + 4K Bink via RAD Video Tools
 ```
 `encode_welcome.ps1` also takes `-BinkOnly` (reuse the mp4s), `-Bink hd|4k` (one file only) and `-LowPriority` (while the game runs).
 
@@ -34,3 +34,6 @@ Use `Install-Mods.cmd` (shows `[update ready]` after the files change; press **F
 .\scripts\Deploy-Mod.ps1 -ModPath .\mods\VCCC-StartScreenVideo -Reinstall
 .\scripts\Restore-Vanilla.ps1 -ModName VCCC-StartScreenVideo
 ```
+
+## v4 (2026-11-15): stronger mascot FX
+Same video as v3, with the badge effects turned up in `tools\badge_fx.py`: a pink aura that breathes around her silhouette (and dips with the sign's flicker), 30 embers instead of 14 (bigger, brighter, rising higher) and 30 glints instead of 16 (bigger). v3 stays in `work\welcome\out_v3\`. Untested in game.

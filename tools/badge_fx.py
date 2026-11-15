@@ -2,6 +2,7 @@
 particle effects, composited onto the 4K master by ffmpeg.
 
 Layers, back to front:
+  0. aura         - soft pink glow hugging her silhouette, breathing (v4)
   1. neon embers  - soft pink/cyan glows drifting up from the plaque, behind her
   2. badge base   - mascot + plaque + outline (static)
   3. neon sign    - the "vibecheck" sign, with an occasional real-tube flicker
@@ -35,6 +36,24 @@ PINK = np.array([255, 40, 150], np.float32) / 255
 HOT = np.array([255, 120, 200], np.float32) / 255
 CYAN = np.array([60, 232, 255], np.float32) / 255
 WHITE = np.array([255, 250, 255], np.float32) / 255
+
+# v4 ("more intense"): v3 values in comments
+N_EMBERS, N_GLINTS = 30, 30           # 14, 16
+EMBER_ALPHA, EMBER_R = 1.0, (2.4, 2.6)  # 0.85, (1.8, 1.6): radius = a + b * seed
+EMBER_RISE = (80, 170)                # (60, 120): rise = a + b * seed
+GLINT_SIZE = (7.0, 8.0)               # (5.0, 5.0)
+AURA_SIGMA, AURA_LO, AURA_HI = 7.0, 0.30, 0.80   # new: glow around her, opacity breathes LO..HI
+AURA_CYCLES = 55 * SLOW // 2          # whole number per loop -> ~0.5 Hz at any SLOW
+
+
+def blur(a, sigma):
+    """Separable gaussian blur of a 2-D array (numpy only)."""
+    r = int(3 * sigma)
+    k = np.exp(-np.arange(-r, r + 1) ** 2 / (2 * sigma * sigma)).astype(np.float32)
+    k /= k.sum()
+    a = np.pad(a, r)
+    a = np.apply_along_axis(lambda v: np.convolve(v, k, 'valid'), 1, a)
+    return np.apply_along_axis(lambda v: np.convolve(v, k, 'valid'), 0, a)
 
 
 def load_rgba(path):
@@ -127,17 +146,25 @@ def main():
     rng = np.random.default_rng(20261114)
     # embers: each repeats k times per loop (whole number -> seamless); visible for part of each cycle
     embers = []
-    for i in range(14):
+    for i in range(N_EMBERS):
         k = int(rng.integers(9, 15)) * SLOW
         embers.append(dict(k=k, phase=rng.random(), life=rng.uniform(0.6, 0.9),
                            seeds=rng.random((k, 6))))
     # glints: short twinkles around the plaque and along its neon edge
     glints = []
-    for i in range(16):
+    for i in range(N_GLINTS):
         k = int(rng.integers(14, 24)) * SLOW
         glints.append(dict(k=k, phase=rng.random(), life=rng.uniform(0.22, 0.36),
                            seeds=rng.random((k, 5))))
     colors = [PINK, HOT, CYAN]
+
+    # aura: her silhouette (badge alpha above the plaque), blurred, in layer coordinates
+    sil = base[..., 3].copy()
+    sil[py - oy:, :] = 0                            # not the plaque: it has its own neon edge
+    aura_full = np.zeros((LAYER_H, LAYER_W), np.float32)
+    aura_full[oy:oy + bh_, ox:ox + bw_] = sil
+    aura_a = np.clip(blur(aura_full, AURA_SIGMA) * 2.2, 0, 1)
+    aura_rgb = np.broadcast_to(PINK * 0.6 + HOT * 0.4, (LAYER_H, LAYER_W, 3))
 
     total_frames = int(round(TOTAL * FPS_NUM / FPS_DEN))
     if args.preview_seconds:
@@ -155,6 +182,10 @@ def main():
         t = (args.start_seconds + f * FPS_DEN / FPS_NUM) % TOTAL
         layer = np.zeros((LAYER_H, LAYER_W, 4), np.float32)
 
+        # 0. aura (behind everything): breathes, and flares with the sign's flicker
+        breath = 0.5 - 0.5 * math.cos(2 * math.pi * AURA_CYCLES * t / TOTAL)
+        over(layer, aura_rgb, aura_a * (AURA_LO + (AURA_HI - AURA_LO) * breath) * min(flicker(t), 1.0))
+
         # 1. embers (behind her): rise from the plaque top, sway, fade in and out
         acc = np.zeros((LAYER_H, LAYER_W, 3), np.float32)
         acc_a = np.zeros((LAYER_H, LAYER_W), np.float32)
@@ -167,11 +198,11 @@ def main():
             s = e['seeds'][cycle]
             p = u / e['life']                                   # 0..1 through this ember's life
             x0 = px + 8 + s[0] * (pw - 16)
-            rise = 60 + s[1] * 120
+            rise = EMBER_RISE[0] + s[1] * EMBER_RISE[1]
             cx = x0 + math.sin(p * math.pi * (1.2 + s[2]) + s[3] * 6.28) * (6 + 8 * s[4])
             cy = py - 2 - p * rise
             fade = math.sin(math.pi * p) ** 1.5
-            add_glow(acc, acc_a, cx, cy, 1.8 + 1.6 * s[5], colors[int(s[2] * 3) % 3], 0.85 * fade, yy, xx)
+            add_glow(acc, acc_a, cx, cy, EMBER_R[0] + EMBER_R[1] * s[5], colors[int(s[2] * 3) % 3], EMBER_ALPHA * fade, yy, xx)
         a = np.clip(acc_a, 0, 1)
         over(layer, np.where(acc_a[..., None] > 0, acc / np.maximum(acc_a[..., None], 1e-6), 0), a)
 
@@ -206,8 +237,8 @@ def main():
             else:
                 cx = px - 10 + s[1] * (pw + 20)
                 cy = py - 34 + s[2] * (ph + 40)    # lowest centre stays ~5 px inside the frame
-            size = 5.0 + 5.0 * s[3]
-            add_star(acc, acc_a, cx, cy, size, colors[int(s[4] * 3) % 3], 0.95 * env, yy, xx)
+            size = GLINT_SIZE[0] + GLINT_SIZE[1] * s[3]
+            add_star(acc, acc_a, cx, cy, size, colors[int(s[4] * 3) % 3], env, yy, xx)
         a = np.clip(acc_a, 0, 1)
         over(layer, np.where(acc_a[..., None] > 0, acc / np.maximum(acc_a[..., None], 1e-6), 0), a)
 
