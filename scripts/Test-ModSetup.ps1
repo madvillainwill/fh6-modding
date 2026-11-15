@@ -1,0 +1,139 @@
+<#
+.SYNOPSIS
+  Read-only check of the whole mod setup. Changes nothing, and is safe while the game runs.
+    1. Every installed mod's files are in the game folder exactly as deployed; reports pending mod updates.
+    2. No game file is claimed by two install records.
+    3. Every replaced original has its backup in backups\vanilla.
+    4. Every loose .xaml/.xml in the game's mediapc parses.
+    5. Every .zip in mediapc has the game's layout (4096-byte alignment, 0x1123 field, CRCs) and its XAML parses (tools\verify_zip.py).
+    6. Every .bk2 in mediapc has a Bink 2 header (frames, size).
+    7. Files in mediapc that no install record owns.
+    8. The same XAML and zip checks on every mod folder, so a staged update or an uninstalled option is checked before it goes in.
+  Ends with a PASS/FAIL line.
+#>
+[CmdletBinding()]
+param([string]$ConfigPath)
+$ErrorActionPreference = 'Stop'
+. "$PSScriptRoot\FH6.Common.ps1"
+$cfg = Get-FH6Config $ConfigPath
+$root = Split-Path $PSScriptRoot -Parent
+$game = $cfg.GamePath
+$mp = Join-Path $game 'mediapc'
+$fails = New-Object System.Collections.Generic.List[string]
+$warns = New-Object System.Collections.Generic.List[string]
+function Fail($m) { $fails.Add($m); Write-Host "  FAIL $m" -ForegroundColor Red }
+function Warn($m) { $warns.Add($m); Write-Host "  note $m" -ForegroundColor Yellow }
+function Head($m) { Write-Host ''; Write-Host "== $m" -ForegroundColor Cyan }
+
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$stockUi = $null
+function Get-StockText($path) {
+    # the game's own copy of a loose ...\mediapc\UI\<rest> file: entry <rest> in media\UI.zip
+    if ($path -notmatch '\\mediapc\\UI\\(.+)$') { return $null }
+    $rest = $Matches[1] -replace '\\', '/'
+    if (-not $script:stockUi) { $script:stockUi = [IO.Compression.ZipFile]::OpenRead((Join-Path $game 'media\UI.zip')) }
+    $e = $script:stockUi.Entries | Where-Object { $_.FullName -ieq $rest } | Select-Object -First 1
+    if (-not $e) { return $null }
+    $r = New-Object IO.StreamReader($e.Open()); try { $r.ReadToEnd() } finally { $r.Close() }
+}
+$script:lenient = 0
+function Test-XmlFile($path) {
+    # The game's XAML is often not strict XML (its parser tolerates duplicate attributes etc.),
+    # so a parse error only counts when the game's own copy of that file parses.
+    try { [xml]([IO.File]::ReadAllText($path)) | Out-Null; return $true } catch { $err = $_.Exception.Message }
+    $stock = Get-StockText $path
+    $stockOk = $false
+    if ($stock) { try { [xml]$stock | Out-Null; $stockOk = $true } catch { } }
+    if ($stockOk) { Fail "XML does not parse but the game's copy does: $path ($err)"; return $false }
+    $script:lenient++; return $true
+}
+function Get-StockZip($zipPath) {
+    # ...\mediapc\<rest>.zip  ->  <game>\media\<rest>.zip
+    if ($zipPath -match '\\mediapc\\(.+\.zip)$') { $s = Join-Path $game ('media\' + $Matches[1]); if (Test-Path -LiteralPath $s) { return $s } }
+    $null
+}
+function Get-BinkInfo($path) {
+    $fs = [IO.File]::OpenRead($path)
+    try { $b = New-Object byte[] 44; [void]$fs.Read($b, 0, 44) } finally { $fs.Close() }
+    [pscustomobject]@{
+        Sig = [Text.Encoding]::ASCII.GetString($b, 0, 3); Frames = [BitConverter]::ToUInt32($b, 8)
+        W = [BitConverter]::ToUInt32($b, 20); H = [BitConverter]::ToUInt32($b, 24)
+        Fps = [BitConverter]::ToUInt32($b, 28) / [math]::Max(1, [BitConverter]::ToUInt32($b, 32))
+        Audio = [BitConverter]::ToUInt32($b, 40)
+    }
+}
+$python = (Get-Command python -ErrorAction SilentlyContinue).Source
+function Test-Zips($zips) {
+    if (-not $zips) { return }
+    if (-not $python) { Warn 'python not found, zip layout not checked'; return }
+    foreach ($z in $zips) {
+        $base = Get-StockZip $z.FullName
+        $zargs = if ($base) { @('--baseline', $base, $z.FullName) } else { @($z.FullName) }
+        $out = & $python -I (Join-Path $root 'tools\verify_zip.py') @zargs 2>&1
+        foreach ($l in $out) { if ("$l" -match '^FAIL|^     ') { Fail "$l" } else { Write-Host "  $l" } }
+    }
+}
+
+Write-Host "Game folder: $game"
+if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { Write-Host '(game is running: fine, this only reads)' -ForegroundColor DarkGray }
+
+Head '1. Installed mods match what was deployed'
+$records = @(Get-InstallRecords $cfg)
+foreach ($r in $records) {
+    $h = Get-ModHealth $cfg $r
+    if ($h.Ok) { Write-Host ("  OK   {0} ({1} files)" -f $r.ModName, @($r.Files).Count) }
+    elseif ($h.UpdateOnly) { Warn ("{0}: update staged, not installed yet ({1} file(s): {2})" -f $r.ModName, @($h.Problems).Count, (($h.Problems | Select-Object -First 3 | ForEach-Object { "$($_.Issue) $($_.RelPath)" }) -join '; ')) }
+    else { foreach ($p in $h.Problems | Where-Object Issue -in 'missing', 'changed') { Fail "$($r.ModName): $($p.Issue) $($p.RelPath)" } }
+    if (-not (Test-Path -LiteralPath $r.Source)) { Warn "$($r.ModName): its mod folder $($r.Source) is gone" }
+}
+
+Head '2. No file claimed by two mods'
+$owner = @{}
+foreach ($r in $records) { foreach ($f in $r.Files) {
+    $k = $f.RelPath.ToLower()
+    if ($owner.ContainsKey($k)) { Fail "$($f.RelPath) is in both $($owner[$k]) and $($r.ModName)" } else { $owner[$k] = $r.ModName }
+} }
+Write-Host "  $($owner.Count) game files owned by $($records.Count) mods"
+
+Head '3. Backups of replaced originals'
+$vanilla = Join-Path $cfg.BackupRoot 'vanilla'
+$replaced = @($records | ForEach-Object { $m = $_.ModName; $_.Files | Where-Object Action -eq 'Replaced' | ForEach-Object { [pscustomobject]@{ Mod = $m; RelPath = $_.RelPath } } })
+foreach ($x in $replaced) { if (-not (Test-Path -LiteralPath (Join-Path $vanilla $x.RelPath))) { Fail "$($x.Mod): no backup for $($x.RelPath)" } }
+Write-Host "  $($replaced.Count) replaced file(s) checked"
+
+Head '4. Loose XAML/XML in the game''s mediapc'
+$xmls = @(Get-ChildItem -LiteralPath $mp -Recurse -File -Include *.xaml, *.xml -ErrorAction SilentlyContinue)
+$okX = @($xmls | Where-Object { Test-XmlFile $_.FullName }).Count
+Write-Host "  $okX of $($xmls.Count) parse"
+
+Head '5. Game zips in mediapc'
+Test-Zips @(Get-ChildItem -LiteralPath $mp -Recurse -File -Filter *.zip -ErrorAction SilentlyContinue)
+
+Head '6. Bink videos in mediapc'
+foreach ($v in Get-ChildItem -LiteralPath $mp -Recurse -File -Filter *.bk2 -ErrorAction SilentlyContinue) {
+    $i = Get-BinkInfo $v.FullName
+    $rel = Get-RelativePath $game $v.FullName
+    if ($i.Sig -ne 'KB2') { Fail "$rel is not Bink 2 ($($i.Sig))" }
+    else { Write-Host ("  OK   {0}: {1}x{2}, {3} frames, {4:N2} fps, {5} audio track(s)" -f $rel, $i.W, $i.H, $i.Frames, $i.Fps, $i.Audio) }
+}
+
+Head '7. Files in mediapc no mod owns'
+$stray = @(Get-ChildItem -LiteralPath $mp -Recurse -File -ErrorAction SilentlyContinue | Where-Object { -not $owner.ContainsKey((Get-RelativePath $game $_.FullName).ToLower()) })
+if ($stray) {
+    $stray | Group-Object { Split-Path (Get-RelativePath $game $_.FullName) -Parent } | ForEach-Object { Warn ("{0}: {1} file(s) not from any install record" -f $_.Name, $_.Count) }
+} else { Write-Host '  none' }
+foreach ($odd in 'media\mediapc', 'mediapc.rar') { if (Test-Path -LiteralPath (Join-Path $game $odd)) { Warn "$odd exists (not from Deploy-Mod; see notes)" } }
+
+Head '8. Mod folders (installed or not)'
+foreach ($m in Get-ChildItem (Join-Path $root 'mods') -Directory) {
+    $mx = @(Get-ChildItem -LiteralPath $m.FullName -Recurse -File -Include *.xaml, *.xml)
+    $okM = @($mx | Where-Object { Test-XmlFile $_.FullName }).Count
+    if ($mx) { Write-Host ("  {0}: {1} of {2} XAML/XML parse" -f $m.Name, $okM, $mx.Count) }
+    Test-Zips @(Get-ChildItem -LiteralPath $m.FullName -Recurse -File -Filter *.zip)
+}
+
+if ($script:stockUi) { $script:stockUi.Dispose() }
+Write-Host ''
+Write-Host "($script:lenient loose XAML file(s) aren't strict XML, same as the game's own copies)" -ForegroundColor DarkGray
+if ($fails.Count) { Write-Host "FAIL: $($fails.Count) problem(s), $($warns.Count) note(s)" -ForegroundColor Red; exit 1 }
+Write-Host "PASS ($($warns.Count) note(s))" -ForegroundColor Green

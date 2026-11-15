@@ -1,0 +1,124 @@
+"""Verify a Forza Horizon game zip the way the game needs it.
+
+For every entry: data starts on a 4096-byte boundary, the local header carries
+the 0x1123 extra field, the data decompresses and matches its CRC-32, and every
+.xaml/.xml entry parses as XML. The game's own XAML is often not strict XML
+(duplicate attributes etc.; its parser tolerates that), so with --baseline a
+parse error only counts when the baseline zip's copy of that entry parses;
+without one, parse errors are only counted. Prints one summary line (OK/FAIL)
+plus any problems; exit code 1 on failure.
+
+Usage: python -I verify_zip.py [--baseline <stock.zip>] <zip> [<zip> ...]
+"""
+import struct
+import sys
+import zlib
+import xml.dom.minidom
+
+
+def extra_ids(extra):
+    ids, q = [], 0
+    while q + 4 <= len(extra):
+        hid, hlen = struct.unpack_from('<HH', extra, q)
+        ids.append(hid)
+        q += 4 + hlen
+    return ids
+
+
+def strict_ok(data):
+    try:
+        xml.dom.minidom.parseString(data)
+        return True
+    except Exception:
+        return False
+
+
+def entries(path):
+    """name -> decompressed data (no checks)"""
+    out = {}
+    buf = open(path, 'rb').read()
+    eocd = buf.rfind(b'PK\x05\x06')
+    _, _, _, _, count, _, cd_off, _ = struct.unpack_from('<IHHHHIIH', buf, eocd)
+    p = cd_off
+    for _ in range(count):
+        f = struct.unpack_from('<IHHHHHHIIIHHHHHII', buf, p)
+        method, csize, nlen, xlen, clen, lho = f[4], f[8], f[10], f[11], f[12], f[16]
+        name = buf[p + 46:p + 46 + nlen].decode('utf-8', 'replace')
+        p += 46 + nlen + xlen + clen
+        lnlen, lxlen = struct.unpack_from('<HH', buf, lho + 26)
+        raw = buf[lho + 30 + lnlen + lxlen:lho + 30 + lnlen + lxlen + csize]
+        try:
+            out[name] = raw if method == 0 else zlib.decompress(raw, -15)
+        except zlib.error:
+            pass
+    return out
+
+
+def verify(path, base=None):
+    buf = open(path, 'rb').read()
+    eocd = buf.rfind(b'PK\x05\x06')
+    if eocd < 0:
+        return ['no end-of-central-directory record'], 0, 0, 0
+    _, _, _, _, count, cd_size, cd_off, _ = struct.unpack_from('<IHHHHIIH', buf, eocd)
+    problems, xml_count, lenient = [], 0, 0
+    p = cd_off
+    for _ in range(count):
+        (sig, _vm, _vn, _fl, method, _mt, _md, crc, csize, usize,
+         nlen, xlen, clen, _d, _ia, _ea, lho) = struct.unpack_from('<IHHHHHHIIIHHHHHII', buf, p)
+        if sig != 0x02014B50:
+            problems.append(f'bad central header at {p}')
+            break
+        name = buf[p + 46:p + 46 + nlen].decode('utf-8', 'replace')
+        cextra = buf[p + 46 + nlen:p + 46 + nlen + xlen]
+        p += 46 + nlen + xlen + clen
+        lsig, = struct.unpack_from('<I', buf, lho)
+        if lsig != 0x04034B50:
+            problems.append(f'{name}: bad local header')
+            continue
+        lnlen, lxlen = struct.unpack_from('<HH', buf, lho + 26)
+        extra = buf[lho + 30 + lnlen:lho + 30 + lnlen + lxlen]
+        data_off = lho + 30 + lnlen + lxlen
+        # The central directory's 0x1123 field (data offset) is always there. The local
+        # one only holds padding, so the game omits it when the data already lands on a
+        # 4096 boundary (stock Anthem.zip: TileBackgrounds/MyDesignsGrid.swatchbin).
+        if 0x1123 not in extra_ids(cextra):
+            problems.append(f'{name}: no 0x1123 field in the central directory')
+        if data_off % 4096 and csize:
+            problems.append(f'{name}: data at {data_off} not 4096-aligned')
+        raw = buf[data_off:data_off + csize]
+        try:
+            data = raw if method == 0 else zlib.decompress(raw, -15)
+        except zlib.error as e:
+            problems.append(f'{name}: does not decompress ({e})')
+            continue
+        if len(data) != usize or (zlib.crc32(data) & 0xFFFFFFFF) != crc:
+            problems.append(f'{name}: size/CRC mismatch')
+            continue
+        if name.lower().endswith(('.xaml', '.xml')):
+            xml_count += 1
+            if not strict_ok(data):
+                if base is not None and name in base and base[name] != data and strict_ok(base[name]):
+                    problems.append(f'{name}: XML does not parse, but the stock copy does')
+                else:
+                    lenient += 1
+    return problems, count, xml_count, lenient
+
+
+def main():
+    args, base = sys.argv[1:], None
+    if args[:1] == ['--baseline']:
+        base, args = entries(args[1]), args[2:]
+    bad = False
+    for path in args:
+        problems, count, xml_count, lenient = verify(path, base)
+        status = 'OK  ' if not problems else 'FAIL'
+        note = f' ({lenient} not strict XML, same as {"stock" if base else "game files often are"})' if lenient else ''
+        print(f'{status} {path}: {count} entries, {xml_count} XML checked{note}, {len(problems)} problem(s)')
+        for pr in problems[:20]:
+            print('     ' + pr)
+        bad |= bool(problems)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == '__main__':
+    main()

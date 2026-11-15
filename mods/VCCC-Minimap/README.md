@@ -1,6 +1,6 @@
 # VCCC-Minimap
 
-The vibecheckGPS minimap: 840×342 (UI units) in the bottom-left, 1-unit black border, 80% opacity with hard edges, rotates with the car. LINK button above the map on the left, chat (max 6 lines) above that, vibecheckGPS tag inside the map's bottom-left. Silver dots for other players, yellow for friends and convoy.
+The vibecheckGPS minimap (build 09): 680×410 in the bottom-left, zoomed in about 8× vs stock with a steady zoom, rotates with the car. You are a black arrow; friends and convoy are big green dots, other players silver. 1-unit black border, 80% opacity, LINK button and chat above the map.
 
 - **Author:** built in the VCCC minimap chat on top of "Enhanced Minimap HUD + FullScreen Loading" (Nexus author to be credited).
 - **Source:** extracted from `VCCC_mediapc_link_left.zip` (last known good, 2026-11-14). Originals in `work\VCCC_link_left\`.
@@ -16,6 +16,7 @@ The vibecheckGPS minimap: 840×342 (UI units) in the bottom-left, 1-unit black b
 - **2026-11-14, speed zoom (checkpoint `minimap-02-speedzoom`):** 2× zoom when slow, stock zoom from about 60 mph. In `HUDAnnaControl.xaml`: `A_Double_MiniMap_MinSpeed` 2→24, `MaxSpeed` 50→27 (assumed m/s, so about 54→60 mph), `MinDistance` 500→250 (half = 2×), `MaxDistance` 700→600 (about stock at 60 mph). The game blends between the two over that speed range. Applies to both the map and its icon layer. (It had no visible effect; neither did FOV in 02b.)
 
 - **2026-11-14, builds 05–08:** see `builds\minimap\BUILDS.md` for every build. Now in the mod: **08** — map 680×410, zoomed in about 2.7× vs stock (`MaxiumProjectionSize` 900; this is the setting that actually zooms), you = black 50% triangle arrow that turns with the car, friends + convoy green and 1.5× bigger. North-up version: **VCCC-Minimap-NorthUp** (install one or the other; the menu switches between them).
+- **2026-11-15, build 09:** 08 zoomed out about 3× once you drove off and stayed there. `MaxiumProjectionSize` 900→300 caps that at about the standing-still view, so the zoom holds steady. `UI_09w_gentle.zip` (450) allows a little zoom-out if you prefer.
 
 ## Rules (from the minimap chat)
 - The game's zips need every entry's data on a 4096-byte boundary (extra field `0x1123`). Repacking with a normal zip tool crashes the game when it loads the menus.
