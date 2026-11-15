@@ -6,9 +6,10 @@ Every `UI.zip` build of `mods\VCCC-Minimap\mediapc\UI.zip`, in order. Each build
 |---|---|---|---|---|
 | `UI_00_linkleft.zip` | ✅ good | original VCCC link_left build | `minimap-00-linkleft-good` | `EA728F91CCF3E4E7` |
 | `UI_01_pad6.zip` | ✅ good | `HUDAnnaControl.xaml`: root margin `-126,0,0,-55` → `7,0,0,7` (6 px padding at 66% HUD, default safe area) | `minimap-01-pad6-good` | `DF87A8A9EF17C2CB` |
-| `UI_02_speedzoom.zip` | 🧪 testing (in the mod now) | `HUDAnnaControl.xaml`: MinSpeed 2→24, MaxSpeed 50→27, MinDistance 500→250, MaxDistance 700→600 (2× zoom below ~54 mph, stock-level from ~60) | `minimap-02-speedzoom` | `9C2CFEE6D2C637BD` |
-| `UI_03_blackdot.zip` | ⏳ built, untested | `MapIncludeHudVehicles.xml`: free-roam player arrow → black circle (vehicle-atlas circle at 1,0, `ColourPrimary` r0 g0 b0 a255, standard player-marker size) | — | `68677D6847F23FBD` |
-| `UI_04_logo.zip` | ⏳ built, untested | `Loading.xaml`: `A_Spinner` moved out of the HUD-scaled scene box to the screen root (real bottom-right corner, 10-unit margin). `Shared_LoadingScreens.xaml`: logo video 150×150 → 300×300 | — | `0C3768EF7D992834` |
+| `UI_02_speedzoom.zip` | ❌ no visible effect (in the mod now; loads fine) | `HUDAnnaControl.xaml`: MinSpeed 2→24, MaxSpeed 50→27, MinDistance 500→250, MaxDistance 700→600. The minimap camera seems to ignore or override Min/MaxDistance (the pause-map camera honours them). | `minimap-02-speedzoom` | `9C2CFEE6D2C637BD` |
+| `UI_02b_fovzoom.zip` | ⏳ built, untested (probe) | vs 02: distance back to stock 500/700; `MinFOV` 55→27.5, so the lens narrows to ~2× zoom below ~54 mph and returns to 55° by ~60 mph (speed band 24→27 kept) | — | `DB260F1B26F28F4C` |
+| `UI_03_blackdot.zip` | ⏳ built, untested | `MapIncludeHudVehicles.xml`: free-roam player arrow → black circle (vehicle-atlas circle at 1,0, `ColourPrimary` r0 g0 b0 a255, standard player-marker size). Built on 02; rebuild on whichever zoom build works. | — | `68677D6847F23FBD` |
+| `UI_04_logo.zip` | ⏳ built, untested | `Loading.xaml`: `A_Spinner` moved out of the HUD-scaled scene box to the screen root (real bottom-right corner, 10-unit margin). `Shared_LoadingScreens.xaml`: logo video 150×150 → 300×300. Built on 03. | — | `0C3768EF7D992834` |
 
 ## Using a build
 Copy it over the mod's file, then press **F** in `Install-Mods.cmd` (the menu shows `[update ready]`):
