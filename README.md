@@ -38,7 +38,7 @@ Top to bottom: must-have → optional QoL (same order as the menu).
 |---|---|
 | `VCCC-DarkMode` | dark glass UI theme |
 | `VCCC-DarkMode-Dim` | *option:* DarkMode + darker picture tiles |
-| `VCCC-Minimap` | vibecheckGPS minimap: 551×614, sharpest map tiles the game has, close zoom under 60 mph / 25% out above, small black arrow, purple friends, white players (black borders), neon-pink chase around the edge, glowing GPS tag with sparks |
+| `VCCC-Minimap` | vibecheckGPS minimap: 551×614, sharpest map tiles the game has, close zoom under 60 mph / 25% out above, small black arrow, purple friends, white players (black borders), soft pink edge glow while ForzaLink is open, glowing GPS tag with sparks |
 | `VCCC-Minimap-NorthUp` | *option:* same map, north always up |
 | `VCCC-CarArrow` | your map arrow becomes a little top-down car (GTA style) |
 | `Revolusound` | RevoluSound 2.0.1 car audio (code DLL loader: keep it offline). Not in Git (licence): grab it from Nexus #56 |

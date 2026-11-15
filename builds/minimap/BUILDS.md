@@ -36,10 +36,13 @@ Every `UI.zip` build of `mods\VCCC-Minimap\mediapc\UI.zip`. Each changes only wh
 | `UI_14_fx.zip` | 13 | superseded by 15 (untested in game) | FX pass, same size/zoom/icons as 13: GPS tag in **Horizon_A** leaning like the HUD italics, "GPS" neon pink with a breathing glow; **18** brighter, bigger pink/white/lavender sparks (was 10 faint); thin **neon-pink chase** lapping the map edge every 4.2 s (55%, full while ForzaLink/quick chat is open). `tools\make_minimap_14.py` | `minimap-14-fx` | `E6BCADF17A3DABCC` |
 | `UI_14n_fx_northup.zip` | 13n | superseded by 15n | 14 with north up. | `minimap-14-fx` | `4BE820F82260BB71` |
 | `UI_14s_fx_h512.zip` / `UI_14ns_fx_northup_h512.zip` | 13s / 13ns | fallback | 14 / 14n with height 512. | — | `0DC1C567B89E9B4E` / `81B2F3A6BEBF542D` |
-| `UI_15_rebased.zip` | 14 | 🧪 testing (in VCCC-Minimap now) | **Rebased onto the current game** (same look as 14). Built from the stock UI.zip: our 7 rewritten files kept, 11 small edits re-applied, the other ~37 old pre-Drift-Attack copies dropped, which brings back the Drift Attack rivals HUD and the new evolving-world roads. The 28 changed `Anthem.zip` textures now ship loose (`mediapc\UI\Textures\Anthem\HUD\ANNA\`) instead of a whole stale `Anthem.zip`. `tools\make_minimap_15.py` | `minimap-15-rebased` | `9B772A520AC5B787` |
-| `UI_15n_rebased_northup.zip` | 14n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 15 with north up. | `minimap-15-rebased` | `2EA8835D3E2AB2A7` |
+| `UI_15_rebased.zip` | 14 | tested 2026-11-15: chase too busy -> 16 | **Rebased onto the current game** (same look as 14). Built from the stock UI.zip: our 7 rewritten files kept, 11 small edits re-applied, the other ~37 old pre-Drift-Attack copies dropped, which brings back the Drift Attack rivals HUD and the new evolving-world roads. The 28 changed `Anthem.zip` textures now ship loose (`mediapc\UI\Textures\Anthem\HUD\ANNA\`) instead of a whole stale `Anthem.zip`. `tools\make_minimap_15.py` | `minimap-15-rebased` | `9B772A520AC5B787` |
+| `UI_15n_rebased_northup.zip` | 14n | superseded by 16n | 15 with north up. | `minimap-15-rebased` | `2EA8835D3E2AB2A7` |
 | `UI_15s_rebased_h512.zip` / `UI_15ns_rebased_northup_h512.zip` | 14s / 14ns | fallback | 15 / 15n with height 512. | — | `697516D085822976` / `FDE07C0CB76636B4` |
 
+| `UI_16_glow.zip` | 15 | 🧪 testing (in VCCC-Minimap now) | The always-on chase is gone. A soft neon-pink inner glow (4 stroke layers, 2-14 units) fades in while ForzaLink / quick chat is open (0.25 s) and out after (0.6 s). `tools\make_minimap_16.py` | `minimap-16-glow` | `76951B6BC9D39501` |
+| `UI_16n_glow_northup.zip` | 15n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 16 with north up. | `minimap-16-glow` | `14693B02A496595A` |
+| `UI_16s_glow_h512.zip` / `UI_16ns_glow_northup_h512.zip` | 15s / 15ns | fallback | 16 / 16n with height 512. | — | `8F80626D79C07982` / `DE4B1917C2A43284` |
 ## Using a build
 Copy it over the mod's file, then press **F** in `Install-Mods.cmd` (the menu shows `[update ready]`):
 ```powershell
