@@ -75,6 +75,31 @@ def main():
         return
     say(f'First event {rows[0][0]}, last event {rows[-1][0]}')
 
+    # what was installed (install records) and what wasn't (mods\ folders without a record)
+    installed = {}
+    for f in glob.glob(os.path.join(recdir, '*.json')):
+        try:
+            rec = json.load(open(f, encoding='utf-8-sig'))
+            installed[rec['ModName']] = (len(rec.get('Files', [])), rec.get('InstalledAt', '')[:16])
+        except Exception:
+            pass
+    say('')
+    say('== Installed mods at report time (name, files, installed)')
+    for m in sorted(installed):
+        say(f'  {m:<26} {installed[m][0]:>4}  {installed[m][1]}')
+    modsdir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(recdir))), 'mods')
+    others = []
+    for d in sorted(os.listdir(modsdir)) if os.path.isdir(modsdir) else []:
+        if d in installed or not os.path.isdir(os.path.join(modsdir, d)):
+            continue
+        try:
+            if json.load(open(os.path.join(modsdir, d, 'mod.json'), encoding='utf-8-sig')).get('retired'):
+                continue
+        except Exception:
+            pass
+        others.append(d)
+    say(f'  not installed: {", ".join(others) if others else "(none)"}')
+
     def rel(path):
         p = norm(path)
         i = p.find('\\content\\')
