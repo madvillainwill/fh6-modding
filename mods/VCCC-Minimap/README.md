@@ -1,6 +1,6 @@
 # VCCC-Minimap
 
-The vibecheckGPS minimap (build 13): 551×614, sharper map tiles in the bottom-left, close zoom under ~55 mph and 25% further out over ~60, rotates with the car. You: small black arrow; friends/convoy: purple dots with a black border; other players: white dots with a black border. LINK button and chat above the map.
+The vibecheckGPS minimap (build 14): 551×614, sharper map tiles in the bottom-left, close zoom under ~55 mph and 25% further out over ~60, rotates with the car. You: small black arrow; friends/convoy: purple dots with a black border; other players: white dots with a black border. LINK button and chat above the map. Neon-pink chase lapping the map edge (brighter while ForzaLink is open), bold italic GPS tag with a pink glow and rising sparks.
 
 - **Author:** built in the VCCC minimap chat on top of "Enhanced Minimap HUD + FullScreen Loading" (Nexus author to be credited).
 - **Source:** extracted from `VCCC_mediapc_link_left.zip` (last known good, 2026-11-14). Originals in `work\VCCC_link_left\`.
@@ -18,7 +18,7 @@ The vibecheckGPS minimap (build 13): 551×614, sharper map tiles in the bottom-l
 - **2026-11-14, builds 05–08:** see `builds\minimap\BUILDS.md` for every build. Now in the mod: **08** — map 680×410, zoomed in about 2.7× vs stock (`MaxiumProjectionSize` 900; this is the setting that actually zooms), you = black 50% triangle arrow that turns with the car, friends + convoy green and 1.5× bigger. North-up version: **VCCC-Minimap-NorthUp** (install one or the other; the menu switches between them).
 - **2026-11-15, build 09:** 08 zoomed out about 3× once you drove off and stayed there. `MaxiumProjectionSize` 900→300 caps that at about the standing-still view, so the zoom holds steady. `UI_09w_gentle.zip` (450) allows a little zoom-out if you prefer.
 
-- **2026-11-15, builds 10-11:** map 612×512, arrow halved, white/purple dots with black borders (10); speed zoom close/far around 60 mph (11); sharper map tiles from the pause map's level (12); taller/narrower, smaller dots with thin borders (13). Map tiles: the game's highest level is 3 (8×8 tiles of 1024², 8192² for the whole map, BC1); 12+ already uses it. Fallbacks with height 410: `UI_11s_speedzoom_h410.zip`. See `builds\minimap\BUILDS.md`.
+- **2026-11-15, builds 10-11:** map 612×512, arrow halved, white/purple dots with black borders (10); speed zoom close/far around 60 mph (11); sharper map tiles from the pause map's level (12); taller/narrower, smaller dots with thin borders (13); FX pass: Horizon_A italic GPS tag with pink glow, 18 sparks, pink chase border (14). Map tiles: the game's highest level is 3 (8×8 tiles of 1024², 8192² for the whole map, BC1); 12+ already uses it. Fallbacks with height 410: `UI_11s_speedzoom_h410.zip`. See `builds\minimap\BUILDS.md`.
 
 ## Rules (from the minimap chat)
 - The game's zips need every entry's data on a 4096-byte boundary (extra field `0x1123`). Repacking with a normal zip tool crashes the game when it loads the menus.
