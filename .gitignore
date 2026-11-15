@@ -12,3 +12,6 @@ desktop.ini
 
 # Python bytecode
 __pycache__/
+
+# Big video payloads (GitHub rejects files over 100 MB); see each mod's README for the source
+mods/VCCC-StartScreenVideo/**/*.bk2
