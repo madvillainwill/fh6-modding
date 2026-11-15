@@ -15,7 +15,7 @@ The menu finds the game by itself and shows the folder at the top. Wrong install
 | Key | Does |
 |---|---|
 | number | install / remove / switch that mod (shows a preview first) |
-| `A` | install everything except options and opt-in mods |
+| `A` | install everything except options |
 | `F` | fix anything a game repair or update undid, or install updated mods |
 | `U` | remove everything, originals back |
 
@@ -33,10 +33,8 @@ The menu finds the game by itself and shows the folder at the top. Wrong install
 | `VCCC-StartScreenVideo` | custom welcome video (21:9, fills 3840×1600) |
 | `VCCC-LoadingScreens` | same video on all loading screens (silent) |
 | `RosySunsets` | pinker, warmer sunrises/sunsets |
-| `NoVignette` / `-Soft` | *opt-in:* no / half-strength dark screen corners |
-| `AtmosphereMax` / `-BloomOff` | *opt-in:* grass, fog, god rays, flares, rain, dust. Heavy on FPS |
-| `AM-DynamicPost` | *opt-in:* AtmosphereMax's vignette/tonemap presets |
-| `BrakeHeat` | *opt-in:* realistic brake heat (third-party, encrypted, keep offline) |
+| `NoVignette` | no dark screen corners |
+| `AtmosphereMax` | grass, fog, god rays, flares, rain, dust (rebased onto current game files). Heavy on FPS |
 
 Each mod folder has a README with details. Big videos and third-party files (AtmosphereMax, BrakeHeat) aren't in Git, so those mods only show up in the menu if you have the files locally (rebuild steps are in their READMEs).
 
