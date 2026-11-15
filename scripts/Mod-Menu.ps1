@@ -39,6 +39,7 @@ function Get-ModList {
         $optIn = $false
         $retired = $false
         $meta = Join-Path $_.FullName 'mod.json'
+        $j = $null
         if (Test-Path -LiteralPath $meta) {
             try {
                 $j = Get-Content -LiteralPath $meta -Raw | ConvertFrom-Json
@@ -48,9 +49,10 @@ function Get-ModList {
                 if ($j.retired) { $retired = [bool]$j.retired }
             } catch { }
         }
-        $desc = ''
+        # mod.json { "summary": "one sentence" } is the menu line; otherwise the README's first line
+        $desc = if ($j -and $j.summary) { [string]$j.summary } else { '' }
         $readme = Join-Path $_.FullName 'README.md'
-        if (Test-Path -LiteralPath $readme) {
+        if (-not $desc -and (Test-Path -LiteralPath $readme)) {
             $desc = Get-Content -LiteralPath $readme -Encoding UTF8 | Where-Object { $_.Trim() -and $_ -notmatch '^#' } | Select-Object -First 1
         }
         $rec = $records[$_.Name]
@@ -191,16 +193,32 @@ function Invoke-Safely([scriptblock]$Action) {
     catch { Write-Host ''; Write-Host "Stopped: $($_.Exception.Message)" -ForegroundColor Red }
 }
 
+$banner = @(
+    '   __  ____   __  _____ ___  ____  _____   _    ',
+    '  |  \/  \ \ / / |  ___/ _ \|  _ \|__  /  / \   ',
+    '  | |\/| |\ V /  | |_ | | | | |_) | / /  / _ \  ',
+    '  | |  | | | |   |  _|| |_| |  _ < / /_ / ___ \ ',
+    '  |_|  |_| |_|   |_|   \___/|_| \_\/____/_/   \_\'
+)
+function Get-Tier([int]$order) {
+    # menu sections, by mod.json "order"
+    if ($order -lt 30) { 'core' } elseif ($order -lt 50) { 'big stuff' } elseif ($order -lt 70) { 'visual tweaks' } else { 'qol + extras' }
+}
+
 while ($true) {
     $mods = @(Get-ModList)
     $running = [bool](Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)
     Write-Host ''
-    Write-Host '=========== FH6 mods ===========' -ForegroundColor Cyan
-    Write-Host "Game folder: $($cfg.GamePath)"
+    foreach ($l in $banner) { Write-Host $l -ForegroundColor Magenta }
+    Write-Host '   FH6 mod installer  //  install, remove, revert: one key each' -ForegroundColor DarkGray
+    Write-Host "   game: $($cfg.GamePath)" -ForegroundColor DarkGray
     if ($running) { Write-Host 'Forza Horizon 6 is running. Close it before installing or removing mods.' -ForegroundColor Yellow }
     Write-Host ''
+    $lastTier = $null
     for ($i = 0; $i -lt $mods.Count; $i++) {
         $m = $mods[$i]
+        $tier = Get-Tier $m.Order
+        if ($tier -ne $lastTier) { Write-Host ''; Write-Host ("  -- {0} " -f $tier).PadRight(64, '-') -ForegroundColor DarkCyan; $lastTier = $tier }
         if ($m.Retired) { $label = '[installed]      '; $color = 'DarkYellow' }
         else { switch ($m.State) {
             'installed' { $label = '[installed]      '; $color = 'Green' }
@@ -210,7 +228,7 @@ while ($true) {
         $suffix = if ($m.VariantOf) { "   (option for $($m.VariantOf))" } else { '' }
         if ($m.OptIn) { $suffix += '   (opt-in)' }
         if ($m.Retired) { $suffix = '   (retired)' }
-        Write-Host ('  {0}) {1} {2}{3}' -f ($i + 1), $label, $m.Name, $suffix) -ForegroundColor $color
+        Write-Host (' {0,2}) {1} {2}{3}' -f ($i + 1), $label, $m.Name, $suffix) -ForegroundColor $color
         $sibling = if ($m.State -eq 'available') { Get-InstalledSibling $m $mods } else { $null }
         if ($m.Retired) {
             $alt = if ($m.VariantOf) { "; or pick $($m.VariantOf) or another version of it to switch" } else { '' }
@@ -221,9 +239,8 @@ while ($true) {
             $n = @($m.Problems).Count
             if ($m.UpdateOnly) { Write-Host ("       {0} file(s) changed in the mod since you installed it" -f $n) -ForegroundColor Cyan }
             else { Write-Host ("       {0} file(s) undone by a game repair or update" -f $n) -ForegroundColor Yellow }
-        } elseif ($m.Description) {
-            Write-Host ('       ' + $m.Description) -ForegroundColor DarkGray
         }
+        if ($m.Description -and -not $m.Retired) { Write-Host ('       ' + $m.Description) -ForegroundColor DarkGray }
     }
     $brokenCount = @($mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired }).Count
     Write-Host ''
