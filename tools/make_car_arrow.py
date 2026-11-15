@@ -1,0 +1,151 @@
+"""VCCC-CarArrow: your minimap/pause-map arrow becomes a top-down car (GTA style).
+
+The arrow is atlas slot (5,0) of the map icon sheet (MapIncludeSharedResources:
+atlas_4x4 = 8x4 slots; mapincludeatlaslocations: pos_local_player x=5 y=0), i.e. a
+128x128 cell in the 1024x512 sheet and 256x256 in the 2048x1024 hires sheet. The
+sheets are BC7 (swatchbin format 6). Only that cell's blocks are re-encoded
+(tools/bc7.py, mode 5/6); every other block stays byte-identical.
+
+Same colour scheme as the stock arrow: white body (the game tints it with the
+arrow colour, black in VCCC-Minimap), black outline, black wheels, see-through
+windows so it still reads as a car when tinted black. Nose points up (= where the car
+points; TransformIconOrientation turns it).
+
+python -I tools/make_car_arrow.py [--preview work/cararrow]
+"""
+import os
+import struct
+import subprocess
+import sys
+import zipfile
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bc7  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TEX = r'E:\XBOX\Forza Horizon 6\Content\media\UI\Textures'
+ENTRY = 'icons/MapIcons/ForteMapIconSheet.swatchbin'
+SHEETS = [  # (stock zip, mod output path relative to the mod folder, cell size)
+    (os.path.join(TEX, 'data_bound', 'Horizon_Map.zip'),
+     r'mediapc\UI\Textures\data_bound\Horizon_Map\icons\MapIcons\ForteMapIconSheet.swatchbin', 128),
+    (os.path.join(TEX, 'hires', 'data_bound', 'Horizon_Map.zip'),
+     r'mediapc\UI\Textures\hires\data_bound\Horizon_Map\icons\MapIcons\ForteMapIconSheet.swatchbin', 256),
+]
+SLOT = (5, 0)
+MOD = os.path.join(ROOT, 'mods', 'VCCC-CarArrow')
+SS = 4   # supersampling
+
+
+def sd_round_rect(x, y, cx, cy, hw, hh, r):
+    qx, qy = np.abs(x - cx) - (hw - r), np.abs(y - cy) - (hh - r)
+    return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+
+
+def sd_trapezoid(x, y, cy, hh, top_hw, bot_hw, r):
+    # vertical trapezoid centred on x=0.5, half-height hh, half-widths at its top/bottom
+    t = np.clip((y - (cy - hh)) / (2 * hh), 0, 1)
+    hw = top_hw + (bot_hw - top_hw) * t
+    qx, qy = np.abs(x - 0.5) - hw + r, np.abs(y - cy) - hh + r
+    return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+
+
+def draw(size):
+    n = size * SS
+    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
+    rgb = np.zeros((n, n, 3))
+    a = np.zeros((n, n))
+
+    def put(mask, colour, alpha=1.0):
+        nonlocal rgb, a
+        m = mask.astype(float) * alpha
+        rgb = rgb * (1 - m[..., None]) + np.array(colour, float)[None, None] * m[..., None]
+        a = a * (1 - m) + m
+
+    def window(mask, alpha):
+        # see-through glass: dark, and the map shows through (so it reads even when tinted black)
+        nonlocal rgb, a
+        m = mask.astype(float)
+        rgb = rgb * (1 - m[..., None])
+        a = a * (1 - m) + alpha * m
+
+    outline = 0.024
+    # sports-car plan: tapered nose, wider rear haunches, cabin in the middle
+    nose = sd_trapezoid(x, y, 0.30, 0.15, 0.112, 0.150, 0.075)
+    rear = sd_round_rect(x, y, 0.5, 0.61, 0.158, 0.275, 0.09)
+    body = np.minimum(nose, rear)
+    for wy, wx_off in ((0.32, 0.150), (0.72, 0.158)):                          # wheels poking out
+        for wx in (0.5 - wx_off, 0.5 + wx_off):
+            put(sd_round_rect(x, y, wx, wy, 0.042, 0.072, 0.026) < 0, (0, 0, 0))
+    put(body < outline, (0, 0, 0))                                             # outline
+    put(body < 0, (255, 255, 255))                                             # body
+    window(sd_trapezoid(x, y, 0.42, 0.058, 0.100, 0.124, 0.022) < 0, 0.30)    # windshield
+    window(sd_trapezoid(x, y, 0.725, 0.036, 0.118, 0.100, 0.016) < 0, 0.30)   # rear window
+    # box-filter down (premultiplied), then un-premultiply
+    pm = rgb * a[..., None]
+    pm = pm.reshape(size, SS, size, SS, 3).mean((1, 3))
+    al = a.reshape(size, SS, size, SS).mean((1, 3))
+    col = np.where(al[..., None] > 0, pm / np.maximum(al[..., None], 1e-6), 0)
+    out = np.zeros((size, size, 4), np.uint8)
+    out[..., :3] = np.clip(np.round(col), 0, 255)
+    out[..., 3] = np.clip(np.round(al * 255), 0, 255)
+    out[out[..., 3] == 0, :3] = 0                    # transparent = black: keeps BC7 edges clean
+    return out
+
+
+def splice(sheet, cell, size):
+    W, H = struct.unpack_from('<II', sheet, 76)
+    if sheet[:4] != b'burG' or sheet[0x5B] != 6 or len(sheet) != 140 + W * H:
+        raise SystemExit('icon sheet is not the expected 1 byte/pixel BC7 swatchbin')
+    if W // 8 != size:
+        raise SystemExit(f'sheet {W}x{H}: slot size {W // 8} != {size}')
+    out = bytearray(sheet)
+    bw = W // 4
+    x0, y0 = SLOT[0] * size, SLOT[1] * size
+    worst = 0
+    for by in range(size // 4):
+        for bx in range(size // 4):
+            blk = cell[by * 4:by * 4 + 4, bx * 4:bx * 4 + 4]
+            enc = bc7.encode_best(blk)
+            worst = max(worst, int(np.abs(bc7.decode_block(enc).astype(int) - blk).max()))
+            o = 140 + (((y0 // 4) + by) * bw + (x0 // 4) + bx) * 16
+            out[o:o + 16] = enc
+    return bytes(out), worst
+
+
+def main():
+    prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
+    for zpath, rel, size in SHEETS:
+        stock = zipfile.ZipFile(zpath).read(ENTRY)
+        cell = draw(size)
+        data, worst = splice(stock, cell, size)
+        # everything outside the cell is untouched
+        changed = sum(1 for i in range(140, len(data), 16) if data[i:i + 16] != stock[i:i + 16])
+        dst = os.path.join(MOD, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        open(dst, 'wb').write(data)
+        print(f'{rel}: {size}x{size} cell, {changed} of {(size // 4) ** 2} blocks re-encoded, max BC7 error {worst}/255')
+        if prev:
+            import swatch_view
+            x0 = SLOT[0] * size
+            dec = swatch_view.decode_region(data, x0, 0, size, size)
+            # tinted previews: white (as stored), black (VCCC-Minimap), neon pink
+            tiles = []
+            for tint in ((255, 255, 255), (0, 0, 0), (255, 43, 214)):
+                t = dec.astype(float)
+                t[..., :3] = t[..., :3] * np.array(tint) / 255
+                bg = np.empty_like(t[..., :3]); bg[:] = (120, 140, 110)       # map-ish green
+                al = t[..., 3:4] / 255
+                tiles.append((t[..., :3] * al + bg * (1 - al)).astype(np.uint8))
+            img = np.concatenate(tiles, 1)
+            h, w = img.shape[:2]
+            png = os.path.join(prev, f'car_{size}.png')
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-i', '-',
+                            '-vf', f'scale={w * (512 // size)}:{h * (512 // size)}:flags=neighbor', '-frames:v', '1', png],
+                           input=img.tobytes(), check=True)
+            print('preview', png)
+
+
+if __name__ == '__main__':
+    main()
