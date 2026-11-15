@@ -23,7 +23,13 @@ if ($ConfigPath) { $cfgArgs.ConfigPath = $ConfigPath }
 function Get-ModList {
     $records = @{}
     foreach ($r in Get-InstallRecords $cfg) { $records[$r.ModName] = $r }
-    Get-ChildItem -LiteralPath $ModsPath -Directory | Sort-Object Name | ForEach-Object {
+    Get-ChildItem -LiteralPath $ModsPath -Directory | ForEach-Object {
+        # Install order comes from mods\<Name>\mod.json ({ "order": 10 }); lower installs first.
+        $order = 1000
+        $meta = Join-Path $_.FullName 'mod.json'
+        if (Test-Path -LiteralPath $meta) {
+            try { $o = (Get-Content -LiteralPath $meta -Raw | ConvertFrom-Json).order; if ($null -ne $o) { $order = [int]$o } } catch { }
+        }
         $desc = ''
         $readme = Join-Path $_.FullName 'README.md'
         if (Test-Path -LiteralPath $readme) {
@@ -33,6 +39,7 @@ function Get-ModList {
         $health = if ($rec) { Get-ModHealth $cfg $rec } else { $null }
         $state = if (-not $rec) { 'available' } elseif ($health.Ok) { 'installed' } else { 'broken' }
         [pscustomobject]@{
+            Order       = $order
             Name        = $_.Name
             Path        = $_.FullName
             State       = $state
@@ -41,7 +48,7 @@ function Get-ModList {
             HasDll      = [bool](Get-ChildItem -LiteralPath $_.FullName -Recurse -File -ErrorAction SilentlyContinue |
                                  Where-Object { $_.Extension -in '.dll', '.asi', '.exe' })
         }
-    }
+    } | Sort-Object Order, Name
 }
 
 function Confirm-YesNo([string]$Question) {
@@ -120,7 +127,7 @@ while ($true) {
     Write-Host ''
     Write-Host '  number = install / remove / reinstall that mod'
     $fix = if ($brokenCount) { "    F = reinstall all that need it ($brokenCount)" } else { '' }
-    Write-Host "  A = install all not-installed    U = remove all installed$fix    Q = quit"
+    Write-Host "  A = install all not-installed (top to bottom)    U = remove all installed$fix    Q = quit"
     $choice = (Read-Host 'Choice').Trim()
     if ($null -eq $choice -or $choice -match '^(q|quit|exit)$') { break }
 

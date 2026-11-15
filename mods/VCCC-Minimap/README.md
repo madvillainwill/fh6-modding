@@ -1,0 +1,30 @@
+# VCCC-Minimap
+
+The vibecheckGPS minimap: 840×342 (UI units) in the bottom-left, 1-unit black border, 80% opacity with hard edges, rotates with the car. LINK button above the map on the left, chat (max 6 lines) above that, vibecheckGPS tag inside the map's bottom-left. Silver dots for other players, yellow for friends and convoy.
+
+- **Author:** built in the VCCC minimap chat on top of "Enhanced Minimap HUD + FullScreen Loading" (Nexus author to be credited).
+- **Source:** extracted from `VCCC_mediapc_link_left.zip` (last known good, 2026-11-14). Originals in `work\VCCC_link_left\`.
+- **Installs to:**
+  - `mediapc\UI.zip`: a complete replacement for the game's `media\UI.zip`. The main minimap edit is `Controls\HUDAnnaControl.xaml`; it also carries the Enhanced Minimap base edits and the loading-screen XAML (`Resources\Anthem\Shared_LoadingScreens.xaml`, `Scenes\Anthem\Loading.xaml`).
+  - `mediapc\UI\Textures\Anthem.zip`: a complete replacement for `media\UI\Textures\Anthem.zip`, with 7 minimap masks/border and 21 ForzaLink list-item textures changed.
+  - `mediapc\UI\Textures\HiRes\Anthem\HUD\ANNA\`: 29 loose 4K versions of those textures.
+- **Contains no code.**
+
+## Rules (from the minimap chat)
+- The game's zips need every entry's data on a 4096-byte boundary (extra field `0x1123`). Repacking with a normal zip tool crashes the game when it loads the menus.
+- Any minimap height above 380 crashed in testing (400–760). Width up to 840 is fine. Lead: the masks and border are exactly 400×380 / 800×760.
+- Launch with Accessibility first and let "Syncing data…" finish; pressing Continue mid-sync crashes even clean builds.
+
+## Known issue: built from an older game version
+Both zips replace the game's whole archive, and both were built from game files that predate the Drift Attack update:
+- `UI.zip`: 51 files differ from the current game, but many are just older versions. 13 current files reference Drift Attack and none of the build's copies do (e.g. `HUDRivalsEverywhereControl.xaml`, 72 references; `MapIncludeMainAmbientGameplay.xml`, 35).
+- `Anthem.zip`: 4 Drift Attack textures are missing (`HUD\Drift_Attack_Chevron`, `Notification_DriftAttack`, `Notification_DriftAttack_Seasonal`, `RP_DriftAttack`).
+
+This can break or crash anything Drift Attack related in game. The fix is to ship only the real edits as loose files on top of the current game's archives instead of whole old zips.
+
+## Install / remove
+Use `Install-Mods.cmd`, or:
+```powershell
+.\scripts\Deploy-Mod.ps1 -ModPath .\mods\VCCC-Minimap
+.\scripts\Restore-Vanilla.ps1 -ModName VCCC-Minimap
+```

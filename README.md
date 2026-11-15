@@ -14,13 +14,18 @@ Installed mods stay installed across launches. If a game repair or update undoes
 
 ## Mods included
 
-| Mod | What it does | Installs to |
-|---|---|---|
-| `FastStartup` | Skips the black-screen hold behind the Turn 10 / Microsoft intro; F8 skips it manually | next to `forzahorizon6.exe` (contains a DLL: play offline only) |
-| `SilentStartMenu` | Mutes the music on the Continue / Options screen | replaces one bank in `media\audio\fmodbanks\` (original backed up) |
-| `RosySunsets` | Pinker, warmer sunrises and sunsets (also tints daytime clouds and turns light rays pink) | `mediapc\colourgrades\`, `mediapc\TimeOfDay\` |
+Listed in install order (set by each mod's `mod.json`; `A` in the menu installs top to bottom):
 
-Each mod's folder has a README with what it changes, compatibility notes and how to remove it.
+| # | Mod | What it does | Installs to |
+|---|---|---|---|
+| 10 | `FastStartup` | Skips the black-screen hold behind the Turn 10 / Microsoft intro; F8 skips it manually | next to `forzahorizon6.exe` (contains a DLL: play offline only) |
+| 20 | `SilentStartMenu` | Mutes the music on the Continue / Options screen | replaces one bank in `media\audio\fmodbanks\` (original backed up) |
+| 30 | `VCCC-DarkMode` | DARKMODE 1.4.1 dark theme (patched for the VCCC minimap layout) + blanked festival intro videos | `mediapc\UI\...` loose files |
+| 40 | `VCCC-Minimap` | vibecheckGPS minimap: 840×342 bottom-left, LINK + 6-line chat above, silver/yellow player dots | `mediapc\UI.zip`, `mediapc\UI\Textures\...` |
+| 50 | `VCCC-LoadingLogo` | Custom spinning vibecheck loading logo | `mediapc\UI\videos\` |
+| 60 | `RosySunsets` | Pinker, warmer sunrises and sunsets (also tints daytime clouds and turns light rays pink) | `mediapc\colourgrades\`, `mediapc\TimeOfDay\` |
+
+Each mod's folder has a README with what it changes, compatibility notes and how to remove it. The VCCC mods come from the last known good minimap build (`VCCC_mediapc_link_left.zip`); their READMEs flag that `UI.zip`, `Anthem.zip` and parts of DarkMode were built from game files older than the Drift Attack update.
 
 ## Credits
 This project builds upon programming, modifications and scripts released by **TigerHix**, **MadMERCY** and **TheBlackHand666**, integrating their work with my own tooling, installation fixes and refinements. The mods themselves are theirs, and full credit belongs to them; please visit the original pages and give them an endorsement.
@@ -30,6 +35,8 @@ This project builds upon programming, modifications and scripts released by **Ti
 | Fast Startup (ACTUALLY Skips Intro Videos - No Black Screen) | **TigerHix** | [Nexus Mods #522](https://www.nexusmods.com/forzahorizon6/mods/522) · [source on GitHub](https://github.com/TigerHix/fh6_fastboot) |
 | Silent Startup - Completely Silent Start Menu | **MadMERCY** | [Nexus Mods #255](https://www.nexusmods.com/forzahorizon6/mods/255) |
 | Rosy Sunsets And Sunrises | **TheBlackHand666** | [Nexus Mods #1682](https://www.nexusmods.com/forzahorizon6/mods/1682) |
+| DARKMODE 1.4.1 (in VCCC-DarkMode) | *to be credited* | Nexus Mods |
+| Enhanced Minimap HUD + FullScreen Loading (base of VCCC-Minimap) | *to be credited* | Nexus Mods |
 
 The scripts, installer menu and packaging in this repo are my own.
 

@@ -1,0 +1,522 @@
+<Page xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="ForzaUI.A_SelectUpgradeArea"
+    xmlns:local="clr-namespace:ForzaUI;assembly="
+    Style="{StaticResource A_Style_Page_Generic}"
+    DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <UIPageTransitionManager.TransitionManager>
+        <UIPageTransitionManager
+            Preset="{StaticResource A_UIPageTransitionManagerPreset_Menu}" />
+    </UIPageTransitionManager.TransitionManager>
+    <Page.Resources>
+        <ResourceDictionary>
+            <Style x:Key="A_Style_ContentControl_UpgradeGrid_ContainerBackground_Glass" TargetType="ContentControl"
+                BasedOn="{StaticResource H_Style_ContentControl_ContainerBackground}">
+                <Setter Property="DynamicData.Data">
+                    <Setter.Value>
+                        <DynamicDataSource>
+                            <DynamicDataItem
+                                Name="ItemBackgroundStyle"
+                                DataType="Style"
+                                Value="{StaticResource H_Style_Container_UpgradeGrid_Tile_Dark}" />
+                        </DynamicDataSource>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="A_Style_ContentControl_UpgradeGrid_ContainerStyle_Glass" TargetType="ContentControl"
+                BasedOn="{StaticResource H_Style_ContentControl_Carousel_ContainerStyle}">
+                <Style.Resources>
+                    <CornerRadius x:Key="A_StrokeHighlight_ContentRadius">2</CornerRadius>
+                </Style.Resources>
+                <Setter Property="Margin" Value="0,0,4,4"/>
+                <Setter Property="DynamicData.Data">
+                    <Setter.Value>
+                        <DynamicDataSource>
+                            <DynamicDataItem
+                                Name="MouseRolloverCornerRadius"
+                                DataType="CornerRadius"
+                                Value="2" />
+                            <DynamicDataItem
+                                Name="ItemBackgroundContainerControlStyle"
+                                DataType="Style"
+                                Value="{StaticResource A_Style_ContentControl_UpgradeGrid_ContainerBackground_Glass}" />
+                        </DynamicDataSource>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <local:MappingConverter x:Key="A_Converter_UpgradeIconPath_IsCategoryIcon" Default="False">
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\ENGINE_POWER\ENGINE_POWER_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\ENGINE_POWER\ENGINE_POWER_LG_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\PLATFORM_HANDLING\PLATFORM_HANDLING_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\PLATFORM_HANDLING\PLATFORM_HANDLING_LG_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\DRIVETRAIN\DRIVETRAIN_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\DRIVETRAIN\DRIVETRAIN_LG_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\TIRE_RIMS\TIRES_RIMS_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\TIRE_RIMS\TIRES_RIMS_LG_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\AERO_APPEARANCE\AERO_APPEARANCE_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\AERO_APPEARANCE\AERO_APPEARANCE_LG_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\CONVERSION\CONVERSION_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\CONVERSION\CONVERSION_LG_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\CONVERSION\CONVERSION_ENGINE_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\CONVERSION\CONVERSION_ENGINE_LG_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\CONVERSION\CONVERSION_DRIVETRAIN_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\CONVERSION\CONVERSION_DRIVETRAIN_LG_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\CONVERSION\CONVERSION_BODY_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\CONVERSION\CONVERSION_ASPIRATION_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\CONVERSION\CONVERSION_ASPIRATION_LG_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\MOTOR_ELECTRIC\MOTORBATTERY_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\MOTOR_ELECTRIC\MOTORBATTERY_LG_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\TIRE_RIMS\TRACK_WIDTH_1.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\TIRE_RIMS\TRACK_WIDTH_2.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\TIRE_RIMS\TRACK_WIDTH_3.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\TIRE_RIMS\TRACK_WIDTH_ICON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\UI\TEXTURES\DATA_BOUND\UPGRADE_PARTS\TIRE_RIMS\TRACK_WIDTH_ICON_BACK.SWATCHBIN" Value="True" />
+            </local:MappingConverter>
+            <local:MultiConverter x:Key="A_Converter_UpgradeIconPath_IsCategoryIcon_Chain">
+                <MultiConverterEntry Converter="{StaticResource A_StringToUpper}" TargetType="{Type String}"/>
+                <MultiConverterEntry Converter="{StaticResource A_Converter_UpgradeIconPath_IsCategoryIcon}" TargetType="{Type Boolean}"/>
+            </local:MultiConverter>
+            <local:MappingConverter x:Key="A_Converter_UpgradeIconPath_IsManuLogo" Default="False">
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_ABA.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_AC.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_ACU.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_AH.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_ALF.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_AMG.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_APO.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_ARI.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_AST.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_AUD.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_AZM.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_BAC.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_BEN.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_BMW.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_BUI.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_CAD.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_CAN.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_CCM.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_CHE.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_DAT.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_DEB.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_DEL.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_DOD.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_FD.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_FER.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_FOR.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_FUN.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_GMA.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_GMC.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_GR.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_HEN.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_HOL.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_HON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_HSV.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_HYU.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_JAG.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_JEE.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_JIM.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_KOE.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_KTM.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_LAM.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_LAN.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_LEX.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_LIN.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_LOT.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_LR.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_LUC.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_MA.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_MAS.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_MAZ.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_MCL.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_MER.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_MEY.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_MG.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_MIN.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_MIT.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_NIS.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_NOB.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_OPE.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_PAG.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_PEE.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_PEN.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_PEU.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_PLY.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_POL.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_PON.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_POR.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_RAD.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_RAM.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_REL.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_REN.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_RIM.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_RIV.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_RJ.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_SAL.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_SCH.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_SHE.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_SIE.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_SRT.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_SUB.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_TOY.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_TVR.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_ULT.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_VOL.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_VW.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_WUL.SWATCHBIN" Value="True" />
+                <local:MappingConverterEntry Key="GAME:\MEDIA\STRIPPED\RC0\MANU_LOGO_ZEN.SWATCHBIN" Value="True" />
+            </local:MappingConverter>
+            <local:MultiConverter x:Key="A_Converter_UpgradeIconPath_IsManuLogo_Chain">
+                <MultiConverterEntry Converter="{StaticResource A_StringToUpper}" TargetType="{Type String}"/>
+                <MultiConverterEntry Converter="{StaticResource A_Converter_UpgradeIconPath_IsManuLogo}" TargetType="{Type Boolean}"/>
+            </local:MultiConverter>
+            <DataTemplate
+                x:Key="A_DataTemplate_ListItem_UpgradeGridIcon_White">
+                <Grid>
+                    <Grid
+                        RenderTransformOrigin="0.5,0.5"
+                        ZPanel.ZOffset="0">
+                        <FZMaterial
+                            x:Name="IconShadow"
+                            Visibility="Visible"
+                            Margin="4,4,-4,-4"
+                            Preset="{FZMaterialPresetAlphaOnly}"
+                            Color="#80000000"
+                            ImageSource="{Binding IconPath}"
+                            Stretch="Uniform" />
+                        <FZMaterial
+                            x:Name="Icon"
+                            Preset="{StaticResource H_Roundtangle_Outer_3px}"
+                            ImageSource="{Binding IconPath}"
+                            Stretch="Uniform" />
+                        <FZMaterial
+                                x:Name="NewBlammo"
+                                Visibility="Collapsed"
+                                VerticalAlignment="Top"
+                                Margin="8"
+                                Preset="{StaticResource H_Roundtangle_Outer_1px}"
+                                Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_StatusIconBackground}">
+                                <Decorator
+                                    Margin="6,0,6,0">
+                                    <FZTextBlock x:Name="NewBlammoText"
+                                        Text="{Loc InGameMarketplace.IDS_New}"
+                                        Style="{StaticResource A_Style_FZTextBlock_HorizonA}"
+                                        Color="{StaticResource H_Color_Primary_Black}"
+                                        CapHeight="14"
+                                        VerticalAlignment="Center"
+                                        TextAlignment="Center"/>
+                                </Decorator>
+                        </FZMaterial>
+                        <StackPanel
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="8">
+                            <FZMaterial
+                                x:Name="BasketIcon"
+                                Visibility="Collapsed"
+                                Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_StatusIconBackground}"
+                                Preset="{StaticResource H_Roundtangle_Outer_1px}"
+                                Margin="4,0,0,0">
+                                <FZMaterial
+                                    ImageSource="/ForzaUI;component/Textures/Anthem/Icons/Garage/Basket_Icon_Carousel.png"
+                                    Color="{StaticResource H_Color_Primary_Black}"
+                                    Width="18"
+                                    Height="18"/>
+                            </FZMaterial>
+                            <FZMaterial x:Name="breadcrumb"
+                                Visibility="{Binding BreadcrumbCount, FallbackValue=Collapsed, Converter={StaticResource A_NonZeroVisibilityConverter}}"
+                                Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_StatusIconBackground}"
+                                Preset="{StaticResource H_Roundtangle_Outer_1px}"
+                                Margin="4,0,0,0">
+                                <Decorator
+                                    Margin="6,0,6,0">
+                                    <FZTextBlock x:Name="breadcrumb_text"
+                                        Text="{Binding BreadcrumbCount}"
+                                        MaxWidth="68"
+                                        Style="{StaticResource A_Style_FZTextBlock_HorizonA}"
+                                        Color="{StaticResource H_Color_Primary_Black}"
+                                        FontSize="20"
+                                        VerticalAlignment="Center"
+                                        HorizontalAlignment="Center" />
+                                </Decorator>
+                            </FZMaterial>
+                            <FZMaterial
+                              x:Name="UpgradeChallengeBreadcrumb"
+                              Visibility="{Binding ShowBreadcrumb, Converter={FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}"
+                              HorizontalAlignment="Right"
+                              VerticalAlignment="Top"
+                              Height="28"
+                              Width="24"
+                              ImageSource="/ForzaUI;component/Textures/Anthem/HUD/InfoIconBreadcrumb.png"
+                              Margin="4,0,0,0">
+                            </FZMaterial>
+                        </StackPanel>
+                        <Decorator
+                            x:Name="UpgradedPartInfo"
+                            Visibility="Collapsed"
+                            VerticalAlignment="Bottom"
+                            Margin="8">
+                            <FZMaterial
+                                Style="{StaticResource A_Style_FZTextBlock_UpgradeStat_TextBackground}"
+                                Preset="{StaticResource H_Roundtangle_Outer_1px}"
+                                Tag="{Binding UpgradeSummary.Quality, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"
+                                Visibility="{Binding UpgradeSummary.Change, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}, Converter={StringVisConverter}, FallbackValue={x:Static Visibility.Collapsed}}">
+                                <FZTextBlock MultiStringFormatter.Format="{}{0} {1}"
+                                             MultiStringFormatter.Param0="{Binding UpgradeSummary.Dimension, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"
+                                             MultiStringFormatter.Param1="{Binding UpgradeSummary.Change, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"
+                                             Text="{Binding (MultiStringFormatter.Output), RelativeSource={RelativeSource Self}}"
+                                             Tag="{Binding UpgradeSummary.Quality, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"
+                                             Style="{StaticResource A_Style_FZTextBlock_UpgradeStat_TextForeground}"
+                                             FontSize="20"
+                                             VerticalAlignment="Center"
+                                             HorizontalAlignment="Center"
+                                             AutoScroll="{StaticResource H_AutoScrollSettings_PartInfo}"
+                                             AutoScroll.AllowScrolling="{Binding IsSelected, RelativeSource={RelativeSource FindAncestor, AncestorType=ListBoxItem} }"
+                                             StretchDirection="DownOnly"
+                                             TextTrimming="None"
+                                             ClipToBounds="False"
+                                             Stretch="None" />
+                            </FZMaterial>
+                        </Decorator>
+                    </Grid>
+                </Grid>
+                <DataTemplate.Triggers>
+                    <DataTrigger
+                        Binding="{Binding IconPath, Converter={StaticResource A_Converter_UpgradeIconPath_IsCategoryIcon_Chain}}"
+                        Value="True">
+                        <Setter
+                            TargetName="Icon"
+                            Property="Preset"
+                            Value="{FZMaterialPresetAlphaOnly}" />
+                        <Setter
+                            TargetName="Icon"
+                            Property="Color"
+                            Value="{StaticResource H_Color_Primary_White}" />
+                        <Setter
+                            TargetName="IconShadow"
+                            Property="Visibility"
+                            Value="Visible" />
+                    </DataTrigger>
+                    <DataTrigger
+                        Binding="{Binding IconPath, Converter={StaticResource A_Converter_UpgradeIconPath_IsManuLogo_Chain}}"
+                        Value="True">
+                        <Setter
+                            TargetName="IconShadow"
+                            Property="Visibility"
+                            Value="Visible" />
+                    </DataTrigger>
+                    <DataTrigger
+                        Binding="{Binding Breadcrumb}"
+                        Value="True">
+                        <Setter
+                            TargetName="breadcrumb"
+                            Property="Visibility"
+                            Value="Visible" />
+                        <Setter
+                            TargetName="breadcrumb_text"
+                            Property="Text"
+                            Value="{Loc InGameMarketplace.IDS_New}" />
+                    </DataTrigger>
+                    <DataTrigger
+                        Binding="{Binding BreadcrumbCount, FallbackValue={Static CompareResult.LessThan}, Converter={CompareConverter}, ConverterParameter=9}"
+                        Value="{Static CompareResult.GreaterThan}">
+                        <Setter
+                            TargetName="breadcrumb_text"
+                            Property="Text"
+                            Value="9+" />
+                    </DataTrigger>
+                    <DataTrigger
+                        Binding="{Binding SeamlessHasUpgradeTarget, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}, FallbackValue=False}"
+                        Value="True">
+                        <Setter TargetName="breadcrumb" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                    <DataTrigger
+                        Binding="{Binding (Selector.IsSelected), RelativeSource={RelativeSource TemplatedParent}}"
+                        Value="True">
+                        <Setter
+                            TargetName="UpgradedPartInfo"
+                            Property="Visibility"
+                            Value="Visible" />
+                    </DataTrigger>
+                    <DataTrigger
+                        Binding="{Binding InBasket, FallbackValue=0}"
+                        Value="1">
+                        <Setter
+                            TargetName="BasketIcon"
+                            Property="Visibility"
+                            Value="Visible" />
+                    </DataTrigger>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition
+                                Binding="{Binding IsNew}"
+                                Value="1" />
+                            <Condition
+                                Binding="{Binding HasRolledOverNewItem, RelativeSource={RelativeSource AncestorType={Type Page}}}"
+                                Value="False" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter
+                            TargetName="NewBlammo"
+                            Property="Visibility"
+                            Value="Visible" />
+                    </MultiDataTrigger>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Status, FallbackValue=0}"
+                                Value="2" />
+                            <Condition Binding="{Binding InBasket, FallbackValue=0}"
+                                Value="0" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter TargetName="NewBlammo"
+                            Property="Visibility"
+                            Value="Visible" />
+                        <Setter TargetName="NewBlammoText"
+                            Property="Text"
+                            Value="{local:Loc Upgrades_flow.IDS_Owned}" />
+                    </MultiDataTrigger>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Status, FallbackValue=0}"
+                                Value="1" />
+                            <Condition Binding="{Binding InBasket, FallbackValue=0}"
+                                Value="0" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter TargetName="NewBlammo"
+                            Property="Visibility"
+                            Value="Visible" />
+                        <Setter TargetName="NewBlammoText"
+                            Property="Text"
+                            Value="{local:Loc Upgrades_flow.IDS_Installed}" />
+                    </MultiDataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Page.Resources>
+    <Grid>
+        <PlayerBarControl
+            x:Name="TopBar"
+            Style="{StaticResource A_Style_PlayerBarControl}"
+            ShowPlayerAndCarInfo="{Binding SeamlessUpgrades, Converter={StaticResource A_Converter_Boolean_Invert}, RelativeSource={RelativeSource AncestorType=Page}}"/>
+        <ContentControl
+            x:Name="BottomBar"
+            Style="{StaticResource A_Style_ButtonBar}">
+            <ContentControl
+                x:Name="PART_DefaultHelpPanel"
+                Style="{StaticResource A_Style_ContentControl_DefaultButtonBar}" />
+        </ContentControl>
+        <Grid
+            x:Name="PART_LayoutRoot"
+            Style="{StaticResource A_Style_FrameworkElement_LayoutRoot}">
+            <Grid
+                Style="{StaticResource A_Style_FrameworkElement_DefaultTransition_0}"
+                VerticalAlignment="Center"
+                Margin="96,0"
+                Height="{StaticResource H_Height_Upgrades}">
+                <Grid.RowDefinitions>
+                    <RowDefinition
+                        Height="Auto" />
+                    <RowDefinition
+                        Height="Auto" />
+                    <RowDefinition
+                        Height="*" />
+                    <RowDefinition
+                        Height="Auto" />
+                </Grid.RowDefinitions>
+                <ContentControl
+                    x:Name="Screen_Title"
+                    Style="{StaticResource H_Style_TemplatedWrapper_ScreenTitle}"
+                    Content="{Binding AreaName, FallbackValue={Loc ScreenTitles.IDS_UpgradeCarMainTitle}}"
+                    HorizontalAlignment="Left"
+                    Width="{StaticResource H_Width_Upgrades}"
+                    Grid.Row="0" />
+
+                <DockPanel Grid.Row="2"
+                           DataContext="{Binding SelectedItem, ElementName=PART_ItemList}"
+                           HorizontalAlignment="Left">
+                    <ContentControl x:Name="Description"
+                                    Style="{StaticResource A_Style_ContentControl_Header_Custom}"
+                                    DockPanel.Dock="Top"
+                                    HorizontalContentAlignment="Left"
+                                    Width="{StaticResource H_Width_Upgrades}">
+                        <FZTextBlock Style="{StaticResource H_Style_Text_DescriptionTitle}"
+                                     FontFamily="Horizon_A"
+                                     Text="{Binding Name}"/>
+                    </ContentControl>
+                    <ContentControl Template="{StaticResource A_ControlTemplate_SidePanelContent}"
+                                    Width="{StaticResource H_Width_Upgrades}"
+                                    DockPanel.Dock="Top">
+                        <Decorator ClipToBounds="True" Margin="24">
+                            <FZTextBlock Style="{StaticResource H_Style_Text_Description_Body_12px_Scrolling}"
+                                         CapHeight="14"
+                                         TextAlignment="Left"
+                                         Text="{Binding Description}"
+                                         Margin="0,4"/>
+                        </Decorator>
+                    </ContentControl>
+                </DockPanel>
+
+                <Control
+                    x:Name="Basket"
+                    Style="{StaticResource H_Style_TemplatedElement_Basket}"
+                    HorizontalAlignment="Left"
+                    Width="{StaticResource H_Width_Upgrades}"
+                    Grid.Row="3" />
+                <DockPanel
+                    Margin="0,0,0,4"
+                    HorizontalAlignment="Left"
+                    Grid.Row="1">
+                    <ScrollBar
+                        Style="{StaticResource H_Style_ScrollBar}"
+                        Margin="8,0,0,0"
+                        Minimum="{Binding ScrollWindowMin, ElementName=PART_ItemList}"
+                        Maximum="{Binding ScrollWindowMax, ElementName=PART_ItemList}"
+                        Value="{Binding ScrollWindowValue, ElementName=PART_ItemList, Mode=TwoWay}"
+                        ViewportSize="{Binding ScrollWindowSize, ElementName=PART_ItemList}"
+                        DockPanel.Dock="Right">
+                        <DynamicData.Data>
+                            <DynamicDataItem
+                                Name="ScrollBarHideWhenNotNeeded"
+                                DataType="Boolean"
+                                Value="True" />
+                        </DynamicData.Data>
+                    </ScrollBar>
+                    <FZMaterial Color="#0000" IsHitTestVisible="True"
+                        RoutedEventCommand.Action="{Binding ElementName=ButtonBarDisableMouseCursorMovement}"
+                        RoutedEventCommand.Action2="{Binding ElementName=ButtonBarEnableMouseCursorMovement}" >
+                    <!-- OverrideAcrossNavigation=False prevents the virtualizingWrapPanel from handling Across navigations, while WrapAcrossSelection opts in to WrapListBox's fallback Across navigation handling -->
+                    <WrapListBox
+                        x:Name="PART_ItemList"
+                        Style="{StaticResource H_Style_UpgradeGrid_Square_3x3}"
+                        ItemTemplate="{StaticResource A_DataTemplate_ListItem_UpgradeGridIcon_White}"
+                        ItemContainerStyle="{StaticResource A_Style_ContentControl_UpgradeGrid_ContainerStyle_Glass}"
+                        ScrollOrientation="Vertical"
+                        OverrideAcrossNavigation="False"
+                        WrapAcrossSelection="True"
+                        ItemsSource="{Binding Collection}"
+                        SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                        FocusOnPageFocusGained.SelectorSelectedItem="True"/>
+                    </FZMaterial>
+                </DockPanel>
+            </Grid>
+
+            <ContentControl Template="{StaticResource A_Template_Control_HudInstruction}"
+                            Content="{Binding SeamlessChallengeObjectiveString}"
+                            Visibility="{Binding SeamlessChallengeObjectiveString, Converter={StaticResource A_StringVisConverter}}"
+                            Margin="96,52,0,0"
+                            HorizontalAlignment="Left"/>
+            <ContentControl Template="{StaticResource A_ControlTemplate_StoryChallenges}" />
+            <RoutedEventCommand
+                x:Name="ButtonBarDisableMouseCursorMovement"
+                RoutedEvent="UIElement.MouseEnter"
+                Command="{Binding AdvancedCameraControl.DisableMouseCamera, RelativeSource={RelativeSource AncestorType=Page}}" />
+            <RoutedEventCommand
+                x:Name="ButtonBarEnableMouseCursorMovement"
+                RoutedEvent="UIElement.MouseLeave"
+                Command="{Binding AdvancedCameraControl.EnableMouseCamera, RelativeSource={RelativeSource AncestorType=Page}}" />
+        </Grid>
+
+        <Decorator Style="{StaticResource H_Style_CameraControl_Container_UnderPlayerBar}">
+            <Control Style="{StaticResource H_Style_CameraControl_UnderPlayerBar}"/>
+        </Decorator>
+
+    </Grid>
+</Page>
