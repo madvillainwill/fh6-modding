@@ -44,6 +44,7 @@ function Get-ModList {
             Path        = $_.FullName
             State       = $state
             Problems    = $(if ($health) { $health.Problems } else { @() })
+            UpdateOnly  = $(if ($health) { [bool]$health.UpdateOnly } else { $false })
             Description = $desc
             HasDll      = [bool](Get-ChildItem -LiteralPath $_.FullName -Recurse -File -ErrorAction SilentlyContinue |
                                  Where-Object { $_.Extension -in '.dll', '.asi', '.exe' })
@@ -79,10 +80,17 @@ function Install-One($mod) {
 
 function Reinstall-One($mod) {
     Write-Host ''
-    Write-Host "== Reinstall $($mod.Name) ==" -ForegroundColor Cyan
-    Write-Host 'A game repair or update undid part of this mod:'
-    foreach ($p in $mod.Problems) { Write-Host ("  {0,-8} {1}" -f $p.Issue, $p.RelPath) -ForegroundColor Yellow }
-    Write-Host "Files the game changed are treated as its new originals and backed up again before the mod's copy goes back in."
+    if ($mod.UpdateOnly) {
+        Write-Host "== Update $($mod.Name) ==" -ForegroundColor Cyan
+        Write-Host 'A newer build of this mod is ready:'
+        foreach ($p in $mod.Problems) { Write-Host ("  {0,-8} {1}" -f $p.Issue, $p.RelPath) -ForegroundColor Cyan }
+        Write-Host "Your game's original backups are kept; only the mod's own files are swapped for the new ones."
+    } else {
+        Write-Host "== Reinstall $($mod.Name) ==" -ForegroundColor Cyan
+        Write-Host 'A game repair or update undid part of this mod, or a newer build is ready:'
+        foreach ($p in $mod.Problems) { Write-Host ("  {0,-8} {1}" -f $p.Issue, $p.RelPath) -ForegroundColor Yellow }
+        Write-Host "Files the game changed are treated as its new originals and backed up again before the mod's copy goes back in."
+    }
     Show-Preview $mod -Reinstall
     if (-not (Confirm-YesNo "Reinstall $($mod.Name)?")) { Write-Host 'Skipped.'; return }
     & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $mod.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" }
@@ -112,13 +120,14 @@ while ($true) {
         $m = $mods[$i]
         switch ($m.State) {
             'installed' { $label = '[installed]      '; $color = 'Green' }
-            'broken'    { $label = '[needs reinstall]'; $color = 'Yellow' }
+            'broken'    { if ($m.UpdateOnly) { $label = '[update ready]   '; $color = 'Cyan' } else { $label = '[needs reinstall]'; $color = 'Yellow' } }
             default     { $label = '[ -- ]           '; $color = 'Gray' }
         }
         Write-Host ('  {0}) {1} {2}' -f ($i + 1), $label, $m.Name) -ForegroundColor $color
         if ($m.State -eq 'broken') {
             $n = @($m.Problems).Count
-            Write-Host ("       {0} file(s) undone by a game repair or update" -f $n) -ForegroundColor Yellow
+            if ($m.UpdateOnly) { Write-Host ("       {0} file(s) changed in the mod since you installed it" -f $n) -ForegroundColor Cyan }
+            else { Write-Host ("       {0} file(s) undone by a game repair or update" -f $n) -ForegroundColor Yellow }
         } elseif ($m.Description) {
             Write-Host ('       ' + $m.Description) -ForegroundColor DarkGray
         }
@@ -126,7 +135,7 @@ while ($true) {
     $brokenCount = @($mods | Where-Object State -eq 'broken').Count
     Write-Host ''
     Write-Host '  number = install / remove / reinstall that mod'
-    $fix = if ($brokenCount) { "    F = reinstall all that need it ($brokenCount)" } else { '' }
+    $fix = if ($brokenCount) { "    F = reinstall/update all that need it ($brokenCount)" } else { '' }
     Write-Host "  A = install all not-installed (top to bottom)    U = remove all installed$fix    Q = quit"
     $choice = (Read-Host 'Choice').Trim()
     if ($null -eq $choice -or $choice -match '^(q|quit|exit)$') { break }

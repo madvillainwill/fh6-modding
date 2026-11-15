@@ -100,19 +100,45 @@ function Get-InstallRecordDir {
 }
 
 function Get-ModHealth {
-    # Checks an install record against the game folder. Returns Ok (all files
-    # still as deployed) plus the files that are missing or were changed since
-    # deploy (typically by a game repair or update).
+    # Checks an install record against the game folder and the mod's own folder.
+    # Issues:
+    #   missing / changed : the game file is gone or no longer what was deployed
+    #                       (typically a game repair or update)
+    #   updated / new     : the mod's own copy changed or gained a file since it
+    #                       was installed (a new build of the mod is ready)
     param($Config, $Record)
+    $src = $Record.Source
+    $haveSrc = $src -and (Test-Path -LiteralPath $src)
+    $known = @{}
     $problems = foreach ($f in $Record.Files) {
+        $known[$f.RelPath.ToLower()] = $true
         $target = Join-Path $Config.GamePath $f.RelPath
         if (-not (Test-Path -LiteralPath $target)) {
             [pscustomobject]@{ RelPath = $f.RelPath; Issue = 'missing' }
         } elseif ((Get-FileSha256 $target) -ne $f.DeployedSHA256) {
             [pscustomobject]@{ RelPath = $f.RelPath; Issue = 'changed' }
+        } elseif ($haveSrc) {
+            $s = Join-Path $src $f.RelPath
+            if ((Test-Path -LiteralPath $s) -and (Get-FileSha256 $s) -ne $f.DeployedSHA256) {
+                [pscustomobject]@{ RelPath = $f.RelPath; Issue = 'updated' }
+            }
         }
     }
-    [pscustomobject]@{ Ok = (@($problems).Count -eq 0); Problems = @($problems) }
+    if ($haveSrc) {
+        $srcRoot = (Resolve-Path -LiteralPath $src).Path.TrimEnd('\')
+        $added = Get-ChildItem -LiteralPath $srcRoot -Recurse -File -Force |
+            Where-Object { $_.Name -notin 'README.md', 'mod.json', '.gitkeep' } |
+            ForEach-Object { Get-RelativePath $srcRoot $_.FullName } |
+            Where-Object { -not $known.ContainsKey($_.ToLower()) } |
+            ForEach-Object { [pscustomobject]@{ RelPath = $_; Issue = 'new' } }
+        $problems = @($problems) + @($added)
+    }
+    $problems = @($problems | Where-Object { $_ })
+    [pscustomobject]@{
+        Ok            = ($problems.Count -eq 0)
+        Problems      = $problems
+        UpdateOnly    = ($problems.Count -gt 0 -and -not ($problems | Where-Object { $_.Issue -in 'missing', 'changed' }))
+    }
 }
 
 function Get-InstallRecords {

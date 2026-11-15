@@ -82,33 +82,43 @@ foreach ($f in $modFiles) {
     $existed = Test-Path -LiteralPath $target
     $prev = $previous[$rel]
 
-    # Reinstall: a file still exactly as deployed needs nothing.
-    if ($prev -and $existed -and ((Get-FileSha256 $target) -eq $prev.DeployedSHA256)) {
+    $targetHash = if ($existed) { Get-FileSha256 $target } else { $null }
+    $stillDeployed = $prev -and $existed -and ($targetHash -eq $prev.DeployedSHA256)
+
+    # Reinstall: a file still exactly as deployed, and unchanged in the mod, needs nothing.
+    if ($stillDeployed -and ((Get-FileSha256 $f.FullName) -eq $prev.DeployedSHA256)) {
         $entries.Add($prev)
         continue
     }
 
-    $refreshBackup = $prev -and $existed   # changed since deploy: the game's current file is the new original
-    $verb = if ($refreshBackup) { 'Replace (game changed it; current file becomes the backup)' }
+    # Changed since deploy by someone else (game repair/update): the game's current
+    # file is the new original. A file that is still our earlier deployed copy is
+    # just being upgraded to the mod's newer version, so the backup stays as it is.
+    $refreshBackup = $prev -and $existed -and -not $stillDeployed
+    $verb = if ($stillDeployed) { 'Upgrade to the mod''s newer version' }
+            elseif ($refreshBackup) { 'Replace (game changed it; current file becomes the backup)' }
             elseif ($existed) { 'Replace (original backed up)' }
             else { 'Add new file' }
     if (-not $PSCmdlet.ShouldProcess($target, $verb)) { continue }
 
-    if ($existed -and ($refreshBackup -or -not (Test-Path -LiteralPath $backup))) {
+    # Never back up our own earlier copy as if it were the game's original.
+    if ($existed -and -not $stillDeployed -and ($refreshBackup -or -not (Test-Path -LiteralPath $backup))) {
         New-Item -ItemType Directory -Force (Split-Path $backup -Parent) | Out-Null
         Copy-Item -LiteralPath $target -Destination $backup -Force
     }
     New-Item -ItemType Directory -Force (Split-Path $target -Parent) | Out-Null
     Copy-Item -LiteralPath $f.FullName -Destination $target -Force
 
-    $action = if ($existed -or ($prev -and $prev.Action -eq 'Replaced' -and (Test-Path -LiteralPath $backup))) { 'Replaced' } else { 'Added' }
+    $action = if ($stillDeployed) { $prev.Action }
+              elseif ($existed -or ($prev -and $prev.Action -eq 'Replaced' -and (Test-Path -LiteralPath $backup))) { 'Replaced' }
+              else { 'Added' }
     $entries.Add([pscustomobject]@{
         RelPath        = $rel
         Action         = $action
         DeployedSHA256 = Get-FileSha256 $target
     })
     $changedCount++
-    $label = if ($refreshBackup) { 'Updated' } elseif ($prev) { 'Restored' } elseif ($existed) { 'Replaced' } else { 'Added' }
+    $label = if ($stillDeployed) { 'Upgraded' } elseif ($refreshBackup) { 'Updated' } elseif ($prev) { 'Restored' } elseif ($existed) { 'Replaced' } else { 'Added' }
     '{0,-8} {1}' -f $label, $rel
 }
 
