@@ -46,7 +46,7 @@ Top to bottom: must-have → optional QoL (same order as the menu).
 | `SilentStartMenu` | mutes the start-screen music |
 | `VCCC-StartScreenVideo` | custom welcome video (21:9, fills 3840×1600) |
 | `VCCC-LoadingScreens` | that video on every loading screen |
-| `VCCC-LoadingLogo` | spinning loading logo, top-right corner |
+| `VCCC-LoadingLogo` | spinning loading logo on a black disc with a neon pink ring, top-right corner |
 
 Each mod folder has a README with the details. Big videos and some third-party files aren't in Git, so those mods only show up in the menu if you have the files locally (their READMEs say how to rebuild them).
 
@@ -57,7 +57,7 @@ Colours, sizes and graphics are kept as plain, commented values in small build s
 |---|---|
 | minimap size, zoom, arrow and dot colours/sizes | `tools\make_minimap_10.ps1`, `_11`, `_12` (one value per line) |
 | menu dimming strength | `tools\make_darkmode_dim.ps1 -Dim 140 -DimFocused 110` |
-| loading-logo position | `tools\make_loadinglogo_xaml.ps1 -MarginPx 20` |
+| loading-logo size, ring colour, position | `tools\make_loadinglogo_xaml.ps1 -Size 225 -RingColor '#FFFF2BD6' -MarginPx 4` |
 | welcome / loading video | `tools\render_welcome.py` with your own screenshots, then `tools\encode_welcome.ps1` |
 | vignette strength | `tools\make_novignette.py` |
 

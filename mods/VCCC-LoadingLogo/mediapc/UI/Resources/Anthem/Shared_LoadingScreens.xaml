@@ -337,7 +337,7 @@
         TargetType="{Type ContentControl}">
         <Setter Property="HorizontalAlignment" Value="Right"/>
         <Setter Property="VerticalAlignment" Value="Top"/> <!-- VCCC-LoadingLogo: top-right corner (was bottom-right) -->
-        <Setter Property="Margin" Value="0,6.75,6.75,0"/> <!-- ~10 px from the top and right at 1600p (1 unit = 1.48 px) -->
+        <Setter Property="Margin" Value="0,2.7,2.7,0"/> <!-- ~4 px from the top and right at 1600p (1 unit = 1.48 px) -->
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{Type ContentControl}">
@@ -351,10 +351,13 @@
                             </Border.Background>
                         </Border>
                         <DockPanel>
-                        <MediaElement
-                            DockPanel.Dock="Right"
-                            Width="300"
-                            Height="300"
+                        <Grid DockPanel.Dock="Right" Width="230.4" Height="230.4"> <!-- VCCC-LoadingLogo: #FFFF2BD6 ring + solid black disc behind the logo -->
+                            <FZMaterial Preset="{Roundtangle CornerRadius=115.2}" Color="#FFFF2BD6" />
+                            <FZMaterial Margin="2.7" Preset="{Roundtangle CornerRadius=112.5}" Color="#FF000000" />
+                            <MediaElement
+                                Margin="2.7"
+                                Width="225"
+                                Height="225"
                             Stretch="Uniform"
                             StretchDirection="Both"
                             Loop="True"
@@ -366,6 +369,7 @@
                                 </RadialGradientBrush>
                             </MediaElement.OpacityMask>
                         </MediaElement>
+                        </Grid>
                         <Decorator Style="{StaticResource A_Style_FrameworkElement_StatContainer}">
                             <FZTextBlock Style="{StaticResource A_Style_FZTextBlock_SpinnerLoadingMessage}"
                                 Margin="0,0,20,0"/>
