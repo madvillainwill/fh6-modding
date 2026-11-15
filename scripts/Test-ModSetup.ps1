@@ -105,7 +105,11 @@ $okX = @($xmls | Where-Object { Test-XmlFile $_.FullName }).Count
 Write-Host "  $okX of $($xmls.Count) parse"
 
 Head '5. Game zips in mediapc'
-Test-Zips @(Get-ChildItem -LiteralPath $mp -Recurse -File -Filter *.zip -ErrorAction SilentlyContinue)
+$loaderMods = @($records | Where-Object { Test-OwnZipLoader $_.Source } | ForEach-Object ModName)
+$mpZips = @(Get-ChildItem -LiteralPath $mp -Recurse -File -Filter *.zip -ErrorAction SilentlyContinue)
+$ownLoaded = @($mpZips | Where-Object { $owner[(Get-RelativePath $game $_.FullName).ToLower()] -in $loaderMods })
+if ($ownLoaded) { Write-Host ("  {0} zip(s) mounted by a mod's own loader ({1}): layout not checked, must stay unmodified" -f $ownLoaded.Count, ($loaderMods -join ', ')) }
+Test-Zips @($mpZips | Where-Object { $_.FullName -notin $ownLoaded.FullName })
 
 Head '6. Bink videos in mediapc'
 foreach ($v in Get-ChildItem -LiteralPath $mp -Recurse -File -Filter *.bk2 -ErrorAction SilentlyContinue) {
@@ -127,7 +131,7 @@ foreach ($m in Get-ChildItem (Join-Path $root 'mods') -Directory) {
     $mx = @(Get-ChildItem -LiteralPath $m.FullName -Recurse -File -Include *.xaml, *.xml)
     $okM = @($mx | Where-Object { Test-XmlFile $_.FullName }).Count
     if ($mx) { Write-Host ("  {0}: {1} of {2} XAML/XML parse" -f $m.Name, $okM, $mx.Count) }
-    Test-Zips @(Get-ChildItem -LiteralPath $m.FullName -Recurse -File -Filter *.zip)
+    if (Test-OwnZipLoader $m.FullName) { Write-Host ("  {0}: zips mounted by its own loader, not layout-checked" -f $m.Name) } else { Test-Zips @(Get-ChildItem -LiteralPath $m.FullName -Recurse -File -Filter *.zip) }
 }
 
 if ($script:stockUi) { $script:stockUi.Dispose() }

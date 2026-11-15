@@ -212,6 +212,16 @@ function Invoke-VerifyZip {
     [pscustomobject]@{ Ran = $true; Ok = ($LASTEXITCODE -eq 0); Lines = $lines }
 }
 
+function Test-OwnZipLoader {
+    # mod.json { "ownZipLoader": true }: the mod's zips are mounted by its own loader from a manifest
+    # with exact offsets (Revolusound's wevtapi.dll + zipmanifest.user.xml), not by the game's
+    # reader, so the game-layout check doesn't apply and the zips must never be repacked.
+    param([string]$ModPath)
+    $meta = Join-Path $ModPath 'mod.json'
+    if (-not $ModPath -or -not (Test-Path -LiteralPath $meta)) { return $false }
+    try { [bool](Get-Content -LiteralPath $meta -Raw | ConvertFrom-Json).ownZipLoader } catch { $false }
+}
+
 function Assert-ModDeployable {
     # Deploy-Mod's checks that come before any change, other than overlaps with installed mods:
     # something to deploy, no Xbox package files, game zips in the game's layout (-Force skips
@@ -224,6 +234,7 @@ function Assert-ModDeployable {
         Where-Object { $_ -match '^(appxmanifest\.xml|MicrosoftGame\.Config|hash\.manifest|layout_.*\.xml|SplashScreen.*\.png|AppWindowSplash.*\.bmp|StoreLogo.*\.png|Square.*Logo.*\.png)$' })
     if ($blocked) { throw "Mod contains Xbox package files that must not be replaced: $($blocked -join ', ')" }
     # Game zips need the game's layout (4096-byte alignment, 0x1123 fields); a normal zip crashes the game.
+    if (Test-OwnZipLoader $ModPath) { return }   # its own loader reads them (see Test-OwnZipLoader)
     $zips = @($modFiles | Where-Object { $_.Extension -eq '.zip' })
     if ($zips.Count -eq 0) { return }
     $badZips = foreach ($z in $zips) {

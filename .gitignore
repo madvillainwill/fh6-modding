@@ -22,4 +22,6 @@ mods/BrakeHeat/mediapc/
 mods/AtmosphereMax/media/
 mods/AtmosphereMax-BloomOff/media/
 mods/AM-DynamicPost/media/
-mods/Revolusound*/
+mods/Revolusound*/*
+!mods/Revolusound*/README.md
+!mods/Revolusound*/mod.json

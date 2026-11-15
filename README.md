@@ -35,6 +35,7 @@ The menu finds the game by itself and shows the folder at the top. Wrong install
 | `RosySunsets` | pinker, warmer sunrises/sunsets |
 | `NoVignette` | no dark screen corners |
 | `AtmosphereMax` | grass, fog, god rays, flares, rain, dust (rebased onto current game files). Heavy on FPS |
+| `Revolusound` | RevoluSound Team Pack 2.0.1 car audio (code DLL loader: keep it offline). Not in Git (licence): grab it from Nexus #56 |
 
 Each mod folder has a README with details. Big videos and third-party files (AtmosphereMax, BrakeHeat) aren't in Git, so those mods only show up in the menu if you have the files locally (rebuild steps are in their READMEs).
 
@@ -53,6 +54,7 @@ Builds on mods by **TigerHix**, **MadMERCY**, **TheBlackHand666** and others. Th
 | Fast Startup | **TigerHix** | [Nexus #522](https://www.nexusmods.com/forzahorizon6/mods/522) · [GitHub](https://github.com/TigerHix/fh6_fastboot) |
 | Silent Startup | **MadMERCY** | [Nexus #255](https://www.nexusmods.com/forzahorizon6/mods/255) |
 | Rosy Sunsets And Sunrises | **TheBlackHand666** | [Nexus #1682](https://www.nexusmods.com/forzahorizon6/mods/1682) |
+| RevoluSound Team Pack 2.0.1 | **RevoluSound Team** | [Nexus #56](https://www.nexusmods.com/forzahorizon6/mods/56) |
 | AtmosphereMax 2.3.1 (rebased onto current game files) | its Nexus author | [Nexus #432](https://www.nexusmods.com/forzahorizon6/mods/432) |
 | Realistic Brake Heat & Cooling | its Nexus author | [Nexus #1598](https://www.nexusmods.com/forzahorizon6/mods/1598) |
 | FH6 No Vignette (idea; ours is rebuilt) | its Nexus author | [Nexus #1572](https://www.nexusmods.com/forzahorizon6/mods/1572) |
