@@ -4285,13 +4285,24 @@
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=FZButton}, FallbackValue=False}" Value="True">
-                <Setter Property="Color" Value="#33000000" />
+                <Setter Property="Color" Value="#59000000" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
-    <!-- white text for the dimmed picture tiles (defined here, before first use) -->
+    <!-- white text for the dimmed picture tiles (defined here, before first use). The heading
+         keeps the game's rule that headerless tiles show no heading (H_TextColorSchemeToHeaderTextColor). -->
+    <MappingConverter
+        x:Key="VCCC_TextColorSchemeToHeaderTextColor_White"
+        Default="{StaticResource H_Color_Primary_White}">
+        <MappingConverterEntry
+            Key="{x:Static TextColorScheme.HeaderlessDark}"
+            Value="{StaticResource A_Color_Transparent}"/>
+        <MappingConverterEntry
+            Key="{x:Static TextColorScheme.HeaderlessLight}"
+            Value="{StaticResource A_Color_Transparent}"/>
+    </MappingConverter>
     <Style x:Key="VCCC_Style_ImageTile_HeadingText_White" TargetType="{Type FZTextBlock}" BasedOn="{StaticResource H_Style_ImageTile_HeadingText}">
-        <Setter Property="Color" Value="{StaticResource H_Color_Primary_White}" />
+        <Setter Property="Color" Value="{Binding (TileMenuNavigationManager.TextColorScheme), RelativeSource={RelativeSource AncestorType=ContentControl}, Converter={StaticResource VCCC_TextColorSchemeToHeaderTextColor_White}, FallbackValue={StaticResource H_Color_Primary_White}}" />
     </Style>
     <Style x:Key="VCCC_Style_ImageTile_DescriptionText_White" TargetType="{Type FZTextBlock}" BasedOn="{StaticResource H_Style_ImageTile_DescriptionText}">
         <Setter Property="Color" Value="{StaticResource H_Color_Primary_White}" />
@@ -4380,7 +4391,6 @@
                 x:Name="Background"
                 Style="{StaticResource H_Style_Tile_Background}" />
             <FZMaterial Style="{StaticResource A_Style_ImageTile_LockBackground}" />
-            <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
             <FZMediaElement
                 x:Name="Video"
                 LoadedBehavior="Manual"
@@ -4430,6 +4440,7 @@
                 </FZMediaElement.Style>
             </FZMediaElement>
             <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+            <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
             <DockPanel
                 Style="{StaticResource H_Style_ImageTile_ContentsPanel}">
                 <FZTextBlock

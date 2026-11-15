@@ -9,7 +9,8 @@
   -Reinstall re-applies an installed mod after a game repair or update put some
   of its files back. Files still as deployed are left alone. A replaced file the
   game has changed since is treated as the game's new original: it becomes the
-  new backup before the mod's copy goes back in.
+  new backup before the mod's copy goes back in. A file the mod no longer has
+  (a newer build dropped it) is undone like Restore-Vanilla would.
 
 .EXAMPLE
   .\scripts\Deploy-Mod.ps1 -ModPath .\mods\MyMod -WhatIf   # show what would happen
@@ -50,27 +51,12 @@ if (Test-Path -LiteralPath $recordPath) {
 }
 
 $modFiles = @(Get-ModFiles $ModPath)
-$hidden = @(Get-ChildItem -LiteralPath $ModPath -Recurse -File -Force | Where-Object { $_.Attributes -band [IO.FileAttributes]::Hidden })
-if ($hidden) { Write-Warning ("Skipping {0} hidden file(s) in the mod folder (e.g. {1}); they're never deployed." -f $hidden.Count, (($hidden | Select-Object -First 3 | ForEach-Object Name) -join ', ')) }
-if ($modFiles.Count -eq 0) { throw "No files to deploy in $ModPath" }
+# (Select-Object, not "ForEach-Object Name": that one honours -WhatIf and returns nothing in a preview)
+$hidden = @(Get-ModFiles $ModPath -HiddenOnly)
+if ($hidden) { Write-Warning ("Skipping {0} hidden file(s) in the mod folder (e.g. {1}); they're never deployed." -f $hidden.Count, (($hidden | Select-Object -First 3 | Select-Object -ExpandProperty Name) -join ', ')) }
 
-# Refuse to touch the Xbox package's own protected files (Content root splash images included).
-$blocked = $modFiles | Where-Object { (Get-RelativePath $ModPath $_.FullName) -match '^(appxmanifest\.xml|MicrosoftGame\.Config|hash\.manifest|layout_.*\.xml|SplashScreen.*\.png|AppWindowSplash.*\.bmp|StoreLogo.*\.png|Square.*Logo.*\.png)$' }
-if ($blocked) { throw "Mod contains Xbox package files that must not be replaced: $($blocked.Name -join ', ')" }
-
-# Game zips need the game's layout (4096-byte alignment, 0x1123 fields); a normal zip crashes the game.
-$python = (Get-Command python -ErrorAction SilentlyContinue).Source
-$zips = @($modFiles | Where-Object Extension -eq '.zip')
-if ($zips -and $python) {
-    $badZips = foreach ($z in $zips) {
-        $rel = Get-RelativePath $ModPath $z.FullName
-        $stock = Join-Path $cfg.GamePath ($rel -replace '^mediapc\\', 'media\')
-        $zargs = if ($rel -match '^mediapc\\' -and (Test-Path -LiteralPath $stock)) { @('--baseline', $stock, $z.FullName) } else { @($z.FullName) }
-        $out = & $python -I (Join-Path (Split-Path $PSScriptRoot -Parent) 'tools\verify_zip.py') @zargs 2>&1
-        if ($LASTEXITCODE -ne 0) { "$rel`n    " + (($out | Select-Object -First 4) -join "`n    ") }
-    }
-    if ($badZips -and -not $Force) { throw "These zips don't have the game's layout and would likely crash it:`n  $($badZips -join "`n  ")`nRepack with tools\fzip_repack.py, or pass -Force." }
-} elseif ($zips) { Write-Warning 'python not found: zip layout not checked.' }
+# Something to deploy, no Xbox package files, game zips in the game's layout.
+Assert-ModDeployable $cfg $ModPath -Force:$Force
 
 # Overlap check against other installed mods.
 $owned = @{}
@@ -147,8 +133,43 @@ foreach ($f in $modFiles) {
     '{0,-8} {1}' -f $label, $rel
 }
 
+# Reinstall: a file the earlier install deployed that the mod no longer has is undone the way
+# Restore-Vanilla would, so it isn't left in the game with no record that could undo it.
+$droppedCount = 0
+if ($Reinstall) {
+    $current = @{}
+    foreach ($f in $modFiles) { $current[(Get-RelativePath $ModPath $f.FullName).ToLower()] = $true }
+    foreach ($p in @($old.Files)) {
+        if ($current.ContainsKey($p.RelPath.ToLower())) { continue }
+        $target = Join-Path $cfg.GamePath $p.RelPath
+        $backup = Join-Path $vanillaRoot $p.RelPath
+        if ($owned.ContainsKey($p.RelPath)) {
+            Write-Warning "$($p.RelPath) is no longer in the mod, but '$($owned[$p.RelPath])' also changes it; left to that mod."
+        } elseif (-not (Test-Path -LiteralPath $target) -or (Get-FileSha256 $target) -ne $p.DeployedSHA256) {
+            # already gone, or the game put its own version back: nothing to undo
+            if (-not $PSCmdlet.ShouldProcess($target, 'Forget file no longer in the mod (the game has its own version)')) { continue }
+            "Dropped  $($p.RelPath) (no longer in the mod; the game's own version is in place)"
+        } elseif ($p.Action -eq 'Replaced') {
+            if (-not (Test-Path -LiteralPath $backup)) {
+                Write-Warning "$($p.RelPath) is no longer in the mod, but there's no backup to restore; it stays in the install record."
+                $entries.Add($p); continue
+            }
+            if (-not $PSCmdlet.ShouldProcess($target, 'Restore original (file no longer in the mod)')) { continue }
+            Copy-Item -LiteralPath $backup -Destination $target -Force
+            "Restored $($p.RelPath) (no longer in the mod)"
+        } else {
+            if (-not $PSCmdlet.ShouldProcess($target, 'Delete file no longer in the mod')) { continue }
+            Remove-Item -LiteralPath $target -Force
+            "Removed  $($p.RelPath) (no longer in the mod)"
+        }
+        # the backup is no longer needed unless another installed mod also changes this file
+        if (-not $owned.ContainsKey($p.RelPath) -and (Test-Path -LiteralPath $backup)) { Remove-Item -LiteralPath $backup -Force }
+        $droppedCount++
+    }
+}
+
 if ($WhatIfPreference) { return }
-if ($Reinstall -and $changedCount -eq 0) { "'$ModName' was already fully in place; nothing to do."; return }
+if ($Reinstall -and $changedCount + $droppedCount -eq 0) { "'$ModName' was already fully in place; nothing to do."; return }
 if ($entries.Count -gt 0) {
     [pscustomobject]@{
         ModName     = $ModName
@@ -157,5 +178,6 @@ if ($entries.Count -gt 0) {
         Files       = $entries
     } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $recordPath -Encoding UTF8
     $what = if ($Reinstall) { 'Reinstalled' } else { 'Installed' }
-    "$what '$ModName' ($changedCount of $($entries.Count) files written). Record: $recordPath"
+    $dropNote = if ($droppedCount) { "; $droppedCount no longer in the mod, undone" } else { '' }
+    "$what '$ModName' ($changedCount of $($entries.Count) files written$dropNote). Record: $recordPath"
 }

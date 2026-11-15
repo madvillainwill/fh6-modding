@@ -110,7 +110,10 @@ def main():
         base, args = entries(args[1]), args[2:]
     bad = False
     for path in args:
-        problems, count, xml_count, lenient = verify(path, base)
+        try:
+            problems, count, xml_count, lenient = verify(path, base)
+        except Exception as e:  # truncated or not a zip at all: a failed check, not a crash
+            problems, count, xml_count, lenient = [f'could not read it as a zip ({type(e).__name__}: {e})'], 0, 0, 0
         status = 'OK  ' if not problems else 'FAIL'
         note = f' ({lenient} not strict XML, same as {"stock" if base else "game files often are"})' if lenient else ''
         print(f'{status} {path}: {count} entries, {xml_count} XML checked{note}, {len(problems)} problem(s)')

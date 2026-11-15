@@ -6,6 +6,11 @@
   or update already put the game's own version back) is left as it is, since
   it's vanilla again.
 
+  Once a mod is uninstalled, the backups of its replaced files are deleted unless
+  another installed mod still changes the same file: the game folder holds the
+  original again, and an old backup kept around would put a pre-update file back
+  the next time a mod replaces that file and is removed.
+
 .EXAMPLE
   .\scripts\Restore-Vanilla.ps1 -List
   .\scripts\Restore-Vanilla.ps1 -ModName MyMod -WhatIf
@@ -38,6 +43,9 @@ else {
     $targets = @($records | Where-Object ModName -eq $ModName)
     if ($targets.Count -eq 0) { throw "No install record for '$ModName'. Use -List to see installed mods." }
 }
+
+$remaining = @{}   # mods whose install record still exists
+foreach ($r in $records) { $remaining[$r.ModName] = $true }
 
 foreach ($rec in $targets) {
     # Files another still-installed mod also touched: leave those for that mod.
@@ -88,6 +96,17 @@ foreach ($rec in $targets) {
     $recPath = Join-Path $recordDir "$($rec.ModName).json"
     if ($problems -eq 0) {
         Remove-Item -LiteralPath $recPath -Force
+        $remaining.Remove($rec.ModName)
+        # Its backups are spent (the original is back in the game folder, or the game put its
+        # own newer version there) unless a mod that is still installed changes the same file.
+        $stillUsed = @{}
+        foreach ($r in $records) { if ($remaining.ContainsKey($r.ModName)) { foreach ($f in $r.Files) { $stillUsed[$f.RelPath] = $true } } }
+        foreach ($f in $rec.Files) {
+            $backup = Join-Path $vanillaRoot $f.RelPath
+            if (-not $stillUsed.ContainsKey($f.RelPath) -and (Test-Path -LiteralPath $backup)) {
+                Remove-Item -LiteralPath $backup -Force
+            }
+        }
         "Uninstalled '$($rec.ModName)'."
     } else {
         "'$($rec.ModName)' left installed: $problems file(s) need attention (see warnings). Record kept: $recPath"

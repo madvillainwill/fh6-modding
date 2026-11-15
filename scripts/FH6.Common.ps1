@@ -42,8 +42,11 @@ function Find-FH6GamePath {
 function Get-FH6Config {
     param([string]$ConfigPath)
     $repoRoot = Split-Path $PSScriptRoot -Parent
-    if (-not $ConfigPath) { $ConfigPath = Join-Path $repoRoot 'fh6.config.psd1' }
+    $defaultConfig = Join-Path $repoRoot 'fh6.config.psd1'
+    if (-not $ConfigPath) { $ConfigPath = $defaultConfig }
     if (-not (Test-Path -LiteralPath $ConfigPath)) { throw "Config not found: $ConfigPath" }
+    $ConfigPath = (Resolve-Path -LiteralPath $ConfigPath).Path
+    $isDefaultConfig = $ConfigPath -eq ([IO.Path]::GetFullPath($defaultConfig))
     $cfg = Import-PowerShellDataFile -LiteralPath $ConfigPath
     foreach ($k in 'GamePath', 'BackupRoot', 'SnapshotDir', 'GameProcess') {
         if (-not $cfg.ContainsKey($k)) { throw "Config is missing '$k': $ConfigPath" }
@@ -53,11 +56,18 @@ function Get-FH6Config {
     foreach ($k in 'BackupRoot', 'SnapshotDir') {
         if (-not [IO.Path]::IsPathRooted($cfg[$k])) { $cfg[$k] = Join-Path $base $cfg[$k] }
     }
-    # GamePath 'auto' (or blank, or a path that no longer exists) finds the game by itself.
-    # An explicit path that exists is always used as is, so a test or custom
-    # folder is never silently swapped for the real game.
+    # GamePath 'auto' (or blank) finds the game by itself. An explicit path that exists is
+    # always used as is. An explicit path that doesn't exist falls back to finding the game,
+    # with a warning, but only in the main fh6.config.psd1 (the game moved): any other config
+    # (-ConfigPath) points at a test folder, and a typo there must never reach the real game.
     $gp = "$($cfg.GamePath)".TrimEnd('\')
-    if (-not $gp -or $gp -eq 'auto' -or -not (Test-Path -LiteralPath $gp)) {
+    $auto = -not $gp -or $gp -eq 'auto'
+    if (-not $auto -and -not (Test-Path -LiteralPath $gp)) {
+        if (-not $isDefaultConfig) { throw "GamePath in $ConfigPath doesn't exist: $gp" }
+        Write-Warning "GamePath in $ConfigPath doesn't exist ($gp); looking for the game instead."
+        $auto = $true
+    }
+    if ($auto) {
         $hits = @(Find-FH6GamePath)   # @() so a single result stays a list, not a bare string
         if ($hits.Count -eq 0) {
             throw "Couldn't find Forza Horizon 6 (a '...6\Content' folder with forzahorizon6.exe). Set GamePath in $ConfigPath to the folder that holds forzahorizon6.exe."
@@ -88,8 +98,15 @@ function Assert-GameNotRunning {
 }
 
 function Get-FileSha256 {
+    # Same result as (Get-FileHash -Algorithm SHA256).Hash (upper-case hex). Not Get-FileHash itself:
+    # in Windows PowerShell 5.1 it's a script that uses "ForEach-Object ProviderPath", which under
+    # "powershell -File Deploy-Mod.ps1 ... -WhatIf" is skipped as a what-if and returns nothing.
     param([string]$Path)
-    (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
+    $full = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
+    $sha = [Security.Cryptography.SHA256]::Create()
+    $fs = [IO.File]::OpenRead($full)
+    try { [BitConverter]::ToString($sha.ComputeHash($fs)).Replace('-', '') }
+    finally { $fs.Dispose(); $sha.Dispose() }
 }
 
 function Get-InstallRecordDir {
@@ -102,34 +119,42 @@ function Get-InstallRecordDir {
 function Get-ModHealth {
     # Checks an install record against the game folder and the mod's own folder.
     # Issues:
-    #   missing / changed : the game file is gone or no longer what was deployed
-    #                       (typically a game repair or update)
-    #   updated / new     : the mod's own copy changed or gained a file since it
-    #                       was installed (a new build of the mod is ready)
+    #   missing / changed       : the game file is gone or no longer what was deployed
+    #                             (typically a game repair or update)
+    #   updated / new / removed : the mod's own copy changed, gained a file or dropped one
+    #                             since it was installed (a new build of the mod is ready)
     param($Config, $Record)
     $src = $Record.Source
     $haveSrc = $src -and (Test-Path -LiteralPath $src)
+    # the mod folder's deployable files now: lower-case relative path -> file
+    $current = @{}
+    if ($haveSrc) {
+        $srcRoot = (Resolve-Path -LiteralPath $src).Path.TrimEnd('\')
+        foreach ($m in Get-ModFiles $srcRoot) { $current[(Get-RelativePath $srcRoot $m.FullName).ToLower()] = $m }
+    }
     $known = @{}
     $problems = foreach ($f in $Record.Files) {
-        $known[$f.RelPath.ToLower()] = $true
+        $key = $f.RelPath.ToLower()
+        $known[$key] = $true
         $target = Join-Path $Config.GamePath $f.RelPath
         if (-not (Test-Path -LiteralPath $target)) {
             [pscustomobject]@{ RelPath = $f.RelPath; Issue = 'missing' }
         } elseif ((Get-FileSha256 $target) -ne $f.DeployedSHA256) {
             [pscustomobject]@{ RelPath = $f.RelPath; Issue = 'changed' }
         } elseif ($haveSrc) {
-            $s = Join-Path $src $f.RelPath
-            if ((Test-Path -LiteralPath $s) -and (Get-FileSha256 $s) -ne $f.DeployedSHA256) {
+            if (-not $current.ContainsKey($key)) {
+                [pscustomobject]@{ RelPath = $f.RelPath; Issue = 'removed' }
+            } elseif ((Get-FileSha256 $current[$key].FullName) -ne $f.DeployedSHA256) {
                 [pscustomobject]@{ RelPath = $f.RelPath; Issue = 'updated' }
             }
         }
     }
     if ($haveSrc) {
-        $srcRoot = (Resolve-Path -LiteralPath $src).Path.TrimEnd('\')
-        $added = Get-ModFiles $srcRoot |
-            ForEach-Object { Get-RelativePath $srcRoot $_.FullName } |
-            Where-Object { -not $known.ContainsKey($_.ToLower()) } |
-            ForEach-Object { [pscustomobject]@{ RelPath = $_; Issue = 'new' } }
+        $added = foreach ($key in $current.Keys) {
+            if (-not $known.ContainsKey($key)) {
+                [pscustomobject]@{ RelPath = (Get-RelativePath $srcRoot $current[$key].FullName); Issue = 'new' }
+            }
+        }
         $problems = @($problems) + @($added)
     }
     $problems = @($problems | Where-Object { $_ })
@@ -141,11 +166,75 @@ function Get-ModHealth {
 }
 
 function Get-ModFiles {
-    # The files a mod deploys: everything in its folder except its README/mod.json and hidden files
-    # (third-party archives can carry hidden provenance files that must not end up in Content).
-    param([string]$ModPath)
-    Get-ChildItem -LiteralPath $ModPath -Recurse -File -Force |
-        Where-Object { $_.Name -notin 'README.md', 'mod.json', '.gitkeep' -and -not ($_.Attributes -band [IO.FileAttributes]::Hidden) }
+    # The files a mod deploys: everything in its folder except its README/mod.json and anything
+    # hidden, i.e. a hidden file or any file inside a hidden folder (third-party archives can
+    # carry hidden provenance files that must not end up in Content).
+    # -HiddenOnly returns the hidden files that are skipped instead.
+    param([string]$ModPath, [switch]$HiddenOnly)
+    $hiddenAttr = [IO.FileAttributes]::Hidden
+    $hiddenDirs = @(Get-ChildItem -LiteralPath $ModPath -Recurse -Directory -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.Attributes -band $hiddenAttr } | Select-Object -ExpandProperty FullName)
+    Get-ChildItem -LiteralPath $ModPath -Recurse -File -Force | Where-Object {
+        $file = $_
+        $isHidden = [bool]($file.Attributes -band $hiddenAttr) -or
+            [bool]($hiddenDirs | Where-Object { $file.FullName.StartsWith($_.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase) })
+        if ($HiddenOnly) { $isHidden }
+        else { -not $isHidden -and $file.Name -notin 'README.md', 'mod.json', '.gitkeep' }
+    }
+}
+
+function Get-PythonPath {
+    # A python that actually runs, or $null. On a PC without Python, PATH still finds the
+    # Windows "app execution alias" ...\WindowsApps\python.exe, which only prints "Python was
+    # not found" and fails, so each candidate is tried once (the result is cached).
+    if ($null -ne $script:FH6PythonPath) { if ($script:FH6PythonPath) { return $script:FH6PythonPath } else { return $null } }
+    $ErrorActionPreference = 'Continue'   # Windows PowerShell 5.1: a native command's stderr must not throw here
+    $script:FH6PythonPath = ''
+    foreach ($c in @(Get-Command python -CommandType Application -All -ErrorAction SilentlyContinue)) {
+        try { & $c.Source -I -c 'import sys' *> $null } catch { continue }
+        if ($LASTEXITCODE -eq 0) { $script:FH6PythonPath = $c.Source; break }
+    }
+    if ($script:FH6PythonPath) { $script:FH6PythonPath } else { $null }
+}
+
+function Invoke-VerifyZip {
+    # Runs tools\verify_zip.py on one zip, with the game's own copy as -Baseline when there is one.
+    # Ran = $false when no working python was found (then nothing was checked).
+    param([string]$ZipPath, [string]$Baseline)
+    $python = Get-PythonPath
+    if (-not $python) { return [pscustomobject]@{ Ran = $false; Ok = $true; Lines = @() } }
+    $zargs = @()
+    if ($Baseline) { $zargs += '--baseline', $Baseline }
+    $zargs += $ZipPath
+    $verify = Join-Path (Split-Path $PSScriptRoot -Parent) 'tools\verify_zip.py'
+    $ErrorActionPreference = 'Continue'   # Windows PowerShell 5.1: python's stderr must not throw here
+    $lines = @(& $python -I $verify @zargs 2>&1 | ForEach-Object { "$_" })
+    [pscustomobject]@{ Ran = $true; Ok = ($LASTEXITCODE -eq 0); Lines = $lines }
+}
+
+function Assert-ModDeployable {
+    # Deploy-Mod's checks that come before any change, other than overlaps with installed mods:
+    # something to deploy, no Xbox package files, game zips in the game's layout (-Force skips
+    # only the zip check). Mod-Menu also runs it before a variant switch removes the old version.
+    param($Config, [string]$ModPath, [switch]$Force)
+    $modFiles = @(Get-ModFiles $ModPath)
+    if ($modFiles.Count -eq 0) { throw "No files to deploy in $ModPath" }
+    # The Xbox package's own protected files (Content root splash images included).
+    $blocked = @($modFiles | ForEach-Object { Get-RelativePath $ModPath $_.FullName } |
+        Where-Object { $_ -match '^(appxmanifest\.xml|MicrosoftGame\.Config|hash\.manifest|layout_.*\.xml|SplashScreen.*\.png|AppWindowSplash.*\.bmp|StoreLogo.*\.png|Square.*Logo.*\.png)$' })
+    if ($blocked) { throw "Mod contains Xbox package files that must not be replaced: $($blocked -join ', ')" }
+    # Game zips need the game's layout (4096-byte alignment, 0x1123 fields); a normal zip crashes the game.
+    $zips = @($modFiles | Where-Object { $_.Extension -eq '.zip' })
+    if ($zips.Count -eq 0) { return }
+    $badZips = foreach ($z in $zips) {
+        $rel = Get-RelativePath $ModPath $z.FullName
+        $stock = Join-Path $Config.GamePath ($rel -replace '^mediapc\\', 'media\')
+        $base = if ($rel -match '^mediapc\\' -and (Test-Path -LiteralPath $stock)) { $stock } else { '' }
+        $r = Invoke-VerifyZip $z.FullName $base
+        if (-not $r.Ran) { Write-Warning 'python not found: zip layout not checked.'; break }
+        if (-not $r.Ok) { "$rel`n    " + (($r.Lines | Select-Object -First 4) -join "`n    ") }
+    }
+    if ($badZips -and -not $Force) { throw "These zips don't have the game's layout and would likely crash it:`n  $($badZips -join "`n  ")`nRepack with tools\fzip_repack.py, or pass -Force." }
 }
 
 function Get-LogicalPath {

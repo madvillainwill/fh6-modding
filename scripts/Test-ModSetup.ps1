@@ -62,15 +62,13 @@ function Get-BinkInfo($path) {
         Audio = [BitConverter]::ToUInt32($b, 40)
     }
 }
-$python = (Get-Command python -ErrorAction SilentlyContinue).Source
 function Test-Zips($zips) {
     if (-not $zips) { return }
-    if (-not $python) { Warn 'python not found, zip layout not checked'; return }
     foreach ($z in $zips) {
-        $base = Get-StockZip $z.FullName
-        $zargs = if ($base) { @('--baseline', $base, $z.FullName) } else { @($z.FullName) }
-        $out = & $python -I (Join-Path $root 'tools\verify_zip.py') @zargs 2>&1
-        foreach ($l in $out) { if ("$l" -match '^FAIL|^     ') { Fail "$l" } else { Write-Host "  $l" } }
+        $r = Invoke-VerifyZip $z.FullName (Get-StockZip $z.FullName)
+        if (-not $r.Ran) { Warn 'python not found, zip layout not checked'; return }
+        foreach ($l in $r.Lines) { if ($l -match '^FAIL|^     ') { Fail $l } else { Write-Host "  $l" } }
+        if (-not $r.Ok -and -not ($r.Lines -match '^FAIL')) { Fail "verify_zip.py could not check $($z.FullName)" }
     }
 }
 

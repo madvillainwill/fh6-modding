@@ -63,8 +63,8 @@ function Get-ModList {
             Problems    = $(if ($health) { $health.Problems } else { @() })
             UpdateOnly  = $(if ($health) { [bool]$health.UpdateOnly } else { $false })
             Description = $desc
-            HasDll      = [bool](Get-ChildItem -LiteralPath $_.FullName -Recurse -File -ErrorAction SilentlyContinue |
-                                 Where-Object { $_.Extension -in '.dll', '.asi', '.exe' })
+            # from the files that actually get deployed (hidden folders included in the check the same way)
+            HasDll      = [bool](Get-ModFiles $_.FullName | Where-Object { $_.Extension -in '.dll', '.asi', '.exe' })
         }
     } | Sort-Object Order, Name
 }
@@ -86,6 +86,8 @@ function Show-Preview($mod, [switch]$Reinstall) {
 function Install-One($mod) {
     Write-Host ''
     Write-Host "== Install $($mod.Name) ==" -ForegroundColor Cyan
+    $blockers = @(Get-Blockers $mod '')
+    if ($blockers) { Show-Blockers $mod $blockers; return }
     if ($mod.HasDll) {
         Write-Host 'This mod contains code (a DLL) that runs inside the game.' -ForegroundColor Yellow
         Write-Host 'Only play OFFLINE / single player with it installed (online uses anti-cheat).' -ForegroundColor Yellow
@@ -97,11 +99,15 @@ function Install-One($mod) {
 
 function Reinstall-One($mod) {
     Write-Host ''
+    # an update can add a file another installed mod owns; say so plainly (the menu can't -Force)
+    $blockers = @(Get-Blockers $mod '')
+    if ($blockers) { Write-Host "== Reinstall $($mod.Name) ==" -ForegroundColor Cyan; Show-Blockers $mod $blockers; return }
     if ($mod.UpdateOnly) {
         Write-Host "== Update $($mod.Name) ==" -ForegroundColor Cyan
         Write-Host 'A newer build of this mod is ready:'
         foreach ($p in $mod.Problems) { Write-Host ("  {0,-8} {1}" -f $p.Issue, $p.RelPath) -ForegroundColor Cyan }
         Write-Host "Your game's original backups are kept; only the mod's own files are swapped for the new ones."
+        if ($mod.Problems | Where-Object Issue -eq 'removed') { Write-Host "Files the new build no longer has go back to the game's originals." }
     } else {
         Write-Host "== Reinstall $($mod.Name) ==" -ForegroundColor Cyan
         Write-Host 'A game repair or update undid part of this mod, or a newer build is ready:'
@@ -118,14 +124,53 @@ function Get-InstalledSibling($mod, $mods) {
     $mods | Where-Object { $_.Group -eq $mod.Group -and $_.Name -ne $mod.Name -and $_.State -ne 'available' } | Select-Object -First 1
 }
 
+function Get-Blockers($mod, [string]$ignore) {
+    # files $mod would deploy that another installed mod (other than $ignore) already owns
+    $owned = @{}
+    foreach ($r in Get-InstallRecords $cfg) {
+        if ($r.ModName -in $mod.Name, $ignore) { continue }
+        foreach ($f in $r.Files) { $owned[$f.RelPath] = $r.ModName }
+    }
+    foreach ($f in Get-ModFiles $mod.Path) {
+        $rel = Get-RelativePath $mod.Path $f.FullName
+        if ($owned.ContainsKey($rel)) { [pscustomobject]@{ RelPath = $rel; Owner = $owned[$rel] } }
+    }
+}
+
+function Show-Blockers($mod, $blockers) {
+    $owners = @($blockers | Select-Object -ExpandProperty Owner | Sort-Object -Unique)
+    Write-Host "$($mod.Name) changes files that $($owners -join ', ') already changed:" -ForegroundColor Yellow
+    foreach ($b in $blockers) { Write-Host ("  {0}  ({1})" -f $b.RelPath, $b.Owner) -ForegroundColor Yellow }
+    Write-Host "Remove $($owners -join ', ') first (pick it by number), then try again. Nothing was changed." -ForegroundColor Yellow
+}
+
 function Switch-One($from, $to) {
     Write-Host ''
     Write-Host "== Switch $($from.Name) -> $($to.Name) ==" -ForegroundColor Cyan
     if ($to.Description) { Write-Host "  $($to.Description)" -ForegroundColor DarkGray }
+    # Check everything Deploy-Mod would refuse before removing anything, so a refused install
+    # can't leave neither version in place: overlaps with other installed mods, then the rest
+    # (nothing to deploy, Xbox package files, zips without the game's layout).
+    $blockers = @(Get-Blockers $to $from.Name)
+    if ($blockers) { Show-Blockers $to $blockers; return }
+    try { Assert-ModDeployable $cfg $to.Path }
+    catch { Write-Host "$($to.Name) can't be installed: $($_.Exception.Message)" -ForegroundColor Yellow; Write-Host "Nothing was changed; $($from.Name) stays installed." -ForegroundColor Yellow; return }
     Write-Host "These are two versions of the same mod; only one can be installed. $($from.Name) is removed (originals restored), then $($to.Name) is installed."
     if (-not (Confirm-YesNo "Switch to $($to.Name)?")) { Write-Host 'Skipped.'; return }
     & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $from.Name @cfgArgs | ForEach-Object { "  $_" }
-    & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $to.Path @cfgArgs | ForEach-Object { "  $_" }
+    if (Test-Path -LiteralPath (Join-Path (Get-InstallRecordDir $cfg) "$($from.Name).json")) {
+        Write-Host "$($from.Name) couldn't be removed completely (see above), so $($to.Name) was not installed." -ForegroundColor Yellow
+        return
+    }
+    # Everything Deploy-Mod checks first was checked above, so what's left is the game being started
+    # in between or a disk error. Don't redeploy $from automatically: after a part-way copy that could
+    # back up some of $to's files as if they were the game's originals.
+    try {
+        & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $to.Path @cfgArgs | ForEach-Object { "  $_" }
+    } catch {
+        Write-Host "Installing $($to.Name) failed: $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "$($from.Name) was already removed. Fix the problem, then pick $($to.Name) or $($from.Name) to install it." -ForegroundColor Yellow
+    }
 }
 
 function Remove-One($mod) {
@@ -174,8 +219,10 @@ while ($true) {
     Write-Host '  number = install / remove / reinstall that mod'
     $fix = if ($brokenCount) { "    F = reinstall/update all that need it ($brokenCount)" } else { '' }
     Write-Host "  A = install all not-installed (top to bottom; skips options and opt-in)    U = remove all installed$fix    Q = quit"
-    $choice = (Read-Host 'Choice').Trim()
-    if ($null -eq $choice -or $choice -match '^(q|quit|exit)$') { break }
+    $choice = Read-Host 'Choice'
+    if ($null -eq $choice) { break }   # input ended (piped or closed)
+    $choice = $choice.Trim()
+    if ($choice -match '^(q|quit|exit)$') { break }
 
     if ($choice -match '^\d+$') {
         $n = [int]$choice
@@ -188,7 +235,7 @@ while ($true) {
             }
             'installed' { Invoke-Safely { Remove-One $m } }
             'broken' {
-                $a = (Read-Host "$($m.Name) needs reinstalling. R = reinstall, X = remove it, anything else = back").Trim()
+                $a = "$(Read-Host "$($m.Name) needs reinstalling. R = reinstall, X = remove it, anything else = back")".Trim()
                 if ($a -match '^r$') { Invoke-Safely { Reinstall-One $m } }
                 elseif ($a -match '^x$') { Invoke-Safely { Remove-One $m } }
             }

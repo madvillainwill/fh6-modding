@@ -326,10 +326,10 @@
             </Style>
 
            <DataTemplate x:Key="H_Template_SyncAndExitTile">
-                <FZMaterial
-                    Style="{StaticResource H_Style_Tile_Background}">
-                    <Grid>
-                        <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+                <Grid>
+                    <FZMaterial
+                        Style="{StaticResource H_Style_Tile_Background}" />
+                    <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
                     <DockPanel
                         Style="{StaticResource H_Style_ImageTile_ContentsPanel}">
                         <FZTextBlock
@@ -343,8 +343,7 @@
                                 VerticalAlignment="Center" />
                         </DockPanel>
                     </DockPanel>
-                    </Grid>
-                </FZMaterial>
+                </Grid>
             </DataTemplate>
 
             <Style x:Key="H_Style_SyncAndExitTile"
