@@ -48,6 +48,7 @@ Top to bottom: must-have → optional QoL (same order as the menu).
 | `FastStartup` | skips the black-screen hold on the intro (code DLL: keep it offline) |
 | `SilentStartMenu` | mutes the start-screen music |
 | `VCCC-SkillHUD` | skill chain in one fixed spot: entries cross-fade instead of sliding, no wobble |
+| `VCCC-NameTags` | calmer name tags over cars: see-through, smaller, name-only in free roam, pink leader line |
 | `VCCC-StartScreenVideo` | custom welcome video (21:9, fills 3840×1600) |
 | `VCCC-LoadingScreens` | that video on every loading screen |
 | `VCCC-LoadingLogo` | spinning loading logo on a black disc with a neon pink ring, top-right corner |
