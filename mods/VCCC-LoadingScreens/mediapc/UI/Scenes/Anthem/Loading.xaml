@@ -379,8 +379,8 @@
         <Decorator x:Name="A_CyclingLoadingBackgrounds" Visibility="Collapsed" ClipToBounds="True">
             <Grid>
                 <MediaElement Stretch="UniformToFill" Loop="True" Source="game:/Media/UI/Videos/pgc3600_loading_1.bk2" />
-                <!-- VCCC-LoadingScreens: vibecheck tips, one at a time, top-left (tools\make_loadingscreens_xaml.ps1 -Tips) -->
-                <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="34,30,0,0">
+                <!-- VCCC-LoadingScreens: vibecheck tips, one at a time, bottom-left (tools\make_loadingscreens_xaml.ps1 -Tips) -->
+                <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="34,0,0,36">
                     <local:FZMaterial Color="#D9050508" Margin="-14,-10,-18,-10"/>
                     <local:FZMaterial HorizontalAlignment="Left" Width="3" Color="#FFFF2BD6" Margin="-14,-10,0,-10"/>
                     <StackPanel Orientation="Vertical">

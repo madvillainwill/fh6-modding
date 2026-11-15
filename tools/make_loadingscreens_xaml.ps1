@@ -12,7 +12,7 @@
   full-window, looping, with a fixed-source MediaElement: the same pattern the game's own
   loading spinner uses (Shared_LoadingScreens.xaml, Source="game:/Media/UI/Videos/...").
 
-  Also adds "vibecheck tips": one line at a time in the top-left corner over the video,
+  Also adds "vibecheck tips": one line at a time in the bottom-left corner over the video,
   cycling every -TipSeconds (the game itself has no tip list: its loading screens show your
   stats). Edit -Tips to change them; keep each short (one line) and avoid & < > ".
 
@@ -42,8 +42,8 @@ function New-TipsXaml([string[]]$tips, [string]$nl) {
     $f = { param($s) '0:0:{0:00.00}' -f $s }   # KeyTime as h:m:s, seconds up to 59.99
     if ($period -ge 60) { throw "tips cycle must stay under 60 s (now $period s): fewer tips or shorter -TipSeconds" }
     $x = @(
-        '                <!-- VCCC-LoadingScreens: vibecheck tips, one at a time, top-left (tools\make_loadingscreens_xaml.ps1 -Tips) -->',
-        '                <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="34,30,0,0">',
+        '                <!-- VCCC-LoadingScreens: vibecheck tips, one at a time, bottom-left (tools\make_loadingscreens_xaml.ps1 -Tips) -->',
+        '                <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="34,0,0,36">',
         '                    <local:FZMaterial Color="#D9050508" Margin="-14,-10,-18,-10"/>',
         '                    <local:FZMaterial HorizontalAlignment="Left" Width="3" Color="#FFFF2BD6" Margin="-14,-10,0,-10"/>',
         '                    <StackPanel Orientation="Vertical">',

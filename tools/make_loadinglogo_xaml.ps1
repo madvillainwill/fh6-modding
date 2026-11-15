@@ -9,7 +9,10 @@
       into it), with a sharp -RingColor ring -RingPx wide around it
   powershell -File tools\make_loadinglogo_xaml.ps1 [-MarginPx 4] [-Size 225] [-RingColor '#FFFF2BD6'] [-RingPx 4] [-ScreenHeight 1600]
 #>
-param([double]$MarginPx = 4, [double]$Size = 225, [string]$RingColor = '#FFFF2BD6', [double]$RingPx = 4, [double]$ScreenHeight = 1600,
+param([double]$MarginPx = 4, [double]$Size = 169,
+      # disc (and the video's round crop) as a share of the video's width: the artwork doesn't fill the frame
+      [ValidateRange(0.4, 1.0)][double]$DiscScale = 0.82,
+      [ValidateSet('TopLeft', 'TopRight')][string]$Corner = 'TopLeft', [string]$RingColor = '#FFFF2BD6', [double]$RingPx = 4, [double]$ScreenHeight = 1600,
       # the small dot spinner next to loading messages (stock: the game's yellow-green accent)
       [string]$SpinnerColor = '#FFFF2BD6')
 $ErrorActionPreference = 'Stop'
@@ -26,26 +29,39 @@ try { $in = $z.GetEntry('Resources/Anthem/Shared_LoadingScreens.xaml').Open(); $
 $px = $ScreenHeight / 1080
 $u = [math]::Round($MarginPx / $px, 2)
 $ring = [math]::Round($RingPx / $px, 2)
-$outer = $Size + 2 * $ring
+$disc = [math]::Round($Size * $DiscScale, 2)
+$outer = $disc + 2 * $ring
+$inset = [math]::Round(($Size - $outer) / 2, 2)
+$fade = [math]::Round($DiscScale * 0.97, 3)
+$left = $Corner -eq 'TopLeft'
 $t = Read-GameText $out
 $nl = Get-NewLine $t
 $t = Edit-InBlock $t '(?s)x:Key="A_Style_ContentControl_VideoLoadingSpinnerWithMessage".*?</ControlTemplate>' {
     param($b)
-    $b = Edit-Exact $b '<Setter Property="VerticalAlignment" Value="Bottom"/>' '<Setter Property="VerticalAlignment" Value="Top"/> <!-- VCCC-LoadingLogo: top-right corner (was bottom-right) -->'
-    $b = Edit-Exact $b '<Setter Property="Margin" Value="10,10"/>' "<Setter Property=`"Margin`" Value=`"0,$u,$u,0`"/> <!-- ~$MarginPx px from the top and right at ${ScreenHeight}p (1 unit = $([math]::Round($px,2)) px) -->"
-    # the video element: wrap it in ring + black disc, resize it
+    $b = Edit-Exact $b '<Setter Property="VerticalAlignment" Value="Bottom"/>' "<Setter Property=`"VerticalAlignment`" Value=`"Top`"/> <!-- VCCC-LoadingLogo: $Corner corner -->"
+    if ($left) { $b = Edit-Exact $b '<Setter Property="HorizontalAlignment" Value="Right"/>' '<Setter Property="HorizontalAlignment" Value="Left"/>' }
+    $e = [math]::Round($u - $inset, 2)   # the ring, not the (bigger) video frame, sits ~MarginPx from the edges
+    $m = if ($left) { "$e,$e,0,0" } else { "0,$e,$e,0" }
+    $b = Edit-Exact $b '<Setter Property="Margin" Value="10,10"/>' "<Setter Property=`"Margin`" Value=`"$m`"/> <!-- ~$MarginPx px from the edges at ${ScreenHeight}p (1 unit = $([math]::Round($px,2)) px) -->"
+    $dock = if ($left) { 'Left' } else { 'Right' }
+    # the video element: ring + black disc behind it, video cropped round to the disc
     $b = Edit-Regex $b '(?s)([ \t]*)<MediaElement\r?\n[ \t]*DockPanel\.Dock="Right"\r?\n[ \t]*Width="300"\r?\n[ \t]*Height="300"(.*?)</MediaElement>' (
-        '$1<Grid DockPanel.Dock="Right" Width="' + $outer + '" Height="' + $outer + '"> <!-- VCCC-LoadingLogo: ' + $RingColor + ' ring + solid black disc behind the logo -->' + $nl +
-        '$1    <FZMaterial Preset="{Roundtangle CornerRadius=' + ($outer / 2) + '}" Color="' + $RingColor + '" />' + $nl +
-        '$1    <FZMaterial Margin="' + $ring + '" Preset="{Roundtangle CornerRadius=' + ($Size / 2) + '}" Color="#FF000000" />' + $nl +
-        '$1    <MediaElement' + $nl +
-        '$1        Margin="' + $ring + '"' + $nl +
-        '$1        Width="' + $Size + '"' + $nl +
-        '$1        Height="' + $Size + '"$2</MediaElement>' + $nl +
+        '$1<Grid DockPanel.Dock="' + $dock + '" Width="' + $Size + '" Height="' + $Size + '"> <!-- VCCC-LoadingLogo: ' + $RingColor + ' ring + black disc (' + $DiscScale + ' of the video) behind the logo -->' + $nl +
+        '$1    <FZMaterial Margin="' + $inset + '" Preset="{Roundtangle CornerRadius=' + ($outer / 2) + '}" Color="' + $RingColor + '" />' + $nl +
+        '$1    <FZMaterial Margin="' + ($inset + $ring) + '" Preset="{Roundtangle CornerRadius=' + ($disc / 2) + '}" Color="#FF000000" />' + $nl +
+        '$1    <MediaElement Width="' + $Size + '" Height="' + $Size + '" Stretch="Uniform" StretchDirection="Both" Loop="True" Source="game:/Media/UI/Videos/Loading_Spinner.bk2">' + $nl +
+        '$1        <MediaElement.OpacityMask>' + $nl +
+        '$1            <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">' + $nl +
+        '$1                <GradientStop Color="#FFFFFFFF" Offset="' + $fade + '"/>' + $nl +
+        '$1                <GradientStop Color="#00FFFFFF" Offset="' + $DiscScale + '"/>' + $nl +
+        '$1            </RadialGradientBrush>' + $nl +
+        '$1        </MediaElement.OpacityMask>' + $nl +
+        '$1    </MediaElement>' + $nl +
         '$1</Grid>')
+    if ($left) { $b = Edit-Exact $b 'Margin="0,0,20,0"/>' 'Margin="20,0,0,0"/>' }
     $b
 }
 $t = Edit-Exact $t ('DockPanel.Dock="Right"' + $nl + '                                     Tag="{StaticResource H_Color_Primary_Green}"/>') ('DockPanel.Dock="Right"' + $nl + '                                     Tag="{StaticResource VCCC_Color_LoadingSpinner}"/> <!-- VCCC-LoadingLogo: spinner colour (was the yellow-green accent) -->')
 $t = Edit-Exact $t '    <Style x:Key="A_Style_FZTextBlock_StatTitle"' ('    <Color x:Key="VCCC_Color_LoadingSpinner">' + $SpinnerColor + '</Color> <!-- VCCC-LoadingLogo -->' + $nl + '    <Style x:Key="A_Style_FZTextBlock_StatTitle"')
 Save-GameText $out $out $t
-"Built $out (size $Size, ring $ring units $RingColor, margin $u units)"
+"Built $out ($Corner, video $Size, disc $disc + ring $ring units $RingColor, margin $u units)"
