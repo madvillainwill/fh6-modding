@@ -49,13 +49,28 @@ if (Test-Path -LiteralPath $recordPath) {
     throw "'$ModName' isn't installed, so there's nothing to reinstall. Deploy it without -Reinstall."
 }
 
-$modFiles = @(Get-ChildItem -LiteralPath $ModPath -Recurse -File -Force |
-    Where-Object { $_.Name -notin 'README.md', 'mod.json', '.gitkeep' })
+$modFiles = @(Get-ModFiles $ModPath)
+$hidden = @(Get-ChildItem -LiteralPath $ModPath -Recurse -File -Force | Where-Object { $_.Attributes -band [IO.FileAttributes]::Hidden })
+if ($hidden) { Write-Warning ("Skipping {0} hidden file(s) in the mod folder (e.g. {1}); they're never deployed." -f $hidden.Count, (($hidden | Select-Object -First 3 | ForEach-Object Name) -join ', ')) }
 if ($modFiles.Count -eq 0) { throw "No files to deploy in $ModPath" }
 
-# Refuse to touch the Xbox package's own protected files.
-$blocked = $modFiles | Where-Object { (Get-RelativePath $ModPath $_.FullName) -match '^(appxmanifest\.xml|MicrosoftGame\.Config|hash\.manifest|layout_.*\.xml)$' }
+# Refuse to touch the Xbox package's own protected files (Content root splash images included).
+$blocked = $modFiles | Where-Object { (Get-RelativePath $ModPath $_.FullName) -match '^(appxmanifest\.xml|MicrosoftGame\.Config|hash\.manifest|layout_.*\.xml|SplashScreen.*\.png|AppWindowSplash.*\.bmp|StoreLogo.*\.png|Square.*Logo.*\.png)$' }
 if ($blocked) { throw "Mod contains Xbox package files that must not be replaced: $($blocked.Name -join ', ')" }
+
+# Game zips need the game's layout (4096-byte alignment, 0x1123 fields); a normal zip crashes the game.
+$python = (Get-Command python -ErrorAction SilentlyContinue).Source
+$zips = @($modFiles | Where-Object Extension -eq '.zip')
+if ($zips -and $python) {
+    $badZips = foreach ($z in $zips) {
+        $rel = Get-RelativePath $ModPath $z.FullName
+        $stock = Join-Path $cfg.GamePath ($rel -replace '^mediapc\\', 'media\')
+        $zargs = if ($rel -match '^mediapc\\' -and (Test-Path -LiteralPath $stock)) { @('--baseline', $stock, $z.FullName) } else { @($z.FullName) }
+        $out = & $python -I (Join-Path (Split-Path $PSScriptRoot -Parent) 'tools\verify_zip.py') @zargs 2>&1
+        if ($LASTEXITCODE -ne 0) { "$rel`n    " + (($out | Select-Object -First 4) -join "`n    ") }
+    }
+    if ($badZips -and -not $Force) { throw "These zips don't have the game's layout and would likely crash it:`n  $($badZips -join "`n  ")`nRepack with tools\fzip_repack.py, or pass -Force." }
+} elseif ($zips) { Write-Warning 'python not found: zip layout not checked.' }
 
 # Overlap check against other installed mods.
 $owned = @{}
@@ -69,6 +84,16 @@ $overlaps = foreach ($f in $modFiles) {
 }
 if ($overlaps -and -not $Force) {
     throw "These files are already changed by another installed mod:`n  $($overlaps -join "`n  ")`nRestore that mod first, or pass -Force."
+}
+# Same game file in the other layer (media vs mediapc): allowed, but the mediapc copy wins.
+$logical = @{}
+foreach ($k in $owned.Keys) { $logical[(Get-LogicalPath $k)] = "$($owned[$k]) ($k)" }
+foreach ($f in $modFiles) {
+    $rel = Get-RelativePath $ModPath $f.FullName
+    $l = Get-LogicalPath $rel
+    if ($logical.ContainsKey($l) -and -not $owned.ContainsKey($rel)) {
+        Write-Warning "$rel is the same game file another installed mod changes in the other layer: $($logical[$l]). The mediapc copy wins."
+    }
 }
 
 $vanillaRoot = Join-Path $cfg.BackupRoot 'vanilla'

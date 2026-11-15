@@ -126,8 +126,7 @@ function Get-ModHealth {
     }
     if ($haveSrc) {
         $srcRoot = (Resolve-Path -LiteralPath $src).Path.TrimEnd('\')
-        $added = Get-ChildItem -LiteralPath $srcRoot -Recurse -File -Force |
-            Where-Object { $_.Name -notin 'README.md', 'mod.json', '.gitkeep' } |
+        $added = Get-ModFiles $srcRoot |
             ForEach-Object { Get-RelativePath $srcRoot $_.FullName } |
             Where-Object { -not $known.ContainsKey($_.ToLower()) } |
             ForEach-Object { [pscustomobject]@{ RelPath = $_; Issue = 'new' } }
@@ -139,6 +138,20 @@ function Get-ModHealth {
         Problems      = $problems
         UpdateOnly    = ($problems.Count -gt 0 -and -not ($problems | Where-Object { $_.Issue -in 'missing', 'changed' }))
     }
+}
+
+function Get-ModFiles {
+    # The files a mod deploys: everything in its folder except its README/mod.json and hidden files
+    # (third-party archives can carry hidden provenance files that must not end up in Content).
+    param([string]$ModPath)
+    Get-ChildItem -LiteralPath $ModPath -Recurse -File -Force |
+        Where-Object { $_.Name -notin 'README.md', 'mod.json', '.gitkeep' -and -not ($_.Attributes -band [IO.FileAttributes]::Hidden) }
+}
+
+function Get-LogicalPath {
+    # media\X and mediapc\X are the same game file (mediapc overrides media).
+    param([string]$RelPath)
+    ($RelPath -replace '^(media|mediapc)\\', '').ToLower()
 }
 
 function Get-InstallRecords {

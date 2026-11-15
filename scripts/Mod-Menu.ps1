@@ -26,19 +26,22 @@ function Get-ModList {
     Get-ChildItem -LiteralPath $ModsPath -Directory | Where-Object {
         # a mod folder still being prepared (nothing deployable yet) is not listed
         $records.ContainsKey($_.Name) -or
-        @(Get-ChildItem -LiteralPath $_.FullName -Recurse -File | Where-Object { $_.Name -notin 'README.md', 'mod.json' }).Count -gt 0
+        @(Get-ModFiles $_.FullName).Count -gt 0
     } | ForEach-Object {
         # mods\<Name>\mod.json: { "order": 10 } sets install order (lower first).
         # { "variantOf": "OtherMod" } marks an alternative version of OtherMod: only one of them can be
         # installed, "A" skips variants, and picking one while the other is installed offers to switch.
+        # { "optIn": true } marks a mod "A" never installs (third-party or experimental; pick it by number).
         $order = 1000
         $variantOf = $null
+        $optIn = $false
         $meta = Join-Path $_.FullName 'mod.json'
         if (Test-Path -LiteralPath $meta) {
             try {
                 $j = Get-Content -LiteralPath $meta -Raw | ConvertFrom-Json
                 if ($null -ne $j.order) { $order = [int]$j.order }
                 if ($j.variantOf) { $variantOf = [string]$j.variantOf }
+                if ($j.optIn) { $optIn = [bool]$j.optIn }
             } catch { }
         }
         $desc = ''
@@ -53,6 +56,7 @@ function Get-ModList {
             Order       = $order
             Name        = $_.Name
             VariantOf   = $variantOf
+            OptIn       = $optIn
             Group       = $(if ($variantOf) { $variantOf } else { $_.Name })
             Path        = $_.FullName
             State       = $state
@@ -152,6 +156,7 @@ while ($true) {
             default     { $label = '[ -- ]           '; $color = 'Gray' }
         }
         $suffix = if ($m.VariantOf) { "   (option for $($m.VariantOf))" } else { '' }
+        if ($m.OptIn) { $suffix += '   (opt-in)' }
         Write-Host ('  {0}) {1} {2}{3}' -f ($i + 1), $label, $m.Name, $suffix) -ForegroundColor $color
         $sibling = if ($m.State -eq 'available') { Get-InstalledSibling $m $mods } else { $null }
         if ($sibling) {
@@ -168,7 +173,7 @@ while ($true) {
     Write-Host ''
     Write-Host '  number = install / remove / reinstall that mod'
     $fix = if ($brokenCount) { "    F = reinstall/update all that need it ($brokenCount)" } else { '' }
-    Write-Host "  A = install all not-installed (top to bottom; skips options)    U = remove all installed$fix    Q = quit"
+    Write-Host "  A = install all not-installed (top to bottom; skips options and opt-in)    U = remove all installed$fix    Q = quit"
     $choice = (Read-Host 'Choice').Trim()
     if ($null -eq $choice -or $choice -match '^(q|quit|exit)$') { break }
 
@@ -190,7 +195,7 @@ while ($true) {
         }
     } elseif ($choice -match '^a$') {
         # variants are opt-in, and a mod whose other version is installed is skipped
-        foreach ($m in $mods | Where-Object { $_.State -eq 'available' -and -not $_.VariantOf -and -not (Get-InstalledSibling $_ $mods) }) {
+        foreach ($m in $mods | Where-Object { $_.State -eq 'available' -and -not $_.VariantOf -and -not $_.OptIn -and -not (Get-InstalledSibling $_ $mods) }) {
             Invoke-Safely { Install-One $m }
         }
     } elseif ($choice -match '^f$' -and $brokenCount) {
