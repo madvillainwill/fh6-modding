@@ -21,21 +21,23 @@ The menu finds the game by itself and shows the folder at the top. Wrong install
 
 ## Mods
 
+Top to bottom: must-have → optional QoL (also the menu and install order).
+
 | Mod | What it does |
 |---|---|
-| `FastStartup` | skips the black-screen hold on the intro (code DLL: keep it offline) |
-| `SilentStartMenu` | mutes the start-screen music |
 | `VCCC-DarkMode` | dark glass UI theme |
 | `VCCC-DarkMode-Dim` | *option:* DarkMode + dims the bright picture tiles (untested) |
 | `VCCC-Minimap` | vibecheckGPS minimap: 680×410, zoomed in, steady zoom, black arrow, green friends |
 | `VCCC-Minimap-NorthUp` | *option:* same map, north always up |
-| `VCCC-LoadingLogo` | custom spinning loading logo |
-| `VCCC-StartScreenVideo` | custom welcome video (21:9, fills 3840×1600) |
-| `VCCC-LoadingScreens` | same video on all loading screens (silent) |
+| `Revolusound` | RevoluSound Team Pack 2.0.1 car audio (code DLL loader: keep it offline). Not in Git (licence): grab it from Nexus #56 |
+| `AtmosphereMax` | grass, fog, god rays, flares, rain, dust (rebased onto current game files). Heavy on FPS |
 | `RosySunsets` | pinker, warmer sunrises/sunsets |
 | `NoVignette` | no dark screen corners |
-| `AtmosphereMax` | grass, fog, god rays, flares, rain, dust (rebased onto current game files). Heavy on FPS |
-| `Revolusound` | RevoluSound Team Pack 2.0.1 car audio (code DLL loader: keep it offline). Not in Git (licence): grab it from Nexus #56 |
+| `FastStartup` | skips the black-screen hold on the intro (code DLL: keep it offline) |
+| `SilentStartMenu` | mutes the start-screen music |
+| `VCCC-StartScreenVideo` | custom welcome video (21:9, fills 3840×1600) |
+| `VCCC-LoadingScreens` | same video on all loading screens (silent) |
+| `VCCC-LoadingLogo` | custom spinning loading logo |
 
 Each mod folder has a README with details. Big videos and third-party files (AtmosphereMax, BrakeHeat) aren't in Git, so those mods only show up in the menu if you have the files locally (rebuild steps are in their READMEs).
 
