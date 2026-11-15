@@ -1,4 +1,4 @@
-﻿# VCCC-Minimap builds
+# VCCC-Minimap builds
 
 Every `UI.zip` build of `mods\VCCC-Minimap\mediapc\UI.zip`. Each changes only what's listed versus the build it's based on. All are packed with `tools\fzip_repack.py` (4096-byte layout) and checked with `tools\fzip_compare.py`; text edits go through `tools\xml_edit.ps1` (every edit must match exactly, and the result must still parse).
 
@@ -17,10 +17,16 @@ Every `UI.zip` build of `mods\VCCC-Minimap\mediapc\UI.zip`. Each changes only wh
 | `UI_08n_northup.zip` | 08 | ⚠ same zoom-out as 08 | 08 with north fixed up: `IsRotatedToCarHeading` false on the map and its icon layer. | `minimap-08-big` | `4B46F4A9A84E47E6` |
 | `UI_08s_big_h380.zip` | 08 | fallback | 08 with height 380 instead of 410, if 410 crashes. | — | `BD03114C2C243EAA` |
 | `UI_08ns_northup_h380.zip` | 08n | fallback | 08n with height 380. | — | `36E21FE088B6DEB0` |
-| `UI_09_steady.zip` | 08 | 🧪 testing (in VCCC-Minimap now) | `MaxiumProjectionSize` 900→**300**. Reading of 02/07/08: the game zooms the map out with speed by itself, and this value is the furthest it may go (02's distance/speed changes did nothing; 07's lower value zoomed in; 08 started close and opened out to ~3× while driving). 300 ≈ the standing-still view, so the zoom should now hold steady. | `minimap-09-steady` | `50B1F0D31FE59F26` |
-| `UI_09n_steady_northup.zip` | 08n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 09 with north up. | `minimap-09-steady` | `3EA17AAFBEB3BB23` |
+| `UI_09_steady.zip` | 08 | ✅ good (steady zoom; played 2026-11-15) | `MaxiumProjectionSize` 900→**300**. Reading of 02/07/08: the game zooms the map out with speed by itself, and this value is the furthest it may go (02's distance/speed changes did nothing; 07's lower value zoomed in; 08 started close and opened out to ~3× while driving). 300 ≈ the standing-still view, so the zoom should now hold steady. | `minimap-09-steady` | `50B1F0D31FE59F26` |
+| `UI_09n_steady_northup.zip` | 08n | superseded by 11n | 09 with north up. | `minimap-09-steady` | `3EA17AAFBEB3BB23` |
 | `UI_09w_gentle.zip` | 08 | alternative | `MaxiumProjectionSize` 450: allows a gentle ~1.5× zoom-out at speed. If 09 is still too far out, go lower (e.g. 200); if it's too close, 09w. | — | `E38AF56BFBFFB0F9` |
 | `UI_09wn_gentle_northup.zip` | 08n | alternative | 09w with north up. | — | `2BDFD684DD6F5505` |
+| `UI_10_tall.zip` | 09 | superseded by 11 (untested) | map 680×410 → **612×512** (-10% wide, +25% tall; ⚠ 512 is past the masks' 380, 410 was fine); your arrow 33 → **16.5**; other players **white**, friends/convoy **purple** (155,60,255), both with a **black border** (bigger black dot drawn underneath, sort_order 179). `tools\make_minimap_10.ps1` | — | `B9C4FAB0282A3076` |
+| `UI_10n_tall_northup.zip` | 09n | superseded by 11n | 10 with north up. | — | `2C23765EC3AD1317` |
+| `UI_10s_h410.zip` / `UI_10ns_northup_h410.zip` | 09 / 09n | fallback | 10 / 10n with height kept at 410. | — | `8C50CEE62B75372B` / `2A030868C25C5997` |
+| `UI_11_speedzoom.zip` | 10 | 🧪 testing (in VCCC-Minimap now) | speed zoom: close under ~55 mph, 25% further out over ~60. MinSpeed 2 → 24.6, MaxSpeed 50 → 26.8 (m/s assumed), MaxDistance 262.5 → 328, `MaxiumProjectionSize` 300 → 375. `tools\make_minimap_11.ps1` | — | `3C93451EE964EEBD` |
+| `UI_11n_speedzoom_northup.zip` | 10n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 11 with north up. | — | `23FB87D2A4FC53FA` |
+| `UI_11s_speedzoom_h410.zip` / `UI_11ns_speedzoom_northup_h410.zip` | 10s / 10ns | fallback | 11 / 11n with height 410, if 512 crashes. | — | `B3E1427B8F302E27` / `FFBECF57846B7206` |
 
 ## Using a build
 Copy it over the mod's file, then press **F** in `Install-Mods.cmd` (the menu shows `[update ready]`):

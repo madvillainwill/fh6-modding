@@ -14,3 +14,6 @@ Use `Install-Mods.cmd`, or:
 .\scripts\Deploy-Mod.ps1 -ModPath .\mods\VCCC-LoadingLogo
 .\scripts\Restore-Vanilla.ps1 -ModName VCCC-LoadingLogo
 ```
+
+## Position (2026-11-15)
+The loading-screen logo sits in the **top-right** corner, ~10 px from the top and right at 3840×1600: a loose `mediapc\UI\Resources\Anthem\Shared_LoadingScreens.xaml` (built by `tools\make_loadinglogo_xaml.ps1` from VCCC-Minimap's copy; `-MarginPx` / `-ScreenHeight` to change it). If VCCC-Minimap's copy changes, rebuild. Untested in game.

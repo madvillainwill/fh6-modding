@@ -29,7 +29,7 @@ Top to bottom: must-have → optional QoL (also the menu and install order).
 |---|---|
 | `VCCC-DarkMode` | dark glass UI theme |
 | `VCCC-DarkMode-Dim` | *option:* DarkMode + dims the bright picture tiles (untested) |
-| `VCCC-Minimap` | vibecheckGPS minimap: 680×410, zoomed in, steady zoom, black arrow, green friends |
+| `VCCC-Minimap` | vibecheckGPS minimap: 612×512, close zoom under 60 mph / 25% out above, small black arrow, purple friends, white players (black borders) |
 | `VCCC-Minimap-NorthUp` | *option:* same map, north always up |
 | `Revolusound` | RevoluSound Team Pack 2.0.1 car audio (code DLL loader: keep it offline). Not in Git (licence): grab it from Nexus #56 |
 | `AtmosphereMax` | grass, fog, god rays, flares, rain, dust (rebased onto current game files). Heavy on FPS |
@@ -39,7 +39,7 @@ Top to bottom: must-have → optional QoL (also the menu and install order).
 | `SilentStartMenu` | mutes the start-screen music |
 | `VCCC-StartScreenVideo` | custom welcome video (21:9, fills 3840×1600) |
 | `VCCC-LoadingScreens` | same video on all loading screens (silent) |
-| `VCCC-LoadingLogo` | custom spinning loading logo |
+| `VCCC-LoadingLogo` | custom spinning loading logo, top-right corner |
 
 Each mod folder has a README with details. Big videos and third-party files (AtmosphereMax, BrakeHeat) aren't in Git, so those mods only show up in the menu if you have the files locally (rebuild steps are in their READMEs).
 
