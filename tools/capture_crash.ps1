@@ -15,7 +15,7 @@
   Without -Watch: one session, with recording started before you launch the game.
 
   Full recordings capture the whole PC, roughly 1 GB per few minutes; normal-exit ones are
-  deleted after the report. Offline only, like every test here.
+  deleted after the report. OFFLINE ONLY: online, the game closed itself (exit 200) with this running, most likely anti-cheat reacting to Process Monitor.
 #>
 param([switch]$Watch, [switch]$Elevated)
 $ErrorActionPreference = 'Stop'
