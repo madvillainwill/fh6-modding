@@ -7,6 +7,7 @@ Replaces all six loading-screen videos with the VCCC welcome video (the same fil
 - **Silent:** the stock loading videos carry 6 audio tracks (5.1); this one has none, like the stock start-screen video. Expect no sound on loading screens.
 - **Every slot is identical**, so each load starts on the first shot group. Rotated copies (each slot starting on a different group) are possible but need one Bink encode per slot (~40 min each at 4K).
 - Not touched: `pgc3532_ie_dj_opening_loading` (the first-launch DJ intro, a cutscene with 8 audio tracks).
+- **Files:** every 1920×800 copy is 157,502,512 bytes (SHA256 `367B43E147E9CBFB…`), every 3840×1600 copy 629,935,620 bytes (`943FC19347947656…`), 109.4 s at 59.94 fps. In this folder they are hard links to `work\welcome\out_v3\`, so they take about 0.8 GB here; installed in the game they are real copies (about 4.7 GB).
 - **Not in Git:** the `.bk2` files are gitignored (4K copies are over 100 MB). Rebuild from `work\welcome\out_v3\` (see `VCCC-StartScreenVideo\README.md`) by copying the welcome file under each name.
 - **Contains no code.**
 
