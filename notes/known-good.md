@@ -16,7 +16,7 @@ Snapshot: `snapshots/2026-11-15_125332_known-good.csv` (16,764 files; XML/XAML/I
 | VCCC-StartScreenVideo | 2 | `mediapc\UI\videos\hires\pgc3556_start_screen_01.bk2` `943FC1934794` |
 
 ## What's been tested
-- 12:32 run, online: start screen, two silent loading videos, ~80 s of free roam, no crash. Every mod above installed.
+- 12:32 run, online: start screen, loading spinner, ~80 s of free roam, no crash. (Loading screens were stills, not our video.) Every mod above installed.
 - The game reads our `mediapc` copies for UI, TimeOfDay, colourgrades and **PostEffects\Textures** (NoVignette works); confirmed by a Process Monitor capture.
 - AtmosphereMax's replaced `media` files load (lens flares, weather, tracks, physics FX, car attributes).
 
