@@ -377,7 +377,193 @@
 
         <!-- VCCC-LoadingScreens: the usual (cycling-picture) loading screens play the welcome video full-window, looping -->
         <Decorator x:Name="A_CyclingLoadingBackgrounds" Visibility="Collapsed" ClipToBounds="True">
-            <MediaElement Stretch="UniformToFill" Loop="True" Source="game:/Media/UI/Videos/pgc3600_loading_1.bk2" />
+            <Grid>
+                <MediaElement Stretch="UniformToFill" Loop="True" Source="game:/Media/UI/Videos/pgc3600_loading_1.bk2" />
+                <!-- VCCC-LoadingScreens: vibecheck tips, one at a time, top-left (tools\make_loadingscreens_xaml.ps1 -Tips) -->
+                <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="34,30,0,0">
+                    <local:FZMaterial Color="#D9050508" Margin="-14,-10,-18,-10"/>
+                    <local:FZMaterial HorizontalAlignment="Left" Width="3" Color="#FFFF2BD6" Margin="-14,-10,0,-10"/>
+                    <StackPanel Orientation="Vertical">
+                        <local:FZTextBlock Text="VIBECHECK TIP" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.12" Color="#FFFF2BD6" Margin="0,0,0,8"/>
+                        <Grid>
+                            <local:FZTextBlock Text="Press LINK above the minimap to open ForzaLink. The pink chase lights up while it's open." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                                <local:FZTextBlock.Style>
+                                    <Style TargetType="{x:Type local:FZTextBlock}">
+                                        <Style.Triggers>
+                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                <local:BeginUIStoryboard>
+                                                    <local:UIStoryboard RepeatBehavior="Forever">
+                                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:00.50" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:06.50" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:07.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                        </DoubleAnimationUsingKeyFrames>
+                                                    </local:UIStoryboard>
+                                                </local:BeginUIStoryboard>
+                                            </EventTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </local:FZTextBlock.Style>
+                            </local:FZTextBlock>
+                            <local:FZTextBlock Text="Friends and convoy show as purple dots on the minimap, everyone else white." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                                <local:FZTextBlock.Style>
+                                    <Style TargetType="{x:Type local:FZTextBlock}">
+                                        <Style.Triggers>
+                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                <local:BeginUIStoryboard>
+                                                    <local:UIStoryboard RepeatBehavior="Forever">
+                                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:07.00" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:07.50" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:13.50" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:14.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                        </DoubleAnimationUsingKeyFrames>
+                                                    </local:UIStoryboard>
+                                                </local:BeginUIStoryboard>
+                                            </EventTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </local:FZTextBlock.Style>
+                            </local:FZTextBlock>
+                            <local:FZTextBlock Text="Playing online? Pick the online profile in the installer: no DLL mods." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                                <local:FZTextBlock.Style>
+                                    <Style TargetType="{x:Type local:FZTextBlock}">
+                                        <Style.Triggers>
+                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                <local:BeginUIStoryboard>
+                                                    <local:UIStoryboard RepeatBehavior="Forever">
+                                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:14.00" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:14.50" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:20.50" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:21.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                        </DoubleAnimationUsingKeyFrames>
+                                                    </local:UIStoryboard>
+                                                </local:BeginUIStoryboard>
+                                            </EventTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </local:FZTextBlock.Style>
+                            </local:FZTextBlock>
+                            <local:FZTextBlock Text="Game updated or repaired? Open Install-Mods.cmd and press F to put the mods back." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                                <local:FZTextBlock.Style>
+                                    <Style TargetType="{x:Type local:FZTextBlock}">
+                                        <Style.Triggers>
+                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                <local:BeginUIStoryboard>
+                                                    <local:UIStoryboard RepeatBehavior="Forever">
+                                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:21.00" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:21.50" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:27.50" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:28.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                        </DoubleAnimationUsingKeyFrames>
+                                                    </local:UIStoryboard>
+                                                </local:BeginUIStoryboard>
+                                            </EventTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </local:FZTextBlock.Style>
+                            </local:FZTextBlock>
+                            <local:FZTextBlock Text="Something feels off? Install-Mods.cmd, K: back to the known-good set in one key." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                                <local:FZTextBlock.Style>
+                                    <Style TargetType="{x:Type local:FZTextBlock}">
+                                        <Style.Triggers>
+                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                <local:BeginUIStoryboard>
+                                                    <local:UIStoryboard RepeatBehavior="Forever">
+                                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:28.00" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:28.50" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:34.50" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:35.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                        </DoubleAnimationUsingKeyFrames>
+                                                    </local:UIStoryboard>
+                                                </local:BeginUIStoryboard>
+                                            </EventTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </local:FZTextBlock.Style>
+                            </local:FZTextBlock>
+                            <local:FZTextBlock Text="Skill chains stay in one spot now. Watch the score, not the popups." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                                <local:FZTextBlock.Style>
+                                    <Style TargetType="{x:Type local:FZTextBlock}">
+                                        <Style.Triggers>
+                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                <local:BeginUIStoryboard>
+                                                    <local:UIStoryboard RepeatBehavior="Forever">
+                                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:35.00" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:35.50" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:41.50" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:42.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                        </DoubleAnimationUsingKeyFrames>
+                                                    </local:UIStoryboard>
+                                                </local:BeginUIStoryboard>
+                                            </EventTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </local:FZTextBlock.Style>
+                            </local:FZTextBlock>
+                            <local:FZTextBlock Text="Low on frames? The performance profile swaps in AtmosphereMax-Lite." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                                <local:FZTextBlock.Style>
+                                    <Style TargetType="{x:Type local:FZTextBlock}">
+                                        <Style.Triggers>
+                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                <local:BeginUIStoryboard>
+                                                    <local:UIStoryboard RepeatBehavior="Forever">
+                                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:42.00" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:42.50" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:48.50" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:49.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                        </DoubleAnimationUsingKeyFrames>
+                                                    </local:UIStoryboard>
+                                                </local:BeginUIStoryboard>
+                                            </EventTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </local:FZTextBlock.Style>
+                            </local:FZTextBlock>
+                            <local:FZTextBlock Text="Drive clean, park cleaner. vibecheck." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                                <local:FZTextBlock.Style>
+                                    <Style TargetType="{x:Type local:FZTextBlock}">
+                                        <Style.Triggers>
+                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                <local:BeginUIStoryboard>
+                                                    <local:UIStoryboard RepeatBehavior="Forever">
+                                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:49.00" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:49.50" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:55.50" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                        </DoubleAnimationUsingKeyFrames>
+                                                    </local:UIStoryboard>
+                                                </local:BeginUIStoryboard>
+                                            </EventTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </local:FZTextBlock.Style>
+                            </local:FZTextBlock>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Grid>
         </Decorator>
 
         <!-- VCCC: loading video fills the whole window (out of the HUD-scaled scene box) -->

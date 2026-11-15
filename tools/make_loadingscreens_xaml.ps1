@@ -12,9 +12,69 @@
   full-window, looping, with a fixed-source MediaElement: the same pattern the game's own
   loading spinner uses (Shared_LoadingScreens.xaml, Source="game:/Media/UI/Videos/...").
 
-  powershell -File tools\make_loadingscreens_xaml.ps1
+  Also adds "vibecheck tips": one line at a time in the top-left corner over the video,
+  cycling every -TipSeconds (the game itself has no tip list: its loading screens show your
+  stats). Edit -Tips to change them; keep each short (one line) and avoid & < > ".
+
+  powershell -File tools\make_loadingscreens_xaml.ps1 [-Tips 'one','two'] [-TipSeconds 7]
 #>
+param(
+    [string[]]$Tips = @(
+        'Press LINK above the minimap to open ForzaLink. The pink chase lights up while it''s open.',
+        'Friends and convoy show as purple dots on the minimap, everyone else white.',
+        'Playing online? Pick the online profile in the installer: no DLL mods.',
+        'Game updated or repaired? Open Install-Mods.cmd and press F to put the mods back.',
+        'Something feels off? Install-Mods.cmd, K: back to the known-good set in one key.',
+        'Skill chains stay in one spot now. Watch the score, not the popups.',
+        'Low on frames? The performance profile swaps in AtmosphereMax-Lite.',
+        'Drive clean, park cleaner. vibecheck.'
+    ),
+    [ValidateRange(3, 30)][double]$TipSeconds = 7
+)
 $ErrorActionPreference = 'Stop'
+
+function New-TipsXaml([string[]]$tips, [string]$nl) {
+    foreach ($tip in $tips) { if ($tip -match '[&<>"]') { throw "tip has & < > or a double quote: $tip" } }
+    $n = $tips.Count
+    $period = $n * $TipSeconds
+    $f = { param($s) '0:0:{0:00.00}' -f $s }   # KeyTime as h:m:s, seconds up to 59.99
+    if ($period -ge 60) { throw "tips cycle must stay under 60 s (now $period s): fewer tips or shorter -TipSeconds" }
+    $x = @(
+        '                <!-- VCCC-LoadingScreens: vibecheck tips, one at a time, top-left (tools\make_loadingscreens_xaml.ps1 -Tips) -->',
+        '                <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="34,30,0,0">',
+        '                    <local:FZMaterial Color="#D9050508" Margin="-14,-10,-18,-10"/>',
+        '                    <local:FZMaterial HorizontalAlignment="Left" Width="3" Color="#FFFF2BD6" Margin="-14,-10,0,-10"/>',
+        '                    <StackPanel Orientation="Vertical">',
+        '                        <local:FZTextBlock Text="VIBECHECK TIP" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.12" Color="#FFFF2BD6" Margin="0,0,0,8"/>',
+        '                        <Grid>')
+    for ($i = 0; $i -lt $n; $i++) {
+        $start = $i * $TipSeconds; $in = $start + 0.5; $hold = $start + $TipSeconds - 0.5; $end = $start + $TipSeconds
+        $x += '                            <local:FZTextBlock Text="' + $tips[$i] + '" FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">'
+        $x += '                                <local:FZTextBlock.Style>'
+        $x += '                                    <Style TargetType="{x:Type local:FZTextBlock}">'
+        $x += '                                        <Style.Triggers>'
+        $x += '                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">'
+        $x += '                                                <local:BeginUIStoryboard>'
+        $x += '                                                    <local:UIStoryboard RepeatBehavior="Forever">'
+        $x += '                                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">'
+        $x += '                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>'
+        if ($start -gt 0) { $x += '                                                            <DiscreteDoubleKeyFrame KeyTime="' + (& $f $start) + '" Value="0"/>' }
+        $x += '                                                            <LinearDoubleKeyFrame KeyTime="' + (& $f $in) + '" Value="1"/>'
+        $x += '                                                            <DiscreteDoubleKeyFrame KeyTime="' + (& $f $hold) + '" Value="1"/>'
+        $x += '                                                            <LinearDoubleKeyFrame KeyTime="' + (& $f $end) + '" Value="0"/>'
+        if ($end -lt $period) { $x += '                                                            <DiscreteDoubleKeyFrame KeyTime="' + (& $f $period) + '" Value="0"/>' }
+        $x += '                                                        </DoubleAnimationUsingKeyFrames>'
+        $x += '                                                    </local:UIStoryboard>'
+        $x += '                                                </local:BeginUIStoryboard>'
+        $x += '                                            </EventTrigger>'
+        $x += '                                        </Style.Triggers>'
+        $x += '                                    </Style>'
+        $x += '                                </local:FZTextBlock.Style>'
+        $x += '                            </local:FZTextBlock>'
+    }
+    $x += '                        </Grid>', '                    </StackPanel>', '                </Grid>'
+    ($x -join $nl) + $nl
+}
 $root = Split-Path $PSScriptRoot -Parent
 . "$PSScriptRoot\xml_edit.ps1"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -36,7 +96,10 @@ $t = Edit-Regex $t ('(?s)[ \t]*<Decorator Style="\{StaticResource A_Style_Framew
     '[ \t]*</Decorator>\r?\n[ \t]*</Decorator>\r?\n') (
     '        <!-- VCCC-LoadingScreens: the usual (cycling-picture) loading screens play the welcome video full-window, looping -->' + $nl +
     '        <Decorator x:Name="A_CyclingLoadingBackgrounds" Visibility="Collapsed" ClipToBounds="True">' + $nl +
-    '            <MediaElement Stretch="UniformToFill" Loop="True" Source="game:/Media/UI/Videos/pgc3600_loading_1.bk2" />' + $nl +
+    '            <Grid>' + $nl +
+    '                <MediaElement Stretch="UniformToFill" Loop="True" Source="game:/Media/UI/Videos/pgc3600_loading_1.bk2" />' + $nl +
+    (New-TipsXaml $Tips $nl) +
+    '            </Grid>' + $nl +
     '        </Decorator>' + $nl)
 Save-GameText $out $out $t
 "Built $out"

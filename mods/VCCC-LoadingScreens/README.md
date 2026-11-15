@@ -18,3 +18,6 @@ Use `Install-Mods.cmd`, or:
 .\scripts\Deploy-Mod.ps1 -ModPath .\mods\VCCC-LoadingScreens
 .\scripts\Restore-Vanilla.ps1 -ModName VCCC-LoadingScreens
 ```
+
+## vibecheck tips (2026-11-15)
+The game has no rotating tip list (its loading screens show your own stats), so `Loading.xaml` now adds one: a small dark tag in the top-left corner with a pink stripe, "VIBECHECK TIP", and one line at a time, 7 s each, fading in and out (8 tips, 56 s loop). Only on normal loads (the video background), not season changes. Change them with `powershell -File tools\make_loadingscreens_xaml.ps1 -Tips 'first','second' -TipSeconds 7` (short lines, no `& < > "`; the whole cycle must stay under 60 s), then press F in the menu. Untested in game.
