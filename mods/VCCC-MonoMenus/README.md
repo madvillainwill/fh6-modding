@@ -1,6 +1,6 @@
 # VCCC-MonoMenus
 
-Greyscale tile screens outside the pause menu: garage, upgrades, livery, auction house, Horizon Open, destinations and the featured live tiles. For the pause menu itself install **VCCC-DarkMode-Mono** (an option for VCCC-DarkMode). Text keeps its own colours.
+RETIRED (2026-11-15): no longer offered in the installer; pick it there to remove it if it's still installed. The goal is dimming, not greyscale: use VCCC-DarkMode-Dim. Greyscale tile screens outside the pause menu: garage, upgrades, livery, auction house, Horizon Open, destinations and the featured live tiles. For the pause menu itself install **VCCC-DarkMode-Mono** (an option for VCCC-DarkMode). Text keeps its own colours.
 
 - **Pause menu not covered:** its tiles come from `Global_KitParts.xaml` and `A_PauseMenu.xaml`, which VCCC-DarkMode owns, so the greyscale for them lives in VCCC-DarkMode-Mono. In the first test this mod showed no change in the pause menu for that reason.
 
