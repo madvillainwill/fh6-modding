@@ -16,3 +16,8 @@ Use `Install-Mods.cmd`, or:
 .\scripts\Deploy-Mod.ps1 -ModPath .\mods\VCCC-DarkMode
 .\scripts\Restore-Vanilla.ps1 -ModName VCCC-DarkMode
 ```
+
+## HUD tweaks (2026-11-15, `tools\make_hud_layout.py`)
+- **Player list** (convoy / session / race positions) moved from the top-right to the left edge, above the ForzaLink/minimap block, growing upward with rows left-aligned (`--bottom 880 --left 25`). The game's own compact button still trims it; file mods can't add a new hide key.
+- **Spinners** (HUD saving icon, menus, connecting): neon pink `#FF2BD6` instead of white/grey (`--spinner`).
+Rerun it after `tools\rebase_darkmode.py`, then rebuild DarkMode-Dim.

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Builds mods\VCCC-LoadingScreens\mediapc\UI\Scenes\Anthem\Loading.xaml from the copy inside
   VCCC-Minimap's UI.zip (which already has the VCCC loading edits: full-window video, logo
@@ -29,7 +29,9 @@ param(
         'Low on frames? The performance profile swaps in AtmosphereMax-Lite.',
         'Drive clean, park cleaner. vibecheck.'
     ),
-    [ValidateRange(3, 30)][double]$TipSeconds = 7
+    [ValidateRange(3, 30)][double]$TipSeconds = 7,
+    # the game's stat blurbs (favourite radio station etc.) are hidden unless this is set
+    [switch]$ShowStats
 )
 $ErrorActionPreference = 'Stop'
 
@@ -101,5 +103,9 @@ $t = Edit-Regex $t ('(?s)[ \t]*<Decorator Style="\{StaticResource A_Style_Framew
     (New-TipsXaml $Tips $nl) +
     '            </Grid>' + $nl +
     '        </Decorator>' + $nl)
+if (-not $ShowStats) {
+    # hidden with Opacity, not removed: the scene's storyboards switch its Visibility by name
+    $t = Edit-Exact $t '<Control x:Name="A_Stats" Style="{StaticResource A_Style_Control_Loading_StatsDisplay}" Visibility="Collapsed" DataContext="{Binding Stats}"/>' '<Control x:Name="A_Stats" Style="{StaticResource A_Style_Control_Loading_StatsDisplay}" Visibility="Collapsed" Opacity="0" DataContext="{Binding Stats}"/> <!-- VCCC-LoadingScreens: stat blurbs hidden (-ShowStats brings them back) -->'
+}
 Save-GameText $out $out $t
 "Built $out"

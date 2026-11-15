@@ -21,3 +21,5 @@ Use `Install-Mods.cmd`, or:
 
 ## vibecheck tips (2026-11-15)
 The game has no rotating tip list (its loading screens show your own stats), so `Loading.xaml` now adds one: a small dark tag in the top-left corner with a pink stripe, "VIBECHECK TIP", and one line at a time, 7 s each, fading in and out (8 tips, 56 s loop). Only on normal loads (the video background), not season changes. Change them with `powershell -File tools\make_loadingscreens_xaml.ps1 -Tips 'first','second' -TipSeconds 7` (short lines, no `& < > "`; the whole cycle must stay under 60 s), then press F in the menu. Untested in game.
+
+- **Stat blurbs hidden (2026-11-15):** the game's loading-screen stats (favourite radio station etc.) are made invisible (`Opacity=0`; the element stays because the scene's storyboards switch it by name). `tools\make_loadingscreens_xaml.ps1 -ShowStats` brings them back.

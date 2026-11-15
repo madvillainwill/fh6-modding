@@ -587,7 +587,7 @@
 
         <Grid Style="{StaticResource A_Style_FrameworkElement_LayoutRoot}"
               VerticalAlignment="Bottom">
-            <Control x:Name="A_Stats" Style="{StaticResource A_Style_Control_Loading_StatsDisplay}" Visibility="Collapsed" DataContext="{Binding Stats}"/>
+            <Control x:Name="A_Stats" Style="{StaticResource A_Style_Control_Loading_StatsDisplay}" Visibility="Collapsed" Opacity="0" DataContext="{Binding Stats}"/> <!-- VCCC-LoadingScreens: stat blurbs hidden (-ShowStats brings them back) -->
             <ContentControl x:Name="A_Spinner_ForIE" Style="{StaticResource A_Style_ContentControl_LoadingSpinnerWithMessage}" Content="{Binding LoadingReason}" Visibility="Collapsed"/>
             <Control x:Name="A_InstallProgress" Style="{StaticResource A_Style_Control_Loading_InstallProgress}" Visibility="Collapsed"/>
 
