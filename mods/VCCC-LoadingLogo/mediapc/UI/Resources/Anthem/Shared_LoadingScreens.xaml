@@ -91,6 +91,7 @@
         <Setter Property="HorizontalAlignment" Value="Center"/>
     </Style>
 
+    <Color x:Key="VCCC_Color_LoadingSpinner">#FFFF2BD6</Color> <!-- VCCC-LoadingLogo -->
     <Style x:Key="A_Style_FZTextBlock_StatTitle" BasedOn="{StaticResource A_Style_FZTextBlock_StatsBase}" TargetType="local:FZTextBlock">
         <Setter Property="Color" Value="{StaticResource H_Color_Primary_Green}"/>
         <Setter Property="FontFamily" Value="Horizon_A"/>
@@ -404,7 +405,7 @@
                         <ProgressBar Style="{StaticResource A_Style_Progressbar_Loading_SmallSpinner}" 
                                      Margin="40,0,0,0"
                                      DockPanel.Dock="Right"
-                                     Tag="{StaticResource H_Color_Primary_Green}"/>
+                                     Tag="{StaticResource VCCC_Color_LoadingSpinner}"/> <!-- VCCC-LoadingLogo: spinner colour (was the yellow-green accent) -->
                         <Decorator Style="{StaticResource A_Style_FrameworkElement_StatContainer}">
                             <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_SpinnerLoadingMessage}"/>
                          </Decorator>

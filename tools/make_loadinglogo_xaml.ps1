@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Builds mods\VCCC-LoadingLogo\mediapc\UI\Resources\Anthem\Shared_LoadingScreens.xaml from the copy
   inside VCCC-Minimap's UI.zip (VCCC version: 300x300 logo spinner, black glow hidden), restyling the
@@ -9,7 +9,9 @@
       into it), with a sharp -RingColor ring -RingPx wide around it
   powershell -File tools\make_loadinglogo_xaml.ps1 [-MarginPx 4] [-Size 225] [-RingColor '#FFFF2BD6'] [-RingPx 4] [-ScreenHeight 1600]
 #>
-param([double]$MarginPx = 4, [double]$Size = 225, [string]$RingColor = '#FFFF2BD6', [double]$RingPx = 4, [double]$ScreenHeight = 1600)
+param([double]$MarginPx = 4, [double]$Size = 225, [string]$RingColor = '#FFFF2BD6', [double]$RingPx = 4, [double]$ScreenHeight = 1600,
+      # the small dot spinner next to loading messages (stock: the game's yellow-green accent)
+      [string]$SpinnerColor = '#FFFF2BD6')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 . "$PSScriptRoot\xml_edit.ps1"
@@ -43,5 +45,7 @@ $t = Edit-InBlock $t '(?s)x:Key="A_Style_ContentControl_VideoLoadingSpinnerWithM
         '$1</Grid>')
     $b
 }
+$t = Edit-Exact $t ('DockPanel.Dock="Right"' + $nl + '                                     Tag="{StaticResource H_Color_Primary_Green}"/>') ('DockPanel.Dock="Right"' + $nl + '                                     Tag="{StaticResource VCCC_Color_LoadingSpinner}"/> <!-- VCCC-LoadingLogo: spinner colour (was the yellow-green accent) -->')
+$t = Edit-Exact $t '    <Style x:Key="A_Style_FZTextBlock_StatTitle"' ('    <Color x:Key="VCCC_Color_LoadingSpinner">' + $SpinnerColor + '</Color> <!-- VCCC-LoadingLogo -->' + $nl + '    <Style x:Key="A_Style_FZTextBlock_StatTitle"')
 Save-GameText $out $out $t
 "Built $out (size $Size, ring $ring units $RingColor, margin $u units)"

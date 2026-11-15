@@ -6,7 +6,11 @@ tools/rebase_darkmode.py, then rebuild DarkMode-Dim with tools/make_darkmode_dim
   a longer list grows upward, rows left-aligned. The Eliminator car-grade widget it
   shared a stack with stays where it was.
 
-python -I tools/make_hud_layout.py [--bottom 880] [--left 25]
+  Spinners: the dot spinners' two colours (A_Color_LoadingSpinner_Default / _Dark)
+  become neon pink. (The yellow-green one on loading screens is set in
+  Shared_LoadingScreens.xaml: tools/make_loadinglogo_xaml.ps1 -SpinnerColor.)
+
+python -I tools/make_hud_layout.py [--bottom 880] [--left 25] [--spinner '#FFFF2BD6']
 """
 import argparse
 import os
@@ -38,6 +42,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--bottom', type=int, default=880, help='HUD units above the screen bottom (map+LINK block ends ~680, activation prompt at 740)')
     ap.add_argument('--left', type=int, default=25)
+    ap.add_argument('--spinner', default='#FFFF2BD6', help='colour of every dot spinner (DarkMode had white / grey)')
     a = ap.parse_args()
 
     def hud(t):
@@ -81,9 +86,18 @@ def main():
         body = body[:i] + seg + body[j:]
         return head + body
 
+    def colours(t):
+        # every dot spinner (HUD saving icon, menus, connecting...) takes these two colours
+        for key in ('A_Color_LoadingSpinner_Default', 'A_Color_LoadingSpinner_Dark'):
+            t, n = re.subn(r'(<Color x:Key="' + key + r'">)#[0-9A-Fa-f]{8}(</Color>)', r'\g<1>' + a.spinner + r'\g<2>', t)
+            if n != 1:
+                raise SystemExit(f'{key}: found {n}')
+        return t
+
     rw('Scenes/Anthem/A_Hud.xaml', hud)
     rw('Controls/HUDMiniLeaderboardControl.xaml', lb)
-    print(f'player list -> left, {a.bottom} units up')
+    rw('Resources/Anthem/Global_Colors.xaml', colours)
+    print(f'player list -> left, {a.bottom} units up; spinners {a.spinner}')
 
 
 if __name__ == '__main__':

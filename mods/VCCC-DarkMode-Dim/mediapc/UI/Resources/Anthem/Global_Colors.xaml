@@ -357,8 +357,8 @@
     <Color x:Key="A_Color_AuctionHouse_RemainingTime_EndSoon_GradientA">#FFFFF201</Color>
     <Color x:Key="A_Color_AuctionHouse_RemainingTime_EndSoon_GradientB">#00FFF201</Color>
 
-    <Color x:Key="A_Color_LoadingSpinner_Default">#FFFFFFFF</Color>
-    <Color x:Key="A_Color_LoadingSpinner_Dark">#FF969696</Color>
+    <Color x:Key="A_Color_LoadingSpinner_Default">#FFFF2BD6</Color>
+    <Color x:Key="A_Color_LoadingSpinner_Dark">#FFFF2BD6</Color>
 
     <ColorAlias x:Key="A_Color_NonRarity_Reward" Color="{StaticResource H_Color_Primary_Pink}" />
 
