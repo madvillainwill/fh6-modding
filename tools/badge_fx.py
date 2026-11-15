@@ -23,7 +23,9 @@ import numpy as np
 
 W, H = 3840, 1600
 FPS_NUM, FPS_DEN = 60000, 1001
-TOTAL = 54.687967
+BASE = 54.687967
+SLOW = 2                            # must match render_welcome.py's SLOW (loop length = BASE * SLOW)
+TOTAL = BASE * SLOW                 # particles and flickers keep the same rate per second at any SLOW
 MARGIN_R, MARGIN_B = 10, 4          # badge offset from the frame corner (same as the static encode)
 # Animated layer, flush with the frame's bottom-right corner. It must reach the frame edges:
 # a layer that stops short (old 330x360 box) slices glints with a hard line inside the picture.
@@ -88,7 +90,7 @@ def add_star(acc_rgb, acc_a, cx, cy, size, color, alpha, yy, xx):
 def flicker(t):
     """Neon sign intensity: steady with a faint hum, plus two real-tube stutters per loop."""
     v = 1.0 + 0.02 * math.sin(2 * math.pi * 7.0 * t) * math.sin(2 * math.pi * 0.37 * t)
-    for t0 in (12.30, 39.70):
+    for t0 in [s + BASE * i for i in range(SLOW) for s in (12.30, 39.70)]:
         u = t - t0
         if 0 <= u < 0.62:
             # (start, end, level) steps: dim, flash, dim, catch, settle
@@ -126,13 +128,13 @@ def main():
     # embers: each repeats k times per loop (whole number -> seamless); visible for part of each cycle
     embers = []
     for i in range(14):
-        k = int(rng.integers(9, 15))
+        k = int(rng.integers(9, 15)) * SLOW
         embers.append(dict(k=k, phase=rng.random(), life=rng.uniform(0.6, 0.9),
                            seeds=rng.random((k, 6))))
     # glints: short twinkles around the plaque and along its neon edge
     glints = []
     for i in range(16):
-        k = int(rng.integers(14, 24))
+        k = int(rng.integers(14, 24)) * SLOW
         glints.append(dict(k=k, phase=rng.random(), life=rng.uniform(0.22, 0.36),
                            seeds=rng.random((k, 5))))
     colors = [PINK, HOT, CYAN]

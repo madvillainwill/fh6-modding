@@ -23,7 +23,9 @@ import numpy as np
 
 W, H = 3840, 1600
 FPS_NUM, FPS_DEN = 60000, 1001
-TOTAL_SECONDS = 54.687967            # same length as the game's own start-screen video
+BASE_SECONDS = 54.687967             # the game's own start-screen video length
+SLOW = 2.0                           # v3: half speed (v2 was 1.0, which felt too fast): shots, fades and moves all take 2x
+TOTAL_SECONDS = BASE_SECONDS * SLOW
 MIN_ZOOM = 1.05                      # crops >= 38 px off the top: the FPS counter never shows
 
 # Storyboard: groups of screenshot indices (sorted by file name). Each group is
@@ -39,8 +41,8 @@ GROUPS = [
     dict(shots=[33, 35],     zoom=(1.06, 1.14), pan=(-0.4, 0.5)),   # container lot
     dict(shots=[61, 62, 66], zoom=(1.15, 1.06), pan=(0.4, -0.5)),   # S-chassis trio
 ]
-FADE_IN_GROUP = 0.75     # seconds, crossfade between shots of one group
-FADE_BETWEEN = 1.6       # seconds, transition between groups (dips through dark)
+FADE_IN_GROUP = 0.75 * SLOW   # seconds, crossfade between shots of one group
+FADE_BETWEEN = 1.6 * SLOW     # seconds, transition between groups (dips through dark)
 DIP_DEPTH = 0.72         # brightness at the middle of a group transition = 1 - DIP_DEPTH
 
 

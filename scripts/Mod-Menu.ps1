@@ -23,17 +23,28 @@ if ($ConfigPath) { $cfgArgs.ConfigPath = $ConfigPath }
 function Get-ModList {
     $records = @{}
     foreach ($r in Get-InstallRecords $cfg) { $records[$r.ModName] = $r }
-    Get-ChildItem -LiteralPath $ModsPath -Directory | ForEach-Object {
-        # Install order comes from mods\<Name>\mod.json ({ "order": 10 }); lower installs first.
+    Get-ChildItem -LiteralPath $ModsPath -Directory | Where-Object {
+        # a mod folder still being prepared (nothing deployable yet) is not listed
+        $records.ContainsKey($_.Name) -or
+        @(Get-ChildItem -LiteralPath $_.FullName -Recurse -File | Where-Object { $_.Name -notin 'README.md', 'mod.json' }).Count -gt 0
+    } | ForEach-Object {
+        # mods\<Name>\mod.json: { "order": 10 } sets install order (lower first).
+        # { "variantOf": "OtherMod" } marks an alternative version of OtherMod: only one of them can be
+        # installed, "A" skips variants, and picking one while the other is installed offers to switch.
         $order = 1000
+        $variantOf = $null
         $meta = Join-Path $_.FullName 'mod.json'
         if (Test-Path -LiteralPath $meta) {
-            try { $o = (Get-Content -LiteralPath $meta -Raw | ConvertFrom-Json).order; if ($null -ne $o) { $order = [int]$o } } catch { }
+            try {
+                $j = Get-Content -LiteralPath $meta -Raw | ConvertFrom-Json
+                if ($null -ne $j.order) { $order = [int]$j.order }
+                if ($j.variantOf) { $variantOf = [string]$j.variantOf }
+            } catch { }
         }
         $desc = ''
         $readme = Join-Path $_.FullName 'README.md'
         if (Test-Path -LiteralPath $readme) {
-            $desc = Get-Content -LiteralPath $readme | Where-Object { $_.Trim() -and $_ -notmatch '^#' } | Select-Object -First 1
+            $desc = Get-Content -LiteralPath $readme -Encoding UTF8 | Where-Object { $_.Trim() -and $_ -notmatch '^#' } | Select-Object -First 1
         }
         $rec = $records[$_.Name]
         $health = if ($rec) { Get-ModHealth $cfg $rec } else { $null }
@@ -41,6 +52,8 @@ function Get-ModList {
         [pscustomobject]@{
             Order       = $order
             Name        = $_.Name
+            VariantOf   = $variantOf
+            Group       = $(if ($variantOf) { $variantOf } else { $_.Name })
             Path        = $_.FullName
             State       = $state
             Problems    = $(if ($health) { $health.Problems } else { @() })
@@ -96,6 +109,21 @@ function Reinstall-One($mod) {
     & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $mod.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" }
 }
 
+function Get-InstalledSibling($mod, $mods) {
+    # another version of the same mod (base or variant) that is installed, if any
+    $mods | Where-Object { $_.Group -eq $mod.Group -and $_.Name -ne $mod.Name -and $_.State -ne 'available' } | Select-Object -First 1
+}
+
+function Switch-One($from, $to) {
+    Write-Host ''
+    Write-Host "== Switch $($from.Name) -> $($to.Name) ==" -ForegroundColor Cyan
+    if ($to.Description) { Write-Host "  $($to.Description)" -ForegroundColor DarkGray }
+    Write-Host "These are two versions of the same mod; only one can be installed. $($from.Name) is removed (originals restored), then $($to.Name) is installed."
+    if (-not (Confirm-YesNo "Switch to $($to.Name)?")) { Write-Host 'Skipped.'; return }
+    & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $from.Name @cfgArgs | ForEach-Object { "  $_" }
+    & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $to.Path @cfgArgs | ForEach-Object { "  $_" }
+}
+
 function Remove-One($mod) {
     Write-Host ''
     Write-Host "== Remove $($mod.Name) ==" -ForegroundColor Cyan
@@ -123,8 +151,12 @@ while ($true) {
             'broken'    { if ($m.UpdateOnly) { $label = '[update ready]   '; $color = 'Cyan' } else { $label = '[needs reinstall]'; $color = 'Yellow' } }
             default     { $label = '[ -- ]           '; $color = 'Gray' }
         }
-        Write-Host ('  {0}) {1} {2}' -f ($i + 1), $label, $m.Name) -ForegroundColor $color
-        if ($m.State -eq 'broken') {
+        $suffix = if ($m.VariantOf) { "   (option for $($m.VariantOf))" } else { '' }
+        Write-Host ('  {0}) {1} {2}{3}' -f ($i + 1), $label, $m.Name, $suffix) -ForegroundColor $color
+        $sibling = if ($m.State -eq 'available') { Get-InstalledSibling $m $mods } else { $null }
+        if ($sibling) {
+            Write-Host ("       alternative to {0} (installed): pick it to switch" -f $sibling.Name) -ForegroundColor DarkGray
+        } elseif ($m.State -eq 'broken') {
             $n = @($m.Problems).Count
             if ($m.UpdateOnly) { Write-Host ("       {0} file(s) changed in the mod since you installed it" -f $n) -ForegroundColor Cyan }
             else { Write-Host ("       {0} file(s) undone by a game repair or update" -f $n) -ForegroundColor Yellow }
@@ -136,7 +168,7 @@ while ($true) {
     Write-Host ''
     Write-Host '  number = install / remove / reinstall that mod'
     $fix = if ($brokenCount) { "    F = reinstall/update all that need it ($brokenCount)" } else { '' }
-    Write-Host "  A = install all not-installed (top to bottom)    U = remove all installed$fix    Q = quit"
+    Write-Host "  A = install all not-installed (top to bottom; skips options)    U = remove all installed$fix    Q = quit"
     $choice = (Read-Host 'Choice').Trim()
     if ($null -eq $choice -or $choice -match '^(q|quit|exit)$') { break }
 
@@ -145,7 +177,10 @@ while ($true) {
         if ($n -lt 1 -or $n -gt $mods.Count) { Write-Host 'No mod with that number.' -ForegroundColor Yellow; continue }
         $m = $mods[$n - 1]
         switch ($m.State) {
-            'available' { Invoke-Safely { Install-One $m } }
+            'available' {
+                $sibling = Get-InstalledSibling $m $mods
+                if ($sibling) { Invoke-Safely { Switch-One $sibling $m } } else { Invoke-Safely { Install-One $m } }
+            }
             'installed' { Invoke-Safely { Remove-One $m } }
             'broken' {
                 $a = (Read-Host "$($m.Name) needs reinstalling. R = reinstall, X = remove it, anything else = back").Trim()
@@ -154,7 +189,10 @@ while ($true) {
             }
         }
     } elseif ($choice -match '^a$') {
-        foreach ($m in $mods | Where-Object State -eq 'available') { Invoke-Safely { Install-One $m } }
+        # variants are opt-in, and a mod whose other version is installed is skipped
+        foreach ($m in $mods | Where-Object { $_.State -eq 'available' -and -not $_.VariantOf -and -not (Get-InstalledSibling $_ $mods) }) {
+            Invoke-Safely { Install-One $m }
+        }
     } elseif ($choice -match '^f$' -and $brokenCount) {
         foreach ($m in $mods | Where-Object State -eq 'broken') { Invoke-Safely { Reinstall-One $m } }
     } elseif ($choice -match '^u$') {
