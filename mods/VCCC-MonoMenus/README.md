@@ -1,10 +1,11 @@
 # VCCC-MonoMenus
 
-Greyscale tiled menus: the pause menu (Campaign / Cars / My Horizon / Online / Creative Hub / Store), car menus and every other tile screen render in black and white, tile art included. Text keeps its own colours. The world and your car behind the menu stay in colour.
+Greyscale tile screens outside the pause menu: garage, upgrades, livery, auction house, Horizon Open, destinations and the featured live tiles. For the pause menu itself install **VCCC-DarkMode-Mono** (an option for VCCC-DarkMode). Text keeps its own colours.
+
+- **Pause menu not covered:** its tiles come from `Global_KitParts.xaml` and `A_PauseMenu.xaml`, which VCCC-DarkMode owns, so the greyscale for them lives in VCCC-DarkMode-Mono. In the first test this mod showed no change in the pause menu for that reason.
 
 - **How:** one loose file, `mediapc\UI\Resources\Anthem\Shared_TiledMenus.xaml`. The game already greys out locked tiles by giving them a copy of their material preset with `Saturation="0"`; this file makes such a copy of every preset the tiles use (8 presets, plus the floating-icon one) and points all tile states at them. Built by `tools\make_monomenus.py` from the copy inside the minimap's `UI.zip`, which is identical to the current game's.
 - **Works with any VCCC-Minimap build** (loose files override the entry inside `UI.zip`) and doesn't touch any VCCC-DarkMode file.
-- **Not mono yet:** the tab bar and screen header (drawn by `A_PauseMenu.xaml`, which VCCC-DarkMode already overrides), and the yellow notification badges (image textures). Ask for a DarkMode-patched version if those should go grey too.
 - **Untested in game.** If a menu crashes or looks wrong, remove this mod in `Install-Mods.cmd`; nothing else depends on it.
 - **Contains no code.**
 
