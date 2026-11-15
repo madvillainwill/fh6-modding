@@ -54,7 +54,25 @@ def entries(path):
     return out
 
 
-def verify(path, base=None):
+def uses_layout(path):
+    r"""(needs_1123, needs_align) as the game's own copy of this zip does it. UI-type zips have
+    both; media\audio\enginesynth\*.zip have 0x1123 fields but unaligned data (method 22)."""
+    buf = open(path, 'rb').read()
+    eocd = buf.rfind(b'PK\x05\x06')
+    _, _, _, _, count, _, cd_off, _ = struct.unpack_from('<IHHHHIIH', buf, eocd)
+    p = cd_off
+    has1123 = aligned = True
+    for _ in range(count):
+        f = struct.unpack_from('<IHHHHHHIIIHHHHHII', buf, p)
+        csize, nlen, xlen, clen, lho = f[8], f[10], f[11], f[12], f[16]
+        has1123 &= 0x1123 in extra_ids(buf[p + 46 + nlen:p + 46 + nlen + xlen])
+        lnlen, lxlen = struct.unpack_from('<HH', buf, lho + 26)
+        aligned &= not (csize and (lho + 30 + lnlen + lxlen) % 4096)
+        p += 46 + nlen + xlen + clen
+    return has1123, aligned
+
+
+def verify(path, base=None, layout=(True, True)):
     buf = open(path, 'rb').read()
     eocd = buf.rfind(b'PK\x05\x06')
     if eocd < 0:
@@ -81,11 +99,13 @@ def verify(path, base=None):
         # The central directory's 0x1123 field (data offset) is always there. The local
         # one only holds padding, so the game omits it when the data already lands on a
         # 4096 boundary (stock Anthem.zip: TileBackgrounds/MyDesignsGrid.swatchbin).
-        if 0x1123 not in extra_ids(cextra):
+        if layout[0] and 0x1123 not in extra_ids(cextra):
             problems.append(f'{name}: no 0x1123 field in the central directory')
-        if data_off % 4096 and csize:
+        if layout[1] and data_off % 4096 and csize:
             problems.append(f'{name}: data at {data_off} not 4096-aligned')
         raw = buf[data_off:data_off + csize]
+        if method not in (0, 8):
+            continue   # the game's own compression (e.g. 22): can't check the content here
         try:
             data = raw if method == 0 else zlib.decompress(raw, -15)
         except zlib.error as e:
@@ -105,13 +125,14 @@ def verify(path, base=None):
 
 
 def main():
-    args, base = sys.argv[1:], None
+    args, base, layout = sys.argv[1:], None, (True, True)
     if args[:1] == ['--baseline']:
-        base, args = entries(args[1]), args[2:]
+        # the game's copy decides whether this kind of zip needs the 4096-byte layout
+        base, layout, args = entries(args[1]), uses_layout(args[1]), args[2:]
     bad = False
     for path in args:
         try:
-            problems, count, xml_count, lenient = verify(path, base)
+            problems, count, xml_count, lenient = verify(path, base, layout)
         except Exception as e:  # truncated or not a zip at all: a failed check, not a crash
             problems, count, xml_count, lenient = [f'could not read it as a zip ({type(e).__name__}: {e})'], 0, 0, 0
         status = 'OK  ' if not problems else 'FAIL'

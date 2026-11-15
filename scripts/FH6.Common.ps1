@@ -228,8 +228,12 @@ function Assert-ModDeployable {
     if ($zips.Count -eq 0) { return }
     $badZips = foreach ($z in $zips) {
         $rel = Get-RelativePath $ModPath $z.FullName
-        $stock = Join-Path $Config.GamePath ($rel -replace '^mediapc\\', 'media\')
-        $base = if ($rel -match '^mediapc\\' -and (Test-Path -LiteralPath $stock)) { $stock } else { '' }
+        # baseline = the game's own copy (its layout rules decide what this zip needs): the vanilla
+        # backup if this file was already replaced, else the game file (media\X for mediapc\X)
+        $stockRel = $rel -replace '^mediapc\\', 'media\'
+        $backup = Join-Path (Join-Path $Config.BackupRoot 'vanilla') $stockRel
+        $stock = Join-Path $Config.GamePath $stockRel
+        $base = if (Test-Path -LiteralPath $backup) { $backup } elseif (Test-Path -LiteralPath $stock) { $stock } else { '' }
         $r = Invoke-VerifyZip $z.FullName $base
         if (-not $r.Ran) { Write-Warning 'python not found: zip layout not checked.'; break }
         if (-not $r.Ok) { "$rel`n    " + (($r.Lines | Select-Object -First 4) -join "`n    ") }
