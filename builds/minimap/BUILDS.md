@@ -49,9 +49,23 @@ Every `UI.zip` build of `mods\VCCC-Minimap\mediapc\UI.zip`. Each changes only wh
 | `UI_18_border.zip` | 17 | superseded by 19 (untested) | Crisp 3-unit black border (was 1), pink ForzaLink glow inside it; always-on **faint** map art under the roads (alpha 110) + full art at speed (17); other players +25% (5.5 -> 6.875), friends = 75% of your icon (16.5 -> 9.9), thin borders. `tools\make_minimap_18.py --faint` | `minimap-18-border` | `9981BAD5DA73D700` |
 | `UI_18n_border_northup.zip` | 17n | superseded by 19n | 18 with north up. | `minimap-18-border` | `3F1D48E245E4590F` |
 | `UI_18s_border_h512.zip` / `UI_18ns_border_northup_h512.zip` | 17s / 17ns | fallback | 18 / 18n with height 512. | — | `0D0876F0D863954F` / `19726BA1570789C8` |
-| `UI_19_fade.zip` | 18 | 🧪 testing (in VCCC-Minimap now) | Other cars fade out with distance (VisibleRange on the remote dots, borders and link rings: full to camera distance 340, gone by 440, roughly 100-250 m ahead) instead of popping off where the game stops drawing them (~50% short of the top edge; that cut-off isn't in the map files). `tools\make_minimap_19.py --fade-from --fade-to` | `minimap-19-fade` | `31DFDC3B9F8BD298` |
-| `UI_19n_fade_northup.zip` | 18n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 19 with north up. | `minimap-19-fade` | `3FF99F0FA015D8BE` |
+| `UI_19_fade.zip` | 18 | superseded by 20 | Other cars fade out with distance (VisibleRange on the remote dots, borders and link rings: full to camera distance 340, gone by 440, roughly 100-250 m ahead) instead of popping off where the game stops drawing them (~50% short of the top edge; that cut-off isn't in the map files). `tools\make_minimap_19.py --fade-from --fade-to` | `minimap-19-fade` | `31DFDC3B9F8BD298` |
+| `UI_19n_fade_northup.zip` | 18n | superseded by 20n | 19 with north up. | `minimap-19-fade` | `3FF99F0FA015D8BE` |
 | `UI_19s_fade_h512.zip` / `UI_19ns_fade_northup_h512.zip` | 18s / 18ns | fallback | 19 / 19n with height 512. | — | `2DD0751B822A4DFB` / `8A8CAED08D9FA45E` |
+| `UI_20_pausefix.zip` | 19 | superseded | Corner map survives pausing: HUD art uses the always-loaded level-3 tiles (on-demand ones could drop out); the distance fade on other cars is gone (it hid everyone while paused). `tools\make_minimap_20.py` | — | `CD0FB11D93CAACF6` |
+| `UI_20n_pausefix_northup.zip` | 19n | superseded | 20 with north up. | — | `220B76C27E3B03E7` |
+| `UI_21_slim.zip` | 20 | superseded | Narrower and taller: 551x614 -> 470x720. `tools\make_minimap_21.py --width --height` | — | `A0861D091F378400` |
+| `UI_21n_slim_northup.zip` | 20n | superseded | 21 with north up. | — | `F03B85F5A2C1587A` |
+| `UI_22_estate.zip` | 21 | superseded | Other players show in any normal game state (estates weren't on the game's list). `tools\make_minimap_22.py` | — | `0D4FA8E1B0BCE228` |
+| `UI_22n_estate_northup.zip` | 21n | superseded | 22 with north up. | — | `8276D9AEEA3EF0AD` |
+| `UI_23_close.zip` | 22 | superseded | Closer zoom (camera 262.5-328 -> 184-230, limit 375 -> 262); you 13.2 -> 18, friends 13.5, others 9.5; every player white (friends were purple, fallback blue). `tools\make_minimap_23.py` | — | `8C5A8B4F3E0346A5` |
+| `UI_23n_close_northup.zip` | 22n | superseded | 23 with north up. | — | `5DDE98FF26C248F6` |
+| `UI_24_shard.zip` | 23 | superseded | Extra group draws players in another shard / universe (vehicle_out_of_shard etc.), like the pause map does. `tools\make_minimap_24.py` | — | `4FD0EB47B66FA277` |
+| `UI_24n_shard_northup.zip` | 23n | superseded | 24 with north up. | — | `AE5F4D9B32C85B53` |
+| `UI_25_white.zip` | 24 | superseded | Your car icon white (was 50% black, a smudge on dark ground). `tools\make_minimap_25.py` | — | `D6C147CDF38895A9` |
+| `UI_25n_white_northup.zip` | 24n | superseded | 25 with north up. | — | `D2E43B7242CC5115` |
+| `UI_26_fixedzoom.zip` | 25 | 🧪 installed, testing | Speed zoom removed: one fixed close view at any speed (it could stick zoomed out and push players off); map art always on. `tools\make_minimap_26.py` | — | `54EEB248854F3FC9` |
+| `UI_26n_fixedzoom_northup.zip` | 25n | 🧪 installed, testing | 26 with north up. | — | `E80E0F2E4F65EDC3` |
 ## Using a build
 Copy it over the mod's file, then press **F** in `Install-Mods.cmd` (the menu shows `[update ready]`):
 ```powershell

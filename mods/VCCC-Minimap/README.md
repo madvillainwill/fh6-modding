@@ -1,6 +1,6 @@
 # VCCC-Minimap
 
-The vibecheckGPS minimap (build 19, rebased onto the current game): 551×614, crisp roads over faint map art when slow, full art at speed, crisp black border, other cars fade out with distance, in the bottom-left, close zoom under ~55 mph and 25% further out over ~60, rotates with the car. You: small black arrow; friends/convoy: purple dots with a black border; other players: white dots with a black border. LINK button and chat above the map. Soft neon-pink edge glow while ForzaLink is open, bold italic GPS tag with a pink glow and rising sparks.
+The vibecheckGPS minimap (build 26, rebased onto the current game): 470×720, bottom-left, one fixed close zoom at any speed, crisp roads over the map art, crisp black border, rotates with the car. You: a little white car; friends/convoy and other players: white dots with a black border (friends 75% of your icon), including players in another server shard, in estates and while paused. LINK button and chat above the map. Soft neon-pink edge glow while ForzaLink is open, bold italic GPS tag with a pink glow and rising sparks (VCCC-Minimap-Silver: the same in silver). Players can still blink while the game moves them between server shards; the stock pause map does that too.
 
 - **Credit:** see Credits in the main README.
 - **Source:** extracted from `VCCC_mediapc_link_left.zip` (last known good, 2026-11-14). Originals in `work\VCCC_link_left\`.

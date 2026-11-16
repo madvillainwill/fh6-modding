@@ -24,7 +24,7 @@ Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibech
 ![The mod menu](docs/menu.png)
 
 ## What you get
-- **A real minimap.** Bigger and taller, zoomed in close around town and pulling out at speed, crisp roads with the map art fading in when you're moving, a little car for you instead of the arrow, clean dots for everyone else, and a neon edge glow when ForzaLink is open.
+- **A real minimap.** Tall and slim, locked at a close zoom, crisp roads over the map art, a little car for you instead of the arrow, clean white dots for everyone else (even in estates and while paused), and a neon edge glow when ForzaLink is open.
 - **Dark menus that don't burn your eyes,** with an option that tones down the bright picture tiles too.
 - **Loading screens worth looking at.** Eleven themed videos cut from the club's own screenshots (snow runs, golden hour, sakura, neon nights, tandem trains, the FH5 days), the vibecheck mascot in the corner, tips that are actually useful, and none of the "favourite radio station" filler.
 - **Start screen with its own music.** Pick an original drift phonk beat or a synth-trance theme (or silence). It's the game's own menu-music slot, so it fades out by itself when you hit Continue.
