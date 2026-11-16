@@ -4,6 +4,19 @@ ViBECHECK!
 >
 > A few of these mods started from other creators' public work, and including them is pending approval from those creators. That said, I've touched every single one: changed most of it, streamlined it, tested it, updated it for the current game, made it work at any resolution and kept it simple, all down to my own taste, expertise and opinion.
 
+**Credit where it's due.** These are the mods some of mine grew out of. What's here is my take on them, rebuilt my way; the originals are theirs, so go give them some love.
+
+| Mine | Grew out of | By |
+|---|---|---|
+| VCCC-DarkMode | [Dark UI Overhaul - Dark Mode](https://www.nexusmods.com/forzahorizon6/mods/1202) | HUUSTL3R |
+| VCCC-Minimap | [Enhanced Minimap HUD more FullScreen Loading](https://www.nexusmods.com/forzahorizon6/mods/1192) | Extressado |
+| VCCC-Atmosphere (+ Lite) | [Atmosphere Max](https://www.nexusmods.com/forzahorizon6/mods/432) | MikeSaito |
+| VCCC-NoVignette | [No Vignette](https://www.nexusmods.com/forzahorizon6/mods/1572) (the idea; mine is rebuilt from the game's own textures) | Bigdaddy2I42 |
+| VCCC-Sunsets | [Rosy Sunsets And Sunrises](https://www.nexusmods.com/forzahorizon6/mods/1682) | TheBlackHand666 |
+| VCCC-FastBoot | [Fast Startup](https://www.nexusmods.com/forzahorizon6/mods/522) | TigerHix |
+| VCCC-QuietStart | [Silent Startup](https://www.nexusmods.com/forzahorizon6/mods/255) | MadMERCY |
+| VCCC-CarAudio | [RevoluSound Team Pack](https://www.nexusmods.com/forzahorizon6/mods/56) (not in this repo) | RevoluSound Team |
+
 My Forza Horizon 6 setup, packaged: reworked mods, a bunch written from scratch, and one installer that puts them in, takes them out and puts them back after the game updates itself. I got tired of redoing all of it by hand every time the game patched, broke or reinstalled, so now it's a keypress.
 
 Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibecheckcarclub.net)**
@@ -99,9 +112,7 @@ Every minimap build is kept in `builds\` with its hash, and every one of them re
 To the original designers, and everyone who put the scripts, ideas and groundwork out there for the rest of us to learn from: none of this exists without you. I've been at this for a while (I ran my own personal, never-released version of this setup back on Forza Horizon 5), and every one of those first experiments started from something someone else was generous enough to share. This pack is my way of paying that forward. Thank you.
 
 ## Credits
-Some of this started from public mods by other creators. I'm verifying who made what and asking for their OK; once that's done they get credited here by name, properly. Until then, treat this as a private build (see the note at the top).
-
-Everything in here has been reworked by me, and the installer, the scripts, the rebuilds, the new mods, the videos and the music are mine.
+The creators whose mods some of this grew out of are listed at the top, with links; their OK is still pending. Everything in here has been reworked by me, and the installer, the scripts, the rebuilds, the new mods, the videos and the music are mine.
 
 ## What's in here
 - `Install-Mods.cmd` → `scripts\Mod-Menu.ps1`: the menu
