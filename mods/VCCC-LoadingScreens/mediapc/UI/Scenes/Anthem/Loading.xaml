@@ -386,7 +386,7 @@
                     <StackPanel Orientation="Vertical">
                         <local:FZTextBlock Text="VIBECHECK TIP" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.12" Color="#FFFF2BD6" Margin="0,0,0,8"/>
                         <Grid>
-                            <local:FZTextBlock Text="Press LINK above the minimap for ForzaLink. The map edge glows pink while it's open." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                            <local:FZTextBlock Text="Press LINK above the minimap for ForzaLink. The map flashes pink when it opens." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
                                 <local:FZTextBlock.Style>
                                     <Style TargetType="{x:Type local:FZTextBlock}">
                                         <Style.Triggers>
@@ -407,7 +407,7 @@
                                     </Style>
                                 </local:FZTextBlock.Style>
                             </local:FZTextBlock>
-                            <local:FZTextBlock Text="Friends and convoy show as purple dots on the minimap, everyone else white." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                            <local:FZTextBlock Text="Other players are white dots on the minimap; your car is the white arrow." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
                                 <local:FZTextBlock.Style>
                                     <Style TargetType="{x:Type local:FZTextBlock}">
                                         <Style.Triggers>
