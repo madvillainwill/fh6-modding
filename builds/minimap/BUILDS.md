@@ -64,8 +64,10 @@ Every `UI.zip` build of `mods\VCCC-Minimap\mediapc\UI.zip`. Each changes only wh
 | `UI_24n_shard_northup.zip` | 23n | superseded | 24 with north up. | — | `AE5F4D9B32C85B53` |
 | `UI_25_white.zip` | 24 | superseded | Your car icon white (was 50% black, a smudge on dark ground). `tools\make_minimap_25.py` | — | `D6C147CDF38895A9` |
 | `UI_25n_white_northup.zip` | 24n | superseded | 25 with north up. | — | `D2E43B7242CC5115` |
-| `UI_26_fixedzoom.zip` | 25 | 🧪 installed, testing | Speed zoom removed: one fixed close view at any speed (it could stick zoomed out and push players off); map art always on. `tools\make_minimap_26.py` | — | `54EEB248854F3FC9` |
-| `UI_26n_fixedzoom_northup.zip` | 25n | 🧪 installed, testing | 26 with north up. | — | `E80E0F2E4F65EDC3` |
+| `UI_26_fixedzoom.zip` | 25 | superseded | Speed zoom removed: one fixed close view at any speed (it could stick zoomed out and push players off); map art always on. `tools\make_minimap_26.py` | — | `54EEB248854F3FC9` |
+| `UI_26n_fixedzoom_northup.zip` | 25n | superseded | 26 with north up. | — | `E80E0F2E4F65EDC3` |
+| `UI_27_sleek.zip` | 26 | 🧪 installed, testing | Sleek: map frame a thin 2-unit black line (was 3); ForzaLink pink edge glow and the game's colour wash over the map removed; LINK/CHAT inner outline 1 unit and only in the active colour; GPS tag flat (no sparks, glow or pink bar). `tools\make_minimap_27.py` | — | `50BD9CE9A8AD4360` |
+| `UI_27n_sleek_northup.zip` | 26n | 🧪 installed, testing | 27 with north up. | — | `6480C2FBDFB80AA8` |
 ## Using a build
 Copy it over the mod's file, then press **F** in `Install-Mods.cmd` (the menu shows `[update ready]`):
 ```powershell
