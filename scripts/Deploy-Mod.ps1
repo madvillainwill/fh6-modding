@@ -1,19 +1,20 @@
 <#
 .SYNOPSIS
-  Copies a mod into the game folder. The mod folder must mirror the game's
-  Content layout (e.g. mods\MyMod\media\cars\foo.zip -> Content\media\cars\foo.zip).
-  Before any game file is overwritten, the original is copied to
-  backups\vanilla\<same path> (only the first time, so it stays the true original).
-  An install record is written so Restore-Vanilla.ps1 can undo it exactly.
+  Copies a mod into the game folder. This and Restore-Vanilla.ps1 are the only things
+  that should ever change game files. The mod folder mirrors Content
+  (mods\MyMod\media\cars\foo.zip -> Content\media\cars\foo.zip).
+  Before a game file gets overwritten, the original goes to backups\vanilla\<same path>,
+  and only the first time, so a later deploy can't swap the true original for a modded copy.
+  Then an install record is written so Restore-Vanilla.ps1 can undo it exactly.
 
-  -Reinstall re-applies an installed mod after a game repair or update put some
-  of its files back. Files still as deployed are left alone. A replaced file the
-  game has changed since is treated as the game's new original: it becomes the
-  new backup before the mod's copy goes back in. A file the mod no longer has
-  (a newer build dropped it) is undone like Restore-Vanilla would.
+  -Reinstall is for after a game repair or update has put some of the mod's files back
+  to stock. Files still as deployed are left alone. A replaced file the game has changed
+  since is the game's new original: it becomes the new backup, then the mod's copy goes
+  back over it. A file a newer build of the mod dropped is undone the way Restore-Vanilla
+  would do it.
 
 .EXAMPLE
-  .\scripts\Deploy-Mod.ps1 -ModPath .\mods\MyMod -WhatIf   # show what would happen
+  .\scripts\Deploy-Mod.ps1 -ModPath .\mods\MyMod -WhatIf   # dry run, changes nothing
   .\scripts\Deploy-Mod.ps1 -ModPath .\mods\MyMod
   .\scripts\Deploy-Mod.ps1 -ModPath .\mods\MyMod -Reinstall
 #>
@@ -22,9 +23,10 @@ param(
     [Parameter(Mandatory)][string]$ModPath,
     # Name for the install record (default: the mod folder's name).
     [string]$ModName,
-    # Re-apply an already installed mod (after a game repair or update).
+    # Put an installed mod back after a game repair or update, or swap in a newer build of it.
     [switch]$Reinstall,
-    # Deploy even if another installed mod already changed some of the same files.
+    # Deploy anyway when another installed mod already owns some of the same files, or when a
+    # zip fails the layout check. Both usually mean trouble, so look before you use it.
     [switch]$Force,
     [string]$ConfigPath
 )
@@ -51,14 +53,14 @@ if (Test-Path -LiteralPath $recordPath) {
 }
 
 $modFiles = @(Get-ModFiles $ModPath)
-# (Select-Object, not "ForEach-Object Name": that one honours -WhatIf and returns nothing in a preview)
+# Select-Object below, not "ForEach-Object Name": that one honours -WhatIf and comes back empty in a preview.
 $hidden = @(Get-ModFiles $ModPath -HiddenOnly)
 if ($hidden) { Write-Warning ("Skipping {0} hidden file(s) in the mod folder (e.g. {1}); they're never deployed." -f $hidden.Count, (($hidden | Select-Object -First 3 | Select-Object -ExpandProperty Name) -join ', ')) }
 
-# Something to deploy, no Xbox package files, game zips in the game's layout.
+# Nothing to deploy, Xbox package files, or a zip that would crash the game: refuse before touching anything.
 Assert-ModDeployable $cfg $ModPath -Force:$Force
 
-# Overlap check against other installed mods.
+# One file, one owner. Two mods replacing the same file turns uninstalling into guesswork.
 $owned = @{}
 foreach ($r in Get-InstallRecords $cfg) {
     if ($r.ModName -eq $ModName) { continue }
@@ -71,7 +73,8 @@ $overlaps = foreach ($f in $modFiles) {
 if ($overlaps -and -not $Force) {
     throw "These files are already changed by another installed mod:`n  $($overlaps -join "`n  ")`nRestore that mod first, or pass -Force."
 }
-# Same game file in the other layer (media vs mediapc): allowed, but the mediapc copy wins.
+# Same game file in the other layer (media vs mediapc) is allowed, but only the mediapc copy
+# shows up in game, so at least say so.
 $logical = @{}
 foreach ($k in $owned.Keys) { $logical[(Get-LogicalPath $k)] = "$($owned[$k]) ($k)" }
 foreach ($f in $modFiles) {
@@ -96,15 +99,15 @@ foreach ($f in $modFiles) {
     $targetHash = if ($existed) { Get-FileSha256 $target } else { $null }
     $stillDeployed = $prev -and $existed -and ($targetHash -eq $prev.DeployedSHA256)
 
-    # Reinstall: a file still exactly as deployed, and unchanged in the mod, needs nothing.
+    # Reinstall: still exactly as deployed and unchanged in the mod. Nothing to do.
     if ($stillDeployed -and ((Get-FileSha256 $f.FullName) -eq $prev.DeployedSHA256)) {
         $entries.Add($prev)
         continue
     }
 
-    # Changed since deploy by someone else (game repair/update): the game's current
-    # file is the new original. A file that is still our earlier deployed copy is
-    # just being upgraded to the mod's newer version, so the backup stays as it is.
+    # Changed behind our back since deploy (game repair or update): whatever the game has
+    # there now is the new original. If it's still our own earlier copy, this is just the
+    # mod upgrading itself and the backup stays put.
     $refreshBackup = $prev -and $existed -and -not $stillDeployed
     $verb = if ($stillDeployed) { 'Upgrade to the mod''s newer version' }
             elseif ($refreshBackup) { 'Replace (game changed it; current file becomes the backup)' }
@@ -112,7 +115,7 @@ foreach ($f in $modFiles) {
             else { 'Add new file' }
     if (-not $PSCmdlet.ShouldProcess($target, $verb)) { continue }
 
-    # Never back up our own earlier copy as if it were the game's original.
+    # Never back up our own earlier copy as if it were the game's original. That's how vanilla gets lost for good.
     if ($existed -and -not $stillDeployed -and ($refreshBackup -or -not (Test-Path -LiteralPath $backup))) {
         New-Item -ItemType Directory -Force (Split-Path $backup -Parent) | Out-Null
         Copy-Item -LiteralPath $target -Destination $backup -Force
@@ -133,8 +136,8 @@ foreach ($f in $modFiles) {
     '{0,-8} {1}' -f $label, $rel
 }
 
-# Reinstall: a file the earlier install deployed that the mod no longer has is undone the way
-# Restore-Vanilla would, so it isn't left in the game with no record that could undo it.
+# Reinstall: files the old build deployed that the new build no longer ships get undone the way
+# Restore-Vanilla would. Otherwise they'd sit in the game folder with no record left to undo them.
 $droppedCount = 0
 if ($Reinstall) {
     $current = @{}
@@ -162,7 +165,7 @@ if ($Reinstall) {
             Remove-Item -LiteralPath $target -Force
             "Removed  $($p.RelPath) (no longer in the mod)"
         }
-        # the backup is no longer needed unless another installed mod also changes this file
+        # backup's spent now, unless another installed mod also changes this file
         if (-not $owned.ContainsKey($p.RelPath) -and (Test-Path -LiteralPath $backup)) { Remove-Item -LiteralPath $backup -Force }
         $droppedCount++
     }

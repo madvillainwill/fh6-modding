@@ -1,15 +1,14 @@
 <#
 .SYNOPSIS
-  Undoes a mod installed with Deploy-Mod.ps1: puts back the original of every file
-  it replaced and deletes every file it added. -All undoes every installed mod,
-  newest first. A file that no longer matches what was deployed (a game repair
-  or update already put the game's own version back) is left as it is, since
-  it's vanilla again.
+  Undoes what Deploy-Mod.ps1 did: every file the mod replaced gets its original back,
+  every file it added is deleted. -All undoes every installed mod, newest first. A file
+  that no longer matches what was deployed is left alone: a game repair or update already
+  put the game's own version there, so it's vanilla again (and maybe newer than our backup).
 
-  Once a mod is uninstalled, the backups of its replaced files are deleted unless
-  another installed mod still changes the same file: the game folder holds the
-  original again, and an old backup kept around would put a pre-update file back
-  the next time a mod replaces that file and is removed.
+  After an uninstall its backups are deleted, unless another installed mod still changes
+  the same file. The original is back in the game folder by then, and a backup left lying
+  around would quietly roll back a game update the next time some mod replaces that file
+  and gets removed.
 
 .EXAMPLE
   .\scripts\Restore-Vanilla.ps1 -List
@@ -48,7 +47,7 @@ $remaining = @{}   # mods whose install record still exists
 foreach ($r in $records) { $remaining[$r.ModName] = $true }
 
 foreach ($rec in $targets) {
-    # Files another still-installed mod also touched: leave those for that mod.
+    # Files another still-installed mod also changed are skipped; that mod gets to sort them out.
     $others = @{}
     foreach ($r in $records) {
         if ($r.ModName -ne $rec.ModName -and -not ($All -and $targets.ModName -contains $r.ModName)) {
@@ -65,8 +64,8 @@ foreach ($rec in $targets) {
             $problems++; continue
         }
         if ((Test-Path -LiteralPath $target) -and ((Get-FileSha256 $target) -ne $f.DeployedSHA256)) {
-            # A game repair or update already replaced the mod's copy with the
-            # game's own file, so this path is vanilla again. Leave it as is.
+            # A repair or update already swapped our copy for the game's own file.
+            # Vanilla again; putting our backup over it could undo an update.
             "Kept     $($f.RelPath) (the game already put its own version back)"
             continue
         }
@@ -97,8 +96,9 @@ foreach ($rec in $targets) {
     if ($problems -eq 0) {
         Remove-Item -LiteralPath $recPath -Force
         $remaining.Remove($rec.ModName)
-        # Its backups are spent (the original is back in the game folder, or the game put its
-        # own newer version there) unless a mod that is still installed changes the same file.
+        # Its backups are spent (the original is back, or the game put a newer one there),
+        # unless a mod that's still installed changes the same file. Keep a spent backup and
+        # some later uninstall will put a pre-update file back without telling anyone.
         $stillUsed = @{}
         foreach ($r in $records) { if ($remaining.ContainsKey($r.ModName)) { foreach ($f in $r.Files) { $stillUsed[$f.RelPath] = $true } } }
         foreach ($f in $rec.Files) {

@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-  Shows files added, removed or changed between two snapshots, or between the
-  latest snapshot and the game folder as it is now (-Live).
+  What got added, removed or changed between two snapshots, or between the latest
+  snapshot and the game folder right now (-Live). First stop after a game update,
+  or when files have changed and nobody owns up to it.
 
 .EXAMPLE
   .\scripts\Compare-Snapshot.ps1 -Live                  # latest snapshot vs game folder now
@@ -32,7 +33,7 @@ if ($Live) {
             RelPath      = Get-RelativePath $cfg.GamePath $_.FullName
             Length       = [string]$_.Length
             LastWriteUtc = $_.LastWriteTimeUtc.ToString('o')
-            SHA256       = ''
+            SHA256       = ''   # no hashing live (150 GB); size and time have to do
         }
     }
     $newLabel = 'game folder now'
@@ -57,7 +58,7 @@ foreach ($k in $newMap.Keys) {
         continue
     }
     $o = $oldMap[$k]; $n = $newMap[$k]
-    $hashDiffers = $o.SHA256 -and $n.SHA256 -and ($o.SHA256 -ne $n.SHA256)
+    $hashDiffers = $o.SHA256 -and $n.SHA256 -and ($o.SHA256 -ne $n.SHA256)   # only when both sides were hashed
     if ($o.Length -ne $n.Length -or $o.LastWriteUtc -ne $n.LastWriteUtc -or $hashDiffers) {
         $result.Add([pscustomobject]@{ Change = 'Changed'; RelPath = $k; OldLength = $o.Length; NewLength = $n.Length })
     }

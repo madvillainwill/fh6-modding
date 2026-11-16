@@ -1,18 +1,19 @@
-# Shared helpers, dot-sourced by the other scripts.
+# Helpers shared by every script (they dot-source this). Functions only, nothing runs on load.
 
 function Find-FH6GamePath {
-    # Finds folders that hold forzahorizon6.exe, without scanning whole disks:
-    #   <any drive>\*\*6\Content and <any drive>\*\*\*6\Content   (Xbox app libraries, e.g. E:\XBOX\Forza Horizon 6\Content)
-    #   <Xbox library from the drive's .GamingRoot marker>\*6\Content
-    #   <any drive>\*\steamapps\common\*6 and Program Files*\Steam\steamapps\common\*6   (Steam: no Content folder)
+    # Every folder holding forzahorizon6.exe, found by trying a few likely paths per drive
+    # rather than crawling whole disks (about 3 s all in):
+    #   <drive>\*\*6\Content, <drive>\*\*\*6\Content   Xbox app libraries, e.g. E:\XBOX\Forza Horizon 6\Content
+    #   <library named in the drive's .GamingRoot>\*6\Content
+    #   <drive>\*\steamapps\common\*6, Program Files*\Steam\steamapps\common\*6   Steam, which has no Content folder
     param(
-        # Folders to search from (default: every drive root). Used by tests.
+        # Where to start looking (default: every drive root). Tests point it at a dummy tree.
         [string[]]$Roots
     )
     $patterns = New-Object System.Collections.Generic.List[string]
     if (-not $Roots) {
-        # Plain property access on purpose: "ForEach-Object Root" honours -WhatIf
-        # and returns nothing during a preview, which hid every drive.
+        # -ExpandProperty on purpose, not "ForEach-Object Root": that one honours -WhatIf and
+        # quietly returns nothing in a preview, which once made every drive disappear.
         $Roots = @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue |
             Where-Object { $_.Root -match '^[A-Z]:\\$' }) | Select-Object -ExpandProperty Root
     }
@@ -22,7 +23,7 @@ function Find-FH6GamePath {
         if (Test-Path -LiteralPath $marker) {
             try {
                 $b = [IO.File]::ReadAllBytes($marker)
-                $rel = [Text.Encoding]::Unicode.GetString($b, 8, $b.Length - 8).Trim([char]0)
+                $rel = [Text.Encoding]::Unicode.GetString($b, 8, $b.Length - 8).Trim([char]0)   # 8-byte header, then the library folder in UTF-16
                 if ($rel) { $patterns.Add((Join-Path (Join-Path $d $rel) '*6\Content')) }
             } catch { }
         }
@@ -51,15 +52,15 @@ function Get-FH6Config {
     foreach ($k in 'GamePath', 'BackupRoot', 'SnapshotDir', 'GameProcess') {
         if (-not $cfg.ContainsKey($k)) { throw "Config is missing '$k': $ConfigPath" }
     }
-    # Relative BackupRoot / SnapshotDir are relative to the folder holding the config.
+    # A relative BackupRoot / SnapshotDir hangs off the config's own folder, not the current directory.
     $base = Split-Path $ConfigPath -Parent
     foreach ($k in 'BackupRoot', 'SnapshotDir') {
         if (-not [IO.Path]::IsPathRooted($cfg[$k])) { $cfg[$k] = Join-Path $base $cfg[$k] }
     }
-    # GamePath 'auto' (or blank) finds the game by itself. An explicit path that exists is
-    # always used as is. An explicit path that doesn't exist falls back to finding the game,
-    # with a warning, but only in the main fh6.config.psd1 (the game moved): any other config
-    # (-ConfigPath) points at a test folder, and a typo there must never reach the real game.
+    # GamePath 'auto' (or blank) goes looking for the game. A path that exists always wins.
+    # A path that doesn't exist only falls back to looking (with a warning) in the repo's own
+    # fh6.config.psd1, where it just means the game moved. Any other config (-ConfigPath) is a
+    # test config aimed at a dummy folder, and a typo there must never land a test on the real game.
     $gp = "$($cfg.GamePath)".TrimEnd('\')
     $auto = -not $gp -or $gp -eq 'auto'
     if (-not $auto -and -not (Test-Path -LiteralPath $gp)) {
@@ -68,7 +69,7 @@ function Get-FH6Config {
         $auto = $true
     }
     if ($auto) {
-        $hits = @(Find-FH6GamePath)   # @() so a single result stays a list, not a bare string
+        $hits = @(Find-FH6GamePath)   # without @() a single hit is a bare string and $hits[0] is its first letter
         if ($hits.Count -eq 0) {
             throw "Couldn't find Forza Horizon 6 (a '...6\Content' folder with forzahorizon6.exe). Set GamePath in $ConfigPath to the folder that holds forzahorizon6.exe."
         }
@@ -98,9 +99,10 @@ function Assert-GameNotRunning {
 }
 
 function Get-FileSha256 {
-    # Same result as (Get-FileHash -Algorithm SHA256).Hash (upper-case hex). Not Get-FileHash itself:
-    # in Windows PowerShell 5.1 it's a script that uses "ForEach-Object ProviderPath", which under
-    # "powershell -File Deploy-Mod.ps1 ... -WhatIf" is skipped as a what-if and returns nothing.
+    # Same output as (Get-FileHash -Algorithm SHA256).Hash, upper-case hex. Why not just call
+    # Get-FileHash: in Windows PowerShell 5.1 it's a script that uses "ForEach-Object ProviderPath",
+    # and under "powershell -File Deploy-Mod.ps1 ... -WhatIf" that step counts as a what-if, gets
+    # skipped, and every hash comes back empty. -WhatIf strikes again.
     param([string]$Path)
     $full = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
     $sha = [Security.Cryptography.SHA256]::Create()
@@ -117,16 +119,15 @@ function Get-InstallRecordDir {
 }
 
 function Get-ModHealth {
-    # Checks an install record against the game folder and the mod's own folder.
-    # Issues:
-    #   missing / changed       : the game file is gone or no longer what was deployed
-    #                             (typically a game repair or update)
-    #   updated / new / removed : the mod's own copy changed, gained a file or dropped one
-    #                             since it was installed (a new build of the mod is ready)
+    # Holds an install record up against the game folder and the mod's own folder.
+    #   missing / changed        the game file is gone or isn't what we deployed any more;
+    #                            nearly always a game repair or update
+    #   updated / new / removed  the mod folder changed, gained or lost a file since install,
+    #                            i.e. a newer build of the mod is waiting
     param($Config, $Record)
     $src = $Record.Source
     $haveSrc = $src -and (Test-Path -LiteralPath $src)
-    # the mod folder's deployable files now: lower-case relative path -> file
+    # what the mod folder would deploy right now, keyed by lower-case relative path
     $current = @{}
     if ($haveSrc) {
         $srcRoot = (Resolve-Path -LiteralPath $src).Path.TrimEnd('\')
@@ -166,10 +167,10 @@ function Get-ModHealth {
 }
 
 function Get-ModFiles {
-    # The files a mod deploys: everything in its folder except its README/mod.json and anything
-    # hidden, i.e. a hidden file or any file inside a hidden folder (third-party archives can
-    # carry hidden provenance files that must not end up in Content).
-    # -HiddenOnly returns the hidden files that are skipped instead.
+    # What a mod actually deploys: everything in its folder except README.md, mod.json, .gitkeep
+    # and anything hidden (a hidden file, or any file under a hidden folder). Some third-party
+    # archives carry hidden provenance files, and those have no business in Content.
+    # -HiddenOnly lists the skipped hidden files instead.
     param([string]$ModPath, [switch]$HiddenOnly)
     $hiddenAttr = [IO.FileAttributes]::Hidden
     $hiddenDirs = @(Get-ChildItem -LiteralPath $ModPath -Recurse -Directory -Force -ErrorAction SilentlyContinue |
@@ -184,11 +185,11 @@ function Get-ModFiles {
 }
 
 function Get-PythonPath {
-    # A python that actually runs, or $null. On a PC without Python, PATH still finds the
-    # Windows "app execution alias" ...\WindowsApps\python.exe, which only prints "Python was
-    # not found" and fails, so each candidate is tried once (the result is cached).
+    # A python that actually runs, or $null. A PC without Python still has the Windows "app
+    # execution alias" ...\WindowsApps\python.exe on PATH, which does nothing but print "Python
+    # was not found" and fail. So every candidate gets one test run, and the answer is cached.
     if ($null -ne $script:FH6PythonPath) { if ($script:FH6PythonPath) { return $script:FH6PythonPath } else { return $null } }
-    $ErrorActionPreference = 'Continue'   # Windows PowerShell 5.1: a native command's stderr must not throw here
+    $ErrorActionPreference = 'Continue'   # 5.1 turns a native command's stderr into errors, and under 'Stop' those throw
     $script:FH6PythonPath = ''
     foreach ($c in @(Get-Command python -CommandType Application -All -ErrorAction SilentlyContinue)) {
         try { & $c.Source -I -c 'import sys' *> $null } catch { continue }
@@ -198,8 +199,8 @@ function Get-PythonPath {
 }
 
 function Invoke-VerifyZip {
-    # Runs tools\verify_zip.py on one zip, with the game's own copy as -Baseline when there is one.
-    # Ran = $false when no working python was found (then nothing was checked).
+    # tools\verify_zip.py on one zip, with the game's own copy as the baseline when we have one.
+    # Ran = $false means no working python and nothing was checked; Ok is $true then, which proves nothing.
     param([string]$ZipPath, [string]$Baseline)
     $python = Get-PythonPath
     if (-not $python) { return [pscustomobject]@{ Ran = $false; Ok = $true; Lines = @() } }
@@ -207,15 +208,16 @@ function Invoke-VerifyZip {
     if ($Baseline) { $zargs += '--baseline', $Baseline }
     $zargs += $ZipPath
     $verify = Join-Path (Split-Path $PSScriptRoot -Parent) 'tools\verify_zip.py'
-    $ErrorActionPreference = 'Continue'   # Windows PowerShell 5.1: python's stderr must not throw here
+    $ErrorActionPreference = 'Continue'   # same 5.1 stderr trap as in Get-PythonPath
     $lines = @(& $python -I $verify @zargs 2>&1 | ForEach-Object { "$_" })
     [pscustomobject]@{ Ran = $true; Ok = ($LASTEXITCODE -eq 0); Lines = $lines }
 }
 
 function Test-OwnZipLoader {
-    # mod.json { "ownZipLoader": true }: the mod's zips are mounted by its own loader from a manifest
-    # with exact offsets (Revolusound's wevtapi.dll + zipmanifest.user.xml), not by the game's
-    # reader, so the game-layout check doesn't apply and the zips must never be repacked.
+    # mod.json { "ownZipLoader": true }: the mod brings its own loader, which mounts its zips from a
+    # manifest of exact byte offsets (Revolusound: wevtapi.dll + zipmanifest.user.xml). The game's
+    # reader never sees them, so the layout check means nothing here, and repacking one would move
+    # the offsets out from under the manifest. Hands off.
     param([string]$ModPath)
     $meta = Join-Path $ModPath 'mod.json'
     if (-not $ModPath -or -not (Test-Path -LiteralPath $meta)) { return $false }
@@ -223,24 +225,27 @@ function Test-OwnZipLoader {
 }
 
 function Assert-ModDeployable {
-    # Deploy-Mod's checks that come before any change, other than overlaps with installed mods:
-    # something to deploy, no Xbox package files, game zips in the game's layout (-Force skips
-    # only the zip check). Mod-Menu also runs it before a variant switch removes the old version.
+    # The checks Deploy-Mod runs before touching anything (the overlap check lives in Deploy-Mod
+    # itself): there's something to deploy, no Xbox package files, and every game zip has the
+    # game's layout. -Force only waives the zip check. Mod-Menu runs this too, before a variant
+    # switch removes the old version, so a refused install can't leave you with neither.
     param($Config, [string]$ModPath, [switch]$Force)
     $modFiles = @(Get-ModFiles $ModPath)
     if ($modFiles.Count -eq 0) { throw "No files to deploy in $ModPath" }
-    # The Xbox package's own protected files (Content root splash images included).
+    # The Xbox package's own files, root splash images included. They belong to the package, not
+    # to us; Revolusound's "copy the whole Content folder" advice would have overwritten the splashes.
     $blocked = @($modFiles | ForEach-Object { Get-RelativePath $ModPath $_.FullName } |
         Where-Object { $_ -match '^(appxmanifest\.xml|MicrosoftGame\.Config|hash\.manifest|layout_.*\.xml|SplashScreen.*\.png|AppWindowSplash.*\.bmp|StoreLogo.*\.png|Square.*Logo.*\.png)$' })
     if ($blocked) { throw "Mod contains Xbox package files that must not be replaced: $($blocked -join ', ')" }
-    # Game zips need the game's layout (4096-byte alignment, 0x1123 fields); a normal zip crashes the game.
+    # Game zips need the game's layout (data on 4096-byte boundaries, 0x1123 extra fields). A zip
+    # from an ordinary zip tool crashes the game as soon as it loads the menus.
     if (Test-OwnZipLoader $ModPath) { return }   # its own loader reads them (see Test-OwnZipLoader)
     $zips = @($modFiles | Where-Object { $_.Extension -eq '.zip' })
     if ($zips.Count -eq 0) { return }
     $badZips = foreach ($z in $zips) {
         $rel = Get-RelativePath $ModPath $z.FullName
-        # baseline = the game's own copy (its layout rules decide what this zip needs): the vanilla
-        # backup if this file was already replaced, else the game file (media\X for mediapc\X)
+        # Baseline is the game's own copy, since its layout is what this zip has to match: the vanilla
+        # backup if we already replaced the file, otherwise the live one (media\X for mediapc\X).
         $stockRel = $rel -replace '^mediapc\\', 'media\'
         $backup = Join-Path (Join-Path $Config.BackupRoot 'vanilla') $stockRel
         $stock = Join-Path $Config.GamePath $stockRel
@@ -253,7 +258,7 @@ function Assert-ModDeployable {
 }
 
 function Get-LogicalPath {
-    # media\X and mediapc\X are the same game file (mediapc overrides media).
+    # media\X and mediapc\X are one file as far as the game cares, and mediapc wins.
     param([string]$RelPath)
     ($RelPath -replace '^(media|mediapc)\\', '').ToLower()
 }

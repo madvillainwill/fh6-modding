@@ -1,11 +1,12 @@
 <#
 .SYNOPSIS
-  Records a manifest of every file in the game folder (path, size, modified time,
-  and optionally a SHA256 hash) to snapshots\<timestamp>_<Name>.csv.
+  Writes a manifest of every file in the game folder (path, size, modified time, plus
+  a SHA256 with -Hash) to snapshots\<timestamp>_<Name>.csv. Take one before and after
+  every game update; Compare-Snapshot.ps1 tells you what moved.
 
 .EXAMPLE
   .\scripts\New-Snapshot.ps1 -Name baseline
-  .\scripts\New-Snapshot.ps1 -Name baseline -Hash      # slow: hashes ~150 GB
+  .\scripts\New-Snapshot.ps1 -Name baseline -Hash      # slow: hashes all ~150 GB, go and do something else
   .\scripts\New-Snapshot.ps1 -Name exe-only -Hash -HashFilter '*.exe','*.dll','*.ini'
 #>
 [CmdletBinding()]
@@ -23,7 +24,7 @@ $cfg = Get-FH6Config $ConfigPath
 if (-not (Test-Path -LiteralPath $cfg.GamePath)) { throw "Game folder not found: $($cfg.GamePath)" }
 if (-not (Test-Path -LiteralPath $cfg.SnapshotDir)) { New-Item -ItemType Directory -Force $cfg.SnapshotDir | Out-Null }
 
-# "powershell -File" passes '*.exe','*.dll' as one string; split it into a list.
+# Through "powershell -File", '*.exe','*.dll' arrives as one string, quotes and all. Split it back up.
 $HashFilter = @($HashFilter | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().Trim("'", '"') } | Where-Object { $_ })
 
 $safeName = $Name -replace '[^\w\-\.]', '_'

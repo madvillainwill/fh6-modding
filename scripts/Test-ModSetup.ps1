@@ -1,15 +1,17 @@
 <#
 .SYNOPSIS
-  Read-only check of the whole mod setup. Changes nothing, and is safe while the game runs.
-    1. Every installed mod's files are in the game folder exactly as deployed; reports pending mod updates.
+  Read-only health check of the whole setup. Writes nothing, so it's safe with the game running.
+  Run it whenever something looks off.
+    1. Each installed mod's files are in the game folder exactly as deployed (pending mod updates get a note).
     2. No game file is claimed by two install records.
     3. Every replaced original has its backup in backups\vanilla.
-    4. Every loose .xaml/.xml in the game's mediapc parses.
+    4. Loose .xaml/.xml in the game's mediapc parses, or at least fails no worse than the game's own copy.
     5. Every .zip in mediapc has the game's layout (4096-byte alignment, 0x1123 field, CRCs) and its XAML parses (tools\verify_zip.py).
     6. Every .bk2 in mediapc has a Bink 2 header (frames, size).
     7. Files in mediapc that no install record owns.
-    8. The same XAML and zip checks on every mod folder, so a staged update or an uninstalled option is checked before it goes in.
-  Ends with a PASS/FAIL line.
+    8. The XAML and zip checks again on every mod folder, so a staged update or an option you haven't
+       installed gets caught before it goes in, not after the game falls over.
+  Ends with PASS or FAIL.
 #>
 [CmdletBinding()]
 param([string]$ConfigPath)
@@ -38,8 +40,8 @@ function Get-StockText($path) {
 }
 $script:lenient = 0
 function Test-XmlFile($path) {
-    # The game's XAML is often not strict XML (its parser tolerates duplicate attributes etc.),
-    # so a parse error only counts when the game's own copy of that file parses.
+    # Plenty of the game's own XAML isn't strict XML (its parser shrugs off duplicate attributes
+    # and the like), so a parse error only counts when the stock copy of the same file parses.
     try { [xml]([IO.File]::ReadAllText($path)) | Out-Null; return $true } catch { $err = $_.Exception.Message }
     $stock = Get-StockText $path
     $stockOk = $false
@@ -53,6 +55,7 @@ function Get-StockZip($zipPath) {
     $null
 }
 function Get-BinkInfo($path) {
+    # Bink 2 header: "KB2", frames at +8, width/height at +20/+24, fps as num/den at +28/+32, audio tracks at +40
     $fs = [IO.File]::OpenRead($path)
     try { $b = New-Object byte[] 44; [void]$fs.Read($b, 0, 44) } finally { $fs.Close() }
     [pscustomobject]@{
@@ -124,6 +127,9 @@ $stray = @(Get-ChildItem -LiteralPath $mp -Recurse -File -ErrorAction SilentlyCo
 if ($stray) {
     $stray | Group-Object { Split-Path (Get-RelativePath $game $_.FullName) -Parent } | ForEach-Object { Warn ("{0}: {1} file(s) not from any install record" -f $_.Name, $_.Count) }
 } else { Write-Host '  none' }
+# Two strays nobody has claimed: media\mediapc (a copy of mediapc one folder too deep, appeared
+# 2026-11-14) and mediapc.rar (an older, bigger mediapc backup from September). Flagged, never
+# deleted, until whoever made them speaks up.
 foreach ($odd in 'media\mediapc', 'mediapc.rar') { if (Test-Path -LiteralPath (Join-Path $game $odd)) { Warn "$odd exists (not from Deploy-Mod; see the vibecheck notes)" } }
 
 Head '8. Mod folders (installed or not)'
