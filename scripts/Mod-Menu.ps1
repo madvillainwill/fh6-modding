@@ -163,10 +163,11 @@ $planWidth = [int]('plan_remove', 'plan_switch', 'plan_install', 'plan_reinstall
 # same for the per-file issue words on the update/reinstall screens (never narrower than English's 8)
 $issueWidth = [Math]::Max(8, [int]('issue_missing', 'issue_changed', 'issue_updated', 'issue_new', 'issue_removed' | ForEach-Object { Get-TextWidth $Text[$_] } | Measure-Object -Maximum).Maximum)
 
+$TitleOf = @{}   # folder name -> menu title, filled by Get-ModList
 function Get-ModList {
     $records = @{}
     foreach ($r in Get-InstallRecords $cfg) { $records[$r.ModName] = $r }
-    Get-ChildItem -LiteralPath $ModsPath -Directory | Where-Object {
+    $list = @(Get-ChildItem -LiteralPath $ModsPath -Directory | Where-Object {
         # nothing deployable yet (just README/mod.json) means a mod still in the works; don't list it
         $records.ContainsKey($_.Name) -or
         @(Get-ModFiles $_.FullName).Count -gt 0
@@ -201,6 +202,8 @@ function Get-ModList {
         if (-not $desc -and (Test-Path -LiteralPath $readme)) {
             $desc = Get-Content -LiteralPath $readme -Encoding UTF8 | Where-Object { $_.Trim() -and $_ -notmatch '^#' } | Select-Object -First 1
         }
+        # what the menu calls it: mod.json "title" if set (the folder name is what installs are keyed by)
+        $title = if ($j -and $j.title) { [string]$j.title } else { $_.Name }
         # a translated blurb from scripts\lang wins (reword mod.json's summary? update the JSONs too)
         if ($ModText.ContainsKey($_.Name)) { $desc = $ModText[$_.Name] }
         $rec = $records[$_.Name]
@@ -210,6 +213,7 @@ function Get-ModList {
         [pscustomobject]@{
             Order       = $order
             Name        = $_.Name
+            Title       = $title
             VariantOf   = $variantOf
             OptIn       = $optIn
             Retired     = $retired
@@ -222,8 +226,11 @@ function Get-ModList {
             # judged on what actually gets deployed, hidden files skipped exactly as Deploy-Mod skips them
             HasDll      = [bool](Get-ModFiles $_.FullName | Where-Object { $_.Extension -in '.dll', '.asi', '.exe' })
         }
-    } | Sort-Object Order, Name
+    } | Sort-Object Order, Name)
+    foreach ($m in $list) { $script:TitleOf[$m.Name] = $m.Title }
+    $list
 }
+function Get-Title([string]$Name) { if ($script:TitleOf.ContainsKey($Name)) { $script:TitleOf[$Name] } else { $Name } }
 
 function Confirm-YesNo([string]$Question) {
     $a = Read-Host "$Question [y/N]"
@@ -241,7 +248,7 @@ function Show-Preview($mod, [switch]$Reinstall) {
 
 function Install-One($mod, [switch]$Yes) {
     Write-Host ''
-    Write-Host (L 'hdr_install' $mod.Name) -ForegroundColor Cyan
+    Write-Host (L 'hdr_install' $mod.Title) -ForegroundColor Cyan
     $blockers = @(Get-Blockers $mod '')
     if ($blockers) { Show-Blockers $mod $blockers; return }
     if ($mod.HasDll) {
@@ -251,7 +258,7 @@ function Install-One($mod, [switch]$Yes) {
     Update-LoadingTips $mod
     if (-not $Yes) {
         Show-Preview $mod
-        if (-not (Confirm-YesNo (L 'ask_install' $mod.Name))) { Write-Host (L 'skipped'); return }
+        if (-not (Confirm-YesNo (L 'ask_install' $mod.Title))) { Write-Host (L 'skipped'); return }
     }
     & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $mod.Path @cfgArgs | ForEach-Object { "  $_" }
 }
@@ -260,15 +267,15 @@ function Reinstall-One($mod, [switch]$Yes) {
     Write-Host ''
     # a new build can add a file another installed mod owns; say so plainly, the menu never uses -Force
     $blockers = @(Get-Blockers $mod '')
-    if ($blockers) { Write-Host (L 'hdr_reinstall' $mod.Name) -ForegroundColor Cyan; Show-Blockers $mod $blockers; return }
+    if ($blockers) { Write-Host (L 'hdr_reinstall' $mod.Title) -ForegroundColor Cyan; Show-Blockers $mod $blockers; return }
     if ($mod.UpdateOnly) {
-        Write-Host (L 'hdr_update' $mod.Name) -ForegroundColor Cyan
+        Write-Host (L 'hdr_update' $mod.Title) -ForegroundColor Cyan
         Write-Host (L 'update_ready')
         foreach ($p in $mod.Problems) { Write-Host ('  ' + (Format-Pad (Get-IssueText $p.Issue) $issueWidth) + ' ' + $p.RelPath) -ForegroundColor Cyan }
         Write-Host (L 'update_keeps')
         if ($mod.Problems | Where-Object Issue -eq 'removed') { Write-Host (L 'update_dropped') }
     } else {
-        Write-Host (L 'hdr_reinstall' $mod.Name) -ForegroundColor Cyan
+        Write-Host (L 'hdr_reinstall' $mod.Title) -ForegroundColor Cyan
         Write-Host (L 'reinstall_why')
         foreach ($p in $mod.Problems) { Write-Host ('  ' + (Format-Pad (Get-IssueText $p.Issue) $issueWidth) + ' ' + $p.RelPath) -ForegroundColor Yellow }
         Write-Host (L 'reinstall_note')
@@ -276,7 +283,7 @@ function Reinstall-One($mod, [switch]$Yes) {
     Update-LoadingTips $mod
     if (-not $Yes) {
         Show-Preview $mod -Reinstall
-        if (-not (Confirm-YesNo (L 'ask_reinstall' $mod.Name))) { Write-Host (L 'skipped'); return }
+        if (-not (Confirm-YesNo (L 'ask_reinstall' $mod.Title))) { Write-Host (L 'skipped'); return }
     }
     & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $mod.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" }
 }
@@ -300,15 +307,15 @@ function Get-Blockers($mod, [string]$ignore) {
 }
 
 function Show-Blockers($mod, $blockers) {
-    $owners = @($blockers | Select-Object -ExpandProperty Owner | Sort-Object -Unique)
-    Write-Host (L 'blockers_head' $mod.Name ($owners -join ', ')) -ForegroundColor Yellow
-    foreach ($b in $blockers) { Write-Host ("  {0}  ({1})" -f $b.RelPath, $b.Owner) -ForegroundColor Yellow }
+    $owners = @($blockers | Select-Object -ExpandProperty Owner | Sort-Object -Unique | ForEach-Object { Get-Title $_ })
+    Write-Host (L 'blockers_head' $mod.Title ($owners -join ', ')) -ForegroundColor Yellow
+    foreach ($b in $blockers) { Write-Host ("  {0}  ({1})" -f $b.RelPath, (Get-Title $b.Owner)) -ForegroundColor Yellow }
     Write-Host (L 'blockers_fix' ($owners -join ', ')) -ForegroundColor Yellow
 }
 
 function Switch-One($from, $to, [switch]$Yes) {
     Write-Host ''
-    Write-Host (L 'hdr_switch' $from.Name $to.Name) -ForegroundColor Cyan
+    Write-Host (L 'hdr_switch' $from.Title $to.Title) -ForegroundColor Cyan
     if ($to.Description) { Write-Host "  $($to.Description)" -ForegroundColor DarkGray }
     # Run every check Deploy-Mod could refuse on before removing anything, or a refused install
     # leaves you with neither version. Overlaps with other installed mods first, then the rest
@@ -317,12 +324,12 @@ function Switch-One($from, $to, [switch]$Yes) {
     if ($blockers) { Show-Blockers $to $blockers; return }
     Update-LoadingTips $to
     try { Assert-ModDeployable $cfg $to.Path }
-    catch { Write-Host (L 'switch_cant' $to.Name $_.Exception.Message) -ForegroundColor Yellow; Write-Host (L 'switch_kept' $from.Name) -ForegroundColor Yellow; return }
-    Write-Host (L 'switch_explain' $from.Name $to.Name)
-    if (-not $Yes -and -not (Confirm-YesNo (L 'ask_switch' $to.Name))) { Write-Host (L 'skipped'); return }
+    catch { Write-Host (L 'switch_cant' $to.Title $_.Exception.Message) -ForegroundColor Yellow; Write-Host (L 'switch_kept' $from.Title) -ForegroundColor Yellow; return }
+    Write-Host (L 'switch_explain' $from.Title $to.Title)
+    if (-not $Yes -and -not (Confirm-YesNo (L 'ask_switch' $to.Title))) { Write-Host (L 'skipped'); return }
     & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $from.Name @cfgArgs | ForEach-Object { "  $_" }
     if (Test-Path -LiteralPath (Join-Path (Get-InstallRecordDir $cfg) "$($from.Name).json")) {
-        Write-Host (L 'switch_not_removed' $from.Name $to.Name) -ForegroundColor Yellow
+        Write-Host (L 'switch_not_removed' $from.Title $to.Title) -ForegroundColor Yellow
         return
     }
     # Deploy-Mod's up-front checks all passed above, so a failure here means someone started the
@@ -331,15 +338,15 @@ function Switch-One($from, $to, [switch]$Yes) {
     try {
         & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $to.Path @cfgArgs | ForEach-Object { "  $_" }
     } catch {
-        Write-Host (L 'switch_failed' $to.Name $_.Exception.Message) -ForegroundColor Red
-        Write-Host (L 'switch_recover' $from.Name $to.Name) -ForegroundColor Yellow
+        Write-Host (L 'switch_failed' $to.Title $_.Exception.Message) -ForegroundColor Red
+        Write-Host (L 'switch_recover' $from.Title $to.Title) -ForegroundColor Yellow
     }
 }
 
 function Remove-One($mod) {
     Write-Host ''
-    Write-Host (L 'hdr_remove' $mod.Name) -ForegroundColor Cyan
-    if (-not (Confirm-YesNo (L 'ask_remove' $mod.Name))) { Write-Host (L 'skipped'); return }
+    Write-Host (L 'hdr_remove' $mod.Title) -ForegroundColor Cyan
+    if (-not (Confirm-YesNo (L 'ask_remove' $mod.Title))) { Write-Host (L 'skipped'); return }
     & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $mod.Name @cfgArgs | ForEach-Object { "  $_" }
 }
 
@@ -397,10 +404,10 @@ function Test-PlanEmpty($plan) {
 
 function Show-Plan($plan) {
     # verbs padded to the longest one, so the names line up in any language
-    foreach ($m in $plan.Remove) { Write-Host ('  - ' + (Format-Pad (L 'plan_remove') $planWidth) + $m.Name) -ForegroundColor Yellow }
-    foreach ($s in $plan.Switch) { Write-Host ('  ~ ' + (Format-Pad (L 'plan_switch') $planWidth) + "$($s.From.Name) -> $($s.To.Name)") -ForegroundColor Cyan }
-    foreach ($m in $plan.Install) { Write-Host ('  + ' + (Format-Pad (L 'plan_install') $planWidth) + $m.Name + $(if ($m.HasDll) { '   (' + (L 'plan_dll') + ')' } else { '' })) -ForegroundColor Green }
-    foreach ($m in $plan.Reinstall) { Write-Host ('  * ' + (Format-Pad (L 'plan_reinstall') $planWidth) + $m.Name) -ForegroundColor Cyan }
+    foreach ($m in $plan.Remove) { Write-Host ('  - ' + (Format-Pad (L 'plan_remove') $planWidth) + $m.Title) -ForegroundColor Yellow }
+    foreach ($s in $plan.Switch) { Write-Host ('  ~ ' + (Format-Pad (L 'plan_switch') $planWidth) + "$($s.From.Title) -> $($s.To.Title)") -ForegroundColor Cyan }
+    foreach ($m in $plan.Install) { Write-Host ('  + ' + (Format-Pad (L 'plan_install') $planWidth) + $m.Title + $(if ($m.HasDll) { '   (' + (L 'plan_dll') + ')' } else { '' })) -ForegroundColor Green }
+    foreach ($m in $plan.Reinstall) { Write-Host ('  * ' + (Format-Pad (L 'plan_reinstall') $planWidth) + $m.Title) -ForegroundColor Cyan }
     foreach ($n in $plan.Unknown) { Write-Host ('  ? ' + (L 'plan_unknown' $n)) -ForegroundColor DarkYellow }
 }
 
@@ -415,7 +422,7 @@ function Invoke-Profile($prof, $mods, [switch]$Yes) {
     if (-not $Yes -and -not (Confirm-YesNo (L 'ask_profile' $prof.name))) { Write-Host (L 'skipped'); return }
     # removals first, so installs never trip over files a removed mod still owns
     foreach ($m in $plan.Remove) {
-        Write-Host ''; Write-Host (L 'hdr_remove' $m.Name) -ForegroundColor Cyan
+        Write-Host ''; Write-Host (L 'hdr_remove' $m.Title) -ForegroundColor Cyan
         Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $m.Name @cfgArgs | ForEach-Object { "  $_" } }
     }
     foreach ($s in $plan.Switch) { Invoke-Safely { Switch-One $s.From $s.To -Yes } }
@@ -570,16 +577,16 @@ while ($true) {
             default     { $label = L 'label_available'; $color = 'Gray' }
         } }
         $label = Format-Pad $label $labelWidth
-        $suffix = if ($m.VariantOf) { '   (' + (L 'tag_option' $m.VariantOf) + ')' } else { '' }
+        $suffix = if ($m.VariantOf) { '   (' + (L 'tag_option' (Get-Title $m.VariantOf)) + ')' } else { '' }
         if ($m.OptIn) { $suffix += '   (' + (L 'tag_optin') + ')' }
         if ($m.Retired) { $suffix = '   (' + (L 'tag_retired') + ')' }
-        Write-Host (' {0,2}) {1} {2}{3}' -f ($i + 1), $label, $m.Name, $suffix) -ForegroundColor $color
+        Write-Host (' {0,2}) {1} {2}{3}' -f ($i + 1), $label, $m.Title, $suffix) -ForegroundColor $color
         $sibling = if ($m.State -eq 'available') { Get-InstalledSibling $m $mods } else { $null }
         if ($m.Retired) {
-            $hint = if ($m.VariantOf) { L 'retired_hint_variant' $m.VariantOf } else { L 'retired_hint' }
+            $hint = if ($m.VariantOf) { L 'retired_hint_variant' (Get-Title $m.VariantOf) } else { L 'retired_hint' }
             Write-Host ('       ' + $hint) -ForegroundColor DarkYellow
         } elseif ($sibling) {
-            Write-Host ('       ' + (L 'alt_hint' $sibling.Name)) -ForegroundColor DarkGray
+            Write-Host ('       ' + (L 'alt_hint' $sibling.Title)) -ForegroundColor DarkGray
         } elseif ($m.State -eq 'broken') {
             $n = @($m.Problems).Count
             if ($m.UpdateOnly) { Write-Host ('       ' + (L 'n_updated' $n)) -ForegroundColor Cyan }
@@ -612,7 +619,7 @@ while ($true) {
             }
             'installed' { Invoke-Safely { Remove-One $m } }
             'broken' {
-                $a = "$(Read-Host (L 'prompt_broken' $m.Name))".Trim()
+                $a = "$(Read-Host (L 'prompt_broken' $m.Title))".Trim()
                 if ($a -match '^r$') { Invoke-Safely { Reinstall-One $m } }
                 elseif ($a -match '^x$') { Invoke-Safely { Remove-One $m } }
             }

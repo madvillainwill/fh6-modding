@@ -114,6 +114,9 @@ def main():
     end = next((i for i in range(start, len(lines)) if lines[i].lstrip().startswith((s['prompt_choice'], 'Q ='))), len(lines) - 1)
     end = next((i for i in range(end, len(lines)) if s['prompt_choice'] in lines[i]), end)
     lines = lines[start:end]
+    # the picture goes public: keep the game path, lose the drive/folder layout in front of it
+    gp = template(s['game_path'])
+    lines = [re.sub(r'[A-Za-z]:\\.*?(?=Forza Horizon)', '…\\\\', l) if gp.match(l.strip()) else l for l in lines]
     banner_end = next((i for i, l in enumerate(lines) if l.strip() == s['tagline']), None)
     if banner_end is None:
         banner_end = next(i for i, l in enumerate(lines) if '//' in l)

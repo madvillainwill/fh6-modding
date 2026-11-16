@@ -1,6 +1,10 @@
 ViBECHECK!
 
-My Forza Horizon 6 setup, packaged. A pile of mods I've reworked (some lightly, most heavily), a bunch I wrote from scratch, and one installer that puts them in, takes them out and puts them back after the game updates itself. I got tired of redoing all of it by hand every time the game patched, broke or reinstalled, so now it's a keypress.
+> **Heads-up: this is not a public release.** If you're running it, you're doing so without permission for now, so tread carefully while I verify the original creators and give them proper credit.
+>
+> A few of these mods started from other creators' public work, and including them is pending approval from those creators. That said, I've touched every single one: changed most of it, streamlined it, tested it, updated it for the current game, made it work at any resolution and kept it simple, all down to my own taste, expertise and opinion.
+
+My Forza Horizon 6 setup, packaged: reworked mods, a bunch written from scratch, and one installer that puts them in, takes them out and puts them back after the game updates itself. I got tired of redoing all of it by hand every time the game patched, broke or reinstalled, so now it's a keypress.
 
 Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibecheckcarclub.net)**
 
@@ -16,6 +20,7 @@ Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibech
 - Car audio overhaul, pinker sunsets, no vignette, a faster boot.
 
 Forza Horizon 6 on PC (Xbox app / Game Pass). Every install backs up what it replaces, so stock is always one key away.
+
 ## Install
 1. Launch FH6 once to the start screen, then quit.
 2. **Code → Download ZIP**, unzip anywhere.
@@ -46,13 +51,13 @@ Same order as the menu, must-haves first.
 | `VCCC-Minimap` | the vibecheckGPS minimap described above |
 | `VCCC-Minimap-NorthUp` | *option:* same map, north always up |
 | `VCCC-CarArrow` | your map arrow becomes a little top-down car |
-| `Revolusound` | car audio overhaul (ships a DLL loader, so offline only). Not in this repo: see Credits |
-| `AtmosphereMax` | grass, fog, god rays, flares, rain, dust. Looks great, costs frames |
-| `AtmosphereMax-Lite` | *option:* the same look without the expensive bits |
-| `RosySunsets` | pinker, warmer sunrises and sunsets |
-| `NoVignette` | no dark screen corners |
-| `FastStartup` | skips the black-screen wait on boot (DLL, offline only) |
-| `SilentStartMenu` | no start-screen music |
+| `VCCC-CarAudio` | car audio overhaul (ships a DLL loader, so offline only). Not in this repo |
+| `VCCC-Atmosphere` | grass, fog, god rays, flares, rain, dust. Looks great, costs frames |
+| `VCCC-Atmosphere-Lite` | *option:* the same look without the expensive bits |
+| `VCCC-Sunsets` | pinker, warmer sunrises and sunsets |
+| `VCCC-NoVignette` | no dark screen corners |
+| `VCCC-FastBoot` | skips the black-screen wait on boot (DLL, offline only) |
+| `VCCC-QuietStart` | no start-screen music |
 | `VCCC-MenuMusic-Phonk` | *option:* our drift phonk on the start screen |
 | `VCCC-MenuMusic-Trance` | *option:* our synth-trance theme on the start screen |
 | `VCCC-SkillHUD` | skill chain in one fixed spot, cross-fades instead of sliding around |
@@ -61,7 +66,7 @@ Same order as the menu, must-haves first.
 | `VCCC-LoadingScreens` | eleven themed loading videos (T picks), tips, no filler |
 | `VCCC-LoadingLogo` | spinning vibecheck logo, top-left, black disc with a neon ring |
 
-Each mod folder has its own README with the gory details. The big videos and the third-party audio aren't in the repo, so those mods only show up in the menu if you've got the files (the READMEs say how to rebuild them).
+Each mod folder has its own README with the gory details (a few folders under `mods\` still carry their old working names). The big videos and the car audio aren't in the repo, so those mods only show up in the menu if you've got the files.
 
 ## Make it yours
 Colours, sizes and timings live as plain values in small build scripts, kept away from the parts that make things work. Change a value, run the script, hit **F** in the menu.
@@ -94,20 +99,9 @@ Every minimap build is kept in `builds\` with its hash, and every one of them re
 To the original designers, and everyone who put the scripts, ideas and groundwork out there for the rest of us to learn from: none of this exists without you. I've been at this for a while (I ran my own personal, never-released version of this setup back on Forza Horizon 5), and every one of those first experiments started from something someone else was generous enough to share. This pack is my way of paying that forward. Thank you.
 
 ## Credits
-The mods this collection builds on. They're the authors' work, and their pages are worth a visit and an endorsement.
+Some of this started from public mods by other creators. I'm verifying who made what and asking for their OK; once that's done they get credited here by name, properly. Until then, treat this as a private build (see the note at the top).
 
-| Mod | Author | Page |
-|---|---|---|
-| Fast Startup | **TigerHix** | [Nexus #522](https://www.nexusmods.com/forzahorizon6/mods/522) · [GitHub](https://github.com/TigerHix/fh6_fastboot) |
-| Silent Startup | **MadMERCY** | [Nexus #255](https://www.nexusmods.com/forzahorizon6/mods/255) |
-| Rosy Sunsets And Sunrises | **TheBlackHand666** | [Nexus #1682](https://www.nexusmods.com/forzahorizon6/mods/1682) |
-| RevoluSound Team Pack 2.0.1 | **RevoluSound Team** | [Nexus #56](https://www.nexusmods.com/forzahorizon6/mods/56) |
-| AtmosphereMax 2.3.1 | its Nexus author | [Nexus #432](https://www.nexusmods.com/forzahorizon6/mods/432) |
-| FH6 No Vignette (the idea behind ours) | its Nexus author | [Nexus #1572](https://www.nexusmods.com/forzahorizon6/mods/1572) |
-| DARKMODE 1.4.1 (in VCCC-DarkMode) | *to be credited* | Nexus Mods |
-| Enhanced Minimap HUD + FullScreen Loading (base of VCCC-Minimap) | *to be credited* | Nexus Mods |
-
-The installer, the scripts, the rebuilds, the new mods, the videos and the music are mine.
+Everything in here has been reworked by me, and the installer, the scripts, the rebuilds, the new mods, the videos and the music are mine.
 
 ## What's in here
 - `Install-Mods.cmd` → `scripts\Mod-Menu.ps1`: the menu
