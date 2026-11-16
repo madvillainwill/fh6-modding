@@ -112,7 +112,8 @@
     "VCCC-NameTags-Silver": "VCCC-NameTags와 같은 이름표, 실버 연결선.",
     "VCCC-LoadingLogo-Silver": "왼쪽 위에서 도는 vibecheck 로고, 실버 링이 있는 검은 원판.",
     "VCCC-Splash": "시작 스플래시 이미지를 기본 아트 대신 클럽 스크린샷으로.",
-    "VCCC-MapHD": "더 선명한 미니맵: 게임 지도를 2배 업스케일한 추가 디테일 레이어 (약 540 MB, 로컬에서 생성)."
+    "VCCC-MapHD": "더 선명한 미니맵: 게임 지도를 2배 업스케일한 추가 디테일 레이어 (약 540 MB, 로컬에서 생성).",
+    "VCCC-Minimap-Hidden": "지도만 보이지 않는 미니맵 (LINK 줄은 유지). 그 자리에 SimHub의 vibecheckGPS 오버레이를 띄웁니다."
   },
   "tip_label": "VIBECHECK 팁",
   "tips": [

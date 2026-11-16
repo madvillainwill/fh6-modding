@@ -112,7 +112,8 @@
     "VCCC-NameTags-Silver": "Pseudos comme VCCC-NameTags, avec une ligne argentée.",
     "VCCC-LoadingLogo-Silver": "Le logo vibecheck qui tourne, en haut à gauche, disque noir et anneau argenté.",
     "VCCC-Splash": "Captures du club comme images de lancement à la place de l'illustration d'origine.",
-    "VCCC-MapHD": "Mini-carte plus nette : la carte du jeu agrandie 2x en couche de détail supplémentaire (environ 540 Mo, générée localement)."
+    "VCCC-MapHD": "Mini-carte plus nette : la carte du jeu agrandie 2x en couche de détail supplémentaire (environ 540 Mo, générée localement).",
+    "VCCC-Minimap-Hidden": "Minicarte avec la carte invisible (la rangée LINK reste), pour que l'overlay vibecheckGPS dans SimHub prenne sa place."
   },
   "tip_label": "ASTUCE VIBECHECK",
   "tips": [

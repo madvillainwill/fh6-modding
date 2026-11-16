@@ -112,7 +112,8 @@
     "VCCC-NameTags-Silver": "与 VCCC-NameTags 相同的名字标签，引线改为银色。",
     "VCCC-LoadingLogo-Silver": "左上角旋转的 vibecheck 标志，黑色圆盘配银色圆环。",
     "VCCC-Splash": "启动画面改用车队截图，替换原版主视觉。",
-    "VCCC-MapHD": "更清晰的小地图：将游戏地图放大 2 倍作为额外的细节层（约 540 MB，本地生成）。"
+    "VCCC-MapHD": "更清晰的小地图：将游戏地图放大 2 倍作为额外的细节层（约 540 MB，本地生成）。",
+    "VCCC-Minimap-Hidden": "隐藏地图本身的小地图（LINK 行保留），由 SimHub 中的 vibecheckGPS 叠加层代替。"
   },
   "tip_label": "VIBECHECK 提示",
   "tips": [

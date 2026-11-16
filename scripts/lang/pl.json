@@ -112,7 +112,8 @@
     "VCCC-NameTags-Silver": "Nicki jak w VCCC-NameTags, ze srebrną linią.",
     "VCCC-LoadingLogo-Silver": "Obracające się logo vibecheck w lewym górnym rogu, czarny dysk ze srebrnym pierścieniem.",
     "VCCC-Splash": "Screeny klubu jako obrazy startowe zamiast oryginalnej grafiki.",
-    "VCCC-MapHD": "Ostrzejsza minimapa: mapa z gry powiększona 2x jako dodatkowa warstwa szczegółów (ok. 540 MB, budowana lokalnie)."
+    "VCCC-MapHD": "Ostrzejsza minimapa: mapa z gry powiększona 2x jako dodatkowa warstwa szczegółów (ok. 540 MB, budowana lokalnie).",
+    "VCCC-Minimap-Hidden": "Minimapa z niewidoczną mapą (pasek LINK zostaje), by jej miejsce zajęła nakładka vibecheckGPS w SimHub."
   },
   "tip_label": "PORADA VIBECHECK",
   "tips": [
