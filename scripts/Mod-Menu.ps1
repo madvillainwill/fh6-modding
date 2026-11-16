@@ -295,6 +295,49 @@ function Select-Profile($mods) {
     Invoke-Profile $profiles[$n - 1] $mods -Yes:($Matches[2] -eq '!')
 }
 
+# ---- loading theme (T): which of the six themed loading videos normal loads play ----
+# The game only shuffles its loading videos on season changes; normal loads always use the
+# one our Loading.xaml names. T steps to the next theme, rebuilds that one small XAML and,
+# if LoadingScreens is installed, swaps just that file in. The choice lives in the mod's
+# mod.json ("theme"), which never gets deployed.
+$repoRoot = Split-Path $PSScriptRoot -Parent
+function Get-LoadingThemes {
+    $dir = Join-Path $repoRoot 'tools\storyboards'
+    $list = @(Get-ChildItem -LiteralPath $dir -Filter *.json -ErrorAction SilentlyContinue | ForEach-Object {
+        try { $j = Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json; [pscustomobject]@{ Name = [string]$j.name; Slot = [string]$j.slot } } catch { }
+    } | Where-Object { $_.Slot } | Sort-Object Slot)
+    $list
+}
+function Get-LoadingThemeNow {
+    $meta = Join-Path $ModsPath 'VCCC-LoadingScreens\mod.json'
+    if (-not (Test-Path -LiteralPath $meta)) { return $null }
+    $j = Get-Content -LiteralPath $meta -Raw | ConvertFrom-Json
+    $slot = if ($j.theme) { [string]$j.theme } else { 'pgc3600_loading_1' }
+    $t = Get-LoadingThemes | Where-Object Slot -eq $slot | Select-Object -First 1
+    if ($t) { $t } else { [pscustomobject]@{ Name = $slot; Slot = $slot } }
+}
+function Step-LoadingTheme($mods) {
+    $modDir = Join-Path $ModsPath 'VCCC-LoadingScreens'
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { Write-Host 'Loading themes only work on the repo''s own mods folder.' -ForegroundColor Yellow; return }
+    if (-not (Test-Path -LiteralPath $modDir)) { Write-Host 'VCCC-LoadingScreens isn''t in mods\.' -ForegroundColor Yellow; return }
+    $themes = @(Get-LoadingThemes)
+    if (-not $themes) { Write-Host 'No themes (tools\storyboards\*.json).' -ForegroundColor Yellow; return }
+    $now = Get-LoadingThemeNow
+    $i = [array]::IndexOf(@($themes | ForEach-Object Slot), $now.Slot)
+    $next = $themes[($i + 1) % $themes.Count]
+    $metaPath = Join-Path $modDir 'mod.json'
+    $j = Get-Content -LiteralPath $metaPath -Raw | ConvertFrom-Json
+    $j | Add-Member -NotePropertyName theme -NotePropertyValue $next.Slot -Force
+    [IO.File]::WriteAllText($metaPath, ($j | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repoRoot 'tools\make_loadingscreens_xaml.ps1') | Out-Null
+    Write-Host "Loading theme: $($next.Name) (normal loads play $($next.Slot))" -ForegroundColor Magenta
+    $mod = $mods | Where-Object Name -eq 'VCCC-LoadingScreens' | Select-Object -First 1
+    if ($mod -and $mod.State -ne 'available') {
+        if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { Write-Host 'Game is running: press F after closing it to swap the file in.' -ForegroundColor Yellow; return }
+        & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $modDir -Reinstall @cfgArgs | ForEach-Object { "  $_" }
+    }
+}
+
 function Invoke-Safely([scriptblock]$Action) {
     try { & $Action }
     catch { Write-Host ''; Write-Host "Stopped: $($_.Exception.Message)" -ForegroundColor Red }
@@ -354,6 +397,8 @@ while ($true) {
     Write-Host '  number = install / remove / reinstall that mod'
     Write-Host '  A = install all not-installed (skips options)    A! = same, no questions    U = remove all    Q = quit'
     Write-Host '  P = profiles (everything / online / performance / known-good / vanilla)    K = back to known-good'
+    $lt = Get-LoadingThemeNow
+    if ($lt) { Write-Host "  T = next loading theme (now: $($lt.Name))" -ForegroundColor Magenta }
     if ($brokenCount) { Write-Host "  F = reinstall/update the $brokenCount that need it    F! = same, no questions" -ForegroundColor Cyan }
     $choice = Read-Host 'Choice'
     if ($null -eq $choice) { break }   # input ended (piped or closed)
@@ -386,6 +431,8 @@ while ($true) {
     } elseif ($choice -match '^f!?$' -and $brokenCount) {
         $yes = $choice -match '!'
         foreach ($m in $mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired }) { Invoke-Safely { Reinstall-One $m -Yes:$yes } }
+    } elseif ($choice -match '^t$') {
+        Invoke-Safely { Step-LoadingTheme $mods }
     } elseif ($choice -match '^p$') {
         Invoke-Safely { Select-Profile $mods }
     } elseif ($choice -match '^k!?$') {

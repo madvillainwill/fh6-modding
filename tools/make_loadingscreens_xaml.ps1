@@ -36,9 +36,22 @@ param(
     ),
     [ValidateRange(3, 30)][double]$TipSeconds = 7,
     # the game's stat blurbs (favourite radio station etc.) are hidden unless this is set
-    [switch]$ShowStats
+    [switch]$ShowStats,
+    # which of the six loading videos normal loads play (the game only rotates them on season changes);
+    # empty = whatever mod.json's "theme" says, else slot 1. Mod-Menu's T key drives this.
+    [string]$Slot = '',
+    # small club website line under the tips; empty = none
+    [string]$Website = ''
 )
 $ErrorActionPreference = 'Stop'
+
+$modJson = Join-Path (Split-Path $PSScriptRoot -Parent) 'mods\VCCC-LoadingScreens\mod.json'
+if (-not $Slot) {
+    $j = Get-Content -LiteralPath $modJson -Raw | ConvertFrom-Json
+    $Slot = if ($j.theme) { [string]$j.theme } else { 'pgc3600_loading_1' }
+}
+if ($Slot -notmatch '^pgc36\d\d_loading_\d$') { throw "not a loading video slot: $Slot" }
+if ($Website -match '[&<>"]') { throw 'website text can''t contain & < > or a double quote' }
 
 function New-TipsXaml([string[]]$tips, [string]$nl) {
     foreach ($tip in $tips) { if ($tip -match '[&<>"]') { throw "tip has & < > or a double quote: $tip" } }
@@ -81,7 +94,9 @@ function New-TipsXaml([string[]]$tips, [string]$nl) {
         $x += '                                </local:FZTextBlock.Style>'
         $x += '                            </local:FZTextBlock>'
     }
-    $x += '                        </Grid>', '                    </StackPanel>', '                </Grid>'
+    $x += '                        </Grid>'
+    if ($Website) { $x += '                        <local:FZTextBlock Text="' + $Website + '" FontFamily="Horizon_D" CapHeight="11" TrackingAdjust="0.1" Color="#99FFFFFF" Margin="0,8,0,0"/>' }
+    $x += '                    </StackPanel>', '                </Grid>'
     ($x -join $nl) + $nl
 }
 $root = Split-Path $PSScriptRoot -Parent
@@ -108,7 +123,7 @@ $t = Edit-Regex $t ('(?s)[ \t]*<Decorator Style="\{StaticResource A_Style_Framew
     '        <!-- VCCC-LoadingScreens: the usual (cycling-picture) loading screens play the welcome video full-window, looping -->' + $nl +
     '        <Decorator x:Name="A_CyclingLoadingBackgrounds" Visibility="Collapsed" ClipToBounds="True">' + $nl +
     '            <Grid>' + $nl +
-    '                <MediaElement Stretch="UniformToFill" Loop="True" Source="game:/Media/UI/Videos/pgc3600_loading_1.bk2" />' + $nl +
+    '                <MediaElement Stretch="UniformToFill" Loop="True" Source="game:/Media/UI/Videos/' + $Slot + '.bk2" />' + $nl +
     (New-TipsXaml $Tips $nl) +
     '            </Grid>' + $nl +
     '        </Decorator>' + $nl)
@@ -118,4 +133,4 @@ if (-not $ShowStats) {
     $t = Edit-Exact $t '<Control x:Name="A_Stats" Style="{StaticResource A_Style_Control_Loading_StatsDisplay}" Visibility="Collapsed" DataContext="{Binding Stats}"/>' '<Control x:Name="A_Stats" Style="{StaticResource A_Style_Control_Loading_StatsDisplay}" Visibility="Collapsed" Opacity="0" DataContext="{Binding Stats}"/> <!-- VCCC-LoadingScreens: stat blurbs hidden (-ShowStats brings them back) -->'
 }
 Save-GameText $out $out $t
-"Built $out"
+"Built $out (normal loads play $Slot$(if ($Website) { ", website $Website" }))"
