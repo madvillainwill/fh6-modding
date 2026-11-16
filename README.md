@@ -1,4 +1,4 @@
-ViBECHECK! The all-in-one installer for installing specialized mods all at once, one at a time, or uninstall 'em right back to vanilla. One app, no install necessary.
+ViBECHECK!
 
 A collection of Forza Horizon 6 mods I've reworked, some lightly and some heavily, and packaged into one installer, so installing, removing, reverting and testing them takes a click instead of an afternoon. I got tired of redoing it all by hand every time the game updated, broke or reinstalled.
 
