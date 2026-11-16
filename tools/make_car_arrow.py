@@ -1,4 +1,5 @@
-"""VCCC-CarArrow: your minimap/pause-map arrow becomes a little top-down car, GTA style.
+"""VCCC-CarArrow: your minimap/pause-map arrow, redrawn. Default: a sharp white navigation arrow
+with a crisp black outline (--shape arrow); --shape car draws the earlier top-down car.
 
 The arrow is atlas slot (5,0) of the map icon sheet (MapIncludeSharedResources:
 atlas_4x4 = 8x4 slots, whatever the name says; mapincludeatlaslocations:
@@ -16,7 +17,7 @@ the car's heading; TransformIconOrientation does the turning.
 --preview DIR writes car_<size>.png there (needs ffmpeg): the re-encoded cell decoded
 again and tinted white, black and neon pink over a map-ish green.
 
-python -I tools/make_car_arrow.py [--preview work/cararrow]
+python -I tools/make_car_arrow.py [--shape arrow|car] [--preview work/cararrow]
 """
 import os
 import struct
@@ -58,6 +59,48 @@ def sd_trapezoid(x, y, cy, hh, top_hw, bot_hw, r):
     return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
 
 
+def sd_polygon(x, y, pts):
+    """Signed distance to a closed polygon (negative inside), cell units."""
+    d = np.full(x.shape, np.inf)
+    inside = np.zeros(x.shape, bool)
+    n = len(pts)
+    for i in range(n):
+        (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
+        ex, ey = bx - ax, by - ay
+        wx, wy = x - ax, y - ay
+        h = np.clip((wx * ex + wy * ey) / (ex * ex + ey * ey), 0, 1)
+        d = np.minimum(d, np.hypot(wx - ex * h, wy - ey * h))
+        cross = ((ay > y) != (by > y)) & (x < ax + (y - ay) * ex / np.where(ey == 0, 1e-9, ey))
+        inside ^= cross
+    return np.where(inside, -d, d)
+
+
+def finish(rgb, a, size):
+    # box-filter down (premultiplied), then un-premultiply
+    pm = rgb * a[..., None]
+    pm = pm.reshape(size, SS, size, SS, 3).mean((1, 3))
+    al = a.reshape(size, SS, size, SS).mean((1, 3))
+    col = np.where(al[..., None] > 0, pm / np.maximum(al[..., None], 1e-6), 0)
+    out = np.zeros((size, size, 4), np.uint8)
+    out[..., :3] = np.clip(np.round(col), 0, 255)
+    out[..., 3] = np.clip(np.round(al * 255), 0, 255)
+    # Transparent pixels go black. A BC7 block fits its endpoints to all 16 pixels, so stray
+    # colour hiding under alpha 0 would drag the visible edge pixels off.
+    out[out[..., 3] == 0, :3] = 0
+    return out
+
+
+def draw_arrow(size):
+    """A sharp navigation arrow, nose up: white fill (the game tints it), black outline."""
+    n = size * SS
+    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
+    arrow = sd_polygon(x, y, [(0.5, 0.10), (0.80, 0.86), (0.5, 0.69), (0.20, 0.86)])
+    rgb = np.zeros((n, n, 3))
+    a = (arrow < 0.05).astype(float)                 # outline + fill
+    rgb[arrow < 0] = 255                             # fill
+    return finish(rgb, a, size)
+
+
 def draw(size):
     """The car as a size x size RGBA cell, nose up, drawn SS times bigger and averaged down."""
     n = size * SS
@@ -91,18 +134,7 @@ def draw(size):
     put(body < 0, (255, 255, 255))                                             # body
     window(sd_trapezoid(x, y, 0.42, 0.058, 0.100, 0.124, 0.022) < 0, 0.30)    # windshield
     window(sd_trapezoid(x, y, 0.725, 0.036, 0.118, 0.100, 0.016) < 0, 0.30)   # rear window
-    # box-filter down (premultiplied), then un-premultiply
-    pm = rgb * a[..., None]
-    pm = pm.reshape(size, SS, size, SS, 3).mean((1, 3))
-    al = a.reshape(size, SS, size, SS).mean((1, 3))
-    col = np.where(al[..., None] > 0, pm / np.maximum(al[..., None], 1e-6), 0)
-    out = np.zeros((size, size, 4), np.uint8)
-    out[..., :3] = np.clip(np.round(col), 0, 255)
-    out[..., 3] = np.clip(np.round(al * 255), 0, 255)
-    # Transparent pixels go black. A BC7 block fits its endpoints to all 16 pixels, so stray
-    # colour hiding under alpha 0 would drag the visible edge pixels off.
-    out[out[..., 3] == 0, :3] = 0
-    return out
+    return finish(rgb, a, size)
 
 
 def splice(sheet, cell, size):
@@ -130,9 +162,11 @@ def splice(sheet, cell, size):
 
 def main():
     prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
+    shape = sys.argv[sys.argv.index('--shape') + 1] if '--shape' in sys.argv else 'arrow'
+    drawer = {'arrow': draw_arrow, 'car': draw}[shape]
     for zpath, rel, size in SHEETS:
         stock = zipfile.ZipFile(zpath).read(ENTRY)
-        cell = draw(size)
+        cell = drawer(size)
         data, worst = splice(stock, cell, size)
         # changed blocks across the whole sheet; only the cell's can differ, so this says how many of those really moved
         changed = sum(1 for i in range(140, len(data), 16) if data[i:i + 16] != stock[i:i + 16])

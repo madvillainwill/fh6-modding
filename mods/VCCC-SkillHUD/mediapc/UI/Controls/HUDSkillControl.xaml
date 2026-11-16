@@ -8,7 +8,7 @@
     mc:Ignorable="d"
     x:Name="HUDSkillControl"
     x:Class="ForzaUI.HUDSkillControl"
-    Margin="520, 470, 0, 0"
+    Margin="0, 6, 0, 0"
     VerticalAlignment="Top"
     HorizontalAlignment="Left"
     DataContext="{x:Null}">

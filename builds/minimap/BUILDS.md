@@ -66,8 +66,10 @@ Every `UI.zip` build of `mods\VCCC-Minimap\mediapc\UI.zip`. Each changes only wh
 | `UI_25n_white_northup.zip` | 24n | superseded | 25 with north up. | — | `D2E43B7242CC5115` |
 | `UI_26_fixedzoom.zip` | 25 | superseded | Speed zoom removed: one fixed close view at any speed (it could stick zoomed out and push players off); map art always on. `tools\make_minimap_26.py` | — | `54EEB248854F3FC9` |
 | `UI_26n_fixedzoom_northup.zip` | 25n | superseded | 26 with north up. | — | `E80E0F2E4F65EDC3` |
-| `UI_27_sleek.zip` | 26 | 🧪 installed, testing | Sleek: map frame a thin 2-unit black line (was 3); ForzaLink pink edge glow and the game's colour wash over the map removed; LINK/CHAT inner outline 1 unit and only in the active colour; GPS tag flat (no sparks, glow or pink bar). `tools\make_minimap_27.py` | — | `50BD9CE9A8AD4360` |
-| `UI_27n_sleek_northup.zip` | 26n | 🧪 installed, testing | 27 with north up. | — | `6480C2FBDFB80AA8` |
+| `UI_27_sleek.zip` | 26 | superseded | Sleek: map frame a thin 2-unit black line (was 3); ForzaLink pink edge glow and the game's colour wash over the map removed; LINK/CHAT inner outline 1 unit and only in the active colour; GPS tag flat (no sparks, glow or pink bar). `tools\make_minimap_27.py` | — | `50BD9CE9A8AD4360` |
+| `UI_27n_sleek_northup.zip` | 26n | superseded | 27 with north up. | — | `6480C2FBDFB80AA8` |
+| `UI_28_compact.zip` | 27 | 🧪 installed, testing | Compact 340x480; LINK/CHAT menu + chat history moved to a column right of the map (the 216-unit box above the map is gone); region name over the map; hot-pink wash + frame flash on LINK/CHAT open, region, destination; LINK/CHAT outline hot pink when active. Block is 528 units tall, fits at 100% HUD. Pair with make_hud_layout.py defaults (list 540, banner 371/290, skill box 371/410). `tools\make_minimap_28.py` | — | `048F4561CA9D78A9` |
+| `UI_28n_compact_northup.zip` | 27n | 🧪 installed, testing | 28 with north up. | — | `87B0C75FBEE3ED13` |
 ## Using a build
 Copy it over the mod's file, then press **F** in `Install-Mods.cmd` (the menu shows `[update ready]`):
 ```powershell

@@ -6,7 +6,7 @@
     xmlns:local="clr-namespace:ForzaUI"
     mc:Ignorable="d"
     x:Class="ForzaUI.HUDSkillTokenControl"
-    Margin="520,507,0,0"
+    Margin="0,43,0,0"
     VerticalAlignment="Top"
     HorizontalAlignment="Left"
     x:Name="ControlRoot"

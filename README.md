@@ -24,7 +24,7 @@ Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibech
 ![The mod menu](docs/menu.png)
 
 ## What you get
-- **A real minimap.** Tall and slim, locked at a close zoom, crisp roads over the map art, a little car for you instead of the arrow, clean white dots for everyone else (even in estates and while paused), all inside a thin black frame with no glow.
+- **A real minimap.** Compact and sharp: locked at a close zoom, crisp roads over the map art, a clean white arrow for you, white dots for everyone else (even in estates and while paused), a thin black frame that pops hot pink when you open LINK or CHAT, enter a region or set a destination. The LINK menu opens beside the map, so nothing stacks on top of it at any HUD scale.
 - **Dark menus that don't burn your eyes,** with an option that tones down the bright picture tiles too.
 - **Loading screens worth looking at.** Eleven themed videos cut from the club's own screenshots (snow runs, golden hour, sakura, neon nights, tandem trains, the FH5 days), the vibecheck mascot in the corner, tips that are actually useful, and none of the "favourite radio station" filler.
 - **Start screen with its own music.** Pick an original drift phonk beat or a synth-trance theme (or silence). It's the game's own menu-music slot, so it fades out by itself when you hit Continue.
@@ -65,7 +65,7 @@ Same order as the menu, must-haves first.
 | `VCCC-Minimap` | the vibecheckGPS minimap described above |
 | `VCCC-Minimap-NorthUp` | *option:* same map, north always up |
 | `VCCC-Minimap-Silver` | *option:* same map in monochrome: silver GPS tag |
-| `VCCC-CarArrow` | your map arrow becomes a little top-down car |
+| `VCCC-CarArrow` | your map arrow becomes a sharp white arrow with a black outline |
 | `VCCC-CarAudio` | car audio overhaul (ships a DLL loader, so offline only). Not in this repo |
 | `VCCC-Atmosphere` | grass, fog, god rays, flares, rain, dust. Looks great, costs frames |
 | `VCCC-Atmosphere-Lite` | *option:* the same look without the expensive bits |

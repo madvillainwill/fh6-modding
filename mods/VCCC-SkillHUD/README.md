@@ -18,3 +18,5 @@ Use `Install-Mods.cmd`, or:
 .\scripts\Deploy-Mod.ps1 -ModPath .\mods\VCCC-SkillHUD
 .\scripts\Restore-Vanilla.ps1 -ModName VCCC-SkillHUD
 ```
+
+- **Position (2026-11-16):** the skill controls sit at the top of a fixed-height box that VCCC-DarkMode's `A_Hud.xaml` anchors bottom-left next to the map (`tools\make_hud_layout.py --skill-left 371 --skill-bottom 410 --skill-height 260`), so the feed keeps its place at any HUD scale. Without VCCC-DarkMode (or its Dim / Silver options) the feed would sit in the top-left corner.
