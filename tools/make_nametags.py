@@ -11,7 +11,7 @@
 Built from the current game's UI.zip copy, so it stays current; no other mod
 ships this file.
 
-python -I tools/make_nametags.py [--opacity 0.45] [--scale 0.85] [--lift 70] [--line '#FFFF2BD6']
+python -I tools/make_nametags.py [--opacity 0.45] [--scale 0.64] [--lift 70] [--line '#FFFF2BD6']
 """
 import argparse
 import os
@@ -91,7 +91,7 @@ def build(t, a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--opacity', type=float, default=0.45)
-    ap.add_argument('--scale', type=float, default=0.85)
+    ap.add_argument('--scale', type=float, default=0.64)
     ap.add_argument('--lift', type=int, default=70)
     ap.add_argument('--line', default='#FFFF2BD6')
     a = ap.parse_args()
