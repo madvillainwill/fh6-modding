@@ -24,7 +24,7 @@ Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibech
 ![The mod menu](docs/menu.png)
 
 ## What you get
-- **A real minimap.** Compact and sharp: locked at a close zoom, crisp roads over the map art, a clean white arrow for you, white dots for everyone else (even in estates and while paused), a thin black frame that pops hot pink when you open LINK or CHAT, enter a region or set a destination. The LINK menu opens beside the map, so nothing stacks on top of it at any HUD scale.
+- **A real minimap.** Compact and sharp: locked at a close zoom, crisp roads over the map art, a clean white arrow for you, white dots for everyone else (even in estates and while paused), a thin black frame that pops hot pink when you open LINK or CHAT, enter a region or set a destination, and a neon-pink chase round the frame while the ForzaLink menu is open. The LINK menu, location banner and player list stack above it in the left column (sized for a HUD scale around 66%).
 - **Dark menus that don't burn your eyes,** with an option that tones down the bright picture tiles too.
 - **Loading screens worth looking at.** Eleven themed videos cut from the club's own screenshots (snow runs, golden hour, sakura, neon nights, tandem trains, the FH5 days), the vibecheck mascot in the corner, tips that are actually useful, and none of the "favourite radio station" filler.
 - **Start screen with its own music.** Pick an original drift phonk beat or a synth-trance theme (or silence). It's the game's own menu-music slot, so it fades out by itself when you hit Continue.
@@ -93,6 +93,7 @@ Colours, sizes and timings live as plain values in small build scripts, kept awa
 |---|---|
 | minimap size, zoom, dot sizes and colours | `tools\make_minimap_10.ps1` … `_13`, then `_18` for the current sizes |
 | minimap GPS tag, thin frame, no glow | `tools\make_minimap_14.py` / `_27.py` |
+| minimap size, neon chase, glitch GPS tag, arrow / friend sizes | `tools\make_minimap_29.py --width --height --you` |
 | where the map art kicks in, how far cars stay visible | `tools\make_minimap_17.py --from --full`, `tools\make_minimap_19.py --fade-from --fade-to` |
 | name tags (size, see-through, line) | `tools\make_nametags.py --scale 0.64 --opacity 0.45 --lift 70` |
 | loading tips, theme, website line | `tools\make_loadingscreens_xaml.ps1 -Tips '...' -Slot ... -Website ... -Lang ...` |

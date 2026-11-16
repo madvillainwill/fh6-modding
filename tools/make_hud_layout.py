@@ -13,9 +13,11 @@ Shared_LoadingScreens.xaml and belongs to tools/make_loadinglogo_xaml.ps1 -Spinn
 Safe to rerun: a list that was already moved gets put back first, so you never end up
 with two.
 
-Layout for minimap build 28 (340x480, LINK menu right of the map), built to fit a 1080-unit
-screen, i.e. 100% HUD scale: column 1 = map, LINK row, player list; column 2 (x 371) = LINK menu
-(bottom), location banner (290), skill feed box (410..670).
+Layout for minimap build 29 (340x720, LINK menu above the map again): column 1, bottom up =
+map (7..727), LINK row + the LINK menu's slot (..947), location banner (960, ~300 tall), player
+list (1275 up). Column 2 (x 371) = the skill feed box (40..300). The whole left column is ~1640
+units tall with a long list, so it fits the user's 66% HUD (screen = 1636 units) but not 100%
+(1080). Build 28's defaults were list 540, banner 371/290, skill 371/410.
 
 python -I tools/make_hud_layout.py [--bottom 540] [--left -4] [--spinner '#FFFF2BD6']
 """
@@ -47,12 +49,12 @@ def once(t, old, new, what):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--bottom', type=int, default=540, help='HUD units above the screen bottom (minimap 28 block: 7 + 480 map + 4 + 37 LINK row = 528)')
+    ap.add_argument('--bottom', type=int, default=1275, help='HUD units above the screen bottom (minimap 29 block: 7 + 720 map + 220 LINK row / menu = 947, then the banner)')
     ap.add_argument('--left', type=int, default=-4, help='row text lines up with the minimap frame (rows carry ~11 units of padding)')
-    ap.add_argument('--act-left', type=int, default=371, help='location banner: units from the left (second column: 7 + 340 map + 24)')
-    ap.add_argument('--act-bottom', type=int, default=290, help='location banner: units above the screen bottom (above the LINK / CHAT menu, which opens 7..271)')
+    ap.add_argument('--act-left', type=int, default=0, help='location banner: units from the left (left column; its text has ~12 units of padding; stock 25)')
+    ap.add_argument('--act-bottom', type=int, default=960, help='location banner: units above the screen bottom (just above the LINK menu slot; stock 740)')
     ap.add_argument('--skill-left', type=int, default=371, help='skill feed box: units from the left (second column)')
-    ap.add_argument('--skill-bottom', type=int, default=410, help='skill feed box: units above the screen bottom (above the banner)')
+    ap.add_argument('--skill-bottom', type=int, default=40, help='skill feed box: units above the screen bottom (the second column is otherwise empty)')
     ap.add_argument('--skill-height', type=int, default=260, help='skill feed box height; the skill controls sit at its top (tools/make_skill_left.py --left 0 --top 6)')
     ap.add_argument('--spinner', default='#FFFF2BD6', help='colour of every dot spinner (DarkMode had white / grey)')
     a = ap.parse_args()
@@ -72,16 +74,15 @@ def main():
                f'                <!-- {MARK} player list on the left, above the ForzaLink/minimap block, growing upward (tools\\make_hud_layout.py) -->\n'
                f'                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="{a.left},0,0,{a.bottom}" />')
         t = once(t, old, new, 'A_Hud player list')
-        # the location banner ("Yashiki House / OWNED / Enter House") sat at 740 up the left
-        # edge, built for the stock map; with the tall map it ran over LINK and the list, so it
-        # moves to the right of the map
+        # the location banner ("Yashiki House / OWNED / Enter House"): stock 25,740 up the left edge;
+        # build 29 keeps it in the left column, above the LINK menu's slot
         t, n = re.subn(r'(<local:HUDActivationControl x:Name="HUDStatusActivation" [^\n]*?Margin=")[^"]*(")',
                        rf'\g<1>{a.act_left},0,0,{a.act_bottom}\g<2>', t)
         if n != 1:
             raise SystemExit(f'activation banner: found {n}')
         # the skill feed: a fixed-height box anchored at the bottom, so it keeps its place next to
         # the map at any HUD scale (a top margin drifts away from the bottom block as the scale drops)
-        t, n = re.subn(r'<Grid x:Name="HUDSkill"[^>]*>',
+        t, n = re.subn(r'<Grid x:Name="HUDSkill"[^>]*>(?: <!-- VCCC layout: skill feed box[^<]*?-->)*',
                        f'<Grid x:Name="HUDSkill" HorizontalAlignment="Left" VerticalAlignment="Bottom" Height="{a.skill_height}" '
                        f'Margin="{a.skill_left},0,0,{a.skill_bottom}"> <!-- {MARK} skill feed box, second column -->', t)
         if n != 1:
