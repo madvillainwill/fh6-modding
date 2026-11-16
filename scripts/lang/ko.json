@@ -102,7 +102,7 @@
     "VCCC-LoadingScreens": "클럽이 직접 찍은 장면으로 만든 테마 로딩 영상 11개와 팁 (T로 테마 선택).",
     "VCCC-MenuMusic-Phonk": "시작 메뉴에 vibecheck 드리프트 폰크 (오리지널; 계속하기를 누르면 게임이 음악을 페이드아웃).",
     "VCCC-MenuMusic-Trance": "시작 메뉴에 vibecheck 신스 트랜스 테마 (오리지널; 계속하기에서 페이드아웃).",
-    "VCCC-Minimap": "vibecheckGPS 미니맵: 세로로 길고, 고정 근접 줌, 선명한 도로, 흰색 플레이어, 분홍색으로 번쩍이는 얇은 검은 테두리, ForzaLink가 열려 있는 동안 네온이 테두리를 돕니다.",
+    "VCCC-Minimap": "vibecheckGPS 미니맵: 세로로 길고 반투명, 지도가 선명하도록 멀리 줌, 흰색 플레이어, 분홍색으로 번쩍이는 얇은 검은 테두리, ForzaLink가 열리면 네온이 돕니다.",
     "VCCC-Minimap-NorthUp": "같은 미니맵, 북쪽이 항상 위.",
     "VCCC-NameTags": "차 바로 위에 차분한 이름표: 45% 투명, 절반 크기, 자유 주행에서는 이름만; 긴 이름은 줄어들어 맞춰집니다.",
     "VCCC-SkillHUD": "스킬 체인이 왼쪽 열에 피드처럼 표시됩니다. 제자리에서 크로스페이드.",
