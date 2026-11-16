@@ -128,8 +128,12 @@ def main():
     if args.storyboard:
         # {"dirs": {"W": "...", "R": "..."}, "groups": [{"shots": ["W:45", ...], "zoom": [a, b], "pan": [a, b]}]}
         # Shots are "<dir key>:<index>" into that folder's PNGs sorted by name (same numbering
-        # tools/contact_sheet.py prints), so a storyboard reads like the contact sheet.
+        # tools/contact_sheet.py prints), so a storyboard reads like the contact sheet, or
+        # "<dir key>:<file name without .png>" for a hand-picked folder. Relative dirs are
+        # relative to the repo, so storyboards don't carry anyone's home folder.
         sb = json.load(open(args.storyboard, encoding='utf-8'))
+        repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        sb['dirs'] = {k: d if os.path.isabs(d) else os.path.join(repo, d) for k, d in sb['dirs'].items()}
         listing = {k: sorted(f for f in os.listdir(d) if f.lower().endswith('.png')) for k, d in sb['dirs'].items()}
         files, index = [], {}
         GROUPS.clear()
@@ -139,7 +143,8 @@ def main():
                 if ref not in index:
                     key, num = ref.split(':')
                     index[ref] = len(files)
-                    files.append(os.path.join(sb['dirs'][key], listing[key][int(num)]))
+                    name = listing[key][int(num)] if num.isdigit() and not os.path.exists(os.path.join(sb['dirs'][key], num + '.png')) else num + '.png'
+                    files.append(os.path.join(sb['dirs'][key], name))
                 ids.append(index[ref])
             GROUPS.append(dict(shots=ids, zoom=tuple(g['zoom']), pan=tuple(g['pan'])))
     else:

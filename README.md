@@ -9,7 +9,7 @@ Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibech
 ## What you get
 - **A real minimap.** Bigger and taller, zoomed in close around town and pulling out at speed, crisp roads with the map art fading in when you're moving, a little car for you instead of the arrow, clean dots for everyone else, and a neon edge glow when ForzaLink is open.
 - **Dark menus that don't burn your eyes,** with an option that tones down the bright picture tiles too.
-- **Loading screens worth looking at.** Six themed videos cut from our own screenshots (snow runs, night shifts, tandem trains, a throwback to the FH5 days), the vibecheck mascot in the corner, tips that are actually useful, and none of the "favourite radio station" filler.
+- **Loading screens worth looking at.** Eleven themed videos cut from the club's own screenshots (snow runs, golden hour, sakura, neon nights, tandem trains, the FH5 days), the vibecheck mascot in the corner, tips that are actually useful, and none of the "favourite radio station" filler.
 - **Start screen with its own music.** Pick an original drift phonk beat or a synth-trance theme (or silence). It's the game's own menu-music slot, so it fades out by itself when you hit Continue.
 - **Calmer HUD.** The skill chain stays in one spot, and name tags over cars are smaller, see-through and point at the car with a thin line.
 - **Atmosphere** (grass, fog, god rays, flares) rebuilt on the current game files, plus a Lite version when you want the frames back.
@@ -59,7 +59,7 @@ Same order as the menu, must-haves first.
 | `VCCC-SkillHUD` | skill chain in one fixed spot, cross-fades instead of sliding around |
 | `VCCC-NameTags` | name tags at half size, see-through, name-only in free roam, pink leader line |
 | `VCCC-StartScreenVideo` | the vibecheck welcome video, Continue / Options tucked into the corner |
-| `VCCC-LoadingScreens` | the six themed loading videos, tips, no filler |
+| `VCCC-LoadingScreens` | eleven themed loading videos (T picks), tips, no filler |
 | `VCCC-LoadingLogo` | spinning vibecheck logo, top-left, black disc with a neon ring |
 
 Each mod folder has its own README with the gory details. The big videos and the third-party audio aren't in the repo, so those mods only show up in the menu if you've got the files (the READMEs say how to rebuild them).
@@ -77,7 +77,7 @@ Colours, sizes and timings live as plain values in small build scripts, kept awa
 | start screen website line, menu corner | `tools\make_splash_xaml.py --website ... --margin 40` |
 | menu and tip translations | `scripts\lang\<language>.json` (anything missing falls back to English) |
 | loading logo size, ring, corner | `tools\make_loadinglogo_xaml.ps1 -Size 169 -RingColor '#FFFF2BD6' -Corner TopLeft` |
-| your own loading videos | pick shots with `tools\contact_sheet.py`, list them in `tools\make_storyboards.py`, render with `tools\render_theme.ps1` |
+| your own loading videos | pick shots with `tools\contact_sheet.py`, list them in `tools\make_storyboards.py`, render with `tools\render_theme.ps1`, drop in with `tools\stage_theme.ps1` |
 | menu music | `tools\make_phonk.py` / `tools\make_synth.py`, then `tools\make_menu_bank.py` |
 | menu dimming | `tools\make_darkmode_dim.ps1 -Dim 140 -DimFocused 110` |
 | loadouts | `mods\profiles.json` |

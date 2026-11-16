@@ -37,11 +37,35 @@ THEMES = {
 }
 
 
+# The second wave, from the club's own captures all over the PC (Game Bar, OneDrive
+# screenshots, the FH5 archive). tools/club_shots.py copies the picks into work/club_shots as
+# c<id>.png (ids from the media sweep), so refs are "C:c0175". These share slots with the six
+# above: T swaps the files in when you pick one (the game only has six loading videos).
+CLUB = {'C': 'work/club_shots'}
+EXTRA = [
+    ('pgc3600_loading_1', 'golden-hour', [         # sunsets, harbour glow, the teal Hakosuka at golden hour
+        ['C:c0398', 'C:c0404'], ['C:c0402', 'C:c0403'], ['C:c0175', 'C:c0176'], ['C:c0182', 'C:c0185'],
+        ['C:c0528', 'C:c0534'], ['C:c0535', 'C:c0536'], ['C:c0545', 'C:c0547', 'C:c0550'], ['C:c0258', 'C:c0259'], ['C:c0647', 'C:c0644']]),
+    ('pgc3601_loading_2', 'sakura', [              # cherry blossom, ginkgo, autumn touge, temple towns
+        ['C:c0320', 'C:c0321'], ['C:c0724', 'C:c0725'], ['C:c0106', 'C:c0107'], ['C:c0364', 'C:c0365', 'C:c0366'],
+        ['C:c0288', 'C:c0289', 'C:c0290'], ['C:c0051', 'C:c0063', 'C:c0067'], ['C:c0726', 'C:c0727'], ['C:c0179'], ['C:c0370']]),
+    ('pgc3604_loading_5', 'neon-nights', [         # LED walls, lamp-lit park drifts, foggy floodlights
+        ['C:c0386', 'C:c0387'], ['C:c0476', 'C:c0478', 'C:c0479'], ['C:c0481', 'C:c0483', 'C:c0482'], ['C:c0411', 'C:c0413', 'C:c0412'],
+        ['C:c0140', 'C:c0139'], ['C:c0262', 'C:c0264'], ['C:c0469', 'C:c0470'], ['C:c0168', 'C:c0171'], ['C:c0706']]),
+    ('pgc3605_loading_6', 'club-colors', [         # the liveries: S13 pair, Mustang, E46, Aston, the snow runway
+        ['C:c0014', 'C:c0015'], ['C:c0019', 'C:c0022'], ['C:c0043', 'C:c0044'], ['C:c0161', 'C:c0162', 'C:c0163'],
+        ['C:c0053', 'C:c0065'], ['C:c0232', 'C:c0233'], ['C:c0245', 'C:c0246'], ['C:c0523', 'C:c0525'], ['C:c0132', 'C:c0702'], ['C:c0224', 'C:c0609']]),
+    ('pgc3606_loading_7', 'mexico', [              # the FH5 years, take two: coast, festival, desert, fireworks
+        ['C:c0829', 'C:c0830'], ['C:c0832', 'C:c0833'], ['C:c0836', 'C:c0835'], ['C:c0837', 'C:c0840'], ['C:c0841', 'C:c0888'],
+        ['C:c0848', 'C:c0849'], ['C:c0886', 'C:c0887'], ['C:c0913', 'C:c0915'], ['C:c0930', 'C:c0931', 'C:c0932'], ['C:c0960', 'C:c0962']]),
+]
+
+
 def main():
     out = os.path.join(ROOT, 'tools', 'storyboards')
     os.makedirs(out, exist_ok=True)
-    for slot, (name, groups) in THEMES.items():
-        sb = {'name': name, 'slot': slot, 'dirs': DIRS,
+    for slot, name, groups, dirs in [(s, n, g, DIRS) for s, (n, g) in THEMES.items()] + [(s, n, g, CLUB) for s, n, g in EXTRA]:
+        sb = {'name': name, 'slot': slot, 'dirs': dirs,
               'groups': [{'shots': g, 'zoom': list(MOVES[i % 4][0]), 'pan': list(MOVES[i % 4][1])} for i, g in enumerate(groups)]}
         p = os.path.join(out, f'{name}.json')
         json.dump(sb, open(p, 'w', encoding='utf-8'), indent=1)

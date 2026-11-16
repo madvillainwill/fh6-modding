@@ -84,6 +84,8 @@ $English = @{
     theme_now            = 'Loading theme: {0} (normal loads play {1})'
     theme_game_running   = 'Game is running: press F after closing it to swap the file in.'
     tips_failed          = 'Couldn''t rebuild the loading tips, so the ones already there stay.'
+    theme_swap           = 'Swapping {0} into the {1} slot...'
+    theme_swap_failed    = 'Couldn''t swap {0} in. Is it rendered? (tools\render_theme.ps1)'
     stopped              = 'Stopped: {0}'
     tagline              = 'FH6 mod installer  //  install, remove, revert: one key each'
     game_path            = 'game: {0}'
@@ -461,11 +463,31 @@ function Update-LoadingTips($mod) {
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
     [void](Update-LoadingXaml)
 }
+# More themes than the game has loading videos: each storyboard names a home slot, mod.json
+# "slots" says which theme's video is in each slot right now (tools\stage_theme.ps1 keeps it),
+# and T swaps a theme in when its slot holds another one.
+function Get-LoadingSlots {
+    $h = @{}
+    $meta = Join-Path $ModsPath 'VCCC-LoadingScreens\mod.json'
+    if (Test-Path -LiteralPath $meta) {
+        try { $j = Get-Content -LiteralPath $meta -Raw | ConvertFrom-Json; if ($j.slots) { foreach ($p in $j.slots.PSObject.Properties) { $h[$p.Name] = [string]$p.Value } } } catch { }
+    }
+    $h
+}
 function Get-LoadingThemes {
+    # Ready = rendered (work\themes\<name>\out) or already sitting in its slot. Sorted by slot,
+    # the slot's original theme before the second-wave one.
     $dir = Join-Path $repoRoot 'tools\storyboards'
+    $slots = Get-LoadingSlots
     $list = @(Get-ChildItem -LiteralPath $dir -Filter *.json -ErrorAction SilentlyContinue | ForEach-Object {
-        try { $j = Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json; [pscustomobject]@{ Name = [string]$j.name; Slot = [string]$j.slot } } catch { }
-    } | Where-Object { $_.Slot } | Sort-Object Slot)
+        try {
+            $j = Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json
+            $out = Join-Path $repoRoot "work\themes\$($j.name)\out"
+            $rendered = (Test-Path -LiteralPath (Join-Path $out 'pgc3556_start_screen_01.bk2')) -and (Test-Path -LiteralPath (Join-Path $out 'hires\pgc3556_start_screen_01.bk2'))
+            $staged = $slots[[string]$j.slot] -eq [string]$j.name
+            [pscustomobject]@{ Name = [string]$j.name; Slot = [string]$j.slot; Extra = [bool]$j.dirs.C; Staged = $staged; Ready = ($rendered -or $staged) }
+        } catch { }
+    } | Where-Object { $_.Slot } | Sort-Object Slot, Extra, Name)
     $list
 }
 function Get-LoadingThemeNow {
@@ -473,23 +495,32 @@ function Get-LoadingThemeNow {
     if (-not (Test-Path -LiteralPath $meta)) { return $null }
     $j = Get-Content -LiteralPath $meta -Raw | ConvertFrom-Json
     $slot = if ($j.theme) { [string]$j.theme } else { 'pgc3600_loading_1' }
-    $t = Get-LoadingThemes | Where-Object Slot -eq $slot | Select-Object -First 1
+    $name = (Get-LoadingSlots)[$slot]
+    $pick = if ($name) { { $_.Name -eq $name } } else { { $_.Slot -eq $slot -and -not $_.Extra } }
+    $t = Get-LoadingThemes | Where-Object $pick | Select-Object -First 1
     if ($t) { $t } else { [pscustomobject]@{ Name = $slot; Slot = $slot } }
 }
 function Step-LoadingTheme($mods) {
     $modDir = Join-Path $ModsPath 'VCCC-LoadingScreens'
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { Write-Host (L 'theme_repo_only') -ForegroundColor Yellow; return }
     if (-not (Test-Path -LiteralPath $modDir)) { Write-Host (L 'theme_no_mod') -ForegroundColor Yellow; return }
-    $themes = @(Get-LoadingThemes)
+    $themes = @(Get-LoadingThemes | Where-Object Ready)
     if (-not $themes) { Write-Host (L 'theme_none') -ForegroundColor Yellow; return }
     $now = Get-LoadingThemeNow
-    $i = [array]::IndexOf(@($themes | ForEach-Object Slot), $now.Slot)
+    $i = [array]::IndexOf(@($themes | ForEach-Object Name), $now.Name)
     $next = $themes[($i + 1) % $themes.Count]
     $metaPath = Join-Path $modDir 'mod.json'
+    if (-not $next.Staged) {
+        # its slot holds another theme: hard-link this one's videos in (instant), redeploy below
+        Write-Host (L 'theme_swap' $next.Name $next.Slot) -ForegroundColor DarkGray
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repoRoot 'tools\stage_theme.ps1') -Name $next.Name | Out-Null
+        if ($LASTEXITCODE) { Write-Host (L 'theme_swap_failed' $next.Name) -ForegroundColor Yellow; return }
+    }
+    # read after the swap: stage_theme updated "slots", and that stays true even if the XAML step fails
     $before = [IO.File]::ReadAllText($metaPath)
     $j = $before | ConvertFrom-Json
     $j | Add-Member -NotePropertyName theme -NotePropertyValue $next.Slot -Force
-    [IO.File]::WriteAllText($metaPath, ($j | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
+    [IO.File]::WriteAllText($metaPath, ($j | ConvertTo-Json -Compress -Depth 4), [Text.UTF8Encoding]::new($false))
     # no new XAML, no new theme: put mod.json back so the two never disagree
     if (-not (Update-LoadingXaml)) { [IO.File]::WriteAllText($metaPath, $before, [Text.UTF8Encoding]::new($false)); return }
     Write-Host (L 'theme_now' $next.Name $next.Slot) -ForegroundColor Magenta
