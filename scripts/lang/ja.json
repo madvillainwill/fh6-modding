@@ -111,7 +111,8 @@
     "VCCC-Minimap-Silver": "同じミニマップをモノクロで。GPSタグがシルバーに。",
     "VCCC-NameTags-Silver": "VCCC-NameTags と同じ名前表示で、引き出し線をシルバーに。",
     "VCCC-LoadingLogo-Silver": "左上で回る vibecheck ロゴ。シルバーのリング付き黒ディスク。",
-    "VCCC-Splash": "起動時のスプラッシュ画像を標準アートからクラブのスクショに。"
+    "VCCC-Splash": "起動時のスプラッシュ画像を標準アートからクラブのスクショに。",
+    "VCCC-MapHD": "ミニマップをより鮮明に：ゲームのマップを2倍に拡大した追加の詳細レイヤー（約540 MB、ローカルで生成）。"
   },
   "tip_label": "VIBECHECK ヒント",
   "tips": [

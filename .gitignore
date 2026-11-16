@@ -36,3 +36,6 @@ mods/VCCC-Splash/*.bmp
 # vibecheckGPS: tiles are built locally from the game's map art (gps/make_gps_tiles.py); personal settings
 gps/tiles/
 gps/gps.config.json
+
+# VCCC-MapHD: level-4 map tiles are built locally from the game's map art (tools/make_map_hd.py)
+mods/VCCC-MapHD/**/*.swatchbin

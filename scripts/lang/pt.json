@@ -111,7 +111,8 @@
     "VCCC-Minimap-Silver": "O mesmo minimapa em monocromático: etiqueta GPS prateada.",
     "VCCC-NameTags-Silver": "Nomes como no VCCC-NameTags, com linha guia prateada.",
     "VCCC-LoadingLogo-Silver": "O logo giratório do vibecheck, no canto superior esquerdo, disco preto com anel prateado.",
-    "VCCC-Splash": "Capturas do clube como imagens de abertura no lugar da arte original."
+    "VCCC-Splash": "Capturas do clube como imagens de abertura no lugar da arte original.",
+    "VCCC-MapHD": "Minimapa mais nítido: o mapa do jogo ampliado 2x como camada extra de detalhe (cerca de 540 MB, gerado localmente)."
   },
   "tip_label": "DICA VIBECHECK",
   "tips": [

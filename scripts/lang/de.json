@@ -111,7 +111,8 @@
     "VCCC-Minimap-Silver": "Dieselbe Minimap in Monochrom: silbernes GPS-Schild.",
     "VCCC-NameTags-Silver": "Namensschilder wie bei VCCC-NameTags, mit silberner Linie.",
     "VCCC-LoadingLogo-Silver": "Das drehende vibecheck-Logo oben links, schwarze Scheibe mit silbernem Ring.",
-    "VCCC-Splash": "Club-Screenshots als Startbilder statt des Original-Artworks."
+    "VCCC-Splash": "Club-Screenshots als Startbilder statt des Original-Artworks.",
+    "VCCC-MapHD": "Schärfere Minimap: die Karte des Spiels 2x hochskaliert als zusätzliche Detailebene (ca. 540 MB, lokal gebaut)."
   },
   "tip_label": "VIBECHECK-TIPP",
   "tips": [

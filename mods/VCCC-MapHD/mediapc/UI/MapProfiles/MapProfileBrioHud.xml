@@ -1,0 +1,122 @@
+<MapRenderProfiles>
+    <Profile name="hud">
+        <Group name="vehicle icon group" >
+            <Symbolizer type="group" sort_order="180" >
+                <LayerGroupId value="vehicle"/>
+            </Symbolizer>
+        </Group>
+
+        <Group name="event icon group" >
+            <Symbolizer type="group" sort_order="200" >
+                <LayerGroupId value="default"/>
+            </Symbolizer>
+        </Group>
+
+        <Group name="playground icon group" >
+            <Symbolizer type="group" sort_order="200" >
+                <LayerGroupId value="playground"/>
+                <Mode value="Basic" />
+            </Symbolizer>
+        </Group>
+
+        <MapProfileType type="hud" />
+        <MapProfileTrack track="brio" />
+
+        <DefaultTexture filepath="UNSET" />
+
+        <IncludeGroup>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeColorblindMode{colorblindmode}.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeSharedResources.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeHudAnimations.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeAtlasLocations.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeRoutes.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeMainGenericTags.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeHudRoads.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeHudVehicles.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeMainAmbientGameplay.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeMainCampaign.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeMainShowcases.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeMainFestival.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeMainBucketList.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeMainRewardBoards.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeHudBarnFinds.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeHudPlaygroundGames.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeMiscActivations.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeTreasureHunt.xml"/>
+            <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeSeeItDriveIt.xml"/>
+	        <Include FilePath="game:\media\UI\MapProfiles\MapIncludes\MapIncludeRegionalMascots.xml"/>
+        </IncludeGroup>
+
+        <ResourceGroup>
+            <!-- VCCC 17: map art only when the speed zoom pulls out (camera distance 295+, full by 322); slower = crisp vector roads -->
+            <Resource key="vccc_tiles_visible_range" min_distance="0" min_fade_distance="0" max_distance="0" max_fade_distance="0" />
+            <Resource Key="symbolizer_track_route" type="line_coloured" sort_order="164">
+                    <Size value="14" />
+                    <ColourPrimary resource_key="track_color" />
+                    <ColourSecondary r="0" g="0" b="0" a="0" />
+            </Resource>
+            <!-- VCCC-MapHD: level 4 = 16x16 tiles, the level-3 art upscaled 2x (tools/make_map_hd.py) -->
+            <Resource key="background_tiles_4" horizontal="16" vertical="16"/>
+            <Resource key="background_textures_4_load_on_demand" value="Data_Bound\Map_Brio_[season]\4.png" load_on_demand="True" />
+        </ResourceGroup>
+
+        <Group name="track">
+            <Symbolizer resource_key="symbolizer_track_route" />
+            <OrFilter>
+              <Filter tag="type" value="track" />
+              <Filter tag="type" value="track_circuit" />
+              <Filter tag="type" value="track_p2p" />
+            </OrFilter>
+        </Group>
+        
+        <Group name="track_expedition">
+            <Symbolizer resource_key="symbolizer_track_route" />
+            <Symbolizer type="icon" sort_order="166">
+                <TransformScale order="100" resource_key="route_waypoint_size" />
+                <TransformIconPosition order="10000"/>
+                <AtlasSlots resource_key="atlas_2x2" />
+                <AtlasPos resource_key="pos_remote_player_convoy" />
+                <Texture resource_key="atlas_texture" />
+                <ColourPrimary r="0" g="0" b="0" a="127.5" />
+                <ColourSecondary r="0" g="0" b="0" a="127.5" />
+                <PlacementRatio value="1.0" />
+            </Symbolizer>
+            <Symbolizer type="icon" sort_order="167">
+                <TransformScale order="100" resource_key="route_hotspot_size" />
+                <TransformIconPosition order="10000"/>
+                <AtlasSlots resource_key="atlas_2x2" />
+                <AtlasPos resource_key="pos_hotspot" />
+                <Texture resource_key="atlas_texture" />
+                <ColourPrimary resource_key="track_color" />
+                <ColourSecondary  r="0" g="0" b="0" a="0" />
+                <PlacementRatio value="1.0" />
+            </Symbolizer>
+            <Filter tag="type" value="track_expedition" />
+        </Group>
+ 
+        <Group name="placeholder">
+            <Symbolizer type="icon" sort_order="350" sort_group="default">
+                <TransformScale order="100" value="35" />
+            <TransformViewOrientation />
+                <TransformIconPosition order="10000"/>
+                <ColourPrimary r="255" g="255" b="255" a="255" />
+                <Texture value="Data_Bound\DebugOnly\MapPlaceholder.png" />
+            </Symbolizer>
+            <Filter tag="type" value="placeholder" />
+        </Group>
+
+        <Group name="FogOfWar"><Symbolizer type="tiles_fow" sort_order="0"><Texture resource_key="background_textures_3"/><ColourPrimary r="255" g="255" b="255" a="110"/> <!-- VCCC 18: always-on faint art under the roads; 20: always-loaded tiles, so pausing can't empty the map --><TransformScale resource_key="background_size" order="0"/><TransformIconPosition order="10000"/><TransformTranslate resource_key="background_offset" order="10"/><Tiles resource_key="background_tiles_3"/><Season resource_key="texture_season_replace_string"/></Symbolizer>
+          <Symbolizer type="tiles_fow" sort_order="1"><Texture resource_key="background_textures_3"/><VisibleRange resource_key="vccc_tiles_visible_range"/> <!-- VCCC 12: pause-map tile level (8x8) for a sharper zoomed-in minimap; stock HUD uses level 2 (4x4) --><TransformScale resource_key="background_size" order="0"/><TransformIconPosition order="10000"/><TransformTranslate resource_key="background_offset" order="10"/><Tiles resource_key="background_tiles_3"/><Season resource_key="texture_season_replace_string"/></Symbolizer>
+          <Symbolizer type="tiles_fow" sort_order="2" wait_for_load="false"><Texture resource_key="background_textures_4_load_on_demand"/><TexturePriority value="low" load_in_background="true" /><VisibleRange resource_key="vccc_tiles_visible_range"/> <!-- VCCC-MapHD: level 4 (16x16) over the level-3 layers, which stay as the fallback while it loads --><TransformScale resource_key="background_size" order="0"/><TransformIconPosition order="10000"/><TransformTranslate resource_key="background_offset" order="10"/><Tiles resource_key="background_tiles_4"/><Season resource_key="texture_season_replace_string"/></Symbolizer>
+          <Symbolizer type="fog_of_war" sort_order="9">
+            <ColourPrimary r="255" g="255" b="255" a="255" />
+            <OverlayTexture value="Data_Bound\Horizon_Map\HUDFogOfWarPattern.png" scale="20"/>
+            <NoiseTexture value="Data_Bound\Horizon_Map\FogOfWarNoise.png" scale="50"/>
+            <UseGlass IsUsingSubGraph="true"/>
+          </Symbolizer>
+          <!--Identity-Z/MapElementIdentity is always added. Check Map::Map() in Map.cpp -->
+          <!--A new Filter could be added but it's going to be the same as this so that's why FoW is using identity-z pair #pgEOzdemir-->
+          <Filter tag="identity" value="z" />
+        </Group>
+    </Profile>
+</MapRenderProfiles>

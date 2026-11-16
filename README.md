@@ -67,6 +67,7 @@ Same order as the menu, must-haves first.
 | `VCCC-Minimap-NorthUp` | *option:* same map, north always up |
 | `VCCC-Minimap-Silver` | *option:* same map in monochrome: silver GPS tag |
 | `VCCC-CarArrow` | your map arrow becomes a sharp white arrow with a black outline |
+| `VCCC-MapHD` | sharper map art under the minimap: the game's map upscaled 2x as an extra tile level (built locally, not in Git) |
 | `VCCC-CarAudio` | car audio overhaul (ships a DLL loader, so offline only). Not in this repo |
 | `VCCC-Atmosphere` | grass, fog, god rays, flares, rain, dust. Looks great, costs frames |
 | `VCCC-Atmosphere-Lite` | *option:* the same look without the expensive bits |

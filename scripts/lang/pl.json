@@ -111,7 +111,8 @@
     "VCCC-Minimap-Silver": "Ta sama minimapa w monochromie: srebrny znacznik GPS.",
     "VCCC-NameTags-Silver": "Nicki jak w VCCC-NameTags, ze srebrną linią.",
     "VCCC-LoadingLogo-Silver": "Obracające się logo vibecheck w lewym górnym rogu, czarny dysk ze srebrnym pierścieniem.",
-    "VCCC-Splash": "Screeny klubu jako obrazy startowe zamiast oryginalnej grafiki."
+    "VCCC-Splash": "Screeny klubu jako obrazy startowe zamiast oryginalnej grafiki.",
+    "VCCC-MapHD": "Ostrzejsza minimapa: mapa z gry powiększona 2x jako dodatkowa warstwa szczegółów (ok. 540 MB, budowana lokalnie)."
   },
   "tip_label": "PORADA VIBECHECK",
   "tips": [
