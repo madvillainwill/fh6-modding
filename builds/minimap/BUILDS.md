@@ -46,9 +46,12 @@ Every `UI.zip` build of `mods\VCCC-Minimap\mediapc\UI.zip`. Each changes only wh
 | `UI_17_hybrid.zip` | 16 | ✅ works (2026-11-15): crisp roads slow, art at speed | **Crisp roads up close, map art at speed.** The level-3 art layer (the sharpest the game ships, ~4x stretched at our zoom) gets a `VisibleRange` on the minimap camera distance: none below 295, fading in to full by 322 (camera runs 262.5 slow ... 328 fast). Slow = the game's crisp vector roads only. `tools\make_minimap_17.py --from --full` | `minimap-17-hybrid` | `813370331D9D5D88` |
 | `UI_17n_hybrid_northup.zip` | 16n | superseded by 18n | 17 with north up. | `minimap-17-hybrid` | `03B13201BDED2574` |
 | `UI_17s_hybrid_h512.zip` / `UI_17ns_hybrid_northup_h512.zip` | 16s / 16ns | fallback | 17 / 17n with height 512. | — | `A24F2ED4F7510304` / `51152C6B3D3C7600` |
-| `UI_18_border.zip` | 17 | 🧪 testing (in VCCC-Minimap now) | Crisp 3-unit black border (was 1), pink ForzaLink glow inside it; always-on **faint** map art under the roads (alpha 110) + full art at speed (17); other players +25% (5.5 -> 6.875), friends = 75% of your icon (16.5 -> 9.9), thin borders. `tools\make_minimap_18.py --faint` | `minimap-18-border` | `9981BAD5DA73D700` |
-| `UI_18n_border_northup.zip` | 17n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 18 with north up. | `minimap-18-border` | `3F1D48E245E4590F` |
+| `UI_18_border.zip` | 17 | superseded by 19 (untested) | Crisp 3-unit black border (was 1), pink ForzaLink glow inside it; always-on **faint** map art under the roads (alpha 110) + full art at speed (17); other players +25% (5.5 -> 6.875), friends = 75% of your icon (16.5 -> 9.9), thin borders. `tools\make_minimap_18.py --faint` | `minimap-18-border` | `9981BAD5DA73D700` |
+| `UI_18n_border_northup.zip` | 17n | superseded by 19n | 18 with north up. | `minimap-18-border` | `3F1D48E245E4590F` |
 | `UI_18s_border_h512.zip` / `UI_18ns_border_northup_h512.zip` | 17s / 17ns | fallback | 18 / 18n with height 512. | — | `0D0876F0D863954F` / `19726BA1570789C8` |
+| `UI_19_fade.zip` | 18 | 🧪 testing (in VCCC-Minimap now) | Other cars fade out with distance (VisibleRange on the remote dots, borders and link rings: full to camera distance 340, gone by 440, roughly 100-250 m ahead) instead of popping off where the game stops drawing them (~50% short of the top edge; that cut-off isn't in the map files). `tools\make_minimap_19.py --fade-from --fade-to` | `minimap-19-fade` | `31DFDC3B9F8BD298` |
+| `UI_19n_fade_northup.zip` | 18n | 🧪 testing (in VCCC-Minimap-NorthUp now) | 19 with north up. | `minimap-19-fade` | `3FF99F0FA015D8BE` |
+| `UI_19s_fade_h512.zip` / `UI_19ns_fade_northup_h512.zip` | 18s / 18ns | fallback | 19 / 19n with height 512. | — | `2DD0751B822A4DFB` / `8A8CAED08D9FA45E` |
 ## Using a build
 Copy it over the mod's file, then press **F** in `Install-Mods.cmd` (the menu shows `[update ready]`):
 ```powershell

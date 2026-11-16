@@ -1,6 +1,6 @@
 # VCCC-Minimap
 
-The vibecheckGPS minimap (build 18, rebased onto the current game): 551×614, crisp roads over faint map art when slow, full art at speed, crisp black border, in the bottom-left, close zoom under ~55 mph and 25% further out over ~60, rotates with the car. You: small black arrow; friends/convoy: purple dots with a black border; other players: white dots with a black border. LINK button and chat above the map. Soft neon-pink edge glow while ForzaLink is open, bold italic GPS tag with a pink glow and rising sparks.
+The vibecheckGPS minimap (build 19, rebased onto the current game): 551×614, crisp roads over faint map art when slow, full art at speed, crisp black border, other cars fade out with distance, in the bottom-left, close zoom under ~55 mph and 25% further out over ~60, rotates with the car. You: small black arrow; friends/convoy: purple dots with a black border; other players: white dots with a black border. LINK button and chat above the map. Soft neon-pink edge glow while ForzaLink is open, bold italic GPS tag with a pink glow and rising sparks.
 
 - **Author:** built in the VCCC minimap chat on top of "Enhanced Minimap HUD + FullScreen Loading" (Nexus author to be credited).
 - **Source:** extracted from `VCCC_mediapc_link_left.zip` (last known good, 2026-11-14). Originals in `work\VCCC_link_left\`.
