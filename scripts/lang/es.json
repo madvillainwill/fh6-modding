@@ -106,7 +106,11 @@
     "VCCC-Minimap-NorthUp": "El mismo minimapa con el norte fijo arriba.",
     "VCCC-NameTags": "Nombres más discretos sobre los coches: 45 % transparentes, la mitad de tamaño, solo el nombre en mundo abierto, línea guía rosa.",
     "VCCC-SkillHUD": "La cadena de habilidades pasa a la columna izquierda, estilo feed: fija y con fundido.",
-    "VCCC-StartScreenVideo": "Vídeo de bienvenida de vibecheck en la pantalla de inicio, con Continuar/Opciones en la esquina."
+    "VCCC-StartScreenVideo": "Vídeo de bienvenida de vibecheck en la pantalla de inicio, con Continuar/Opciones en la esquina.",
+    "VCCC-DarkMode-Silver": "Monocromo: acentos plateados sobre cristal negro, mosaicos atenuados. Se mantienen los colores de clase y equipo.",
+    "VCCC-Minimap-Silver": "El mismo minimapa en monocromo: brillo del marco, etiqueta GPS y chispas en plata.",
+    "VCCC-NameTags-Silver": "Etiquetas de nombre como VCCC-NameTags, con línea plateada.",
+    "VCCC-LoadingLogo-Silver": "El logo giratorio de vibecheck, arriba a la izquierda, disco negro con anillo plateado."
   },
   "tip_label": "CONSEJO VIBECHECK",
   "tips": [

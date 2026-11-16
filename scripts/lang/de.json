@@ -106,7 +106,11 @@
     "VCCC-Minimap-NorthUp": "Dieselbe Minimap, Norden fest oben.",
     "VCCC-NameTags": "Ruhigere Namensschilder über Autos: 45 % durchsichtig, halbe Größe, im Free Roam nur der Name, pinke Verbindungslinie.",
     "VCCC-SkillHUD": "Die Skill-Kette sitzt links im Feed-Stil: bleibt an einer Stelle und blendet über.",
-    "VCCC-StartScreenVideo": "vibecheck-Willkommensvideo im Startbildschirm, Weiter/Optionen in die Ecke gerückt."
+    "VCCC-StartScreenVideo": "vibecheck-Willkommensvideo im Startbildschirm, Weiter/Optionen in die Ecke gerückt.",
+    "VCCC-DarkMode-Silver": "Monochrom: silberne Akzente auf schwarzem Glas, gedimmte Kacheln. Klassen- und Teamfarben bleiben.",
+    "VCCC-Minimap-Silver": "Dieselbe Minimap in Monochrom: silbernes Rahmenleuchten, GPS-Schild und Funken.",
+    "VCCC-NameTags-Silver": "Namensschilder wie bei VCCC-NameTags, mit silberner Linie.",
+    "VCCC-LoadingLogo-Silver": "Das drehende vibecheck-Logo oben links, schwarze Scheibe mit silbernem Ring."
   },
   "tip_label": "VIBECHECK-TIPP",
   "tips": [

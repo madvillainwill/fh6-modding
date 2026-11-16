@@ -106,7 +106,11 @@
     "VCCC-Minimap-NorthUp": "Aynı mini harita, kuzey hep yukarıda.",
     "VCCC-NameTags": "Arabaların üstünde daha sakin isimler: %45 saydam, yarı boyut, serbest sürüşte sadece isim, pembe bağlantı çizgisi.",
     "VCCC-SkillHUD": "Beceri zinciri sola, akış tarzında: yerinde durur ve yumuşak geçişle değişir.",
-    "VCCC-StartScreenVideo": "Başlangıç ekranında vibecheck karşılama videosu, Devam/Seçenekler köşeye alınmış."
+    "VCCC-StartScreenVideo": "Başlangıç ekranında vibecheck karşılama videosu, Devam/Seçenekler köşeye alınmış.",
+    "VCCC-DarkMode-Silver": "Tek renk: siyah cam üzerinde gümüş vurgular, karartılmış kutucuklar. Sınıf ve takım renkleri korunur.",
+    "VCCC-Minimap-Silver": "Aynı mini harita tek renkte: gümüş çerçeve parıltısı, GPS etiketi ve kıvılcımlar.",
+    "VCCC-NameTags-Silver": "VCCC-NameTags gibi isim etiketleri, gümüş çizgiyle.",
+    "VCCC-LoadingLogo-Silver": "Sol üstte dönen vibecheck logosu, gümüş halkalı siyah disk."
   },
   "tip_label": "VIBECHECK İPUCU",
   "tips": [

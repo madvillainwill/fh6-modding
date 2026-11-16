@@ -106,7 +106,11 @@
     "VCCC-Minimap-NorthUp": "La même minicarte avec le nord fixé en haut.",
     "VCCC-NameTags": "Pseudos plus discrets au-dessus des voitures : 45 % transparents, deux fois plus petits, juste le nom en monde ouvert, ligne de rappel rose.",
     "VCCC-SkillHUD": "La chaîne de figures passe à gauche, façon fil d'actu : elle reste en place et fond d'une entrée à l'autre.",
-    "VCCC-StartScreenVideo": "Vidéo de bienvenue vibecheck sur l'écran titre, Continuer/Options rangés dans le coin."
+    "VCCC-StartScreenVideo": "Vidéo de bienvenue vibecheck sur l'écran titre, Continuer/Options rangés dans le coin.",
+    "VCCC-DarkMode-Silver": "Monochrome : accents argentés sur verre noir, tuiles assombries. Couleurs de classe et d'équipe conservées.",
+    "VCCC-Minimap-Silver": "La même mini-carte en monochrome : lueur du cadre, étiquette GPS et étincelles argentées.",
+    "VCCC-NameTags-Silver": "Pseudos comme VCCC-NameTags, avec une ligne argentée.",
+    "VCCC-LoadingLogo-Silver": "Le logo vibecheck qui tourne, en haut à gauche, disque noir et anneau argenté."
   },
   "tip_label": "ASTUCE VIBECHECK",
   "tips": [

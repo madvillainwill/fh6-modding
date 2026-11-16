@@ -106,7 +106,11 @@
     "VCCC-Minimap-NorthUp": "同款小地图，北方固定朝上。",
     "VCCC-NameTags": "车顶名牌更低调：45% 透明、一半大小、自由漫游只显示名字、粉色引线。",
     "VCCC-SkillHUD": "技能连击移到左侧列，信息流风格：位置固定，交叉淡入淡出。",
-    "VCCC-StartScreenVideo": "开始界面播放 vibecheck 欢迎视频，“继续”/“选项”收在角落。"
+    "VCCC-StartScreenVideo": "开始界面播放 vibecheck 欢迎视频，“继续”/“选项”收在角落。",
+    "VCCC-DarkMode-Silver": "单色：黑色玻璃配银色点缀，图块调暗。保留车辆等级和队伍颜色。",
+    "VCCC-Minimap-Silver": "同款小地图的单色版：银色边框光晕、GPS 标签和火花。",
+    "VCCC-NameTags-Silver": "与 VCCC-NameTags 相同的名字标签，引线改为银色。",
+    "VCCC-LoadingLogo-Silver": "左上角旋转的 vibecheck 标志，黑色圆盘配银色圆环。"
   },
   "tip_label": "VIBECHECK 提示",
   "tips": [
