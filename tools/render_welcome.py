@@ -16,6 +16,7 @@ Usage:
   python -I render_welcome.py <screenshot_dir> <out.mp4> [--scale 0.25] [--seconds N]
 """
 import argparse
+import json
 import math
 import os
 import subprocess
@@ -54,8 +55,10 @@ def smoothstep(x):
 
 
 def load_png(path, out_w, out_h):
-    """Decode a PNG to an RGB uint8 array with ffmpeg, downscaled first for preview renders."""
-    vf = [] if (out_w, out_h) == (W, H) else ['-vf', f'scale={out_w}:{out_h}:flags=lanczos']
+    """Decode a PNG to an RGB uint8 array with ffmpeg. Anything that isn't 3840x1600 gets
+    scaled to cover the frame and centre-cropped (older shots come in all sorts of sizes),
+    and preview renders are downscaled on the way in."""
+    vf = ['-vf', f'scale={out_w}:{out_h}:force_original_aspect_ratio=increase:flags=lanczos,crop={out_w}:{out_h}']
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, *vf, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
                          check=True, capture_output=True).stdout
     return np.frombuffer(raw, np.uint8).reshape(out_h, out_w, 3)
@@ -119,15 +122,34 @@ def main():
     ap.add_argument('out')
     ap.add_argument('--scale', type=float, default=1.0, help='render scale (0.25 = quick preview)')
     ap.add_argument('--seconds', type=float, default=None, help='render only the first N seconds')
+    ap.add_argument('--storyboard', default=None, help='JSON storyboard (see tools/storyboards); overrides GROUPS')
     args = ap.parse_args()
 
-    files = sorted(f for f in os.listdir(args.src_dir) if f.lower().endswith('.png'))
+    if args.storyboard:
+        # {"dirs": {"W": "...", "R": "..."}, "groups": [{"shots": ["W:45", ...], "zoom": [a, b], "pan": [a, b]}]}
+        # Shots are "<dir key>:<index>" into that folder's PNGs sorted by name (same numbering
+        # tools/contact_sheet.py prints), so a storyboard reads like the contact sheet.
+        sb = json.load(open(args.storyboard, encoding='utf-8'))
+        listing = {k: sorted(f for f in os.listdir(d) if f.lower().endswith('.png')) for k, d in sb['dirs'].items()}
+        files, index = [], {}
+        GROUPS.clear()
+        for g in sb['groups']:
+            ids = []
+            for ref in g['shots']:
+                if ref not in index:
+                    key, num = ref.split(':')
+                    index[ref] = len(files)
+                    files.append(os.path.join(sb['dirs'][key], listing[key][int(num)]))
+                ids.append(index[ref])
+            GROUPS.append(dict(shots=ids, zoom=tuple(g['zoom']), pan=tuple(g['pan'])))
+    else:
+        files = [os.path.join(args.src_dir, f) for f in sorted(f for f in os.listdir(args.src_dir) if f.lower().endswith('.png'))]
     out_w = int(round(W * args.scale / 2)) * 2
     out_h = int(round(H * args.scale / 2)) * 2
     shots, gdur = build_timeline()
     need = sorted({s['idx'] for s in shots})
     print(f'{len(files)} screenshots, using {len(need)}; output {out_w}x{out_h} @ {FPS_NUM}/{FPS_DEN}', flush=True)
-    images = {i: load_png(os.path.join(args.src_dir, files[i]), out_w, out_h) for i in need}
+    images = {i: load_png(files[i], out_w, out_h) for i in need}
 
     total_frames = int(round(TOTAL_SECONDS * FPS_NUM / FPS_DEN))
     if args.seconds:

@@ -386,7 +386,7 @@
                     <StackPanel Orientation="Vertical">
                         <local:FZTextBlock Text="VIBECHECK TIP" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.12" Color="#FFFF2BD6" Margin="0,0,0,8"/>
                         <Grid>
-                            <local:FZTextBlock Text="Press LINK above the minimap to open ForzaLink. The pink chase lights up while it's open." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                            <local:FZTextBlock Text="Press LINK above the minimap for ForzaLink. The map edge glows pink while it's open." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
                                 <local:FZTextBlock.Style>
                                     <Style TargetType="{x:Type local:FZTextBlock}">
                                         <Style.Triggers>

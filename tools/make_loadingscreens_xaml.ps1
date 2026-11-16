@@ -25,7 +25,7 @@
 #>
 param(
     [string[]]$Tips = @(
-        'Press LINK above the minimap to open ForzaLink. The pink chase lights up while it''s open.',
+        'Press LINK above the minimap for ForzaLink. The map edge glows pink while it''s open.',
         'Friends and convoy show as purple dots on the minimap, everyone else white.',
         'Playing online? Pick the online profile in the installer: no DLL mods.',
         'Game updated or repaired? Open Install-Mods.cmd and press F to put the mods back.',
