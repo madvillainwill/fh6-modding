@@ -1,86 +1,95 @@
 # My Forza
 
-A collection of Forza Horizon 6 mods I've reworked, some lightly and some heavily, and packaged into one installer, so installing, removing, reverting and testing them takes a click instead of an afternoon. I got tired of redoing it all by hand every time the game updated, broke or reinstalled.
+My Forza Horizon 6 setup, packaged. A pile of mods I've reworked (some lightly, most heavily), a bunch I wrote from scratch, and one installer that puts them in, takes them out and puts them back after the game updates itself. I got tired of redoing all of it by hand every time the game patched, broke or reinstalled, so now it's a keypress.
 
 ![The mod menu](docs/menu.png)
 
-## How it came together
-Most of what I know about the game's files came from taking apart mods and tools the community shared, then figuring out the rest myself. From there it grew:
+## What you get
+- **A real minimap.** Bigger and taller, zoomed in close around town and pulling out at speed, crisp roads with the map art fading in when you're moving, a little car for you instead of the arrow, clean dots for everyone else, and a neon edge glow when ForzaLink is open.
+- **Dark menus that don't burn your eyes,** with an option that tones down the bright picture tiles too.
+- **Loading screens worth looking at.** Six themed videos cut from our own screenshots (snow runs, night shifts, tandem trains, a throwback to the FH5 days), the vibecheck mascot in the corner, tips that are actually useful, and none of the "favourite radio station" filler.
+- **Start screen with its own music.** Pick an original drift phonk beat or a synth-trance theme (or silence). It's the game's own menu-music slot, so it fades out by itself when you hit Continue.
+- **Calmer HUD.** The skill chain stays in one spot, and name tags over cars are smaller, see-through and point at the car with a thin line.
+- **Atmosphere** (grass, fog, god rays, flares) rebuilt on the current game files, plus a Lite version when you want the frames back.
+- Car audio overhaul, pinker sunsets, no vignette, a faster boot.
 
-- **Rebuilt, not copied:** mods are rebased onto the current game files, so a game update doesn't quietly roll anything back.
-- **Better plumbing:** manual copy-paste installs became a backup-first installer that refuses anything that could crash the game (wrong zip layouts, protected Xbox files, two mods fighting over one file).
-- **The checks I wished existed:** a read-only setup scan, update/repair detection, and crash capture for tracking down what actually broke.
-- **Tested** across more than one PC and tuned until my OCD/ADHD was finally satisfied.
-
-Forza Horizon 6, PC (Xbox app / Game Pass). Every install backs up the originals, so vanilla is always one keypress away.
+Forza Horizon 6 on PC (Xbox app / Game Pass). Every install backs up what it replaces, so stock is always one key away.
 
 ## Install
 1. Launch FH6 once to the start screen, then quit.
 2. **Code → Download ZIP**, unzip anywhere.
-3. Double-click `Install-Mods.cmd`. "Windows protected your PC"? **More info → Run anyway**.
-4. Pick a number to install or remove that mod, confirm with `y`. Game must be closed.
+3. Double-click `Install-Mods.cmd`. If Windows says it protected your PC: **More info → Run anyway**.
+4. Pick a number to install or remove that mod, confirm with `y`. The game has to be closed.
 
-The menu finds the game by itself and shows the folder at the top. Wrong install? Put the path in `GamePath` in `fh6.config.psd1`.
+It finds the game by itself and shows the folder at the top. If it picks the wrong one, put your path in `GamePath` in `fh6.config.psd1`.
 
-| Key | Does |
+| Key | What it does |
 |---|---|
-| number | install / remove / switch that mod (shows a preview first) |
-| `A` / `A!` | install everything except options (`!` = no questions) |
-| `F` / `F!` | fix anything a game repair or update undid, or install updated mods (`!` = no questions) |
-| `P` | profiles: *everything* / *online* (no DLL mods) / *performance* (online, with the lighter atmosphere option) / *known-good* / *vanilla*. Shows the plan, one question (`1!` = none) |
-| `K` / `K!` | back to the known-good set in one key |
+| number | install / remove / switch that mod (shows you exactly what it'll touch first) |
+| `A` / `A!` | install everything except the options (`!` skips the questions) |
+| `F` / `F!` | put back whatever a game update or repair undid, or pull in mods I've updated |
+| `P` | profiles: *everything*, *online* (no DLL mods), *performance* (Lite atmosphere), *known-good*, *vanilla* |
+| `K` / `K!` | straight back to the last setup I know is solid |
+| `T` | next loading-screen theme |
 | `U` | remove everything, originals back |
 
-## Mods
-Top to bottom: must-have → optional QoL (same order as the menu).
+## The mods
+Same order as the menu, must-haves first.
 
 | Mod | What it does |
 |---|---|
-| `VCCC-DarkMode` | dark glass UI theme |
-| `VCCC-DarkMode-Dim` | *option:* DarkMode + darker picture tiles |
-| `VCCC-Minimap` | vibecheckGPS minimap: 551×614, sharpest map tiles the game has, close zoom under 60 mph / 25% out above, small black arrow, purple friends, white players (black borders), soft pink edge glow while ForzaLink is open, glowing GPS tag with sparks |
+| `VCCC-DarkMode` | dark glass theme across the menus; player list moved left, spinners in neon pink |
+| `VCCC-DarkMode-Dim` | *option:* the same, plus darker picture tiles |
+| `VCCC-Minimap` | the vibecheckGPS minimap described above |
 | `VCCC-Minimap-NorthUp` | *option:* same map, north always up |
-| `VCCC-CarArrow` | your map arrow becomes a little top-down car (GTA style) |
-| `Revolusound` | full car-audio overhaul: engines, turbos, BOVs, backfires (ships a DLL loader: keep it offline). Not in Git (licence): see Credits for where to get it |
-| `AtmosphereMax` | grass, fog, god rays, flares, rain, dust (rebased onto current game files). Heavy on FPS |
-| `RosySunsets` | pinker, warmer sunrises/sunsets |
+| `VCCC-CarArrow` | your map arrow becomes a little top-down car |
+| `Revolusound` | car audio overhaul (ships a DLL loader, so offline only). Not in this repo: see Credits |
+| `AtmosphereMax` | grass, fog, god rays, flares, rain, dust. Looks great, costs frames |
+| `AtmosphereMax-Lite` | *option:* the same look without the expensive bits |
+| `RosySunsets` | pinker, warmer sunrises and sunsets |
 | `NoVignette` | no dark screen corners |
-| `FastStartup` | skips the black-screen hold on the intro (code DLL: keep it offline) |
-| `SilentStartMenu` | mutes the start-screen music |
-| `VCCC-SkillHUD` | skill chain in one fixed spot: entries cross-fade instead of sliding, no wobble |
-| `VCCC-NameTags` | calmer name tags over cars: see-through, smaller, name-only in free roam, pink leader line |
-| `VCCC-StartScreenVideo` | custom welcome video (21:9, fills 3840×1600) |
-| `VCCC-LoadingScreens` | that video on every loading screen |
-| `VCCC-LoadingLogo` | spinning loading logo on a black disc with a neon pink ring, top-right corner |
+| `FastStartup` | skips the black-screen wait on boot (DLL, offline only) |
+| `SilentStartMenu` | no start-screen music |
+| `VCCC-MenuMusic-Phonk` | *option:* our drift phonk on the start screen |
+| `VCCC-MenuMusic-Trance` | *option:* our synth-trance theme on the start screen |
+| `VCCC-SkillHUD` | skill chain in one fixed spot, cross-fades instead of sliding around |
+| `VCCC-NameTags` | name tags at half size, see-through, name-only in free roam, pink leader line |
+| `VCCC-StartScreenVideo` | the vibecheck welcome video, Continue / Options tucked into the corner |
+| `VCCC-LoadingScreens` | the six themed loading videos, tips, no filler |
+| `VCCC-LoadingLogo` | spinning vibecheck logo, top-left, black disc with a neon ring |
 
-Each mod folder has a README with the details. Big videos and some third-party files aren't in Git, so those mods only show up in the menu if you have the files locally (their READMEs say how to rebuild them).
+Each mod folder has its own README with the gory details. The big videos and the third-party audio aren't in the repo, so those mods only show up in the menu if you've got the files (the READMEs say how to rebuild them).
 
 ## Make it yours
-Colours, sizes and graphics are kept as plain, commented values in small build scripts, so you can personalise them without touching anything that makes the mods work. Change a value, run the script, press **F** in the menu:
+Colours, sizes and timings live as plain values in small build scripts, kept away from the parts that make things work. Change a value, run the script, hit **F** in the menu.
 
 | What | Where |
 |---|---|
-| minimap size, zoom, arrow and dot colours/sizes | `tools\make_minimap_10.ps1` … `_13` (one value per line) |
-| minimap chase / GPS tag / sparks (colours, lap time, count) | `tools\make_minimap_14.py` (`PINK`, `lap`, `range(1, 19)`) |
-| loadouts | `mods\profiles.json` (names, `*` = everything, `@dll` = code mods) |
-| menu dimming strength | `tools\make_darkmode_dim.ps1 -Dim 140 -DimFocused 110` |
-| loading-logo size, ring colour, position | `tools\make_loadinglogo_xaml.ps1 -Size 225 -RingColor '#FFFF2BD6' -MarginPx 4` |
-| welcome / loading video | `tools\render_welcome.py` with your own screenshots, then `tools\encode_welcome.ps1` |
-| vignette strength | `tools\make_novignette.py` |
+| minimap size, zoom, dot sizes and colours | `tools\make_minimap_10.ps1` … `_13`, then `_18` for the current sizes |
+| minimap glow, GPS tag, sparks | `tools\make_minimap_14.py` / `_16.py` |
+| where the map art kicks in, how far cars stay visible | `tools\make_minimap_17.py --from --full`, `tools\make_minimap_19.py --fade-from --fade-to` |
+| name tags (size, see-through, line) | `tools\make_nametags.py --scale 0.64 --opacity 0.45 --lift 70` |
+| loading tips, theme, website line | `tools\make_loadingscreens_xaml.ps1 -Tips '...' -Slot ... -Website ...` |
+| loading logo size, ring, corner | `tools\make_loadinglogo_xaml.ps1 -Size 169 -RingColor '#FFFF2BD6' -Corner TopLeft` |
+| your own loading videos | pick shots with `tools\contact_sheet.py`, list them in `tools\make_storyboards.py`, render with `tools\render_theme.ps1` |
+| menu music | `tools\make_phonk.py` / `tools\make_synth.py`, then `tools\make_menu_bank.py` |
+| menu dimming | `tools\make_darkmode_dim.ps1 -Dim 140 -DimFocused 110` |
+| loadouts | `mods\profiles.json` |
 
-Every build is kept in `builds\` with its hash, so rolling back is just as easy.
+Every minimap build is kept in `builds\` with its hash, and every one of them rebuilds byte for byte from its script, so rolling back is a copy.
 
 ## If it crashes
-- **Check Gaming Services first.** On my PC it crashed 37 times in 3 days (same spot every time), and FH6 died right after it several times. Update it in Microsoft Store → Library → Get updates. Details: [`notes/known-good.md`](notes/known-good.md).
-- `scripts\Test-ModSetup.ps1`: read-only check that every installed file is exactly what was deployed.
-- `Capture-Crash.cmd`: records a session with Process Monitor and writes a crash report. **Offline only:** online, the game closes itself while it runs.
-- `tools\watch_game.ps1`: online-safe watcher, grabs Windows crash logs after a session.
-- Testing tip: pick Accessibility first and let "Syncing data…" finish.
+- **Check Gaming Services before blaming the mods.** On my machine it crashed 37 times in three days, always at the same spot, and FH6 went down right after it more than once. Update it from Microsoft Store → Library → Get updates. Keeping the Xbox app open seems to help in the meantime. Details in [`notes/known-good.md`](notes/known-good.md).
+- `scripts\Test-ModSetup.ps1` checks, read-only, that every installed file is exactly what was deployed.
+- `Capture-Crash.cmd` records a session with Process Monitor and writes a report. **Offline only:** online, the game shuts itself down while Procmon is running.
+- `tools\watch_game.ps1` is the online-safe version: it just collects Windows' crash logs after a session.
+- Testing tip: pick Accessibility first and let "Syncing data…" finish before you hit Continue.
 
 ## A big thank you
 To the original designers, and everyone who put the scripts, ideas and groundwork out there for the rest of us to learn from: none of this exists without you. I've been at this for a while (I ran my own personal, never-released version of this setup back on Forza Horizon 5), and every one of those first experiments started from something someone else was generous enough to share. This pack is my way of paying that forward. Thank you.
+
 ## Credits
-These are the mods this collection builds on. They're the authors' work; their pages are worth a visit and an endorsement.
+The mods this collection builds on. They're the authors' work, and their pages are worth a visit and an endorsement.
 
 | Mod | Author | Page |
 |---|---|---|
@@ -93,13 +102,14 @@ These are the mods this collection builds on. They're the authors' work; their p
 | DARKMODE 1.4.1 (in VCCC-DarkMode) | *to be credited* | Nexus Mods |
 | Enhanced Minimap HUD + FullScreen Loading (base of VCCC-Minimap) | *to be credited* | Nexus Mods |
 
-The installer, scripts, rebuilds and packaging are mine.
+The installer, the scripts, the rebuilds, the new mods, the videos and the music are mine.
 
 ## What's in here
 - `Install-Mods.cmd` → `scripts\Mod-Menu.ps1`: the menu
 - `scripts\`: deploy, restore, snapshot, compare, check
-- `tools\`: zip repacker, mod generators, crash capture
+- `tools\`: generators for every mod, the zip repacker, video and music pipelines, the checkers (resources, duplicate keys, zip layout, comment-only diffs), crash capture
 - `mods\<Name>\`: each mod, laid out like the game's `Content` folder
 - `builds\`: every minimap build, with hashes
-- `snapshots\`: manifests of the game folder (spot what an update changed)
-- `notes\`: findings, file formats and the last confirmed-good setup (`known-good.md`)
+- `snapshots\`: manifests of the game folder, to spot what an update changed
+- `notes\`: findings, file formats and the last confirmed-good setup
+- `docs\`: screenshots and a music preview
