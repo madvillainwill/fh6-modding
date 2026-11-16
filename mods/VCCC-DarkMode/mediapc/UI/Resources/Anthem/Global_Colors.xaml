@@ -265,8 +265,8 @@
     <Color x:Key="A_Color_TileSelected_Background">#FFff4800</Color>
     <ColorAlias x:Key="A_Color_Spinner_ArrowPCBoxUnselected" Color="{StaticResource A_Color_OptionsItem_EnabledNotFocused}"/>
     <ColorAlias x:Key="A_Color_Spinner_ArrowPCBoxSelected" Color="{StaticResource H_Color_Primary_White}"/>
-    <ColorAlias x:Key="A_Color_Spinner_ArrowUnselected" Color="{StaticResource H_Color_Primary_Pink}"/>
-    <ColorAlias x:Key="A_Color_Spinner_ArrowSelected" Color="{StaticResource H_Color_Primary_Pink}"/>
+    <ColorAlias x:Key="A_Color_Spinner_ArrowUnselected" Color="{StaticResource H_Color_Primary_White}"/> <!-- vibecheck: white (was pink) -->
+    <ColorAlias x:Key="A_Color_Spinner_ArrowSelected" Color="{StaticResource H_Color_Primary_White}"/> <!-- vibecheck: white (was pink) -->
     <ColorAlias x:Key="A_Color_Spinner_ArrowDisabled" Color="{StaticResource H_Color_Primary_Grey_70pc}"/>
     <Color x:Key="A_Color_Slider_Selected">#FFFFFFFF</Color>
 

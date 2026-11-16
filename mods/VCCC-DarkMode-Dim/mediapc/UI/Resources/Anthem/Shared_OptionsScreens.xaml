@@ -499,8 +499,10 @@
                 <ControlTemplate TargetType="{x:Type RepeatButton}">
                     <Grid>
                         <local:FZMaterial x:Name="MouseHitTestHelper" Opacity="0" />
+                        <!-- vibecheck: white fill (was pink) with a dark outline so it reads on bright backgrounds -->
+                        <local:FZMaterial Color="#B3000000" Height="9" VerticalAlignment="Center" Preset="{Roundtangle CornerRadius=4.5}"/>
                         <local:FZMaterial x:Name="Background"
-                                          Color="{StaticResource H_Color_Primary_Pink}"
+                                          Color="{StaticResource H_Color_Primary_White}"
                                           Height="{DynamicResource H_Slider_Track_Height}"
                                           Preset="{Roundtangle CornerRadius={CornerRadius TopRight=3, BottomRight=3}}"/>
                     </Grid>
@@ -540,8 +542,10 @@
                 <ControlTemplate TargetType="{x:Type RepeatButton}">
                     <Grid>
                         <local:FZMaterial x:Name="MouseHitTestHelper" Opacity="0" />
+                        <!-- vibecheck: white fill (was pink) with a dark outline so it reads on bright backgrounds -->
+                        <local:FZMaterial Color="#B3000000" Height="9" VerticalAlignment="Center" Preset="{Roundtangle CornerRadius=4.5}"/>
                         <local:FZMaterial x:Name="Background"
-                                          Color="{StaticResource H_Color_Primary_Pink}"
+                                          Color="{StaticResource H_Color_Primary_White}"
                                           Height="{DynamicResource H_Slider_Track_Height}"
                                           VerticalAlignment="Center"
                                           Preset="{Roundtangle CornerRadius={CornerRadius TopLeft=3, BottomLeft=3}}"/>
@@ -596,11 +600,11 @@
                                 Visibility="Hidden"
                                 Preset="{Roundtangle CornerRadius=10.5}"/>
                             <local:FZMaterial x:Name="OuterMaterial" 
-                                Color="{StaticResource H_Color_Primary_Pink}"
+                                Color="#FF000000"
                                 Preset="{Roundtangle CornerRadius=9}"/>
                             <local:FZMaterial x:Name="CenterMaterial"
                                 Color="{StaticResource H_Color_Primary_White}"
-                                Margin="4.5"
+                                Margin="2.5"
                                 Preset="{Roundtangle CornerRadius=4.5}"/>
                         </Grid>
                     </Grid>

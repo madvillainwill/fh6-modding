@@ -13,7 +13,7 @@ Shared_LoadingScreens.xaml and belongs to tools/make_loadinglogo_xaml.ps1 -Spinn
 Safe to rerun: a list that was already moved gets put back first, so you never end up
 with two.
 
-python -I tools/make_hud_layout.py [--bottom 880] [--left -4] [--spinner '#FFFF2BD6']
+python -I tools/make_hud_layout.py [--bottom 960] [--left -4] [--spinner '#FFFF2BD6']
 """
 import argparse
 import os
@@ -43,7 +43,7 @@ def once(t, old, new, what):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--bottom', type=int, default=880, help='HUD units above the screen bottom (map+LINK block ends ~680, activation prompt at 740)')
+    ap.add_argument('--bottom', type=int, default=960, help='HUD units above the screen bottom (map+LINK block ends ~680, activation prompt at 740)')
     ap.add_argument('--left', type=int, default=-4, help='row text lines up with the minimap frame (rows carry ~11 units of padding)')
     ap.add_argument('--spinner', default='#FFFF2BD6', help='colour of every dot spinner (DarkMode had white / grey)')
     a = ap.parse_args()
