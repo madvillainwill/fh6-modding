@@ -81,7 +81,7 @@ if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { Write-Ho
 Head '1. Installed mods match what was deployed'
 $records = @(Get-InstallRecords $cfg)
 foreach ($r in $records) {
-    $h = Get-ModHealth $cfg $r
+    $h = Get-ModHealth $cfg $r -NoCache
     if ($h.Ok) { Write-Host ("  OK   {0} ({1} files)" -f $r.ModName, @($r.Files).Count) }
     elseif ($h.UpdateOnly) { Warn ("{0}: update staged, not installed yet ({1} file(s): {2})" -f $r.ModName, @($h.Problems).Count, (($h.Problems | Select-Object -First 3 | ForEach-Object { "$($_.Issue) $($_.RelPath)" }) -join '; ')) }
     else { foreach ($p in $h.Problems | Where-Object Issue -in 'missing', 'changed') { Fail "$($r.ModName): $($p.Issue) $($p.RelPath)" } }

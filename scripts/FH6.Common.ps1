@@ -153,6 +153,40 @@ function Get-FileSha256 {
     finally { $fs.Dispose(); $sha.Dispose() }
 }
 
+function Get-FileSha256Cached {
+    # Get-FileSha256 with a memory: the menu's health check hashes every installed file on
+    # every redraw, and with GBs of loading videos that took a minute and a half. A file
+    # whose size, write time and creation time haven't moved since the last hash keeps its
+    # old hash (cache in <BackupRoot>\hashcache.json). Deploy-Mod and Test-ModSetup still
+    # hash for real; this is only for the menu's quick status.
+    param([string]$Path, $Config)
+    if (-not $script:HashCache) {
+        $script:HashCache = @{}
+        $script:HashCachePath = Join-Path $Config.BackupRoot 'hashcache.json'
+        if (Test-Path -LiteralPath $script:HashCachePath) {
+            try { foreach ($p in (Get-Content -LiteralPath $script:HashCachePath -Raw | ConvertFrom-Json).PSObject.Properties) { $script:HashCache[$p.Name] = $p.Value } } catch { }
+        }
+    }
+    $fi = Get-Item -LiteralPath $Path -Force
+    $stamp = '{0}|{1}|{2}' -f $fi.Length, $fi.LastWriteTimeUtc.Ticks, $fi.CreationTimeUtc.Ticks
+    $key = $fi.FullName.ToLowerInvariant()
+    $hit = $script:HashCache[$key]
+    if ($hit -and $hit.Stamp -eq $stamp) { return [string]$hit.Hash }
+    $h = Get-FileSha256 $fi.FullName
+    $script:HashCache[$key] = [pscustomobject]@{ Stamp = $stamp; Hash = $h }
+    $script:HashCacheDirty = $true
+    $h
+}
+
+function Save-HashCache {
+    if (-not $script:HashCacheDirty -or -not $script:HashCachePath) { return }
+    try {
+        $o = [ordered]@{}; foreach ($k in $script:HashCache.Keys) { $o[$k] = $script:HashCache[$k] }
+        [IO.File]::WriteAllText($script:HashCachePath, ([pscustomobject]$o | ConvertTo-Json -Depth 3 -Compress), (New-Object Text.UTF8Encoding $false))
+        $script:HashCacheDirty = $false
+    } catch { }
+}
+
 function Get-InstallRecordDir {
     param($Config)
     $dir = Join-Path $Config.BackupRoot 'installed'
@@ -166,7 +200,7 @@ function Get-ModHealth {
     #                            nearly always a game repair or update
     #   updated / new / removed  the mod folder changed, gained or lost a file since install,
     #                            i.e. a newer build of the mod is waiting
-    param($Config, $Record)
+    param($Config, $Record, [switch]$NoCache)   # -NoCache: hash everything for real (Test-ModSetup)
     $src = $Record.Source
     $haveSrc = $src -and (Test-Path -LiteralPath $src)
     # what the mod folder would deploy right now, keyed by lower-case relative path
@@ -182,12 +216,12 @@ function Get-ModHealth {
         $target = Join-Path $Config.GamePath $f.RelPath
         if (-not (Test-Path -LiteralPath $target)) {
             [pscustomobject]@{ RelPath = $f.RelPath; Issue = 'missing' }
-        } elseif ((Get-FileSha256 $target) -ne $f.DeployedSHA256) {
+        } elseif ($(if ($NoCache) { Get-FileSha256 $target } else { Get-FileSha256Cached $target $Config }) -ne $f.DeployedSHA256) {
             [pscustomobject]@{ RelPath = $f.RelPath; Issue = 'changed' }
         } elseif ($haveSrc) {
             if (-not $current.ContainsKey($key)) {
                 [pscustomobject]@{ RelPath = $f.RelPath; Issue = 'removed' }
-            } elseif ((Get-FileSha256 $current[$key].FullName) -ne $f.DeployedSHA256) {
+            } elseif ($(if ($NoCache) { Get-FileSha256 $current[$key].FullName } else { Get-FileSha256Cached $current[$key].FullName $Config }) -ne $f.DeployedSHA256) {
                 [pscustomobject]@{ RelPath = $f.RelPath; Issue = 'updated' }
             }
         }
@@ -201,6 +235,7 @@ function Get-ModHealth {
         $problems = @($problems) + @($added)
     }
     $problems = @($problems | Where-Object { $_ })
+    Save-HashCache
     [pscustomobject]@{
         Ok            = ($problems.Count -eq 0)
         Problems      = $problems
