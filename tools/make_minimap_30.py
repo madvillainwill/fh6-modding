@@ -1,7 +1,8 @@
 """Minimap build 30: build 29 rebuilt at a new size, see-through, with the north marker kept inside the map.
 
-- Map 442x1200 (29: 340x720): 30% wider, and as tall as the left column allows at a ~66% HUD
-  (7 margin + 1200 map + 220 LINK row / menu = 1427 of the 1636-unit screen, leaving the top-left race info clear).
+- Map 442x860 (29: 340x720): 30% wider and taller, leaving the top-left skills / convoy area clear at a ~66% HUD.
+- Camera looks straight down (elevation 89, stock 60) through a narrow lens (FOV 30, stock 55) from further back
+  (distance 1360), so the map reads flat and sharp like the vibecheckGPS web map instead of tilted and smeared.
 - The map itself is 30% see-through (Opacity 0.7); frame, flash, neon chase and GPS tag stay solid.
 - The "N" marker ran round the stock map's ellipse (263 x 83 units) and ended up outside the tall map;
   it now runs just inside our edges.
@@ -51,6 +52,11 @@ def edits30(t, a):
             ('<System:Double x:Key="A_Double_MiniMap_MaxiumProjectionSize">262</System:Double>',
              f'<System:Double x:Key="A_Double_MiniMap_MaxiumProjectionSize">{proj}</System:Double> <!-- VCCC 30: scaled with the distance (23-29: 262) -->'),
         ]
+    for key, val, why in (('MinFOV', a.fov, 'narrow lens, near-flat like a printed map'), ('MaxFOV', a.fov, 'same'),
+                          ('MinElevation', a.elevation, 'looking straight down, no tilt smearing the far half'), ('MaxElevation', a.elevation, 'same')):
+        stock = '55.0' if 'FOV' in key else '60.0'
+        reps.append((f'<System:Double x:Key="A_Double_MiniMap_{key}">{stock}</System:Double>',
+                     f'<System:Double x:Key="A_Double_MiniMap_{key}">{val:g}</System:Double> <!-- VCCC 30: {why} (stock {stock}) -->'))
     for old, new in reps:
         if t.count(old) != 1:
             raise SystemExit(f'30 edit: expected once, found {t.count(old)}: {old[:90]!r}')
@@ -91,10 +97,12 @@ def keep_icons_hidden(t):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--width', type=int, default=442)
-    ap.add_argument('--height', type=int, default=1200)
+    ap.add_argument('--height', type=int, default=860)
     ap.add_argument('--opacity', type=float, default=0.7)
     ap.add_argument('--you', type=float, default=13)
-    ap.add_argument('--distance', type=float, default=700, help='minimap camera distance; bigger = zoomed out (23-29: 184)')
+    ap.add_argument('--fov', type=float, default=30)
+    ap.add_argument('--elevation', type=float, default=89)
+    ap.add_argument('--distance', type=float, default=1360, help='minimap camera distance; bigger = zoomed out (23-29: 184)')
     a = ap.parse_args()
     os.makedirs(W, exist_ok=True)
     for src, dst in JOBS:
