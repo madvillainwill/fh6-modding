@@ -124,5 +124,8 @@
     "Łańcuchy umiejętności stoją teraz w miejscu. Patrz na wynik, nie na wyskakujące okienka.",
     "Mało FPS? Profil performance wstawia AtmosphereMax-Lite.",
     "Jedź czysto, parkuj jeszcze czyściej. vibecheck."
-  ]
+  ],
+  "legend_list": "1, 3, 9 = zainstaluj kilka naraz; 9! = bez pytań dla tego (1!, 3!, 9! = wcale)",
+  "multi_already": "{0} jest już zainstalowany.",
+  "multi_same_group": "{0} pominięty: inna jego wersja jest wcześniej na liście."
 }

@@ -124,5 +124,8 @@
     "Beceri zincirleri artık tek yerde duruyor. Açılır pencereleri değil, puanı izle.",
     "FPS mi düşük? performance profili AtmosphereMax-Lite kullanır.",
     "Temiz sür, daha temiz park et. vibecheck."
-  ]
+  ],
+  "legend_list": "1, 3, 9 = birkaçını birden kur; 9! = o mod için soru sorma (1!, 3!, 9! = hiç sorma)",
+  "multi_already": "{0} zaten kurulu.",
+  "multi_same_group": "{0} atlandı: başka bir sürümü listende daha önce var."
 }

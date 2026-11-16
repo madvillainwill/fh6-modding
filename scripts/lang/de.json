@@ -124,5 +124,8 @@
     "Skill-Ketten bleiben jetzt an einer Stelle. Achte auf die Punkte, nicht auf die Popups.",
     "Zu wenig FPS? Das performance-Profil setzt AtmosphereMax-Lite ein.",
     "Sauber fahren, noch sauberer parken. vibecheck."
-  ]
+  ],
+  "legend_list": "1, 3, 9 = mehrere auf einmal installieren; 9! = keine Rückfrage für diese (1!, 3!, 9! = gar keine)",
+  "multi_already": "{0} ist schon installiert.",
+  "multi_same_group": "{0} übersprungen: eine andere Version davon steht weiter vorne in deiner Liste."
 }

@@ -107,6 +107,9 @@ $English = @{
     n_updated            = '{0} file(s) changed in the mod since you installed it'
     n_undone             = '{0} file(s) undone by a game repair or update'
     legend_number        = 'number = install / remove / reinstall that mod'
+    legend_list          = '1, 3, 9 = install several at once; 9! = no questions for that one (1!, 3!, 9! = none at all)'
+    multi_already        = '{0} is already installed.'
+    multi_same_group     = '{0} skipped: another version of it is earlier in your list.'
     legend_all           = 'A = install all not-installed (skips options)    A! = same, no questions    U = remove all    Q = quit'
     legend_profiles      = 'P = profiles (everything / online / performance / known-good / vanilla / silver)    K = back to known-good'
     legend_theme         = 'T = next loading theme (now: {0})'
@@ -597,6 +600,7 @@ while ($true) {
     $brokenCount = @($mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired }).Count
     Write-Host ''
     Write-Host ('  ' + (L 'legend_number'))
+    Write-Host ('  ' + (L 'legend_list'))
     Write-Host ('  ' + (L 'legend_all'))
     Write-Host ('  ' + (L 'legend_profiles'))
     $lt = Get-LoadingThemeNow
@@ -607,7 +611,28 @@ while ($true) {
     $choice = $choice.Trim()
     if ($choice -match '^(q|quit|exit)$') { break }
 
-    if ($choice -match '^\d+$') {
+    if ($choice -match '^\d+!?(\s*[,\s]\s*\d+!?)*$' -and $choice -notmatch '^\d+$') {
+        # a list: "1, 3, 9" installs each (or switches to it, or repairs it); a ! after a number skips its question.
+        # Already-installed picks are left alone, so a list never removes anything.
+        $groups = @{}
+        foreach ($tok in @($choice -split '[,\s]+' | Where-Object { $_ })) {
+            $n = [int]($tok.TrimEnd('!'))
+            $yes = $tok.EndsWith('!')
+            if ($n -lt 1 -or $n -gt $mods.Count) { Write-Host "$n`: $(L 'no_such_mod')" -ForegroundColor Yellow; continue }
+            $m = $mods[$n - 1]
+            if ($m.Retired) { continue }
+            if ($groups.ContainsKey($m.Group)) { Write-Host (L 'multi_same_group' $m.Title) -ForegroundColor Yellow; continue }
+            $groups[$m.Group] = $true
+            switch ($m.State) {
+                'available' {
+                    $sibling = Get-InstalledSibling $m $mods
+                    if ($sibling) { Invoke-Safely { Switch-One $sibling $m -Yes:$yes } } else { Invoke-Safely { Install-One $m -Yes:$yes } }
+                }
+                'installed' { Write-Host (L 'multi_already' $m.Title) -ForegroundColor DarkGray }
+                'broken' { Invoke-Safely { Reinstall-One $m -Yes:$yes } }
+            }
+        }
+    } elseif ($choice -match '^\d+$') {
         $n = [int]$choice
         if ($n -lt 1 -or $n -gt $mods.Count) { Write-Host (L 'no_such_mod') -ForegroundColor Yellow; continue }
         $m = $mods[$n - 1]

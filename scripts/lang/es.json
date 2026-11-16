@@ -124,5 +124,8 @@
     "Las cadenas de habilidad ya no se mueven. Mira la puntuación, no los avisos.",
     "¿Pocos FPS? El perfil performance pone AtmosphereMax-Lite.",
     "Conduce limpio, aparca más limpio. vibecheck."
-  ]
+  ],
+  "legend_list": "1, 3, 9 = instalar varios a la vez; 9! = sin preguntas para ese (1!, 3!, 9! = ninguna)",
+  "multi_already": "{0} ya está instalado.",
+  "multi_same_group": "{0} omitido: otra versión está antes en tu lista."
 }

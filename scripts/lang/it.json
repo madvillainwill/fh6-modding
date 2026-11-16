@@ -124,5 +124,8 @@
     "Le catene di abilità ora restano ferme. Guarda il punteggio, non i popup.",
     "Pochi FPS? Il profilo performance mette AtmosphereMax-Lite.",
     "Guida pulito, parcheggia ancora più pulito. vibecheck."
-  ]
+  ],
+  "legend_list": "1, 3, 9 = installa più mod insieme; 9! = nessuna domanda per quella (1!, 3!, 9! = nessuna)",
+  "multi_already": "{0} è già installata.",
+  "multi_same_group": "{0} saltata: un'altra versione è prima nella tua lista."
 }

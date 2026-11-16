@@ -124,5 +124,8 @@
     "As cadeias de habilidade agora ficam paradas. Olhe a pontuação, não os pop-ups.",
     "FPS baixo? O perfil performance coloca o AtmosphereMax-Lite.",
     "Dirija limpo, estacione mais limpo ainda. vibecheck."
-  ]
+  ],
+  "legend_list": "1, 3, 9 = instalar vários de uma vez; 9! = sem perguntas para esse (1!, 3!, 9! = nenhuma)",
+  "multi_already": "{0} já está instalado.",
+  "multi_same_group": "{0} ignorado: outra versão vem antes na sua lista."
 }
