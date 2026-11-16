@@ -110,7 +110,8 @@
     "VCCC-DarkMode-Silver": "Monochrom: silberne Akzente auf schwarzem Glas, gedimmte Kacheln. Klassen- und Teamfarben bleiben.",
     "VCCC-Minimap-Silver": "Dieselbe Minimap in Monochrom: silbernes Rahmenleuchten, GPS-Schild und Funken.",
     "VCCC-NameTags-Silver": "Namensschilder wie bei VCCC-NameTags, mit silberner Linie.",
-    "VCCC-LoadingLogo-Silver": "Das drehende vibecheck-Logo oben links, schwarze Scheibe mit silbernem Ring."
+    "VCCC-LoadingLogo-Silver": "Das drehende vibecheck-Logo oben links, schwarze Scheibe mit silbernem Ring.",
+    "VCCC-Splash": "Club-Screenshots als Startbilder statt des Original-Artworks."
   },
   "tip_label": "VIBECHECK-TIPP",
   "tips": [

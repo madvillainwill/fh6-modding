@@ -110,7 +110,8 @@
     "VCCC-DarkMode-Silver": "모노크롬: 검은 유리 위 실버 포인트, 어둡게 한 타일. 클래스와 팀 색상은 유지.",
     "VCCC-Minimap-Silver": "같은 미니맵을 모노크롬으로: 실버 프레임 글로우, GPS 태그, 스파크.",
     "VCCC-NameTags-Silver": "VCCC-NameTags와 같은 이름표, 실버 연결선.",
-    "VCCC-LoadingLogo-Silver": "왼쪽 위에서 도는 vibecheck 로고, 실버 링이 있는 검은 원판."
+    "VCCC-LoadingLogo-Silver": "왼쪽 위에서 도는 vibecheck 로고, 실버 링이 있는 검은 원판.",
+    "VCCC-Splash": "시작 스플래시 이미지를 기본 아트 대신 클럽 스크린샷으로."
   },
   "tip_label": "VIBECHECK 팁",
   "tips": [

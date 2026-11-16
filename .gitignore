@@ -28,3 +28,7 @@ mods/Revolusound*/*
 mods/AtmosphereMax-Lite/media/
 mods/VCCC-MenuMusic-Phonk/media/
 mods/VCCC-MenuMusic-Trance/media/
+
+# personal club shots used as the launch splash (tools/make_splash_images.py)
+mods/VCCC-Splash/*.png
+mods/VCCC-Splash/*.bmp

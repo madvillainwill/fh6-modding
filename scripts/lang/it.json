@@ -110,7 +110,8 @@
     "VCCC-DarkMode-Silver": "Monocromatico: accenti argento su vetro nero, riquadri scuriti. Colori di classe e squadra invariati.",
     "VCCC-Minimap-Silver": "La stessa minimappa in monocromatico: bagliore della cornice, etichetta GPS e scintille argento.",
     "VCCC-NameTags-Silver": "Nomi come in VCCC-NameTags, con linea guida argento.",
-    "VCCC-LoadingLogo-Silver": "Il logo vibecheck rotante, in alto a sinistra, disco nero con anello argento."
+    "VCCC-LoadingLogo-Silver": "Il logo vibecheck rotante, in alto a sinistra, disco nero con anello argento.",
+    "VCCC-Splash": "Screenshot del club come immagini di avvio al posto dell'artwork originale."
   },
   "tip_label": "CONSIGLIO VIBECHECK",
   "tips": [

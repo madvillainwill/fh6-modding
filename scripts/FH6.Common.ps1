@@ -311,7 +311,13 @@ function Assert-ModDeployable {
     if ($modFiles.Count -eq 0) { throw "No files to deploy in $ModPath" }
     # The Xbox package's own files, root splash images included. They belong to the package, not
     # to us; Revolusound's "copy the whole Content folder" advice would have overwritten the splashes.
+    # A mod that says "packageSplash": true in mod.json may replace exactly the two launch splash
+    # images (same size and format as the originals); everything else stays off limits.
+    $splashOk = $false
+    $meta = Join-Path $ModPath 'mod.json'
+    if (Test-Path -LiteralPath $meta) { try { $splashOk = [bool](Get-Content -LiteralPath $meta -Raw | ConvertFrom-Json).packageSplash } catch {} }
     $blocked = @($modFiles | ForEach-Object { Get-RelativePath $ModPath $_.FullName } |
+        Where-Object { -not ($splashOk -and $_ -match '^(SplashScreen\.png|AppWindowSplash\.bmp)$') } |
         Where-Object { $_ -match '^(appxmanifest\.xml|MicrosoftGame\.Config|hash\.manifest|layout_.*\.xml|SplashScreen.*\.png|AppWindowSplash.*\.bmp|StoreLogo.*\.png|Square.*Logo.*\.png)$' })
     if ($blocked) { throw "Mod contains Xbox package files that must not be replaced: $($blocked -join ', ')" }
     # Game zips need the game's layout (data on 4096-byte boundaries, 0x1123 extra fields). A zip

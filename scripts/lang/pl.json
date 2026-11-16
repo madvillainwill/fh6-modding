@@ -110,7 +110,8 @@
     "VCCC-DarkMode-Silver": "Monochrom: srebrne akcenty na czarnym szkle, przyciemnione kafelki. Kolory klas i drużyn zostają.",
     "VCCC-Minimap-Silver": "Ta sama minimapa w monochromie: srebrna poświata ramki, znacznik GPS i iskry.",
     "VCCC-NameTags-Silver": "Nicki jak w VCCC-NameTags, ze srebrną linią.",
-    "VCCC-LoadingLogo-Silver": "Obracające się logo vibecheck w lewym górnym rogu, czarny dysk ze srebrnym pierścieniem."
+    "VCCC-LoadingLogo-Silver": "Obracające się logo vibecheck w lewym górnym rogu, czarny dysk ze srebrnym pierścieniem.",
+    "VCCC-Splash": "Screeny klubu jako obrazy startowe zamiast oryginalnej grafiki."
   },
   "tip_label": "PORADA VIBECHECK",
   "tips": [

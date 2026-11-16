@@ -110,7 +110,8 @@
     "VCCC-DarkMode-Silver": "モノクロ：黒いガラスにシルバーのアクセント、タイルは暗め。クラスとチームの色はそのまま。",
     "VCCC-Minimap-Silver": "同じミニマップをモノクロで。枠の光、GPSタグ、スパークがシルバーに。",
     "VCCC-NameTags-Silver": "VCCC-NameTags と同じ名前表示で、引き出し線をシルバーに。",
-    "VCCC-LoadingLogo-Silver": "左上で回る vibecheck ロゴ。シルバーのリング付き黒ディスク。"
+    "VCCC-LoadingLogo-Silver": "左上で回る vibecheck ロゴ。シルバーのリング付き黒ディスク。",
+    "VCCC-Splash": "起動時のスプラッシュ画像を標準アートからクラブのスクショに。"
   },
   "tip_label": "VIBECHECK ヒント",
   "tips": [

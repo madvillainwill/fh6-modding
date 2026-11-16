@@ -110,7 +110,8 @@
     "VCCC-DarkMode-Silver": "单色：黑色玻璃配银色点缀，图块调暗。保留车辆等级和队伍颜色。",
     "VCCC-Minimap-Silver": "同款小地图的单色版：银色边框光晕、GPS 标签和火花。",
     "VCCC-NameTags-Silver": "与 VCCC-NameTags 相同的名字标签，引线改为银色。",
-    "VCCC-LoadingLogo-Silver": "左上角旋转的 vibecheck 标志，黑色圆盘配银色圆环。"
+    "VCCC-LoadingLogo-Silver": "左上角旋转的 vibecheck 标志，黑色圆盘配银色圆环。",
+    "VCCC-Splash": "启动画面改用车队截图，替换原版主视觉。"
   },
   "tip_label": "VIBECHECK 提示",
   "tips": [

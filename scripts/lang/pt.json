@@ -110,7 +110,8 @@
     "VCCC-DarkMode-Silver": "Monocromático: detalhes prateados sobre vidro preto, blocos escurecidos. Cores de classe e equipe mantidas.",
     "VCCC-Minimap-Silver": "O mesmo minimapa em monocromático: brilho da moldura, etiqueta GPS e faíscas prateados.",
     "VCCC-NameTags-Silver": "Nomes como no VCCC-NameTags, com linha guia prateada.",
-    "VCCC-LoadingLogo-Silver": "O logo giratório do vibecheck, no canto superior esquerdo, disco preto com anel prateado."
+    "VCCC-LoadingLogo-Silver": "O logo giratório do vibecheck, no canto superior esquerdo, disco preto com anel prateado.",
+    "VCCC-Splash": "Capturas do clube como imagens de abertura no lugar da arte original."
   },
   "tip_label": "DICA VIBECHECK",
   "tips": [

@@ -79,6 +79,7 @@ Same order as the menu, must-haves first.
 | `VCCC-NameTags-Silver` | *option:* the same name tags with a silver line |
 | `VCCC-NameTags` | name tags at half size, see-through, name-only in free roam, pink leader line |
 | `VCCC-StartScreenVideo` | the vibecheck welcome video, Continue / Options tucked into the corner |
+| `VCCC-Splash` | club shots as the launch splash images instead of the stock key art (built locally, not in Git) |
 | `VCCC-LoadingScreens` | eleven themed loading videos (T picks), tips, no filler |
 | `VCCC-LoadingLogo` | spinning vibecheck logo, top-left, black disc with a neon ring |
 | `VCCC-LoadingLogo-Silver` | *option:* the same logo with a silver ring |
