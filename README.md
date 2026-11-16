@@ -31,6 +31,7 @@ Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibech
 - **Calmer HUD.** The skill chain stays in one spot, and name tags over cars are smaller, see-through and point at the car with a thin line.
 - **Atmosphere** (grass, fog, god rays, flares) rebuilt on the current game files, plus a Lite version when you want the frames back.
 - Car audio overhaul, pinker sunsets, no vignette, a faster boot.
+- **vibecheckGPS:** a clean HD GPS map on a second screen, tablet, phone or SimHub dash, drawn from the game's own map art.
 
 Forza Horizon 6 on PC (Xbox app / Game Pass). Every install backs up what it replaces, so stock is always one key away.
 
@@ -104,8 +105,12 @@ Colours, sizes and timings live as plain values in small build scripts, kept awa
 | menu music | `tools\make_phonk.py` / `tools\make_synth.py`, then `tools\make_menu_bank.py` |
 | menu dimming | `tools\make_darkmode_dim.ps1 -Dim 140 -DimFocused 110` |
 | loadouts | `mods\profiles.json` |
+| GPS map: zoom, speed zoom, trail, where the car sits | `gps\web\gps.js` (`CFG` at the top) or URL options, see `gps\README.md` |
 
 Every minimap build is kept in `builds\` with its hash, and every one of them rebuilds byte for byte from its script, so rolling back is a copy.
+
+## vibecheckGPS
+A satnav-style map of FH6 in any browser, fed by the game's built-in Data Out telemetry: the game's own map art upscaled 2x, turning with your car, black frame, pink trail. Works on a second screen, a tablet or phone on your Wi-Fi, or as a SimHub dash / overlay, and it's fine online (it only reads the game's telemetry). Build the map once with `python -I gps\make_gps_tiles.py`, turn on Data Out in the game (127.0.0.1, port 8787), double-click `gps\Start-GPS.cmd`. Everything else is in [`gps\README.md`](gps/README.md). Inspired by TagForce's FH5 GPS maps for SimHub.
 
 ## If it crashes
 - **Check Gaming Services before blaming the mods.** On my machine it crashed 37 times in three days, always at the same spot, and FH6 went down right after it more than once. Update it from Microsoft Store → Library → Get updates. Keeping the Xbox app open seems to help in the meantime. Details in [`notes/known-good.md`](notes/known-good.md).
@@ -124,6 +129,7 @@ The creators whose mods some of this grew out of are listed at the top, with lin
 - `Install-Mods.cmd` → `scripts\Mod-Menu.ps1`: the menu
 - `scripts\`: deploy, restore, snapshot, compare, check
 - `tools\`: generators for every mod, the zip repacker, video and music pipelines, the checkers (resources, duplicate keys, zip layout, comment-only diffs), crash capture
+- `gps\`: vibecheckGPS, the browser map (`Start-GPS.cmd`, the server, the page, the tile builder)
 - `mods\<Name>\`: each mod, laid out like the game's `Content` folder
 - `builds\`: every minimap build, with hashes
 - `snapshots\`: manifests of the game folder, to spot what an update changed

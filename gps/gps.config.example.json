@@ -1,0 +1,7 @@
+{
+  "port": 8787,
+  "http_port": 8787,
+  "lan": false,
+  "forward": ["127.0.0.1:8888"],
+  "rate": 30
+}

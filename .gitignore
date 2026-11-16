@@ -32,3 +32,7 @@ mods/VCCC-MenuMusic-Trance/media/
 # personal club shots used as the launch splash (tools/make_splash_images.py)
 mods/VCCC-Splash/*.png
 mods/VCCC-Splash/*.bmp
+
+# vibecheckGPS: tiles are built locally from the game's map art (gps/make_gps_tiles.py); personal settings
+gps/tiles/
+gps/gps.config.json

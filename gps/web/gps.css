@@ -1,0 +1,239 @@
+/* vibecheckGPS: black, sharp, hot pink. No web fonts: Bahnschrift ships with Windows, the rest fall back. */
+:root {
+  --pink: #FF2BD6;
+  --ink: #000;
+  --paper: #fff;
+  --line: rgba(255, 255, 255, 0.92);
+  --glass: rgba(0, 0, 0, 0.84);
+  --font: Bahnschrift, "DIN Alternate", "DIN Next", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --pad: 14px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+
+body.bare { background: transparent; }
+
+#map {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+#map:active { cursor: grabbing; }
+
+/* thin, sharp frame: black edge, white hairline inside it */
+#frame {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.bare .chrome, .bare #frame, .circle #frame { display: none !important; }
+
+/* VIBECHECK [GPS] */
+#tag {
+  position: fixed;
+  top: var(--pad);
+  left: var(--pad);
+  display: flex;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.34em;
+  pointer-events: none;
+}
+#tag .word { padding: 7px 5px 6px 10px; }
+#tag .chip {
+  padding: 7px 5px 6px 9px;
+  background: var(--pink);
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: 0.3em;
+}
+
+/* status chip: WAITING / NO SIGNAL / OFFLINE */
+#status {
+  position: fixed;
+  top: var(--pad);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 6px 11px;
+  background: var(--pink);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.3em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#status.soft { background: var(--glass); color: var(--paper); border: 1px solid var(--pink); }
+#status .dot { width: 7px; height: 7px; background: currentColor; animation: blink 1s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+
+/* setup card */
+#card {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(420px, calc(100% - 2 * var(--pad)));
+  max-height: calc(100% - 120px);
+  overflow: auto;
+  padding: 16px 18px 14px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.45;
+}
+#card h1 {
+  margin: 0 0 10px;
+  color: var(--pink);
+  font-size: 12px;
+  letter-spacing: 0.3em;
+}
+#card p { margin: 0 0 8px; color: rgba(255, 255, 255, 0.86); }
+#card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--pink);
+  background: rgba(255, 255, 255, 0.05);
+}
+#card dt { color: rgba(255, 255, 255, 0.7); }
+#card dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+#card code { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; font-size: 12px; color: var(--paper); }
+
+/* buttons, right column */
+#controls {
+  position: fixed;
+  top: var(--pad);
+  right: var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#controls button, #recenter {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--glass);
+  color: var(--paper);
+  font: 700 10px/1 var(--font);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+#controls button:hover, #recenter:hover { border-color: var(--pink); }
+#controls button:focus-visible, #recenter:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+#controls button.on { background: var(--pink); border-color: var(--pink); color: var(--ink); }
+#controls button.on #needle path:first-child { fill: var(--ink); }
+#controls button.on #needle path:last-child { fill: var(--paper); }
+#controls svg { width: 22px; height: 22px; display: block; }
+#controls .gap { height: 4px; }
+
+#recenter {
+  position: fixed;
+  left: 50%;
+  bottom: var(--pad);
+  transform: translateX(-50%);
+  width: auto;
+  padding: 0 14px 0 16px;
+  background: var(--pink);
+  border-color: var(--pink);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+}
+
+/* speed */
+#speed {
+  position: fixed;
+  right: var(--pad);
+  bottom: var(--pad);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 10px 6px 12px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+#spd {
+  min-width: 2.4ch;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#unit { color: var(--pink); font-size: 10px; font-weight: 800; letter-spacing: 0.3em; }
+
+/* scale bar */
+#scale {
+  position: fixed;
+  left: var(--pad);
+  bottom: var(--pad);
+  padding: 5px 8px 6px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  pointer-events: none;
+}
+#scalebar { height: 5px; margin-bottom: 4px; border: 2px solid var(--paper); border-top: 0; }
+
+/* debug / first-drive check (I) */
+#info {
+  position: fixed;
+  left: var(--pad);
+  bottom: 52px;
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--pink);
+  font: 11px/1.5 Consolas, "Cascadia Mono", ui-monospace, monospace;
+  white-space: pre;
+  pointer-events: none;
+}
+
+[hidden] { display: none !important; }
+
+@media (max-width: 520px) {
+  :root { --pad: 10px; }
+  #status { top: 46px; left: var(--pad); transform: none; }
+  #controls button { width: 36px; height: 36px; }
+  #spd { font-size: 26px; }
+  #info { bottom: 46px; font-size: 10px; }
+}
