@@ -1,13 +1,15 @@
-"""Minimap build 14 from build 13 (all four variants): FX pass.
+"""Minimap build 14 from build 13, all four variants: the FX pass.
 
-  * GPS tag: Horizon_A (the game's bold heading face) in the HUD's italic lean,
-    "GPS" in neon pink with a breathing glow, pink accent stripe.
-  * Sparks: 10 faint ones -> 18 brighter, bigger, faster pink/white/lavender
-    embers that rise higher (clean, ordered keyframes; old ones had a few
-    keyframes out of order).
-  * Chase border: a thin neon-pink comet laps the map edge (4.2 s a lap, clockwise,
-    head + two fading tail segments). Runs always at 55%, full brightness while
-    ForzaLink or quick chat is open.
+GPS tag: Horizon_A (the game's bold heading face) leaning like the HUD's italics,
+"GPS" in neon pink with a breathing glow, and a pink accent stripe.
+
+Sparks: the 10 faint ones become 18 brighter, bigger, faster pink/white/lavender
+embers that rise higher. They're generated fresh with clean, ordered keyframes;
+a few of the old ones had theirs out of order.
+
+Chase border: a thin neon-pink comet laps the map edge clockwise every 4.2 s, a
+head plus two fading tail segments. Always on at 55%, full brightness while
+ForzaLink or quick chat is open. (Build 16 swaps it for a glow.)
 
 python -I tools/make_minimap_14.py
 """
@@ -71,19 +73,21 @@ SPARK_PRESET_NEW = SPARK_PRESET + '''
 
 
 def t(s):
+    """Seconds -> KeyTime. Only good under a minute, which every animation here is."""
     return f'0:0:{s:.2f}'
 
 
 def spark_style(i, rng):
+    """Style for ember i: random size, rise, drift and delay, colours taken in turn."""
     size = rng.choice([3, 4, 4, 5, 6, 7])
-    x = round(4 + (i - 1) * 9.5 + rng.uniform(-3, 3))
+    x = round(4 + (i - 1) * 9.5 + rng.uniform(-3, 3))     # spread along the 190-unit strip, a little jitter
     colour = SPARK_COLOURS[(i - 1) % len(SPARK_COLOURS)]
     delay = rng.uniform(0, 2.2)
     rise = rng.uniform(1.3, 2.1)
-    gap = rng.uniform(0.15, 0.5)
+    gap = rng.uniform(0.15, 0.5)                          # rest before it goes again
     up = -round(rng.uniform(28, 46))
     drift = round(rng.uniform(-6, 6))
-    peak = delay + rise * 0.3
+    peak = delay + rise * 0.3                             # brightest 30% of the way up, fading after
     end, period = delay + rise, delay + rise + gap
 
     def anim(prop, frames):
@@ -124,8 +128,9 @@ def spark_style(i, rng):
 
 
 def lap_frames(start, travel, tail, period, a, b):
-    """Keyframes for one edge comet, period-wrapped. Moves a -> b over [start, start+travel+tail]
-    (linear), parked at a otherwise (it's clipped out of view at both ends)."""
+    """Keyframes for one edge's comet over a lap of `period` seconds. It slides a -> b
+    in a straight line from `start` to start+travel+tail and sits parked at a the rest
+    of the time, clipped out of view at both ends."""
     end = start + travel + tail
     if end <= period:
         f = [('Discrete', 0, a)]
@@ -133,7 +138,8 @@ def lap_frames(start, travel, tail, period, a, b):
             f.append(('Discrete', start, a))
         f += [('Linear', end, b), ('Discrete', end + 0.01, a), ('Discrete', period, a)]
         return f
-    # wraps past the end of the lap: split the straight line at the period boundary
+    # Runs past the end of the lap: split the line at the boundary. The lap opens with the
+    # tail end of the run and closes with its start, so there's no jump when it repeats.
     frac = (period - start) / (end - start)
     mid = a + (b - a) * frac
     over = end - period
@@ -142,11 +148,14 @@ def lap_frames(start, travel, tail, period, a, b):
 
 
 def chase(w, h):
+    """The comet border for a w x h map: one StackPanel per edge, each carrying the head
+    and two tail segments. Each edge's time is proportional to its length, so the comet
+    keeps one speed as it hands over from edge to edge."""
     lap, head, tails = 4.2, 34, (44, 52)
     clen = head + sum(tails)
     per = 2 * (w + h)
     tw, th, tc = lap * w / per, lap * h / per, lap * clen / per
-    edges = [  # name, align, start, travel, from, to, axis, head-first
+    edges = [  # name, alignment, start, travel time, from, to, axis, head first (bottom/left run backwards)
         ('Top', 'HorizontalAlignment="Left" VerticalAlignment="Top"', 0, tw, -clen, w - clen + clen, 'X', False),
         ('Right', 'HorizontalAlignment="Right" VerticalAlignment="Top"', tw, th, -clen, h, 'Y', False),
         ('Bottom', 'HorizontalAlignment="Left" VerticalAlignment="Bottom"', tw + th, tw, w, -clen, 'X', True),
@@ -154,7 +163,7 @@ def chase(w, h):
     ]
     parts = []
     for name, align, start, travel, a, b, axis, head_first in edges:
-        segs = [(tails[1], 0.22, PINK), (tails[0], 0.55, PINK), (head, 1, PINK_HOT)]
+        segs = [(tails[1], 0.22, PINK), (tails[0], 0.55, PINK), (head, 1, PINK_HOT)]   # faintest tail first, hot head last
         if head_first:
             segs.reverse()
         horiz = axis == 'X'
@@ -207,6 +216,8 @@ def chase(w, h):
 
 
 def edit(text, old, new, what):
+    """Replace exactly one occurrence or stop. A base that has drifted should fail here,
+    not ship a half-edited minimap."""
     n = text.count(old)
     if n != 1:
         raise SystemExit(f'{what}: expected 1 match, found {n}')
@@ -223,13 +234,13 @@ def build(src):
     text = edit(text, PULSE_OLD, PULSE_NEW, 'label pulse')
     text = edit(text, SPARK_PRESET, SPARK_PRESET_NEW, 'ember preset')
 
-    # sparks: replace the 10 old styles with 18 new ones
+    # sparks: swap the 10 old styles for 18 new ones, and refuse if anything else has crept in between them
     styles = list(re.finditer(r'[ \t]*<Style x:Key="VCCC_Style_Spark(\d+)".*?</Style>\n', text, re.S))
     if [int(m.group(1)) for m in styles] != list(range(1, 11)):
         raise SystemExit('spark styles not as expected')
     if text[styles[0].start():styles[-1].end()].count('<Style ') != 10:
         raise SystemExit('something else sits between the spark styles')
-    rng = random.Random(14)
+    rng = random.Random(14)      # fixed seed: same sparks every rebuild, so the output only changes when the code does
     new_styles = '\n'.join(spark_style(i, rng) for i in range(1, 19)) + '\n'
     text = text[:styles[0].start()] + new_styles + text[styles[-1].end():]
     old_list = ''.join(f'                        <local:FZMaterial Style="{{StaticResource VCCC_Style_Spark{i}}}"/>\n' for i in range(1, 11))
@@ -237,6 +248,7 @@ def build(src):
     text = edit(text, '<Grid Width="160" Height="20" HorizontalAlignment="Left" VerticalAlignment="Bottom">\n' + old_list,
                 '<Grid Width="190" Height="20" HorizontalAlignment="Left" VerticalAlignment="Bottom">\n' + new_list, 'spark list')
 
+    # the chase goes in right after the map's black frame
     frame = '                    <local:FZMaterial Preset="{StaticResource VCCC_Preset_StrokeSquare3}" Color="#FF000000" Margin="-1"/>\n'
     text = edit(text, frame, frame + chase(w, h), 'map frame')
     return text.replace('\n', nl), (w, h)
@@ -249,7 +261,7 @@ def main():
         raw = zipfile.ZipFile(os.path.join(B, src_zip)).read(ANNA)
         bom = raw.startswith(b'\xef\xbb\xbf')
         out, (w, h) = build(raw.decode('utf-8-sig'))
-        xml.dom.minidom.parseString(out.encode('utf-8'))  # strict parse; this file parses in stock form
+        xml.dom.minidom.parseString(out.encode('utf-8'))  # strict parse; stock HUDAnnaControl passes, so a failure here is ours
         path = os.path.join(W, dst_zip.replace('.zip', '_HUDAnnaControl.xaml'))
         with open(path, 'wb') as f:
             f.write((b'\xef\xbb\xbf' if bom else b'') + out.encode('utf-8'))

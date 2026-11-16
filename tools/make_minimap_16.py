@@ -1,9 +1,11 @@
-"""Minimap build 16 from build 15 (all four variants): chase -> ForzaLink glow.
+"""Minimap build 16 from build 15, all four variants: the chase becomes a ForzaLink glow.
 
-The always-on pink chase was too busy. Instead a soft neon-pink inner glow hugs the
-map edge, fading in (0.25 s) while ForzaLink or quick chat is open and out (0.6 s)
-when it closes; nothing moves the rest of the time. Built from four stroke layers
-(2/5/9/14 units, fading inward), so it needs no blur effect and can't be clipped.
+The always-on pink chase from 14 was fun for about two laps and then just busy. In
+its place a soft neon-pink inner glow hugs the map edge. It fades in over 0.25 s
+when ForzaLink or quick chat opens and out over 0.6 s when it closes; the rest of
+the time nothing moves. The glow is four stacked stroke layers (2/5/9/14 units,
+fainter the further in they reach) rather than a blur, so it needs no effect and
+can't get clipped.
 
 python -I tools/make_minimap_16.py
 """
@@ -23,13 +25,15 @@ JOBS = [('UI_15_rebased.zip', 'UI_16_glow.zip'),
         ('UI_15n_rebased_northup.zip', 'UI_16n_glow_northup.zip'),
         ('UI_15ns_rebased_northup_h512.zip', 'UI_16ns_glow_northup_h512.zip')]
 PINK = '#FF2BD6'
-LAYERS = [(2, 'E6'), (5, '73'), (9, '3A'), (14, '1C')]   # stroke thickness (units), alpha (hex)
+LAYERS = [(2, 'E6'), (5, '73'), (9, '3A'), (14, '1C')]   # stroke thickness (units), alpha (hex); all four overlap at the edge
 
-PRESET_ANCHOR = '            <DropShadowEffect x:Key="VCCC_Effect_PinkGlow"'
+PRESET_ANCHOR = '            <DropShadowEffect x:Key="VCCC_Effect_PinkGlow"'   # new presets go just before build 14's glow effect
+# the whole build-14 chase grid, from its comment to its closing </Grid>
 CHASE = re.compile(r'\n[ \t]*<!-- VCCC 14: neon-pink chase.*?\n {20}</Grid>\n', re.S)
 
 
 def presets():
+    """One square-cornered stroke preset per glow layer."""
     return ''.join(
         f'            <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_GlowStroke{t}"\n'
         f'                BasedOn="{{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}}"\n'
@@ -38,6 +42,9 @@ def presets():
 
 
 def glow():
+    """The glow grid: invisible until IsAnnaVisible (ForzaLink, ANNA being its name in the
+    files) or IsQuickChatVisible goes true. Enter/exit storyboards fade it rather than a
+    setter snapping it on and off."""
     strokes = '\n'.join(f'                        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_GlowStroke{t}}}" Color="#{a}{PINK[1:]}"/>'
                         for t, a in LAYERS)
 

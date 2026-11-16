@@ -1,15 +1,20 @@
-"""VCCC-CarArrow: your minimap/pause-map arrow becomes a top-down car (GTA style).
+"""VCCC-CarArrow: your minimap/pause-map arrow becomes a little top-down car, GTA style.
 
 The arrow is atlas slot (5,0) of the map icon sheet (MapIncludeSharedResources:
-atlas_4x4 = 8x4 slots; mapincludeatlaslocations: pos_local_player x=5 y=0), i.e. a
-128x128 cell in the 1024x512 sheet and 256x256 in the 2048x1024 hires sheet. The
-sheets are BC7 (swatchbin format 6). Only that cell's blocks are re-encoded
-(tools/bc7.py, mode 5/6); every other block stays byte-identical.
+atlas_4x4 = 8x4 slots, whatever the name says; mapincludeatlaslocations:
+pos_local_player x=5 y=0). That's a 128x128 cell in the 1024x512 sheet and 256x256
+in the 2048x1024 hires sheet. The sheets are BC7 (swatchbin format 6), so only that
+cell's 4x4 blocks get re-encoded (tools/bc7.py, mode 5 or 6, whichever lands closer)
+and every other block stays byte-identical. No round trip of the whole sheet
+through a lossy encoder.
 
-Same colour scheme as the stock arrow: white body (the game tints it with the
-arrow colour, black in VCCC-Minimap), black outline, black wheels, see-through
-windows so it still reads as a car when tinted black. Nose points up (= where the car
-points; TransformIconOrientation turns it).
+Same colour scheme as the stock arrow: white body (the game tints it with the arrow
+colour, black in VCCC-Minimap), black outline, black wheels, and see-through
+windows so it still reads as a car when tinted black. The nose points up, which is
+the car's heading; TransformIconOrientation does the turning.
+
+--preview DIR writes car_<size>.png there (needs ffmpeg): the re-encoded cell decoded
+again and tinted white, black and neon pink over a map-ish green.
 
 python -I tools/make_car_arrow.py [--preview work/cararrow]
 """
@@ -35,16 +40,18 @@ SHEETS = [  # (stock zip, mod output path relative to the mod folder, cell size)
 ]
 SLOT = (5, 0)
 MOD = os.path.join(ROOT, 'mods', 'VCCC-CarArrow')
-SS = 4   # supersampling
+SS = 4   # supersampling per axis, then box-filtered down: cheap antialiasing for the shapes
 
 
 def sd_round_rect(x, y, cx, cy, hw, hh, r):
+    """Signed distance to a rounded rectangle, negative inside. Everything is in 0..1 cell units."""
     qx, qy = np.abs(x - cx) - (hw - r), np.abs(y - cy) - (hh - r)
     return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
 
 
 def sd_trapezoid(x, y, cy, hh, top_hw, bot_hw, r):
-    # vertical trapezoid centred on x=0.5, half-height hh, half-widths at its top/bottom
+    # same for a vertical trapezoid centred on x=0.5: half-height hh, half-width top_hw at
+    # the top and bot_hw at the bottom, corners rounded by r
     t = np.clip((y - (cy - hh)) / (2 * hh), 0, 1)
     hw = top_hw + (bot_hw - top_hw) * t
     qx, qy = np.abs(x - 0.5) - hw + r, np.abs(y - cy) - hh + r
@@ -52,6 +59,7 @@ def sd_trapezoid(x, y, cy, hh, top_hw, bot_hw, r):
 
 
 def draw(size):
+    """The car as a size x size RGBA cell, nose up, drawn SS times bigger and averaged down."""
     n = size * SS
     y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
     rgb = np.zeros((n, n, 3))
@@ -75,6 +83,7 @@ def draw(size):
     nose = sd_trapezoid(x, y, 0.30, 0.15, 0.112, 0.150, 0.075)
     rear = sd_round_rect(x, y, 0.5, 0.61, 0.158, 0.275, 0.09)
     body = np.minimum(nose, rear)
+    # painter's order: wheels first so the body covers their inner halves, then outline, body, glass
     for wy, wx_off in ((0.32, 0.150), (0.72, 0.158)):                          # wheels poking out
         for wx in (0.5 - wx_off, 0.5 + wx_off):
             put(sd_round_rect(x, y, wx, wy, 0.042, 0.072, 0.026) < 0, (0, 0, 0))
@@ -90,11 +99,16 @@ def draw(size):
     out = np.zeros((size, size, 4), np.uint8)
     out[..., :3] = np.clip(np.round(col), 0, 255)
     out[..., 3] = np.clip(np.round(al * 255), 0, 255)
-    out[out[..., 3] == 0, :3] = 0                    # transparent = black: keeps BC7 edges clean
+    # Transparent pixels go black. A BC7 block fits its endpoints to all 16 pixels, so stray
+    # colour hiding under alpha 0 would drag the visible edge pixels off.
+    out[out[..., 3] == 0, :3] = 0
     return out
 
 
 def splice(sheet, cell, size):
+    """Re-encode only the slot's blocks. The sheet has no mip chain (exactly header + W*H
+    bytes) and stores 16-byte blocks row-major after the 140-byte header.
+    Returns (new sheet, worst per-channel error out of 255)."""
     W, H = struct.unpack_from('<II', sheet, 76)
     if sheet[:4] != b'burG' or sheet[0x5B] != 6 or len(sheet) != 140 + W * H:
         raise SystemExit('icon sheet is not the expected 1 byte/pixel BC7 swatchbin')
@@ -120,7 +134,7 @@ def main():
         stock = zipfile.ZipFile(zpath).read(ENTRY)
         cell = draw(size)
         data, worst = splice(stock, cell, size)
-        # everything outside the cell is untouched
+        # changed blocks across the whole sheet; only the cell's can differ, so this says how many of those really moved
         changed = sum(1 for i in range(140, len(data), 16) if data[i:i + 16] != stock[i:i + 16])
         dst = os.path.join(MOD, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)

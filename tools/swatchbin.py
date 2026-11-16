@@ -1,11 +1,14 @@
-"""Swatchbin (burG) texture helpers: read the header, wrap the pixel data in a DDS
-so ffmpeg can decode it, and write a changed pixel block back.
+"""Swatchbin (burG) texture helpers: read the header, and wrap the pixel data in a
+DDS header so ffmpeg can decode it.
 
-Header facts (from the game's files): magic 'burG', 140-byte header, width/height
-u32 at +76/+80, format byte at +0x5B (4 = RGBA8; 6 = 1 byte/pixel block format).
+What we know of the header, all worked out from the game's own files: magic 'burG',
+140 bytes long, width/height as u32 at +76/+80, format byte at +0x5B. Format 4 is
+RGBA8; 6 is a 1-byte-per-pixel block format, and the map icon sheets decode as BC7.
+DXT5 is 1 byte/pixel too, hence the choice of fourcc below: try one, look, try the other.
 
 python -I tools/swatchbin.py info <file.swatchbin>
 python -I tools/swatchbin.py dds  <file.swatchbin> <out.dds> --fourcc DXT5|DX10:98
+  (DX10:98 = DXGI_FORMAT_BC7_UNORM)
 """
 import struct
 import sys
@@ -14,6 +17,7 @@ HDR = 140
 
 
 def info(data):
+    """Header fields as a dict; payload is everything after the 140-byte header."""
     if data[:4] != b'burG':
         raise ValueError('not a swatchbin (no burG magic)')
     w, h = struct.unpack_from('<II', data, 76)
@@ -21,6 +25,9 @@ def info(data):
 
 
 def dds_header(w, h, fourcc, dxgi=None):
+    """Bare-minimum DDS header for one 2D mip level. The linear size assumes 16 bytes per
+    4x4 block (DXT5/BC7); pass fourcc b'DX10' plus a DXGI format number for anything
+    the old fourccs can't name."""
     # DDSD_CAPS|HEIGHT|WIDTH|PIXELFORMAT|LINEARSIZE
     flags = 0x1 | 0x2 | 0x4 | 0x1000 | 0x80000
     linear = max(1, (w + 3) // 4) * max(1, (h + 3) // 4) * 16

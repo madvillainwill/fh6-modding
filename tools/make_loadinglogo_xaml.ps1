@@ -1,16 +1,23 @@
 ﻿<#
 .SYNOPSIS
   Builds mods\VCCC-LoadingLogo\mediapc\UI\Resources\Anthem\Shared_LoadingScreens.xaml from the copy
-  inside VCCC-Minimap's UI.zip (VCCC version: 300x300 logo spinner, black glow hidden), restyling the
-  loading-screen logo spinner (A_Style_ContentControl_VideoLoadingSpinnerWithMessage):
-    - top-right corner, -MarginPx from the top and right (loading page: 1 UI unit = ScreenHeight/1080 px)
-    - -Size UI units (default 225 = 25% smaller than VCCC's 300)
-    - sits on a solid black disc exactly the video's size (the video's own soft-edged fade blends
-      into it), with a sharp -RingColor ring -RingPx wide around it
-  powershell -File tools\make_loadinglogo_xaml.ps1 [-MarginPx 4] [-Size 225] [-RingColor '#FFFF2BD6'] [-RingPx 4] [-ScreenHeight 1600]
+  inside VCCC-Minimap's UI.zip (the VCCC version: 300x300 logo spinner, black glow hidden) and
+  restyles the loading-screen logo spinner (A_Style_ContentControl_VideoLoadingSpinnerWithMessage):
+    - -Corner TopLeft (default) or TopRight, -MarginPx from both edges. On the loading page
+      1 UI unit = ScreenHeight/1080 px, so pixel values are converted with -ScreenHeight.
+    - -Size UI units for the video (default 169: two 25% cuts from VCCC's 300, 300 -> 225 -> 169)
+    - a solid black disc behind it at -DiscScale of the video's width, with a sharp -RingColor
+      ring -RingPx wide around the disc. The video gets a round opacity mask that fades out
+      right at the disc's edge, so the logo's own soft edge melts into the black.
+    - -SpinnerColor for the small dot spinner next to loading messages (stock: the game's
+      yellow-green accent)
+  powershell -File tools\make_loadinglogo_xaml.ps1 [-MarginPx 4] [-Size 169] [-DiscScale 0.82]
+      [-Corner TopLeft|TopRight] [-RingColor '#FFFF2BD6'] [-RingPx 4] [-ScreenHeight 1600]
+      [-SpinnerColor '#FFFF2BD6']
 #>
 param([double]$MarginPx = 4, [double]$Size = 169,
-      # disc (and the video's round crop) as a share of the video's width: the artwork doesn't fill the frame
+      # black disc (and the video's round crop) as a share of the video's width, so the ring
+      # hugs the artwork rather than the empty frame around it
       [ValidateRange(0.4, 1.0)][double]$DiscScale = 0.82,
       [ValidateSet('TopLeft', 'TopRight')][string]$Corner = 'TopLeft', [string]$RingColor = '#FFFF2BD6', [double]$RingPx = 4, [double]$ScreenHeight = 1600,
       # the small dot spinner next to loading messages (stock: the game's yellow-green accent)
@@ -26,6 +33,8 @@ New-Item -ItemType Directory -Force (Split-Path $out -Parent) | Out-Null
 $z = [IO.Compression.ZipFile]::OpenRead($zip)
 try { $in = $z.GetEntry('Resources/Anthem/Shared_LoadingScreens.xaml').Open(); $fs = [IO.File]::Create($out); try { $in.CopyTo($fs) } finally { $fs.Close(); $in.Close() } } finally { $z.Dispose() }
 
+# everything from here on is in UI units; $fade is where the round mask starts to fade
+# (97% of the disc radius), so it's clear by the disc's edge
 $px = $ScreenHeight / 1080
 $u = [math]::Round($MarginPx / $px, 2)
 $ring = [math]::Round($RingPx / $px, 2)
@@ -40,11 +49,13 @@ $t = Edit-InBlock $t '(?s)x:Key="A_Style_ContentControl_VideoLoadingSpinnerWithM
     param($b)
     $b = Edit-Exact $b '<Setter Property="VerticalAlignment" Value="Bottom"/>' "<Setter Property=`"VerticalAlignment`" Value=`"Top`"/> <!-- VCCC-LoadingLogo: $Corner corner -->"
     if ($left) { $b = Edit-Exact $b '<Setter Property="HorizontalAlignment" Value="Right"/>' '<Setter Property="HorizontalAlignment" Value="Left"/>' }
-    $e = [math]::Round($u - $inset, 2)   # the ring, not the (bigger) video frame, sits ~MarginPx from the edges
+    # Offset by the inset so the ring, not the bigger video frame, sits ~MarginPx from the
+    # edges. With the defaults this goes negative: the empty part of the frame hangs off-screen.
+    $e = [math]::Round($u - $inset, 2)
     $m = if ($left) { "$e,$e,0,0" } else { "0,$e,$e,0" }
     $b = Edit-Exact $b '<Setter Property="Margin" Value="10,10"/>' "<Setter Property=`"Margin`" Value=`"$m`"/> <!-- ~$MarginPx px from the edges at ${ScreenHeight}p (1 unit = $([math]::Round($px,2)) px) -->"
     $dock = if ($left) { 'Left' } else { 'Right' }
-    # the video element: ring + black disc behind it, video cropped round to the disc
+    # the bare 300x300 MediaElement becomes a grid: ring, black disc, then the video cropped round to the disc
     $b = Edit-Regex $b '(?s)([ \t]*)<MediaElement\r?\n[ \t]*DockPanel\.Dock="Right"\r?\n[ \t]*Width="300"\r?\n[ \t]*Height="300"(.*?)</MediaElement>' (
         '$1<Grid DockPanel.Dock="' + $dock + '" Width="' + $Size + '" Height="' + $Size + '"> <!-- VCCC-LoadingLogo: ' + $RingColor + ' ring + black disc (' + $DiscScale + ' of the video) behind the logo -->' + $nl +
         '$1    <FZMaterial Margin="' + $inset + '" Preset="{Roundtangle CornerRadius=' + ($outer / 2) + '}" Color="' + $RingColor + '" />' + $nl +
@@ -58,9 +69,11 @@ $t = Edit-InBlock $t '(?s)x:Key="A_Style_ContentControl_VideoLoadingSpinnerWithM
         '$1        </MediaElement.OpacityMask>' + $nl +
         '$1    </MediaElement>' + $nl +
         '$1</Grid>')
+    # in the left corner the loading message sits to the right of the logo: mirror its 20-unit gap
     if ($left) { $b = Edit-Exact $b 'Margin="0,0,20,0"/>' 'Margin="20,0,0,0"/>' }
     $b
 }
+# the dot spinner takes its colour through Tag; point it at our own Color, defined just above StatTitle
 $t = Edit-Exact $t ('DockPanel.Dock="Right"' + $nl + '                                     Tag="{StaticResource H_Color_Primary_Green}"/>') ('DockPanel.Dock="Right"' + $nl + '                                     Tag="{StaticResource VCCC_Color_LoadingSpinner}"/> <!-- VCCC-LoadingLogo: spinner colour (was the yellow-green accent) -->')
 $t = Edit-Exact $t '    <Style x:Key="A_Style_FZTextBlock_StatTitle"' ('    <Color x:Key="VCCC_Color_LoadingSpinner">' + $SpinnerColor + '</Color> <!-- VCCC-LoadingLogo -->' + $nl + '    <Style x:Key="A_Style_FZTextBlock_StatTitle"')
 Save-GameText $out $out $t

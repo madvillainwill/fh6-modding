@@ -1,13 +1,15 @@
-"""Minimap build 18 from build 17 (all four variants).
+"""Minimap build 18 from build 17, all four variants.
 
-  * frame: crisp 3-unit black border outside the map (was 1); the pink ForzaLink
-    glow (16) stays inside it
-  * map art: an always-on faint art layer under the vector roads (ColourPrimary
-    alpha --faint), and the full-strength layer still fades in at speed (17).
-    If the game ignores a colour on tiles, the faint layer simply shows at full
-    strength (= the build-16 look: art always on)
-  * dots: other players +25% (5.5 -> 6.875), friends/convoy 75% of your icon
-    (13.2 -> 9.9), black borders kept thin (+1 / +1.5)
+Frame: a crisp 3-unit black border outside the map (was 1). The pink ForzaLink glow
+from 16 stays inside it.
+
+Map art: an always-on faint art layer under the vector roads (ColourPrimary alpha
+--faint), with the full-strength layer still fading in at speed as in 17. If the
+game turns out to ignore a colour on tiles, the faint layer just shows at full
+strength, which is the build-16 look (art always on). Worst case, no harm done.
+
+Dots: other players +25% (5.5 -> 6.875), friends/convoy 16.5 -> 9.9 (75% of your
+13.2 arrow), black borders kept thin (+1 / +1.5).
 
 python -I tools/make_minimap_18.py [--faint 110]
 """
@@ -28,7 +30,7 @@ JOBS = [('UI_17_hybrid.zip', 'UI_18_border.zip'),
 ANNA = 'Controls/HUDAnnaControl.xaml'
 VEH = 'MapProfiles/MapIncludes/MapIncludeHudVehicles.xml'
 BRIO = 'MapProfiles/MapProfileBrioHud.xml'
-MY_ICON = 13.2
+MY_ICON = 13.2               # your arrow since build 13
 OTHERS, FRIENDS = round(5.5 * 1.25, 3), round(MY_ICON * 0.75, 2)
 
 
@@ -40,6 +42,8 @@ def edit(t, old, new, what):
 
 
 def anna(t, a):
+    """3-unit stroke preset for the frame, then the old 1-unit frame swapped for it. Margin -3
+    is the full stroke width, so the border sits outside the map instead of eating into it."""
     t = edit(t, '            <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_Dot"',
              '            <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_MapFrame"\n'
              '                BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}"\n'
@@ -52,6 +56,8 @@ def anna(t, a):
 
 
 def veh(t, a):
+    """Dot and border sizes. Each old value is matched together with its VCCC comment, so a
+    base from the wrong build can't slip through."""
     t = edit(t, '<Value value="5.5"> <!-- VCCC 13: other players -25% (was 7.33) -->',
              f'<Value value="{OTHERS}"> <!-- VCCC 18: other players +25% (13-17: 5.5) -->', 'others')
     t = edit(t, '<Value value="6.5"> <!-- VCCC 13: thin border for the smaller dot (10-12: 10.5) -->',
@@ -63,6 +69,9 @@ def veh(t, a):
 
 
 def brio(t, a):
+    """A copy of the tiles symbolizer at sort_order 0 with a faint ColourPrimary, under the
+    existing one (sort_order 1) that build 17 fades in at speed. The copy has no
+    VisibleRange, so it's always on."""
     full = '<Group name="FogOfWar"><Symbolizer type="tiles_fow" sort_order="1"><Texture resource_key="background_textures_3_load_on_demand"/>'
     faint = ('<Group name="FogOfWar">'
              f'<Symbolizer type="tiles_fow" sort_order="0"><Texture resource_key="background_textures_3_load_on_demand"/>'

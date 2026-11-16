@@ -1,12 +1,18 @@
 <#
 .SYNOPSIS
-  Builds minimap build 10 from build 09 (builds\minimap\UI_09_steady.zip / UI_09n_steady_northup.zip):
-    - map 25% taller, 10% narrower: 680x410 -> 612x512 (fallback "s": 612x410, height unchanged)
-    - your arrow 50% smaller (TransformScale 33 -> 16.5)
-    - other players white, friends/convoy purple, both with a black border: the dots are
-      single-colour atlas icons, so the border is a slightly bigger black dot drawn under each
-      (new symbolizer, sort_order 179, only in the normal states where the dot colours apply)
-  Writes work\minimap-edit\b10\*.xaml and builds\minimap\UI_10*.zip (fzip_repack: game layout).
+  Minimap build 10, cut from build 09 (builds\minimap\UI_09_steady.zip and
+  UI_09n_steady_northup.zip):
+    - map 25% taller and 10% narrower: 680x410 -> 612x512. The "s" fallback (612x410)
+      keeps the old height, because heights above 380 crashed the old build. 410 has
+      been fine; 512 is new ground.
+    - your arrow at half size (TransformScale 33 -> 16.5)
+    - other players white, friends/convoy purple, both with a black border. The dots are
+      single-colour atlas icons with no outline of their own, so the border is a slightly
+      bigger black dot drawn underneath (new symbolizer, sort_order 179). It only shows in
+      the normal states where those dot colours apply; eliminator, hide and seek and
+      copter mode get a transparent one.
+  Working copies go to work\minimap-edit\b10\, the zips to builds\minimap\UI_10*.zip,
+  repacked by fzip_repack.py so they keep the game's own layout.
   powershell -File tools\make_minimap_10.ps1
 #>
 $ErrorActionPreference = 'Stop'
@@ -19,12 +25,14 @@ New-Item -ItemType Directory -Force $W | Out-Null
 $annaEntry = 'Controls/HUDAnnaControl.xaml'
 $vehEntry = 'MapProfiles/MapIncludes/MapIncludeHudVehicles.xml'
 
+# Reading the game's zips with .NET is fine. Writing one back with it is what crashes the
+# game (no 4096-byte alignment), so every zip goes out through fzip_repack at the end.
 function Get-Entry([string]$zip, [string]$entry, [string]$to) {
     $z = [IO.Compression.ZipFile]::OpenRead($zip)
     try { $in = $z.GetEntry($entry).Open(); $fs = [IO.File]::Create($to); try { $in.CopyTo($fs) } finally { $fs.Close(); $in.Close() } } finally { $z.Dispose() }
 }
 
-# --- map size (per base: rotating 09, north-up 09n)
+# map size, once per base: rotating 09 and north-up 09n
 foreach ($v in @(@('09_steady', ''), @('09n_steady_northup', 'n'))) {
     $src = Join-Path $W "anna_$($v[1])base.xaml"
     Get-Entry (Join-Path $B "UI_$($v[0]).zip") $annaEntry $src
@@ -32,10 +40,10 @@ foreach ($v in @(@('09_steady', ''), @('09n_steady_northup', 'n'))) {
     $t = Edit-Exact $t '<System:Double x:Key="A_Double_Map_Width">680</System:Double> <!-- Rectangular 400x300 map (was 300x300 square). -->' '<System:Double x:Key="A_Double_Map_Width">612</System:Double> <!-- VCCC 10: -10% (680 -> 612); stock 300 -->'
     $tall = Edit-Exact $t '<System:Double x:Key="A_Double_Map_Height">410</System:Double> <!-- VCCC 08: +20% (342 -> 410); vibecheckUI was 342, stock 300 -->' '<System:Double x:Key="A_Double_Map_Height">512</System:Double> <!-- VCCC 10: +25% (410 -> 512); above the 380 that crashed in the old minimap chat, 410 was fine -->'
     Save-GameText $src (Join-Path $W "HUDAnnaControl_10$($v[1]).xaml") $tall
-    Save-GameText $src (Join-Path $W "HUDAnnaControl_10$($v[1])s.xaml") $t   # fallback: height stays 410
+    Save-GameText $src (Join-Path $W "HUDAnnaControl_10$($v[1])s.xaml") $t   # "s" fallback: narrower only, height stays 410
 }
 
-# --- icons (same file for both)
+# icons: one edited MapIncludeHudVehicles goes into all four zips
 $vsrc = Join-Path $W 'veh_base.xml'
 Get-Entry (Join-Path $B 'UI_09_steady.zip') $vehEntry $vsrc
 $t = Read-GameText $vsrc
@@ -66,6 +74,10 @@ $others = @'
                     <NotFilter tag="game_state" value="copter_mode" />
                 </AndFilter>
 '@
+# Border colour and size per player: black, and a few units bigger than the dot it sits
+# under (21.5 over the friends' 16.5, 10.5 over everyone else's 7.33). Anyone outside
+# those filters gets the transparent default. Here-strings come out with the .ps1's own
+# line endings, hence the -replace to match the game file's.
 $res = @"
         <!-- VCCC 10: black border = a slightly bigger black dot under each player dot (normal states only) -->
         <Resource Key="vccc_remote_border_black" r="0" g="0" b="0" a="255" />
@@ -105,7 +117,7 @@ $sym = @'
 $t = Edit-Exact $t ('    <Group name="vehicle_player_remote_plain">' + $nl) ('    <Group name="vehicle_player_remote_plain">' + $nl + $sym)
 Save-GameText $vsrc (Join-Path $W 'MapIncludeHudVehicles_10.xml') $t
 
-# --- zips
+# zips: (base, output, which HUDAnnaControl goes in)
 $veh = Join-Path $W 'MapIncludeHudVehicles_10.xml'
 $jobs = @(
     @('UI_09_steady.zip', 'UI_10_tall.zip', 'HUDAnnaControl_10.xaml'),

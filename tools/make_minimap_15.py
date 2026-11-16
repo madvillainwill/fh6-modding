@@ -1,25 +1,26 @@
 """Minimap build 15: build 14 rebased onto the CURRENT game files.
 
 The VCCC UI.zip was cut from a pre-Drift-Attack UI.zip and shipped whole, so every
-other file in it was an old copy: with it installed the Drift Attack rivals HUD
-(chevrons, clipping-zone multiplier), new evolving-world roads on the maps and
-other 11-03/11-05 changes were missing. tools/classify_zip_diff.py sorted the 52
-differing entries; this keeps only our real edits:
+other file in it was an old copy. With it installed, the Drift Attack rivals HUD
+(chevrons, clipping-zone multiplier), the new evolving-world roads on the maps and
+the rest of the 11-03/11-05 changes were simply missing. tools/classify_zip_diff.py
+sorted the 52 differing entries, and this keeps only our real edits:
 
   KEEP   our whole copy (stock didn't change these, or we rewrote them):
          HUDAnnaControl, MapIncludeHudVehicles, Shared_LoadingScreens, Loading.xaml,
          Global_Controls, Shared_FeaturedLiveTile, A_LiveryVinylSelect
-  PATCH  current stock + only our hunks: HUD margins (InfoFeed, Radio, A_Hud),
+  PATCH  current stock plus only our hunks: HUD margins (InfoFeed, Radio, A_Hud),
          purple ForzaLink/chat colours, red GPS route, pink evolving-world roads,
          level-3 map tiles (BrioHud FogOfWar + SharedResources hud), full-window
          welcome video (A_Splash), reward preview thumbnail
-  STOCK  everything else (old copies)
+  STOCK  everything else (the old copies go)
 
-Output zips use the stock UI.zip as the layout source (fzip_repack), so entry
-order/dates/alignment are the current game's.
+The stock UI.zip is the layout source for fzip_repack, so entry order, dates and
+4096-byte alignment are the current game's, not whatever the old build had.
 
-Also writes the minimap's 28 changed Anthem.zip textures as loose files
-(--loose-textures DIR) so the mod no longer needs a whole stale Anthem.zip.
+--loose-textures also writes the minimap's 28 changed Anthem.zip textures into both
+minimap mods as loose files. A mediapc zip replaces the stock one outright, so this
+is what lets the mods drop their whole (stale) Anthem.zip.
 
 python -I tools/make_minimap_15.py [--stock <game>/media/UI.zip] [--loose-textures]
 """
@@ -47,6 +48,9 @@ KEEP = ['Controls/HUDAnnaControl.xaml',
         'Resources/Anthem/Shared_FeaturedLiveTile.xaml',
         'Scenes/Anthem/A_LiveryVinylSelect.xaml']
 
+# entry -> keep(stock_lines, mod_lines), asked once per differing hunk. ALL: every
+# difference in that file is ours. The others pick our hunks out by a marker, because
+# the old copy also differs from stock wherever the game changed things since.
 ALL = lambda s, m: True
 PATCH = {
     'Controls/HUDInfoFeedControl.xaml': ALL,
@@ -61,13 +65,15 @@ PATCH = {
     'MapProfiles/MapIncludes/MapIncludeHudRoads.xml': lambda s, m: any('color_evolving_world' in l for l in s),
     'MapProfiles/MapIncludes/MapIncludeMainRoads.xml': lambda s, m: any('color_evolving_world' in l for l in s),
 }
-# hunks each patch must apply (guards against the game changing these files again)
+# Exact hunk counts where we know them. If the game reshuffles one of these files again
+# the count drifts and the build stops, instead of quietly dropping one of our edits.
 EXPECT = {'MapProfiles/MapIncludes/MapIncludeColorblindModeDefault.xml': 1, 'Resources/Anthem/Global_Colors.xaml': 1,
           'Resources/Anthem/Shared_RewardPreview.xaml': 2, 'MapProfiles/MapProfileBrioHud.xml': 1,
           'MapProfiles/MapIncludes/MapIncludeHudRoads.xml': 1, 'MapProfiles/MapIncludes/MapIncludeMainRoads.xml': 1}
 
 
 def split(raw):
+    """bytes -> (had BOM, newline, lines), so the result can be written back the way stock had it."""
     bom = raw.startswith(b'\xef\xbb\xbf')
     text = raw.decode('utf-8-sig')
     nl = '\r\n' if '\r\n' in text else '\n'
@@ -75,6 +81,9 @@ def split(raw):
 
 
 def patch(stock_raw, mod_raw, keep):
+    """Current stock with only our hunks laid over it, from a line diff of stock against
+    our old copy. A hunk goes in only if keep() says it's ours; whitespace-only differences
+    stay stock. Returns (bytes, hunks used)."""
     bom, nl, s = split(stock_raw)
     _, _, m = split(mod_raw)
     out, used = [], 0
@@ -121,7 +130,7 @@ def main():
                 except SystemExit:
                     raise
                 except Exception:
-                    pass                                     # stock doesn't strict-parse either
+                    pass                                     # stock doesn't strict-parse either, so we can't hold ours to it
             p = os.path.join(W, dst + '__' + n.replace('/', '__'))
             with open(p, 'wb') as f:
                 f.write(data)
@@ -139,6 +148,7 @@ def main():
             z = zipfile.ZipFile(az)
             n_out = 0
             for i in z.infolist():
+                # only textures that differ from current stock go out loose
                 if i.filename in ref.namelist() and z.read(i) == ref.read(i.filename):
                     continue
                 if i.filename not in ref.namelist():

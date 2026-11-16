@@ -1,15 +1,14 @@
-"""Build VCCC-SkillHUD: the skill-chain popup in one fixed slot.
+"""Build VCCC-SkillHUD: the skill-chain popup stays put in one slot.
 
-Stock behaviour: each new skill slides up into view (+-64 px) and the old one
-slides out, and the whole score block wobbles (NoiseOffset rotate/translate).
-This version keeps everything in place:
-  * skill entries cross-fade in their slot instead of sliding (the entry that is
-    no longer active fades out),
-  * the chain score / multiplier don't bounce in from below,
-  * the score block doesn't shake (scale pulse when points land is kept).
+Stock, each new skill slides up into view (+-64 px) while the old one slides out,
+and the whole score block wobbles on top of that (NoiseOffset rotate/translate).
+Lively for one skill, seasick by the twentieth. Here everything stays in place:
+skill entries cross-fade in their slot instead of sliding (the outgoing one fades
+out), the chain score and multiplier don't bounce in from below, and the score
+block doesn't shake. The scale pulse when points land stays.
 
 Only TranslateTransform.Y animations that use the slide offsets are touched, so
-the chain-cancel "fall" and the final-score pop are as stock.
+the chain-cancel "fall" and the final-score pop are exactly as stock.
 
 Usage: python -I tools/make_skillhud.py <stock UI.zip> <out .xaml>
 """
@@ -38,6 +37,9 @@ def target(attrs):
 
 
 def fix_board(board, log):
+    """One storyboard: flatten the slide keyframes to 0, and where a panel was being
+    pushed out of view, hide it in place instead. Animated exits become a cross-fade with
+    the other panel; single-keyframe ones just go to opacity 0."""
     key = BOARD.match(board).group('key')
     # opacity animations already in this storyboard, per target
     has_opacity = {target(m.group('attrs')) for m in BLOCK.finditer(board) if OPROP in m.group('attrs')}
@@ -93,7 +95,8 @@ def build(src):
     log = []
     text = BOARD.sub(lambda m: fix_board(m.group(0), log), src)
 
-    # no wobble on the score block
+    # No wobble on the score block. The transforms stay, just unbound, so anything that
+    # addresses TransformGroup children by index still lands on the right one.
     noise = ('<RotateTransform Angle="{HUDDataBinding NoiseOffsetAngle}"/>',
              '<TranslateTransform X="{HUDDataBinding NoiseOffsetX}" Y="{HUDDataBinding NoiseOffsetY}"/>')
     for n in noise:

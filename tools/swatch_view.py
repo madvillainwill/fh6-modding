@@ -1,5 +1,11 @@
-"""Render a region of a BC7 swatchbin to PNG (RGB over a checkerboard | alpha), via ffmpeg.
-Blocks this repo's decoder doesn't handle (multi-subset modes) show magenta.
+"""Render a region of a BC7 swatchbin to PNG via ffmpeg: RGB over a grey checkerboard
+on the left, alpha as greyscale on the right.
+
+Modes bc7.py decodes properly (4-6) come out exact. Multi-subset blocks (modes 0-3
+and 7) are filled with their mean endpoint colour, right for flat blocks and a rough
+guess on edges. Anything else, i.e. a reserved mode-8 block, shows magenta.
+
+It works in whole 4x4 blocks, so keep x, y, w and h multiples of 4.
 
 python -I tools/swatch_view.py <file.swatchbin> <x> <y> <w> <h> <out.png> [--scale N]
 """
@@ -15,6 +21,8 @@ import bc7  # noqa: E402
 
 
 def decode_region(data, x, y, w, h):
+    """(h, w, 4) RGBA for a block-aligned region of a single-level sheet whose 16-byte
+    blocks run row-major after the 140-byte header."""
     W = struct.unpack_from('<I', data, 76)[0]
     px = data[140:]
     out = np.zeros((h, w, 4), np.uint8)
@@ -25,7 +33,7 @@ def decode_region(data, x, y, w, h):
             blk = bc7.decode_block(px[o:o + 16])
             if blk is None:
                 blk = bc7.approx_block(px[o:o + 16])
-            if blk is None:
+            if blk is None:                   # reserved mode: magenta, so nobody mistakes it for art
                 blk = np.zeros((4, 4, 4), np.uint8)
                 blk[..., 0] = 255; blk[..., 2] = 255; blk[..., 3] = 255
             out[by * 4 - y:by * 4 - y + 4, bx * 4 - x:bx * 4 - x + 4] = blk
@@ -33,6 +41,7 @@ def decode_region(data, x, y, w, h):
 
 
 def to_png(rgba, path, scale=1):
+    """Composite over 8-px checks | 4-px white gap | alpha, scaled up nearest-neighbour."""
     h, w = rgba.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w]
     chk = np.where(((yy // 8) + (xx // 8)) % 2, 90, 150)[..., None].astype(float)

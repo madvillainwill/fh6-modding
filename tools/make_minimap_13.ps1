@@ -1,11 +1,14 @@
 <#
 .SYNOPSIS
-  Builds minimap build 13 from build 12 (UI_12_sharp / UI_12n_sharp_northup):
-    map 612x512 -> 551x614 (another -10% wide, +20% tall)
+  Minimap build 13, from build 12 (UI_12_sharp / UI_12n_sharp_northup):
+    map 612x512 -> 551x614 (another 10% narrower, 20% taller)
     your arrow 16.5 -> 13.2 (-20%)
-    other players 7.33 -> 5.5 (-25%), border dot 10.5 -> 6.5 (thin)
+    other players 7.33 -> 5.5 (-25%), their border dot 10.5 -> 6.5 (thin)
     friends/convoy stay 16.5, border dot 21.5 -> 18 (thin)
-  Fallback "s": same, but height kept at 512 (UI_13s / UI_13ns).
+  The border is just a bigger black dot under each player dot (build 10), so its
+  thickness is the size difference between the two.
+  "s" fallback: the same, but the height stays 512 (UI_13s / UI_13ns), in case 614 is
+  a step too far.
   powershell -File tools\make_minimap_13.ps1
 #>
 $ErrorActionPreference = 'Stop'
@@ -22,6 +25,7 @@ function Get-Entry([string]$zip, [string]$entry, [string]$to) {
     try { $in = $z.GetEntry($entry).Open(); $fs = [IO.File]::Create($to); try { $in.CopyTo($fs) } finally { $fs.Close(); $in.Close() } } finally { $z.Dispose() }
 }
 
+# map size per base; $t (width only) becomes the "s" fallback
 foreach ($v in @(@('UI_12_sharp.zip', ''), @('UI_12n_sharp_northup.zip', 'n'))) {
     $src = Join-Path $W "anna_$($v[1])base.xaml"
     Get-Entry (Join-Path $B $v[0]) $annaEntry $src
@@ -32,6 +36,8 @@ foreach ($v in @(@('UI_12_sharp.zip', ''), @('UI_12n_sharp_northup.zip', 'n'))) 
     Save-GameText $src (Join-Path $W "HUDAnnaControl_13$($v[1])s.xaml") $t
 }
 
+# icons: one edited copy for all four zips. Each size value occurs exactly once in the
+# file, so Edit-Exact can find the bare <Value> lines by number alone.
 $vsrc = Join-Path $W 'veh_base.xml'
 Get-Entry (Join-Path $B 'UI_12_sharp.zip') $vehEntry $vsrc
 $t = Read-GameText $vsrc

@@ -1,11 +1,14 @@
-"""Minimap build 17 from build 16 (all four variants): crisp roads up close, map art at speed.
+"""Minimap build 17 from build 16, all four variants: crisp roads up close, map art at speed.
 
-The map art (level-3 tiles, the most detailed the game ships) is ~4x stretched at
-our close zoom, so it looks soft. The game's own HUD map draws no art, just vector
-roads. Build 17 does both: the art layer gets a VisibleRange on the minimap camera
-distance (same scale as A_Double_MiniMap_MinDistance/MaxDistance in HUDAnnaControl:
-262.5 slow ... 328 fast), so slow = crisp roads only, and the art fades in as the
-speed zoom pulls out.
+The map art (level-3 tiles, the most detailed the game ships) is stretched about 4x
+at our close zoom, so it looks soft. The game's own HUD map skips the art and draws
+vector roads only. Build 17 does both: the art layer gets a VisibleRange on the
+minimap camera distance, so at low speed you get crisp roads only and the art
+fades in as the speed zoom pulls the camera out.
+
+That distance is on the same scale as A_Double_MiniMap_MinDistance/MaxDistance in
+HUDAnnaControl (262.5 slow ... 328 fast since build 11), which is why the defaults
+sit between the two: art starts at 295 and is full by 322.
 
 python -I tools/make_minimap_17.py [--from 295] [--full 322]
 """
@@ -29,6 +32,9 @@ RES_ANCHOR = '            <Resource Key="symbolizer_track_route" type="line_colo
 
 
 def build(src, a):
+    """Hang a VisibleRange off the level-3 tiles texture and define it next to the
+    track-route resource. Fades in between min_distance and min_fade_distance; the
+    zeros on the far side mean no far cut-off."""
     nl = '\r\n' if '\r\n' in src else '\n'
     t = src.replace('\r\n', '\n')
     if t.count(TEX) != 1 or t.count(RES_ANCHOR) != 1:

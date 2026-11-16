@@ -1,11 +1,14 @@
 <#
 .SYNOPSIS
-  Builds minimap build 12 from build 11: the minimap's map background uses the pause map's
-  tile level 3 (8x8 tiles, streamed on demand: twice the resolution) instead of level 2 (4x4),
-  so the zoomed-in minimap stops looking pixelated. MapProfiles\MapProfileBrioHud.xml:
+  Minimap build 12, from build 11: the minimap's map background uses the pause map's tile
+  level 3 (8x8 tiles, streamed on demand, twice the resolution) instead of level 2 (4x4),
+  so the zoomed-in minimap stops looking pixelated. In MapProfiles\MapProfileBrioHud.xml:
     <Texture resource_key="background_textures_2"/>  -> background_textures_3_load_on_demand
     <Tiles resource_key="background_tiles_2"/>       -> background_tiles_3
-  (both defined in MapIncludes\MapIncludeSharedResources.xml; MapProfileBrioPause.xml uses them).
+  Both already exist in MapIncludes\MapIncludeSharedResources.xml for MapProfileBrioPause.xml,
+  so nothing new has to be defined. Level 3 is the most detailed the game ships; anything
+  sharper means generating a level 4 ourselves.
+  The edited profile is the same for all four variants: built once, dropped into each zip.
   powershell -File tools\make_minimap_12.ps1
 #>
 $ErrorActionPreference = 'Stop'

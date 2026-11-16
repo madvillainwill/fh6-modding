@@ -1,15 +1,17 @@
 """VCCC-NameTags: calmer player name tags above cars (AR_OpponentLabel.xaml).
 
-  * see-through: the whole tag at --opacity (stock fades it itself; this multiplies)
-  * smaller: tag drawn at --scale (stock 1.3)
-  * name-only in free roam: the level / prestige boxes, the right-hand box and the
-    badge are hidden while CarLabelSessionMode is Freeroam (races and playground
-    games keep them: they can show positions / teams)
-  * floated up by --lift units with a thin neon-pink leader line from the stock
-    pointer arrow down to where it used to point (the car), ending in a small dot
+See-through: the whole tag at --opacity. Stock already fades tags on its own; this
+multiplies on top. Smaller: drawn at --scale (stock 1.3).
 
-Built from the current game's UI.zip copy, so it stays current; no other mod
-ships this file.
+Name only in free roam: the level/prestige boxes, the right-hand box and the badge
+hide while CarLabelSessionMode is Freeroam. Races and playground games keep them,
+since there they can show positions and teams.
+
+Floated up by --lift units, with a thin neon-pink leader line from the stock pointer
+arrow down to where it used to point (the car), ending in a small dot.
+
+Built from the game's own copy in UI.zip, so a rerun after an update picks up
+whatever changed. No other mod ships this file.
 
 python -I tools/make_nametags.py [--opacity 0.45] [--scale 0.64] [--lift 70] [--line '#FFFF2BD6']
 """
@@ -22,10 +24,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STOCK = r'E:\XBOX\Forza Horizon 6\Content\media\UI.zip'
 ENTRY = 'Scenes/Anthem/AR_OpponentLabel.xaml'
 OUT = os.path.join(ROOT, 'mods', 'VCCC-NameTags', 'mediapc', 'UI', 'Scenes', 'Anthem', 'AR_OpponentLabel.xaml')
-ARROW_TIP = -60   # approx. y of the stock pointer arrow's tip below the label grid (its image spans -80..+84)
+ARROW_TIP = -60   # roughly where the stock pointer arrow's tip sits below the label grid (its 164-unit image spans -80..+84)
 
 
 def once(t, old, new, what):
+    """Replace exactly one occurrence, or stop: a changed stock file should fail loudly."""
     n = t.count(old)
     if n != 1:
         raise SystemExit(f'{what}: expected 1 match, found {n}')
@@ -33,6 +36,8 @@ def once(t, old, new, what):
 
 
 def freeroam_hidden(kind, indent):
+    """A <kind.Style> that collapses the element in free roam. Style triggers lose to local
+    values, so this only works where nothing sets Visibility on the element itself."""
     return (f'{indent}<{kind}.Style>\n'
             f'{indent}    <Style TargetType="{{x:Type {kind.split(":")[-1] if ":" not in kind else kind}}}">\n'
             f'{indent}        <Style.Triggers>\n'
@@ -48,7 +53,7 @@ def build(t, a):
     t = once(t, '            <ScaleTransform ScaleX="1.3"\n                            ScaleY="1.3" />',
              f'            <ScaleTransform ScaleX="{a.scale}"\n                            ScaleY="{a.scale}" /> <!-- VCCC-NameTags: smaller (stock 1.3) -->', 'scale')
 
-    # see-through + lifted: the content grid (its Style only collapses it in Rivals)
+    # see-through + lifted, on the content grid (its own Style only collapses it in Rivals, so no conflict)
     t = once(t, '        <Grid>\n            <FrameworkElement.Style>\n                <Style TargetType="Grid">',
              f'        <Grid Opacity="{a.opacity}"> <!-- VCCC-NameTags: see-through, floated {a.lift} up -->\n'
              f'            <Grid.RenderTransform>\n'
@@ -63,7 +68,8 @@ def build(t, a):
     t = once(t, '                            <Control Template="{StaticResource A_ControlTemplate_CarLabel_RightBox}"\n                                     x:Name="RightBox" />',
              '                            <Control Template="{StaticResource A_ControlTemplate_CarLabel_RightBox}"\n                                     x:Name="RightBox">\n'
              + freeroam_hidden('Control', '                                ') + '                            </Control>', 'right box')
-    # the badge's own Decorator sets Visibility locally (which would beat a style trigger): wrap it instead
+    # The badge's own Decorator sets Visibility locally, which beats any style trigger,
+    # so wrap the badge in a fresh Decorator and hide that instead.
     badge = ('                                        <local:PlayerAdornmentControl Margin="4,0,0,0" \n'
              '                                                                      Style="{StaticResource A_Style_PlayerAdornmentControl_CarLabel}"\n'
              '                                                                      BadgeId="{Binding UserProfile.BadgeId}"/>')

@@ -1,12 +1,15 @@
-"""Minimap build 19 from build 18 (all four variants): other cars fade out with distance.
+"""Minimap build 19 from build 18, all four variants: other cars fade out with distance.
 
-The game stops drawing other cars on the minimap well before the (tall, tilted)
+The game stops drawing other cars on the minimap well short of the (tall, tilted)
 map's top edge, and they just pop off. Nothing in the map files sets that cut-off,
-so instead the remote-player dots (and their black borders and link-skill rings)
-get a VisibleRange that fades them out with distance from the minimap camera
-(same distance scale as build 17's art switch; the camera sits ~262-328 back from
-your car at 60 degrees, so a car ~100 m ahead is ~330 away, ~250 m ahead ~470).
-Visible fully up to --fade-from, gone by --fade-to.
+so we can't move it. Instead the remote-player dots, their black borders and their
+link-skill rings get a VisibleRange that fades them out with distance from the
+minimap camera, so they fade rather than pop, as long as --fade-to comes before
+the game's own cut-off.
+
+Same distance scale as build 17's art switch. The camera sits ~262-328 back from
+your car at 60 degrees, so a car ~100 m ahead is ~330 away and one ~250 m ahead
+~470. Fully visible up to --fade-from, gone by --fade-to.
 
 python -I tools/make_minimap_19.py [--fade-from 340] [--fade-to 440]
 """
@@ -29,6 +32,10 @@ VR = '<VisibleRange resource_key="vccc_remote_visible_range" />'
 
 
 def build(t, a):
+    """Define the range next to vccc_local_player_dot_colour, then add it to the three
+    symbolizers of the remote-player group (dot, border, link ring). The search stops at
+    the sort_order 182 symbolizer, so nothing past that group picks it up. Watch the
+    naming: max_fade_distance is where the fade starts, max_distance where it's gone."""
     anchor = '        <Resource Key="vccc_local_player_dot_colour" r="0" g="0" b="0" a="128" />\n'
     if t.count(anchor) != 1:
         raise SystemExit('resource anchor not found')

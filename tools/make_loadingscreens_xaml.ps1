@@ -1,22 +1,27 @@
 ﻿<#
 .SYNOPSIS
   Builds mods\VCCC-LoadingScreens\mediapc\UI\Scenes\Anthem\Loading.xaml from the copy inside
-  VCCC-Minimap's UI.zip (which already has the VCCC loading edits: full-window video, logo
+  VCCC-Minimap's UI.zip (which already carries the VCCC loading edits: full-window video, logo
   spinner in the corner).
 
-  Why: the loading scene has three backgrounds (Loading.xaml visual states). Normal loads
-  use A_CyclingLoadingBackgrounds (panning stills from Data_Bound\Anthem\LoadingScreens), boxed
-  in the HUD-scaled scene. Only season transitions use A_VideoLoadingBackgrounds (the
-  pgc36xx_loading videos). So the replaced videos almost never showed. This makes the cycling
-  background play pgc3600_loading_1.bk2 (VCCC-LoadingScreens' copy of the welcome video)
-  full-window, looping, with a fixed-source MediaElement: the same pattern the game's own
-  loading spinner uses (Shared_LoadingScreens.xaml, Source="game:/Media/UI/Videos/...").
+  Why it exists: the loading scene has three backgrounds, picked by Loading.xaml's visual
+  states. Normal loads use A_CyclingLoadingBackgrounds (panning stills from
+  Data_Bound\Anthem\LoadingScreens, boxed in the HUD-scaled scene). Only season transitions
+  use A_VideoLoadingBackgrounds, the pgc36xx_loading videos. So the videos we replaced
+  almost never got any screen time. This points the cycling background at
+  pgc3600_loading_1.bk2 (VCCC-LoadingScreens' copy of the welcome video), full-window and
+  looping, through a MediaElement with a fixed Source: the same trick the game's own loading
+  spinner uses (Shared_LoadingScreens.xaml, Source="game:/Media/UI/Videos/...").
 
-  Also adds "vibecheck tips": one line at a time in the bottom-left corner over the video,
-  cycling every -TipSeconds (the game itself has no tip list: its loading screens show your
-  stats). Edit -Tips to change them; keep each short (one line) and avoid & < > ".
+  Also adds vibecheck tips: one line at a time in the bottom-left corner over the video,
+  changing every -TipSeconds. The game has no tip list to borrow; its loading screens show
+  your stats instead. Edit -Tips to change them. Keep each to one short line and stay away
+  from & < > " since they go straight into a XAML attribute. The whole cycle (tips x
+  -TipSeconds) has to stay under 60 s because the KeyTimes are written as 0:0:ss.ss.
 
-  powershell -File tools\make_loadingscreens_xaml.ps1 [-Tips 'one','two'] [-TipSeconds 7]
+  The game's stat blurbs are hidden unless you pass -ShowStats.
+
+  powershell -File tools\make_loadingscreens_xaml.ps1 [-Tips 'one','two'] [-TipSeconds 7] [-ShowStats]
 #>
 param(
     [string[]]$Tips = @(
@@ -39,7 +44,7 @@ function New-TipsXaml([string[]]$tips, [string]$nl) {
     foreach ($tip in $tips) { if ($tip -match '[&<>"]') { throw "tip has & < > or a double quote: $tip" } }
     $n = $tips.Count
     $period = $n * $TipSeconds
-    $f = { param($s) '0:0:{0:00.00}' -f $s }   # KeyTime as h:m:s, seconds up to 59.99
+    $f = { param($s) '0:0:{0:00.00}' -f $s }   # KeyTime as 0:0:ss.ss, so nothing past 59.99 s
     if ($period -ge 60) { throw "tips cycle must stay under 60 s (now $period s): fewer tips or shorter -TipSeconds" }
     $x = @(
         '                <!-- VCCC-LoadingScreens: vibecheck tips, one at a time, bottom-left (tools\make_loadingscreens_xaml.ps1 -Tips) -->',
@@ -49,6 +54,8 @@ function New-TipsXaml([string[]]$tips, [string]$nl) {
         '                    <StackPanel Orientation="Vertical">',
         '                        <local:FZTextBlock Text="VIBECHECK TIP" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.12" Color="#FFFF2BD6" Margin="0,0,0,8"/>',
         '                        <Grid>')
+    # Every tip runs on the same period: hidden, 0.5 s fade in, hold, 0.5 s fade out, then
+    # hidden until its next turn. Tip i owns slot i, so two are never up at once.
     for ($i = 0; $i -lt $n; $i++) {
         $start = $i * $TipSeconds; $in = $start + 0.5; $hold = $start + $TipSeconds - 0.5; $end = $start + $TipSeconds
         $x += '                            <local:FZTextBlock Text="' + $tips[$i] + '" FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">'
@@ -92,6 +99,8 @@ try {
 
 $t = Read-GameText $out
 $nl = Get-NewLine $t
+# The cycling stills sit inside the LayoutRoot decorator at scene height (the HUD-scaled box).
+# The replacement drops both, so the video fills the window.
 $t = Edit-Regex $t ('(?s)[ \t]*<Decorator Style="\{StaticResource A_Style_FrameworkElement_LayoutRoot\}" >\r?\n' +
     '[ \t]*<Decorator x:Name="A_CyclingLoadingBackgrounds" Visibility="Collapsed" Height="\{StaticResource A_Double_SceneHeight\}" ClipToBounds="True">\r?\n' +
     '[ \t]*<Control Style="\{StaticResource A_Style_Control_CyclingLoadingBackground\}"/>\r?\n' +
@@ -104,7 +113,8 @@ $t = Edit-Regex $t ('(?s)[ \t]*<Decorator Style="\{StaticResource A_Style_Framew
     '            </Grid>' + $nl +
     '        </Decorator>' + $nl)
 if (-not $ShowStats) {
-    # hidden with Opacity, not removed: the scene's storyboards switch its Visibility by name
+    # hidden with Opacity, not removed: the scene's storyboards switch its Visibility by name,
+    # and they'd have nothing to point at
     $t = Edit-Exact $t '<Control x:Name="A_Stats" Style="{StaticResource A_Style_Control_Loading_StatsDisplay}" Visibility="Collapsed" DataContext="{Binding Stats}"/>' '<Control x:Name="A_Stats" Style="{StaticResource A_Style_Control_Loading_StatsDisplay}" Visibility="Collapsed" Opacity="0" DataContext="{Binding Stats}"/> <!-- VCCC-LoadingScreens: stat blurbs hidden (-ShowStats brings them back) -->'
 }
 Save-GameText $out $out $t
