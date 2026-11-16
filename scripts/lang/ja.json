@@ -105,7 +105,7 @@
     "VCCC-Minimap": "vibecheckGPS ミニマップ: 縦長、速度連動ズーム、高速時もマップアート付きのくっきり道路、ForzaLink でピンクに発光。",
     "VCCC-Minimap-NorthUp": "同じミニマップで北を常に上に固定。",
     "VCCC-NameTags": "車の上の名前表示を控えめに: 45% 透過、半分のサイズ、フリーロームでは名前のみ、ピンクの引き出し線。",
-    "VCCC-SkillHUD": "スキルチェーンが定位置に留まり、スライドせずクロスフェード。",
+    "VCCC-SkillHUD": "スキルチェーンを左の列にフィード風で表示。位置は固定でクロスフェード。",
     "VCCC-StartScreenVideo": "スタート画面に vibecheck のウェルカム動画。「続ける」「オプション」は隅に配置。"
   },
   "tip_label": "VIBECHECK ヒント",

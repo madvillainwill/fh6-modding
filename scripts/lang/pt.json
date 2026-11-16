@@ -105,7 +105,7 @@
     "VCCC-Minimap": "Minimapa vibecheckGPS: alto, zoom pela velocidade, estradas nítidas com arte do mapa em alta velocidade, brilho rosa no ForzaLink.",
     "VCCC-Minimap-NorthUp": "O mesmo minimapa com o norte travado no topo.",
     "VCCC-NameTags": "Nomes mais discretos sobre os carros: 45% transparentes, metade do tamanho, só o nome no mundo aberto, linha guia rosa.",
-    "VCCC-SkillHUD": "A cadeia de habilidades fica num lugar só e troca com fade em vez de deslizar pela tela.",
+    "VCCC-SkillHUD": "A cadeia de habilidades vai para a coluna esquerda, estilo feed: fica parada e troca com fade.",
     "VCCC-StartScreenVideo": "Vídeo de boas-vindas vibecheck na tela inicial, com Continuar/Opções no canto."
   },
   "tip_label": "DICA VIBECHECK",

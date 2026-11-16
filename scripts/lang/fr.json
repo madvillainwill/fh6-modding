@@ -105,7 +105,7 @@
     "VCCC-Minimap": "Minicarte vibecheckGPS : haute, zoom selon la vitesse, routes nettes avec le fond de carte à grande vitesse, lueur rose sur ForzaLink.",
     "VCCC-Minimap-NorthUp": "La même minicarte avec le nord fixé en haut.",
     "VCCC-NameTags": "Pseudos plus discrets au-dessus des voitures : 45 % transparents, deux fois plus petits, juste le nom en monde ouvert, ligne de rappel rose.",
-    "VCCC-SkillHUD": "La chaîne de figures reste au même endroit et passe en fondu au lieu de glisser partout.",
+    "VCCC-SkillHUD": "La chaîne de figures passe à gauche, façon fil d'actu : elle reste en place et fond d'une entrée à l'autre.",
     "VCCC-StartScreenVideo": "Vidéo de bienvenue vibecheck sur l'écran titre, Continuer/Options rangés dans le coin."
   },
   "tip_label": "ASTUCE VIBECHECK",

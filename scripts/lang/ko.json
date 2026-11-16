@@ -105,7 +105,7 @@
     "VCCC-Minimap": "vibecheckGPS 미니맵: 세로로 길게, 속도 연동 줌, 고속에서도 지도 아트가 있는 선명한 도로, ForzaLink 시 핑크 발광.",
     "VCCC-Minimap-NorthUp": "같은 미니맵, 북쪽이 항상 위.",
     "VCCC-NameTags": "차 위 이름표를 차분하게: 45% 투명, 절반 크기, 자유 주행에선 이름만, 핑크 지시선.",
-    "VCCC-SkillHUD": "스킬 체인이 한 자리에 머물고, 미끄러지는 대신 크로스페이드.",
+    "VCCC-SkillHUD": "스킬 체인이 왼쪽 열에 피드처럼 표시됩니다. 제자리에서 크로스페이드.",
     "VCCC-StartScreenVideo": "시작 화면에 vibecheck 환영 영상, 계속하기/옵션은 구석으로."
   },
   "tip_label": "VIBECHECK 팁",

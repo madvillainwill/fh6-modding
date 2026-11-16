@@ -8,9 +8,9 @@
     mc:Ignorable="d"
     x:Name="HUDSkillControl"
     x:Class="ForzaUI.HUDSkillControl"
-    Margin="0, 80, 0, 0"
+    Margin="520, 470, 0, 0"
     VerticalAlignment="Top"
-    HorizontalAlignment="Center"
+    HorizontalAlignment="Left"
     DataContext="{x:Null}">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -378,7 +378,7 @@
 
             <Style x:Key="A_Style_StackPanel_Skill" TargetType="{x:Type StackPanel}">
                 <Setter Property="Orientation" Value="Horizontal"/>
-                <Setter Property="HorizontalAlignment" Value="Center"/>
+                <Setter Property="HorizontalAlignment" Value="Left"/>
                 <Setter Property="Margin" Value="8,3"/>
             </Style>
 
@@ -1075,8 +1075,8 @@
         </VisualStateManager.VisualStateGroups>
 
         <Grid Margin="0,44,0,0" VerticalAlignment="Top">
-            <Decorator HorizontalAlignment="Center" VerticalAlignment="Center">
-                <StackPanel x:Name="FinalScore" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" RenderTransformOrigin="0.5,0.5" Orientation="Vertical">
+            <Decorator HorizontalAlignment="Left" VerticalAlignment="Center">
+                <StackPanel x:Name="FinalScore" HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0" RenderTransformOrigin="0.5,0.5" Orientation="Vertical">
                     <local:FZTextBlock Text="{local:Loc RaceFeats.IDS_NewPB}" Style="{StaticResource A_Style_FZTextBlock_Score}" Color="#FFFFFFFE" CapHeight="19" Effect="{StaticResource A_DropShadowEffect_SkillsHud}" Margin="0,24,0,8" 
                                        Visibility="{HUDDataBinding IsPB, Converter={StaticResource A_FZBooleanToVisibilityConverter}}" HorizontalAlignment="Center"/>
                     <local:FZTextBlock Text="{HUDDataBinding FinalScore}" CapHeight="34" Style="{StaticResource A_Style_FZTextBlock_Score}"  Effect="{StaticResource A_DropShadowEffect_SkillsHud}" HorizontalAlignment="Center" Margin="0,0,0,0"
@@ -1112,7 +1112,7 @@
             </local:FZMaterial>
         </Grid>
 
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center"> <!-- vibecheck: left column, feed-style -->
             <Grid x:Name="TopBounds" ClipToBounds="True" Margin="-20,0" RenderTransformOrigin="0.5,0.5"
                   Visibility="{HUDDataBinding HideScores, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}">
                 <Grid.RenderTransform>
@@ -1126,7 +1126,7 @@
 
                 <StackPanel Margin="12,0" Orientation="Vertical" RenderTransformOrigin="0.5,0.5" RenderTransform="{StaticResource A_SkewTransform_HUD_Italics}">
                     <Decorator Style="{StaticResource A_Style_FrameworkElement_SkillSongSpacer}"/>
-                    <StackPanel x:Name="ChainPanel" Orientation="Horizontal" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5" Margin="0,12,0,12">
+                    <StackPanel x:Name="ChainPanel" Orientation="Horizontal" HorizontalAlignment="Left" RenderTransformOrigin="0.5,0.5" Margin="0,12,0,12">
                         <StackPanel.RenderTransform>
                             <TransformGroup>
                                 <ScaleTransform/>

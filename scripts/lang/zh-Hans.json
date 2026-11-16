@@ -105,7 +105,7 @@
     "VCCC-Minimap": "vibecheckGPS 小地图：竖长、随车速缩放、高速时道路清晰并带地图美术、ForzaLink 时粉色发光。",
     "VCCC-Minimap-NorthUp": "同款小地图，北方固定朝上。",
     "VCCC-NameTags": "车顶名牌更低调：45% 透明、一半大小、自由漫游只显示名字、粉色引线。",
-    "VCCC-SkillHUD": "技能连击固定在一个位置，交叉淡入淡出，不再到处滑动。",
+    "VCCC-SkillHUD": "技能连击移到左侧列，信息流风格：位置固定，交叉淡入淡出。",
     "VCCC-StartScreenVideo": "开始界面播放 vibecheck 欢迎视频，“继续”/“选项”收在角落。"
   },
   "tip_label": "VIBECHECK 提示",

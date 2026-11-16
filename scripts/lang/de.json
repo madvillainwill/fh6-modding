@@ -105,7 +105,7 @@
     "VCCC-Minimap": "vibecheckGPS-Minimap: höher, Tempo-Zoom, scharfe Straßen mit Kartengrafik bei hohem Tempo, pinkes Leuchten bei ForzaLink.",
     "VCCC-Minimap-NorthUp": "Dieselbe Minimap, Norden fest oben.",
     "VCCC-NameTags": "Ruhigere Namensschilder über Autos: 45 % durchsichtig, halbe Größe, im Free Roam nur der Name, pinke Verbindungslinie.",
-    "VCCC-SkillHUD": "Die Skill-Kette bleibt an einer Stelle und blendet über, statt herumzurutschen.",
+    "VCCC-SkillHUD": "Die Skill-Kette sitzt links im Feed-Stil: bleibt an einer Stelle und blendet über.",
     "VCCC-StartScreenVideo": "vibecheck-Willkommensvideo im Startbildschirm, Weiter/Optionen in die Ecke gerückt."
   },
   "tip_label": "VIBECHECK-TIPP",
