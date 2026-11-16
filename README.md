@@ -77,6 +77,8 @@ Every build is kept in `builds\` with its hash, so rolling back is just as easy.
 - `tools\watch_game.ps1`: online-safe watcher, grabs Windows crash logs after a session.
 - Testing tip: pick Accessibility first and let "Syncing data…" finish.
 
+## A big thank you
+To the original designers, and everyone who put the scripts, ideas and groundwork out there for the rest of us to learn from: none of this exists without you. I've been at this for a while (I ran my own personal, never-released version of this setup back on Forza Horizon 5), and every one of those first experiments started from something someone else was generous enough to share. This pack is my way of paying that forward. Thank you.
 ## Credits
 These are the mods this collection builds on. They're the authors' work; their pages are worth a visit and an endorsement.
 
