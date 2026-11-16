@@ -115,8 +115,8 @@
   },
   "tip_label": "VIBECHECK-TIPP",
   "tips": [
-    "Drück LINK über der Minimap für ForzaLink. Solange es offen ist, leuchtet der Kartenrand pink.",
-    "Freunde und Konvoi sind lila Punkte auf der Minimap, alle anderen weiß.",
+    "Drück LINK über der Minimap für ForzaLink. Beim Öffnen blitzt die Karte pink auf.",
+    "Andere Spieler sind weiße Punkte auf der Minimap, dein Auto ist der weiße Pfeil.",
     "Online unterwegs? Nimm im Installer das online-Profil: keine DLL-Mods.",
     "Spiel aktualisiert oder repariert? Install-Mods.cmd öffnen, F drücken, die Mods sind zurück.",
     "Irgendwas stimmt nicht? Install-Mods.cmd, K: mit einer Taste zurück zum bewährten Set.",

@@ -115,8 +115,8 @@
   },
   "tip_label": "VIBECHECK 提示",
   "tips": [
-    "按小地图上方的 LINK 打开 ForzaLink。打开时地图边缘会亮起粉色。",
-    "好友和车队在小地图上是紫色圆点，其他人是白色。",
+    "按小地图上方的 LINK 打开 ForzaLink。打开时地图会闪一下粉色。",
+    "其他玩家在小地图上是白点，你的车是白色箭头。",
     "要联机？在安装器里选 online 预设：不含 DLL MOD。",
     "游戏更新或修复过？打开 Install-Mods.cmd 按 F 把 MOD 装回来。",
     "感觉不对劲？Install-Mods.cmd 按 K，一键回到稳定配置。",

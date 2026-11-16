@@ -3,7 +3,8 @@
 Run after tools/make_atmospheremax.py / make_atmospheremax_lite.py. For both
 VCCC-Atmosphere (mods\\AtmosphereMax) and VCCC-Atmosphere-Lite:
 - every bloom line in tracks\\DefaultTrackSettings.xml goes back to the game's own value
-  (the original ran bloom at ~2.4x with 2-3x heavier weights: the washed-out glow);
+  (the original ran bloom at ~2.4x with 2-3x heavier weights: the washed-out glow), and so do
+  LensFlareIntensity / CockpitLensFlareIntensity (original 1.0 / 0.9, stock 0.4);
 - lensflare\\LensFlares.xml is dropped, so the game's flares are back (the original pushed
   flare brightness ~2x and anamorphic streaks up to 4.7x: the solar-flare look).
 Grass, fog, god rays, rain, dust and the rest stay as they are.
@@ -18,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAME = sys.argv[1] if len(sys.argv) > 1 else r'E:\XBOX\Forza Horizon 6\Content'
 TS = os.path.join('media', 'tracks', 'DefaultTrackSettings.xml')
 LF = os.path.join('media', 'lensflare', 'LensFlares.xml')
-TAG = re.compile(r'^\s*<((?:cockpit)?[Bb]loom\w*)\b')
+TAG = re.compile(r'^\s*<((?:[Cc]ockpit)?(?:[Bb]loom\w*|LensFlareIntensity))\b')   # bloom + overall flare strength
 
 
 def read(p):
@@ -27,7 +28,9 @@ def read(p):
 
 
 def main():
-    _, stock = read(os.path.join(GAME, TS))
+    # the game copy is AtmosphereMax's own file while it's installed: prefer the vanilla backup
+    van = os.path.join(ROOT, 'backups', 'vanilla', TS)
+    _, stock = read(van if os.path.exists(van) else os.path.join(GAME, TS))
     stock_lines = [l for l in stock.split('\n') if TAG.match(l)]
     for mod in ('AtmosphereMax', 'AtmosphereMax-Lite'):
         p = os.path.join(ROOT, 'mods', mod, TS)
@@ -50,7 +53,7 @@ def main():
                 os.rmdir(os.path.dirname(lf))
             except OSError:
                 pass
-        print(f'{mod}: {changed} bloom line(s) back to stock; lens flares {"dropped" if gone else "already stock"}')
+        print(f'{mod}: {changed} bloom / flare-strength line(s) back to stock; lens flares {"dropped" if gone else "already stock"}')
 
 
 if __name__ == '__main__':

@@ -115,8 +115,8 @@
   },
   "tip_label": "CONSEJO VIBECHECK",
   "tips": [
-    "Pulsa LINK encima del minimapa para ForzaLink. El borde del mapa brilla en rosa mientras está abierto.",
-    "Amigos y convoy salen como puntos morados en el minimapa; el resto, en blanco.",
+    "Pulsa LINK encima del minimapa para ForzaLink. El mapa destella en rosa al abrirse.",
+    "Los demás jugadores son puntos blancos en el minimapa; tu coche es la flecha blanca.",
     "¿Juegas online? Elige el perfil online en el instalador: sin mods DLL.",
     "¿Juego actualizado o reparado? Abre Install-Mods.cmd y pulsa F para recuperar los mods.",
     "¿Algo va raro? Install-Mods.cmd, K: con una tecla vuelves al set que funciona.",

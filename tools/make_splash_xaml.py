@@ -3,7 +3,8 @@
 The Continue / Options list already sits bottom-left... of the game's 16:9 scene
 box, which on a 21:9 screen floats a quarter of the way in and right over the
 video. This lifts the list out of that box so it hugs the real screen corner,
-and prints the club website small in the bottom-right (--website '' for none).
+and prints the club website small at the bottom centre (--website '' for none; in the
+bottom-right it sat on top of the video's neon badge).
 
 Built from the VCCC-Minimap UI.zip copy (that one already has the full-window
 video), so rebuild after a minimap rebuild.
@@ -42,17 +43,17 @@ def build(t, a):
     moved = '\n'.join(('    ' + l[4:]) if l.startswith('        ') and not l.startswith('            <local:') else l for l in moved.split('\n'))
     extra = (f'            <!-- vibecheck: Continue / Options out of the 16:9 scene box, into the real bottom-left corner -->\n' + moved)
     if a.website:
-        extra += (f'            <!-- vibecheck: club website, small, bottom-right -->\n'
+        extra += (f'            <!-- vibecheck: club website, small, bottom centre, clear of the video corner badge -->\n'
                   f'            <local:FZTextBlock Text="{a.website}" FontFamily="Horizon_D" CapHeight="13" TrackingAdjust="0.08"\n'
-                  f'                               Color="#B3FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom"\n'
-                  f'                               Margin="0,0,{a.margin},{a.margin}" />\n')
+                  f'                               Color="#B3FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom"\n'
+                  f'                               Margin="0,0,0,{a.margin}" />\n')
     return t.replace(LAYOUT_END, LAYOUT_END + extra)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--margin', type=float, default=40, help='screen units from the corner (1 unit ~ 1.48 px at 1600p)')
-    ap.add_argument('--website', default='www.vibecheckcarclub.net', help="shown bottom-right ('' = none); plain text, no & < > \"")
+    ap.add_argument('--website', default='www.vibecheckcarclub.net', help="shown bottom centre ('' = none); plain text, no & < > \"")
     a = ap.parse_args()
     if any(c in a.website for c in '&<>"'):
         raise SystemExit('website text can\'t contain & < > "')

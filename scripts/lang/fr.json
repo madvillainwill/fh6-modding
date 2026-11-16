@@ -115,8 +115,8 @@
   },
   "tip_label": "ASTUCE VIBECHECK",
   "tips": [
-    "Appuie sur LINK au-dessus de la minicarte pour ForzaLink. Le bord de la carte brille en rose tant qu'il est ouvert.",
-    "Amis et convoi apparaissent en points violets sur la minicarte, les autres en blanc.",
+    "Appuie sur LINK au-dessus de la minicarte pour ForzaLink. La carte clignote en rose à l'ouverture.",
+    "Les autres joueurs sont des points blancs sur la minicarte ; ta voiture est la flèche blanche.",
     "Tu joues en ligne ? Prends le profil online dans l'installeur : aucun mod DLL.",
     "Jeu mis à jour ou réparé ? Ouvre Install-Mods.cmd et appuie sur F pour remettre les mods.",
     "Un truc cloche ? Install-Mods.cmd, K : retour à la config sûre en une touche.",

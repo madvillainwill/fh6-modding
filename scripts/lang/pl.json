@@ -115,8 +115,8 @@
   },
   "tip_label": "PORADA VIBECHECK",
   "tips": [
-    "Naciśnij LINK nad minimapą, by otworzyć ForzaLink. Gdy jest otwarty, krawędź mapy świeci na różowo.",
-    "Znajomi i konwój to fioletowe kropki na minimapie, reszta jest biała.",
+    "Naciśnij LINK nad minimapą, by otworzyć ForzaLink. Mapa błyska wtedy na różowo.",
+    "Inni gracze to białe kropki na minimapie, twoje auto to biała strzałka.",
     "Grasz online? Wybierz w instalatorze profil online: bez modów DLL.",
     "Gra zaktualizowana lub naprawiona? Otwórz Install-Mods.cmd i wciśnij F, żeby przywrócić mody.",
     "Coś nie gra? Install-Mods.cmd, K: powrót do sprawdzonego zestawu jednym klawiszem.",
