@@ -37,9 +37,8 @@ THEMES = {
 }
 
 
-# The second wave, from the club's own captures all over the PC (Game Bar, OneDrive
-# screenshots, the FH5 archive). tools/club_shots.py copies the picks into work/club_shots as
-# c<id>.png (ids from the media sweep), so refs are "C:c0175". These share slots with the six
+# The second wave, from more of the club's captures. tools/club_shots.py copies the picks into
+# work/club_shots as c<id>.png (local only, never committed), so refs are "C:c0175". These share slots with the six
 # above: T swaps the files in when you pick one (the game only has six loading videos).
 CLUB = {'C': 'work/club_shots'}
 EXTRA = [

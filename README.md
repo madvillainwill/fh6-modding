@@ -16,7 +16,6 @@ Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibech
 - Car audio overhaul, pinker sunsets, no vignette, a faster boot.
 
 Forza Horizon 6 on PC (Xbox app / Game Pass). Every install backs up what it replaces, so stock is always one key away.
-
 ## Install
 1. Launch FH6 once to the start screen, then quit.
 2. **Code → Download ZIP**, unzip anywhere.
@@ -118,4 +117,4 @@ The installer, the scripts, the rebuilds, the new mods, the videos and the music
 - `builds\`: every minimap build, with hashes
 - `snapshots\`: manifests of the game folder, to spot what an update changed
 - `notes\`: findings, file formats and the last confirmed-good setup
-- `docs\`: screenshots and a music preview
+- `docs\`: the menu screenshot and a music preview

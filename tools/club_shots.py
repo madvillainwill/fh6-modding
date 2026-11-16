@@ -1,7 +1,7 @@
 """Gathers the shots the second-wave themes use into work/club_shots, as c<id>.png.
 
-The ids come from the media sweep (work/media_scan/candidates.json: every Forza capture
-found on the PC, numbered the way its contact sheets show them). Copies, never moves;
+The ids come from a local index of screenshots (work/media_scan/candidates.json, numbered
+the way its contact sheets show them; stays on your machine). Copies, never moves;
 non-PNG sources get converted. --sheets also draws one preview per theme, a row per
 group, so you can check a storyboard reads right before spending 1.5 h rendering it.
 
