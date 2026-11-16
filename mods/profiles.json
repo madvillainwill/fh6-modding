@@ -19,6 +19,11 @@
       "except": ["@dll"]
     },
     {
+      "name": "silver",
+      "summary": "Everything, monochrome: silver accents on black glass (DarkMode, minimap, name tags, loading logo). Offline (DLLs included).",
+      "mods": ["*", "VCCC-DarkMode-Silver", "VCCC-Minimap-Silver", "VCCC-NameTags-Silver", "VCCC-LoadingLogo-Silver"]
+    },
+    {
       "name": "known-good",
       "summary": "The set that ran crash-free on 2026-11-15 (current builds of each). Back to safe in one key.",
       "mods": ["VCCC-DarkMode", "VCCC-Minimap", "AtmosphereMax", "RosySunsets", "NoVignette", "FastStartup",

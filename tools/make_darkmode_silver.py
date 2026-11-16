@@ -1,0 +1,89 @@
+"""Builds mods/VCCC-DarkMode-Silver: DarkMode-Dim in monochrome. Silver, steel and black.
+
+Same files as VCCC-DarkMode-Dim (dark glass, dimmed picture tiles, player list on the left,
+white sliders), with the palette recoloured in Global_Colors.xaml:
+- accent colours used for text, icons, outlines and spinners (pink, lime, yellow, cyan,
+  the orange tile highlight, teal titles...) become bright silver;
+- coloured highlight *backgrounds* that carry white text (selected tile, title icons,
+  acrylic headers...) become dark steel, so the text stays readable;
+- colours that mean something stay: car classes, team colours, stat up/down, auction
+  status, seasons, the expansion and partner branding.
+Plain colour swaps only, no Saturation or other effects (that's what crashed Options once).
+Rerun after tools/make_darkmode_dim.ps1.
+
+python -I tools/make_darkmode_silver.py
+"""
+import json
+import os
+import re
+import shutil
+import xml.dom.minidom
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, 'mods', 'VCCC-DarkMode-Dim', 'mediapc')
+DST = os.path.join(ROOT, 'mods', 'VCCC-DarkMode-Silver')
+COLORS = os.path.join('mediapc', 'UI', 'Resources', 'Anthem', 'Global_Colors.xaml')
+
+SILVER = 'D8DCE1'        # bright silver: text, icons, outlines, spinners
+SILVER_MID = 'A3AAB3'    # mid silver: edges, secondary accents
+STEEL = '4E545C'         # dark steel: highlight backgrounds under white text
+STEEL_DEEP = '2B2F34'    # near-black steel: the old dark blue / purple base tones
+
+MAP = {
+    SILVER: ['H_Color_Primary_Pink', 'H_Color_Primary_Yellow', 'H_Color_Primary_LightBlue', 'H_Color_Primary_Green',
+             'H_Color_Secondary_Positive', 'A_Color_Tile_LiveText', 'A_Color_HUD_AlternateText', 'A_Color_HUD_RadioAlternateText',
+             'A_Color_PostRace_ARUI_Title', 'A_Color_Bucketlist_Text', 'A_Color_Cutscene_Subtitle_Foreground', 'A_Color_DNF_Foreground',
+             'A_Color_Tile_Text_Alternate', 'A_Color_Fans_Text', 'A_Color_QuickChat_Activated', 'A_Color_LoadingSpinner_Default',
+             'A_Color_LoadingSpinner_Dark', 'A_Color_Tile_Text_Alternate_Eliminator', 'A_Color_SmallTile_Icon', 'A_Color_Accessibility'],
+    SILVER_MID: ['A_Color_Acrylic_HighlightEdge', 'A_Color_Acrylic_PostRaceEdge', 'A_Color_Acrylic_HeaderPanelEdge',
+                 'A_Color_ScreenTitle_Background', 'A_Color_Acrylic_Fans'],
+    STEEL: ['A_Color_ScreenTitle_IconBackground', 'A_Color_Infographics_Background', 'A_Color_Tile_FloatingIcon_Background',
+            'A_Color_Tile_Selected', 'A_Color_TileSelected_Background', 'A_Color_Opaque_Highlight', 'A_Color_Acrylic_Highlight',
+            'A_Color_Tile_AlternateBackground', 'A_Color_Acrylic_PostRace', 'A_Color_Acrylic_HeaderPanel',
+            'A_Color_SeasonEvent_IncompleteBackground', 'A_Color_AuctionHouse_CarInGarageBackground', 'A_Color_Interaction_Activated'],
+    STEEL_DEEP: ['H_Color_Primary_Blue', 'H_Color_Primary_Purple'],
+}
+
+
+def recolour(t):
+    done = []
+    for rgb, keys in MAP.items():
+        for k in keys:
+            pat = re.compile(r'(<Color\s+x:Key="' + re.escape(k) + r'">#)([0-9A-Fa-f]{2})?([0-9A-Fa-f]{6})(</Color>)')
+            m = pat.search(t)
+            if not m:
+                raise SystemExit(f'{k} not found in Global_Colors')
+            alpha = m.group(2) or ''
+            t = t[:m.start()] + m.group(1) + alpha + rgb + m.group(4) + t[m.end():]
+            done.append(k)
+    return t, done
+
+
+def main():
+    keep = {'README.md', 'mod.json'}
+    if os.path.isdir(DST):
+        for n in os.listdir(DST):
+            if n not in keep:
+                p = os.path.join(DST, n)
+                shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+    else:
+        os.makedirs(DST)
+    shutil.copytree(SRC, os.path.join(DST, 'mediapc'))
+    p = os.path.join(DST, COLORS)
+    raw = open(p, 'rb').read()
+    bom = raw.startswith(b'\xef\xbb\xbf')
+    t, done = recolour(raw.decode('utf-8-sig'))
+    data = (b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8')
+    xml.dom.minidom.parseString(data)
+    open(p, 'wb').write(data)
+    meta = os.path.join(DST, 'mod.json')
+    if not os.path.exists(meta):
+        json.dump({'order': 10, 'variantOf': 'VCCC-DarkMode', 'title': 'VCCC-DarkMode-Silver',
+                   'summary': 'Monochrome: silver accents on black glass, dim tiles. Class and team colours kept.'},
+                  open(meta, 'w', encoding='utf-8'), separators=(',', ':'))
+    n = sum(len(fs) for _, _, fs in os.walk(os.path.join(DST, 'mediapc')))
+    print(f'Built {DST} ({n} files; {len(done)} colours recoloured)')
+
+
+if __name__ == '__main__':
+    main()

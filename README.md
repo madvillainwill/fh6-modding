@@ -49,7 +49,7 @@ The menu talks in your PC's display language: English, 简体中文, Español, P
 | number | install / remove / switch that mod (shows you exactly what it'll touch first) |
 | `A` / `A!` | install everything except the options (`!` skips the questions) |
 | `F` / `F!` | put back whatever a game update or repair undid, or pull in mods I've updated |
-| `P` | profiles: *everything*, *online* (no DLL mods), *performance* (Lite atmosphere), *known-good*, *vanilla* |
+| `P` | profiles: *everything*, *online* (no DLL mods), *performance* (Lite atmosphere), *known-good*, *vanilla*, *silver* (the whole pack in monochrome) |
 | `K` / `K!` | straight back to the last setup I know is solid |
 | `T` | next loading-screen theme |
 | `U` | remove everything, originals back |
@@ -61,8 +61,10 @@ Same order as the menu, must-haves first.
 |---|---|
 | `VCCC-DarkMode` | dark glass theme across the menus; player list moved left, spinners in neon pink |
 | `VCCC-DarkMode-Dim` | *option:* the same, plus darker picture tiles |
+| `VCCC-DarkMode-Silver` | *option:* monochrome: silver accents on black glass, dim tiles (class and team colours kept) |
 | `VCCC-Minimap` | the vibecheckGPS minimap described above |
 | `VCCC-Minimap-NorthUp` | *option:* same map, north always up |
+| `VCCC-Minimap-Silver` | *option:* same map in monochrome: silver frame glow, GPS tag and sparks |
 | `VCCC-CarArrow` | your map arrow becomes a little top-down car |
 | `VCCC-CarAudio` | car audio overhaul (ships a DLL loader, so offline only). Not in this repo |
 | `VCCC-Atmosphere` | grass, fog, god rays, flares, rain, dust. Looks great, costs frames |
@@ -73,11 +75,13 @@ Same order as the menu, must-haves first.
 | `VCCC-QuietStart` | no start-screen music |
 | `VCCC-MenuMusic-Phonk` | *option:* our drift phonk on the start screen |
 | `VCCC-MenuMusic-Trance` | *option:* our synth-trance theme on the start screen |
-| `VCCC-SkillHUD` | skill chain in one fixed spot, cross-fades instead of sliding around |
+| `VCCC-SkillHUD` | the whole score block on the left, feed-style: stays put and cross-fades |
+| `VCCC-NameTags-Silver` | *option:* the same name tags with a silver line |
 | `VCCC-NameTags` | name tags at half size, see-through, name-only in free roam, pink leader line |
 | `VCCC-StartScreenVideo` | the vibecheck welcome video, Continue / Options tucked into the corner |
 | `VCCC-LoadingScreens` | eleven themed loading videos (T picks), tips, no filler |
 | `VCCC-LoadingLogo` | spinning vibecheck logo, top-left, black disc with a neon ring |
+| `VCCC-LoadingLogo-Silver` | *option:* the same logo with a silver ring |
 
 Each mod folder has its own README with the gory details (a few folders under `mods\` still carry their old working names). The big videos and the car audio aren't in the repo, so those mods only show up in the menu if you've got the files.
 

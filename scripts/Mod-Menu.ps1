@@ -108,7 +108,7 @@ $English = @{
     n_undone             = '{0} file(s) undone by a game repair or update'
     legend_number        = 'number = install / remove / reinstall that mod'
     legend_all           = 'A = install all not-installed (skips options)    A! = same, no questions    U = remove all    Q = quit'
-    legend_profiles      = 'P = profiles (everything / online / performance / known-good / vanilla)    K = back to known-good'
+    legend_profiles      = 'P = profiles (everything / online / performance / known-good / vanilla / silver)    K = back to known-good'
     legend_theme         = 'T = next loading theme (now: {0})'
     legend_fix           = 'F = reinstall/update the {0} that need it    F! = same, no questions'
     prompt_choice        = 'Choice'
