@@ -37,3 +37,6 @@ Use `Install-Mods.cmd` (shows `[update ready]` after the files change; press **F
 
 ## v4 (2026-11-15): stronger mascot FX
 Same video as v3, with the badge effects turned up in `tools\badge_fx.py`: a pink aura that breathes around her silhouette (and dips with the sign's flicker), 30 embers instead of 14 (bigger, brighter, rising higher) and 30 glints instead of 16 (bigger). v3 stays in `work\welcome\out_v3\`. Untested in game.
+
+## Start screen layout (2026-11-15)
+A loose `A_Splash.xaml` (`tools\make_splash_xaml.py`) pulls the Continue / Options list out of the game's centred 16:9 box into the real bottom-left corner (`--margin 40` screen units, ~60 px), so it stops sitting on top of the video on wide screens. `--website` adds the club site small in the bottom-right. Untested in game.
