@@ -104,7 +104,7 @@
     "VCCC-MenuMusic-Trance": "vibecheck Synth-Trance-Theme im Startmenü (Eigenproduktion; blendet bei Weiter aus).",
     "VCCC-Minimap": "vibecheckGPS-Minimap: hoch, feste nahe Zoomstufe, scharfe Straßen, weiße Spieler, dünner schwarzer Rahmen mit pinken Blitzen und Neon-Lauflicht, solange ForzaLink offen ist.",
     "VCCC-Minimap-NorthUp": "Dieselbe Minimap, Norden fest oben.",
-    "VCCC-NameTags": "Ruhigere Namensschilder über Autos: 45 % durchsichtig, halbe Größe, im Free Roam nur der Name, pinke Verbindungslinie.",
+    "VCCC-NameTags": "Dezentere Namensschilder direkt über den Autos: 45 % durchsichtig, halb so groß, im Free Roam nur der Name; lange Namen werden kleiner.",
     "VCCC-SkillHUD": "Die Skill-Kette sitzt links im Feed-Stil: bleibt an einer Stelle und blendet über.",
     "VCCC-StartScreenVideo": "vibecheck-Willkommensvideo im Startbildschirm, Weiter/Optionen in die Ecke gerückt.",
     "VCCC-DarkMode-Silver": "Monochrom: silberne Akzente auf schwarzem Glas, gedimmte Kacheln. Klassen- und Teamfarben bleiben.",

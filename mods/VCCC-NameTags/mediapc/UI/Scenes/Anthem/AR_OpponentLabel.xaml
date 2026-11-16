@@ -283,9 +283,9 @@
             <RowDefinition />
             <RowDefinition />
         </Grid.RowDefinitions>
-        <Grid Opacity="0.45"> <!-- VCCC-NameTags: see-through, floated 70 up -->
+        <Grid Opacity="0.45"> <!-- VCCC-NameTags: see-through, floated 0 up -->
             <Grid.RenderTransform>
-                <TranslateTransform Y="-70" />
+                <TranslateTransform Y="-0" />
             </Grid.RenderTransform>
             <FrameworkElement.Style>
                 <Style TargetType="Grid">
@@ -487,12 +487,6 @@
                                       Height="164"
                                       Margin="0,0,0,-80"
                                       ImageSource="/ForzaUI;component/Textures/Anthem/Icons/Spatial/Driverlabel/Arrow.png" />
-                    <!-- VCCC-NameTags: leader line + dot down to the car -->
-                    <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Center" Width="3" Height="70"
-                                      Margin="0,0,0,-130" Color="#FFFF2BD6" />
-                    <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Center" Width="9" Height="9"
-                                      Margin="0,0,0,-134" Color="#FFFF2BD6"
-                                      Preset="{Roundtangle CornerRadius=4.5}" />
                 </Grid>
 
             </Decorator>
@@ -533,7 +527,8 @@
                                             </local:FZMaterial.Preset>
                                         </local:FZMaterial>
                                     </Grid>
-                                    <Grid Visibility="{Binding HideSeekShowIconOnly, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}">
+                                    <Viewbox StretchDirection="DownOnly" MaxWidth="520" Visibility="{Binding HideSeekShowIconOnly, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"> <!-- VCCC-NameTags: long names shrink to fit -->
+                                    <Grid>
                                         <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
                                                             Text="{Binding UserProfile.FormattedGamertag}"
                                                             Color="{StaticResource A_Color_DropShadow}"
@@ -549,6 +544,7 @@
                                             </local:FZTextBlock.Preset>
                                         </local:FZTextBlock>
                                     </Grid>
+                                    </Viewbox>
                                     <Decorator Visibility="{Binding HideSeekShowIconOnly, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}">
                                         <Decorator>
                                             <Decorator.Style>

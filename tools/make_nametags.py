@@ -16,6 +16,7 @@ whatever changed. No other mod ships this file.
 python -I tools/make_nametags.py [--opacity 0.45] [--scale 0.64] [--lift 70] [--line '#FFFF2BD6']
 """
 import argparse
+import re
 import os
 import zipfile
 import xml.dom.minidom
@@ -90,7 +91,22 @@ def build(t, a):
             f'                    <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Center" Width="9" Height="9"\n'
             f'                                      Margin="0,0,0,{ARROW_TIP - a.lift - 4}" Color="{a.line}"\n'
             f'                                      Preset="{{Roundtangle CornerRadius=4.5}}" />')
-    t = once(t, arrow, arrow + line, 'arrow')
+    if a.line:
+        t = once(t, arrow, arrow + line, 'arrow')
+    # long gamertags shrink to fit the width a ~10-letter name takes, instead of running wide
+    if a.fit:
+        head = ('<Grid Visibility="{Binding HideSeekShowIconOnly, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}">\n')
+        i = t.index('Text="{Binding UserProfile.FormattedGamertag}"')
+        s0 = t.rindex(head, 0, i)
+        ind = t[t.rindex('\n', 0, s0) + 1:s0]
+        e0 = t.index(ind + '</Grid>\n', i) + len(ind + '</Grid>\n')
+        inner = t[s0 + len(head):e0 - len(ind + '</Grid>\n')]
+        if inner.count('A_Style_CarLabel_OpponentTag') != 2:
+            raise SystemExit('gamertag block not found')
+        t = (t[:s0]
+             + f'<Viewbox StretchDirection="DownOnly" MaxWidth="{a.fit}" '
+             + 'Visibility="{Binding HideSeekShowIconOnly, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"> <!-- VCCC-NameTags: long names shrink to fit -->\n'
+             + f'{ind}<Grid>\n{inner}{ind}</Grid>\n{ind}</Viewbox>\n' + t[e0:])
     return t
 
 
@@ -98,8 +114,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--opacity', type=float, default=0.45)
     ap.add_argument('--scale', type=float, default=0.64)
-    ap.add_argument('--lift', type=int, default=70)
-    ap.add_argument('--line', default='#FFFF2BD6')
+    ap.add_argument('--lift', type=int, default=0, help='float the tag up (0 = right above the car, stock height)')
+    ap.add_argument('--line', default='', help="leader line colour when lifted ('' = none)")
+    ap.add_argument('--fit', type=int, default=520, help='max name width in label units; longer names shrink (0 = off)')
     a = ap.parse_args()
     raw = zipfile.ZipFile(STOCK).read(ENTRY)
     bom = raw.startswith(b'\xef\xbb\xbf')
@@ -118,7 +135,7 @@ def main():
             raise SystemExit(f'output no longer parses: {e}')
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, 'wb').write(data)
-    print(f'wrote {OUT}: opacity {a.opacity}, scale {a.scale}, lift {a.lift}, line {a.line}')
+    print(f'wrote {OUT}: opacity {a.opacity}, scale {a.scale}, lift {a.lift}, line {a.line or "none"}, fit {a.fit}')
 
 
 if __name__ == '__main__':
