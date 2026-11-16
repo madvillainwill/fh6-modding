@@ -27,7 +27,7 @@ The menu finds the game by itself and shows the folder at the top. Wrong install
 | number | install / remove / switch that mod (shows a preview first) |
 | `A` / `A!` | install everything except options (`!` = no questions) |
 | `F` / `F!` | fix anything a game repair or update undid, or install updated mods (`!` = no questions) |
-| `P` | profiles: *everything* / *online* (no DLL mods) / *performance* (online minus AtmosphereMax) / *known-good* / *vanilla*. Shows the plan, one question (`1!` = none) |
+| `P` | profiles: *everything* / *online* (no DLL mods) / *performance* (online, with the lighter atmosphere option) / *known-good* / *vanilla*. Shows the plan, one question (`1!` = none) |
 | `K` / `K!` | back to the known-good set in one key |
 | `U` | remove everything, originals back |
 
@@ -41,7 +41,7 @@ Top to bottom: must-have → optional QoL (same order as the menu).
 | `VCCC-Minimap` | vibecheckGPS minimap: 551×614, sharpest map tiles the game has, close zoom under 60 mph / 25% out above, small black arrow, purple friends, white players (black borders), soft pink edge glow while ForzaLink is open, glowing GPS tag with sparks |
 | `VCCC-Minimap-NorthUp` | *option:* same map, north always up |
 | `VCCC-CarArrow` | your map arrow becomes a little top-down car (GTA style) |
-| `Revolusound` | RevoluSound 2.0.1 car audio (code DLL loader: keep it offline). Not in Git (licence): grab it from Nexus #56 |
+| `Revolusound` | full car-audio overhaul: engines, turbos, BOVs, backfires (ships a DLL loader: keep it offline). Not in Git (licence): see Credits for where to get it |
 | `AtmosphereMax` | grass, fog, god rays, flares, rain, dust (rebased onto current game files). Heavy on FPS |
 | `RosySunsets` | pinker, warmer sunrises/sunsets |
 | `NoVignette` | no dark screen corners |

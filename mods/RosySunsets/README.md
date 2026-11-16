@@ -2,8 +2,8 @@
 
 Warmer, pinker sunrises and sunsets. Also shifts daytime cloud and fog colours, brightens the sun, and makes light rays pink-magenta at all times of day.
 
-- **Author:** TheBlackHand666. [Nexus Mods #1682](https://www.nexusmods.com/forzahorizon6/mods/1682)
-- **Source:** "Rosy Sunsets And Sunrises" (Nexus file `Rosy Sunsets And Sunrises 1682 1 2026-10-05T01-13Z 2k4iF2xnL.zip`, downloaded 2026-11-14). The originals are in `work\RosySunsets\`; copies of the game files it overrides are in `work\RosySunsets-orig\`.
+- **Credit:** see Credits in the main README.
+- **Source:** the original release (see Credits), downloaded 2026-11-14; the untouched originals are kept under `work\`.
 - **Contains no code.** Six data files, all added to the `mediapc\` override folder. No game files are replaced.
 
 | File (under `mediapc\`) | Overrides | Change |

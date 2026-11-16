@@ -1,8 +1,8 @@
 # AtmosphereMax
 
-Third-party visual overhaul (AtmosphereMax 2.3.1, rebased onto the current game files): farther and denser grass, fog, god rays, stronger bloom/lens flare, rain, dust and debris. Heavy on FPS. Opt-in.
+Visual overhaul, rebased onto the current game files: farther and denser grass, fog, god rays, stronger bloom/lens flare, rain, dust and debris. Heavy on FPS. Opt-in.
 
-- **Credit:** AtmosphereMax 2.3.1 by its Nexus author (mod 432). Bloom Off and Color Grade are that author's add-ons.
+- **Credit:** see Credits in the main README.
 - **Built by** `tools\make_atmospheremax.py` from the current stock files plus only AM's intended edits, so line endings, key spellings and everything AM didn't mean to change stay as the game ships them. Don't edit these files by hand; change the script and rebuild.
 - **Layer:** `media\` (in-place replacement; Deploy-Mod backs up the originals). Whether the game reads these folders from `mediapc\` is unverified.
 - **FPS warning:** the author's own changelog calls it an aggressive preset ("FPS drop possible on weak PCs") and 2.3.1 is a hotfix for an FPS collapse and rare hard freeze when breaking many trees in one forest. Expect a real cost: 36 grass shells drawn to 320 m, all 65 PatchyFog circles, 12 cubemap faces per frame, RT/surfel LODs raised, debris counts up to about x12. Measure FPS before and after in free roam (forests, rain).

@@ -2,10 +2,10 @@
 
 The vibecheckGPS minimap (build 19, rebased onto the current game): 551×614, crisp roads over faint map art when slow, full art at speed, crisp black border, other cars fade out with distance, in the bottom-left, close zoom under ~55 mph and 25% further out over ~60, rotates with the car. You: small black arrow; friends/convoy: purple dots with a black border; other players: white dots with a black border. LINK button and chat above the map. Soft neon-pink edge glow while ForzaLink is open, bold italic GPS tag with a pink glow and rising sparks.
 
-- **Author:** built in the VCCC minimap chat on top of "Enhanced Minimap HUD + FullScreen Loading" (Nexus author to be credited).
+- **Credit:** see Credits in the main README.
 - **Source:** extracted from `VCCC_mediapc_link_left.zip` (last known good, 2026-11-14). Originals in `work\VCCC_link_left\`.
 - **Installs to:**
-  - `mediapc\UI.zip`: a complete replacement for the game's `media\UI.zip`. The main minimap edit is `Controls\HUDAnnaControl.xaml`; it also carries the Enhanced Minimap base edits and the loading-screen XAML (`Resources\Anthem\Shared_LoadingScreens.xaml`, `Scenes\Anthem\Loading.xaml`).
+  - `mediapc\UI.zip`: a complete replacement for the game's `media\UI.zip`. The main minimap edit is `Controls\HUDAnnaControl.xaml`; it also carries the base minimap edits it grew out of and the loading-screen XAML (`Resources\Anthem\Shared_LoadingScreens.xaml`, `Scenes\Anthem\Loading.xaml`).
   - `mediapc\UI\Textures\Anthem.zip`: a complete replacement for `media\UI\Textures\Anthem.zip`, with 7 minimap masks/border and 21 ForzaLink list-item textures changed.
   - `mediapc\UI\Textures\HiRes\Anthem\HUD\ANNA\`: 29 loose 4K versions of those textures.
 - **Contains no code.**

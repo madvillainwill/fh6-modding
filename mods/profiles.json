@@ -3,7 +3,7 @@
   "profiles": [
     {
       "name": "everything",
-      "summary": "Every regular mod, DLL ones included. Offline only (FastStartup, Revolusound).",
+      "summary": "Every regular mod, DLL ones included. Offline only (two of them ship code).",
       "mods": ["*"]
     },
     {
@@ -14,7 +14,7 @@
     },
     {
       "name": "performance",
-      "summary": "Online set with AtmosphereMax-Lite instead of the full AtmosphereMax (keeps the look, drops the FPS hogs).",
+      "summary": "Online set with the Lite atmosphere option instead of the full one (keeps the look, drops the FPS hogs).",
       "mods": ["*", "AtmosphereMax-Lite"],
       "except": ["@dll"]
     },
