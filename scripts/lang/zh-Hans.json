@@ -88,7 +88,7 @@
   "no_known_good": "mods\\profiles.json 中没有 \"known-good\" 预设。",
   "unknown_choice": "无效的选择。",
   "mods": {
-    "AtmosphereMax": "更密的草、雾、光束、雨和尘土；泛光和镜头光晕保持原版。会降低帧数。",
+    "AtmosphereMax": "更密的草、雾、雨和尘土；泛光保持原版，无光束和镜头光晕。会降低帧数。",
     "AtmosphereMax-Lite": "保留氛围画面，去掉吃帧数的部分（草地距离、立方体贴图、阴影均为原版）。",
     "FastStartup": "跳过开场视频的黑屏等待。",
     "NoVignette": "去掉屏幕四角的暗角。",

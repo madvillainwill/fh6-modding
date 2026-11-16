@@ -7,7 +7,8 @@ VCCC-Atmosphere (mods\\AtmosphereMax) and VCCC-Atmosphere-Lite:
   LensFlareIntensity / CockpitLensFlareIntensity (original 1.0 / 0.9, stock 0.4);
 - lensflare\\LensFlares.xml is dropped, so the game's flares are back (the original pushed
   flare brightness ~2x and anamorphic streaks up to 4.7x: the solar-flare look).
-Grass, fog, god rays, rain, dust and the rest stay as they are.
+God rays (lightRays enabled=0) and lens flares (intensity 0) are switched off entirely.
+Grass, fog, rain, dust and the rest stay as they are.
 
 python -I tools/make_atmosphere_calm.py ["E:\\XBOX\\Forza Horizon 6\\Content"]
 """
@@ -44,7 +45,13 @@ def main():
             if lines[i] != s:
                 lines[i] = s
                 changed += 1
-        open(p, 'wb').write((b'\xef\xbb\xbf' if bom else b'') + '\n'.join(lines).encode('utf-8'))
+        t = '\n'.join(lines)
+        # no god rays, no lens flares at all (the user's call, 2026-11-16)
+        t, n1 = re.subn(r'(<lightRays>\s*<color [^>]*/>\s*<params [^>]*?)enabled="1"', r'\1enabled="0"', t)
+        t, n2 = re.subn(r'(<(?:Cockpit)?LensFlareIntensity value=")[0-9.]+(")', r'\g<1>0.000000\2', t)
+        if n2 != 2 or n1 > 1 or 'enabled="1"' in t[t.find('<lightRays>'):t.find('</lightRays>')]:
+            raise SystemExit(f'{mod}: light rays / flare lines not found as expected ({n1}, {n2})')
+        open(p, 'wb').write((b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8'))
         lf = os.path.join(ROOT, 'mods', mod, LF)
         gone = os.path.exists(lf)
         if gone:
