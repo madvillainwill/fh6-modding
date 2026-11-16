@@ -82,6 +82,48 @@ function Get-FH6Config {
     $cfg
 }
 
+function Get-FH6Language {
+    # Which language the menu (and the loading tips) should speak: the name of a
+    # scripts\lang\<code>.json ('ja', 'de', 'zh-Hans', ...), or 'en' for the built-in English.
+    # First hit wins: the FH6_LANG environment variable (quickest way to test a language), the
+    # config's Language, then Windows' display language. A language we have no file for is 'en'.
+    # Pass -Config if you already loaded one; otherwise only the Language key is read from
+    # -ConfigPath (default: the repo's config), so nothing goes hunting for the game.
+    param($Config, [string]$ConfigPath)
+    $want = "$env:FH6_LANG".Trim()
+    if (-not $want) {
+        if (-not $Config) {
+            if (-not $ConfigPath) { $ConfigPath = Join-Path (Split-Path $PSScriptRoot -Parent) 'fh6.config.psd1' }
+            if (Test-Path -LiteralPath $ConfigPath) { try { $Config = Import-PowerShellDataFile -LiteralPath $ConfigPath } catch { } }
+        }
+        if ($Config) { $want = "$($Config.Language)".Trim() }
+    }
+    if (-not $want -or $want -eq 'auto') { $want = (Get-UICulture).Name }
+    # Chinese is the one split by script: zh-CN / zh-SG / zh-Hans are Simplified, zh-TW / zh-HK /
+    # zh-MO / zh-Hant Traditional. We only ship Simplified, and English beats the wrong script.
+    # Everything else goes by its first part: pt-BR -> pt, de-AT -> de.
+    $code = if ($want -match '^zh([-_]|$)') {
+        if ($want -match '^zh[-_](TW|HK|MO|Hant|CHT)') { 'zh-Hant' } else { 'zh-Hans' }
+    } else { ($want -split '[-_]')[0] }
+    if ($code -notmatch '^[A-Za-z]{2,3}(-[A-Za-z]{4})?$' -or $code -eq 'en') { return 'en' }
+    # matched against the real file names, so 'JA' comes back as 'ja'
+    $file = Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'lang') -Filter *.json -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.BaseName -eq $code } | Select-Object -First 1
+    if ($file) { $file.BaseName } else { 'en' }
+}
+
+function Read-FH6LangFile {
+    # scripts\lang\<code>.json parsed, or $null (English, no such file, or it won't parse).
+    # Top level: menu strings by key, plus "mods" (mod folder -> one-line summary), "tip_label"
+    # and "tips" for the loading screens. Callers fall back to English key by key.
+    param([string]$Language)
+    if (-not $Language -or $Language -eq 'en') { return $null }
+    $f = Join-Path (Join-Path $PSScriptRoot 'lang') "$Language.json"
+    if (-not (Test-Path -LiteralPath $f)) { return $null }
+    # -Encoding UTF8 matters: Windows PowerShell 5.1 reads a BOM-less file as ANSI and mangles it
+    try { Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $null }
+}
+
 function Get-RelativePath {
     param([string]$Root, [string]$FullPath)
     $root = $Root.TrimEnd('\') + '\'

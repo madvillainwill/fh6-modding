@@ -23,6 +23,8 @@ Forza Horizon 6 on PC (Xbox app / Game Pass). Every install backs up what it rep
 
 It finds the game by itself and shows the folder at the top. If it picks the wrong one, put your path in `GamePath` in `fh6.config.psd1`.
 
+The menu talks in your PC's display language: English, 简体中文, Español, Português, Français, Deutsch, Русский, 日本語, 한국어, Italiano, Türkçe or Polski, and the loading-screen tips follow along. Want a different one? Set `Language` in `fh6.config.psd1` (`'de'`, `'ja'`...).
+
 | Key | What it does |
 |---|---|
 | number | install / remove / switch that mod (shows you exactly what it'll touch first) |
@@ -69,7 +71,8 @@ Colours, sizes and timings live as plain values in small build scripts, kept awa
 | minimap glow, GPS tag, sparks | `tools\make_minimap_14.py` / `_16.py` |
 | where the map art kicks in, how far cars stay visible | `tools\make_minimap_17.py --from --full`, `tools\make_minimap_19.py --fade-from --fade-to` |
 | name tags (size, see-through, line) | `tools\make_nametags.py --scale 0.64 --opacity 0.45 --lift 70` |
-| loading tips, theme, website line | `tools\make_loadingscreens_xaml.ps1 -Tips '...' -Slot ... -Website ...` |
+| loading tips, theme, website line | `tools\make_loadingscreens_xaml.ps1 -Tips '...' -Slot ... -Website ... -Lang ...` |
+| menu and tip translations | `scripts\lang\<language>.json` (anything missing falls back to English) |
 | loading logo size, ring, corner | `tools\make_loadinglogo_xaml.ps1 -Size 169 -RingColor '#FFFF2BD6' -Corner TopLeft` |
 | your own loading videos | pick shots with `tools\contact_sheet.py`, list them in `tools\make_storyboards.py`, render with `tools\render_theme.ps1` |
 | menu music | `tools\make_phonk.py` / `tools\make_synth.py`, then `tools\make_menu_bank.py` |

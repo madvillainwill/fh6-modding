@@ -15,13 +15,19 @@
 
   Also adds vibecheck tips: one line at a time in the bottom-left corner over the video,
   changing every -TipSeconds. The game has no tip list to borrow; its loading screens show
-  your stats instead. Edit -Tips to change them. Keep each to one short line and stay away
-  from & < > " since they go straight into a XAML attribute. The whole cycle (tips x
+  your stats instead. Edit -Tips to change them, one short line each. The whole cycle (tips x
   -TipSeconds) has to stay under 60 s because the KeyTimes are written as 0:0:ss.ss.
+
+  Language: the tips and their label come from scripts\lang\<lang>.json ("tips", "tip_label")
+  when there's a translation, picked the same way the installer picks its language (config,
+  then this PC's display language). Non-ASCII goes in as &#xNNNN; references, the way the
+  game's own XAML writes its Japanese test strings; no stock XAML has a raw UTF-8 byte in it,
+  so we don't either. Font stays Horizon_D: its fallback chain runs through the Russian,
+  Korean, Japanese and Chinese fonts in every game language (Fonts.zip fontsettings.xml).
 
   The game's stat blurbs are hidden unless you pass -ShowStats.
 
-  powershell -File tools\make_loadingscreens_xaml.ps1 [-Tips 'one','two'] [-TipSeconds 7] [-ShowStats]
+  powershell -File tools\make_loadingscreens_xaml.ps1 [-Tips 'one','two'] [-TipSeconds 7] [-ShowStats] [-Lang ja]
 #>
 param(
     [string[]]$Tips = @(
@@ -41,9 +47,47 @@ param(
     # empty = whatever mod.json's "theme" says, else slot 1. Mod-Menu's T key drives this.
     [string]$Slot = '',
     # small club website line under the tips; empty = none
-    [string]$Website = ''
+    [string]$Website = '',
+    # en, de, ja, zh-Hans... (a scripts\lang file name); empty = same pick as the installer
+    [string]$Lang = ''
 )
 $ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot -Parent
+
+if (-not $Lang) {
+    $common = Join-Path $root 'scripts\FH6.Common.ps1'
+    if (Test-Path -LiteralPath $common) { . $common }
+    $Lang = if (Get-Command Get-FH6Language -ErrorAction SilentlyContinue) { [string](Get-FH6Language) } else { 'en' }
+}
+$TipLabel = 'VIBECHECK TIP'
+$langFile = Join-Path $root "scripts\lang\$Lang.json"
+if ($Lang -ne 'en' -and (Test-Path -LiteralPath $langFile)) {
+    # a lang file that won't parse or has odd values just means English tips, same as the menu
+    $tr = try { [IO.File]::ReadAllText($langFile, [Text.Encoding]::UTF8) | ConvertFrom-Json } catch { $null }
+    $trTips = @($tr.tips | Where-Object { $_ -is [string] -and $_.Trim() })
+    # -Tips on the command line beats the translation
+    if (-not $PSBoundParameters.ContainsKey('Tips') -and $tr.tips -is [array] -and $trTips.Count -eq @($tr.tips).Count -and $trTips.Count) { $Tips = $trTips }
+    if ($tr.tip_label -is [string] -and $tr.tip_label.Trim()) { $TipLabel = $tr.tip_label }
+}
+
+# attribute-safe text: XML specials escaped, anything past ASCII as &#xNNNN;
+function ConvertTo-XamlText([string]$s) {
+    $sb = New-Object Text.StringBuilder
+    for ($i = 0; $i -lt $s.Length; $i++) {
+        $c = $s[$i]
+        if ([char]::IsHighSurrogate($c) -and $i + 1 -lt $s.Length) {
+            [void]$sb.AppendFormat('&#x{0:X};', [char]::ConvertToUtf32($c, $s[$i + 1])); $i++; continue
+        }
+        switch ($c) {
+            '&' { [void]$sb.Append('&amp;') }
+            '<' { [void]$sb.Append('&lt;') }
+            '>' { [void]$sb.Append('&gt;') }
+            '"' { [void]$sb.Append('&quot;') }
+            default { if ([int]$c -gt 126 -or [int]$c -lt 32) { [void]$sb.AppendFormat('&#x{0:X4};', [int]$c) } else { [void]$sb.Append($c) } }
+        }
+    }
+    $sb.ToString()
+}
 
 $modJson = Join-Path (Split-Path $PSScriptRoot -Parent) 'mods\VCCC-LoadingScreens\mod.json'
 if (-not $Slot) {
@@ -51,10 +95,8 @@ if (-not $Slot) {
     $Slot = if ($j.theme) { [string]$j.theme } else { 'pgc3600_loading_1' }
 }
 if ($Slot -notmatch '^pgc36\d\d_loading_\d$') { throw "not a loading video slot: $Slot" }
-if ($Website -match '[&<>"]') { throw 'website text can''t contain & < > or a double quote' }
 
 function New-TipsXaml([string[]]$tips, [string]$nl) {
-    foreach ($tip in $tips) { if ($tip -match '[&<>"]') { throw "tip has & < > or a double quote: $tip" } }
     $n = $tips.Count
     $period = $n * $TipSeconds
     $f = { param($s) '0:0:{0:00.00}' -f $s }   # KeyTime as 0:0:ss.ss, so nothing past 59.99 s
@@ -65,13 +107,13 @@ function New-TipsXaml([string[]]$tips, [string]$nl) {
         '                    <local:FZMaterial Color="#D9050508" Margin="-14,-10,-18,-10"/>',
         '                    <local:FZMaterial HorizontalAlignment="Left" Width="3" Color="#FFFF2BD6" Margin="-14,-10,0,-10"/>',
         '                    <StackPanel Orientation="Vertical">',
-        '                        <local:FZTextBlock Text="VIBECHECK TIP" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.12" Color="#FFFF2BD6" Margin="0,0,0,8"/>',
+        ('                        <local:FZTextBlock Text="' + (ConvertTo-XamlText $TipLabel) + '" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.12" Color="#FFFF2BD6" Margin="0,0,0,8"/>'),
         '                        <Grid>')
     # Every tip runs on the same period: hidden, 0.5 s fade in, hold, 0.5 s fade out, then
     # hidden until its next turn. Tip i owns slot i, so two are never up at once.
     for ($i = 0; $i -lt $n; $i++) {
         $start = $i * $TipSeconds; $in = $start + 0.5; $hold = $start + $TipSeconds - 0.5; $end = $start + $TipSeconds
-        $x += '                            <local:FZTextBlock Text="' + $tips[$i] + '" FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">'
+        $x += '                            <local:FZTextBlock Text="' + (ConvertTo-XamlText $tips[$i]) + '" FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">'
         $x += '                                <local:FZTextBlock.Style>'
         $x += '                                    <Style TargetType="{x:Type local:FZTextBlock}">'
         $x += '                                        <Style.Triggers>'
@@ -95,11 +137,10 @@ function New-TipsXaml([string[]]$tips, [string]$nl) {
         $x += '                            </local:FZTextBlock>'
     }
     $x += '                        </Grid>'
-    if ($Website) { $x += '                        <local:FZTextBlock Text="' + $Website + '" FontFamily="Horizon_D" CapHeight="11" TrackingAdjust="0.1" Color="#99FFFFFF" Margin="0,8,0,0"/>' }
+    if ($Website) { $x += '                        <local:FZTextBlock Text="' + (ConvertTo-XamlText $Website) + '" FontFamily="Horizon_D" CapHeight="11" TrackingAdjust="0.1" Color="#99FFFFFF" Margin="0,8,0,0"/>' }
     $x += '                    </StackPanel>', '                </Grid>'
     ($x -join $nl) + $nl
 }
-$root = Split-Path $PSScriptRoot -Parent
 . "$PSScriptRoot\xml_edit.ps1"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 

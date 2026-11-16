@@ -16,4 +16,9 @@
     # Deploy and restore refuse to run while this process is up. Swapping files under a
     # running game is asking for trouble.
     GameProcess = 'forzahorizon6'
+
+    # Language for the mod menu: 'auto' follows Windows' display language, or name one that
+    # has a file in scripts\lang ('de', 'ja', 'zh-Hans', ...); 'en' forces English. The FH6_LANG
+    # environment variable beats this, which is handy for a quick look at another language.
+    Language    = 'auto'
 }

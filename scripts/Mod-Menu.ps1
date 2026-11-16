@@ -6,6 +6,8 @@
   Installed mods are re-checked against the game folder every time the menu draws, because a
   game repair or update will quietly undo them; those show up as "needs reinstall".
   P applies a whole profile from mods\profiles.json, K goes back to known-good.
+  The menu speaks the PC's display language when scripts\lang has a file for it (Language in
+  fh6.config.psd1, or FH6_LANG to try one out); Deploy-Mod / Restore-Vanilla output stays English.
 #>
 [CmdletBinding()]
 param(
@@ -19,6 +21,145 @@ if (-not $ModsPath) { $ModsPath = Join-Path (Split-Path $PSScriptRoot -Parent) '
 $cfg = Get-FH6Config $ConfigPath
 $cfgArgs = @{}
 if ($ConfigPath) { $cfgArgs.ConfigPath = $ConfigPath }
+
+# ---- menu text ----
+# Everything the menu says goes through L 'key' [args], which formats with -f. English lives
+# right here and stays the default; scripts\lang\<code>.json overrides it key by key, so a
+# missing key or a broken file just means English for that line. Keep this file pure ASCII:
+# Windows PowerShell 5.1 reads a BOM-less script as ANSI, so anything else goes in the JSON.
+$English = @{
+    preview_header       = 'Preview (nothing is changed yet):'
+    hdr_install          = '== Install {0} =='
+    hdr_reinstall        = '== Reinstall {0} =='
+    hdr_update           = '== Update {0} =='
+    hdr_switch           = '== Switch {0} -> {1} =='
+    hdr_remove           = '== Remove {0} =='
+    hdr_profile          = '== Profile: {0} =='
+    dll_warn             = 'This mod contains code (a DLL) that runs inside the game.'
+    dll_offline          = 'Only play OFFLINE / single player with it installed (online uses anti-cheat).'
+    ask_install          = 'Install {0}?'
+    ask_reinstall        = 'Reinstall {0}?'
+    ask_switch           = 'Switch to {0}?'
+    ask_remove           = 'Remove {0} and restore the original files?'
+    ask_profile          = 'Apply profile {0}?'
+    ask_remove_all       = 'Remove ALL installed mods and restore originals?'
+    skipped              = 'Skipped.'
+    update_ready         = 'A newer build of this mod is ready:'
+    update_keeps         = 'Your game''s original backups are kept; only the mod''s own files are swapped for the new ones.'
+    update_dropped       = 'Files the new build no longer has go back to the game''s originals.'
+    reinstall_why        = 'A game repair or update undid part of this mod, or a newer build is ready:'
+    reinstall_note       = 'Files the game changed are treated as its new originals and backed up again before the mod''s copy goes back in.'
+    issue_missing        = 'missing'
+    issue_changed        = 'changed'
+    issue_updated        = 'updated'
+    issue_new            = 'new'
+    issue_removed        = 'removed'
+    blockers_head        = '{0} changes files that {1} already changed:'
+    blockers_fix         = 'Remove {0} first (pick it by number), then try again. Nothing was changed.'
+    switch_cant          = '{0} can''t be installed: {1}'
+    switch_kept          = 'Nothing was changed; {0} stays installed.'
+    switch_explain       = 'These are two versions of the same mod; only one can be installed. {0} is removed (originals restored), then {1} is installed.'
+    switch_not_removed   = '{0} couldn''t be removed completely (see above), so {1} was not installed.'
+    switch_failed        = 'Installing {0} failed: {1}'
+    switch_recover       = '{0} was already removed. Fix the problem, then pick {1} or {0} to install it.'
+    profiles_bad         = 'profiles.json can''t be read: {0}'
+    plan_remove          = 'remove'
+    plan_switch          = 'switch'
+    plan_install         = 'install'
+    plan_reinstall       = 'reinstall'
+    plan_dll             = 'DLL: offline only'
+    plan_unknown         = '{0} isn''t in mods\ (skipped)'
+    plan_nothing         = 'Already set up like this. Nothing to do.'
+    close_game_first     = 'Close Forza Horizon 6 first. Nothing was changed.'
+    profile_done         = 'Profile {0} is in place.'
+    profile_left         = 'Not everything went through; still to do:'
+    no_profiles          = 'No profiles (mods\profiles.json).'
+    profiles_title       = 'profiles'
+    profile_current      = 'what you have now'
+    prompt_profile       = 'Profile number (add ! to skip the question, Enter = back)'
+    no_such_profile      = 'No profile with that number.'
+    theme_repo_only      = 'Loading themes only work on the repo''s own mods folder.'
+    theme_no_mod         = 'VCCC-LoadingScreens isn''t in mods\.'
+    theme_none           = 'No themes (tools\storyboards\*.json).'
+    theme_now            = 'Loading theme: {0} (normal loads play {1})'
+    theme_game_running   = 'Game is running: press F after closing it to swap the file in.'
+    tips_failed          = 'Couldn''t rebuild the loading tips, so the ones already there stay.'
+    stopped              = 'Stopped: {0}'
+    tagline              = 'FH6 mod installer  //  install, remove, revert: one key each'
+    game_path            = 'game: {0}'
+    game_running         = 'Forza Horizon 6 is running. Close it before installing or removing mods.'
+    tier_core            = 'core'
+    tier_big             = 'big stuff'
+    tier_visual          = 'visual tweaks'
+    tier_qol             = 'qol + extras'
+    label_installed      = '[installed]'
+    label_update         = '[update ready]'
+    label_broken         = '[needs reinstall]'
+    label_available      = '[ -- ]'
+    tag_option           = 'option for {0}'
+    tag_optin            = 'opt-in'
+    tag_retired          = 'retired'
+    retired_hint         = 'no longer offered: pick it to remove it (originals restored)'
+    retired_hint_variant = 'no longer offered: pick it to remove it (originals restored); or pick {0} or another version of it to switch'
+    alt_hint             = 'alternative to {0} (installed): pick it to switch'
+    n_updated            = '{0} file(s) changed in the mod since you installed it'
+    n_undone             = '{0} file(s) undone by a game repair or update'
+    legend_number        = 'number = install / remove / reinstall that mod'
+    legend_all           = 'A = install all not-installed (skips options)    A! = same, no questions    U = remove all    Q = quit'
+    legend_profiles      = 'P = profiles (everything / online / performance / known-good / vanilla)    K = back to known-good'
+    legend_theme         = 'T = next loading theme (now: {0})'
+    legend_fix           = 'F = reinstall/update the {0} that need it    F! = same, no questions'
+    prompt_choice        = 'Choice'
+    no_such_mod          = 'No mod with that number.'
+    prompt_broken        = '{0} needs reinstalling. R = reinstall, X = remove it, anything else = back'
+    no_known_good        = 'No "known-good" profile in mods\profiles.json.'
+    unknown_choice       = 'Unknown choice.'
+}
+$Text = $English.Clone()
+$ModText = @{}   # mod folder name -> translated summary, beats mod.json's English one
+$Lang = Get-FH6Language -Config $cfg
+$prevOutputEncoding = $null
+if ($Lang -ne 'en') {
+    $tr = Read-FH6LangFile $Lang
+    if ($tr) {
+        foreach ($p in $tr.PSObject.Properties) {
+            if ($English.ContainsKey($p.Name) -and $p.Value -is [string] -and $p.Value) { $Text[$p.Name] = $p.Value }
+        }
+        if ($tr.mods) {
+            foreach ($p in $tr.mods.PSObject.Properties) { if ($p.Value -is [string] -and $p.Value) { $ModText[$p.Name] = $p.Value } }
+        }
+    }
+    # the console's OEM code page can't show CJK or Cyrillic; put it back on the way out
+    try { $prevOutputEncoding = [Console]::OutputEncoding; [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { $prevOutputEncoding = $null }
+}
+
+function L([string]$Key) {
+    $s = $Text[$Key]
+    if ($null -eq $s) { return $Key }
+    if (-not $args.Count) { return $s }
+    # a translation with a mangled {0} shouldn't take the menu down; English it is
+    try { $s -f $args } catch { $English[$Key] -f $args }
+}
+
+function Get-TextWidth([string]$s) {
+    # columns on screen: CJK, Hangul and full-width forms take two, so padding still lines up
+    $w = 0
+    foreach ($c in $s.ToCharArray()) {
+        $n = [int]$c
+        if (($n -ge 0x1100 -and $n -le 0x115F) -or ($n -ge 0x2E80 -and $n -le 0xA4CF) -or ($n -ge 0xAC00 -and $n -le 0xD7A3) -or
+            ($n -ge 0xF900 -and $n -le 0xFAFF) -or ($n -ge 0xFE30 -and $n -le 0xFE4F) -or ($n -ge 0xFF00 -and $n -le 0xFF60) -or
+            ($n -ge 0xFFE0 -and $n -le 0xFFE6)) { $w += 2 } else { $w++ }
+    }
+    $w
+}
+function Format-Pad([string]$s, [int]$Width) { $s + (' ' * [Math]::Max(0, $Width - (Get-TextWidth $s))) }
+function Format-Rule([string]$Title) { $s = "  -- $Title "; $s + ('-' * [Math]::Max(0, 64 - (Get-TextWidth $s))) }
+function Get-IssueText([string]$Issue) { if ($Text.ContainsKey("issue_$Issue")) { L "issue_$Issue" } else { $Issue } }
+# status labels and plan verbs get padded to the longest one in the current language
+$labelWidth = [int]('label_installed', 'label_update', 'label_broken', 'label_available' | ForEach-Object { Get-TextWidth $Text[$_] } | Measure-Object -Maximum).Maximum
+$planWidth = [int]('plan_remove', 'plan_switch', 'plan_install', 'plan_reinstall' | ForEach-Object { Get-TextWidth $Text[$_] } | Measure-Object -Maximum).Maximum + 1
+# same for the per-file issue words on the update/reinstall screens (never narrower than English's 8)
+$issueWidth = [Math]::Max(8, [int]('issue_missing', 'issue_changed', 'issue_updated', 'issue_new', 'issue_removed' | ForEach-Object { Get-TextWidth $Text[$_] } | Measure-Object -Maximum).Maximum)
 
 function Get-ModList {
     $records = @{}
@@ -58,6 +199,8 @@ function Get-ModList {
         if (-not $desc -and (Test-Path -LiteralPath $readme)) {
             $desc = Get-Content -LiteralPath $readme -Encoding UTF8 | Where-Object { $_.Trim() -and $_ -notmatch '^#' } | Select-Object -First 1
         }
+        # a translated blurb from scripts\lang wins (reword mod.json's summary? update the JSONs too)
+        if ($ModText.ContainsKey($_.Name)) { $desc = $ModText[$_.Name] }
         $rec = $records[$_.Name]
         if ($retired -and -not $rec) { return }
         $health = if ($rec) { Get-ModHealth $cfg $rec } else { $null }
@@ -86,7 +229,7 @@ function Confirm-YesNo([string]$Question) {
 }
 
 function Show-Preview($mod, [switch]$Reinstall) {
-    Write-Host 'Preview (nothing is changed yet):'
+    Write-Host (L 'preview_header')
     $extra = @{}
     if ($Reinstall) { $extra.Reinstall = $true }
     & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $mod.Path -WhatIf @extra @cfgArgs 2>&1 |
@@ -96,16 +239,17 @@ function Show-Preview($mod, [switch]$Reinstall) {
 
 function Install-One($mod, [switch]$Yes) {
     Write-Host ''
-    Write-Host "== Install $($mod.Name) ==" -ForegroundColor Cyan
+    Write-Host (L 'hdr_install' $mod.Name) -ForegroundColor Cyan
     $blockers = @(Get-Blockers $mod '')
     if ($blockers) { Show-Blockers $mod $blockers; return }
     if ($mod.HasDll) {
-        Write-Host 'This mod contains code (a DLL) that runs inside the game.' -ForegroundColor Yellow
-        Write-Host 'Only play OFFLINE / single player with it installed (online uses anti-cheat).' -ForegroundColor Yellow
+        Write-Host (L 'dll_warn') -ForegroundColor Yellow
+        Write-Host (L 'dll_offline') -ForegroundColor Yellow
     }
+    Update-LoadingTips $mod
     if (-not $Yes) {
         Show-Preview $mod
-        if (-not (Confirm-YesNo "Install $($mod.Name)?")) { Write-Host 'Skipped.'; return }
+        if (-not (Confirm-YesNo (L 'ask_install' $mod.Name))) { Write-Host (L 'skipped'); return }
     }
     & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $mod.Path @cfgArgs | ForEach-Object { "  $_" }
 }
@@ -114,22 +258,23 @@ function Reinstall-One($mod, [switch]$Yes) {
     Write-Host ''
     # a new build can add a file another installed mod owns; say so plainly, the menu never uses -Force
     $blockers = @(Get-Blockers $mod '')
-    if ($blockers) { Write-Host "== Reinstall $($mod.Name) ==" -ForegroundColor Cyan; Show-Blockers $mod $blockers; return }
+    if ($blockers) { Write-Host (L 'hdr_reinstall' $mod.Name) -ForegroundColor Cyan; Show-Blockers $mod $blockers; return }
     if ($mod.UpdateOnly) {
-        Write-Host "== Update $($mod.Name) ==" -ForegroundColor Cyan
-        Write-Host 'A newer build of this mod is ready:'
-        foreach ($p in $mod.Problems) { Write-Host ("  {0,-8} {1}" -f $p.Issue, $p.RelPath) -ForegroundColor Cyan }
-        Write-Host "Your game's original backups are kept; only the mod's own files are swapped for the new ones."
-        if ($mod.Problems | Where-Object Issue -eq 'removed') { Write-Host "Files the new build no longer has go back to the game's originals." }
+        Write-Host (L 'hdr_update' $mod.Name) -ForegroundColor Cyan
+        Write-Host (L 'update_ready')
+        foreach ($p in $mod.Problems) { Write-Host ('  ' + (Format-Pad (Get-IssueText $p.Issue) $issueWidth) + ' ' + $p.RelPath) -ForegroundColor Cyan }
+        Write-Host (L 'update_keeps')
+        if ($mod.Problems | Where-Object Issue -eq 'removed') { Write-Host (L 'update_dropped') }
     } else {
-        Write-Host "== Reinstall $($mod.Name) ==" -ForegroundColor Cyan
-        Write-Host 'A game repair or update undid part of this mod, or a newer build is ready:'
-        foreach ($p in $mod.Problems) { Write-Host ("  {0,-8} {1}" -f $p.Issue, $p.RelPath) -ForegroundColor Yellow }
-        Write-Host "Files the game changed are treated as its new originals and backed up again before the mod's copy goes back in."
+        Write-Host (L 'hdr_reinstall' $mod.Name) -ForegroundColor Cyan
+        Write-Host (L 'reinstall_why')
+        foreach ($p in $mod.Problems) { Write-Host ('  ' + (Format-Pad (Get-IssueText $p.Issue) $issueWidth) + ' ' + $p.RelPath) -ForegroundColor Yellow }
+        Write-Host (L 'reinstall_note')
     }
+    Update-LoadingTips $mod
     if (-not $Yes) {
         Show-Preview $mod -Reinstall
-        if (-not (Confirm-YesNo "Reinstall $($mod.Name)?")) { Write-Host 'Skipped.'; return }
+        if (-not (Confirm-YesNo (L 'ask_reinstall' $mod.Name))) { Write-Host (L 'skipped'); return }
     }
     & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $mod.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" }
 }
@@ -154,27 +299,28 @@ function Get-Blockers($mod, [string]$ignore) {
 
 function Show-Blockers($mod, $blockers) {
     $owners = @($blockers | Select-Object -ExpandProperty Owner | Sort-Object -Unique)
-    Write-Host "$($mod.Name) changes files that $($owners -join ', ') already changed:" -ForegroundColor Yellow
+    Write-Host (L 'blockers_head' $mod.Name ($owners -join ', ')) -ForegroundColor Yellow
     foreach ($b in $blockers) { Write-Host ("  {0}  ({1})" -f $b.RelPath, $b.Owner) -ForegroundColor Yellow }
-    Write-Host "Remove $($owners -join ', ') first (pick it by number), then try again. Nothing was changed." -ForegroundColor Yellow
+    Write-Host (L 'blockers_fix' ($owners -join ', ')) -ForegroundColor Yellow
 }
 
 function Switch-One($from, $to, [switch]$Yes) {
     Write-Host ''
-    Write-Host "== Switch $($from.Name) -> $($to.Name) ==" -ForegroundColor Cyan
+    Write-Host (L 'hdr_switch' $from.Name $to.Name) -ForegroundColor Cyan
     if ($to.Description) { Write-Host "  $($to.Description)" -ForegroundColor DarkGray }
     # Run every check Deploy-Mod could refuse on before removing anything, or a refused install
     # leaves you with neither version. Overlaps with other installed mods first, then the rest
     # (nothing to deploy, Xbox package files, zips without the game's layout).
     $blockers = @(Get-Blockers $to $from.Name)
     if ($blockers) { Show-Blockers $to $blockers; return }
+    Update-LoadingTips $to
     try { Assert-ModDeployable $cfg $to.Path }
-    catch { Write-Host "$($to.Name) can't be installed: $($_.Exception.Message)" -ForegroundColor Yellow; Write-Host "Nothing was changed; $($from.Name) stays installed." -ForegroundColor Yellow; return }
-    Write-Host "These are two versions of the same mod; only one can be installed. $($from.Name) is removed (originals restored), then $($to.Name) is installed."
-    if (-not $Yes -and -not (Confirm-YesNo "Switch to $($to.Name)?")) { Write-Host 'Skipped.'; return }
+    catch { Write-Host (L 'switch_cant' $to.Name $_.Exception.Message) -ForegroundColor Yellow; Write-Host (L 'switch_kept' $from.Name) -ForegroundColor Yellow; return }
+    Write-Host (L 'switch_explain' $from.Name $to.Name)
+    if (-not $Yes -and -not (Confirm-YesNo (L 'ask_switch' $to.Name))) { Write-Host (L 'skipped'); return }
     & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $from.Name @cfgArgs | ForEach-Object { "  $_" }
     if (Test-Path -LiteralPath (Join-Path (Get-InstallRecordDir $cfg) "$($from.Name).json")) {
-        Write-Host "$($from.Name) couldn't be removed completely (see above), so $($to.Name) was not installed." -ForegroundColor Yellow
+        Write-Host (L 'switch_not_removed' $from.Name $to.Name) -ForegroundColor Yellow
         return
     }
     # Deploy-Mod's up-front checks all passed above, so a failure here means someone started the
@@ -183,15 +329,15 @@ function Switch-One($from, $to, [switch]$Yes) {
     try {
         & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $to.Path @cfgArgs | ForEach-Object { "  $_" }
     } catch {
-        Write-Host "Installing $($to.Name) failed: $($_.Exception.Message)" -ForegroundColor Red
-        Write-Host "$($from.Name) was already removed. Fix the problem, then pick $($to.Name) or $($from.Name) to install it." -ForegroundColor Yellow
+        Write-Host (L 'switch_failed' $to.Name $_.Exception.Message) -ForegroundColor Red
+        Write-Host (L 'switch_recover' $from.Name $to.Name) -ForegroundColor Yellow
     }
 }
 
 function Remove-One($mod) {
     Write-Host ''
-    Write-Host "== Remove $($mod.Name) ==" -ForegroundColor Cyan
-    if (-not (Confirm-YesNo "Remove $($mod.Name) and restore the original files?")) { Write-Host 'Skipped.'; return }
+    Write-Host (L 'hdr_remove' $mod.Name) -ForegroundColor Cyan
+    if (-not (Confirm-YesNo (L 'ask_remove' $mod.Name))) { Write-Host (L 'skipped'); return }
     & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $mod.Name @cfgArgs | ForEach-Object { "  $_" }
 }
 
@@ -200,7 +346,7 @@ function Get-Profiles {
     $f = Join-Path $ModsPath 'profiles.json'
     if (-not (Test-Path -LiteralPath $f)) { return @() }
     try { @((Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).profiles | Where-Object { $_.name }) }
-    catch { Write-Host "profiles.json can't be read: $($_.Exception.Message)" -ForegroundColor Yellow; @() }
+    catch { Write-Host (L 'profiles_bad' $_.Exception.Message) -ForegroundColor Yellow; @() }
 }
 
 function Get-ProfilePlan($prof, $mods) {
@@ -248,50 +394,51 @@ function Test-PlanEmpty($plan) {
 }
 
 function Show-Plan($plan) {
-    foreach ($m in $plan.Remove) { Write-Host "  - remove    $($m.Name)" -ForegroundColor Yellow }
-    foreach ($s in $plan.Switch) { Write-Host "  ~ switch    $($s.From.Name) -> $($s.To.Name)" -ForegroundColor Cyan }
-    foreach ($m in $plan.Install) { Write-Host ("  + install   {0}{1}" -f $m.Name, $(if ($m.HasDll) { '   (DLL: offline only)' } else { '' })) -ForegroundColor Green }
-    foreach ($m in $plan.Reinstall) { Write-Host "  * reinstall $($m.Name)" -ForegroundColor Cyan }
-    foreach ($n in $plan.Unknown) { Write-Host "  ? $n isn't in mods\ (skipped)" -ForegroundColor DarkYellow }
+    # verbs padded to the longest one, so the names line up in any language
+    foreach ($m in $plan.Remove) { Write-Host ('  - ' + (Format-Pad (L 'plan_remove') $planWidth) + $m.Name) -ForegroundColor Yellow }
+    foreach ($s in $plan.Switch) { Write-Host ('  ~ ' + (Format-Pad (L 'plan_switch') $planWidth) + "$($s.From.Name) -> $($s.To.Name)") -ForegroundColor Cyan }
+    foreach ($m in $plan.Install) { Write-Host ('  + ' + (Format-Pad (L 'plan_install') $planWidth) + $m.Name + $(if ($m.HasDll) { '   (' + (L 'plan_dll') + ')' } else { '' })) -ForegroundColor Green }
+    foreach ($m in $plan.Reinstall) { Write-Host ('  * ' + (Format-Pad (L 'plan_reinstall') $planWidth) + $m.Name) -ForegroundColor Cyan }
+    foreach ($n in $plan.Unknown) { Write-Host ('  ? ' + (L 'plan_unknown' $n)) -ForegroundColor DarkYellow }
 }
 
 function Invoke-Profile($prof, $mods, [switch]$Yes) {
     Write-Host ''
-    Write-Host "== Profile: $($prof.name) ==" -ForegroundColor Cyan
+    Write-Host (L 'hdr_profile' $prof.name) -ForegroundColor Cyan
     if ($prof.summary) { Write-Host "  $($prof.summary)" -ForegroundColor DarkGray }
     $plan = Get-ProfilePlan $prof $mods
-    if (Test-PlanEmpty $plan) { Show-Plan $plan; Write-Host '  Already set up like this. Nothing to do.' -ForegroundColor Green; return }
+    if (Test-PlanEmpty $plan) { Show-Plan $plan; Write-Host ('  ' + (L 'plan_nothing')) -ForegroundColor Green; return }
     Show-Plan $plan
-    if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { Write-Host 'Close Forza Horizon 6 first. Nothing was changed.' -ForegroundColor Yellow; return }
-    if (-not $Yes -and -not (Confirm-YesNo "Apply profile $($prof.name)?")) { Write-Host 'Skipped.'; return }
+    if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { Write-Host (L 'close_game_first') -ForegroundColor Yellow; return }
+    if (-not $Yes -and -not (Confirm-YesNo (L 'ask_profile' $prof.name))) { Write-Host (L 'skipped'); return }
     # removals first, so installs never trip over files a removed mod still owns
     foreach ($m in $plan.Remove) {
-        Write-Host ''; Write-Host "== Remove $($m.Name) ==" -ForegroundColor Cyan
+        Write-Host ''; Write-Host (L 'hdr_remove' $m.Name) -ForegroundColor Cyan
         Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $m.Name @cfgArgs | ForEach-Object { "  $_" } }
     }
     foreach ($s in $plan.Switch) { Invoke-Safely { Switch-One $s.From $s.To -Yes } }
     foreach ($m in $plan.Install) { Invoke-Safely { Install-One $m -Yes } }
     foreach ($m in $plan.Reinstall) { Invoke-Safely { Reinstall-One $m -Yes } }
     $left = Get-ProfilePlan $prof @(Get-ModList)
-    if (Test-PlanEmpty $left) { Write-Host ''; Write-Host "Profile $($prof.name) is in place." -ForegroundColor Green }
-    else { Write-Host ''; Write-Host "Not everything went through; still to do:" -ForegroundColor Yellow; Show-Plan $left }
+    if (Test-PlanEmpty $left) { Write-Host ''; Write-Host (L 'profile_done' $prof.name) -ForegroundColor Green }
+    else { Write-Host ''; Write-Host (L 'profile_left') -ForegroundColor Yellow; Show-Plan $left }
 }
 
 function Select-Profile($mods) {
     $profiles = @(Get-Profiles)
-    if (-not $profiles) { Write-Host 'No profiles (mods\profiles.json).' -ForegroundColor Yellow; return }
+    if (-not $profiles) { Write-Host (L 'no_profiles') -ForegroundColor Yellow; return }
     Write-Host ''
-    Write-Host '  -- profiles '.PadRight(64, '-') -ForegroundColor DarkCyan
+    Write-Host (Format-Rule (L 'profiles_title')) -ForegroundColor DarkCyan
     for ($i = 0; $i -lt $profiles.Count; $i++) {
         $p = $profiles[$i]
-        $now = if (Test-PlanEmpty (Get-ProfilePlan $p $mods)) { '   <- what you have now' } else { '' }
+        $now = if (Test-PlanEmpty (Get-ProfilePlan $p $mods)) { '   <- ' + (L 'profile_current') } else { '' }
         Write-Host (' {0,2}) {1}{2}' -f ($i + 1), $p.name, $now) -ForegroundColor $(if ($now) { 'Green' } else { 'Gray' })
         if ($p.summary) { Write-Host "       $($p.summary)" -ForegroundColor DarkGray }
     }
-    $a = "$(Read-Host 'Profile number (add ! to skip the question, Enter = back)')".Trim()
+    $a = "$(Read-Host (L 'prompt_profile'))".Trim()
     if ($a -notmatch '^(\d+)(!?)$') { return }
     $n = [int]$Matches[1]
-    if ($n -lt 1 -or $n -gt $profiles.Count) { Write-Host 'No profile with that number.' -ForegroundColor Yellow; return }
+    if ($n -lt 1 -or $n -gt $profiles.Count) { Write-Host (L 'no_such_profile') -ForegroundColor Yellow; return }
     Invoke-Profile $profiles[$n - 1] $mods -Yes:($Matches[2] -eq '!')
 }
 
@@ -301,6 +448,19 @@ function Select-Profile($mods) {
 # if LoadingScreens is installed, swaps just that file in. The choice lives in the mod's
 # mod.json ("theme"), which never gets deployed.
 $repoRoot = Split-Path $PSScriptRoot -Parent
+# Loading.xaml carries the theme and the tips, baked in the menu's language. Rebuilt on T and
+# right before LoadingScreens goes in, so a German PC gets German tips (English comes out
+# byte-identical to the committed file). Only for the repo's own mods folder.
+function Update-LoadingXaml {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repoRoot 'tools\make_loadingscreens_xaml.ps1') -Lang $Lang | Out-Null
+    if ($LASTEXITCODE) { Write-Host (L 'tips_failed') -ForegroundColor Yellow; return $false }
+    $true
+}
+function Update-LoadingTips($mod) {
+    if ($mod.Name -ne 'VCCC-LoadingScreens') { return }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
+    [void](Update-LoadingXaml)
+}
 function Get-LoadingThemes {
     $dir = Join-Path $repoRoot 'tools\storyboards'
     $list = @(Get-ChildItem -LiteralPath $dir -Filter *.json -ErrorAction SilentlyContinue | ForEach-Object {
@@ -318,96 +478,100 @@ function Get-LoadingThemeNow {
 }
 function Step-LoadingTheme($mods) {
     $modDir = Join-Path $ModsPath 'VCCC-LoadingScreens'
-    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { Write-Host 'Loading themes only work on the repo''s own mods folder.' -ForegroundColor Yellow; return }
-    if (-not (Test-Path -LiteralPath $modDir)) { Write-Host 'VCCC-LoadingScreens isn''t in mods\.' -ForegroundColor Yellow; return }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { Write-Host (L 'theme_repo_only') -ForegroundColor Yellow; return }
+    if (-not (Test-Path -LiteralPath $modDir)) { Write-Host (L 'theme_no_mod') -ForegroundColor Yellow; return }
     $themes = @(Get-LoadingThemes)
-    if (-not $themes) { Write-Host 'No themes (tools\storyboards\*.json).' -ForegroundColor Yellow; return }
+    if (-not $themes) { Write-Host (L 'theme_none') -ForegroundColor Yellow; return }
     $now = Get-LoadingThemeNow
     $i = [array]::IndexOf(@($themes | ForEach-Object Slot), $now.Slot)
     $next = $themes[($i + 1) % $themes.Count]
     $metaPath = Join-Path $modDir 'mod.json'
-    $j = Get-Content -LiteralPath $metaPath -Raw | ConvertFrom-Json
+    $before = [IO.File]::ReadAllText($metaPath)
+    $j = $before | ConvertFrom-Json
     $j | Add-Member -NotePropertyName theme -NotePropertyValue $next.Slot -Force
     [IO.File]::WriteAllText($metaPath, ($j | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repoRoot 'tools\make_loadingscreens_xaml.ps1') | Out-Null
-    Write-Host "Loading theme: $($next.Name) (normal loads play $($next.Slot))" -ForegroundColor Magenta
+    # no new XAML, no new theme: put mod.json back so the two never disagree
+    if (-not (Update-LoadingXaml)) { [IO.File]::WriteAllText($metaPath, $before, [Text.UTF8Encoding]::new($false)); return }
+    Write-Host (L 'theme_now' $next.Name $next.Slot) -ForegroundColor Magenta
     $mod = $mods | Where-Object Name -eq 'VCCC-LoadingScreens' | Select-Object -First 1
     if ($mod -and $mod.State -ne 'available') {
-        if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { Write-Host 'Game is running: press F after closing it to swap the file in.' -ForegroundColor Yellow; return }
+        if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { Write-Host (L 'theme_game_running') -ForegroundColor Yellow; return }
         & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $modDir -Reinstall @cfgArgs | ForEach-Object { "  $_" }
     }
 }
 
 function Invoke-Safely([scriptblock]$Action) {
     try { & $Action }
-    catch { Write-Host ''; Write-Host "Stopped: $($_.Exception.Message)" -ForegroundColor Red }
+    catch { Write-Host ''; Write-Host (L 'stopped' $_.Exception.Message) -ForegroundColor Red }
 }
 
 $banner = @(
-    '   __  ____   __  _____ ___  ____  _____   _    ',
-    '  |  \/  \ \ / / |  ___/ _ \|  _ \|__  /  / \   ',
-    '  | |\/| |\ V /  | |_ | | | | |_) | / /  / _ \  ',
-    '  | |  | | | |   |  _|| |_| |  _ < / /_ / ___ \ ',
-    '  |_|  |_| |_|   |_|   \___/|_| \_\/____/_/   \_\'
+    '  __     _____ ____  _____ ____ _   _ _____ ____ _  __',
+    '  \ \   / /_ _| __ )| ____/ ___| | | | ____/ ___| |/ /',
+    '   \ \ / / | ||  _ \|  _|| |   | |_| |  _|| |   | '' / ',
+    '    \ V /  | || |_) | |__| |___|  _  | |__| |___| . \ ',
+    '     \_/  |___|____/|_____\____|_| |_|_____\____|_|\_\'
 )
 function Get-Tier([int]$order) {
-    # menu sections, by mod.json "order"
-    if ($order -lt 30) { 'core' } elseif ($order -lt 50) { 'big stuff' } elseif ($order -lt 70) { 'visual tweaks' } else { 'qol + extras' }
+    # menu sections, by mod.json "order"; the key, L turns it into the heading
+    if ($order -lt 30) { 'tier_core' } elseif ($order -lt 50) { 'tier_big' } elseif ($order -lt 70) { 'tier_visual' } else { 'tier_qol' }
 }
 
+try {
 while ($true) {
     $mods = @(Get-ModList)
     $running = [bool](Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)
     Write-Host ''
     foreach ($l in $banner) { Write-Host $l -ForegroundColor Magenta }
-    Write-Host '   FH6 mod installer  //  install, remove, revert: one key each' -ForegroundColor DarkGray
-    Write-Host "   game: $($cfg.GamePath)" -ForegroundColor DarkGray
-    if ($running) { Write-Host 'Forza Horizon 6 is running. Close it before installing or removing mods.' -ForegroundColor Yellow }
+    Write-Host ('   ' + (L 'tagline')) -ForegroundColor DarkGray
+    Write-Host ('   ' + (L 'game_path' $cfg.GamePath)) -ForegroundColor DarkGray
+    if ($running) { Write-Host (L 'game_running') -ForegroundColor Yellow }
     Write-Host ''
     $lastTier = $null
     for ($i = 0; $i -lt $mods.Count; $i++) {
         $m = $mods[$i]
         $tier = Get-Tier $m.Order
-        if ($tier -ne $lastTier) { Write-Host ''; Write-Host ("  -- {0} " -f $tier).PadRight(64, '-') -ForegroundColor DarkCyan; $lastTier = $tier }
-        if ($m.Retired) { $label = '[installed]      '; $color = 'DarkYellow' }
+        if ($tier -ne $lastTier) { Write-Host ''; Write-Host (Format-Rule (L $tier)) -ForegroundColor DarkCyan; $lastTier = $tier }
+        if ($m.Retired) { $label = L 'label_installed'; $color = 'DarkYellow' }
         else { switch ($m.State) {
-            'installed' { $label = '[installed]      '; $color = 'Green' }
-            'broken'    { if ($m.UpdateOnly) { $label = '[update ready]   '; $color = 'Cyan' } else { $label = '[needs reinstall]'; $color = 'Yellow' } }
-            default     { $label = '[ -- ]           '; $color = 'Gray' }
+            'installed' { $label = L 'label_installed'; $color = 'Green' }
+            'broken'    { if ($m.UpdateOnly) { $label = L 'label_update'; $color = 'Cyan' } else { $label = L 'label_broken'; $color = 'Yellow' } }
+            default     { $label = L 'label_available'; $color = 'Gray' }
         } }
-        $suffix = if ($m.VariantOf) { "   (option for $($m.VariantOf))" } else { '' }
-        if ($m.OptIn) { $suffix += '   (opt-in)' }
-        if ($m.Retired) { $suffix = '   (retired)' }
+        $label = Format-Pad $label $labelWidth
+        $suffix = if ($m.VariantOf) { '   (' + (L 'tag_option' $m.VariantOf) + ')' } else { '' }
+        if ($m.OptIn) { $suffix += '   (' + (L 'tag_optin') + ')' }
+        if ($m.Retired) { $suffix = '   (' + (L 'tag_retired') + ')' }
         Write-Host (' {0,2}) {1} {2}{3}' -f ($i + 1), $label, $m.Name, $suffix) -ForegroundColor $color
         $sibling = if ($m.State -eq 'available') { Get-InstalledSibling $m $mods } else { $null }
         if ($m.Retired) {
-            $alt = if ($m.VariantOf) { "; or pick $($m.VariantOf) or another version of it to switch" } else { '' }
-            Write-Host ("       no longer offered: pick it to remove it (originals restored){0}" -f $alt) -ForegroundColor DarkYellow
+            $hint = if ($m.VariantOf) { L 'retired_hint_variant' $m.VariantOf } else { L 'retired_hint' }
+            Write-Host ('       ' + $hint) -ForegroundColor DarkYellow
         } elseif ($sibling) {
-            Write-Host ("       alternative to {0} (installed): pick it to switch" -f $sibling.Name) -ForegroundColor DarkGray
+            Write-Host ('       ' + (L 'alt_hint' $sibling.Name)) -ForegroundColor DarkGray
         } elseif ($m.State -eq 'broken') {
             $n = @($m.Problems).Count
-            if ($m.UpdateOnly) { Write-Host ("       {0} file(s) changed in the mod since you installed it" -f $n) -ForegroundColor Cyan }
-            else { Write-Host ("       {0} file(s) undone by a game repair or update" -f $n) -ForegroundColor Yellow }
+            if ($m.UpdateOnly) { Write-Host ('       ' + (L 'n_updated' $n)) -ForegroundColor Cyan }
+            else { Write-Host ('       ' + (L 'n_undone' $n)) -ForegroundColor Yellow }
         }
         if ($m.Description -and -not $m.Retired) { Write-Host ('       ' + $m.Description) -ForegroundColor DarkGray }
     }
     $brokenCount = @($mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired }).Count
     Write-Host ''
-    Write-Host '  number = install / remove / reinstall that mod'
-    Write-Host '  A = install all not-installed (skips options)    A! = same, no questions    U = remove all    Q = quit'
-    Write-Host '  P = profiles (everything / online / performance / known-good / vanilla)    K = back to known-good'
+    Write-Host ('  ' + (L 'legend_number'))
+    Write-Host ('  ' + (L 'legend_all'))
+    Write-Host ('  ' + (L 'legend_profiles'))
     $lt = Get-LoadingThemeNow
-    if ($lt) { Write-Host "  T = next loading theme (now: $($lt.Name))" -ForegroundColor Magenta }
-    if ($brokenCount) { Write-Host "  F = reinstall/update the $brokenCount that need it    F! = same, no questions" -ForegroundColor Cyan }
-    $choice = Read-Host 'Choice'
+    if ($lt) { Write-Host ('  ' + (L 'legend_theme' $lt.Name)) -ForegroundColor Magenta }
+    if ($brokenCount) { Write-Host ('  ' + (L 'legend_fix' $brokenCount)) -ForegroundColor Cyan }
+    $choice = Read-Host (L 'prompt_choice')
     if ($null -eq $choice) { break }   # input ended (piped or closed)
     $choice = $choice.Trim()
     if ($choice -match '^(q|quit|exit)$') { break }
 
     if ($choice -match '^\d+$') {
         $n = [int]$choice
-        if ($n -lt 1 -or $n -gt $mods.Count) { Write-Host 'No mod with that number.' -ForegroundColor Yellow; continue }
+        if ($n -lt 1 -or $n -gt $mods.Count) { Write-Host (L 'no_such_mod') -ForegroundColor Yellow; continue }
         $m = $mods[$n - 1]
         if ($m.Retired) { Invoke-Safely { Remove-One $m }; continue }
         switch ($m.State) {
@@ -417,7 +581,7 @@ while ($true) {
             }
             'installed' { Invoke-Safely { Remove-One $m } }
             'broken' {
-                $a = "$(Read-Host "$($m.Name) needs reinstalling. R = reinstall, X = remove it, anything else = back")".Trim()
+                $a = "$(Read-Host (L 'prompt_broken' $m.Name))".Trim()
                 if ($a -match '^r$') { Invoke-Safely { Reinstall-One $m } }
                 elseif ($a -match '^x$') { Invoke-Safely { Remove-One $m } }
             }
@@ -438,14 +602,18 @@ while ($true) {
     } elseif ($choice -match '^k!?$') {
         $kg = Get-Profiles | Where-Object name -eq 'known-good' | Select-Object -First 1
         if ($kg) { Invoke-Safely { Invoke-Profile $kg $mods -Yes:($choice -match '!') } }
-        else { Write-Host 'No "known-good" profile in mods\profiles.json.' -ForegroundColor Yellow }
+        else { Write-Host (L 'no_known_good') -ForegroundColor Yellow }
     } elseif ($choice -match '^u$') {
         Invoke-Safely {
-            if (Confirm-YesNo 'Remove ALL installed mods and restore originals?') {
+            if (Confirm-YesNo (L 'ask_remove_all')) {
                 & "$PSScriptRoot\Restore-Vanilla.ps1" -All @cfgArgs | ForEach-Object { "  $_" }
             }
         }
     } else {
-        Write-Host 'Unknown choice.' -ForegroundColor Yellow
+        Write-Host (L 'unknown_choice') -ForegroundColor Yellow
     }
+}
+} finally {
+    # hand the console back the way we found it (only touched for non-English)
+    if ($prevOutputEncoding) { try { [Console]::OutputEncoding = $prevOutputEncoding } catch { } }
 }
