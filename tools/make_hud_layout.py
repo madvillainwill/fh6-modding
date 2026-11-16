@@ -45,6 +45,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--bottom', type=int, default=960, help='HUD units above the screen bottom (map+LINK block ends ~680, activation prompt at 740)')
     ap.add_argument('--left', type=int, default=-4, help='row text lines up with the minimap frame (rows carry ~11 units of padding)')
+    ap.add_argument('--act-left', type=int, default=500, help='location banner: units from the left (map is 7 + 470 wide)')
+    ap.add_argument('--act-bottom', type=int, default=40, help='location banner: units above the screen bottom')
     ap.add_argument('--spinner', default='#FFFF2BD6', help='colour of every dot spinner (DarkMode had white / grey)')
     a = ap.parse_args()
 
@@ -62,7 +64,15 @@ def main():
                '                </StackPanel>\n'
                f'                <!-- {MARK} player list on the left, above the ForzaLink/minimap block, growing upward (tools\\make_hud_layout.py) -->\n'
                f'                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="{a.left},0,0,{a.bottom}" />')
-        return once(t, old, new, 'A_Hud player list')
+        t = once(t, old, new, 'A_Hud player list')
+        # the location banner ("Yashiki House / OWNED / Enter House") sat at 740 up the left
+        # edge, built for the stock map; with the tall map it ran over LINK and the list, so it
+        # moves to the right of the map
+        t, n = re.subn(r'(<local:HUDActivationControl x:Name="HUDStatusActivation" [^\n]*?Margin=")[^"]*(")',
+                       rf'\g<1>{a.act_left},0,0,{a.act_bottom}\g<2>', t)
+        if n != 1:
+            raise SystemExit(f'activation banner: found {n}')
+        return t
 
     def lb(t):
         s = t.index('<Grid x:Name="PART_LayoutRoot">')

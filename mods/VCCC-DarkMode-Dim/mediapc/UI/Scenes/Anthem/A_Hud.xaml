@@ -83,7 +83,7 @@
                   Margin="{Binding SafeFrameMargin}">
 
                 <!-- HUD Controls -->
-                <local:HUDActivationControl x:Name="HUDStatusActivation" HUDData.Type="HUDStatusActivation" HorizontalAlignment="Left" VerticalAlignment=" Bottom" Margin="25,0,0,740"/>
+                <local:HUDActivationControl x:Name="HUDStatusActivation" HUDData.Type="HUDStatusActivation" HorizontalAlignment="Left" VerticalAlignment=" Bottom" Margin="500,0,0,40"/>
 
                 <!--Always On-->
                 <local:HUDRadioControl HUDData.Type="HUDStatusRadio" />
