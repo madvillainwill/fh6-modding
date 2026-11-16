@@ -26,3 +26,8 @@ Snapshot: `snapshots/2026-11-15_125332_known-good.csv` (16,764 files; XML/XAML/I
 - **Fix (your PC, admin):** update Gaming Services in the Microsoft Store (Library -> Get updates). If it keeps crashing, reinstall it: `Get-AppxPackage *gamingservices* -AllUsers | Remove-AppxPackage -AllUsers`, then reinstall from `ms-windows-store://pdp/?productid=9MWPM2CQNLHN` and reboot.
 - **Process Monitor + online = the game closes itself** (exit code 200). Capture-Crash is offline only. `tools\watch_game.ps1` is the online-safe watcher (no driver, no process handle).
 - The greyscale mods (DarkMode-Mono, MonoMenus) were installed during two crashes and are retired anyway. With Gaming Services crashing on its own, they may have been innocent.
+
+## 2026-11-15 evening
+- 17:31 crash with the Xbox app closed: GamingServices.exe crashed at `0x50beab` again (32nd since 11-12, package still 39.118.30001.0) and FH6 went with it (no FH6 crash entry). Mods at the time: the 17:28-17:29 updates (DarkMode, Minimap 17, LoadingScreens, LoadingLogo); SkillHUD/NameTags/CarArrow not installed.
+- 17:32 retry with the Xbox app open: worked. One data point (an earlier run without the app also worked); if it holds, keeping the Xbox app open is a workaround until Gaming Services is updated/reinstalled.
+- 17:06: a LiveKernelEvent 141 (GPU engine timeout, recovered) was logged; separate from the above.
