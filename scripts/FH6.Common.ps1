@@ -61,8 +61,18 @@ function Get-FH6Config {
     # A path that doesn't exist only falls back to looking (with a warning) in the repo's own
     # fh6.config.psd1, where it just means the game moved. Any other config (-ConfigPath) is a
     # test config aimed at a dummy folder, and a typo there must never land a test on the real game.
-    $gp = "$($cfg.GamePath)".TrimEnd('\')
+    $gp = "$($cfg.GamePath)".Trim().Trim('"', "'").TrimEnd('\')
     $auto = -not $gp -or $gp -eq 'auto'
+    $wanted = if ($auto) { '' } else { $gp }
+    # Forgive the usual near misses: the exe itself, or the install folder above Content.
+    if (-not $auto -and (Test-Path -LiteralPath $gp -PathType Leaf)) { $gp = Split-Path $gp -Parent }
+    if (-not $auto -and (Test-Path -LiteralPath $gp -PathType Container) -and
+        -not (Test-Path -LiteralPath (Join-Path $gp 'forzahorizon6.exe')) -and
+        (Test-Path -LiteralPath (Join-Path $gp 'Content\forzahorizon6.exe'))) { $gp = Join-Path $gp 'Content' }
+    if (-not $auto -and (Test-Path -LiteralPath $gp -PathType Container) -and
+        -not (Test-Path -LiteralPath (Join-Path $gp 'forzahorizon6.exe'))) {
+        throw "GamePath in $ConfigPath is '$wanted', but there's no forzahorizon6.exe in it. Point it at the folder that holds forzahorizon6.exe (Xbox app: the 'Content' folder, e.g. C:\XboxGames\Forza Horizon 6\Content)."
+    }
     if (-not $auto -and -not (Test-Path -LiteralPath $gp)) {
         if (-not $isDefaultConfig) { throw "GamePath in $ConfigPath doesn't exist: $gp" }
         Write-Warning "GamePath in $ConfigPath doesn't exist ($gp); looking for the game instead."
@@ -71,7 +81,8 @@ function Get-FH6Config {
     if ($auto) {
         $hits = @(Find-FH6GamePath)   # without @() a single hit is a bare string and $hits[0] is its first letter
         if ($hits.Count -eq 0) {
-            throw "Couldn't find Forza Horizon 6 (a '...6\Content' folder with forzahorizon6.exe). Set GamePath in $ConfigPath to the folder that holds forzahorizon6.exe."
+            $why = if ($wanted) { "GamePath '$wanted' doesn't exist on this PC, and searching every drive" } else { 'Searching every drive' }
+            throw "$why found no Forza Horizon 6 (a '...6\Content' folder with forzahorizon6.exe; installs inside C:\Program Files\WindowsApps can't be modded). Set GamePath in $ConfigPath to the folder that holds forzahorizon6.exe, e.g. C:\XboxGames\Forza Horizon 6\Content."
         }
         if ($hits.Count -gt 1) {
             Write-Warning "Found more than one FH6 install; using $($hits[0]). Set GamePath in $ConfigPath to pick another: $($hits -join '; ')"
