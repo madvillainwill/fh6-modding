@@ -88,7 +88,7 @@
   "no_known_good": "Kein \"known-good\"-Profil in mods\\profiles.json.",
   "unknown_choice": "Unbekannte Auswahl.",
   "mods": {
-    "AtmosphereMax": "Dichteres Gras, Nebel, Lichtstrahlen, Lens Flares, Regen und Staub. Kostet FPS.",
+    "AtmosphereMax": "Dichteres Gras, Nebel, Lichtstrahlen, Regen und Staub; Bloom und Linsenreflexe wie im Original. Kostet FPS.",
     "AtmosphereMax-Lite": "Der Atmosphäre-Look ohne die FPS-Fresser (Standard-Grasweite, Cubemaps, Schatten).",
     "FastStartup": "Überspringt das Warten auf schwarzem Bildschirm bei den Intro-Videos.",
     "NoVignette": "Entfernt die dunklen Bildschirmecken.",

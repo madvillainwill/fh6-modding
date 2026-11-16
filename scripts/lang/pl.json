@@ -88,7 +88,7 @@
   "no_known_good": "Brak profilu \"known-good\" w mods\\profiles.json.",
   "unknown_choice": "Nieznany wybór.",
   "mods": {
-    "AtmosphereMax": "Gęstsza trawa, mgła, promienie światła, flary, deszcz i kurz. Kosztuje FPS.",
+    "AtmosphereMax": "Gęstsza trawa, mgła, promienie światła, deszcz i kurz; bloom i flary jak w oryginale. Kosztuje FPS.",
     "AtmosphereMax-Lite": "Wygląd AtmosphereMax bez zjadaczy FPS (zasięg trawy, cubemapy i cienie jak w oryginale).",
     "FastStartup": "Pomija czekanie na czarnym ekranie przy filmach wprowadzających.",
     "NoVignette": "Usuwa ciemne rogi ekranu.",
