@@ -5,13 +5,13 @@
 - The map itself is 30% see-through (Opacity 0.7); frame, flash, neon chase and GPS tag stay solid.
 - The "N" marker ran round the stock map's ellipse (263 x 83 units) and ended up outside the tall map;
   it now runs just inside our edges.
-- Crisp roads only: the blurry map-art layers are hidden (alpha 0), so the minimap is the game's vector
-  roads and icons on its dark background. (VCCC-MapHD's sharper art is retired with this.)
-- Zoomed out: camera distance 184 -> 300 (art stretched ~3.4x instead of ~5.5x), zoom limit scaled to match.
+- Zoomed out like the vibecheckGPS web map: camera distance 184 -> 700 (near the stock 500-700), so the map art is
+  barely stretched and looks sharp; zoom limit scaled to match. Event icons stay hidden (their HUD range pushed out).
+  roads_only() (art hidden) is kept for a roads-only look but not used. VCCC-MapHD stays retired.
 - Everything else as build 29 (the neon chase is recomputed for the new size). The location banner and
   player list move to the column right of the map (tools/make_hud_layout.py defaults).
 
-python -I tools/make_minimap_30.py [--width 442 --height 1200 --opacity 0.7 --distance 300]
+python -I tools/make_minimap_30.py [--width 442 --height 1200 --opacity 0.7 --distance 700]
 """
 import argparse
 import os
@@ -76,19 +76,31 @@ def roads_only(t):
     return t
 
 
+SHARED = 'MapProfiles/MapIncludes/MapIncludeSharedResources.xml'
+
+
+def keep_icons_hidden(t):
+    """The HUD shows event / activity icons once the camera is past 330-360; the user keeps them off the minimap,
+    so push that out of reach now the map sits further back."""
+    old = '<Resource key="static_icon_visible_range" min_distance="330" min_fade_distance="360" max_distance="0" max_fade_distance="0" />'
+    if t.count(old) != 1:
+        raise SystemExit(f'icon range: expected once, found {t.count(old)}')
+    return t.replace(old, '<Resource key="static_icon_visible_range" min_distance="50000" min_fade_distance="50030" max_distance="0" max_fade_distance="0" /> <!-- VCCC 30: event icons stay off the zoomed-out minimap (stock 330/360) -->')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--width', type=int, default=442)
     ap.add_argument('--height', type=int, default=1200)
     ap.add_argument('--opacity', type=float, default=0.7)
     ap.add_argument('--you', type=float, default=13)
-    ap.add_argument('--distance', type=float, default=300, help='minimap camera distance; bigger = zoomed out (23-29: 184)')
+    ap.add_argument('--distance', type=float, default=700, help='minimap camera distance; bigger = zoomed out (23-29: 184)')
     a = ap.parse_args()
     os.makedirs(W, exist_ok=True)
     for src, dst in JOBS:
         zf = os.path.join(B, src)
         args = []
-        for entry, fn in ((m29.ENTRY, lambda s: edits30(m29.anna(s, a), a)), (m29.VEH, lambda s: m29.vehicles(s, a.you)), (ROADS, roads_only)):
+        for entry, fn in ((m29.ENTRY, lambda s: edits30(m29.anna(s, a), a)), (m29.VEH, lambda s: m29.vehicles(s, a.you)), (SHARED, keep_icons_hidden)):
             p = os.path.join(W, dst + '__' + entry.split('/')[-1])
             open(p, 'wb').write(m29.rewrite(zf, entry, fn))
             args.append(f'{entry}={p}')
