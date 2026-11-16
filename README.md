@@ -2,6 +2,8 @@ ViBECHECK!
 
 My Forza Horizon 6 setup, packaged. A pile of mods I've reworked (some lightly, most heavily), a bunch I wrote from scratch, and one installer that puts them in, takes them out and puts them back after the game updates itself. I got tired of redoing all of it by hand every time the game patched, broke or reinstalled, so now it's a keypress.
 
+Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibecheckcarclub.net)**
+
 ![The mod menu](docs/menu.png)
 
 ## What you get
@@ -72,6 +74,7 @@ Colours, sizes and timings live as plain values in small build scripts, kept awa
 | where the map art kicks in, how far cars stay visible | `tools\make_minimap_17.py --from --full`, `tools\make_minimap_19.py --fade-from --fade-to` |
 | name tags (size, see-through, line) | `tools\make_nametags.py --scale 0.64 --opacity 0.45 --lift 70` |
 | loading tips, theme, website line | `tools\make_loadingscreens_xaml.ps1 -Tips '...' -Slot ... -Website ... -Lang ...` |
+| start screen website line, menu corner | `tools\make_splash_xaml.py --website ... --margin 40` |
 | menu and tip translations | `scripts\lang\<language>.json` (anything missing falls back to English) |
 | loading logo size, ring, corner | `tools\make_loadinglogo_xaml.ps1 -Size 169 -RingColor '#FFFF2BD6' -Corner TopLeft` |
 | your own loading videos | pick shots with `tools\contact_sheet.py`, list them in `tools\make_storyboards.py`, render with `tools\render_theme.ps1` |

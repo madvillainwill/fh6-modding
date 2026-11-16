@@ -3,12 +3,12 @@
 The Continue / Options list already sits bottom-left... of the game's 16:9 scene
 box, which on a 21:9 screen floats a quarter of the way in and right over the
 video. This lifts the list out of that box so it hugs the real screen corner,
-and (when you give it one) prints the club website small in the bottom-right.
+and prints the club website small in the bottom-right (--website '' for none).
 
 Built from the VCCC-Minimap UI.zip copy (that one already has the full-window
 video), so rebuild after a minimap rebuild.
 
-python -I tools/make_splash_xaml.py [--margin 40] [--website vibecheck.example]
+python -I tools/make_splash_xaml.py [--margin 40] [--website www.vibecheckcarclub.net]
 """
 import argparse
 import os
@@ -52,7 +52,7 @@ def build(t, a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--margin', type=float, default=40, help='screen units from the corner (1 unit ~ 1.48 px at 1600p)')
-    ap.add_argument('--website', default='', help='shown bottom-right if set; plain text, no & < > "')
+    ap.add_argument('--website', default='www.vibecheckcarclub.net', help="shown bottom-right ('' = none); plain text, no & < > \"")
     a = ap.parse_args()
     if any(c in a.website for c in '&<>"'):
         raise SystemExit('website text can\'t contain & < > "')

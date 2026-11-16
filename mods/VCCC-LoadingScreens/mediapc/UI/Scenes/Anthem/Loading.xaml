@@ -561,6 +561,7 @@
                                 </local:FZTextBlock.Style>
                             </local:FZTextBlock>
                         </Grid>
+                        <local:FZTextBlock Text="www.vibecheckcarclub.net" FontFamily="Horizon_D" CapHeight="11" TrackingAdjust="0.1" Color="#99FFFFFF" Margin="0,8,0,0"/>
                     </StackPanel>
                 </Grid>
             </Grid>

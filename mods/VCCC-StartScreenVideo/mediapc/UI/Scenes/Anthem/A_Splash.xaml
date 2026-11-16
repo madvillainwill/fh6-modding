@@ -323,6 +323,10 @@
                                      ItemsSource="{Binding BootOptions}"
                                      Margin="40,0,0,40"
                                      SelectedIndex="{Binding SelectedIndex, Mode=OneWayToSource}"/>
+            <!-- vibecheck: club website, small, bottom-right -->
+            <local:FZTextBlock Text="www.vibecheckcarclub.net" FontFamily="Horizon_D" CapHeight="13" TrackingAdjust="0.08"
+                               Color="#B3FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                               Margin="0,0,40,40" />
         </Grid>
     </Grid>
 </Page>

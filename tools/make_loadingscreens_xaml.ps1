@@ -46,8 +46,8 @@ param(
     # which of the six loading videos normal loads play (the game only rotates them on season changes);
     # empty = whatever mod.json's "theme" says, else slot 1. Mod-Menu's T key drives this.
     [string]$Slot = '',
-    # small club website line under the tips; empty = none
-    [string]$Website = '',
+    # small club website line under the tips; '' = none
+    [string]$Website = 'www.vibecheckcarclub.net',
     # en, de, ja, zh-Hans... (a scripts\lang file name); empty = same pick as the installer
     [string]$Lang = ''
 )
