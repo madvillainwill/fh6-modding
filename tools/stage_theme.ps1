@@ -48,5 +48,6 @@ foreach ($n in $Name) {
     $j = [IO.File]::ReadAllText($metaPath) | ConvertFrom-Json
     if (-not $j.slots) { $j | Add-Member -NotePropertyName slots -NotePropertyValue ([pscustomobject]@{}) -Force }
     $j.slots | Add-Member -NotePropertyName $slot -NotePropertyValue $n -Force
-    [IO.File]::WriteAllText($metaPath, ($j | ConvertTo-Json -Compress -Depth 4), (New-Object Text.UTF8Encoding $false))
+    # Windows PowerShell's ConvertTo-Json writes ' as '; keep the file readable
+    [IO.File]::WriteAllText($metaPath, (($j | ConvertTo-Json -Compress -Depth 4) -replace '\\u0027', "'"), (New-Object Text.UTF8Encoding $false))
 }

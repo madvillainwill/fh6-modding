@@ -527,7 +527,7 @@ function Step-LoadingTheme($mods) {
     $before = [IO.File]::ReadAllText($metaPath)
     $j = $before | ConvertFrom-Json
     $j | Add-Member -NotePropertyName theme -NotePropertyValue $next.Slot -Force
-    [IO.File]::WriteAllText($metaPath, ($j | ConvertTo-Json -Compress -Depth 4), [Text.UTF8Encoding]::new($false))
+    [IO.File]::WriteAllText($metaPath, (($j | ConvertTo-Json -Compress -Depth 4) -replace '\\u0027', "'"), [Text.UTF8Encoding]::new($false))
     # no new XAML, no new theme: put mod.json back so the two never disagree
     if (-not (Update-LoadingXaml)) { [IO.File]::WriteAllText($metaPath, $before, [Text.UTF8Encoding]::new($false)); return }
     Write-Host (L 'theme_now' $next.Name $next.Slot) -ForegroundColor Magenta
