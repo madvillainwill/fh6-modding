@@ -5,10 +5,13 @@
 - The map itself is 30% see-through (Opacity 0.7); frame, flash, neon chase and GPS tag stay solid.
 - The "N" marker ran round the stock map's ellipse (263 x 83 units) and ended up outside the tall map;
   it now runs just inside our edges.
+- Crisp roads only: the blurry map-art layers are hidden (alpha 0), so the minimap is the game's vector
+  roads and icons on its dark background. (VCCC-MapHD's sharper art is retired with this.)
+- Zoomed out: camera distance 184 -> 300 (art stretched ~3.4x instead of ~5.5x), zoom limit scaled to match.
 - Everything else as build 29 (the neon chase is recomputed for the new size). The location banner and
   player list move to the column right of the map (tools/make_hud_layout.py defaults).
 
-python -I tools/make_minimap_30.py [--width 442 --height 1200 --opacity 0.7]
+python -I tools/make_minimap_30.py [--width 442 --height 1200 --opacity 0.7 --distance 300]
 """
 import argparse
 import os
@@ -38,9 +41,37 @@ def edits30(t, a):
         ('<local:AnglePositionConverter x:Key="A_AnglePositionConverter_NorthY" Cosine="True" ResultScale="-83" />',
          f'<local:AnglePositionConverter x:Key="A_AnglePositionConverter_NorthY" Cosine="True" ResultScale="-{a.height / 2 - 18:g}" /> <!-- VCCC 30: inside our map (stock 83) -->'),
     ]
+    if a.distance != 184:
+        proj = round(262 * a.distance / 184)
+        reps += [
+            ('<System:Double x:Key="A_Double_MiniMap_MinDistance">184</System:Double>',
+             f'<System:Double x:Key="A_Double_MiniMap_MinDistance">{a.distance:g}</System:Double> <!-- VCCC 30: zoomed out so the map art is stretched less (23-29: 184) -->'),
+            ('<System:Double x:Key="A_Double_MiniMap_MaxDistance">184</System:Double>',
+             f'<System:Double x:Key="A_Double_MiniMap_MaxDistance">{a.distance:g}</System:Double> <!-- VCCC 30: same as near (23-29: 184) -->'),
+            ('<System:Double x:Key="A_Double_MiniMap_MaxiumProjectionSize">262</System:Double>',
+             f'<System:Double x:Key="A_Double_MiniMap_MaxiumProjectionSize">{proj}</System:Double> <!-- VCCC 30: scaled with the distance (23-29: 262) -->'),
+        ]
     for old, new in reps:
         if t.count(old) != 1:
             raise SystemExit(f'30 edit: expected once, found {t.count(old)}: {old[:90]!r}')
+        t = t.replace(old, new)
+    return t
+
+
+ROADS = 'MapProfiles/MapProfileBrioHud.xml'
+
+
+def roads_only(t):
+    """Hide the blurry map-art layers; the game's crisp vector roads stay, on the map's dark background."""
+    reps = [
+        ('<Symbolizer type="tiles_fow" sort_order="0"><Texture resource_key="background_textures_3"/><ColourPrimary r="255" g="255" b="255" a="110"/>',
+         '<Symbolizer type="tiles_fow" sort_order="0"><Texture resource_key="background_textures_3"/><ColourPrimary r="255" g="255" b="255" a="0"/> <!-- VCCC 30: art hidden, crisp roads only (18-29: a=110) -->'),
+        ('<Symbolizer type="tiles_fow" sort_order="1"><Texture resource_key="background_textures_3"/><VisibleRange resource_key="vccc_tiles_visible_range"/>',
+         '<Symbolizer type="tiles_fow" sort_order="1"><Texture resource_key="background_textures_3"/><ColourPrimary r="255" g="255" b="255" a="0"/><VisibleRange resource_key="vccc_tiles_visible_range"/> <!-- VCCC 30: art hidden -->'),
+    ]
+    for old, new in reps:
+        if t.count(old) != 1:
+            raise SystemExit(f'roads edit: expected once, found {t.count(old)}: {old[:80]!r}')
         t = t.replace(old, new)
     return t
 
@@ -51,12 +82,13 @@ def main():
     ap.add_argument('--height', type=int, default=1200)
     ap.add_argument('--opacity', type=float, default=0.7)
     ap.add_argument('--you', type=float, default=13)
+    ap.add_argument('--distance', type=float, default=300, help='minimap camera distance; bigger = zoomed out (23-29: 184)')
     a = ap.parse_args()
     os.makedirs(W, exist_ok=True)
     for src, dst in JOBS:
         zf = os.path.join(B, src)
         args = []
-        for entry, fn in ((m29.ENTRY, lambda s: edits30(m29.anna(s, a), a)), (m29.VEH, lambda s: m29.vehicles(s, a.you))):
+        for entry, fn in ((m29.ENTRY, lambda s: edits30(m29.anna(s, a), a)), (m29.VEH, lambda s: m29.vehicles(s, a.you)), (ROADS, roads_only)):
             p = os.path.join(W, dst + '__' + entry.split('/')[-1])
             open(p, 'wb').write(m29.rewrite(zf, entry, fn))
             args.append(f'{entry}={p}')
