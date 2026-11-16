@@ -100,5 +100,4 @@ The installer, scripts, rebuilds and packaging are mine.
 - `mods\<Name>\`: each mod, laid out like the game's `Content` folder
 - `builds\`: every minimap build, with hashes
 - `snapshots\`: manifests of the game folder (spot what an update changed)
-- `notes\known-good.md`: the last confirmed-good setup
-- `notes\`: working notes
+- `notes\`: findings, file formats and the last confirmed-good setup (`known-good.md`)

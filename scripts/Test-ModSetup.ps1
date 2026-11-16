@@ -124,7 +124,7 @@ $stray = @(Get-ChildItem -LiteralPath $mp -Recurse -File -ErrorAction SilentlyCo
 if ($stray) {
     $stray | Group-Object { Split-Path (Get-RelativePath $game $_.FullName) -Parent } | ForEach-Object { Warn ("{0}: {1} file(s) not from any install record" -f $_.Name, $_.Count) }
 } else { Write-Host '  none' }
-foreach ($odd in 'media\mediapc', 'mediapc.rar') { if (Test-Path -LiteralPath (Join-Path $game $odd)) { Warn "$odd exists (not from Deploy-Mod; see notes)" } }
+foreach ($odd in 'media\mediapc', 'mediapc.rar') { if (Test-Path -LiteralPath (Join-Path $game $odd)) { Warn "$odd exists (not from Deploy-Mod; see the vibecheck notes)" } }
 
 Head '8. Mod folders (installed or not)'
 foreach ($m in Get-ChildItem (Join-Path $root 'mods') -Directory) {
