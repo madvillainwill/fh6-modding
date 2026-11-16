@@ -1,11 +1,16 @@
-"""Which entries of a modded game zip are real edits and which are just stale copies?
+"""Which entries in a modded game zip are real edits, and which are just old stock that
+the game has since moved past? Mods tend to ship whole zips built before the last
+update, so you can't tell from a byte compare alone.
 
-For every entry whose content differs from the current stock zip, count the lines
-only the mod has ("ours") and the lines only stock has ("theirs"), and flag:
-  stale      - the mod has nothing of its own; stock just moved on (take stock)
-  edit       - the mod adds lines and stock added nothing the mod lacks (safe to keep the mod's copy)
-  mixed      - both sides have lines the other lacks: needs a merge (mod edit on an old base)
-  mod-only / stock-only - entry exists on one side only
+For each text entry that differs from the current stock zip, count the lines only the
+mod has (ours) and the lines only stock has (theirs). Lines are compared stripped with
+blanks dropped, so re-indenting doesn't count.
+  stale       nothing of the mod's own, stock just moved on. Take stock.
+  edit        the mod adds lines and stock has nothing the mod lacks. Keep the mod's copy.
+  mixed       both sides have lines the other lacks: a mod edit on an old base, merge it.
+  whitespace  only whitespace or blank lines differ
+  binary      differing non-text entry (byte sizes shown instead of line counts)
+  mod-only / stock-only   the entry exists on one side only
 
 python -I tools/classify_zip_diff.py <mod.zip> <stock.zip> [--show NAME]
 """

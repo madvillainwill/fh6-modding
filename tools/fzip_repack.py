@@ -1,11 +1,18 @@
-"""Rebuild a Forza Horizon game zip, optionally replacing some entries,
-keeping the layout the game needs:
-  - entries stay in the original order, with their original names, dates and attributes
+"""Rebuild a Forza Horizon game zip, optionally swapping some entries, in the
+exact layout the game wants. Output from a normal zip tool opens fine in 7-Zip
+and crashes the game as soon as it loads the menus, so:
+  - entries stay in their original order, with original names, dates and attributes
   - each entry's data starts on a 4096-byte boundary; the padding lives in a
     0x1123 extra field in the local header
   - the central directory's 0x1123 extra field holds that entry's data offset (uint32)
 Unchanged entries keep their original compressed bytes. Replaced entries are
 deflated fresh.
+
+Run --selftest on a zip before trusting this with it. Both UI.zip files come
+back byte-identical. Anthem.zip comes back 4096 bytes different, most likely
+because stock leaves out the local 0x1123 field when an entry's data already
+lands on a boundary and build() always writes one; don't repack Anthem.zip
+until that's settled.
 
 Usage:
   python -I fzip_repack.py <src.zip> <dst.zip> [entry=replacement_file ...]
@@ -15,11 +22,12 @@ import struct
 import sys
 import zlib
 
-ALIGN = 4096
-TAG = 0x1123
+ALIGN = 4096    # entry data alignment; get it wrong and the game crashes loading the menus
+TAG = 0x1123    # Forza's extra field: padding in the local header, data offset in the central one
 
 
 def parse(buf):
+    """Entries in file order, plus the archive comment. Stops on anything unexpected instead of guessing."""
     eocd = buf.rfind(b'PK\x05\x06')
     if eocd < 0:
         raise SystemExit('no end-of-central-directory record')
@@ -69,7 +77,9 @@ def build(entries, comment):
     for e in entries:
         lho = len(out)
         name = e['name_b']
-        keep = other_extras(e['cextra'])  # (none in practice)
+        keep = other_extras(e['cextra'])  # never seen one in a game zip, but carry them over if they turn up
+        # +4 is the 0x1123 field's own header. Stock leaves the local field out when the data is
+        # already aligned; we always write it (pad 4092 then), see the Anthem.zip note up top.
         base = lho + 30 + len(name) + len(keep) + 4
         pad = (-base) % ALIGN
         lextra = keep + struct.pack('<HH', TAG, pad) + b'\0' * pad
@@ -93,6 +103,7 @@ def build(entries, comment):
 
 
 def replace(entries, name, data):
+    """Swap one entry's content. Always deflated (method 8, level 9), whatever the entry used before."""
     for e in entries:
         if e['name_b'].decode('utf-8') == name:
             c = zlib.compressobj(9, zlib.DEFLATED, -15)
@@ -105,7 +116,9 @@ def replace(entries, name, data):
 
 
 def verify(buf):
-    """Every entry decompresses, CRCs match, data is 4096-aligned, offsets recorded."""
+    """Read our own output back: data 4096-aligned, offset recorded in the central
+    0x1123 field, decompresses, size and CRC match. Cheap, and it beats finding out
+    from a crash."""
     entries, _ = parse(buf)
     for e in entries:
         lnlen, lxlen = struct.unpack_from('<HH', buf, e['lho'] + 26)

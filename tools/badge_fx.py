@@ -1,16 +1,19 @@
-"""Animated corner layer for the welcome video: the static badge plus
-particle effects, composited onto the 4K master by ffmpeg.
+"""Animated corner badge for the welcome video. Takes the base and neon layers
+from make_badge.py --layers, adds particles and a flickering sign, and lets
+ffmpeg lay the result over the 4K master.
 
 Layers, back to front:
-  0. aura         - soft pink glow hugging her silhouette, breathing (v4)
-  1. neon embers  - soft pink/cyan glows drifting up from the plaque, behind her
-  2. badge base   - mascot + plaque + outline (static)
-  3. neon sign    - the "vibecheck" sign, with an occasional real-tube flicker
-  4. glitter      - four-point star glints twinkling around the plaque
+  0. aura         soft pink glow hugging her silhouette, breathing (new in v4)
+  1. neon embers  pink/cyan sparks drifting up off the plaque, behind her
+  2. badge base   mascot + plaque + outline, static
+  3. neon sign    the "vibecheck" sign, stuttering now and then like a real tube
+  4. glitter      four-point star glints twinkling round the plaque
 
-Everything is a pure function of time on the loop (t mod TOTAL), and every
-particle repeats a whole number of times per loop, so the effect loops as
-seamlessly as the video. Seeded, so renders are reproducible.
+Every frame is a pure function of loop time (t mod TOTAL) and every particle
+repeats a whole number of times per loop, so the badge wraps on exactly the
+same frame as the video. Anything you add has to follow the same rule, or
+you get a pop at the loop point that nobody can unsee. The RNG is seeded, so
+two renders come out identical.
 
 Usage:
   python -I badge_fx.py <master.mp4> <out.mp4> --base base.png --neon neon.png
@@ -25,11 +28,11 @@ import numpy as np
 W, H = 3840, 1600
 FPS_NUM, FPS_DEN = 60000, 1001
 BASE = 54.687967
-SLOW = 2                            # must match render_welcome.py's SLOW (loop length = BASE * SLOW)
-TOTAL = BASE * SLOW                 # particles and flickers keep the same rate per second at any SLOW
-MARGIN_R, MARGIN_B = 10, 4          # badge offset from the frame corner (same as the static encode)
-# Animated layer, flush with the frame's bottom-right corner. It must reach the frame edges:
-# a layer that stops short (old 330x360 box) slices glints with a hard line inside the picture.
+SLOW = 2                            # keep equal to SLOW in render_welcome.py; loop length is BASE * SLOW
+TOTAL = BASE * SLOW                 # particle and flicker rates per second stay put whatever SLOW is
+MARGIN_R, MARGIN_B = 10, 4          # badge inset from the corner, same as the static overlay in encode_welcome.ps1
+# The animated layer sits flush in the bottom-right corner and has to reach both frame edges.
+# The old 330x360 box stopped short and sliced glints off with a hard line mid-picture.
 LAYER_W, LAYER_H = 340, 364
 
 PINK = np.array([255, 40, 150], np.float32) / 255
@@ -37,12 +40,12 @@ HOT = np.array([255, 120, 200], np.float32) / 255
 CYAN = np.array([60, 232, 255], np.float32) / 255
 WHITE = np.array([255, 250, 255], np.float32) / 255
 
-# v4 ("more intense"): v3 values in comments
+# v4, the "more intense" pass. v3 values are in the comments for when someone says it's too much.
 N_EMBERS, N_GLINTS = 30, 30           # 14, 16
 EMBER_ALPHA, EMBER_R = 1.0, (2.4, 2.6)  # 0.85, (1.8, 1.6): radius = a + b * seed
 EMBER_RISE = (80, 170)                # (60, 120): rise = a + b * seed
 GLINT_SIZE = (7.0, 8.0)               # (5.0, 5.0)
-AURA_SIGMA, AURA_LO, AURA_HI = 7.0, 0.30, 0.80   # new: glow around her, opacity breathes LO..HI
+AURA_SIGMA, AURA_LO, AURA_HI = 7.0, 0.30, 0.80   # new in v4: glow round her, opacity breathes LO..HI
 AURA_CYCLES = 55 * SLOW // 2          # whole number per loop -> ~0.5 Hz at any SLOW
 
 
@@ -66,7 +69,7 @@ def load_rgba(path):
 
 
 def over(dst, rgb, a):
-    """Straight-alpha src-over into dst (whole layer). rgb (h,w,3) or (3,), a (h,w)."""
+    """Straight-alpha src-over onto all of dst. rgb is (h,w,3) or (3,), a is (h,w)."""
     sa = np.clip(a, 0, 1)[..., None]
     da = dst[..., 3:4]
     oa = sa + da * (1 - sa)
@@ -76,7 +79,7 @@ def over(dst, rgb, a):
 
 
 def add_glow(acc_rgb, acc_a, cx, cy, radius, color, alpha, yy, xx):
-    """Additive soft dot into accumulators (used for embers)."""
+    """Add a soft gaussian dot to the accumulators, cut off at 4 radii. Embers are made of these."""
     x0, x1 = int(max(cx - 4 * radius, 0)), int(min(cx + 4 * radius + 1, acc_a.shape[1]))
     y0, y1 = int(max(cy - 4 * radius, 0)), int(min(cy + 4 * radius + 1, acc_a.shape[0]))
     if x0 >= x1 or y0 >= y1:
@@ -88,7 +91,8 @@ def add_glow(acc_rgb, acc_a, cx, cy, radius, color, alpha, yy, xx):
 
 
 def add_star(acc_rgb, acc_a, cx, cy, size, color, alpha, yy, xx):
-    """Four-point glint: a bright core plus thin horizontal and vertical rays."""
+    """Four-point glint: a white-hot core, thin horizontal and vertical rays, and a
+    faint halo in the glint's own colour."""
     r = int(size * 1.1) + 2
     x0, x1 = int(max(cx - r, 0)), int(min(cx + r + 1, acc_a.shape[1]))
     y0, y1 = int(max(cy - r, 0)), int(min(cy + r + 1, acc_a.shape[0]))
@@ -107,12 +111,13 @@ def add_star(acc_rgb, acc_a, cx, cy, size, color, alpha, yy, xx):
 
 
 def flicker(t):
-    """Neon sign intensity: steady with a faint hum, plus two real-tube stutters per loop."""
+    """Sign brightness at loop time t: steady with a faint hum, plus a real-tube
+    stutter 12.3 s and 39.7 s into every BASE-long stretch (2 x SLOW per loop)."""
     v = 1.0 + 0.02 * math.sin(2 * math.pi * 7.0 * t) * math.sin(2 * math.pi * 0.37 * t)
     for t0 in [s + BASE * i for i in range(SLOW) for s in (12.30, 39.70)]:
         u = t - t0
         if 0 <= u < 0.62:
-            # (start, end, level) steps: dim, flash, dim, catch, settle
+            # (start, end, level): sag, flash, drop out, catch, sag again, then ease back
             for a, b, lvl in ((0.00, 0.06, 0.25), (0.06, 0.11, 0.95), (0.11, 0.22, 0.12),
                               (0.22, 0.27, 0.80), (0.27, 0.33, 0.30), (0.33, 0.62, None)):
                 if a <= u < b:
@@ -137,14 +142,14 @@ def main():
     base = load_rgba(args.base)
     neon = load_rgba(args.neon)
     bh_, bw_ = base.shape[:2]
-    # place the badge at the bottom-right of the animated layer
+    # badge in the bottom-right of the layer, same inset as the static version
     ox, oy = LAYER_W - MARGIN_R - bw_, LAYER_H - MARGIN_B - bh_
     px, py, pw, ph = (int(v) for v in args.plaque.split(','))
     px, py = px + ox, py + oy                       # plaque in layer coordinates
     yy, xx = np.mgrid[0:LAYER_H, 0:LAYER_W].astype(np.float32)
 
     rng = np.random.default_rng(20261114)
-    # embers: each repeats k times per loop (whole number -> seamless); visible for part of each cycle
+    # embers: each repeats k times per loop (a whole number, so it wraps cleanly) and is lit for part of each cycle
     embers = []
     for i in range(N_EMBERS):
         k = int(rng.integers(9, 15)) * SLOW
@@ -182,7 +187,7 @@ def main():
         t = (args.start_seconds + f * FPS_DEN / FPS_NUM) % TOTAL
         layer = np.zeros((LAYER_H, LAYER_W, 4), np.float32)
 
-        # 0. aura (behind everything): breathes, and flares with the sign's flicker
+        # 0. aura, behind everything: breathes, and dips along with the sign when it stutters
         breath = 0.5 - 0.5 * math.cos(2 * math.pi * AURA_CYCLES * t / TOTAL)
         over(layer, aura_rgb, aura_a * (AURA_LO + (AURA_HI - AURA_LO) * breath) * min(flicker(t), 1.0))
 

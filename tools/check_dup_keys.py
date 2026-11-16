@@ -1,6 +1,10 @@
-"""Duplicate x:Key check for loose XAML (a duplicate resource key can break a whole
-resource dictionary). Keys inside nested resource scopes can repeat legitimately,
-so a duplicate only counts when the stock copy of that file doesn't repeat it too.
+"""Hunt for duplicate x:Key values in loose XAML. One repeated resource key can break
+the whole resource dictionary it sits in, and a merge or a copy-paste makes one
+very easily.
+
+Nested resource scopes are allowed to reuse a key and stock does exactly that in
+places, so a key only gets flagged when our copy repeats it more often than the
+stock copy of the same file does. Exits 1 if any file has a new duplicate.
 
 python -I tools/check_dup_keys.py <mod>/mediapc/UI <stock UI.zip>
 """

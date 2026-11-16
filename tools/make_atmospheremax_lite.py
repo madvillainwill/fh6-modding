@@ -1,17 +1,17 @@
-"""AtmosphereMax-Lite: AtmosphereMax's look without its biggest FPS costs.
+"""AtmosphereMax-Lite: AtmosphereMax's look without the parts that eat the most FPS.
 
-Built from the finished mods/AtmosphereMax (tools/make_atmospheremax.py) by putting
-the stock value back on the expensive lines only:
+Starts from the finished mods/AtmosphereMax (tools/make_atmospheremax.py) and puts the
+stock value back on the expensive lines, nothing else:
   DefaultTrackSettings.xml
     Grass LOD / shell count / fade distances  (AM: 36 shells out to 320 m; stock 16 to 100 m)
     Cubemap                                   (AM: 12 faces per frame, 380 m; stock 6, 350 m)
     ShadowEnds                                (AM: in-game shadows to 95 m; stock 85 m)
   distant tree templates (4 seasons)
     animation / AO fade distances             (AM: trees animate and get AO ~1.5-2.7x further out)
-Kept: fog, god rays, flares, bloom, colours, grass height, rain, dust, everything else.
+The rest stays AM: fog, god rays, flares, bloom, colours, grass height, rain, dust.
 
-Stock values come from the install's vanilla backup when AtmosphereMax is installed
-(the game file is then AM's), else from the game folder.
+Stock values come from the vanilla backup when AtmosphereMax is installed (by then the
+file in the game folder is AM's), otherwise from the game folder itself.
 
 python -I tools/make_atmospheremax_lite.py
 """
@@ -28,7 +28,7 @@ DST = os.path.join(ROOT, 'mods', 'AtmosphereMax-Lite')
 TRACK_TAGS = {'GrassLODDist', 'GrassLODFadeRange', 'GrassMinNumShells', 'GrassMaxNumShells', 'GrassLOD',
               'GrassFadeStartDistance', 'GrassFadeEndDistance', 'Cubemap', 'ShadowEnds'}
 TREE_PARAM = re.compile(r'name="(AnimEndFadeDistance|AnimStartFadeDistance|DistanceFader_\w*Fade)\w*"')
-EXPECT = {'DefaultTrackSettings.xml': 9}   # lines reverted (game update guard); trees: >0 each
+EXPECT = {'DefaultTrackSettings.xml': 9}   # lines reverted; any other count = an update moved things. Trees: >0 each
 
 
 def stock_path(rel):
@@ -38,7 +38,8 @@ def stock_path(rel):
     for cand in (os.path.join(GAME, rel),):
         if os.path.exists(cand):
             return cand
-    # case-insensitive lookup
+    # not at that exact spelling: walk the path case-insensitively, since the game's own
+    # casing is anything but consistent (media\ui next to mediapc\UI, postEffects.zip...)
     cur = GAME
     for part in rel.split(os.sep):
         hit = [e for e in os.listdir(cur) if e.lower() == part.lower()]

@@ -1,17 +1,20 @@
-"""3-way rebase of loose UI override files onto the current game.
+"""Three-way rebase of loose UI overrides onto the current game.
 
-  ours   = the mod's loose file          (mods/<Mod>/mediapc/UI/<rel>)
-  base   = the OLD stock copy it was made from: taken from an old full UI.zip
-           (the VCCC minimap's UI.zip carries the pre-Drift-Attack stock copy of
-           every file VCCC didn't edit)
-  theirs = the current stock copy        (game media/UI.zip)
+  ours    the mod's loose file, mods/<Mod>/mediapc/UI/<rel>
+  base    the OLD stock copy it was made from, out of an old full UI.zip. The VCCC
+          minimap's UI.zip does nicely: it carries the pre-Drift-Attack stock copy
+          of every file VCCC didn't touch.
+  theirs  the current stock copy, game media/UI.zip
 
-git merge-file does the merge. Clean merges are written to --out (same layout);
-conflicts are listed and their files are NOT written (keep the old copy or merge
-by hand). Identical-to-current-stock results are reported (the override is no
-longer needed).
+git merge-file does the real work. Clean merges go to --out in the same layout.
+Conflicts are listed and NOT written; keep the old copy or merge those by hand. A
+merge that won't parse when stock does counts as a conflict too. Results identical
+to current stock get reported as unchanged: that override has nothing left to say.
 
-python -I tools/rebase_loose.py <mod>/mediapc/UI <old UI.zip> <stock UI.zip> --out DIR [--skip rel,rel]
+--base-from-stock is for files whose copy in the old zip carries edits of its own
+(with the minimap zip, the files VCCC did edit); current stock becomes their base.
+
+python -I tools/rebase_loose.py <mod>/mediapc/UI <old UI.zip> <stock UI.zip> --out DIR [--skip rel,rel] [--base-from-stock rel,rel]
 """
 import argparse
 import os
@@ -56,7 +59,7 @@ def main():
             base_raw = theirs_raw if rel.lower() in from_stock else old.read(on[rel.lower()])
             o, b, t = text(ours_raw), text(base_raw), text(theirs_raw)
             if b == t:
-                res['base-is-current'].append(rel); continue        # stock didn't change: the mod file is current
+                res['base-is-current'].append(rel); continue        # stock never moved, so the mod's file is already current
             paths = []
             for name, s in (('o', o), ('b', b), ('t', t)):
                 p = os.path.join(tmp, name)

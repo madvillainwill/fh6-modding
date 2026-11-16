@@ -1,10 +1,12 @@
 """Did I only touch comments? Compares working-tree code files against a git rev
 (default HEAD) and fails if anything other than comments / docstrings changed.
 
-  .py   ast.dump of both versions with docstrings stripped must match
-  .ps1/.psd1  PowerShell tokens minus Comment tokens must match (asks powershell's
-        own parser, so here-strings and friends are handled properly)
-  .cmd  'rem' / '::' lines ignored, everything else must match
+  .py         ast.dump of both versions, docstrings stripped, must match
+  .ps1/.psd1  PowerShell tokens minus comments must match (Windows PowerShell's own
+              parser does the tokenising, so here-strings and friends come out right)
+  .cmd        'rem' / '::' lines ignored, everything else must match
+
+Files with no version at that rev are reported as NEW and skipped.
 
 Handy before committing a "just tidying the comments" change, which is exactly
 when you'd least expect to break something and therefore most likely do.
@@ -19,6 +21,8 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# Runs under Windows PowerShell: prints every token that isn't a comment or a line break,
+# joined with char 31, so the two versions compare as one string.
 PS_TOKENS = r'''
 param([string]$Path)
 $t = $null; $e = $null
@@ -39,6 +43,7 @@ def strip_docstrings(tree):
             body = node.body
             if body and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], 'value', None), ast.Constant) \
                     and isinstance(body[0].value.value, str):
+                # a docstring-only body becomes pass, the same on both sides
                 node.body = body[1:] or [ast.Pass()]
     return ast.dump(tree, include_attributes=False)
 
@@ -75,6 +80,7 @@ def main():
     files = args or [f for f in subprocess.run(['git', '-C', ROOT, 'diff', '--name-only', rev], capture_output=True, text=True).stdout.split()
                      if f.endswith(('.py', '.ps1', '.psd1', '.cmd'))]
     helper = os.path.join(tempfile.gettempdir(), 'vcc_ps_tokens.ps1')
+    # with a BOM, so Windows PowerShell 5.1 reads it as UTF-8
     with open(helper, 'w', encoding='utf-8-sig') as f:
         f.write(PS_TOKENS)
     bad = 0

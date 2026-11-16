@@ -1,5 +1,6 @@
-"""Inspect a Forza Horizon game zip: per-entry method, sizes, data offset,
-4096-byte alignment and extra fields (the game expects 0x1123).
+"""Dump the layout of a Forza Horizon game zip: per-entry method, sizes, data
+offset, 4096-byte alignment and extra fields (the game expects 0x1123). What
+you reach for when a repacked zip crashes the game and stock doesn't.
 
 Usage: python -I fzip_inspect.py <zip> [name-substring]
 """
@@ -52,12 +53,14 @@ def main():
         data_off = e['lho'] + 30 + nlen + xlen
         e['data_off'] = data_off
         e['lextra'] = lextra
+        # slot_end is where the next entry starts; 'room' below is how far the data could grow in place
         nxt = entries_sorted[idx + 1]['lho'] if idx + 1 < len(entries_sorted) else info['cd_off']
         e['slot_end'] = nxt
         methods[e['method']] = methods.get(e['method'], 0) + 1
         if data_off % 4096:
             misaligned += 1
         raw = buf[data_off:data_off + e['csize']]
+        # stored or deflate only: a method 22 zip (audio enginesynth) stops here with a zlib error
         data = raw if e['method'] == 0 else zlib.decompress(raw, -15)
         if zlib.crc32(data) & 0xFFFFFFFF != e['crc']:
             bad_crc += 1

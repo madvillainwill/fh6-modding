@@ -1,27 +1,33 @@
 <#
 .SYNOPSIS
-  Records Forza Horizon 6 sessions with Process Monitor and writes a report for each.
-  Started by double-clicking Capture-Crash.cmd (watch mode). Needs admin (Process
-  Monitor does); Windows asks once. Changes nothing in the game folder: it only watches.
+  Records Forza Horizon 6 sessions with Process Monitor and writes a report for
+  each one. Capture-Crash.cmd starts it in watch mode. Process Monitor needs
+  admin, so Windows asks once. Nothing in the game folder is changed; this
+  only watches.
 
-  -Watch (what Capture-Crash.cmd uses): runs until you close the window. Every time the
-  game starts, recording starts (the game's first second or two is missed); when the game
-  process ends (crash or quit), recording stops and a report is written:
+  -Watch (what Capture-Crash.cmd uses) runs until you close the window. Each
+  time the game starts, recording starts, so the game's first second or two is
+  missed. When the process ends, crash or quit, recording stops and you get:
       work\procmon\session_<time>_report.txt   (tools\procmon_crash_report.py)
       work\procmon\session_<time>_fh6.csv      (just the game's events)
       work\procmon\session_<time>.pml          (full recording, kept only if it crashed)
-  and one line is added to work\procmon\watch.log.
+  plus one line in work\procmon\watch.log.
 
-  Without -Watch: one session, with recording started before you launch the game.
+  Without -Watch: one session, recorded from before you launch the game (for
+  when the first seconds matter), reported as work\procmon\crash_<time>_report.txt.
 
-  Full recordings capture the whole PC, roughly 1 GB per few minutes; normal-exit ones are
-  deleted after the report. OFFLINE ONLY: online, the game closed itself (exit 200) with this running, most likely anti-cheat reacting to Process Monitor.
+  A full recording covers the whole PC, roughly 1 GB every few minutes;
+  normal-exit ones are deleted once the report is written.
+
+  OFFLINE ONLY. Online, the game closed itself (exit 200) with this running,
+  most likely anti-cheat reacting to Process Monitor's driver. Once was enough.
 #>
 param([switch]$Watch, [switch]$Elevated)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 
-# --- admin (Process Monitor needs it); relaunch elevated once
+# --- Process Monitor needs admin. Relaunch elevated once; -Elevated stops it relaunching
+# forever if elevation somehow didn't stick.
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
     if ($Elevated) { throw 'Could not get admin rights; Process Monitor needs them.' }
@@ -50,6 +56,7 @@ function Find-Procmon {
 
 function Start-Recording([string]$pml) {
     Start-Process $pm -ArgumentList '/AcceptEula', '/Quiet', '/Minimized', '/BackingFile', "`"$pml`""
+    # a second Procmon with /WaitForIdle returns once the first one is actually capturing
     & $pm /AcceptEula /WaitForIdle | Out-Null
 }
 
@@ -114,6 +121,7 @@ try {
         Start-Sleep -Seconds 3   # let exit / error-reporting events land
         try {
             $code = Stop-AndReport "$prefix.pml" $prefix
+            # clean exits don't need the 1 GB recording; crashes keep it for a closer look
             $normal = $code -like '0x00000000*'
             if ($normal) { Remove-Item -LiteralPath "$prefix.pml" -Force -ErrorAction SilentlyContinue }
             $kind = if ($normal) { 'normal exit' } else { 'CRASH' }

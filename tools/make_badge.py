@@ -1,12 +1,15 @@
-"""Build the static corner badge for the welcome video: the club mascot
-lounging on a small smoked-glass plaque that carries a neon "vibecheck"
-sign (hot-pink script, white-hot tube core, soft glow).
+"""Static corner badge for the welcome video: the club mascot lounging on a
+little smoked-glass plaque with a neon "vibecheck" sign on it (hot-pink
+script, white-hot tube core, soft glow).
 
-The plaque is as long as she is wide, and sits in front of her lower body so
-she looks tucked in behind it. Everything is drawn at 4x and scaled down at
-the end (premultiplied lanczos) so curves and text stay smooth.
+The plaque is exactly as wide as she is and sits over her lower body, so she
+looks tucked in behind it. Everything is drawn at 4x and scaled down once at
+the end (premultiplied lanczos); at badge size that's the difference between
+smooth script and a staircase.
 
-Output: straight-alpha RGBA PNG, sized for a 3840x1600 frame.
+Output is a straight-alpha RGBA PNG sized for a 3840x1600 frame. --layers also
+writes the base and the sign as separate PNGs on the same canvas, which is
+what badge_fx.py animates.
 
 Usage: python -I make_badge.py <mascot.png> <out.png> [--crop w:h:x:y] [--box 200]
                                [--font C:/Windows/Fonts/segoescb.ttf] [--text vibecheck]
@@ -17,7 +20,7 @@ import subprocess
 import numpy as np
 from scipy import ndimage
 
-S = 4                                     # supersampling factor
+S = 4                                     # supersampling: draw at 4x, scale down once at the end
 PINK = np.array([255, 40, 150]) / 255.0
 HOT = np.array([255, 120, 200]) / 255.0
 CORE = np.array([255, 236, 248]) / 255.0
@@ -29,6 +32,7 @@ def run(args, data=None):
 
 
 def load_rgba(path, vf):
+    # size after crop/scale: ffprobe a lavfi movie= source, which wants / slashes and escaped colons
     dims = run(['ffprobe', '-v', 'error', '-f', 'lavfi', '-i',
                 f"movie='{path.replace(chr(92), '/').replace(':', chr(92) + ':')}',{vf}",
                 '-show_entries', 'stream=width,height', '-of', 'csv=p=0']).decode().strip().split(',')
@@ -38,7 +42,8 @@ def load_rgba(path, vf):
 
 
 def text_mask(font, text, target_w, max_h):
-    """Alpha mask of the text, trimmed and scaled to target_w wide (<= max_h tall)."""
+    """Text as an alpha mask, trimmed tight and scaled to target_w wide (no taller
+    than max_h). drawtext renders it huge first so the trim and the scale stay clean."""
     big_w, big_h, fs = 4000, 900, 520
     ff = font.replace('\\', '/').replace(':', '\\:')
     raw = run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', f'color=c=black:s={big_w}x{big_h}', '-frames:v', '1',
@@ -52,7 +57,7 @@ def text_mask(font, text, target_w, max_h):
 
 
 def over(dst, rgb, a, x, y):
-    """Straight-alpha 'src over dst'. rgb: (h,w,3) or (3,), a: (h,w)."""
+    """Straight-alpha src-over with the top-left at (x, y). rgb is (h,w,3) or (3,), a is (h,w)."""
     h, w = a.shape
     d = dst[y:y + h, x:x + w]
     sa = a[..., None]
@@ -91,7 +96,7 @@ def main():
 
     pad = 14 * S                      # room for glow around the plaque
     bw, bh = gw, 38 * S               # plaque as long as she is wide
-    tuck = 20 * S                     # px of her hidden behind the plaque
+    tuck = 20 * S                     # how much of her hides behind the plaque (4x px)
     cw = bw + 2 * pad
     ch = pad + gh + bh - tuck + pad // 2
     canvas = np.zeros((ch, cw, 4), np.float32)
@@ -120,7 +125,7 @@ def main():
     eg = np.clip(np.mgrid[0:bh, 0:bw][1] / (bw - 1), 0, 1)[..., None]
     over(canvas, PINK * (1 - eg) + CYAN * eg, edge * 0.95, bx, by)
 
-    base = canvas.copy()   # everything except the neon sign (for flicker animation)
+    base = canvas.copy()   # snapshot before the sign goes on, so badge_fx.py can flicker it separately
 
     # neon "vibecheck" sign inside the plaque
     m = text_mask(args.font, args.text, bw * args.text_width, bh * 0.80)
@@ -128,7 +133,7 @@ def main():
     tx, ty = bx + (bw - mw) // 2, by + (bh - mh) // 2 + int(1 * S)
     layer = np.zeros((ch, cw), np.float32)
     layer[ty:ty + mh, tx:tx + mw] = m
-    # glow stays outside the strokes (so it doesn't wash over the letters): haze and halo minus the letter itself
+    # keep the glow off the strokes or it washes the letters out: haze and halo, masked by the letters
     haze = ndimage.gaussian_filter(layer, 3.5 * S)
     halo = ndimage.gaussian_filter(layer, 1.0 * S)
     outside = np.clip(1 - layer * 1.5, 0, 1)
@@ -152,7 +157,7 @@ def main():
     if args.layers:
         save(base, args.layers + '_base.png')
         save(neon, args.layers + '_neon.png')
-    # plaque geometry at 1x, for the effects pass
+    # plaque geometry at 1x; this is what badge_fx.py --plaque wants
     print(f'badge {cw // S}x{ch // S} -> {args.out} (mascot {gw // S}x{gh // S}, plaque {bw // S}x{bh // S} '
           f'at {bx // S},{by // S}; mascot top {pad // S})')
 

@@ -1,12 +1,14 @@
-"""Verify a Forza Horizon game zip the way the game needs it.
+"""Check a Forza Horizon game zip the way the game will see it.
 
-For every entry: data starts on a 4096-byte boundary, the local header carries
-the 0x1123 extra field, the data decompresses and matches its CRC-32, and every
-.xaml/.xml entry parses as XML. The game's own XAML is often not strict XML
-(duplicate attributes etc.; its parser tolerates that), so with --baseline a
-parse error only counts when the baseline zip's copy of that entry parses;
-without one, parse errors are only counted. Prints one summary line (OK/FAIL)
-plus any problems; exit code 1 on failure.
+For every entry: data starts on a 4096-byte boundary, the central directory
+carries the 0x1123 extra field, the data decompresses and matches its CRC-32,
+and every .xaml/.xml entry parses as XML. The game's own XAML is often not
+strict XML (duplicate attributes and the like; its parser lets that slide), so
+with --baseline a parse error only counts when the baseline zip's copy of that
+entry parses and ours differs from it; without one, parse errors are only
+counted. --baseline also decides which layout rules apply (uses_layout).
+Prints one summary line (OK/FAIL) per zip plus any problems; exit code 1 on
+failure.
 
 Usage: python -I verify_zip.py [--baseline <stock.zip>] <zip> [<zip> ...]
 """
@@ -34,7 +36,7 @@ def strict_ok(data):
 
 
 def entries(path):
-    """name -> decompressed data (no checks)"""
+    """name -> decompressed data, no checks; used for the baseline. Entries that won't inflate are skipped."""
     out = {}
     buf = open(path, 'rb').read()
     eocd = buf.rfind(b'PK\x05\x06')
@@ -55,8 +57,9 @@ def entries(path):
 
 
 def uses_layout(path):
-    r"""(needs_1123, needs_align) as the game's own copy of this zip does it. UI-type zips have
-    both; media\audio\enginesynth\*.zip have 0x1123 fields but unaligned data (method 22)."""
+    r"""(needs_1123, needs_align), read off the game's own copy of this zip. UI-type zips use
+    both; media\audio\enginesynth\*.zip have 0x1123 fields but unaligned data (method 22), so
+    holding them to the alignment rule would fail the stock files themselves."""
     buf = open(path, 'rb').read()
     eocd = buf.rfind(b'PK\x05\x06')
     _, _, _, _, count, _, cd_off, _ = struct.unpack_from('<IHHHHIIH', buf, eocd)
@@ -97,8 +100,9 @@ def verify(path, base=None, layout=(True, True)):
         extra = buf[lho + 30 + lnlen:lho + 30 + lnlen + lxlen]
         data_off = lho + 30 + lnlen + lxlen
         # The central directory's 0x1123 field (data offset) is always there. The local
-        # one only holds padding, so the game omits it when the data already lands on a
-        # 4096 boundary (stock Anthem.zip: TileBackgrounds/MyDesignsGrid.swatchbin).
+        # one only holds padding, so the game leaves it out when the data already lands on a
+        # 4096 boundary (stock Anthem.zip: TileBackgrounds/MyDesignsGrid.swatchbin). So only
+        # the central one is checked.
         if layout[0] and 0x1123 not in extra_ids(cextra):
             problems.append(f'{name}: no 0x1123 field in the central directory')
         if layout[1] and data_off % 4096 and csize:

@@ -1,14 +1,16 @@
-"""Render the VCCC welcome / start-screen video: a seamless, jitter-free
-slideshow of FH6 screenshots.
+"""Render the VCCC welcome / start-screen video: a slideshow of FH6
+screenshots that loops without a visible join and never jitters.
 
 Why it's smooth: every frame is resampled from the full-resolution PNG with
 sub-pixel (bilinear) precision, so slow zooms glide instead of stepping a
-whole pixel at a time like ffmpeg's zoompan. Camera moves are constant-speed
-within a group; fades use smoothstep easing; the loop point sits at the
-darkest moment of the last->first group transition, so looping is invisible.
+whole pixel at a time the way ffmpeg's zoompan does. Camera moves run at
+constant speed within a group, fades use smoothstep, and the loop point sits
+at the darkest moment of the last-to-first group transition, where nobody is
+looking for it.
 
-Frames are piped as raw RGB into ffmpeg (H.264, near-lossless) for RAD's
-Bink 2 compressor. The watermark is added later, in the ffmpeg pass.
+Frames are piped as raw RGB into ffmpeg and come out as near-lossless H.264,
+which is what RAD's Bink 2 compressor gets fed (encode_welcome.ps1). The
+watermark or badge goes on later, on top of the finished frames.
 
 Usage:
   python -I render_welcome.py <screenshot_dir> <out.mp4> [--scale 0.25] [--seconds N]
@@ -24,13 +26,13 @@ import numpy as np
 W, H = 3840, 1600
 FPS_NUM, FPS_DEN = 60000, 1001
 BASE_SECONDS = 54.687967             # the game's own start-screen video length
-SLOW = 2.0                           # v3: half speed (v2 was 1.0, which felt too fast): shots, fades and moves all take 2x
+SLOW = 2.0                           # v3: half speed. v2 ran at 1.0 and felt rushed; shots, fades and moves all take 2x now
 TOTAL_SECONDS = BASE_SECONDS * SLOW
-MIN_ZOOM = 1.05                      # crops >= 38 px off the top: the FPS counter never shows
+MIN_ZOOM = 1.05                      # crops >= 38 px off the top, which is where the FPS counter sits in the screenshots
 
-# Storyboard: groups of screenshot indices (sorted by file name). Each group is
-# one continuous camera move; shots inside it crossfade quickly, groups dip
-# through near-black.
+# Storyboard: groups of screenshot indices, counted in file-name order (so adding or
+# renaming screenshots reshuffles all of this). Each group is one continuous camera
+# move; shots inside it crossfade quickly, groups dip through near-black.
 GROUPS = [
     dict(shots=[45, 47],     zoom=(1.06, 1.15), pan=(-0.6, 0.4)),   # blue Hakosuka, snow
     dict(shots=[7, 9, 8],    zoom=(1.16, 1.06), pan=(0.5, -0.5)),   # purple Z, snow
@@ -52,7 +54,7 @@ def smoothstep(x):
 
 
 def load_png(path, out_w, out_h):
-    """Decode a PNG to an RGB uint8 array (optionally downscaled for previews) via ffmpeg."""
+    """Decode a PNG to an RGB uint8 array with ffmpeg, downscaled first for preview renders."""
     vf = [] if (out_w, out_h) == (W, H) else ['-vf', f'scale={out_w}:{out_h}:flags=lanczos']
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, *vf, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
                          check=True, capture_output=True).stdout
@@ -60,8 +62,9 @@ def load_png(path, out_w, out_h):
 
 
 def build_timeline():
-    """List of shots with [start, end) cut times on a circular timeline that
-    starts at the middle of the last->first transition."""
+    """Shots with [start, end) cut times on a circular timeline. t=0 is the middle
+    of the last-to-first transition, i.e. the darkest frame, which is where the
+    video loops."""
     n_groups = len(GROUPS)
     gdur = TOTAL_SECONDS / n_groups
     shots = []
@@ -71,7 +74,8 @@ def build_timeline():
         for si, idx in enumerate(g['shots']):
             shots.append(dict(idx=idx, group=gi, start=g0 + si * gdur / k, end=g0 + (si + 1) * gdur / k,
                               last_in_group=(si == k - 1), first_in_group=(si == 0)))
-    # shift so t=0 falls in the middle of the group transition before group 0
+    # Fades are centred on the cuts, so t=0 already lands mid-transition and the shift is 0.
+    # Left in as the knob to turn if that ever stops being true.
     for s in shots:
         s['start'] += 0.0
         s['end'] += 0.0
@@ -79,15 +83,16 @@ def build_timeline():
 
 
 def camera(gi, t, gdur):
-    """Zoom and horizontal pan (in pixels of output) for group gi at time t.
-    Constant speed across the group's whole visible window, including fades."""
+    """Zoom and horizontal pan (output pixels) for group gi at time t. Constant
+    speed across the group's whole visible window, fades included, so a shot
+    never lurches as it fades in or out."""
     g = GROUPS[gi]
     lo = gi * gdur - FADE_BETWEEN / 2
     hi = (gi + 1) * gdur + FADE_BETWEEN / 2
     p = (t - lo) / (hi - lo)
     z = g['zoom'][0] + (g['zoom'][1] - g['zoom'][0]) * p
     z = max(z, MIN_ZOOM)
-    # pan: fraction (-1..1) of the margin available at MIN_ZOOM, so it never runs out of image
+    # pan is a fraction (-1..1) of the margin MIN_ZOOM leaves, so it can't run off the edge of the shot
     margin = (1.0 - 1.0 / MIN_ZOOM) / 2.0 * W
     pan = (g['pan'][0] + (g['pan'][1] - g['pan'][0]) * p) * margin * 0.9
     return z, pan
@@ -144,7 +149,7 @@ def main():
             fin = FADE_BETWEEN if s['first_in_group'] else FADE_IN_GROUP
             fout = FADE_BETWEEN if s['last_in_group'] else FADE_IN_GROUP
             a, b = s['start'], s['end']
-            # evaluate at t and t +/- TOTAL so windows that wrap around are found
+            # also try t +/- TOTAL, or the fades that straddle the loop point get missed
             for tt in (t, t - TOTAL_SECONDS, t + TOTAL_SECONDS):
                 if not (a - fin / 2 <= tt < b + fout / 2):
                     continue

@@ -1,15 +1,19 @@
 """Build mods\\NoVignette (and NoVignette-Soft) from the game's own vignette textures.
 
 The screen-darkening overlays are Textures/{,Spring,Summer,Autumn,Winter}Vignette.swatchbin
-inside media\\postEffects.zip: 480x270 uncompressed RGBA8 (swatchbin format byte 4), 140-byte
-header + w*h*4 pixels. Their middle sits at about 0x7f-0x80, so 0x80 grey is "no change"
-(overlay blend). The overrides go to mediapc\\PostEffects\\Textures\\ (zip name -> mediapc folder,
-the same rule as media\\UI.zip -> mediapc\\UI\\; the game probes mediapc\\PostEffects\\ at startup).
+in media\\postEffects.zip: 480x270 uncompressed RGBA8 (swatchbin format byte 4), so a 140-byte
+header and then w*h*4 bytes of pixels. They're overlay-blended and sit at about 0x7f-0x80 in
+the middle, which makes flat 0x80 grey the "leave the picture alone" value.
 
-We keep each stock header byte for byte (including its texture GUID) and only replace pixels:
-  NoVignette       every pixel 0x80 grey (the third-party "FH6 No Vignette" did this with new
-                   random GUIDs, at mediapc\\Textures\\, a folder the game has no stock area for)
-  NoVignette-Soft  every pixel halfway between stock and 0x80 (half-strength vignette)
+The overrides go to mediapc\\PostEffects\\Textures\\ by the usual zip-name rule (media\\UI.zip ->
+mediapc\\UI\\, so postEffects.zip -> mediapc\\PostEffects\\), and the game does probe
+mediapc\\PostEffects\\ at startup.
+
+Each stock header is kept byte for byte, texture GUID and all; only the pixels change:
+  NoVignette       every pixel 0x80 grey. The third-party no-vignette mod did the same with
+                   fresh random GUIDs and dropped it in mediapc\\Textures\\, a folder with no
+                   stock files behind it, so the game most likely never looked.
+  NoVignette-Soft  every pixel halfway between stock and 0x80, i.e. half-strength vignette
 
 Usage: python -I make_novignette.py <game Content folder> <mods folder>
 """

@@ -1,14 +1,16 @@
-"""Summarize a Process Monitor CSV export of a Forza Horizon 6 session, focused on how it ended.
+"""Boil a Process Monitor CSV export of a Forza Horizon 6 session down to the
+part that matters, which is usually how it ended.
 
-Reads the full Procmon CSV (default columns: Time of Day, Process Name, PID, Operation, Path,
-Result, Detail), keeps only forzahorizon6.exe rows, writes them to <out>_fh6.csv, and writes a
-plain-text report:
-  - how the process ended (Process Exit status, e.g. 0xC0000005 = access violation)
-  - the last files/DLLs the game touched before it ended
-  - every file from an installed mod (install records in backups\\installed) the game opened,
-    with first/last time and result
-  - which videos it opened (Bink .bk2), in order
-  - mediapc areas it probed
+Reads the full Procmon CSV (default columns: Time of Day, Process Name, PID,
+Operation, Path, Result, Detail), keeps the forzahorizon6.exe rows and saves
+them as <out_prefix>_fh6.csv, then writes <out_prefix>_report.txt: how the
+process ended (Process Exit status, e.g. 0xC0000005 = access violation), the
+last files/DLLs it touched, which mods were installed, every installed mod
+file the game opened (install records in backups\\installed) with first/last
+time and result, the Bink .bk2 videos it opened in order, and the mediapc
+areas it probed.
+
+capture_crash.ps1 runs it after each session; it works fine by hand too.
 
 Usage: python -I procmon_crash_report.py <procmon.csv> <out_prefix> <install-records dir>
 """
@@ -20,6 +22,7 @@ import sys
 
 GAME = 'forzahorizon6.exe'
 FILE_OPS = ('CreateFile', 'QueryOpen', 'ReadFile', 'Load Image', 'CreateFileMapping', 'QueryDirectory')
+# NTSTATUS codes worth knowing on sight
 STATUS = {
     0xC0000005: 'access violation (read/write of bad memory)',
     0xC0000409: 'stack buffer overrun / fail-fast (often a deliberate crash on a bad state)',
@@ -75,7 +78,7 @@ def main():
         return
     say(f'First event {rows[0][0]}, last event {rows[-1][0]}')
 
-    # what was installed (install records) and what wasn't (mods\ folders without a record)
+    # what was installed (install records) and what wasn't (mods\ folders with no record, retired ones left out)
     installed = {}
     for f in glob.glob(os.path.join(recdir, '*.json')):
         try:
@@ -100,6 +103,7 @@ def main():
         others.append(d)
     say(f'  not installed: {", ".join(others) if others else "(none)"}')
 
+    # path below Content\ in lower case, or None for anything outside the game folder
     def rel(path):
         p = norm(path)
         i = p.find('\\content\\')
@@ -115,6 +119,7 @@ def main():
         for part in d.split(','):
             if 'Exit Status' in part:
                 try:
+                    # Procmon can print it signed (-1073741819 is 0xC0000005)
                     code = int(part.split(':')[1].strip()) & 0xFFFFFFFF
                     say(f'  exit code 0x{code:08X}: {STATUS.get(code, "unknown code")}')
                 except ValueError:

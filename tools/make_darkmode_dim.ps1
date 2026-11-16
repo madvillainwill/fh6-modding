@@ -1,19 +1,21 @@
 <#
 .SYNOPSIS
   Builds mods\VCCC-DarkMode-Dim: VCCC-DarkMode with the bright picture tiles toned down.
-  DarkMode already turns text tiles into dark glass with white text; the picture tiles
-  (tile art, tile videos, festival pass, convoy/friends, sync & exit, world map) still
-  show full-brightness art with dark text. This adds a dark layer over the picture
-  (below the text and the lock icon) and switches those tiles' text to white. Headings
-  the game hides on purpose (TextColorScheme Headerless*: the art carries its own title)
-  stay hidden.
+  DarkMode already turns the text tiles into dark glass with white text, but the picture
+  tiles (tile art, tile videos, festival pass, convoy/friends, sync & exit, world map)
+  still blast full-brightness art with dark text on top. This lays a dark layer over the
+  picture, under the text and the lock icon, and switches those tiles' text to white.
+  Headings the game hides on purpose (TextColorScheme Headerless*: the art carries its
+  own title) stay hidden.
 
-  The layer is a plain coloured roundtangle (the same kind of material as DarkMode's
-  glass tiles): no Saturation or other effect on texture-less materials, which is what
-  crashed the first DarkMode-Mono on the Options screen.
+  The layer is a plain coloured roundtangle, the same kind of material as DarkMode's
+  glass tiles. No Saturation or any other effect on texture-less materials: the first
+  DarkMode-Mono did exactly that and Options crashed while it was installed. Once was
+  enough.
 
-  -Dim / -DimFocused set the layer's black opacity (0-255) normally and on the selected tile.
-  The selected tile is only a little lighter, so its white text stays readable on light art.
+  -Dim / -DimFocused set the layer's black opacity (0-255), normally and on the selected
+  tile. The selected tile only gets a little lighter, so its white text stays readable
+  on light art.
 
   powershell -File tools\make_darkmode_dim.ps1 [-Dim 115] [-DimFocused 89]
 #>
@@ -38,15 +40,15 @@ function White([string]$block) {
     $block.Replace('{StaticResource H_Style_SingleLineTextTile_HeadingText}', '{StaticResource H_Style_SingleLineTextTile_HeadingText_White}')
 }
 function Add-Overlay([string]$block, [string]$after, [string]$layer = $overlay) {
-    # insert the dim layer on its own line after $after (exactly once), same indentation
+    # put the layer on its own line right after $after, at the same indent; $after must match exactly once
     $m = [regex]::Matches($block, '(?m)^([ \t]*)' + [regex]::Escape($after) + '\r?\n')
     if ($m.Count -ne 1) { throw "overlay anchor found $($m.Count) times: $after" }
     $nl = if ($block.Contains("`r`n")) { "`r`n" } else { "`n" }
     $block.Insert($m[0].Index + $m[0].Length, $m[0].Groups[1].Value + $layer + $nl)
 }
 function Add-OverlayAfterElement([string]$block, [string]$startPattern, [string]$layer) {
-    # insert $layer after the (possibly multi-line) element whose opening line matches $startPattern
-    # (exactly once); the layer gets that element's indentation
+    # same idea for a self-closing element that may run over several lines: $layer goes after
+    # the element whose opening matches $startPattern (exactly once), at that element's indent
     $m = [regex]::Matches($block, '(?ms)^([ \t]*)' + $startPattern + '[^>]*?/>\r?\n')
     if ($m.Count -ne 1) { throw "element anchor found $($m.Count) times: $startPattern" }
     $nl = if ($block.Contains("`r`n")) { "`r`n" } else { "`n" }
@@ -56,7 +58,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 . "$root\scripts\FH6.Common.ps1"
 $game = (Get-FH6Config).GamePath
 function Copy-StockEntry([string]$entry, [string]$to) {
-    # current stock file from the game's media\UI.zip (read only), written to $to
+    # pull the current stock file out of the game's media\UI.zip (opened read-only) into $to
     $z = [IO.Compression.ZipFile]::OpenRead((Join-Path $game 'media\UI.zip'))
     try {
         $e = $z.GetEntry($entry); if (-not $e) { throw "not in media\UI.zip: $entry" }
@@ -67,7 +69,7 @@ function Copy-StockEntry([string]$entry, [string]$to) {
 }
 $lockBg = '<FZMaterial Style="{StaticResource A_Style_ImageTile_LockBackground}" />'
 
-# --- Global_KitParts.xaml: the shared styles, picture tile, video tile
+# --- Global_KitParts.xaml: our shared styles, the picture tile and the video tile
 $kit = 'mediapc\UI\Resources\Anthem\Global_KitParts.xaml'
 $t = Read-GameText (Join-Path $src $kit)
 $nl = Get-NewLine $t
@@ -107,9 +109,9 @@ $t = Edit-Exact $t '    <DataTemplate x:Key="H_Template_ImageTile">' ($style + '
 $t = Edit-InBlock $t '(?s)<DataTemplate x:Key="H_Template_ImageTile">.*?</DataTemplate>' { param($b) White (Add-Overlay $b $lockBg) }
 $t = Edit-InBlock $t '(?s)<DataTemplate x:Key="H_Template_VideoTile">.*?</DataTemplate>' {
     param($b)
-    # layer goes over the video too: after the FZMediaElement, before the text. The lock icon
-    # (stock: before the video) moves to just above the layer, so a locked tile's lock isn't
-    # dimmed; the video only plays on unlocked tiles, so nothing else changes.
+    # the layer covers the video too: after the FZMediaElement, before the text. Stock draws
+    # the lock icon before the video; it moves to just above the layer so a locked tile's lock
+    # doesn't get dimmed. The video only plays on unlocked tiles, so nothing else changes.
     $lockIcon = '<FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />'
     $b = Edit-Regex $b ('(?m)^[ \t]*' + [regex]::Escape($lockIcon) + '\r?\n') ''
     $b = Edit-Regex $b '(?m)^([ \t]*)</FZMediaElement>\r?\n' ('$1</FZMediaElement>' + $nl + '$1' + $overlay + $nl + '$1' + $lockIcon + $nl)
@@ -130,9 +132,9 @@ $t = Edit-InBlock $t '(?s)<DataTemplate x:Key="H_Template_SocialTile">.*?</DataT
 $t = Edit-InBlock $t '(?s)<DataTemplate x:Key="H_Template_FestivalPassTile">.*?</DataTemplate>' { param($b) White (Add-Overlay $b $lockBg) }
 $t = Edit-InBlock $t '(?s)<DataTemplate x:Key="H_Template_SyncAndExitTile">.*?</DataTemplate>' {
     param($b)
-    # stock puts the text inside the background material. Lay them out side by side in a Grid
-    # instead (background, layer, text), the same layering as H_Template_ImageTile, rather than
-    # nesting a material inside H_Style_Tile_Background, which nothing in the game does.
+    # stock nests the text inside the background material. Rather than nest our layer in
+    # H_Style_Tile_Background as well, which nothing in the game ever does, stack them in a
+    # Grid: background, layer, text. Same layering as H_Template_ImageTile.
     $b = Edit-Regex $b '(?ms)^(?<i>[ \t]*)<FZMaterial(?<nl>\r?\n)(?<j>[ \t]*)Style="\{StaticResource H_Style_Tile_Background\}">\r?\n(?<k>[ \t]*)(?<dock><DockPanel.*</DockPanel>)\r?\n[ \t]*</FZMaterial>' (
         '${i}<Grid>${nl}${i}    <FZMaterial${nl}${j}    Style="{StaticResource H_Style_Tile_Background}" />${nl}${k}' + $overlay + '${nl}${k}${dock}${nl}${i}</Grid>')
     White $b
@@ -140,15 +142,16 @@ $t = Edit-InBlock $t '(?s)<DataTemplate x:Key="H_Template_SyncAndExitTile">.*?</
 Save-GameText (Join-Path $src $pause) (Join-Path $dst $pause) $t
 
 # --- Shared_FeaturedLiveTile.xaml (not in DarkMode): the pause menu's featured live tiles.
-# Built from the CURRENT stock file (the copy inside VCCC-Minimap's UI.zip is from an older game
-# version); the loose file overrides that zip entry.
+# Built from the CURRENT stock file, because the copy inside VCCC-Minimap's UI.zip is from an
+# older game version. The loose file overrides that zip entry.
 $feat = 'mediapc\UI\Resources\Anthem\Shared_FeaturedLiveTile.xaml'
 $fp = Join-Path $dst $feat
 Copy-StockEntry 'Resources/Anthem/Shared_FeaturedLiveTile.xaml' $fp
 $t = Read-GameText $fp
 $nl = Get-NewLine $t
-# Everything this file uses is defined in it, before first use, so it never depends on the mod's
-# Global_KitParts.xaml (copies of VCCC_Style_TileDim / VCCC_Style_TiledDim and the white heading).
+# Self-contained: everything it uses is defined in the file itself, before first use, so it
+# doesn't care what the mod's Global_KitParts.xaml holds. (They're copies of VCCC_Style_TileDim /
+# VCCC_Style_TiledDim and the white heading.)
 $fstyles = @"
     <!-- VCCC-DarkMode-Dim: dark layers and white text for the featured live tiles -->
     <Style x:Key="VCCC_Style_FeaturedDim" TargetType="{Type FZMaterial}">
@@ -199,19 +202,20 @@ $t = Edit-InBlock $t '(?s)<DataTemplate x:Key="H_Template_FeaturedImageTile">.*?
 }
 $lOverlay = '<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />'
 # featured design (car on the light grid), photo, auction (white-grey gradient), join friend:
-# square layer over the picture, under the (already dark) title strip
+# a square layer over the picture, under the title strip, which is dark already
 $t = Edit-InBlock $t '(?s)<DataTemplate DataType="\{x:Type local:FeaturedPaintLiveTileItem\}">.*?</DataTemplate>' { param($b) Add-OverlayAfterElement $b '<local:FZMaterial x:Name="CarImageMaterial"' $lOverlay }
 $t = Edit-InBlock $t '(?s)<DataTemplate DataType="\{x:Type local:FeaturedPhotoLiveTileItem\}">.*?</DataTemplate>' { param($b) Add-OverlayAfterElement $b '<local:FZMaterial ImageSourceNoPreload="/ForzaUI;component/Textures/Anthem/TileBackgrounds/Vignette.png"' $lOverlay }
 $t = Edit-InBlock $t '(?s)<DataTemplate DataType="\{x:Type local:FeaturedAuctionLiveTileItem\}">.*?</DataTemplate>' { param($b) Add-OverlayAfterElement $b '<local:FZMaterial x:Name="CarImageMaterial"' $lOverlay }
 $t = Edit-InBlock $t '(?s)<DataTemplate DataType="\{x:Type local:JoinFriendItem\}">.*?</DataTemplate>' { param($b) Add-OverlayAfterElement $b '<local:FZMaterial x:Name="GamerPicMaterial"' $lOverlay }
 Save-GameText $fp $fp $t
 
-# --- Shared_TiledMenus.xaml (not in DarkMode; VCCC-MonoMenus also ships it, so the two can't be
-# installed together): the code-built picture tiles. Stock: picture + white frame + 90-px white
-# title bar (bordered) or picture + 3-px white edge (edge-only). Dim: layer over the picture, frame
-# and bar in the game's own dark tint A_Color_Tile_TintedPanel, and the game's "alternate" text for
-# dark tiles (white title, green description in the default theme). Also the white value box of
-# InfoBoxWithIcon, which only the featured auction live tile uses ("Highest Bid"), gets the same tint.
+# --- Shared_TiledMenus.xaml (not in DarkMode; VCCC-MonoMenus ships it too, so those two can't
+# be installed together): the picture tiles the game builds in code. Stock is picture + white
+# frame + 90-px white title bar (bordered), or picture + 3-px white edge (edge-only). Dimmed: a
+# layer over the picture; frame and bar in the game's own dark tint A_Color_Tile_TintedPanel; and
+# the game's "alternate" text for dark tiles (white title, green description in the default
+# theme). The white value box of InfoBoxWithIcon gets the same tint; only the featured auction
+# live tile uses that box ("Highest Bid").
 $tiled = 'mediapc\UI\Resources\Anthem\Shared_TiledMenus.xaml'
 $tp = Join-Path $dst $tiled
 Copy-StockEntry 'Resources/Anthem/Shared_TiledMenus.xaml' $tp

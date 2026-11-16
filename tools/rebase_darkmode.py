@@ -1,12 +1,13 @@
-"""Rebase VCCC-DarkMode's loose XAML onto the current game (after tools/rebase_loose.py
-found 10 clean merges and 3 conflicts on 2026-11-15). Writes the merged files over
-mods/VCCC-DarkMode/mediapc/UI/... ; rebuild VCCC-DarkMode-Dim afterwards
+"""Rebase VCCC-DarkMode's loose XAML onto the current game. tools/rebase_loose.py got
+10 clean merges and 3 conflicts out of it on 2026-11-15; this does the same merge and
+settles those 3 with one hand-written rule each. It writes straight over
+mods/VCCC-DarkMode/mediapc/UI/..., so rebuild VCCC-DarkMode-Dim afterwards
 (tools/make_darkmode_dim.ps1).
 
-  clean merges : DarkMode's edits + the game's 11-03/11-05 changes (git merge-file)
-  conflicts    : resolved below, one rule per file
-  base         : old stock copies from the VCCC minimap UI.zip (build 13; pre-Drift-Attack),
-                 except the 4 files VCCC itself edited, whose base is current stock
+  clean merges  DarkMode's edits plus the game's 11-03/11-05 changes (git merge-file)
+  conflicts     settled by the RESOLVE rules below; any conflict without a rule stops the run
+  base          old stock copies from the VCCC minimap UI.zip (build 13, pre-Drift-Attack),
+                except the 4 files VCCC edited itself, where current stock is the base
 
 python -I tools/rebase_darkmode.py [--dry-run]
 """
@@ -26,19 +27,21 @@ BASE_FROM_STOCK = {'Controls/HUDInfoFeedControl.xaml', 'Resources/Anthem/Global_
 
 
 def resolve_creation(dm, base, st):
-    # DarkMode's glass header + the game's new popularity-visibility binding
+    # keep DarkMode's glass header and add the update's new IsPopularityEnabled visibility line
     vis = [l for l in st if 'IsPopularityEnabled' in l]
     assert len(dm) == 1 and len(vis) == 1, (dm, st)
     return dm + vis
 
 
 def resolve_festival(dm, base, st):
-    # the update removed the chapter-state text (DarkMode only fixed a duplicate attribute in it)
+    # the update deleted the chapter-state text outright. All DarkMode did there was fix a
+    # duplicate attribute, so there's nothing worth saving: take stock.
     return st
 
 
 def resolve_whatsnew(dm, base, st):
-    # DarkMode moved this block further up; keep it there (the fix-up below ports the game's change)
+    # DarkMode moved this block further up the file, so to git it looks deleted. Keep it where
+    # DarkMode put it; FIXUP below ports the game's change (IsHitTestVisible) into the moved copy.
     assert dm == [], dm
     return dm
 
@@ -46,7 +49,7 @@ def resolve_whatsnew(dm, base, st):
 RESOLVE = {'Resources/Anthem/Shared_CreationScreens.xaml': resolve_creation,
            'Scenes/Anthem/A_FestivalPassScene.xaml': resolve_festival,
            'Scenes/Anthem/A_WhatsNew.xaml': resolve_whatsnew}
-FIXUP = {  # exact string -> replacement, applied after merging (must match once)
+FIXUP = {  # exact string -> replacement, applied after the merge; each must match exactly once
     'Scenes/Anthem/A_WhatsNew.xaml': [(
         '<ContentPresenter x:Name="PART_PageContent"  IsHitTestVisible="False" Focusable="False" Content="{Binding SelectedPage}"',
         '<ContentPresenter x:Name="PART_PageContent"  IsHitTestVisible="True" Focusable="False" Content="{Binding SelectedPage}"')],

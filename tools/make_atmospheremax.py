@@ -1,11 +1,12 @@
-r"""Build AtmosphereMax (+ BloomOff variant, + AM-DynamicPost) rebased onto the CURRENT stock files.
+r"""Build AtmosphereMax (+ the BloomOff variant and AM-DynamicPost) rebased onto the CURRENT stock files.
 
-For every shipped file the output is the current stock game file with only AtmosphereMax's
-intended edits applied (value changes, uncommented blocks, added elements). Stock line endings
-(CRLF), encoding, key spellings and everything AM didn't mean to change are kept. All edits are
-text-level (the game XML isn't always strict XML: stock GlobalCarAttributes repeats an attribute),
-and every edit is anchored and counted: a missing anchor or an unexpected number of changes
-stops the build, so a game update can't silently produce garbage.
+Each shipped file is the current stock game file with only AtmosphereMax's intended edits
+applied: value changes, uncommented blocks, added elements. Everything else stays exactly as
+the game ships it: CRLF line endings, encoding, key spellings, and any line AM changed without
+meaning to. The edits are plain text, because the game's XML isn't always strict XML (stock
+GlobalCarAttributes repeats an attribute), and every one is anchored and counted. A missing
+anchor or an unexpected number of changes stops the build, so a game update can't quietly
+turn the output into garbage.
 
 Usage:
   python -I tools\make_atmospheremax.py <game Content folder> <work\incoming root> <mods root>
@@ -14,12 +15,13 @@ Usage:
   --report DIR          also write a unified diff vs stock for every output file, a diff vs AM's
                         own file (what we deliberately kept from stock), and run the checks
                         (strict parse same as stock, CRLF kept, no forbidden files).
-  --allow-stock-change  build even if a stock file's SHA256 differs from the one this script was
-                        verified against (after a game update). Review the --report diffs then.
+  --allow-stock-change  build even if a stock file's SHA256 differs from the one the build was
+                        verified against (after a game update). Read the --report diffs if you do.
 
-Reads (never writes) the game folder. Writes only mods\AtmosphereMax, mods\AtmosphereMax-BloomOff
-and mods\AM-DynamicPost (their media\ trees are rebuilt from scratch; README.md and mod.json are
-rewritten). The third-party sources are data only; nothing from them is executed.
+Reads the game folder, never writes to it. Writes only mods\AtmosphereMax,
+mods\AtmosphereMax-BloomOff and mods\AM-DynamicPost: their media\ trees are rebuilt from
+scratch and README.md and mod.json rewritten. The third-party files are only ever read as
+data; nothing in them gets run.
 """
 import difflib
 import hashlib
@@ -33,8 +35,8 @@ import xml.dom.minidom
 CRLF = '\r\n'
 
 # ---------------------------------------------------------------------------------------------
-# Shipped files (paths relative to Content\media, as AM spells them; the real on-disk casing of
-# the game file is looked up at run time and used for the mod folder).
+# Shipped files, relative to Content\media and spelled the way AM spells them. The game file's
+# real on-disk casing is looked up at run time, and that's the spelling the mod folder gets.
 CORE_FILES = [
     r'Tracks\DefaultTrackSettings.xml',
     r'Tracks\Brio\distanttrees\spring_distant_tree_templates.xml',
@@ -58,8 +60,8 @@ CORE_FILES = [
 ]
 DYNPOST = r'DynamicPost\Presets.xml'
 
-# Never shipped (checked in the mod folders after the build). Matched case-insensitively against
-# the path below media\, plus any TimeOfDay file and any .txt.
+# Never shipped. --report checks the built mod folders for these, matched case-insensitively
+# against the path below media\, and refuses any TimeOfDay file or .txt on top.
 FORBIDDEN = [
     r'physics\natalsurfacetypes.xml',                # AM's copy is corrupt (7 surfaces lost their opening tag)
     r'tracks\homespace02\homespace02_ambience.xml',  # byte-identical to stock (no-op)
@@ -67,8 +69,8 @@ FORBIDDEN = [
     r'tracks\homespace02\tracksettings.xml',
 ]
 
-# Number of attribute values each value-diff file is expected to change. A game update that
-# moves these files changes the count and stops the build.
+# How many attribute values each value-diff file should change. If a game update shuffles one
+# of these files, its count comes out different and the build stops.
 EXPECT_VALUES = {
     r'Tracks\DefaultTrackSettings.xml': 377,   # 383 in AM's file minus the 6 DetailBlur values reverted
     r'Tracks\Brio\distanttrees\spring_distant_tree_templates.xml': 48,
@@ -89,8 +91,9 @@ EXPECT_VALUES = {
 EXPECT_TIRE_VALUES = 153      # value transfers in TireEffectsDefinitions after the structural edits
 EXPECT_BLOOM_VALUES = 10      # BloomOff's delta against Core (7 lines)
 
-# SHA256 of the stock files this build was verified against (2026-11-15, game build 555550;
-# GlobalCarAttributes as rewritten on 2026-11-14, every non-rain line identical to AM's base).
+# SHA256 of the stock files the build was verified against: 2026-11-15, game build 555550.
+# GlobalCarAttributes is the copy the game rewrote on 2026-11-14; every non-rain line in it
+# matches AM's base.
 STOCK_SHA256 = {
     r'Tracks\DefaultTrackSettings.xml': '4A3E06295B6A93326C496FF48B87E21CC842BC774CF50C9C8895FE58D4556356',
     r'Tracks\Brio\distanttrees\spring_distant_tree_templates.xml': '98112576D052FA330839CE5F0915E0D2FDB827DC7EDD2AB460E8C58F8DF56D32',
@@ -113,7 +116,8 @@ STOCK_SHA256 = {
     r'Stripped\gs\instancebudget.xml': 'F40C83AB923909E806DEEF342E505563001B3DE98BC77BD5DD281ED4C1D9C55E',
     r'DynamicPost\Presets.xml': 'E5C51B24F4335B5669A34C70E51B1843EF488AD70896DB9BB1DCC379591B07D7',
 }
-# SHA256 of the third-party inputs (AtmosphereMax 2.3.1 Core, BloomOff 2.3.0, ColorGrade 2.3.0).
+# SHA256 of the third-party inputs (AtmosphereMax 2.3.1 Core, BloomOff 2.3.0, ColorGrade 2.3.0),
+# so a re-download of some other release can't sneak in.
 SOURCE_SHA256 = {
     r'core:Tracks\DefaultTrackSettings.xml': '3E8274D6BE8B665874E450900F77C0E170A0C08E9557444D3BF1E9A549BD3299',
     r'core:Tracks\Brio\distanttrees\spring_distant_tree_templates.xml': 'A7D0D4F000754EEA4615E19A0A5E43510EB317D860472736F7D0F5327E25007D',
@@ -152,17 +156,18 @@ def need(cond, msg):
 # File helpers
 
 def native(rel):
-    """Relative paths in this script use backslashes; convert for the running OS."""
+    """The paths in here are written with backslashes; convert for whatever OS we're on."""
     return rel.replace('\\', os.sep)
 
 
 def portable_rel(path, base):
-    """os.path.relpath with backslash separators, so it compares with the paths in this script."""
+    """os.path.relpath with backslashes, so it compares equal to the paths written in here."""
     return os.path.relpath(path, base).replace(os.sep, '\\')
 
 
 def real_case(base, rel):
-    """Path of rel under base with the on-disk spelling of each component."""
+    """rel under base, respelled with each component's on-disk casing. A part that's missing
+    or matches more than one name stops the build."""
     cur = base
     out = []
     for part in rel.split('\\'):
@@ -185,19 +190,21 @@ def read_text(path):
 
 
 def stock_lines(text, label):
-    """Split a stock (CRLF) text into lines; join with CRLF gives the text back exactly."""
+    """Split stock text on CRLF. Joining with CRLF gives back the exact text, which is the
+    point; mixed line endings stop the build rather than get normalised."""
     need('\r' not in text.replace(CRLF, '') and '\n' not in text.replace(CRLF, ''),
          f'{label}: stock has mixed line endings')
     return text.split(CRLF)
 
 
 def am_lines(text):
-    """AM's files are CRLF or LF; only content matters for them."""
+    """AM's files are a mix of CRLF and LF; for them only the content matters."""
     return text.replace(CRLF, '\n').split('\n')
 
 
 # ---------------------------------------------------------------------------------------------
-# Value transfer: lines with the same skeleton (text outside "..." identical) get AM's values.
+# Value transfer. If a stock line and AM's line have the same skeleton (identical outside the
+# "..." values), AM only changed values, so copy those across and keep stock's text.
 
 QV = re.compile(r'"([^"]*)"')
 
@@ -212,7 +219,8 @@ def attr_before(line, pos):
 
 
 def transfer(base, new, allow=None):
-    """Copy the quoted values of `new` that differ into `base`, keeping base's text otherwise.
+    """Copy each quoted value of `new` that differs into `base`, leaving the rest of base's
+    text alone. `allow` limits which attributes may change at all.
     Returns (line, [(attr, old, new), ...])."""
     need(skeleton(base.strip()) == skeleton(new.strip()), f'skeleton mismatch:\n  {base!r}\n  {new!r}')
     b = list(QV.finditer(base))
@@ -237,8 +245,9 @@ def tag_of(line):
 
 
 def zip_rebase(stock, am, label, skip_tags=(), keep_lines=None, log=None):
-    """Line-for-line value rebase: AM's file must have the same lines as stock, differing only
-    in quoted values (plus explicit keep_lines exceptions where stock's line is kept)."""
+    """Line-for-line value rebase. AM's file has to line up with stock exactly and differ only
+    in quoted values. keep_lines lists the known non-value differences where stock's line wins;
+    skip_tags are value changes we revert on purpose. Each of those must turn up exactly once."""
     keep_lines = dict(keep_lines or {})
     s = stock_lines(stock, label)
     a = am_lines(am)
@@ -277,8 +286,9 @@ def zip_rebase(stock, am, label, skip_tags=(), keep_lines=None, log=None):
 
 
 def delta_rebase(target, old, new, label):
-    """3-way: apply the line differences old->new (two of AM's files) onto target, asserting that
-    target still holds old's value wherever a value changes."""
+    """Three-way: take the old->new value changes between two of AM's files and apply them to
+    target, insisting that target still holds old's value at every spot that changes. This is
+    how BloomOff lands on top of the rebuilt Core file."""
     t = stock_lines(target, label)
     o = am_lines(old)
     n = am_lines(new)
@@ -327,8 +337,8 @@ def edit_in_span(text, start_anchor, end_anchor, old, new, label):
 
 
 def insert_after_line(text, anchor_line_start, new_lines, label, within=None):
-    """Insert new_lines (list, no line endings) after the line that contains anchor_line_start.
-    within=(start_anchor, end_anchor) limits the search."""
+    """Insert new_lines (a list, no line endings) after the line containing anchor_line_start,
+    which has to be unique. within=(start_anchor, end_anchor) narrows where it looks."""
     a, b = (0, len(text)) if within is None else span_of(text, within[0], within[1], label)
     region = text[a:b]
     need(region.count(anchor_line_start) == 1,
@@ -359,8 +369,9 @@ BLOOM_TAGS = ['bloomEnable', 'bloomScale', 'bloomPersist', 'bloomWeights',
 
 
 def rebase_track_settings(stock, am, log):
-    # AM's DetailBlur (speed blur) boost isn't advertised: keep stock. AM also renamed PG's
-    # DetailBluIntensityAmount2 (same value 1.0); keep stock's spelling, which is what the exe ships with.
+    # AM boosts DetailBlur (speed blur) without saying so, so those six stay stock. AM also
+    # "fixed" PG's typo DetailBluIntensityAmount2 (same value, 1.0). Keep the typo: it's the
+    # spelling the exe shipped with, and presumably the one it reads.
     return zip_rebase(stock, am, 'DefaultTrackSettings', skip_tags=DETAILBLUR_REVERT,
                       keep_lines={'<DetailBluIntensityAmount2 value="1.000000"/>':
                                   '<DetailBlurIntensityAmount2 value="1.000000"/>'}, log=log)
@@ -406,7 +417,7 @@ def rebase_skyzones(stock, am, log):
     L = 'SkyZonesEffectsDefinitions'
     D = '        <Effect Name="AMB_Cam_Farmland_BlownDust_01" />'
     t = stock
-    # cut bundles back in
+    # bundles PG commented out, back in
     t = replace_once(t, '    <!-- <EffectBundle Name="VolcanoEffectsWinter">', '    <EffectBundle Name="VolcanoEffectsWinter">', L)
     t = edit_in_span(t, '<EffectBundle Name="VolcanoEffectsWinter">', '</EffectBundle> -->',
                      '</EffectBundle> -->', '</EffectBundle>', L)
@@ -432,10 +443,11 @@ def rebase_skyzones(stock, am, log):
 
 
 def rebase_tire_effects(stock, am, log):
-    """Stock moved on 11-05 (after AM was built), so: structural edits by anchor, then AM's
-    values copied onto lines aligned by skeleton. Kept from stock on purpose:
-    Surface_Sand_Master_Thick on Astra_Sand_Deformable_White and the ground-cover
-    GrassAmountSize values (1, 1.25 / 1, 0.75), which AM's older base didn't have."""
+    """Stock changed on 11-05, after AM was built, so a line-for-line rebase won't line up.
+    Instead, redo AM's structural edits by anchor on the current file, then align it with AM's
+    file by skeleton and copy AM's values across. Kept from stock on purpose, because AM's older
+    base didn't have them yet: Surface_Sand_Master_Thick on Astra_Sand_Deformable_White, and the
+    ground-cover GrassAmountSize values (1, 1.25 / 1, 0.75)."""
     L = 'TireEffectsDefinitions'
     t = stock
     # 1. dust trails commented with separate <!-- / --> lines (11 surfaces)
@@ -458,7 +470,7 @@ def rebase_tire_effects(stock, am, log):
     t = edit_in_span(t, *within, '<!--<Effect Name="Surface_Water" MinEnvIntensity="0.55"/>',
                      '<Effect Name="Surface_Water" MinEnvIntensity="0.55"/>', L)
     t = edit_in_span(t, *within, '<Effect Name="Surface_Sand_Permawet" /> -->', '<Effect Name="Surface_Sand_Permawet" />', L)
-    # 4. Leaf_Road
+    # 4. Leaf_Road leaves back in
     t = edit_in_span(t, '<Surface Name="Leaf_Road" Type="PhysicsSurface">', '</Surface>',
                      '<!-- <Effect Name="Surface_Leaf_Road" /> -->', '<Effect Name="Surface_Leaf_Road" />', L)
     # 5. cherry-blossom ground cover: debris + mesh debris back in (2 templates)
@@ -466,7 +478,8 @@ def rebase_tire_effects(stock, am, log):
         within = (f'<Surface Name="{s}" Type="GroundCoverTemplate">', '</Surface>')
         t = edit_in_span(t, *within, '<!--<Effect Name="Surface_Debris_Master">', '<Effect Name="Surface_Debris_Master">', L)
         t = edit_in_span(t, *within, '</Effect>-->', '</Effect>', L)
-    # 6. grass debris on the 4 main grass surfaces ("Removed from Forte Base Game" block)
+    # 6. grass debris on the 4 main grass surfaces. PG commented out the empty surfaces as one
+    #    block ("Removed from Forte Base Game"); uncomment it and give each a Surface_Debris_Grass
     pat = re.compile(r'\r\n[ \t]*<!--  Removed from Forte Base Game[ \t]*(\r\n(?:[ \t]*<Surface Name="Grass_[A-Za-z_]+" '
                      r'Type="PhysicsSurface">\r\n[ \t]*</Surface>\r\n){4})[ \t]*-->[ \t]*(?=\r\n)')
     need(len(pat.findall(t)) == 1, f'{L}: commented grass block ("Removed from Forte Base Game") not found as expected')
@@ -478,7 +491,7 @@ def rebase_tire_effects(stock, am, log):
                          head + CRLF + '            <Effect Name="Surface_Debris_Grass">' + CRLF +
                          f'                <Attribute Name="GrassAmountSize" Type="vec4" Value="{val}" />' + CRLF +
                          '            </Effect>' + CRLF + '        </Surface>', L)
-    # 7. water kick-ups: extra effects per water surface (stock's own lines untouched)
+    # 7. water kick-ups: extra effects on each water surface, stock's own lines left alone
     W = '            <Effect Name="Surface_Water" MinEnvIntensity="0.18" />'
     P = '            <Effect Name="Surface_Puddle" />'
     SO = '            <Effect Name="Surface_Shallow_Ocean" />'
@@ -497,7 +510,7 @@ def rebase_tire_effects(stock, am, log):
     t = add_end(t, 'Surface_TerrainPuddle', [W])
     t = add_end(t, 'Surface_Puddle', [W])
 
-    # 8. values: align with AM's file line by line (by skeleton) and copy AM's values over.
+    # 8. values: line the result up with AM's file by skeleton and copy AM's values over
     def am_norm(text):
         out = []
         for l in am_lines(text):
@@ -518,7 +531,8 @@ def rebase_tire_effects(stock, am, log):
         if '</Effect>' in l or (m and l.rstrip().endswith('/>')):
             cur = None
     an = am_norm(am)
-    # Name values take part in the alignment (they're identifiers, not values)
+    # Name="..." stays in the skeleton: it's an identifier, and dropping it would happily
+    # match one effect's Attribute lines against another's
     keyed = lambda l: re.sub(r'"([^"]*)"', lambda m: m.group(0) if attr_before(l, m.start(1)) == 'Name' else '""', l)
     sk_t = [keyed(tl[i].strip()) for i in idx]
     sk_a = [keyed(l) for l in an]
@@ -546,7 +560,8 @@ def rebase_tire_effects(stock, am, log):
             tl[idx[k]] = new
             count += len(ch)
     t = CRLF.join(tl)
-    # what may differ from AM's file after all that: exactly the deliberate stock keeps
+    # after all that, the only differences from AM's file should be the deliberate stock keeps;
+    # anything else is a build error
     need(len(astra_kept) == 1, f'{L}: expected one Sand_Master_Thick value kept from stock, found {astra_kept}')
     log.append(f'kept stock (deliberate): {astra_kept[0][0]}   [AM, on Surface_Offroad_Master: {astra_kept[0][1]}]')
     puddle_forms = 0
@@ -660,7 +675,7 @@ def main(argv):
            'bloom': os.path.join(incoming, 'x-AM-BloomOff', 'media'),
            'cg': os.path.join(incoming, 'x-AM-ColorGrade', 'media')}
 
-    # inputs pinned
+    # third-party inputs are pinned by hash: only the verified release files get through
     def check_src(key, rel):
         p = os.path.join(src[key], native(rel))
         need(os.path.isfile(p), f'missing source file {p}')
@@ -673,7 +688,7 @@ def main(argv):
         r = real_case(media, rel)
         return os.path.join(media, native(r)), r
 
-    # stock pinned: a game update must be reviewed before the mod is rebuilt on top of it
+    # stock is pinned too: after a game update, look at what changed before rebuilding on top of it
     stock_changed = [rel for rel in CORE_FILES + [DYNPOST] if STOCK_SHA256.get(rel) != sha256(stock(rel)[0])]
     if stock_changed:
         msg = ('stock files differ from the ones this build was verified against (game update?):\n  '
@@ -778,7 +793,7 @@ def strict_parse(b):
 
 
 def udiff(a, b, fa, fb, n=2):
-    """Unified diff without difflib's autojunk (which misaligns files full of similar lines)."""
+    """Unified diff minus difflib's autojunk, which makes a mess of files full of near-identical lines."""
     out = [f'--- {fa}', f'+++ {fb}']
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
     for group in sm.get_grouped_opcodes(n):
@@ -794,8 +809,9 @@ def udiff(a, b, fa, fb, n=2):
 
 
 def effect_registry(media):
-    """Effect names the game can spawn: PopcornFX.zip's PopcornBanks.xml (name -> .pkfx path), kept
-    only where that .pkfx is in the archive. Read as data (zipfile listing + one XML read)."""
+    """Effect names the game can actually spawn: PopcornFX.zip's PopcornBanks.xml (name -> .pkfx
+    path), keeping only names whose .pkfx really is in the archive. Pure data: a zip listing and
+    one XML read."""
     import zipfile
     zp = os.path.join(media, real_case(media, 'PopcornFX.zip'))
     with zipfile.ZipFile(zp) as z:
@@ -814,9 +830,10 @@ def active_effects(text):
 
 
 def report_effects(outputs, media):
-    """Every effect name a shipped file newly activates, checked against the game's effect registry.
-    Stock itself references names that aren't in the registry (old Horizon names), so an unknown
-    name is evidently ignored by the game: those edits are expected to do nothing. Reported, not fatal."""
+    """Every effect name a shipped file newly switches on, checked against the game's effect
+    registry. Stock already references names that aren't in it (they look like older Horizon
+    names) and runs fine, so the game evidently ignores an unknown name and those edits should
+    simply do nothing. Reported, not fatal."""
     reg = effect_registry(media)
     print(f'\n  Effect assets (PopcornFX.zip PopcornBanks.xml: {len(reg)} effects with a .pkfx):')
     lines = []

@@ -1,4 +1,10 @@
-"""Compare two Forza game zips entry by entry (order, names, decompressed content).
+"""Compare two Forza game zips entry by entry: order, names, decompressed
+content, and dates/attributes. After an fzip_repack.py edit it should list
+only the entries you replaced; anything more and the repack did something you
+didn't ask for.
+
+Both zips go through fzip_repack's verify() first, so one with a broken layout
+fails before any comparing happens.
 
 Usage: python -I fzip_compare.py <a.zip> <b.zip>
 """

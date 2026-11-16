@@ -1,14 +1,17 @@
-"""HUD layout tweaks on top of VCCC-DarkMode's loose HUD files (rerun after
-tools/rebase_darkmode.py, then rebuild DarkMode-Dim with tools/make_darkmode_dim.ps1).
+"""HUD layout tweaks on top of VCCC-DarkMode's loose HUD files. Rerun after
+tools/rebase_darkmode.py, then rebuild DarkMode-Dim (tools/make_darkmode_dim.ps1).
 
-  Player list (mini leaderboard: convoy / session / race positions) moves from the
-  top-right to the LEFT edge, above the ForzaLink/minimap block: bottom-anchored so
-  a longer list grows upward, rows left-aligned. The Eliminator car-grade widget it
-  shared a stack with stays where it was.
+The player list (mini leaderboard: convoy / session / race positions) moves from the
+top right to the LEFT edge, just above the ForzaLink/minimap block. It's anchored at
+the bottom so a longer list grows upward, away from the map, and its rows are
+left-aligned. The Eliminator car-grade widget it used to share a stack with stays put.
 
-  Spinners: the dot spinners' two colours (A_Color_LoadingSpinner_Default / _Dark)
-  become neon pink. (The yellow-green one on loading screens is set in
-  Shared_LoadingScreens.xaml: tools/make_loadinglogo_xaml.ps1 -SpinnerColor.)
+Both dot-spinner colours (A_Color_LoadingSpinner_Default / _Dark) go neon pink. The
+yellow-green spinner on loading screens isn't one of them; that lives in
+Shared_LoadingScreens.xaml and belongs to tools/make_loadinglogo_xaml.ps1 -SpinnerColor.
+
+Safe to rerun: a list that was already moved gets put back first, so you never end up
+with two.
 
 python -I tools/make_hud_layout.py [--bottom 880] [--left 25] [--spinner '#FFFF2BD6']
 """
@@ -74,7 +77,7 @@ def main():
             if new in body:
                 continue
             body = once(body, old, new, 'leaderboard ' + old[:40])
-        # the rows' own container style + the stack around the list
+        # the stack around the list, then the rows' own container style
         for old, new in (('<StackPanel HorizontalAlignment="Right" VerticalAlignment="Top">\n', '<StackPanel HorizontalAlignment="Left" VerticalAlignment="Top">\n'),):
             if body.count(old) == 1:
                 body = body.replace(old, new)
@@ -87,7 +90,7 @@ def main():
         return head + body
 
     def colours(t):
-        # every dot spinner (HUD saving icon, menus, connecting...) takes these two colours
+        # every dot spinner (HUD save icon, menus, "connecting...") draws from these two keys
         for key in ('A_Color_LoadingSpinner_Default', 'A_Color_LoadingSpinner_Dark'):
             t, n = re.subn(r'(<Color x:Key="' + key + r'">)#[0-9A-Fa-f]{8}(</Color>)', r'\g<1>' + a.spinner + r'\g<2>', t)
             if n != 1:

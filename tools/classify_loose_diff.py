@@ -1,4 +1,7 @@
-"""classify_zip_diff for loose override files: mods/<Mod>/mediapc/UI/** vs the stock UI.zip.
+"""classify_zip_diff.py for loose overrides: every .xaml/.xml under mods/<Mod>/mediapc/UI/
+against its entry in the stock UI.zip. Same buckets (edit / mixed / stale), plus identical
+(the override does nothing) and no-stock (the zip has no such file, so nothing to compare).
+--show REL prints the diff for that one file instead of the table.
 
 python -I tools/classify_loose_diff.py <mod folder>/mediapc/UI <stock UI.zip> [--show REL]
 """
