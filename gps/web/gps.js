@@ -166,7 +166,39 @@
     return s[s.length - 1];
   }
 
+  // Served by SimHub (its web server, port 8888 by default, or ?simhub=1): no vibecheckGPS server needed,
+  // the car comes from SimHub's own /api/getgamedata, the same data its built-in map page uses.
+  const SIMHUB = qbool('simhub', location.port === '8888');
+  let shLast = null, shJump = 0;
+  function simhubPoll() {
+    fetch('/api/getgamedata', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((g) => {
+        const nd = g && g.NewData;
+        const c = nd && nd.CarCoordinates;
+        const t = nowS();
+        if (!g || !g.GameRunning || !c || c.length < 3 || (Math.abs(c[0]) < 1 && Math.abs(c[2]) < 1)) {
+          onState({ has_data: false, server_t: t });
+          return;
+        }
+        const x = +c[0], y = +c[1], z = +c[2];
+        let course = null;
+        if (shLast) {
+          const d = Math.hypot(x - shLast.x, z - shLast.z);
+          if (d > 150) { shJump++; shLast = null; }                  // fast travel / rewind
+          else if (d > 0.4) course = Math.atan2(x - shLast.x, z - shLast.z);
+          else course = shLast.course;
+        }
+        shLast = { x, z, course: course == null ? (shLast ? shLast.course : null) : course };
+        onState({ has_data: true, t, server_t: t, x, y, z, yaw: (+nd.OrientationYaw || 0) * Math.PI / 180,
+                  course, speed: (+nd.SpeedKmh || 0) / 3.6, vz: 1, yaw_trusted: false, jump: shJump });
+      })
+      .catch(() => {})
+      .finally(() => setTimeout(simhubPoll, 33));
+  }
+
   function connect() {
+    if (SIMHUB) return simhubPoll();
     if (qbool('poll', false) || !('EventSource' in window)) return poll();
     const es = new EventSource('events');
     es.onmessage = (ev) => { try { onState(JSON.parse(ev.data)); } catch (e) { /* skip a bad frame */ } };
@@ -650,7 +682,8 @@
     const k = e.deltaMode === 1 ? 0.05 : e.deltaMode === 2 ? 1 : 0.0018;
     zoomBy(-e.deltaY * k);
   }, { passive: false });
-  canvas.addEventListener('dblclick', () => zoomBy(0.5));
+  // double-click toggles fixed north: in a SimHub overlay the game has the keyboard, so N never arrives
+  canvas.addEventListener('dblclick', () => toggleNorth());
 
   function toggleNorth() { S.north = !S.north; store.set('north', S.north); $('compass').classList.toggle('on', S.north); dirty = true; }
   function toggleAuto() { S.auto = !S.auto; store.set('auto', S.auto); $('auto').classList.toggle('on', S.auto); dirty = true; }

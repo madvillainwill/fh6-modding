@@ -104,3 +104,11 @@ If an update touches the map art, the server says so when it starts. Rebuild: `p
 
 ## Credit
 Inspired by TagForce's **Forza Horizon GPS Maps for SimHub**, the FH5 map I loved driving with. This one is rebuilt from scratch for FH6 around the game's own map art.
+
+## Run it inside SimHub instead (no extra window)
+Like the FH5 SimHub map, SimHub can serve the page and feed it the car itself:
+1. Double-click `gps\Install-SimHub.cmd` (asks for admin once, copies the page and tiles into SimHub's `Web\vibecheckgps`).
+2. Use `http://127.0.0.1:8888/vibecheckgps/?bare=1` in your Dash Studio overlay (or open it in a browser).
+No `Start-GPS.cmd` and no extra forwarding: it reads SimHub's own game data (`/api/getgamedata`), so SimHub just needs FH6 telemetry as usual. Rerun the installer after rebuilding tiles or updating the page.
+
+**Overlay controls:** scroll wheel = zoom, drag = pan, **double-click = fixed north on/off** (in an overlay the game has the keyboard, so `N` only works in a normal browser window).
