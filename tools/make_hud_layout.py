@@ -29,6 +29,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UI = os.path.join(ROOT, 'mods', 'VCCC-DarkMode', 'mediapc', 'UI')
 MARK = 'VCCC layout:'
+NL = chr(10)   # the edits work on LF text (rw() converts back)
 
 
 def rw(rel, fn):
@@ -52,7 +53,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--bottom', type=int, default=825, help='HUD units above the screen bottom (minimap 29 block: 7 + 720 map + 220 LINK row / menu = 947, then the banner)')
     ap.add_argument('--left', type=int, default=-4, help='row text lines up with the minimap frame (rows carry ~11 units of padding)')
-    ap.add_argument('--act-left', type=int, default=511, help='location banner: units from the left (left column; its text has ~12 units of padding; stock 25)')
+    ap.add_argument('--act-left', type=int, default=571, help='location banner: units from the left (left column; its text has ~12 units of padding; stock 25)')
     ap.add_argument('--act-bottom', type=int, default=330, help='location banner: units above the screen bottom (just above the LINK menu slot; stock 740)')
     ap.add_argument('--skill-left', type=int, default=7, help='skill feed box: units from the left (second column)')
     ap.add_argument('--skill-bottom', type=int, default=40, help='skill feed box: units above the screen bottom (the second column is otherwise empty)')
@@ -128,6 +129,18 @@ def main():
         j = body.index('</local:CommonListBox.ItemContainerStyle>', i)
         seg = body[i:j].replace('<Setter Property="HorizontalAlignment" Value="Right"/>', '<Setter Property="HorizontalAlignment" Value="Left"/>', 1)
         body = body[:i] + seg + body[j:]
+        # thin black edge on names, scores and times so the list reads on any background (fonts stay: gamertags
+        # need the game's font fallback for non-Latin names)
+        if 'VCCC_Effect_TextEdge' not in head:
+            res = '    <UserControl.Resources>' + NL + '        <ResourceDictionary>' + NL
+            head = once(head, res, res + '            <DropShadowEffect x:Key="VCCC_Effect_TextEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>'
+                        ' <!-- VCCC layout: text edge -->' + NL, 'leaderboard resources')
+            for key in ('A_Style_FZTextBlock_MiniLeaderboardText', 'A_Style_FZText_MiniLeaderboard_Score'):
+                m = re.search(r'<Style x:Key="' + key + r'"[^>]*>' + NL, head)
+                if not m:
+                    raise SystemExit(f'{key} not found')
+                head = (head[:m.end()] + '                <Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}" /> <!-- VCCC layout -->'
+                        + NL + head[m.end():])
         return head + body
 
     def colours(t):

@@ -13,6 +13,7 @@
     Margin="0,0,0,0">
     <UserControl.Resources>
         <ResourceDictionary>
+            <DropShadowEffect x:Key="VCCC_Effect_TextEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- VCCC layout: text edge -->
 
             <Thickness x:Key="A_Thickness_TemplateSelectionTitleMargin">0,0,0,8</Thickness>
             <Thickness x:Key="A_Thickness_LeaderboardItemMargin">0,0,0,4</Thickness>
@@ -62,6 +63,7 @@
             </Style>
 
             <Style x:Key="A_Style_FZText_MiniLeaderboard_Score" TargetType="local:FZTextBlock" BasedOn="{StaticResource A_Style_FZTextBlock_HudMedium}">
+                <Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}" /> <!-- VCCC layout -->
                 <Setter Property="FontFamily" Value="Horizon_B_tf" />
                 <Setter Property="CapHeight" Value="18" />
                 <Setter Property="HorizontalAlignment" Value="Center" />
@@ -212,6 +214,7 @@
             </Style>
 
             <Style x:Key="A_Style_FZTextBlock_MiniLeaderboardText" TargetType="{x:Type local:FZTextBlock}" BasedOn="{StaticResource A_Style_FZTextBlock_HUDBase}">
+                <Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}" /> <!-- VCCC layout -->
                 <Setter Property="Stretch" Value="Uniform" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="HorizontalAlignment" Value="Left" />

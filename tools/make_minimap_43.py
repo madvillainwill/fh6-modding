@@ -1,19 +1,26 @@
-"""Minimap build 43: build 42 with a closer zoom, the route distance in the top-left corner and a faux GPS boot line.
+"""Minimap build 43: the navi screen. Build 42, wider, closer, with a top-left status stack and edged text.
 
+- Map 540 wide (36-42: 480), same height. Base: python -I tools/make_minimap_31.py --height 760 --width 540
+  --tag 43base_wider (the 480 base's recipe). The projection cap scales with the width.
 - Zoom: 700 at anything up to 75 mph (the close view for tandems), then out to 950 by ~125 mph (42 sat at
-  950 -> 1150 from 18 mph, so the zoom barely showed). 42's standing view is
-  now the furthest it zooms out. Closer means the faint map picture is stretched ~1.35x again at low speed; the vector
-  roads stay sharp. Icon sizes go back to build 39's (no camera compensation needed at 700).
-- Route distance ("4.7 M." + waypoint icon): top-left corner of the map instead of top centre, where it ran into
-  the GPS chip. The game's dark cut-out behind it moves with it.
-- GPS chip (top-right) runs a short device boot once the boot screen is done: VIBEPLAY FIRMWARE V1.3 ->
-  BLUETOOTH ACTIVE -> GPS SIGNAL FOUND, then stays on GPS SIGNAL FOUND. White on dark glass, no pink. Same trigger as
-  the boot screen (IsMapVisible); the last line is visible by default, so if the trigger never fires you still get it.
+  950 -> 1150 from 18 mph, so the zoom barely showed). Closer means the faint map picture is stretched ~1.35x again
+  at low speed; the vector roads stay sharp. Icon sizes back to build 39's (no camera compensation at 700).
+- Top-left navi stack, all in the same wide Horizon_A caps on dark glass chips:
+  VIBECHECK GPS tag (was bottom-left) -> GPS chip -> route distance ("4.7 M." + waypoint icon, a size up, 12 vs 9;
+  was top centre). The game's dark cut-out behind the old centred distance is off.
+- GPS chip runs a short device boot once the boot screen is done: VIBEPLAY FIRMWARE V1.3 -> BLUETOOTH ACTIVE ->
+  GPS SIGNAL FOUND, then stays there. Same trigger as the boot screen (IsMapVisible); the last line is visible by
+  default, so if the trigger never fires you still get it.
+- White text gets a thin black edge (a tight black drop shadow, the effect the game's HUD uses; its outline effect
+  only appears in debug screens). LINK / CHAT lettering in the navi caps with the same edge.
+- Experimental option VCCC-Minimap-NaviLink: the same, plus the LINK / CHAT bar moved from above the map into its
+  bottom edge (LINK_INSIDE). The game's button row and its menu animations were tuned for the old spot.
 
-python -I tools/make_minimap_43.py   (needs builds/minimap/UI_36base_wide*.zip); then make_minimap_40.py (CarSprite),
+python -I tools/make_minimap_43.py   (needs builds/minimap/UI_43base_wider*.zip); then make_minimap_40.py (CarSprite),
 make_minimap_silver.py and make_minimap_hidden.py
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,8 +36,12 @@ import make_minimap_42 as m42  # noqa: E402
 
 B = m34.B
 W = os.path.join(ROOT, 'work', 'minimap-edit', 'b43')
-JOBS = [('UI_36base_wide.zip', 'UI_43_zoom.zip', 'VCCC-Minimap'),
-        ('UI_36basen_wide_northup.zip', 'UI_43n_zoom_northup.zip', 'VCCC-Minimap-NorthUp')]
+JOBS = [('UI_43base_wider.zip', 'UI_43_zoom.zip', 'VCCC-Minimap'),
+        ('UI_43basen_wider_northup.zip', 'UI_43n_zoom_northup.zip', 'VCCC-Minimap-NorthUp')]
+BASE_CMD = 'python -I tools/make_minimap_31.py --height 760 --width 540 --tag 43base_wider'
+WIDTH = 540            # map width (36-42: 480)
+LINK_INSIDE = False    # True for the experimental option: LINK / CHAT bar inside the bottom of the map
+NAVILINK = ('UI_43base_wider.zip', 'UI_43_navilink.zip', 'VCCC-Minimap-NaviLink')
 DIST = (700, 950)
 SPEED = (33.5, 56)    # m/s: stays at 700 up to 75 mph (tandems), fully out (950) by ~125 mph
 COMP = 1.0
@@ -62,6 +73,26 @@ def _in_style(t, key, old, new):
     return t[:i] + seg.replace(old, new) + t[j:]
 
 
+def _close(t, start, tag):
+    """index just past the element of type tag that opens at start (counts nested ones)"""
+    depth, i = 0, start
+    while True:
+        o = t.find('<' + tag, i)
+        c = t.find('</' + tag + '>', i)
+        if c == -1:
+            raise SystemExit(f'_close: no </{tag}> after {start}')
+        if o != -1 and o < c:
+            end = t.index('>', o)
+            if t[o + len(tag) + 1] in ' >\n\r\t' and t[end - 1] != '/':   # a real opening tag, not <TagX or <Tag/>
+                depth += 1
+            i = end + 1
+        else:
+            depth -= 1
+            i = c + len(tag) + 3
+            if depth == 0:
+                return i
+
+
 def chip_styles():
     t0, t1, t2 = BOOT_END, BOOT_END + STEP, BOOT_END + 2 * STEP
     fw = m38.boot_style(LINES[0][0], 'local:FZTextBlock', [(0, 0, 'Discrete'), (t0, 1, 'Discrete'), (t0 + 0.08, 0.2, 'Discrete'),
@@ -76,32 +107,114 @@ def chip_styles():
 
 def hud(t):
     t = m41.hud(t)
-    # route distance: top-left corner (it sat top centre and ran into the GPS chip)
+    # route distance: a second chip right under the GPS chip (top-right), same look, so the two read as one stack
+    old_dest = (
+        '                    <StackPanel x:Name="DestinationContainer" Style="{StaticResource A_Style_StackPanel_Destination}" ZPanel.ZIndex="10">\n'
+        '                        <Grid Margin="0,0,10,0">\n'
+        '                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Destination}" Margin="0,0,-3,-3" Color="{StaticResource A_Color_DarkenedBar_Background}"/> <!-- Shadow -->\n'
+        '                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Destination}" />\n'
+        '                        </Grid>\n'
+        '                        <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_Destination}"/>\n'
+        '                    </StackPanel>\n')
+    t = _once(t, old_dest, '                    <!-- VCCC 43: route distance moved under the GPS chip (see VCCC_DistanceChip) -->\n', 'distance out')
+    chip = (
+        '                <!-- VCCC 43: route distance as a second chip under the GPS chip -->\n'
+        '                <StackPanel x:Name="DestinationContainer" Style="{StaticResource A_Style_StackPanel_Destination}" Grid.Column="0" Grid.Row="1" IsHitTestVisible="False" ZPanel.ZIndex="10">\n'
+        '                    <Grid x:Name="VCCC_DistanceChip">\n'
+        '                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_Square}" Color="#E6050508" Margin="-7,-5,-7,-5"/>\n'
+        '                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_StrokeSquare2}" Color="#59FFFFFF" Margin="-7,-5,-7,-5"/>\n'
+        '                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">\n'
+        '                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Destination}" Width="14" Height="14" Margin="0,0,7,0"/>\n'
+        '                            <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_Destination}"/>\n'
+        '                        </StackPanel>\n'
+        '                    </Grid>\n'
+        '                </StackPanel>\n\n')
+    t = _once(t, '                <!-- VCCC 36: LINK / CHAT options open over the top of the map', chip + '                <!-- VCCC 36: LINK / CHAT options open over the top of the map', 'distance in')
     t = _in_style(t, 'A_Style_StackPanel_Destination', '<Setter Property="HorizontalAlignment" Value="Center"/>',
-                  '<Setter Property="HorizontalAlignment" Value="Left"/> <!-- VCCC 43: top-left corner -->')
+                  '<Setter Property="HorizontalAlignment" Value="Left"/> <!-- VCCC 43: top-left navi stack, under the GPS chip -->')
     t = _in_style(t, 'A_Style_StackPanel_Destination', '<Setter Property="Margin" Value="0,8,0,0"/>',
-                  '<Setter Property="Margin" Value="12,8,0,0"/>')
-    t = _in_style(t, 'A_Style_FZMaterial_MiniMapDestinationCutout', '<Setter Property="HorizontalAlignment" Value="Center"/>',
-                  '<Setter Property="HorizontalAlignment" Value="Left"/> <!-- VCCC 43: follows the distance -->')
+                  '<Setter Property="Margin" Value="10,70,0,0"/>')
+    t = _in_style(t, 'A_Style_StackPanel_Destination', '<Setter Property="MinHeight" Value="24"/>', '<Setter Property="MinHeight" Value="14"/>')
+    # GPS-chip lettering, a size up from the chip's 9
+    t = _in_style(t, 'A_Style_FZTextBlock_Destination', '<Setter Property="CapHeight" Value="19"/>',
+                  '<Setter Property="CapHeight" Value="12"/>\n                <Setter Property="TrackingAdjust" Value="0.18"/>')
+    t = _in_style(t, 'A_Style_FZTextBlock_Destination', '<Setter Property="FontFamily" Value="Horizon_A_tf"/>',
+                  '<Setter Property="FontFamily" Value="Horizon_A"/>\n                <Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}"/>')
+    # the game's dark cut-out behind the old centred distance: the chip has its own glass now
+    t = _in_style(t, 'A_Style_FZMaterial_MiniMapDestinationCutout', '<Setter Property="Height" Value="150"/>',
+                  '<Setter Property="Height" Value="150"/>\n                <Setter Property="Visibility" Value="Collapsed"/> <!-- VCCC 43: the distance chip has its own glass -->')
     # GPS chip: firmware -> bluetooth -> GPS SIGNAL FOUND
     t = _once(t, '            <Style x:Key="VCCC_Style_BootScreen"', chip_styles() + '            <Style x:Key="VCCC_Style_BootScreen"', 'styles')
     old = ('<local:FZTextBlock Text="GPS SIGNAL FOUND" Margin="7,0,0,0" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.24" '
            'Color="#FFFFFFFF" VerticalAlignment="Center"/>')
     S = ' ' * 24
     tb = ''.join(f'{S}    <local:FZTextBlock Style="{{StaticResource {k}}}" Text="{txt}" FontFamily="Horizon_A" CapHeight="9" '
-                 f'TrackingAdjust="0.24" Color="#FFFFFFFF" HorizontalAlignment="Right" VerticalAlignment="Center"/>\n' for k, txt in LINES)
+                 f'TrackingAdjust="0.24" Color="#FFFFFFFF" HorizontalAlignment="Left" VerticalAlignment="Center"/>\n' for k, txt in LINES)
     new = (f'<Grid Margin="7,0,0,0" VerticalAlignment="Center"> <!-- VCCC 43: boot line, ends on GPS SIGNAL FOUND -->\n'
            f'{tb}{S}</Grid>')
-    return _once(t, old, new, 'chip text')
+    t = _once(t, old, new, 'chip text')
+
+    # ---- the navi screen: everything inside the map ----
+    # projection cap scaled with the wider map, so the camera numbers keep their meaning
+    t, k = re.subn(r'(A_Double_MiniMap_MaxiumProjectionSize">)(\d+)(<)', lambda m: f'{m.group(1)}{round(int(m.group(2)) * WIDTH / 480)}{m.group(3)}', t)
+    if k != 1:
+        raise SystemExit('projection size not found')
+    # top-left stack: VIBECHECK GPS tag, GPS chip, distance chip
+    t = _once(t, '                      HorizontalAlignment="Left"\n                      VerticalAlignment="Bottom"\n                      Margin="8,0,0,5">',
+              '                      HorizontalAlignment="Left"\n                      VerticalAlignment="Top"\n                      Margin="10,10,0,0"> <!-- VCCC 43: top of the navi stack -->', 'label')
+    t = _once(t, 'HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0" IsHitTestVisible="False"> <!-- VCCC 36: top-right, clear of the waypoint distance -->',
+              'HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,40,0,0" IsHitTestVisible="False"> <!-- VCCC 43: navi stack, under the tag -->', 'status chip')
+    # LINK / CHAT bar into the map: only for the experimental option VCCC-Minimap-NaviLink (LINK_INSIDE)
+    if LINK_INSIDE:
+        # LINK / CHAT bar: from above the map into its bottom edge
+        s = t.index('            <Decorator x:Name="BottomButtons"')
+        i = _close(t, s, 'Decorator')
+        block = t[s:i]
+        t = t[:s] + '            <!-- VCCC 43: LINK / CHAT bar moved into the bottom of the map (see below) -->' + t[i:]
+        bar = (block.replace('Width="{StaticResource A_Double_Map_Width}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,4" Grid.Row="0"',
+                             f'Width="{WIDTH - 16}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8,0,0,8" Grid.Row="1"', 1)
+                  .replace('<Grid Width="{StaticResource A_Double_Map_Width}">', f'<Grid Width="{WIDTH - 16}">', 1))
+        if 'Grid.Row="1"' not in bar.split('\n')[0]:
+            raise SystemExit('LINK bar attributes not found')
+        # last child of the outer grid, so it draws over the map
+        j = t.index('\n            <Grid Grid.Row="1">\n') + 1
+        k2 = _close(t, j, 'Grid')
+        t = t[:k2] + '\n            <!-- VCCC 43: LINK / CHAT bar inside the bottom of the navi screen -->\n' + bar + t[k2:]
+    # LINK / CHAT lettering: the navi caps, a touch bigger than the chips, with the black edge
+    t = _in_style(t, 'A_Style_FZTextBlock_StatusBase', '<Setter Property="CapHeight" Value="16"/>',
+                  '<Setter Property="CapHeight" Value="11"/> <!-- VCCC 43: navi caps -->\n                <Setter Property="TrackingAdjust" Value="0.24"/>')
+    t = _in_style(t, 'A_Style_FZTextBlock_StatusBase', '<Setter Property="Effect" Value="{StaticResource A_DropShadowEffect_StatusHud}" />',
+                  '<Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}" />')
+    # thin black edge on every white text we draw, so it reads on any background (a tight black halo: the game's own
+    # outline effect only appears in its debug screens, drop shadows are what its HUD uses)
+    t = _once(t, '<DropShadowEffect x:Key="VCCC_Effect_PinkGlow"',
+              '<DropShadowEffect x:Key="VCCC_Effect_TextEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- VCCC 43 -->' + chr(10) +
+              '            <DropShadowEffect x:Key="VCCC_Effect_PinkGlow"', 'text edge')
+    n = 0
+
+    def edge(m):
+        nonlocal n
+        if 'Effect=' in m.group(0):
+            return m.group(0)
+        n += 1
+        return m.group(0)[:-2].rstrip() + ' Effect="{StaticResource VCCC_Effect_TextEdge}"/>'
+    t = re.sub(r'<local:FZTextBlock [^>]*Color="#[0-9A-F]{2}FFFFFF"[^>]*/>', edge, t)
+    if n < 5:
+        raise SystemExit(f'text edge: only {n} white texts found')
+    print(f'  {n} white texts edged')
+    return t
 
 
 def main():
+    global LINK_INSIDE
     configure()
     m35.YOU, m35.FRIEND, m35.OTHER = m37.YOU * COMP, 0.4 * COMP, 0.25 * COMP
     m37.YOU = m37.YOU * COMP
     m37.FRIEND_ARROW = m37.YOU * 0.75
     os.makedirs(W, exist_ok=True)
-    for src, dst, mod in JOBS:
+    for src, dst, mod in JOBS + [NAVILINK]:
+        LINK_INSIDE = mod == NAVILINK[2]
+        os.makedirs(os.path.join(ROOT, 'mods', mod, 'mediapc'), exist_ok=True)
         zf = os.path.join(B, src)
         args = []
         for entry, fn in [(m34.ENTRY, hud), (m34.VEH, m42.vehicles), (m41.BRIO, m41.brio)]:

@@ -129,7 +129,7 @@ def theme(accent):
     return fn
 
 
-def apply(mod, accent=PINK, left=511, bottom=7, stock=None):
+def apply(mod, accent=PINK, left=571, bottom=7, stock=None):
     ui = os.path.join(mod, 'mediapc', 'UI')
     if stock is None:
         stock = zipfile.ZipFile(os.path.join(find_game(None), 'media', 'UI.zip')).read(BLIND)
@@ -140,7 +140,7 @@ def apply(mod, accent=PINK, left=511, bottom=7, stock=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--left', type=int, default=511, help='radar left edge, HUD units (map is 7..487 wide; 511 = the banner column)')
+    ap.add_argument('--left', type=int, default=571, help='radar left edge, HUD units (map 43 is 7..547 wide; 571 = the banner column)')
     ap.add_argument('--bottom', type=int, default=7, help='radar bottom edge, HUD units (7 = level with the bottom of the map)')
     a = ap.parse_args()
     apply(DARKMODE, PINK, a.left, a.bottom)
