@@ -1,6 +1,7 @@
 """Minimap build 43: build 42 with a closer zoom, the route distance in the top-left corner and a faux GPS boot line.
 
-- Zoom: 700 standing still -> 950 flat out (42 sat at 950 -> 1150, so the zoom barely showed). 42's standing view is
+- Zoom: 700 at anything up to 75 mph (the close view for tandems), then out to 950 by ~125 mph (42 sat at
+  950 -> 1150 from 18 mph, so the zoom barely showed). 42's standing view is
   now the furthest it zooms out. Closer means the faint map picture is stretched ~1.35x again at low speed; the vector
   roads stay sharp. Icon sizes go back to build 39's (no camera compensation needed at 700).
 - Route distance ("4.7 M." + waypoint icon): top-left corner of the map instead of top centre, where it ran into
@@ -31,6 +32,7 @@ W = os.path.join(ROOT, 'work', 'minimap-edit', 'b43')
 JOBS = [('UI_36base_wide.zip', 'UI_43_zoom.zip', 'VCCC-Minimap'),
         ('UI_36basen_wide_northup.zip', 'UI_43n_zoom_northup.zip', 'VCCC-Minimap-NorthUp')]
 DIST = (700, 950)
+SPEED = (33.5, 56)    # m/s: stays at 700 up to 75 mph (tandems), fully out (950) by ~125 mph
 COMP = 1.0
 BOOT_END = 2.40       # the boot screen is gone by then (make_minimap_38.py)
 LINES = [('VCCC_Style_ChipFirmware', 'VIBEPLAY FIRMWARE V1.3'), ('VCCC_Style_ChipBluetooth', 'BLUETOOTH ACTIVE'),
@@ -42,6 +44,7 @@ def configure():
     """Point build 41's camera numbers and icon compensation at build 43's (used by m41.hud and by make_minimap_40)."""
     m41.DIST = DIST
     m41.COMP = COMP
+    m37.SPEED = SPEED
 
 
 def _once(t, old, new, what):
