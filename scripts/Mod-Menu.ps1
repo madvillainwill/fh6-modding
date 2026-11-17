@@ -452,9 +452,15 @@ function Invoke-Profile($prof, $mods, [switch]$Yes) {
     else { Write-Host ''; Write-Host (L 'profile_left') -ForegroundColor Yellow; Show-Plan $left }
 }
 
-function Select-Profile($mods) {
+function Select-Profile($mods, [string]$Pick) {
+    # $Pick = "3" / "3!" from a main-menu "P3" / "P3!": straight to that profile, no list
     $profiles = @(Get-Profiles)
     if (-not $profiles) { Write-Host (L 'no_profiles') -ForegroundColor Yellow; return }
+    if ($Pick -match '^(\d+)(!?)$') {
+        $n = [int]$Matches[1]
+        if ($n -lt 1 -or $n -gt $profiles.Count) { Write-Host (L 'no_such_profile') -ForegroundColor Yellow; return }
+        Invoke-Profile $profiles[$n - 1] $mods -Yes:($Matches[2] -eq '!'); return
+    }
     Write-Host ''
     Write-Host (Format-Rule (L 'profiles_title')) -ForegroundColor DarkCyan
     for ($i = 0; $i -lt $profiles.Count; $i++) {
@@ -768,8 +774,9 @@ while ($true) {
         foreach ($m in $mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired }) { Invoke-Safely { Reinstall-One $m -Yes:$yes } }
     } elseif ($choice -match '^t$') {
         Invoke-Safely { Step-LoadingTheme $mods }
-    } elseif ($choice -match '^p$') {
-        Invoke-Safely { Select-Profile $mods }
+    } elseif ($choice -match '^p\s*(\d+!?)?$') {
+        $pk = $Matches[1]
+        Invoke-Safely { Select-Profile $mods $pk }
     } elseif ($choice -match '^k!?$') {
         $kg = Get-Profiles | Where-Object name -eq 'known-good' | Select-Object -First 1
         if ($kg) { Invoke-Safely { Invoke-Profile $kg $mods -Yes:($choice -match '!') } }
