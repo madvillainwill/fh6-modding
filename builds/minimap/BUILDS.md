@@ -84,3 +84,5 @@ Rolling back works the same way, using any earlier build. When a build is confir
 | `UI_31n_mono_northup.zip` | 30n | 🧪 staged | 31 with north up. | — | |
 | `UI_32_vanilla_players.zip` | 31 | 🧪 staged | 31 with the STOCK MapIncludeHudVehicles.xml: vanilla shows every player on the minimap, our icon edits (builds 08-31) dropped far ones. Player dots look stock again. `tools\make_minimap_31.py` | — | |
 | `UI_32n_vanilla_players_northup.zip` | 31n | 🧪 staged | 32 with north up. | — | |
+| `UI_33_stockcam.zip` | 32 | 🧪 staged | 32 tested 2026-11-16: stock player icons scale with camera distance, so at 1800/top-down they were huge and the map cut in half. Camera back to stock lens + tilt (FOV 55, elevation 60) at distance 700. `tools\make_minimap_31.py` | — | |
+| `UI_33n_stockcam_northup.zip` | 32n | 🧪 staged | 33 with north up. | — | |

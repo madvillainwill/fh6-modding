@@ -24,7 +24,7 @@ import make_minimap_30 as m30  # noqa: E402
 
 B = m29.B
 W = os.path.join(ROOT, 'work', 'minimap-edit', 'b31')
-JOBS = [('UI_27_sleek.zip', 'UI_32_vanilla_players.zip'), ('UI_27n_sleek_northup.zip', 'UI_32n_vanilla_players_northup.zip')]
+JOBS = [('UI_27_sleek.zip', 'UI_33_stockcam.zip'), ('UI_27n_sleek_northup.zip', 'UI_33n_stockcam_northup.zip')]
 MONO = 'E8EBEF'
 
 CATCH_ALL = '''
@@ -112,9 +112,9 @@ def stock_vehicles():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--distance', type=float, default=1800)
+    ap.add_argument('--distance', type=float, default=700)
     a31 = ap.parse_args()
-    a = argparse.Namespace(width=442, height=560, opacity=0.7, you=13, fov=30, elevation=89,
+    a = argparse.Namespace(width=442, height=560, opacity=0.7, you=13, fov=55, elevation=60,   # stock lens + tilt: stock icons scale with distance
                            distance=a31.distance, backdrop='#F2050508')
     os.makedirs(W, exist_ok=True)
     for src, dst in JOBS:
