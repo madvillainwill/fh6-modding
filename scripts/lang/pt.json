@@ -115,7 +115,8 @@
     "VCCC-MapHD": "Minimapa mais nítido: o mapa do jogo ampliado 2x como camada extra de detalhe (cerca de 540 MB, gerado localmente).",
     "VCCC-Minimap-Hidden": "Minimapa com o mapa invisível (a linha LINK fica), para o overlay do vibecheckGPS no SimHub ocupar o lugar.",
     "VCCC-Minimap-Classic": "Build 35, o último minimapa confirmado no jogo: a opção segura se uma versão nova der problema.",
-    "VCCC-Minimap-CarSprite": "Versão de teste: o minimapa normal mais um carro visto de cima estilo GTA em baixa velocidade; sua seta em alta velocidade."
+    "VCCC-Minimap-CarSprite": "Versão de teste: o minimapa normal mais um carro visto de cima estilo GTA em baixa velocidade; sua seta em alta velocidade.",
+    "VCCC-QuickMenus": "Menus mais ágeis: as transições de menu levam cerca de 40% do tempo original (nada zerado)."
   },
   "tip_label": "DICA VIBECHECK",
   "tips": [

@@ -115,7 +115,8 @@
     "VCCC-MapHD": "更清晰的小地图：将游戏地图放大 2 倍作为额外的细节层（约 540 MB，本地生成）。",
     "VCCC-Minimap-Hidden": "隐藏地图本身的小地图（LINK 行保留），由 SimHub 中的 vibecheckGPS 叠加层代替。",
     "VCCC-Minimap-Classic": "第 35 版，最后一个在游戏中确认可用的小地图：新版本出问题时的安全退路。",
-    "VCCC-Minimap-CarSprite": "试用版：标准小地图，低速时显示 GTA 风格的俯视车辆，高速时显示箭头。"
+    "VCCC-Minimap-CarSprite": "试用版：标准小地图，低速时显示 GTA 风格的俯视车辆，高速时显示箭头。",
+    "VCCC-QuickMenus": "更利落的菜单：菜单过渡约为原时长的 40%（没有缩到零）。"
   },
   "tip_label": "VIBECHECK 提示",
   "tips": [
