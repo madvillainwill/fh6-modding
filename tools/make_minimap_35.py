@@ -31,7 +31,8 @@ RIM = 1.3
 
 def symb(order, factor, colour, note=''):
     return (f'        <Symbolizer type="icon" sort_order="{order}" >{note}\n'
-            f'{S12}<TransformScale order="100" resource_key="remote_player_plain_dynamic_size" factor="{factor:g}"/>\n'
+            f'{S12}<TransformScale order="100" resource_key="remote_player_plain_dynamic_size"/>\n'
+            f'{S12}<TransformScale order="101" value="{factor:g}" factor="1" /> <!-- VCCC 35: second scale step = size multiplier -->\n'
             f'{S12}<TransformViewOrientation />\n{S12}<TransformIconPosition order="10000"/>\n'
             f'{S12}<AtlasSlots resource_key="remote_player_plain_atlas_slots" />\n{S12}<Texture resource_key="atlas_texture" />\n'
             f'{S12}<AtlasPos resource_key="remote_player_plain_pos"/>\n'
@@ -82,7 +83,8 @@ def vehicles(t):
         (f'{S12}<TransformScale order="100" resource_key="all_sunrise_dynamic_size_4x4" />\n{S12}<TransformIconOrientation order="150" />\n'
          f'{S12}<TransformIconPosition order="10000"/>\n{S12}<AtlasSlots resource_key="atlas_4x4" />\n'
          f'{S12}<AtlasPos resource_key="pos_local_player" />\n{S12}<Texture resource_key="atlas_texture" />\n',
-         f'{S12}<TransformScale order="100" resource_key="all_sunrise_dynamic_size_4x4" factor="{YOU:g}" /> <!-- VCCC 35: half size -->\n'
+         f'{S12}<TransformScale order="100" resource_key="all_sunrise_dynamic_size_4x4" />\n'
+         f'{S12}<TransformScale order="101" value="{YOU:g}" factor="1" /> <!-- VCCC 35: half size (second scale step) -->\n'
          f'{S12}<TransformIconOrientation order="150" />\n'
          f'{S12}<TransformIconPosition order="10000"/>\n{S12}<AtlasSlots resource_key="atlas_4x4" />\n'
          f'{S12}<AtlasPos resource_key="pos_local_player" />\n{S12}<Texture resource_key="atlas_texture" />\n'
