@@ -28,6 +28,19 @@ Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibech
 
 ![The mod menu](docs/menu.png)
 
+<details>
+<summary><b>See the installer in action</b></summary>
+
+Picking a preset (`P`, then "online"; answered no at the end):
+
+![Picking a preset](docs/installer_profile.gif)
+
+Picking one version of a mod (`2B`, preview first):
+
+![Picking a version](docs/installer_pick.gif)
+
+</details>
+
 ## What you get
 - **A minimap that looks like a real GPS.** Monochrome with hot pink as the only accent: a boot screen ("ACQUIRING SIGNAL… SIGNAL FOUND") every time it comes up, a signal chip, a square N, sharp corner brackets. Friends and convoy are small hot-pink arrows, so a convoy reads as a snake; everyone else is a small grey pellet. It zooms out with speed, keeps showing players in estates, and ForzaLink messages pop up inside the map as alert cards with the sender's name. Sized for a HUD scale around 66%.
 - **Dark menus that don't burn your eyes,** with an option that tones down the bright picture tiles too.
