@@ -5,6 +5,7 @@
   The stock groups only drew players in a list of known states, so dots popped in and out as states flickered.
 - Colours like the overlay: monochrome accents (activation flash, neon chase and the active LINK / CHAT outline go
   silver-white); the pink stays only on the GPS tag.
+- The map stays up when the game switches it off (estates).
 - Camera distance 1360 -> 1800 (a bit further out, so the map art is sharper).
 
 python -I tools/make_minimap_31.py
@@ -91,6 +92,16 @@ def mono(t):
     return t
 
 
+def always_on(t):
+    """Keep the map up when the game turns it off (estates and the like); the whole HUD still hides in menus."""
+    old = '                      Visibility="{Binding IsMapVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"\n'
+    i = t.index('<Grid x:Name="Minimap" ')
+    j = t.index(old, i)
+    if j - i > 400:
+        raise SystemExit('minimap visibility binding not found')
+    return t[:j] + t[j + len(old):]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--distance', type=float, default=1800)
@@ -101,7 +112,7 @@ def main():
     for src, dst in JOBS:
         zf = os.path.join(B, src)
         args = []
-        for entry, fn in ((m29.ENTRY, lambda s: mono(m30.forzalink(m30.edits30(m29.anna(s, a), a)))),
+        for entry, fn in ((m29.ENTRY, lambda s: always_on(mono(m30.forzalink(m30.edits30(m29.anna(s, a), a))))),
                           (m29.VEH, lambda s: vehicles31(s, a.you)), (m30.SHARED, m30.keep_icons_hidden)):
             p = os.path.join(W, dst + '__' + entry.split('/')[-1])
             open(p, 'wb').write(m29.rewrite(zf, entry, fn))
