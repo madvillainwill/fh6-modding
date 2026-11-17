@@ -113,11 +113,14 @@ def stock_vehicles():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--distance', type=float, default=700)
+    ap.add_argument('--height', type=int, default=560)
+    ap.add_argument('--tag', default='33_stockcam', help='output names UI_<tag>.zip / UI_<n>n_...')
     a31 = ap.parse_args()
-    a = argparse.Namespace(width=442, height=560, opacity=0.7, you=13, fov=55, elevation=60,   # stock lens + tilt: stock icons scale with distance
+    a = argparse.Namespace(width=442, height=a31.height, opacity=0.7, you=13, fov=55, elevation=60,   # stock lens + tilt: stock icons scale with distance
                            distance=a31.distance, backdrop='#F2050508')
     os.makedirs(W, exist_ok=True)
-    for src, dst in JOBS:
+    n, rest = a31.tag.split('_', 1)
+    for src, dst in [('UI_27_sleek.zip', f'UI_{a31.tag}.zip'), ('UI_27n_sleek_northup.zip', f'UI_{n}n_{rest}_northup.zip')]:
         zf = os.path.join(B, src)
         args = []
         for entry, fn in ((m29.ENTRY, lambda s: always_on(mono(m30.forzalink(m30.edits30(m29.anna(s, a), a))))),
