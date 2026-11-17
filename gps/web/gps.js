@@ -7,7 +7,7 @@
  *
  * URL options (all optional): ?bare=1 (no buttons, no frame, see-through), ?shape=circle, ?zoom=6.4, ?north=1,
  * ?season=Winter, ?speedzoom=0, ?units=mph, ?speed=0, ?trail=0, ?rotate=nose, ?anchor=0.64, ?arrow=1.2,
- * ?status=1 (status chip in bare mode), ?debug=1 (numbers panel), ?poll=1 (poll /state instead of the stream).
+ * ?dpr=2 (render at 2x when a host like SimHub scales the page up), ?status=1 (status chip in bare mode), ?debug=1 (numbers panel), ?poll=1 (poll /state instead of the stream).
  */
 (() => {
   'use strict';
@@ -299,7 +299,7 @@
   let W = 0, H = 0, DPR = 1;
 
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 3);
+    DPR = Math.min(qnum('dpr', window.devicePixelRatio || 1), 4);   // ?dpr=2: render sharper when a host (SimHub) scales the page up
     W = canvas.clientWidth;
     H = canvas.clientHeight;
     const w = Math.max(1, Math.round(W * DPR)), h = Math.max(1, Math.round(H * DPR));
