@@ -150,9 +150,9 @@ body.bare { background: transparent; }
   letter-spacing: 0.08em;
   cursor: pointer;
 }
-#controls button:hover, #recenter:hover { border-color: var(--pink); }
-#controls button:focus-visible, #recenter:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
-#controls button.on { background: var(--pink); border-color: var(--pink); color: var(--ink); }
+#controls button:hover, #recenter:hover { border-color: var(--paper); }
+#controls button:focus-visible, #recenter:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+#controls button.on { background: var(--paper); border-color: var(--paper); color: var(--ink); }   /* monochrome buttons */
 #controls button.on #needle path:first-child { fill: var(--ink); }
 #controls button.on #needle path:last-child { fill: var(--paper); }
 #controls svg { width: 22px; height: 22px; display: block; }
@@ -165,8 +165,8 @@ body.bare { background: transparent; }
   transform: translateX(-50%);
   width: auto;
   padding: 0 14px 0 16px;
-  background: var(--pink);
-  border-color: var(--pink);
+  background: var(--paper);
+  border-color: var(--paper);
   color: var(--ink);
   font-size: 11px;
   font-weight: 800;
