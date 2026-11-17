@@ -8,8 +8,8 @@
 - Look (Controls/HUDProximityBlindspotControl.xaml): the round grey disc becomes a square of dark glass with the
   GPS's sharp white corner brackets, faint range rings and a crosshair, and a small skewed RADAR chip like the GPS tag.
   The panel follows the game's own radar fade (RadarBackgroundOpacity) and shows whatever the background setting is.
-- Colours (Global_Theme_Default.xaml): you white, friends hot pink, opponents silver, traffic steel grey; the blindspot
-  warnings go from yellow / red to soft pink / hot pink.
+- Colours (Global_Theme_Default.xaml), monochrome: you and friends white, opponents silver, traffic steel grey. Pink only
+  shows when it means something and goes away again: the blindspot warnings (soft pink close, hot pink really close).
 
 Run after tools/make_hud_layout.py (both edit A_Hud.xaml), before tools/make_darkmode_dim.ps1 and
 tools/make_darkmode_silver.py (Silver calls apply() again with its silver accent). Safe to rerun.
@@ -35,9 +35,9 @@ MARK = 'VCCC radar'
 # car-type and blindspot colours (Global_Theme_Default.xaml); {A} = the accent
 THEME = {
     'A_Color_RadarCarType_Player': 'FFFFFFFF',
-    'A_Color_RadarCarType_Friendly': 'FF{A}',
-    'A_Color_RadarCarType_Opponent': 'FFC9CED6',
-    'A_Color_RadarCarType_Traffic': 'FF6E757E',
+    'A_Color_RadarCarType_Friendly': 'FFFFFFFF',
+    'A_Color_RadarCarType_Opponent': 'FFA3AAB3',
+    'A_Color_RadarCarType_Traffic': 'FF5A6068',
     'A_Color_RadarCarCloseness_Close': '99{A}',
     'A_Color_RadarCarCloseness_ReallyClose': 'FF{A}',
 }
@@ -66,7 +66,7 @@ def panel(accent):
             f'{S}    <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>\n'
             f'{S}    <local:FZMaterial HorizontalAlignment="Center" Width="1" Color="#1FFFFFFF" Margin="0,10,0,10"/>\n'
             f'{S}    <local:FZMaterial VerticalAlignment="Center" Height="1" Color="#1FFFFFFF" Margin="10,0,10,0"/>\n'
-            f'{S}    <local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#FF{accent}" Margin="22,0,22,0"/>\n'
+            f'{S}    <local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#59FFFFFF" Margin="22,0,22,0"/>\n'
             f'{S}    <Grid Margin="-2">\n{br.replace(S + "    <", S + "        <")}{S}    </Grid>\n'
             f'{S}    <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="11,10,0,0" RenderTransformOrigin="0,0.5">\n'
             f'{S}        <Grid.RenderTransform><SkewTransform AngleX="-12"/></Grid.RenderTransform>\n'

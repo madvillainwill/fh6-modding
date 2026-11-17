@@ -1,4 +1,4 @@
-"""Top-down, cel-shaded car sprite for the minimap (GTA-style, monochrome with a hot-pink stripe).
+"""Top-down, cel-shaded car sprite for the minimap (GTA-style, monochrome: silver body, steel stripe).
 
 It replaces the game's small "car pack" marketing icon (icons/MapIcons/SeeItDriveIt/CarPackCar, 128x128 and
 256x256 hires, BC7) as loose files, the same way VCCC-CarArrow overrides an existing entry of Horizon_Map.zip.
@@ -26,7 +26,8 @@ from make_gps_tiles import find_game  # noqa: E402
 ENTRY = 'icons/MapIcons/SeeItDriveIt/CarPackCar.swatchbin'
 TARGETS = [('media/UI/Textures/data_bound/Horizon_Map.zip', 'mediapc/UI/Textures/data_bound/Horizon_Map/' + ENTRY),
            ('media/UI/Textures/hires/data_bound/Horizon_Map.zip', 'mediapc/UI/Textures/hires/data_bound/Horizon_Map/' + ENTRY)]
-PINK = (255, 43, 214)
+STRIPE = (78, 84, 92)      # steel (was hot pink; no permanent pink on the HUD)
+TAIL = (58, 62, 68)
 
 
 def draw(size):
@@ -54,10 +55,10 @@ def draw(size):
     put(sd_round_rect(x, y, 0.5, 0.55, 0.085, 0.085, 0.03) < 0, (150, 155, 162))  # roof
     put((sd_round_rect(x, y, 0.5, 0.55, 0.085, 0.085, 0.03) < 0) & (x > 0.5), (120, 125, 132))
     stripe = (np.abs(x - 0.5) < 0.026) & (body < -0.01)
-    put(stripe & ~(sd_round_rect(x, y, 0.5, 0.53, 0.115, 0.14, 0.05) < 0), PINK)   # pink racing stripe
+    put(stripe & ~(sd_round_rect(x, y, 0.5, 0.53, 0.115, 0.14, 0.05) < 0), STRIPE)   # racing stripe
     for hx in (0.40, 0.60):                                          # headlights, tail lights
         put(sd_round_rect(x, y, hx, 0.165, 0.035, 0.016, 0.012) < 0, (255, 255, 255))
-        put(sd_round_rect(x, y, hx, 0.865, 0.04, 0.014, 0.01) < 0, PINK)
+        put(sd_round_rect(x, y, hx, 0.865, 0.04, 0.014, 0.01) < 0, TAIL)
     return finish(rgb, a, size)
 
 

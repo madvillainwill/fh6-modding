@@ -1,4 +1,4 @@
-"""Minimap build 40 (option VCCC-Minimap-CarSprite): now on build 41 (dark glass, no stretch) plus a GTA-style car sprite for you at close zoom.
+"""Minimap build 40 (option VCCC-Minimap-CarSprite): now on build 42 (41 in monochrome: dark glass, no stretch) plus a GTA-style car sprite for you at close zoom.
 
 - Your arrow stays exactly as in 39 and always shows (so you can't vanish); the sprite (tools/make_car_sprite.py:
   top-down, cel-shaded, monochrome with a pink stripe) is drawn on top of it while the map is zoomed in, i.e. at
@@ -24,6 +24,7 @@ import make_minimap_35 as m35  # noqa: E402
 import make_minimap_37 as m37  # noqa: E402
 import make_minimap_39 as m39  # noqa: E402
 import make_minimap_41 as m41  # noqa: E402
+import make_minimap_42 as m42  # noqa: E402
 
 B = m34.B
 W = os.path.join(ROOT, 'work', 'minimap-edit', 'b40')
@@ -35,7 +36,7 @@ RANGE = (1040, 1090)     # fully shown up to 1040, gone by 1090 (build 41 camera
 
 
 def vehicles(t):
-    t = m37.vehicles(t)
+    t = m42.vehicles(t)   # 42: friends white
     res = (f'        <Resource key="vccc_car_sprite_range" min_distance="0" min_fade_distance="0" max_distance="{RANGE[1]}" max_fade_distance="{RANGE[0]}" />'
            ' <!-- VCCC 40: car sprite only at close zoom -->\n')
     sprite = (f'        <Symbolizer type="icon" sort_order="601" > <!-- VCCC 40: GTA-style car sprite over your arrow at close zoom -->\n'
@@ -62,7 +63,7 @@ def main():
     os.makedirs(W, exist_ok=True)
     zf = os.path.join(B, SRC)
     args = []
-    for entry, fn in [(m34.ENTRY, m41.hud), (m34.VEH, vehicles), (m41.BRIO, m41.brio)] + [(e, m39.roads_fn(o, al)) for e, o, al in m39.ROADS]:
+    for entry, fn in [(m34.ENTRY, m41.hud), (m34.VEH, vehicles), (m41.BRIO, m41.brio)]:   # 42: stock undiscovered roads
         p = os.path.join(W, entry.split('/')[-1])
         open(p, 'wb').write(m34.rewrite(zf, entry, fn))
         args.append(f'{entry}={p}')

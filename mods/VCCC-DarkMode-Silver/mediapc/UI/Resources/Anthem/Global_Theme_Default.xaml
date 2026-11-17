@@ -424,11 +424,11 @@
     <Color
         x:Key="A_Color_RadarCarType_Player">#FFFFFFFF</Color>
     <Color
-        x:Key="A_Color_RadarCarType_Opponent">#FFC9CED6</Color>
+        x:Key="A_Color_RadarCarType_Opponent">#FFA3AAB3</Color>
     <Color
-        x:Key="A_Color_RadarCarType_Friendly">#FFD8DCE1</Color>
+        x:Key="A_Color_RadarCarType_Friendly">#FFFFFFFF</Color>
     <Color
-        x:Key="A_Color_RadarCarType_Traffic">#FF6E757E</Color>
+        x:Key="A_Color_RadarCarType_Traffic">#FF5A6068</Color>
     <Color x:Key="A_Color_VO_Default">#FFF200</Color>
     <Color x:Key="A_Color_VO_Anna">#38E9FC</Color>
     <Color x:Key="A_Color_VO_Narrator">#FFF200</Color>
