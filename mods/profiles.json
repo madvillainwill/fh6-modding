@@ -2,6 +2,31 @@
   "_help": "Loadouts for Install-Mods.cmd (P = pick one, K = known-good). mods: names, or * for every regular mod (what A installs). except: names, or @dll for every mod that ships code. A profile that names a mod's base keeps whichever version of it you have installed (e.g. NorthUp); naming the variant switches to it.",
   "profiles": [
     {
+      "name": "test-1-bare",
+      "summary": "TEST LADDER 1/5. Bare minimum: the monochrome menus (Silver), the minimap and your arrow. No DLLs, no audio. Start here.",
+      "mods": ["VCCC-DarkMode-Silver", "VCCC-Minimap", "VCCC-CarArrow"]
+    },
+    {
+      "name": "test-2-core",
+      "summary": "TEST LADDER 2/5. Bare + the HUD and look: skill feed, name tags, no vignette, sunsets, silver loading logo.",
+      "mods": ["VCCC-DarkMode-Silver", "VCCC-Minimap", "VCCC-CarArrow", "VCCC-SkillHUD", "VCCC-NameTags", "NoVignette", "RosySunsets", "VCCC-LoadingLogo-Silver"]
+    },
+    {
+      "name": "test-3-qol",
+      "summary": "TEST LADDER 3/5. Core + quality of life: fast boot (DLL), quiet start, welcome video, loading screens, splash.",
+      "mods": ["VCCC-DarkMode-Silver", "VCCC-Minimap", "VCCC-CarArrow", "VCCC-SkillHUD", "VCCC-NameTags", "NoVignette", "RosySunsets", "VCCC-LoadingLogo-Silver", "FastStartup", "SilentStartMenu", "VCCC-StartScreenVideo", "VCCC-LoadingScreens", "VCCC-Splash"]
+    },
+    {
+      "name": "test-4-full",
+      "summary": "TEST LADDER 4/5. Full suite, everything confirmed: QoL + car audio (DLL loader) + Atmosphere. Offline.",
+      "mods": ["VCCC-DarkMode-Silver", "VCCC-Minimap", "VCCC-CarArrow", "VCCC-SkillHUD", "VCCC-NameTags", "NoVignette", "RosySunsets", "VCCC-LoadingLogo-Silver", "FastStartup", "SilentStartMenu", "VCCC-StartScreenVideo", "VCCC-LoadingScreens", "VCCC-Splash", "Revolusound", "AtmosphereMax"]
+    },
+    {
+      "name": "test-5-experimental",
+      "summary": "TEST LADDER 5/5. Full suite with the untried options swapped in: Glass pause menu, CarSprite minimap, QuickMenus.",
+      "mods": ["VCCC-CarArrow", "VCCC-SkillHUD", "VCCC-NameTags", "NoVignette", "RosySunsets", "VCCC-LoadingLogo-Silver", "FastStartup", "SilentStartMenu", "VCCC-StartScreenVideo", "VCCC-LoadingScreens", "VCCC-Splash", "Revolusound", "AtmosphereMax", "VCCC-DarkMode-Glass", "VCCC-Minimap-CarSprite", "VCCC-QuickMenus"]
+    },
+    {
       "name": "everything",
       "summary": "Every regular mod, DLL ones included. Offline only (two of them ship code).",
       "mods": ["*"]
@@ -20,8 +45,8 @@
     },
     {
       "name": "silver",
-      "summary": "Everything, monochrome: silver accents on black glass (DarkMode, minimap, name tags, loading logo). Offline (DLLs included).",
-      "mods": ["*", "VCCC-DarkMode-Silver", "VCCC-Minimap-Silver", "VCCC-NameTags-Silver", "VCCC-LoadingLogo-Silver"]
+      "summary": "Everything, monochrome: silver accents on black glass (DarkMode, minimap, loading logo). Offline (DLLs included).",
+      "mods": ["*", "VCCC-DarkMode-Silver", "VCCC-Minimap-Silver", "VCCC-LoadingLogo-Silver"]
     },
     {
       "name": "known-good",
