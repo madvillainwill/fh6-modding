@@ -507,11 +507,16 @@
                     </StackPanel>
                     <Grid Margin="15,0,0,0">
                         <local:WrapListBox Style="{StaticResource H_Style_FullScreenCarousel_TwoRows}"
-                                           ItemContainerStyle="{StaticResource A_Style_FullScreenCarousel_ContainerStyle}"
-                                           ItemTemplate="{StaticResource A_DataTemplate_Carousel_LockableCarItem_Livery}"
+                                           ItemContainerStyle="{StaticResource A_Style_FullScreenCarousel_ContainerStyle}" ItemWidth="221" ItemHeight="221"
                                            SelectionLimitTop="305"
                                            x:Name="PART_ItemList"
-                                           Margin="-13,0,0,0"/>
+                                           Margin="-13,0,0,0">
+                            <local:WrapListBox.ItemTemplate><DataTemplate> <!-- VCCC rows: stock tile, scaled 0.666 -->
+                                <Decorator Width="332" Height="332" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                    <Decorator.LayoutTransform><ScaleTransform ScaleX="0.666" ScaleY="0.666" /></Decorator.LayoutTransform>
+                                    <ContentControl Content="{Binding}" Focusable="False" ContentTemplate="{StaticResource A_DataTemplate_Carousel_LockableCarItem_Livery}" />
+                                </Decorator></DataTemplate></local:WrapListBox.ItemTemplate>
+                        </local:WrapListBox>
                         <StackPanel HorizontalAlignment="Left">
                             <ContentControl Template="{StaticResource A_ControlTemplate_UserContent_SidePanel}"
                                             Style="{StaticResource A_Style_ControlTemplate_UserContent_SidePanel_TwoRowsCarousel}"
