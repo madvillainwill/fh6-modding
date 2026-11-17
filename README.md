@@ -4,7 +4,10 @@ ViBECHECK!
 >
 > A few of these mods started from other creators' public work, and including them is pending approval from those creators. That said, I've touched every single one: changed most of it, streamlined it, tested it, updated it for the current game, made it work at any resolution and kept it simple, all down to my own taste, expertise and opinion.
 
-**Credit where it's due.** These are the mods some of mine grew out of. What's here is my take on them, rebuilt my way; the originals are theirs, so go give them some love.
+**Credit where it's due.** Some of these grew out of other creators' public work; what's here is my take, rebuilt my way.
+
+<details>
+<summary><b>Click for the original creators</b> (go give them some love)</summary>
 
 | Mine | Grew out of | By |
 |---|---|---|
@@ -17,6 +20,8 @@ ViBECHECK!
 | VCCC-QuietStart | [Silent Startup](https://www.nexusmods.com/forzahorizon6/mods/255) | MadMERCY |
 | VCCC-CarAudio | [RevoluSound Team Pack](https://www.nexusmods.com/forzahorizon6/mods/56) (not in this repo) | RevoluSound Team |
 
+</details>
+
 My Forza Horizon 6 setup, packaged: reworked mods, a bunch written from scratch, and one installer that puts them in, takes them out and puts them back after the game updates itself. I got tired of redoing all of it by hand every time the game patched, broke or reinstalled, so now it's a keypress.
 
 Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibecheckcarclub.net)**
@@ -24,7 +29,7 @@ Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibech
 ![The mod menu](docs/menu.png)
 
 ## What you get
-- **A real minimap.** Compact and sharp: locked at a close zoom, crisp roads over the map art, a clean white arrow for you, white dots for everyone else (even in estates and while paused), a thin black frame that pops hot pink when you open LINK or CHAT, enter a region or set a destination, and a neon-pink chase round the frame while the ForzaLink menu is open. The LINK menu, location banner and player list stack above it in the left column (sized for a HUD scale around 66%).
+- **A minimap that looks like a real GPS.** Monochrome with hot pink as the only accent: a boot screen ("ACQUIRING SIGNAL… SIGNAL FOUND") every time it comes up, a signal chip, a square N, sharp corner brackets. Friends and convoy are small hot-pink arrows, so a convoy reads as a snake; everyone else is a small grey pellet. It zooms out with speed, keeps showing players in estates, and ForzaLink messages pop up inside the map as alert cards with the sender's name. Sized for a HUD scale around 66%.
 - **Dark menus that don't burn your eyes,** with an option that tones down the bright picture tiles too.
 - **Loading screens worth looking at.** Eleven themed videos cut from the club's own screenshots (snow runs, golden hour, sakura, neon nights, tandem trains, the FH5 days), the vibecheck mascot in the corner, tips that are actually useful, and none of the "favourite radio station" filler.
 - **Start screen with its own music.** Pick an original drift phonk beat or a synth-trance theme (or silence). It's the game's own menu-music slot, so it fades out by itself when you hit Continue.
@@ -47,7 +52,9 @@ The menu talks in your PC's display language: English, 简体中文, Español, P
 
 | Key | What it does |
 |---|---|
-| number | install / remove / switch that mod (shows you exactly what it'll touch first) |
+| number | install / remove that mod (shows you exactly what it'll touch first). A mod with versions asks which one |
+| `2B` / `2B!` | pick version B of mod 2 straight away (`!` skips the question) |
+| `1C!, 2A!, 5!` | several at once; a list never removes anything |
 | `A` / `A!` | install everything except the options (`!` skips the questions) |
 | `F` / `F!` | put back whatever a game update or repair undid, or pull in mods I've updated |
 | `P` | profiles: *everything*, *online* (no DLL mods), *performance* (Lite atmosphere), *known-good*, *vanilla*, *silver* (the whole pack in monochrome) |
@@ -56,35 +63,52 @@ The menu talks in your PC's display language: English, 简体中文, Español, P
 | `U` | remove everything, originals back |
 
 ## The mods
-Same order as the menu, must-haves first.
+Same order as the menu. Mods with versions show them underneath as A, B, C; pick one with e.g. `2B`.
 
-| Mod | What it does |
-|---|---|
-| `VCCC-DarkMode` | dark glass theme across the menus; player list moved left, spinners in neon pink |
-| `VCCC-DarkMode-Dim` | *option:* the same, plus darker picture tiles |
-| `VCCC-DarkMode-Silver` | *option:* monochrome: silver accents on black glass, dim tiles (class and team colours kept) |
-| `VCCC-Minimap` | the vibecheckGPS minimap described above |
-| `VCCC-Minimap-NorthUp` | *option:* same map, north always up |
-| `VCCC-Minimap-Silver` | *option:* same map in monochrome: silver GPS tag |
-| `VCCC-CarArrow` | your map arrow becomes a sharp white arrow with a black outline |
-| `VCCC-MapHD` | sharper map art under the minimap: the game's map upscaled 2x as an extra tile level (built locally, not in Git) |
-| `VCCC-CarAudio` | car audio overhaul (ships a DLL loader, so offline only). Not in this repo |
-| `VCCC-Atmosphere` | grass, fog, god rays, flares, rain, dust. Looks great, costs frames |
-| `VCCC-Atmosphere-Lite` | *option:* the same look without the expensive bits |
-| `VCCC-Sunsets` | pinker, warmer sunrises and sunsets |
-| `VCCC-NoVignette` | no dark screen corners |
-| `VCCC-FastBoot` | skips the black-screen wait on boot (DLL, offline only) |
-| `VCCC-QuietStart` | no start-screen music |
-| `VCCC-MenuMusic-Phonk` | *option:* our drift phonk on the start screen |
-| `VCCC-MenuMusic-Trance` | *option:* our synth-trance theme on the start screen |
-| `VCCC-SkillHUD` | the whole score block on the left, feed-style: stays put and cross-fades |
-| `VCCC-NameTags-Silver` | *option:* the same name tags with a silver line |
-| `VCCC-NameTags` | name tags at half size, see-through, name-only in free roam, pink leader line |
-| `VCCC-StartScreenVideo` | the vibecheck welcome video, Continue / Options tucked into the corner |
-| `VCCC-Splash` | club shots as the launch splash images instead of the stock key art (built locally, not in Git) |
-| `VCCC-LoadingScreens` | eleven themed loading videos (T picks), tips, no filler |
-| `VCCC-LoadingLogo` | spinning vibecheck logo, top-left, black disc with a neon ring |
-| `VCCC-LoadingLogo-Silver` | *option:* the same logo with a silver ring |
+<details>
+<summary><b>1 · Menus</b>: dark glass (A DarkMode · B Dim · C Silver)</summary>
+
+- **A DarkMode:** dark glass theme across the menus; player list moved left, spinners in neon pink; 4 rows of cars in car select, 3 rows in the Creative Hub designs and photos.
+- **B Dim:** the same, plus darker picture tiles.
+- **C Silver:** monochrome everything: silver accents on black glass, dim tiles, grey rarity and class bars on car tiles.
+</details>
+
+<details>
+<summary><b>2 · vibecheckGPS minimap</b> (A Standard · B Hidden · C NorthUp · D Silver)</summary>
+
+- **A Standard:** the GPS-style minimap described above.
+- **B Hidden:** the map itself invisible (LINK row stays), for the vibecheckGPS overlay in SimHub.
+- **C NorthUp:** same map, north always up.
+- **D Silver:** same map with a silver tag.
+- Plus **VCCC-CarArrow** (your arrow as a sharp white arrow) and opt-in **VCCC-MapHD** (experimental sharper map art, built locally).
+</details>
+
+<details>
+<summary><b>Big stuff</b>: atmosphere, car audio</summary>
+
+- **VCCC-Atmosphere:** denser grass, fog, rain and dust; stock bloom, no god rays or lens flares. Costs frames. Option **B Lite** keeps the look without the expensive bits.
+- **VCCC-CarAudio:** car audio overhaul (ships a DLL loader). Not in this repo.
+</details>
+
+<details>
+<summary><b>Visual tweaks</b>: sunsets, vignette</summary>
+
+- **VCCC-Sunsets:** pinker, warmer sunrises and sunsets.
+- **VCCC-NoVignette:** no dark screen corners.
+</details>
+
+<details>
+<summary><b>QoL and extras</b>: boot, music, HUD, name tags, start and loading screens</summary>
+
+- **VCCC-FastBoot:** skips the black-screen wait on boot (DLL).
+- **VCCC-QuietStart:** no start-screen music. Options **B Phonk** / **C Trance**: our own tracks on the start screen, faded out by the game on Continue.
+- **VCCC-SkillHUD:** the score block as a small feed in the top-left; stays put and cross-fades.
+- **VCCC-NameTags:** name tags right above the cars, half size, see-through, name-only in free roam; long gamertags shrink to fit.
+- **VCCC-StartScreenVideo:** the vibecheck welcome video, Continue / Options tucked into the corner.
+- **VCCC-Splash:** club shots as the launch splash images (built locally, not in Git).
+- **VCCC-LoadingScreens:** themed loading videos (T picks the theme) with useful tips.
+- **VCCC-LoadingLogo:** spinning vibecheck logo, top-left. Option **B Silver** with a silver ring.
+</details>
 
 Each mod folder has its own README with the gory details (a few folders under `mods\` still carry their old working names). The big videos and the car audio aren't in the repo, so those mods only show up in the menu if you've got the files.
 
@@ -93,11 +117,13 @@ Colours, sizes and timings live as plain values in small build scripts, kept awa
 
 | What | Where |
 |---|---|
-| minimap size, zoom, dot sizes and colours | `tools\make_minimap_10.ps1` … `_13`, then `_18` for the current sizes |
-| minimap GPS tag, thin frame, no glow | `tools\make_minimap_14.py` / `_27.py` |
-| minimap size, neon chase, glitch GPS tag, arrow / friend sizes | `tools\make_minimap_29.py --width --height --you` |
-| where the map art kicks in, how far cars stay visible | `tools\make_minimap_17.py --from --full`, `tools\make_minimap_19.py --fade-from --fade-to` |
-| name tags (size, see-through, line) | `tools\make_nametags.py --scale 0.64 --opacity 0.45 --lift 70` |
+| minimap size, camera (base) | `tools\make_minimap_31.py --width 480 --height 760 --tag 36base_wide` |
+| minimap GPS look (signal chip, N chip, corner brackets) | `tools\make_minimap_34.py` |
+| dot sizes and colours (you, friends, others) | `tools\make_minimap_35.py` / `_37.py` (`YOU`, `FRIEND`, `OTHER` at the top) |
+| ForzaLink inside the map, speed zoom, boot screen, message cards | `tools\make_minimap_36.py` / `_37.py` / `_38.py` |
+| HUD layout (player list, banner, skill feed) | `tools\make_hud_layout.py --bottom --list-scale --skill-top --skill-scale` |
+| name tags (size, see-through, height) | `tools\make_nametags.py --scale 0.64 --opacity 0.45 --lift -40` |
+| rows in car select / Creative Hub | `tools\make_carselect_rows.py --scale 0.75`, `tools\make_hub_rows.py` |
 | loading tips, theme, website line | `tools\make_loadingscreens_xaml.ps1 -Tips '...' -Slot ... -Website ... -Lang ...` |
 | start screen website line, menu corner | `tools\make_splash_xaml.py --website ... --margin 40` |
 | menu and tip translations | `scripts\lang\<language>.json` (anything missing falls back to English) |
