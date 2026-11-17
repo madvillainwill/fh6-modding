@@ -50,8 +50,8 @@ def once(t, old, new, what):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--bottom', type=int, default=640, help='HUD units above the screen bottom (minimap 29 block: 7 + 720 map + 220 LINK row / menu = 947, then the banner)')
-    ap.add_argument('--left', type=int, default=469, help='row text lines up with the minimap frame (rows carry ~11 units of padding)')
+    ap.add_argument('--bottom', type=int, default=800, help='HUD units above the screen bottom (minimap 29 block: 7 + 720 map + 220 LINK row / menu = 947, then the banner)')
+    ap.add_argument('--left', type=int, default=-4, help='row text lines up with the minimap frame (rows carry ~11 units of padding)')
     ap.add_argument('--act-left', type=int, default=473, help='location banner: units from the left (left column; its text has ~12 units of padding; stock 25)')
     ap.add_argument('--act-bottom', type=int, default=330, help='location banner: units above the screen bottom (just above the LINK menu slot; stock 740)')
     ap.add_argument('--skill-left', type=int, default=473, help='skill feed box: units from the left (second column)')

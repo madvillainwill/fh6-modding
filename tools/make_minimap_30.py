@@ -97,7 +97,7 @@ def keep_icons_hidden(t):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--width', type=int, default=442)
-    ap.add_argument('--height', type=int, default=860)
+    ap.add_argument('--height', type=int, default=560)
     ap.add_argument('--opacity', type=float, default=0.7)
     ap.add_argument('--you', type=float, default=13)
     ap.add_argument('--fov', type=float, default=30)
