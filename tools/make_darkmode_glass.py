@@ -4,12 +4,14 @@ Dim / Silver lay a plain black layer over the bright tile art (pause menu: world
 featured live tiles, sync & exit; garage / upgrade tile screens). Here that layer becomes the same frosted glass
 DarkMode's text tiles use (GlassRoundtangle, medium blur, black tint), a little darker, so every tile on the pause
 screen reads as one family of dark glass. Square tiles get square glass. Selected tile: slightly lighter, as before.
+Pause screen backdrop: the paused world stays sharp (no blur) under a flat dark tint (--backdrop), instead of the
+stock blurred / masked layer, so you see your car; the glass tiles blur that darker picture.
 Same files and colours as Silver otherwise (monochrome).
 
 Only the Preset and Color of our own layer styles change; the glass preset is the game's own (DarkMode already uses
 it on every text tile), no Saturation or other effects. Rerun after tools/make_darkmode_silver.py.
 
-python -I tools/make_darkmode_glass.py [--tint 8C] [--tint-focused 66]
+python -I tools/make_darkmode_glass.py [--tint 8C] [--tint-focused 66] [--backdrop 8C]
 """
 import argparse
 import json
@@ -48,10 +50,40 @@ def glass(t, key, tint, focused):
     return t[:m.start()] + b + t[m.end():]
 
 
+BOM, CR, LF = b'\xef\xbb\xbf', chr(13), chr(10)
+PAUSE = os.path.join('mediapc', 'UI', 'Scenes', 'Anthem', 'A_PauseMenu.xaml')
+STOCK_BG = '<Control Style="{StaticResource A_Style_Control_ScreenBackground}" />'
+
+
+def pause_backdrop(tint):
+    """The pause screen gets its own backdrop: the paused world stays sharp under a flat dark tint (no blur), and the
+    glass capture right after it means the glass tiles blur that darker picture. Stock picks the backdrop style in code
+    (blurred / masked dark layer); this only touches the pause screen."""
+    p = os.path.join(DST, PAUSE)
+    raw = open(p, 'rb').read()
+    bom = raw.startswith(BOM)
+    t = raw.decode('utf-8-sig')
+    if t.count(STOCK_BG) != 1:
+        raise SystemExit('pause backdrop anchor not found')
+    i = t.index(STOCK_BG)
+    ind = t[t.rindex(LF, 0, i) + 1:i]
+    nl = CR + LF if CR + LF in t else LF
+    new = (f'<!-- VCCC-DarkMode-Glass: own backdrop, the paused world sharp under a dark tint; tiles blur this (was: {STOCK_BG[1:-3]}) -->{nl}'
+           f'{ind}<Grid IsHitTestVisible="False">{nl}'
+           f'{ind}    <FZMaterial Color="#{tint}000000" />{nl}'
+           f'{ind}    <FZMaterialGlassCapture />{nl}'
+           f'{ind}</Grid>')
+    t = t.replace(STOCK_BG, new)
+    data = (BOM if bom else b'') + t.encode('utf-8')
+    xml.dom.minidom.parseString(data)
+    open(p, 'wb').write(data)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--tint', default='8C', help='glass black tint, hex alpha (DarkMode text tiles: 66)')
     ap.add_argument('--tint-focused', default='66', help='tint on the selected tile')
+    ap.add_argument('--backdrop', default='8C', help='pause screen: dark tint over the sharp paused world, hex alpha (00 = none)')
     a = ap.parse_args()
     keep = {'README.md', 'mod.json'}
     if os.path.isdir(DST):
@@ -80,12 +112,13 @@ def main():
             else:
                 raise
         open(p, 'wb').write(data)
+    pause_backdrop(a.backdrop)
     meta = os.path.join(DST, 'mod.json')
     if not os.path.exists(meta):
         json.dump({'order': 10, 'variantOf': 'VCCC-DarkMode', 'title': 'VCCC-DarkMode-Glass',
                    'summary': 'Silver, with every picture tile on the pause screen turned into frosted dark glass.'},
                   open(meta, 'w', encoding='utf-8'), separators=(',', ':'))
-    print(f'Built {DST}: {sum(len(v) for v in STYLES.values())} tile layers -> glass (#{a.tint} / #{a.tint_focused} focused)')
+    print(f'Built {DST}: {sum(len(v) for v in STYLES.values())} tile layers -> glass (#{a.tint} / #{a.tint_focused} focused); pause backdrop sharp, tint #{a.backdrop}')
 
 
 if __name__ == '__main__':
