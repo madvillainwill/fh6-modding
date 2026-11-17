@@ -53,7 +53,7 @@
     north: qbool('north', store.get('north', false)),
     zoom: clamp(qnum('zoom', store.get('zoom', CFG.zoom)), CFG.zoomMin, CFG.zoomMax),
     auto: qbool('speedzoom', store.get('auto', true)),
-    units: (Q.get('units') || store.get('units', 'kmh')).toLowerCase() === 'mph' ? 'mph' : 'kmh',
+    units: (Q.get('units') || store.get('units', 'mph')).toLowerCase() === 'mph' ? 'mph' : 'kmh',
     speed: qbool('speed', true),
     trail: qbool('trail', true),
     nose: (Q.get('rotate') || '').toLowerCase() === 'nose',

@@ -36,13 +36,12 @@ body.bare { background: transparent; }
 }
 #map:active { cursor: grabbing; }
 
-/* thin, sharp frame: black edge, white hairline inside it */
+/* thin, sharp frame: solid black */
 #frame {
   position: fixed;
   inset: 0;
   pointer-events: none;
   border: 3px solid var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .bare .chrome, .bare #frame, .circle #frame { display: none !important; }
