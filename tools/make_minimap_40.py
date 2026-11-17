@@ -59,7 +59,7 @@ def main():
     os.makedirs(W, exist_ok=True)
     zf = os.path.join(B, SRC)
     args = []
-    for entry, fn in ((m34.ENTRY, m39.hud), (m34.VEH, vehicles)):
+    for entry, fn in [(m34.ENTRY, m39.hud), (m34.VEH, vehicles)] + [(e, m39.roads_fn(o, al)) for e, o, al in m39.ROADS]:
         p = os.path.join(W, entry.split('/')[-1])
         open(p, 'wb').write(m34.rewrite(zf, entry, fn))
         args.append(f'{entry}={p}')

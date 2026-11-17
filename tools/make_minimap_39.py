@@ -4,6 +4,7 @@ The game shows the region name over the map for ~2.9 s (its own storyboard, whic
 done). A black strip with a hot-pink edge and a small NOW ENTERING label now fades in behind the name on the same
 timing, using a COPY of the game's timing (without the "done" event, so the game's own handshake is untouched).
 The strip starts invisible, so if the trigger never fires nothing covers the map.
+Undiscovered roads are hot pink (minimap a little see-through, pause map solid), so missing roads pop.
 
 python -I tools/make_minimap_39.py   (needs builds/minimap/UI_36base_wide*.zip)
 """
@@ -68,13 +69,25 @@ def hud(t):
     return t
 
 
+ROADS = [('MapProfiles/MapIncludes/MapIncludeHudRoads.xml', '<Resource key="color_undiscovered_road_color" r="80" g="80" b="80" a="255" />', 200),
+         ('MapProfiles/MapIncludes/MapIncludeMainRoads.xml', '<Resource key="color_undiscovered_road_color" r="128" g="128" b="128" a="255" />', 255)]
+
+
+def roads_fn(old, alpha):
+    def fn(t):
+        if t.count(old) != 1:
+            raise SystemExit(f'undiscovered road colour not found: {old[:60]}')
+        return t.replace(old, f'<Resource key="color_undiscovered_road_color" r="255" g="43" b="214" a="{alpha}" /> <!-- VCCC 39: undiscovered roads in hot pink (stock grey) -->')
+    return fn
+
+
 def main():
     m35.YOU, m35.FRIEND, m35.OTHER = m37.YOU, 0.4, 0.25
     os.makedirs(W, exist_ok=True)
     for src, dst in JOBS:
         zf = os.path.join(B, src)
         args = []
-        for entry, fn in ((m34.ENTRY, hud), (m34.VEH, m37.vehicles)):
+        for entry, fn in [(m34.ENTRY, hud), (m34.VEH, m37.vehicles)] + [(e, roads_fn(o, al)) for e, o, al in ROADS]:
             p = os.path.join(W, dst + '__' + entry.split('/')[-1])
             open(p, 'wb').write(m34.rewrite(zf, entry, fn))
             args.append(f'{entry}={p}')
