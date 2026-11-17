@@ -102,7 +102,7 @@
     "VCCC-LoadingScreens": "Elf Ladevideos mit Themen aus den eigenen Aufnahmen des Clubs, dazu Tipps (T wählt das Thema).",
     "VCCC-MenuMusic-Phonk": "vibecheck Drift-Phonk im Startmenü (Eigenproduktion; das Spiel blendet ihn bei Weiter aus).",
     "VCCC-MenuMusic-Trance": "vibecheck Synth-Trance-Theme im Startmenü (Eigenproduktion; blendet bei Weiter aus).",
-    "VCCC-Minimap": "vibecheckGPS-Minimap: monochromer GPS-Look, pinke Freundespfeile als Konvoi-Schlange, Geschwindigkeitszoom, ForzaLink in der Karte.",
+    "VCCC-Minimap": "vibecheckGPS-Minimap: monochromer GPS-Look auf dunklem Glas, weiße Freundespfeile als Konvoi-Schlange, Geschwindigkeitszoom, ForzaLink in der Karte.",
     "VCCC-Minimap-NorthUp": "Dieselbe Minimap, Norden fest oben.",
     "VCCC-NameTags": "Dezentere Namensschilder direkt über den Autos: 45 % durchsichtig, halb so groß, im Free Roam nur der Name; lange Namen werden kleiner.",
     "VCCC-SkillHUD": "Die Skill-Kette sitzt links im Feed-Stil: bleibt an einer Stelle und blendet über.",
@@ -116,7 +116,9 @@
     "VCCC-Minimap-Hidden": "Minimap mit unsichtbarer Karte (LINK-Leiste bleibt), damit das vibecheckGPS-Overlay in SimHub ihren Platz einnimmt.",
     "VCCC-Minimap-Classic": "Build 35, die zuletzt im Spiel bestätigte Minimap: der sichere Rückfall, falls ein neuerer Build Probleme macht.",
     "VCCC-Minimap-CarSprite": "Testversion: die normale Minimap plus ein GTA-artiges Auto von oben für dich bei niedrigem Tempo; bei Tempo der Pfeil.",
-    "VCCC-QuickMenus": "Flottere Menüs: die Menü-Übergänge laufen in etwa 40 % der Originalzeit (nichts auf null gekürzt)."
+    "VCCC-QuickMenus": "Flottere Menüs: die Menü-Übergänge laufen in etwa 40 % der Originalzeit (nichts auf null gekürzt).",
+    "VCCC-DarkMode-Glass": "Silver, dazu der Pausenbildschirm in dunklem Milchglas: Glaskacheln über deinem scharfen, abgedunkelten Auto.",
+    "VCCC-DarkMode-Glass-Light": "Glass, heller: dünnere Tönung auf den Kacheln und im Pausenhintergrund."
   },
   "tip_label": "VIBECHECK-TIPP",
   "tips": [
@@ -133,5 +135,13 @@
   "multi_already": "{0} ist schon installiert.",
   "multi_same_group": "{0} übersprungen: eine andere Version davon steht weiter vorne in deiner Liste.",
   "menu_using": "nutzt {0}",
-  "pick_option": "{0}: welche? {1} (X = entfernen, Enter = abbrechen)"
+  "pick_option": "{0}: welche? {1} (X = entfernen, Enter = abbrechen)",
+  "hints": {
+    "VCCC-DarkMode-Dim": "Kacheln noch zu hell? Probier Silver oder Glass.",
+    "VCCC-DarkMode-Silver": "Pausenbildschirm als dunkles Glas? Probier Glass.",
+    "VCCC-DarkMode-Glass": "Zu dunkel? Probier Glass-Light. Pausenbildschirm schwarz? Zurück zu Silver.",
+    "VCCC-DarkMode-Glass-Light": "Immer noch zu dunkel? Silver behält den Pausenhintergrund des Spiels.",
+    "AtmosphereMax": "FPS-Einbruch? Probier Atmosphere-Lite.",
+    "VCCC-Minimap": "Karte spinnt? Classic ist die letzte im Spiel bestätigte Version."
+  }
 }

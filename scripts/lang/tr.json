@@ -102,7 +102,7 @@
     "VCCC-LoadingScreens": "Kulübün kendi karelerinden on bir temalı yükleme videosu ve ipuçları (T temayı seçer).",
     "VCCC-MenuMusic-Phonk": "Başlangıç menüsünde vibecheck drift phonk (özgün; Devam'a basınca oyun onu yavaşça kısıp kapatır).",
     "VCCC-MenuMusic-Trance": "Başlangıç menüsünde vibecheck synth-trance teması (özgün; Devam'da kısılır).",
-    "VCCC-Minimap": "vibecheckGPS mini harita: tek renk GPS görünümü, konvoy dizisinde pembe arkadaş okları, hıza göre zoom, harita içinde ForzaLink.",
+    "VCCC-Minimap": "vibecheckGPS mini haritası: koyu cam üzerinde tek renkli GPS görünümü, konvoy dizisinde beyaz arkadaş okları, hıza göre yakınlaştırma, harita içinde ForzaLink.",
     "VCCC-Minimap-NorthUp": "Aynı mini harita, kuzey hep yukarıda.",
     "VCCC-NameTags": "Arabaların hemen üstünde daha sade isim etiketleri: %45 saydam, yarı boyut, serbest sürüşte sadece isim; uzun isimler sığacak kadar küçülür.",
     "VCCC-SkillHUD": "Beceri zinciri sola, akış tarzında: yerinde durur ve yumuşak geçişle değişir.",
@@ -116,7 +116,9 @@
     "VCCC-Minimap-Hidden": "Haritası görünmez mini harita (LINK satırı kalır); yerine SimHub'daki vibecheckGPS katmanı geçer.",
     "VCCC-Minimap-Classic": "Build 35, oyunda doğrulanan son mini harita: yeni bir sürüm sorun çıkarırsa güvenli geri dönüş.",
     "VCCC-Minimap-CarSprite": "Deneme sürümü: normal mini harita artı düşük hızda GTA tarzı üstten araba; hızlıyken okun.",
-    "VCCC-QuickMenus": "Daha çevik menüler: menü geçişleri orijinal sürenin yaklaşık %40'ı kadar (hiçbiri sıfır değil)."
+    "VCCC-QuickMenus": "Daha çevik menüler: menü geçişleri orijinal sürenin yaklaşık %40'ı kadar (hiçbiri sıfır değil).",
+    "VCCC-DarkMode-Glass": "Silver, duraklatma ekranı buzlu koyu camda: net ve karartılmış arabanızın üzerinde cam kutucuklar.",
+    "VCCC-DarkMode-Glass-Light": "Glass, daha açık: kutucuklarda ve duraklatma arka planında daha hafif ton."
   },
   "tip_label": "VIBECHECK İPUCU",
   "tips": [
@@ -133,5 +135,13 @@
   "multi_already": "{0} zaten kurulu.",
   "multi_same_group": "{0} atlandı: başka bir sürümü listende daha önce var.",
   "menu_using": "kullanılan {0}",
-  "pick_option": "{0}: hangisi? {1} (X = kaldır, Enter = iptal)"
+  "pick_option": "{0}: hangisi? {1} (X = kaldır, Enter = iptal)",
+  "hints": {
+    "VCCC-DarkMode-Dim": "Kutucuklar hâlâ çok mu parlak? Silver veya Glass'ı deneyin.",
+    "VCCC-DarkMode-Silver": "Duraklatma ekranı koyu cam olsun mu? Glass'ı deneyin.",
+    "VCCC-DarkMode-Glass": "Çok mu karanlık? Glass-Light'ı deneyin. Duraklatma ekranı siyah mı? Silver'a dönün.",
+    "VCCC-DarkMode-Glass-Light": "Hâlâ çok mu karanlık? Silver oyunun kendi duraklatma arka planını korur.",
+    "AtmosphereMax": "FPS mi düştü? Atmosphere-Lite'ı deneyin.",
+    "VCCC-Minimap": "Harita sorun mu çıkarıyor? Classic oyunda doğrulanmış son sürümdür."
+  }
 }

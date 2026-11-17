@@ -102,7 +102,7 @@
     "VCCC-LoadingScreens": "Jedenaście tematycznych filmów ładowania z ujęć klubu, do tego porady (T wybiera motyw).",
     "VCCC-MenuMusic-Phonk": "Drift phonk vibecheck w menu startowym (autorski; gra płynnie go wycisza po wybraniu Kontynuuj).",
     "VCCC-MenuMusic-Trance": "Motyw synth-trance vibecheck w menu startowym (autorski; cichnie po wybraniu Kontynuuj).",
-    "VCCC-Minimap": "Minimapa vibecheckGPS: monochromatyczny wygląd GPS, różowe strzałki znajomych w wężyku konwoju, zoom od prędkości, ForzaLink w mapie.",
+    "VCCC-Minimap": "Minimapa vibecheckGPS: monochromatyczny wygląd GPS na ciemnym szkle, białe strzałki znajomych w sznurze konwoju, zoom zależny od prędkości, ForzaLink w mapie.",
     "VCCC-Minimap-NorthUp": "Ta sama minimapa z północą zawsze u góry.",
     "VCCC-NameTags": "Dyskretniejsze nicki tuż nad autami: 45% przezroczystości, o połowę mniejsze, w trybie swobodnym tylko nazwa; długie nazwy się zmniejszają.",
     "VCCC-SkillHUD": "Łańcuch umiejętności po lewej, w stylu feedu: stoi w miejscu i zmienia się płynnie.",
@@ -116,7 +116,9 @@
     "VCCC-Minimap-Hidden": "Minimapa z niewidoczną mapą (pasek LINK zostaje), by jej miejsce zajęła nakładka vibecheckGPS w SimHub.",
     "VCCC-Minimap-Classic": "Build 35, ostatnia minimapa sprawdzona w grze: bezpieczny powrót, gdy nowsza wersja sprawia problemy.",
     "VCCC-Minimap-CarSprite": "Wersja testowa: zwykła minimapa plus auto z góry w stylu GTA przy małej prędkości; przy dużej strzałka.",
-    "VCCC-QuickMenus": "Szybsze menu: przejścia menu trwają ok. 40% oryginalnego czasu (nic nie wyzerowane)."
+    "VCCC-QuickMenus": "Szybsze menu: przejścia menu trwają ok. 40% oryginalnego czasu (nic nie wyzerowane).",
+    "VCCC-DarkMode-Glass": "Silver, a ekran pauzy z ciemnego matowego szkła: szklane kafelki nad ostrym, przyciemnionym autem.",
+    "VCCC-DarkMode-Glass-Light": "Glass, jaśniej: lżejszy odcień kafelków i tła pauzy."
   },
   "tip_label": "PORADA VIBECHECK",
   "tips": [
@@ -133,5 +135,13 @@
   "multi_already": "{0} jest już zainstalowany.",
   "multi_same_group": "{0} pominięty: inna jego wersja jest wcześniej na liście.",
   "menu_using": "używa {0}",
-  "pick_option": "{0}: który? {1} (X = usuń, Enter = anuluj)"
+  "pick_option": "{0}: który? {1} (X = usuń, Enter = anuluj)",
+  "hints": {
+    "VCCC-DarkMode-Dim": "Kafelki wciąż za jasne? Spróbuj Silver albo Glass.",
+    "VCCC-DarkMode-Silver": "Ekran pauzy jako ciemne szkło? Spróbuj Glass.",
+    "VCCC-DarkMode-Glass": "Za ciemno? Spróbuj Glass-Light. Czarny ekran pauzy? Wróć do Silver.",
+    "VCCC-DarkMode-Glass-Light": "Wciąż za ciemno? Silver zostawia oryginalne tło pauzy.",
+    "AtmosphereMax": "Spadek FPS? Spróbuj Atmosphere-Lite.",
+    "VCCC-Minimap": "Mapa wariuje? Classic to ostatnia wersja sprawdzona w grze."
+  }
 }

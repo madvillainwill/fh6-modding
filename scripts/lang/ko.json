@@ -102,7 +102,7 @@
     "VCCC-LoadingScreens": "클럽이 직접 찍은 장면으로 만든 테마 로딩 영상 11개와 팁 (T로 테마 선택).",
     "VCCC-MenuMusic-Phonk": "시작 메뉴에 vibecheck 드리프트 폰크 (오리지널; 계속하기를 누르면 게임이 음악을 페이드아웃).",
     "VCCC-MenuMusic-Trance": "시작 메뉴에 vibecheck 신스 트랜스 테마 (오리지널; 계속하기에서 페이드아웃).",
-    "VCCC-Minimap": "vibecheckGPS 미니맵: 흑백 GPS 스타일, 친구는 분홍 화살표로 호송 행렬 표시, 속도 줌, 지도 안의 ForzaLink.",
+    "VCCC-Minimap": "vibecheckGPS 미니맵: 어두운 유리 위 흑백 GPS 스타일, 호송대 줄의 흰색 친구 화살표, 속도 줌, 지도 안의 ForzaLink.",
     "VCCC-Minimap-NorthUp": "같은 미니맵, 북쪽이 항상 위.",
     "VCCC-NameTags": "차 바로 위에 차분한 이름표: 45% 투명, 절반 크기, 자유 주행에서는 이름만; 긴 이름은 줄어들어 맞춰집니다.",
     "VCCC-SkillHUD": "스킬 체인이 왼쪽 열에 피드처럼 표시됩니다. 제자리에서 크로스페이드.",
@@ -116,7 +116,9 @@
     "VCCC-Minimap-Hidden": "지도만 보이지 않는 미니맵 (LINK 줄은 유지). 그 자리에 SimHub의 vibecheckGPS 오버레이를 띄웁니다.",
     "VCCC-Minimap-Classic": "빌드 35, 게임에서 마지막으로 확인된 미니맵: 새 빌드에 문제가 있을 때 안전하게 되돌릴 수 있습니다.",
     "VCCC-Minimap-CarSprite": "체험판: 기본 미니맵에 저속에서는 GTA 스타일의 위에서 본 자동차, 고속에서는 화살표.",
-    "VCCC-QuickMenus": "빠릿한 메뉴: 메뉴 전환이 원래 시간의 약 40%로 진행 (0으로 줄인 것은 없음)."
+    "VCCC-QuickMenus": "빠릿한 메뉴: 메뉴 전환이 원래 시간의 약 40%로 진행 (0으로 줄인 것은 없음).",
+    "VCCC-DarkMode-Glass": "Silver 에 일시정지 화면을 어두운 반투명 유리로: 선명하고 어둡게 처리된 차 위에 유리 타일.",
+    "VCCC-DarkMode-Glass-Light": "Glass 의 밝은 버전: 타일과 일시정지 배경의 색조를 옅게."
   },
   "tip_label": "VIBECHECK 팁",
   "tips": [
@@ -133,5 +135,13 @@
   "multi_already": "{0} 은(는) 이미 설치되어 있습니다.",
   "multi_same_group": "{0} 건너뜀: 목록 앞쪽에 다른 버전이 있습니다.",
   "menu_using": "사용 중 {0}",
-  "pick_option": "{0}: 어느 것? {1} (X = 제거, Enter = 취소)"
+  "pick_option": "{0}: 어느 것? {1} (X = 제거, Enter = 취소)",
+  "hints": {
+    "VCCC-DarkMode-Dim": "타일이 아직 너무 밝나요? Silver 나 Glass 를 써 보세요.",
+    "VCCC-DarkMode-Silver": "일시정지 화면을 어두운 유리로 바꾸고 싶나요? Glass 를 써 보세요.",
+    "VCCC-DarkMode-Glass": "너무 어둡나요? Glass-Light 를 써 보세요. 일시정지 화면이 검으면 Silver 로 돌아가세요.",
+    "VCCC-DarkMode-Glass-Light": "아직도 어둡나요? Silver 는 게임 원래의 일시정지 배경을 유지합니다.",
+    "AtmosphereMax": "FPS 가 떨어지나요? Atmosphere-Lite 를 써 보세요.",
+    "VCCC-Minimap": "지도가 이상한가요? Classic 은 게임에서 마지막으로 확인된 빌드입니다."
+  }
 }

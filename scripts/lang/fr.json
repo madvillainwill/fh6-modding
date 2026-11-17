@@ -102,7 +102,7 @@
     "VCCC-LoadingScreens": "Onze vidéos de chargement à thème tirées des captures du club, plus des astuces (T choisit le thème).",
     "VCCC-MenuMusic-Phonk": "Drift phonk vibecheck sur le menu titre (original ; le jeu le coupe en fondu quand tu fais Continuer).",
     "VCCC-MenuMusic-Trance": "Thème synth-trance vibecheck sur le menu titre (original ; s'estompe sur Continuer).",
-    "VCCC-Minimap": "Minicarte vibecheckGPS : look GPS monochrome, flèches roses des amis en file de convoi, zoom selon la vitesse, ForzaLink dans la carte.",
+    "VCCC-Minimap": "Minicarte vibecheckGPS : look GPS monochrome sur verre sombre, flèches blanches des amis en file de convoi, zoom selon la vitesse, ForzaLink dans la carte.",
     "VCCC-Minimap-NorthUp": "La même minicarte avec le nord fixé en haut.",
     "VCCC-NameTags": "Étiquettes de nom plus discrètes juste au-dessus des voitures : 45 % transparentes, moitié plus petites, nom seul en exploration libre ; les noms longs rétrécissent.",
     "VCCC-SkillHUD": "La chaîne de figures passe à gauche, façon fil d'actu : elle reste en place et fond d'une entrée à l'autre.",
@@ -116,7 +116,9 @@
     "VCCC-Minimap-Hidden": "Minicarte avec la carte invisible (la rangée LINK reste), pour que l'overlay vibecheckGPS dans SimHub prenne sa place.",
     "VCCC-Minimap-Classic": "Build 35, la dernière minicarte validée en jeu : le repli sûr si une version plus récente pose problème.",
     "VCCC-Minimap-CarSprite": "Version d'essai : la minicarte normale plus une voiture vue de dessus façon GTA à basse vitesse ; ta flèche à haute vitesse.",
-    "VCCC-QuickMenus": "Menus plus vifs : les transitions de menu durent environ 40 % du temps d'origine (rien à zéro)."
+    "VCCC-QuickMenus": "Menus plus vifs : les transitions de menu durent environ 40 % du temps d'origine (rien à zéro).",
+    "VCCC-DarkMode-Glass": "Silver, avec l'écran de pause en verre sombre dépoli : tuiles de verre sur votre voiture nette et assombrie.",
+    "VCCC-DarkMode-Glass-Light": "Glass, plus clair : teinte plus légère sur les tuiles et le fond de pause."
   },
   "tip_label": "ASTUCE VIBECHECK",
   "tips": [
@@ -133,5 +135,13 @@
   "multi_already": "{0} est déjà installé.",
   "multi_same_group": "{0} ignoré : une autre version est plus tôt dans ta liste.",
   "menu_using": "utilise {0}",
-  "pick_option": "{0} : lequel ? {1} (X = retirer, Entrée = annuler)"
+  "pick_option": "{0} : lequel ? {1} (X = retirer, Entrée = annuler)",
+  "hints": {
+    "VCCC-DarkMode-Dim": "Tuiles encore trop lumineuses ? Essayez Silver ou Glass.",
+    "VCCC-DarkMode-Silver": "Envie d'un écran de pause en verre sombre ? Essayez Glass.",
+    "VCCC-DarkMode-Glass": "Trop sombre ? Essayez Glass-Light. Écran de pause noir ? Revenez à Silver.",
+    "VCCC-DarkMode-Glass-Light": "Toujours trop sombre ? Silver garde le fond de pause du jeu.",
+    "AtmosphereMax": "Chute de FPS ? Essayez Atmosphere-Lite.",
+    "VCCC-Minimap": "Carte capricieuse ? Classic est la dernière version vérifiée en jeu."
+  }
 }

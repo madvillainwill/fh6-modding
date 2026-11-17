@@ -124,6 +124,7 @@ $English = @{
 }
 $Text = $English.Clone()
 $ModText = @{}   # mod folder name -> translated summary, beats mod.json's English one
+$ModHint = @{}   # mod folder name -> translated hint (mod.json "hint": 'too dark? try X')
 $Lang = Get-FH6Language -Config $cfg
 $prevOutputEncoding = $null
 if ($Lang -ne 'en') {
@@ -134,6 +135,9 @@ if ($Lang -ne 'en') {
         }
         if ($tr.mods) {
             foreach ($p in $tr.mods.PSObject.Properties) { if ($p.Value -is [string] -and $p.Value) { $ModText[$p.Name] = $p.Value } }
+        }
+        if ($tr.hints) {
+            foreach ($p in $tr.hints.PSObject.Properties) { if ($p.Value -is [string] -and $p.Value) { $ModHint[$p.Name] = $p.Value } }
         }
     }
     # the console's OEM code page can't show CJK or Cyrillic; put it back on the way out
@@ -211,6 +215,8 @@ function Get-ModList {
         $title = if ($j -and $j.title) { [string]$j.title } else { $_.Name }
         # a translated blurb from scripts\lang wins (reword mod.json's summary? update the JSONs too)
         if ($ModText.ContainsKey($_.Name)) { $desc = $ModText[$_.Name] }
+        # optional pointer to a sibling option ("too dark? try ..."), mod.json "hint", translated in scripts\lang hints
+        $hint = if ($ModHint.ContainsKey($_.Name)) { $ModHint[$_.Name] } elseif ($j -and $j.hint) { [string]$j.hint } else { '' }
         $rec = $records[$_.Name]
         if ($retired -and -not $rec) { return }
         $health = if ($rec) { Get-ModHealth $cfg $rec } else { $null }
@@ -228,6 +234,7 @@ function Get-ModList {
             Problems    = $(if ($health) { $health.Problems } else { @() })
             UpdateOnly  = $(if ($health) { [bool]$health.UpdateOnly } else { $false })
             Description = $desc
+            Hint        = $hint
             # judged on what actually gets deployed, hidden files skipped exactly as Deploy-Mod skips them
             HasDll      = [bool](Get-ModFiles $_.FullName | Where-Object { $_.Extension -in '.dll', '.asi', '.exe' })
         }
@@ -619,6 +626,7 @@ function Write-ModNotes($m, $mods, [string]$Indent) {
         else { Write-Host ($Indent + (L 'n_undone' $n)) -ForegroundColor Yellow }
     }
     if ($m.Description -and -not $m.Retired) { Write-Host ($Indent + $m.Description) -ForegroundColor DarkGray }
+    if ($m.Hint -and -not $m.Retired) { Write-Host ($Indent + '> ' + $m.Hint) -ForegroundColor DarkCyan }
 }
 
 function Write-ModList($groups, $mods) {
