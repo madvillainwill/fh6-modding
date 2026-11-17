@@ -1,0 +1,133 @@
+<UserControl
+	DataContext="{Binding (HUDData.Data), RelativeSource={RelativeSource Self}}" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:local="clr-namespace:ForzaUI"
+	mc:Ignorable="d"
+	x:Class="ForzaUI.HUDProximityBlindspotControl"
+	x:Name="UserControl"
+    VerticalAlignment="Stretch"
+    HorizontalAlignment="Stretch">
+    <UserControl.Resources>
+        <Color x:Key="A_Color_Radar_Background_Light">#4DFFFFFF</Color>
+        <Color x:Key="A_Color_Radar_Background_Dark">#4D000000</Color>
+        <Color x:Key="A_Color_Radar_Markings_Light">#33000000</Color>
+        <Color x:Key="A_Color_Radar_Markings_Dark">#33FFFFFF</Color>
+        <Double x:Key="A_Radar_Size">186</Double>
+        <CornerRadius x:Key="A_Radar_CornerRadius">93</CornerRadius>
+        <Thickness x:Key="A_Radar_Thickness">2</Thickness>
+        <!-- VCCC radar -->
+        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/>
+
+        <local:MappingConverter x:Key="A_Converter_CarClosenessEnum_to_Color" Default="{StaticResource A_Color_RadarCarCloseness_Clear}">
+            <local:MappingConverterEntry Key="{x:Static local:CarClosenessEnum.Clear}" Value="{StaticResource A_Color_RadarCarCloseness_Clear}"/>
+            <local:MappingConverterEntry Key="{x:Static local:CarClosenessEnum.Close}" Value="{StaticResource A_Color_RadarCarCloseness_Close}"/>
+            <local:MappingConverterEntry Key="{x:Static local:CarClosenessEnum.ReallyClose}" Value="{StaticResource A_Color_RadarCarCloseness_ReallyClose}"/>
+        </local:MappingConverter>
+
+        <local:MappingConverter x:Key="A_Converter_ProximityRadarTheme_to_BackgroundColor" Default="{StaticResource A_Color_Transparent}">
+            <local:MappingConverterEntry Key="{x:Static local:UIProximityRadarTheme.Lighter}" Value="{StaticResource A_Color_Radar_Background_Light}"/>
+            <local:MappingConverterEntry Key="{x:Static local:UIProximityRadarTheme.Darker}" Value="{StaticResource A_Color_Radar_Background_Dark}"/>
+        </local:MappingConverter>
+
+        <local:MappingConverter x:Key="A_Converter_ProximityRadarTheme_to_BackgroundVisibility" Default="{x:Static Visibility.Hidden}">
+            <local:MappingConverterEntry Key="{x:Static local:UIProximityRadarTheme.Lighter}" Value="{x:Static Visibility.Visible}"/>
+            <local:MappingConverterEntry Key="{x:Static local:UIProximityRadarTheme.Darker}" Value="{x:Static Visibility.Visible}"/>
+        </local:MappingConverter>
+        
+        <local:MappingConverter x:Key="A_Converter_ProximityRadarTheme_to_MarkingsColor" Default="{StaticResource A_Color_Transparent}">
+            <local:MappingConverterEntry Key="{x:Static local:UIProximityRadarTheme.Lighter}" Value="{StaticResource A_Color_Radar_Markings_Light}"/>
+            <local:MappingConverterEntry Key="{x:Static local:UIProximityRadarTheme.Darker}" Value="{StaticResource A_Color_Radar_Markings_Dark}"/>
+        </local:MappingConverter>
+
+        <local:MappingConverter x:Key="A_Converter_ProximityRadarTheme_to_BorderImageSource" Default="">
+            <local:MappingConverterEntry Key="{x:Static local:UIProximityRadarTheme.Lighter}" Value="/ForzaUI;component/Textures/Anthem/HUD/Radar_Border_Light.png"/>
+            <local:MappingConverterEntry Key="{x:Static local:UIProximityRadarTheme.Darker}" Value="/ForzaUI;component/Textures/Anthem/HUD/Radar_Border_Dark.png"/>
+        </local:MappingConverter>
+
+    </UserControl.Resources>
+    <ContentControl x:Name="PART_LayoutRoot" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <VisualStateManager.VisualStateGroups   >
+            <VisualStateGroup x:Name="VisualStateGroup">
+                <VisualState x:Name="PART_Hidden" />
+                <VisualState x:Name="PART_Shown"/>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+        <Grid>
+            <ItemsControl x:Name="ItemsControl_HudBlindspot" ItemsSource="{HUDDataBinding BlindspotItems}"  VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="White" RenderTransformOrigin="0.5,0.5" Focusable="False">
+                <ItemsControl.RenderTransform>
+                    <TransformGroup>
+                        <SkewTransform/>
+                        <RotateTransform/>
+                        <TranslateTransform/>
+                    </TransformGroup>
+                </ItemsControl.RenderTransform>
+                <ItemsControl.Template>
+                    <ControlTemplate TargetType="{x:Type ItemsControl}">
+                    <!-- Margin="{Binding SafeFrameMargin, RelativeSource={RelativeSource AncestorType=Page}}" -->
+                        <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" IsItemsHost="True"/>
+                    </ControlTemplate>
+                </ItemsControl.Template>
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="{x:Type ContentPresenter}">
+                        <Setter Property="VerticalAlignment" Value="Stretch"/>
+                        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+
+                        <Setter Property="ContentTemplate">
+                            <Setter.Value>
+                                <DataTemplate>
+                                    <Grid x:Name="Grid_Rotation" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                        <Grid.RenderTransform>
+                                            <TransformGroup>
+                                                <TranslateTransform X="{Binding LocationX}" Y="{Binding LocationY}"/>
+                                            </TransformGroup>
+                                        </Grid.RenderTransform>
+
+                                        <!-- VCCC radar: square dark glass like the GPS, white corner brackets, faint rings (tools\make_radar.py) -->
+                                        <Grid x:Name="VCCC_RadarPanel" Width="{StaticResource A_Radar_Size}" Height="{StaticResource A_Radar_Size}" Opacity="{Binding RadarBackgroundOpacity}" IsHitTestVisible="False">
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarSquare}" Color="#E6050508"/>
+                                            <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>
+                                            <local:FZMaterial HorizontalAlignment="Center" Width="1" Color="#1FFFFFFF" Margin="0,10,0,10"/>
+                                            <local:FZMaterial VerticalAlignment="Center" Height="1" Color="#1FFFFFFF" Margin="10,0,10,0"/>
+                                            <local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#FFFF2BD6" Margin="22,0,22,0"/>
+                                            <Grid Margin="-2">
+                                                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Left" Width="16" Height="2" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Left" Width="2" Height="16" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Right" Width="16" Height="2" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Right" Width="2" Height="16" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="16" Height="2" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="2" Height="16" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="16" Height="2" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="2" Height="16" Color="#FFFFFFFF"/>
+                                            </Grid>
+                                            <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="11,10,0,0" RenderTransformOrigin="0,0.5">
+                                                <Grid.RenderTransform><SkewTransform AngleX="-12"/></Grid.RenderTransform>
+                                                <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarSquare}" Color="#FFFFFFFF" Margin="-4,-4,-4,-4"/>
+                                                <local:FZTextBlock Text="RADAR" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.14" Color="#FF050508"/>
+                                            </Grid>
+                                        </Grid>
+
+                                        <Grid x:Name="Grid_Opacity" 
+                                              HorizontalAlignment="Right" 
+                                              VerticalAlignment="Center" 
+                                              Height="{StaticResource A_Radar_Size}"
+                                              Width="{StaticResource A_Radar_Size}">
+                                            <local:FZMaterial x:Name="Image_BlindspotLeft" ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Radar_Blindspot_Left.png" Stretch="Uniform" Color="{Binding BlindLeft, Converter={StaticResource A_Converter_CarClosenessEnum_to_Color}}"/>
+                                            <local:FZMaterial x:Name="Image_BlindspotRight" ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Radar_Blindspot_Right.png" Stretch="Uniform" Color="{Binding BlindRight, Converter={StaticResource A_Converter_CarClosenessEnum_to_Color}}"/>
+                                            <local:FZMaterial x:Name="Image_BlindspotFront" ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Radar_Blindspot_Front.png" Stretch="Uniform" Color="{Binding BlindFront, Converter={StaticResource A_Converter_CarClosenessEnum_to_Color}}"/>
+                                            <local:FZMaterial x:Name="Image_BlindspotRear" ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Radar_Blindspot_Rear.png" Stretch="Uniform" Color="{Binding BlindRear, Converter={StaticResource A_Converter_CarClosenessEnum_to_Color}}"/>
+                                        </Grid>
+                                    </Grid>
+                                </DataTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+            </ItemsControl>
+            <!-- /ItemsControl_HudBlindspot -->
+
+        </Grid>
+    </ContentControl>
+
+</UserControl>

@@ -49,7 +49,7 @@
         </Style>
 
         <local:MappingConverter x:Key="A_Converter_RadarPositionEnum_to_HorizontalAlignment" Default="{x:Static HorizontalAlignment.Center}">
-            <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{x:Static HorizontalAlignment.Right}"/>
+            <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{x:Static HorizontalAlignment.Left}"/> <!-- VCCC radar: left column -->
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.CenterLeft}" Value="{x:Static HorizontalAlignment.Center}"/>
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.CenterRight}" Value="{x:Static HorizontalAlignment.Center}"/>
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.CenterTop}" Value="{x:Static HorizontalAlignment.Center}"/>
@@ -65,6 +65,13 @@
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.CenterBottom}" Value="{x:Static VerticalAlignment.Center}"/>
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightTop}" Value="{x:Static VerticalAlignment.Bottom}"/>
         </local:MappingConverter>
+
+        <!-- VCCC radar --> <!-- RightBottom docks the radar in the left column beside the map (tools\make_radar.py) -->
+        <Thickness x:Key="VCCC_Thickness_Zero">0</Thickness>
+        <Thickness x:Key="VCCC_Thickness_RadarDock">511,0,0,7</Thickness>
+        <local:MappingConverter x:Key="VCCC_Converter_RadarPosition_to_Margin" Default="{StaticResource VCCC_Thickness_Zero}">
+            <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{StaticResource VCCC_Thickness_RadarDock}"/>
+        </local:MappingConverter> <!-- /VCCC radar -->
 
     </Page.Resources>
 
@@ -98,7 +105,8 @@
 
                 <Grid x:Name="HUDProximity"
                       HorizontalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_HorizontalAlignment}}"
-                      VerticalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_VerticalAlignment}}">
+                      VerticalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_VerticalAlignment}}"
+                      Margin="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Margin}}">
                     <local:HUDProximityBlindspotControl HUDData.Type="HUDStatusProximityBlindspot"/>
                     <local:HUDProximityRadarControl HUDData.Type="HUDStatusProximityRadar"/>
                 </Grid>

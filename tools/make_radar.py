@@ -1,0 +1,151 @@
+"""Proximity radar: docked beside the minimap and restyled to match the GPS. Its own loose files in VCCC-DarkMode.
+
+- Position: the game's "Proximity Radar Position" setting RightBottom (the default) now means "left column, beside the
+  bottom of the map" (A_Hud.xaml: RightBottom -> Left + a margin). The other settings (centre left/right/top/bottom,
+  right top) behave as stock, so the game menu still offers an out.
+  The game also offsets the radar by code (LocationX/Y on the radar items). For RightBottom that offset is relative to
+  the corner it is aligned to, so if the radar lands a bit off, change --left / --bottom; nothing else depends on it.
+- Look (Controls/HUDProximityBlindspotControl.xaml): the round grey disc becomes a square of dark glass with the
+  GPS's sharp white corner brackets, faint range rings and a crosshair, and a small skewed RADAR chip like the GPS tag.
+  The panel follows the game's own radar fade (RadarBackgroundOpacity) and shows whatever the background setting is.
+- Colours (Global_Theme_Default.xaml): you white, friends hot pink, opponents silver, traffic steel grey; the blindspot
+  warnings go from yellow / red to soft pink / hot pink.
+
+Run after tools/make_hud_layout.py (both edit A_Hud.xaml), before tools/make_darkmode_dim.ps1 and
+tools/make_darkmode_silver.py (Silver calls apply() again with its silver accent). Safe to rerun.
+
+python -I tools/make_radar.py [--left 511] [--bottom 7]
+"""
+import argparse
+import os
+import re
+import sys
+import xml.dom.minidom
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'gps'))
+from make_gps_tiles import find_game  # noqa: E402
+
+DARKMODE = os.path.join(ROOT, 'mods', 'VCCC-DarkMode')
+BLIND = 'Controls/HUDProximityBlindspotControl.xaml'
+PINK = 'FF2BD6'
+MARK = 'VCCC radar'
+
+# car-type and blindspot colours (Global_Theme_Default.xaml); {A} = the accent
+THEME = {
+    'A_Color_RadarCarType_Player': 'FFFFFFFF',
+    'A_Color_RadarCarType_Friendly': 'FF{A}',
+    'A_Color_RadarCarType_Opponent': 'FFC9CED6',
+    'A_Color_RadarCarType_Traffic': 'FF6E757E',
+    'A_Color_RadarCarCloseness_Close': '99{A}',
+    'A_Color_RadarCarCloseness_ReallyClose': 'FF{A}',
+}
+
+
+def _rw(path, fn, raw=None):
+    raw = open(path, 'rb').read() if raw is None else raw
+    bom = raw.startswith(b'\xef\xbb\xbf')
+    t = raw.decode('utf-8-sig')
+    nl = '\r\n' if '\r\n' in t else '\n'
+    t2 = fn(t.replace('\r\n', '\n')).replace('\n', nl)
+    data = (b'\xef\xbb\xbf' if bom else b'') + t2.encode('utf-8')
+    xml.dom.minidom.parseString(data)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, 'wb').write(data)
+
+
+def panel(accent):
+    S = ' ' * 40
+    br = ''.join(f'{S}    <local:FZMaterial VerticalAlignment="{v}" HorizontalAlignment="{h}" Width="{w}" Height="{ht}" Color="#FFFFFFFF"/>\n'
+                 for v in ('Top', 'Bottom') for h in ('Left', 'Right') for w, ht in ((16, 2), (2, 16)))
+    return (f'{S}<!-- {MARK}: square dark glass like the GPS, white corner brackets, faint rings (tools\\make_radar.py) -->\n'
+            f'{S}<Grid x:Name="VCCC_RadarPanel" Width="{{StaticResource A_Radar_Size}}" Height="{{StaticResource A_Radar_Size}}"'
+            f' Opacity="{{Binding RadarBackgroundOpacity}}" IsHitTestVisible="False">\n'
+            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarSquare}}" Color="#E6050508"/>\n'
+            f'{S}    <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>\n'
+            f'{S}    <local:FZMaterial HorizontalAlignment="Center" Width="1" Color="#1FFFFFFF" Margin="0,10,0,10"/>\n'
+            f'{S}    <local:FZMaterial VerticalAlignment="Center" Height="1" Color="#1FFFFFFF" Margin="10,0,10,0"/>\n'
+            f'{S}    <local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#FF{accent}" Margin="22,0,22,0"/>\n'
+            f'{S}    <Grid Margin="-2">\n{br.replace(S + "    <", S + "        <")}{S}    </Grid>\n'
+            f'{S}    <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="11,10,0,0" RenderTransformOrigin="0,0.5">\n'
+            f'{S}        <Grid.RenderTransform><SkewTransform AngleX="-12"/></Grid.RenderTransform>\n'
+            f'{S}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarSquare}}" Color="#FFFFFFFF" Margin="-4,-4,-4,-4"/>\n'
+            f'{S}        <local:FZTextBlock Text="RADAR" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.14" Color="#FF050508"/>\n'
+            f'{S}    </Grid>\n'
+            f'{S}</Grid>\n')
+
+
+def blindspot(accent):
+    def fn(t):
+        res = ('        <!-- VCCC radar -->\n'
+               '        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/>\n')
+        t = t.replace('        <Thickness x:Key="A_Radar_Thickness">2</Thickness>\n',
+                      '        <Thickness x:Key="A_Radar_Thickness">2</Thickness>\n' + res, 1)
+        s = t.index('<FZMaterial x:Name="RadarBackground"')
+        s = t.rindex('\n', 0, s) + 1
+        e = t.index('</FZMaterial>', t.index('x:Name="RadarBorder"')) + len('</FZMaterial>\n')
+        t = t[:s] + panel(accent) + t[e:]
+        if t.count('VCCC_RadarPanel') != 1 or 'VCCC_Preset_RadarSquare" BasedOn' not in t:
+            raise SystemExit('blindspot edit failed')
+        return t
+    return fn
+
+
+def hud(left, bottom):
+    def fn(t):
+        t = re.sub(r'\n *<!-- VCCC radar -->.*?<!-- /VCCC radar -->\n', '', t, flags=re.S)
+        t = re.sub(r'\n\s*Margin="\{Binding ProximityRadarPosition, Converter=\{StaticResource VCCC_Converter_RadarPosition_to_Margin\}\}"', '', t)
+        res = ('\n        <!-- VCCC radar --> <!-- RightBottom docks the radar in the left column beside the map (tools\\make_radar.py) -->\n'
+               '        <Thickness x:Key="VCCC_Thickness_Zero">0</Thickness>\n'
+               f'        <Thickness x:Key="VCCC_Thickness_RadarDock">{left},0,0,{bottom}</Thickness>\n'
+               '        <local:MappingConverter x:Key="VCCC_Converter_RadarPosition_to_Margin" Default="{StaticResource VCCC_Thickness_Zero}">\n'
+               '            <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{StaticResource VCCC_Thickness_RadarDock}"/>\n'
+               '        </local:MappingConverter> <!-- /VCCC radar -->\n')
+        anchor = '        </local:MappingConverter>\n\n    </Page.Resources>'
+        if t.count(anchor) != 1:
+            raise SystemExit('A_Hud resources anchor not found')
+        t = t.replace(anchor, '        </local:MappingConverter>\n' + res + '\n    </Page.Resources>')
+        old = 'RightBottom}" Value="{x:Static HorizontalAlignment.Right}"/>'
+        new = 'RightBottom}" Value="{x:Static HorizontalAlignment.Left}"/> <!-- VCCC radar: left column -->'
+        if new not in t:
+            if t.count(old) != 1:
+                raise SystemExit('RightBottom horizontal entry not found')
+            t = t.replace(old, new)
+        g = 'VerticalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_VerticalAlignment}}"'
+        if t.count(g) != 1:
+            raise SystemExit('HUDProximity grid not found')
+        return t.replace(g, g + '\n                      Margin="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Margin}}"')
+    return fn
+
+
+def theme(accent):
+    def fn(t):
+        for k, v in THEME.items():
+            t, n = re.subn(r'(x:Key="' + k + r'">#)[0-9A-Fa-f]{8}(</Color>)', r'\g<1>' + v.format(A=accent) + r'\g<2>', t)
+            if n != 1:
+                raise SystemExit(f'{k}: found {n}')
+        return t
+    return fn
+
+
+def apply(mod, accent=PINK, left=511, bottom=7, stock=None):
+    ui = os.path.join(mod, 'mediapc', 'UI')
+    if stock is None:
+        stock = zipfile.ZipFile(os.path.join(find_game(None), 'media', 'UI.zip')).read(BLIND)
+    _rw(os.path.join(ui, *BLIND.split('/')), blindspot(accent), raw=stock)
+    _rw(os.path.join(ui, 'Scenes', 'Anthem', 'A_Hud.xaml'), hud(left, bottom))
+    _rw(os.path.join(ui, 'Resources', 'Anthem', 'Global_Theme_Default.xaml'), theme(accent))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--left', type=int, default=511, help='radar left edge, HUD units (map is 7..487 wide; 511 = the banner column)')
+    ap.add_argument('--bottom', type=int, default=7, help='radar bottom edge, HUD units (7 = level with the bottom of the map)')
+    a = ap.parse_args()
+    apply(DARKMODE, PINK, a.left, a.bottom)
+    print(f'radar: docked at {a.left},{a.bottom}; square GPS-style panel; colours set (VCCC-DarkMode)')
+
+
+if __name__ == '__main__':
+    main()

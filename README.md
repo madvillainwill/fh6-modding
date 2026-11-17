@@ -138,6 +138,7 @@ Colours, sizes and timings live as plain values in small build scripts, kept awa
 | dot sizes and colours (you, friends, others) | `tools\make_minimap_35.py` / `_37.py` (`YOU`, `FRIEND`, `OTHER` at the top) |
 | ForzaLink inside the map, speed zoom, boot screen, message cards | `tools\make_minimap_36.py` / `_37.py` / `_38.py` |
 | HUD layout (player list, banner, skill feed) | `tools\make_hud_layout.py --bottom --list-scale --skill-top --skill-scale` |
+| Proximity radar beside the map, GPS-style (game setting: Right Bottom) | `tools\make_radar.py --left --bottom` |
 | name tags (size, see-through, height) | `tools\make_nametags.py --scale 0.64 --opacity 0.45 --lift -40` |
 | rows in car select / Creative Hub | `tools\make_carselect_rows.py --scale 0.75`, `tools\make_hub_rows.py` |
 | loading tips, theme, website line | `tools\make_loadingscreens_xaml.ps1 -Tips '...' -Slot ... -Website ... -Lang ...` |

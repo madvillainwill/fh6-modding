@@ -19,6 +19,10 @@ import re
 import shutil
 import xml.dom.minidom
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_radar  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'mods', 'VCCC-DarkMode-Dim', 'mediapc')
 DST = os.path.join(ROOT, 'mods', 'VCCC-DarkMode-Silver')
@@ -112,6 +116,7 @@ def main():
     xml.dom.minidom.parseString(data)
     open(p, 'wb').write(data)
     tiles_mono()
+    make_radar.apply(DST, accent=SILVER)   # radar: silver friends / warnings instead of pink
     meta = os.path.join(DST, 'mod.json')
     if not os.path.exists(meta):
         json.dump({'order': 10, 'variantOf': 'VCCC-DarkMode', 'title': 'VCCC-DarkMode-Silver',
