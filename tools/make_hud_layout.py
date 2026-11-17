@@ -50,19 +50,24 @@ def once(t, old, new, what):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--bottom', type=int, default=960, help='HUD units above the screen bottom (minimap 29 block: 7 + 720 map + 220 LINK row / menu = 947, then the banner)')
+    ap.add_argument('--bottom', type=int, default=825, help='HUD units above the screen bottom (minimap 29 block: 7 + 720 map + 220 LINK row / menu = 947, then the banner)')
     ap.add_argument('--left', type=int, default=-4, help='row text lines up with the minimap frame (rows carry ~11 units of padding)')
-    ap.add_argument('--act-left', type=int, default=473, help='location banner: units from the left (left column; its text has ~12 units of padding; stock 25)')
+    ap.add_argument('--act-left', type=int, default=511, help='location banner: units from the left (left column; its text has ~12 units of padding; stock 25)')
     ap.add_argument('--act-bottom', type=int, default=330, help='location banner: units above the screen bottom (just above the LINK menu slot; stock 740)')
-    ap.add_argument('--skill-left', type=int, default=473, help='skill feed box: units from the left (second column)')
+    ap.add_argument('--skill-left', type=int, default=7, help='skill feed box: units from the left (second column)')
     ap.add_argument('--skill-bottom', type=int, default=40, help='skill feed box: units above the screen bottom (the second column is otherwise empty)')
     ap.add_argument('--skill-height', type=int, default=260, help='skill feed box height; the skill controls sit at its top (tools/make_skill_left.py --left 0 --top 6)')
+    ap.add_argument('--list-scale', type=float, default=1.25, help='player / convoy list size (1 = stock)')
+    ap.add_argument('--skill-top', type=int, default=36, help='skill feed at the top-left, this far from the top (-1 = bottom-anchored box instead)')
+    ap.add_argument('--skill-scale', type=float, default=0.75, help='skill feed size when at the top-left')
     ap.add_argument('--spinner', default='#FFFF2BD6', help='colour of every dot spinner (DarkMode had white / grey)')
     a = ap.parse_args()
+    if a.skill_top is not None and a.skill_top < 0:
+        a.skill_top = None
 
     def hud(t):
         if MARK in t:
-            t = re.sub(r'\n[ \t]*<!-- VCCC layout: player list.*?-->\n[ \t]*<local:HUDMiniLeaderboardControl [^\n]*/>', '', t, flags=re.S)
+            t = re.sub(r'\n[ \t]*<!-- VCCC layout: player list.*?-->\n[ \t]*<local:HUDMiniLeaderboardControl [^\n]*?(?:/>|>.*?</local:HUDMiniLeaderboardControl>)', '', t, flags=re.S)
             t = t.replace('                <StackPanel>\n                    <local:HUDEliminatorCarGradeControl HUDData.Type="HUDStatusEliminatorCarGrade" />\n                </StackPanel>',
                           '                <StackPanel>\n                    <local:HUDEliminatorCarGradeControl HUDData.Type="HUDStatusEliminatorCarGrade" />\n                    <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" />\n                </StackPanel>')
         old = ('                <StackPanel>\n'
@@ -73,7 +78,11 @@ def main():
                '                    <local:HUDEliminatorCarGradeControl HUDData.Type="HUDStatusEliminatorCarGrade" />\n'
                '                </StackPanel>\n'
                f'                <!-- {MARK} player list on the left, above the ForzaLink/minimap block, growing upward (tools\\make_hud_layout.py) -->\n'
-               f'                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="{a.left},0,0,{a.bottom}" />')
+               + (f'                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="{a.left},0,0,{a.bottom}" />'
+                  if a.list_scale == 1 else
+                  f'                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="{a.left},0,0,{a.bottom}" RenderTransformOrigin="0,1">\n'
+                  f'                    <local:HUDMiniLeaderboardControl.RenderTransform><ScaleTransform ScaleX="{a.list_scale:g}" ScaleY="{a.list_scale:g}"/></local:HUDMiniLeaderboardControl.RenderTransform> <!-- {MARK} bigger text -->\n'
+                  '                </local:HUDMiniLeaderboardControl>'))
         t = once(t, old, new, 'A_Hud player list')
         # the location banner ("Yashiki House / OWNED / Enter House"): stock 25,740 up the left edge;
         # build 29 keeps it in the left column, above the LINK menu's slot
@@ -83,9 +92,15 @@ def main():
             raise SystemExit(f'activation banner: found {n}')
         # the skill feed: a fixed-height box anchored at the bottom, so it keeps its place next to
         # the map at any HUD scale (a top margin drifts away from the bottom block as the scale drops)
-        t, n = re.subn(r'<Grid x:Name="HUDSkill"[^>]*>(?: <!-- VCCC layout: skill feed box[^<]*?-->)*',
-                       f'<Grid x:Name="HUDSkill" HorizontalAlignment="Left" VerticalAlignment="Bottom" Height="{a.skill_height}" '
-                       f'Margin="{a.skill_left},0,0,{a.skill_bottom}"> <!-- {MARK} skill feed box, second column -->', t)
+        if a.skill_top is not None:   # top-left kill-feed style, smaller
+            grid = (f'<Grid x:Name="HUDSkill" HorizontalAlignment="Left" VerticalAlignment="Top" Height="{a.skill_height}" '
+                    f'Margin="{a.skill_left},{a.skill_top},0,0" RenderTransformOrigin="0,0"> <!-- {MARK} skill feed box, top-left feed -->'
+                    f'<Grid.RenderTransform><ScaleTransform ScaleX="{a.skill_scale:g}" ScaleY="{a.skill_scale:g}"/></Grid.RenderTransform>')
+        else:
+            grid = (f'<Grid x:Name="HUDSkill" HorizontalAlignment="Left" VerticalAlignment="Bottom" Height="{a.skill_height}" '
+                    f'Margin="{a.skill_left},0,0,{a.skill_bottom}"> <!-- {MARK} skill feed box, second column -->')
+        t, n = re.subn(r'<Grid x:Name="HUDSkill"[^>]*>(?: <!-- VCCC layout: skill feed box[^<]*?-->)*(?:<Grid\.RenderTransform>.*?</Grid\.RenderTransform>)?',
+                       lambda m: grid, t, flags=re.S)
         if n != 1:
             raise SystemExit(f'skill grid: found {n}')
         return t

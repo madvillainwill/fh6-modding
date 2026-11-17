@@ -58,7 +58,7 @@ def build(t, a):
     t = once(t, '        <Grid>\n            <FrameworkElement.Style>\n                <Style TargetType="Grid">',
              f'        <Grid Opacity="{a.opacity}"> <!-- VCCC-NameTags: see-through, floated {a.lift} up -->\n'
              f'            <Grid.RenderTransform>\n'
-             f'                <TranslateTransform Y="-{a.lift}" />\n'
+             f'                <TranslateTransform Y="{-a.lift}" />\n'
              f'            </Grid.RenderTransform>\n'
              f'            <FrameworkElement.Style>\n                <Style TargetType="Grid">', 'content grid')
 
@@ -114,7 +114,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--opacity', type=float, default=0.45)
     ap.add_argument('--scale', type=float, default=0.64)
-    ap.add_argument('--lift', type=int, default=0, help='float the tag up (0 = right above the car, stock height)')
+    ap.add_argument('--lift', type=int, default=-40, help='float the tag up (negative = down, closer to the car roof; 0 = stock height)')
     ap.add_argument('--line', default='', help="leader line colour when lifted ('' = none)")
     ap.add_argument('--fit', type=int, default=520, help='max name width in label units; longer names shrink (0 = off)')
     a = ap.parse_args()

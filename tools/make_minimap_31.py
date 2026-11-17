@@ -114,9 +114,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--distance', type=float, default=700)
     ap.add_argument('--height', type=int, default=560)
+    ap.add_argument('--width', type=int, default=442)
     ap.add_argument('--tag', default='33_stockcam', help='output names UI_<tag>.zip / UI_<n>n_...')
     a31 = ap.parse_args()
-    a = argparse.Namespace(width=442, height=a31.height, opacity=0.7, you=13, fov=55, elevation=60,   # stock lens + tilt: stock icons scale with distance
+    a = argparse.Namespace(width=a31.width, height=a31.height, opacity=0.7, you=13, fov=55, elevation=60,   # stock lens + tilt: stock icons scale with distance
                            distance=a31.distance, backdrop='#F2050508')
     os.makedirs(W, exist_ok=True)
     n, rest = a31.tag.split('_', 1)

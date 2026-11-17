@@ -283,9 +283,9 @@
             <RowDefinition />
             <RowDefinition />
         </Grid.RowDefinitions>
-        <Grid Opacity="0.45"> <!-- VCCC-NameTags: see-through, floated 0 up -->
+        <Grid Opacity="0.45"> <!-- VCCC-NameTags: see-through, floated -40 up -->
             <Grid.RenderTransform>
-                <TranslateTransform Y="-0" />
+                <TranslateTransform Y="40" />
             </Grid.RenderTransform>
             <FrameworkElement.Style>
                 <Style TargetType="Grid">
