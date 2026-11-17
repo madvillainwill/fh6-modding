@@ -4,6 +4,7 @@
   ~2.4 s: black screen + VIBECHECK GPS, "ACQUIRING SIGNAL" with a filling bar, "SIGNAL FOUND", then the live map.
   It's only timed opacity / scale on shapes and text (same kind of animation as the sparks); it starts invisible,
   so if the trigger never fires nothing covers the map.
+- ROUTE SET chip (black, pink edge) for 2 s when a waypoint is set (CanShowDestination).
 - ForzaLink messages: the chat history (sender gamertag + message, which the game already fades in and out per
   message) now shows whenever a message is live, not only while the chat menu is open, and each line is a sharp
   black card with a hot-pink edge and the sender's name in pink, at the top of the map like a phone notification.
@@ -27,12 +28,12 @@ PINK = '#FFFF2BD6'
 I20 = ' ' * 20
 
 
-def boot_style(key, target, frames, extra_setters=''):
+def boot_style(key, target, frames, extra_setters='', binding='IsMapVisible'):
     keys = '\n'.join(f'{" " * 36}<{k}DoubleKeyFrame KeyTime="0:0:{t:.2f}" Value="{v:g}"/>' for t, v, k in frames)
     return f'''            <Style x:Key="{key}" TargetType="{{x:Type {target}}}">
                 <Setter Property="Opacity" Value="0"/>{extra_setters}
                 <Style.Triggers>
-                    <DataTrigger Binding="{{Binding IsMapVisible}}" Value="True">
+                    <DataTrigger Binding="{{Binding {binding}}}" Value="True">
                         <DataTrigger.EnterActions>
                             <local:BeginUIStoryboard>
                                 <local:UIStoryboard>
@@ -104,6 +105,15 @@ BOOT = f'''{I20}<!-- VCCC 38: GPS boot screen -->
 {I20}</Grid>
 '''
 
+ROUTE = f'''{I20}<!-- VCCC 38: ROUTE SET chip for 2 s when a waypoint is set -->
+{I20}<Grid Style="{{StaticResource VCCC_Style_RouteSet}}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,44" IsHitTestVisible="False" ZPanel.ZIndex="6">
+{I20}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_Square}}" Color="#EB050508" Margin="-10,-6,-10,-6"/>
+{I20}    <local:FZMaterial Color="{PINK}" HorizontalAlignment="Left" Width="3" Margin="-10,-6,0,-6"/>
+{I20}    <local:FZTextBlock Text="ROUTE SET" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.3" Color="#FFFFFFFF"/>
+{I20}</Grid>
+'''
+
+
 OLD_HIST_BG = '''                    <FZMaterial Visibility="{StaticResource A_Visibility_ShowForHighContrastOnly}"
                                 Preset="{StaticResource A_FZMaterialPresetGlass_CommandItemBackground}"
                                 Color="{StaticResource A_Color_HUDAnna_CommandGlassPanel}"
@@ -136,7 +146,7 @@ NEW_HIST_VIS = '''                        <StackPanel x:Name="HistoryItems" Styl
 def hud(t):
     t = m37.hud(t)
     anchor = '                    <!-- VCCC 34: north marker as a sharp chip -->\n'
-    reps = [(anchor, BOOT + anchor), (OLD_HIST_BG, NEW_HIST_BG), (OLD_HIST_NAME, NEW_HIST_NAME), (OLD_HIST_VIS, NEW_HIST_VIS),
+    reps = [(anchor, ROUTE + BOOT + anchor), (OLD_HIST_BG, NEW_HIST_BG), (OLD_HIST_NAME, NEW_HIST_NAME), (OLD_HIST_VIS, NEW_HIST_VIS),
             (m34.BLINK, m34.BLINK + STYLES)]
     for old, new in reps:
         if t.count(old) != 1:
