@@ -1,0 +1,35 @@
+# Mod ideas (2026-11-16)
+
+Rated honestly: **doable** = file/XAML changes with known-working techniques; **check first** = needs one cheap look at what data the game gives that screen before building; **no** = would need a code mod (DLL) or data the game doesn't expose, so not worth trying.
+
+## Map / GPS (submenu of the vibecheckGPS minimap)
+| Idea | Verdict | How |
+|---|---|---|
+| GTA-style top-down car sprite at close zoom, arrows/dots when zoomed out at speed | doable | draw a chunky cel-shaded car into a spare atlas cell (like CarArrow); show it only within a camera-distance range (VisibleRange), keep the always-visible dots as the base layer so nobody can vanish |
+| "Now entering TOKYO" GPS card on region change | doable | restyle `RegionEnteredText` (already over the map) as a black card with a pink edge, same animation timing the game uses |
+| "ROUTE SET" chip when you drop a waypoint | doable | `CanShowDestination` already drives our flash; add a small chip that shows for 2 s |
+| Big, clean distance-to-waypoint readout | check first | find the HUD element that shows the countdown and restyle it (monochrome, bigger digits) |
+| Pause map in the same monochrome/pink style | doable | colour values in `MapProfileBrioPause.xml` and its includes (roads, water, icons) |
+| Map dims at night | check first | needs a time-of-day value bound in the HUD; if there is none, skip |
+| Convoy leader marked on the map (crown) | check first | the convoy list knows the leader; the map icons may not |
+
+## HUD
+| Idea | Verdict | How |
+|---|---|---|
+| Monochrome speedometer with a pink needle/redline | doable | the speedometer is HUD XAML; colours and a thin-line style |
+| Skill feed as a proper kill feed (pink accent per chain, fades) | doable | restyle VCCC-SkillHUD's two slots; the game only binds two skills, so no long history |
+| Name tags: friends' names in pink, others white | check first | depends on whether the name tag data says "friend" (the map icons do) |
+| Start screen: rolling creator credits line | doable | same spot as the website line; after creator approvals |
+
+## Menus
+| Idea | Verdict | How |
+|---|---|---|
+| Narrower make tabs in car select (~10 visible instead of 6) | doable | local copy of the scrolling tab style in A_CarSelect with ItemWidth ~160 |
+| 5 rows of cars (smaller tiles) | doable | `tools/make_carselect_rows.py --scale 0.6` (text gets small) |
+| Event Lab / tunes browsers with more rows | check first | tunes is a single row under a details panel; needs a layout change, not a value |
+
+## Not worth trying (honest no)
+- Rear-view mirror outside the cockpit camera, or a "digital mirror" on the HUD: the game only renders the mirror in cockpit view; a HUD copy would need a DLL that renders a second camera.
+- Your own car's brand logo / model name on the HUD: the HUD isn't given your car's make or model.
+- A 5th/6th ForzaLink message or custom message text: messages go through the game's network code; other players' games only know the built-in ones.
+- Type-to-filter in car select: the car list is native with no text filter hook (use sort by manufacturer + make tabs).
