@@ -77,7 +77,7 @@
   "alt_hint": "{0}（導入済み）の代わり: 選ぶと切り替えます",
   "n_updated": "導入後にMOD側で {0} 個のファイルが変更されました",
   "n_undone": "ゲームの修復かアップデートで {0} 個のファイルが元に戻りました",
-  "legend_number": "番号 = そのMODを導入 / 削除 / 再導入",
+  "legend_number": "番号 = MODのインストール / 削除 / 再インストール;  1B = MOD 1 のオプションB",
   "legend_all": "A = 未導入をすべて導入（オプション除く）    A! = 同じく確認なし    U = すべて削除    Q = 終了",
   "legend_profiles": "P = プロファイル（everything / online / performance / known-good / vanilla / silver）    K = known-good に戻す",
   "legend_theme": "T = 次のロードテーマ（現在: {0}）",
@@ -102,7 +102,7 @@
     "VCCC-LoadingScreens": "クラブの撮影素材で作ったテーマ別ロード動画11本とヒント（T でテーマ選択）。",
     "VCCC-MenuMusic-Phonk": "スタートメニューに vibecheck のドリフトフォンク（オリジナル曲。「続ける」を押すとゲーム側でフェードアウト）。",
     "VCCC-MenuMusic-Trance": "スタートメニューに vibecheck のシンセトランス（オリジナル曲。「続ける」でフェードアウト）。",
-    "VCCC-Minimap": "vibecheckGPSミニマップ：縦長で半透明、地図がくっきり見えるよう引いたズーム、白いプレイヤー。細い黒枠はピンクに光り、ForzaLink中はネオンが駆け巡ります。",
+    "VCCC-Minimap": "vibecheckGPSミニマップ：モノクロのGPSデザイン、フレンドはピンクの矢印で隊列表示、速度ズーム、ForzaLinkはマップ内に表示。",
     "VCCC-Minimap-NorthUp": "同じミニマップで北を常に上に固定。",
     "VCCC-NameTags": "車のすぐ上に控えめなネームタグ：45%透過、半分のサイズ、フリーロームでは名前のみ。長い名前は縮小して収まります。",
     "VCCC-SkillHUD": "スキルチェーンを左の列にフィード風で表示。位置は固定でクロスフェード。",
@@ -128,5 +128,7 @@
   ],
   "legend_list": "1, 3, 9 = まとめてインストール。9! = その項目は確認なし（1!, 3!, 9! = すべて確認なし）",
   "multi_already": "{0} はインストール済みです。",
-  "multi_same_group": "{0} をスキップ：同じMODの別バージョンがリストの先にあります。"
+  "multi_same_group": "{0} をスキップ：同じMODの別バージョンがリストの先にあります。",
+  "menu_using": "使用中 {0}",
+  "pick_option": "{0}：どれにしますか？ {1}（X = 削除、Enter = キャンセル）"
 }

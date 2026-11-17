@@ -106,7 +106,9 @@ $English = @{
     alt_hint             = 'alternative to {0} (installed): pick it to switch'
     n_updated            = '{0} file(s) changed in the mod since you installed it'
     n_undone             = '{0} file(s) undone by a game repair or update'
-    legend_number        = 'number = install / remove / reinstall that mod'
+    legend_number        = 'number = install / remove / reinstall that mod;  1B = pick option B of mod 1'
+    menu_using           = 'using {0}'
+    pick_option          = '{0}: which one? {1} (X = remove, Enter = cancel)'
     legend_list          = '1, 3, 9 = install several at once; 9! = no questions for that one (1!, 3!, 9! = none at all)'
     multi_already        = '{0} is already installed.'
     multi_same_group     = '{0} skipped: another version of it is earlier in your list.'
@@ -558,45 +560,142 @@ function Get-Tier([int]$order) {
     if ($order -lt 30) { 'tier_core' } elseif ($order -lt 50) { 'tier_big' } elseif ($order -lt 70) { 'tier_visual' } else { 'tier_qol' }
 }
 
+function Write-Banner {
+    # pink -> violet -> cyan, left to right, where the console takes 24-bit colour; plain colours per line otherwise
+    $vt = $false
+    try { $vt = [bool]$Host.UI.SupportsVirtualTerminal -and -not [Console]::IsOutputRedirected } catch { }
+    if ($vt) {
+        $e = [char]27
+        foreach ($l in $banner) {
+            $sb = New-Object Text.StringBuilder
+            $n = [Math]::Max(1, $l.Length - 1)
+            for ($c = 0; $c -lt $l.Length; $c++) {
+                $f = $c / $n
+                if ($f -lt 0.5) { $g = $f / 0.5; $r = 255 - 105 * $g; $gr = 43 + 47 * $g; $b = 214 + 41 * $g }
+                else { $g = ($f - 0.5) / 0.5; $r = 150 - 86 * $g; $gr = 90 + 110 * $g; $b = 255 }
+                [void]$sb.Append("$e[38;2;$([int]$r);$([int]$gr);$([int]$b)m").Append($l[$c])
+            }
+            [void]$sb.Append("$e[0m")
+            Write-Host $sb.ToString()
+        }
+    } else {
+        $cols = 'Magenta', 'Magenta', 'DarkMagenta', 'Blue', 'Cyan'
+        for ($k = 0; $k -lt $banner.Count; $k++) { Write-Host $banner[$k] -ForegroundColor $cols[[Math]::Min($k, $cols.Count - 1)] }
+    }
+}
+
+function Get-MenuGroups($mods) {
+    # one numbered entry per mod; its options (variantOf) sit under it as A, B, C...
+    $byBase = [ordered]@{}
+    foreach ($m in $mods) {
+        $base = if ($m.VariantOf -and @($mods | Where-Object Name -eq $m.VariantOf).Count) { $m.VariantOf } else { $m.Name }
+        if (-not $byBase.Contains($base)) { $byBase[$base] = New-Object System.Collections.ArrayList }
+        [void]$byBase[$base].Add($m)
+    }
+    $out = New-Object System.Collections.ArrayList
+    foreach ($k in $byBase.Keys) {
+        $list = @($byBase[$k] | Where-Object Name -eq $k) + @($byBase[$k] | Where-Object Name -ne $k)
+        [void]$out.Add($list)
+    }
+    , $out.ToArray()
+}
+
+function Get-StateLook($m) {
+    if ($m.Retired) { return @((L 'label_installed'), 'DarkYellow') }
+    switch ($m.State) {
+        'installed' { return @((L 'label_installed'), 'Green') }
+        'broken' { if ($m.UpdateOnly) { return @((L 'label_update'), 'Cyan') } else { return @((L 'label_broken'), 'Yellow') } }
+        default { return @((L 'label_available'), 'Gray') }
+    }
+}
+
+function Write-ModNotes($m, $mods, [string]$Indent) {
+    if ($m.Retired) {
+        $hint = if ($m.VariantOf) { L 'retired_hint_variant' (Get-Title $m.VariantOf) } else { L 'retired_hint' }
+        Write-Host ($Indent + $hint) -ForegroundColor DarkYellow
+    } elseif ($m.State -eq 'broken') {
+        $n = @($m.Problems).Count
+        if ($m.UpdateOnly) { Write-Host ($Indent + (L 'n_updated' $n)) -ForegroundColor Cyan }
+        else { Write-Host ($Indent + (L 'n_undone' $n)) -ForegroundColor Yellow }
+    }
+    if ($m.Description -and -not $m.Retired) { Write-Host ($Indent + $m.Description) -ForegroundColor DarkGray }
+}
+
+function Write-ModList($groups, $mods) {
+    $lastTier = $null
+    for ($gi = 0; $gi -lt $groups.Count; $gi++) {
+        $g = @($groups[$gi]); $base = $g[0]
+        $tier = Get-Tier $base.Order
+        if ($tier -ne $lastTier) { Write-Host ''; Write-Host (Format-Rule (L $tier)) -ForegroundColor DarkCyan; $lastTier = $tier }
+        $flags = ''
+        if ($base.OptIn) { $flags += '   (' + (L 'tag_optin') + ')' }
+        if ($g.Count -eq 1) {
+            $look = Get-StateLook $base
+            if ($base.Retired) { $flags = '   (' + (L 'tag_retired') + ')' }
+            Write-Host (' {0,2}) {1} {2}{3}' -f ($gi + 1), (Format-Pad $look[0] $labelWidth), $base.Title, $flags) -ForegroundColor $look[1]
+            Write-ModNotes $base $mods '       '
+            continue
+        }
+        $on = -1
+        for ($j = 0; $j -lt $g.Count; $j++) { if ($g[$j].State -ne 'available') { $on = $j; break } }
+        $mark = if ($on -ge 0) { '   [' + (L 'menu_using' ('{0}{1}' -f ($gi + 1), [char](65 + $on))) + ']' } else { '' }
+        Write-Host (' {0,2}) {1}{2}{3}' -f ($gi + 1), $base.Title, $flags, $mark) -ForegroundColor $(if ($on -ge 0) { 'Green' } else { 'White' })
+        for ($j = 0; $j -lt $g.Count; $j++) {
+            $m = $g[$j]
+            $look = Get-StateLook $m
+            $name = if ($j -eq 0) { $m.Title } elseif ($m.Title.StartsWith($base.Title + '-')) { $m.Title.Substring($base.Title.Length + 1) } else { $m.Title }
+            $rt = if ($m.Retired) { '   (' + (L 'tag_retired') + ')' } else { '' }
+            Write-Host ('      {0}  {1} {2}{3}' -f [char](65 + $j), (Format-Pad $look[0] $labelWidth), $name, $rt) -ForegroundColor $look[1]
+            Write-ModNotes $m $mods '            '
+        }
+    }
+}
+
+function Resolve-Pick([string]$Tok, $groups) {
+    # "4", "4b", "4B!" -> @{ Mod; Group; Yes; Err }. Mod is $null when a group with options was named without a letter.
+    if ($Tok -notmatch '^(\d+)([A-Za-z])?(!)?$') { return @{ Err = 'unknown_choice' } }
+    $n = [int]$Matches[1]; $letter = $Matches[2]; $yes = [bool]$Matches[3]
+    if ($n -lt 1 -or $n -gt $groups.Count) { return @{ Err = 'no_such_mod' } }
+    $g = @($groups[$n - 1])
+    if ($letter) {
+        $j = [int][char]$letter.ToUpper() - 65
+        if ($j -lt 0 -or $j -ge $g.Count) { return @{ Err = 'no_such_mod' } }
+        return @{ Mod = $g[$j]; Group = $g; Yes = $yes; No = $n }
+    }
+    if ($g.Count -eq 1) { return @{ Mod = $g[0]; Group = $g; Yes = $yes; No = $n } }
+    return @{ Mod = $null; Group = $g; Yes = $yes; No = $n }
+}
+
+function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
+    # install it (or switch to it from its other version), repair it; with -Toggle an installed pick is removed
+    if ($m.Retired) { Invoke-Safely { Remove-One $m }; return }
+    switch ($m.State) {
+        'available' {
+            $sibling = Get-InstalledSibling $m $mods
+            if ($sibling) { Invoke-Safely { Switch-One $sibling $m -Yes:$Yes } } else { Invoke-Safely { Install-One $m -Yes:$Yes } }
+        }
+        'installed' { if ($Toggle) { Invoke-Safely { Remove-One $m } } else { Write-Host (L 'multi_already' $m.Title) -ForegroundColor DarkGray } }
+        'broken' {
+            if ($Yes) { Invoke-Safely { Reinstall-One $m -Yes } ; return }
+            $a = "$(Read-Host (L 'prompt_broken' $m.Title))".Trim()
+            if ($a -match '^r$') { Invoke-Safely { Reinstall-One $m } }
+            elseif ($a -match '^x$') { Invoke-Safely { Remove-One $m } }
+        }
+    }
+}
+
 try {
 while ($true) {
     $mods = @(Get-ModList)
     $running = [bool](Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)
     Write-Host ''
-    foreach ($l in $banner) { Write-Host $l -ForegroundColor Magenta }
+    Write-Banner
     Write-Host ('   ' + (L 'tagline')) -ForegroundColor DarkGray
     Write-Host ('   ' + (L 'game_path' $cfg.GamePath)) -ForegroundColor DarkGray
     if ($running) { Write-Host (L 'game_running') -ForegroundColor Yellow }
     Write-Host ''
-    $lastTier = $null
-    for ($i = 0; $i -lt $mods.Count; $i++) {
-        $m = $mods[$i]
-        $tier = Get-Tier $m.Order
-        if ($tier -ne $lastTier) { Write-Host ''; Write-Host (Format-Rule (L $tier)) -ForegroundColor DarkCyan; $lastTier = $tier }
-        if ($m.Retired) { $label = L 'label_installed'; $color = 'DarkYellow' }
-        else { switch ($m.State) {
-            'installed' { $label = L 'label_installed'; $color = 'Green' }
-            'broken'    { if ($m.UpdateOnly) { $label = L 'label_update'; $color = 'Cyan' } else { $label = L 'label_broken'; $color = 'Yellow' } }
-            default     { $label = L 'label_available'; $color = 'Gray' }
-        } }
-        $label = Format-Pad $label $labelWidth
-        $suffix = if ($m.VariantOf) { '   (' + (L 'tag_option' (Get-Title $m.VariantOf)) + ')' } else { '' }
-        if ($m.OptIn) { $suffix += '   (' + (L 'tag_optin') + ')' }
-        if ($m.Retired) { $suffix = '   (' + (L 'tag_retired') + ')' }
-        Write-Host (' {0,2}) {1} {2}{3}' -f ($i + 1), $label, $m.Title, $suffix) -ForegroundColor $color
-        $sibling = if ($m.State -eq 'available') { Get-InstalledSibling $m $mods } else { $null }
-        if ($m.Retired) {
-            $hint = if ($m.VariantOf) { L 'retired_hint_variant' (Get-Title $m.VariantOf) } else { L 'retired_hint' }
-            Write-Host ('       ' + $hint) -ForegroundColor DarkYellow
-        } elseif ($sibling) {
-            Write-Host ('       ' + (L 'alt_hint' $sibling.Title)) -ForegroundColor DarkGray
-        } elseif ($m.State -eq 'broken') {
-            $n = @($m.Problems).Count
-            if ($m.UpdateOnly) { Write-Host ('       ' + (L 'n_updated' $n)) -ForegroundColor Cyan }
-            else { Write-Host ('       ' + (L 'n_undone' $n)) -ForegroundColor Yellow }
-        }
-        if ($m.Description -and -not $m.Retired) { Write-Host ('       ' + $m.Description) -ForegroundColor DarkGray }
-    }
+    $groups = Get-MenuGroups $mods
+    Write-ModList $groups $mods
     $brokenCount = @($mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired }).Count
     Write-Host ''
     Write-Host ('  ' + (L 'legend_number'))
@@ -611,44 +710,36 @@ while ($true) {
     $choice = $choice.Trim()
     if ($choice -match '^(q|quit|exit)$') { break }
 
-    if ($choice -match '^\d+!?(\s*[,\s]\s*\d+!?)*$' -and $choice -notmatch '^\d+$') {
-        # a list: "1, 3, 9" installs each (or switches to it, or repairs it); a ! after a number skips its question.
-        # Already-installed picks are left alone, so a list never removes anything.
-        $groups = @{}
+    if ($choice -match '^\d+[A-Za-z]?!?(\s*[,\s]\s*\d+[A-Za-z]?!?)+$') {
+        # a list: "1A, 3, 9!" installs each (or switches to it, or repairs it); a ! after one skips its question.
+        # A list never removes anything; a mod with options named without a letter means the one in use, else A.
+        $seen = @{}
         foreach ($tok in @($choice -split '[,\s]+' | Where-Object { $_ })) {
-            $n = [int]($tok.TrimEnd('!'))
-            $yes = $tok.EndsWith('!')
-            if ($n -lt 1 -or $n -gt $mods.Count) { Write-Host "$n`: $(L 'no_such_mod')" -ForegroundColor Yellow; continue }
-            $m = $mods[$n - 1]
+            $r = Resolve-Pick $tok $groups
+            if ($r.Err) { Write-Host "$tok`: $(L $r.Err)" -ForegroundColor Yellow; continue }
+            $m = $r.Mod
+            if (-not $m) { $m = @($r.Group | Where-Object { $_.State -ne 'available' })[0]; if (-not $m) { $m = $r.Group[0] } }
             if ($m.Retired) { continue }
-            if ($groups.ContainsKey($m.Group)) { Write-Host (L 'multi_same_group' $m.Title) -ForegroundColor Yellow; continue }
-            $groups[$m.Group] = $true
-            switch ($m.State) {
-                'available' {
-                    $sibling = Get-InstalledSibling $m $mods
-                    if ($sibling) { Invoke-Safely { Switch-One $sibling $m -Yes:$yes } } else { Invoke-Safely { Install-One $m -Yes:$yes } }
-                }
-                'installed' { Write-Host (L 'multi_already' $m.Title) -ForegroundColor DarkGray }
-                'broken' { Invoke-Safely { Reinstall-One $m -Yes:$yes } }
-            }
+            if ($seen.ContainsKey($m.Group)) { Write-Host (L 'multi_same_group' $m.Title) -ForegroundColor Yellow; continue }
+            $seen[$m.Group] = $true
+            Invoke-Pick $m $mods -Yes:$r.Yes
         }
-    } elseif ($choice -match '^\d+$') {
-        $n = [int]$choice
-        if ($n -lt 1 -or $n -gt $mods.Count) { Write-Host (L 'no_such_mod') -ForegroundColor Yellow; continue }
-        $m = $mods[$n - 1]
-        if ($m.Retired) { Invoke-Safely { Remove-One $m }; continue }
-        switch ($m.State) {
-            'available' {
-                $sibling = Get-InstalledSibling $m $mods
-                if ($sibling) { Invoke-Safely { Switch-One $sibling $m } } else { Invoke-Safely { Install-One $m } }
-            }
-            'installed' { Invoke-Safely { Remove-One $m } }
-            'broken' {
-                $a = "$(Read-Host (L 'prompt_broken' $m.Title))".Trim()
-                if ($a -match '^r$') { Invoke-Safely { Reinstall-One $m } }
-                elseif ($a -match '^x$') { Invoke-Safely { Remove-One $m } }
-            }
+    } elseif ($choice -match '^\d+[A-Za-z]?!?$') {
+        $r = Resolve-Pick $choice $groups
+        if ($r.Err) { Write-Host (L $r.Err) -ForegroundColor Yellow; continue }
+        $m = $r.Mod
+        if (-not $m) {
+            # a mod with options: ask which one (X removes the one in use)
+            $letters = (0..($r.Group.Count - 1) | ForEach-Object { [string][char](65 + $_) }) -join '/'
+            $a = "$(Read-Host (L 'pick_option' (Get-Title $r.Group[0].Name) $letters))".Trim()
+            if (-not $a) { continue }
+            $inUse = @($r.Group | Where-Object { $_.State -ne 'available' })[0]
+            if ($a -match '^x$') { if ($inUse) { Invoke-Safely { Remove-One $inUse } }; continue }
+            $r2 = Resolve-Pick ("{0}{1}" -f $r.No, $a.TrimEnd('!')) $groups
+            if ($r2.Err -or -not $r2.Mod) { Write-Host (L 'no_such_mod') -ForegroundColor Yellow; continue }
+            $m = $r2.Mod
         }
+        Invoke-Pick $m $mods -Yes:$r.Yes -Toggle:(-not $r.Yes)
     } elseif ($choice -match '^a!?$') {
         $yes = $choice -match '!'
         # skips variants, opt-ins, and anything whose other version is already in

@@ -77,7 +77,7 @@
   "alt_hint": "alternatywa dla {0} (zainstalowany): wybierz, żeby przełączyć",
   "n_updated": "plików zmienionych w modzie od instalacji: {0}",
   "n_undone": "plików cofniętych przez naprawę lub aktualizację gry: {0}",
-  "legend_number": "numer = zainstaluj / usuń / reinstaluj tego moda",
+  "legend_number": "numer = zainstaluj / usuń / przeinstaluj moda;  1B = opcja B moda 1",
   "legend_all": "A = zainstaluj wszystkie brakujące (bez opcji)    A! = to samo, bez pytań    U = usuń wszystkie    Q = wyjście",
   "legend_profiles": "P = profile (everything / online / performance / known-good / vanilla / silver)    K = powrót do known-good",
   "legend_theme": "T = następny motyw ładowania (teraz: {0})",
@@ -102,7 +102,7 @@
     "VCCC-LoadingScreens": "Jedenaście tematycznych filmów ładowania z ujęć klubu, do tego porady (T wybiera motyw).",
     "VCCC-MenuMusic-Phonk": "Drift phonk vibecheck w menu startowym (autorski; gra płynnie go wycisza po wybraniu Kontynuuj).",
     "VCCC-MenuMusic-Trance": "Motyw synth-trance vibecheck w menu startowym (autorski; cichnie po wybraniu Kontynuuj).",
-    "VCCC-Minimap": "Minimapa vibecheckGPS: wysoka i półprzezroczysta, oddalona, żeby mapa była ostra, biali gracze, cienka czarna ramka z różowymi błyskami i neonem przy otwartym ForzaLink.",
+    "VCCC-Minimap": "Minimapa vibecheckGPS: monochromatyczny wygląd GPS, różowe strzałki znajomych w wężyku konwoju, zoom od prędkości, ForzaLink w mapie.",
     "VCCC-Minimap-NorthUp": "Ta sama minimapa z północą zawsze u góry.",
     "VCCC-NameTags": "Dyskretniejsze nicki tuż nad autami: 45% przezroczystości, o połowę mniejsze, w trybie swobodnym tylko nazwa; długie nazwy się zmniejszają.",
     "VCCC-SkillHUD": "Łańcuch umiejętności po lewej, w stylu feedu: stoi w miejscu i zmienia się płynnie.",
@@ -128,5 +128,7 @@
   ],
   "legend_list": "1, 3, 9 = zainstaluj kilka naraz; 9! = bez pytań dla tego (1!, 3!, 9! = wcale)",
   "multi_already": "{0} jest już zainstalowany.",
-  "multi_same_group": "{0} pominięty: inna jego wersja jest wcześniej na liście."
+  "multi_same_group": "{0} pominięty: inna jego wersja jest wcześniej na liście.",
+  "menu_using": "używa {0}",
+  "pick_option": "{0}: który? {1} (X = usuń, Enter = anuluj)"
 }
