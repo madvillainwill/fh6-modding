@@ -33,7 +33,7 @@ EDITS = [
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--src', default='UI_39_region.zip')
+    ap.add_argument('--src', default='UI_41_crisp.zip')
     a = ap.parse_args()
     os.makedirs(W, exist_ok=True)
     zf = os.path.join(B, a.src)

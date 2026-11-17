@@ -1,4 +1,4 @@
-"""Minimap build 40 (option VCCC-Minimap-CarSprite): build 39 plus a GTA-style car sprite for you at close zoom.
+"""Minimap build 40 (option VCCC-Minimap-CarSprite): now on build 41 (dark glass, no stretch) plus a GTA-style car sprite for you at close zoom.
 
 - Your arrow stays exactly as in 39 and always shows (so you can't vanish); the sprite (tools/make_car_sprite.py:
   top-down, cel-shaded, monochrome with a pink stripe) is drawn on top of it while the map is zoomed in, i.e. at
@@ -23,14 +23,15 @@ import make_minimap_34 as m34  # noqa: E402
 import make_minimap_35 as m35  # noqa: E402
 import make_minimap_37 as m37  # noqa: E402
 import make_minimap_39 as m39  # noqa: E402
+import make_minimap_41 as m41  # noqa: E402
 
 B = m34.B
 W = os.path.join(ROOT, 'work', 'minimap-edit', 'b40')
 SRC, DST = 'UI_36base_wide.zip', 'UI_40_carsprite.zip'
 MOD = os.path.join(ROOT, 'mods', 'VCCC-Minimap-CarSprite')
 S12 = ' ' * 12
-SPRITE = 0.55            # vs the stock 4x4 icon size (your arrow is 0.35)
-RANGE = (860, 900)       # fully shown up to 860, gone by 900
+SPRITE = 0.55 * m41.COMP # vs the stock 4x4 icon size, compensated for the further camera
+RANGE = (1040, 1090)     # fully shown up to 1040, gone by 1090 (build 41 camera: 950 slow -> 1150 fast)
 
 
 def vehicles(t):
@@ -55,11 +56,13 @@ def vehicles(t):
 
 
 def main():
-    m35.YOU, m35.FRIEND, m35.OTHER = m37.YOU, 0.4, 0.25
+    m35.YOU, m35.FRIEND, m35.OTHER = m37.YOU * m41.COMP, 0.4 * m41.COMP, 0.25 * m41.COMP
+    m37.YOU = m37.YOU * m41.COMP
+    m37.FRIEND_ARROW = m37.YOU * 0.75
     os.makedirs(W, exist_ok=True)
     zf = os.path.join(B, SRC)
     args = []
-    for entry, fn in [(m34.ENTRY, m39.hud), (m34.VEH, vehicles)] + [(e, m39.roads_fn(o, al)) for e, o, al in m39.ROADS]:
+    for entry, fn in [(m34.ENTRY, m41.hud), (m34.VEH, vehicles), (m41.BRIO, m41.brio)] + [(e, m39.roads_fn(o, al)) for e, o, al in m39.ROADS]:
         p = os.path.join(W, entry.split('/')[-1])
         open(p, 'wb').write(m34.rewrite(zf, entry, fn))
         args.append(f'{entry}={p}')
