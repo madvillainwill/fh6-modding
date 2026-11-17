@@ -80,3 +80,5 @@ Copy it over the mod's file, then press **F** in `Install-Mods.cmd` (the menu sh
 Copy-Item .\builds\minimap\UI_06_tall.zip .\mods\VCCC-Minimap\mediapc\UI.zip -Force
 ```
 Rolling back works the same way, using any earlier build. When a build is confirmed in game, mark it ✅ here and tag the commit `minimap-NN-name-good`.
+| `UI_31_mono.zip` | 30 | 🧪 staged | Catch-all player icon group (every human car that is not you, any state except hide & seek / eliminator / infected / copter), so players stop popping; overlay colours (flash, chase, active LINK/CHAT outline silver-white E8EBEF, pink only on the GPS tag); camera 1360 -> 1800. `tools\make_minimap_31.py` | — | |
+| `UI_31n_mono_northup.zip` | 30n | 🧪 staged | 31 with north up. | — | |

@@ -1,0 +1,117 @@
+"""Minimap build 31: build 30 with reliable player dots, the vibecheckGPS overlay's colours, and a bit further out.
+
+- Players: one extra catch-all icon group draws every human-driven car that isn't you (normal, remote, other shard,
+  other universe) in any state except hide & seek / eliminator / infected-style modes, where hiding is the game.
+  The stock groups only drew players in a list of known states, so dots popped in and out as states flickered.
+- Colours like the overlay: monochrome accents (activation flash, neon chase and the active LINK / CHAT outline go
+  silver-white); the pink stays only on the GPS tag.
+- Camera distance 1360 -> 1800 (a bit further out, so the map art is sharper).
+
+python -I tools/make_minimap_31.py
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import make_minimap_29 as m29  # noqa: E402
+import make_minimap_30 as m30  # noqa: E402
+
+B = m29.B
+W = os.path.join(ROOT, 'work', 'minimap-edit', 'b31')
+JOBS = [('UI_27_sleek.zip', 'UI_31_mono.zip'), ('UI_27n_sleek_northup.zip', 'UI_31n_mono_northup.zip')]
+MONO = 'E8EBEF'
+
+CATCH_ALL = '''
+    <!-- VCCC 31: catch-all so other players never drop off the map when their state flickers -->
+    <Group name="vccc_vehicle_player_any">
+        <Symbolizer type="icon" sort_order="179" >
+            <TransformScale order="100" resource_key="vccc_remote_border_size"/>
+            <TransformViewOrientation />
+            <TransformIconPosition order="10000"/>
+            <AtlasSlots resource_key="remote_player_plain_atlas_slots" />
+            <Texture resource_key="atlas_texture" />
+            <AtlasPos resource_key="remote_player_plain_pos"/>
+            <ColourPrimary resource_key="vccc_remote_border_colour" />
+            <ColourSecondary resource_key="vccc_remote_border_colour" />
+        </Symbolizer>
+        <Symbolizer type="icon" sort_order="180" >
+            <TransformScale order="100" resource_key="remote_player_plain_dynamic_size"/>
+            <TransformViewOrientation />
+            <TransformIconPosition order="10000"/>
+            <AtlasSlots resource_key="remote_player_plain_atlas_slots" />
+            <Texture resource_key="atlas_texture" />
+            <AtlasPos resource_key="remote_player_plain_pos"/>
+            <ColourPrimary resource_key="colour_player_remote_plain" />
+            <ColourSecondary resource_key="colour_player_remote_plain" />
+        </Symbolizer>
+        <AndFilter>
+            <Filter tag="car_controller_state" value="human" />
+            <OrFilter>
+                <Filter tag="type" value="vehicle" />
+                <Filter tag="type" value="vehicle_player_remote" />
+                <Filter tag="type" value="vehicle_out_of_shard" />
+                <Filter tag="type" value="vehicle_out_of_universe" />
+            </OrFilter>
+            <NotFilter tag="game_state" value="hide_seek" />
+            <NotFilter tag="game_state" value="eliminator" />
+            <NotFilter tag="game_state" value="infected" />
+            <NotFilter tag="game_state" value="team_infected" />
+            <NotFilter tag="game_state" value="copter_mode" />
+        </AndFilter>
+    </Group>
+'''
+
+
+def vehicles31(t, you):
+    t = m29.vehicles(t, you)
+    anchor = '    <Group name="vccc_vehicle_player_other_shard">'
+    if t.count(anchor) != 1:
+        raise SystemExit('other-shard group not found')
+    return t.replace(anchor, CATCH_ALL.lstrip('\n') + '\n' + anchor)
+
+
+def mono(t):
+    """Overlay colours: accents silver-white; the GPS tag keeps its pink."""
+    def recolour(seg):
+        return seg.replace('FF2BD6', MONO)
+    # flash + chase grids
+    for name in ('VCCC_Flash', 'VCCC_Chase'):
+        i = t.index(f'<Grid x:Name="{name}"')
+        j = t.index('\n                    </Grid>\n', i) + len('\n                    </Grid>\n')
+        t = t[:i] + recolour(t[i:j]) + t[j:]
+    # chase styles (comet colours live in the elements; styles only move) and the active LINK / CHAT outline
+    n = t.count('Value="#FFFF2BD6"/> <!-- VCCC 28: hot pink while active -->')
+    if n != 2:
+        raise SystemExit(f'active outline setters: {n}')
+    t = t.replace('Value="#FFFF2BD6"/> <!-- VCCC 28: hot pink while active -->', f'Value="#FF{MONO}"/> <!-- VCCC 31: silver-white while active (28: hot pink) -->')
+    return t
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--distance', type=float, default=1800)
+    a31 = ap.parse_args()
+    a = argparse.Namespace(width=442, height=560, opacity=0.7, you=13, fov=30, elevation=89,
+                           distance=a31.distance, backdrop='#F2050508')
+    os.makedirs(W, exist_ok=True)
+    for src, dst in JOBS:
+        zf = os.path.join(B, src)
+        args = []
+        for entry, fn in ((m29.ENTRY, lambda s: mono(m30.forzalink(m30.edits30(m29.anna(s, a), a)))),
+                          (m29.VEH, lambda s: vehicles31(s, a.you)), (m30.SHARED, m30.keep_icons_hidden)):
+            p = os.path.join(W, dst + '__' + entry.split('/')[-1])
+            open(p, 'wb').write(m29.rewrite(zf, entry, fn))
+            args.append(f'{entry}={p}')
+        r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'fzip_repack.py'), zf, os.path.join(B, dst)] + args,
+                           capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(f'repack failed {dst}:\n{r.stdout}\n{r.stderr}')
+        print(f'{dst}: parse OK, {r.stdout.strip().splitlines()[-1]}')
+
+
+if __name__ == '__main__':
+    main()
