@@ -1,0 +1,130 @@
+<Page xmlns:local="clr-namespace:ForzaUI"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:System="clr-namespace:System;assembly=mscorlib"
+      x:Class="ForzaUI.A_LiveryPaintSelect"
+      mc:Ignorable="d"
+      Style="{StaticResource A_Style_Page_Generic}"
+      DataContext="{Binding RelativeSource={RelativeSource Self}}">
+
+    <Page.Resources>
+        <System:String x:Key="A_String_AdvancedSupport">+</System:String>
+        <Style x:Key="A_Style_ContentControl_LiveryPaintSelect_ContainerStyle"
+               TargetType="ContentControl"
+               BasedOn="{StaticResource H_Style_ContentControl_UpgradeGrid_ContainerStyle}">
+            <Setter Property="DynamicData.Data">
+                <Setter.Value>
+                    <DynamicDataSource>
+                        <DynamicDataItem Name="ItemBackgroundStyle" DataType="Style" Value="{StaticResource H_Style_Container_UpgradeGrid_Tile_Dark}" />
+                    </DynamicDataSource>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="A_DataTemplate_LiveryPaintItemData">
+            <Grid>
+                <local:FZMaterial x:Name="IconShadow"
+                                  ImageSource="{Binding IconPath}"
+                                  Color="#80000000"
+                                  Preset="{FZMaterialPresetAlphaOnly}"
+                                  Margin="14,14,6,6" />
+                <local:FZMaterial ImageSource="{Binding IconPath}"
+                                  Color="{StaticResource H_Color_Primary_White}"
+                                  Preset="{FZMaterialPresetAlphaOnly}"
+                                  Margin="10" />
+                <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_HorizonA}"
+                                CapHeight="24"
+                                Text="{Binding Source={StaticResource A_String_AdvancedSupport}}"
+                                Color="{StaticResource H_Color_Primary_White}"
+                                Margin="5,7"
+                                AlignToCapAndBaseLines="True"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Visibility="{Binding SupportsSubgroups, Converter={StaticResource A_FZBooleanToVisibilityConverter}}" />
+            </Grid> 
+        </DataTemplate>
+      
+      <System:Double x:Key="PaintIconSize">156</System:Double> <!-- 152 + margin--> 
+
+        <MappingConverter x:Key="A_Map_ToggleEnabledToAlignment" Default="Right">
+            <MappingConverterEntry Key="{StaticResource A_Boolean_False}" Value="Left"/>
+        </MappingConverter>
+
+        <MappingConverter x:Key="A_Map_ToggleEnabledToColor" Default="{StaticResource H_Color_Primary_Pink}">
+            <MappingConverterEntry Key="{StaticResource A_Boolean_False}" Value="{StaticResource H_Color_Primary_White}"/>
+        </MappingConverter>
+
+    </Page.Resources>
+
+    <local:UIPageTransitionManager.TransitionManager>
+        <local:UIPageTransitionManager Preset="{StaticResource A_UIPageTransitionManagerPreset_Menu}" />
+    </local:UIPageTransitionManager.TransitionManager>
+
+    <Grid>
+        <!-- Bars -->
+        <ContentControl x:Name="BottomBar"
+                        Style="{StaticResource A_Style_ButtonBar}">
+            <local:ControllerButtonPanel x:Name="PART_HelpPanel"
+                                         Style="{StaticResource A_Style_ControllerButtonPanel_Default}">
+                <local:ControllerButtonControl Button="A"
+                                               Description="{local:Loc HelpButtons.IDS_Select}" />
+                <local:ControllerButtonControl Button="B"
+                                               Description="{local:Loc HelpButtons.IDS_Back}" />
+                <local:ControllerButtonControl Button="Back"
+                                               Description="{local:Loc HelpButtons.IDS_Save}" />
+            </local:ControllerButtonPanel>
+        </ContentControl>
+
+        <Border x:Name="PART_LayoutRoot"
+                Style="{StaticResource A_Style_Border_ScenePadding_TiledScene}">
+            <Grid Margin ="24,26,0,0">            
+                <StackPanel Style="{StaticResource A_Style_FrameworkElement_DefaultTransition_0}">  
+                    <local:RoutedEventCommand x:Name="ButtonBarDisableMouseCursorMovement"
+                                              RoutedEvent="UIElement.MouseEnter"
+                                              Command="{Binding AdvancedCameraControl.DisableMouseCamera,RelativeSource={RelativeSource AncestorType=Page}}" />
+                    <local:RoutedEventCommand x:Name="ButtonBarEnableMouseCursorMovement"
+                                              RoutedEvent="UIElement.MouseLeave"
+                                              Command="{Binding AdvancedCameraControl.EnableMouseCamera,RelativeSource={RelativeSource AncestorType=Page}}" />
+
+                    <local:FZMaterial Style="{StaticResource H_Style_Container_ScreenTitle}"
+                                      x:Name="MenuHeader"
+                                      Color="{StaticResource H_Color_Primary_Black}"
+                                      HorizontalAlignment="Left"
+                                      Width="464"
+                                      VerticalAlignment="Bottom"
+                                      Margin="0,0,0,12"
+                                      Visibility="{Binding Text, ElementName=Textblock_Title, Converter={StaticResource A_StringVisConverter}}">
+                        <local:FZTextBlock Style="{StaticResource H_Style_Text_ScreenTitle}"
+                                           Text="{Binding SelectedItem.ItemName, ElementName=PART_ItemsSelector_PaintMenu}"
+                                           Color="{StaticResource H_Color_Primary_White}"
+                                           CapHeight="18"
+                                           Margin="24,0,24,0"
+                                           HorizontalAlignment="Left"
+                                           Focusable="False"/>
+                    </local:FZMaterial>
+                    <local:WrapListBox x:Name="PART_ItemsSelector_PaintMenu"
+                                       Style="{StaticResource H_Style_UpgradeGrid_Square_3x3}"
+                                       ItemContainerStyle="{StaticResource A_Style_ContentControl_LiveryPaintSelect_ContainerStyle}"
+                                       ItemTemplate="{StaticResource A_DataTemplate_LiveryPaintItemData}"
+                                       ItemsSource="{Binding PaintMenuCollection}"
+                                       ItemWidth="{StaticResource PaintIconSize}"
+                                       ItemHeight="{StaticResource PaintIconSize}"
+                                       ScrollOrientation="Vertical"
+                                       HorizontalAlignment="Left"
+                                       SelectedIndex="0"
+                                       local:RoutedEventCommand.Action="{Binding ElementName=ButtonBarDisableMouseCursorMovement}"
+                                       local:RoutedEventCommand.Action2="{Binding ElementName=ButtonBarEnableMouseCursorMovement}"/>
+                
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Style="{StaticResource A_Style_Border_ScenePadding_Opus}"
+                Padding="72,48">
+            <Control Style="{StaticResource H_Style_CameraControl}"/>
+        </Border>
+
+    </Grid>
+</Page>
