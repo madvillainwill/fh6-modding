@@ -114,7 +114,8 @@
     "VCCC-Splash": "Screeny klubu jako obrazy startowe zamiast oryginalnej grafiki.",
     "VCCC-MapHD": "Ostrzejsza minimapa: mapa z gry powiększona 2x jako dodatkowa warstwa szczegółów (ok. 540 MB, budowana lokalnie).",
     "VCCC-Minimap-Hidden": "Minimapa z niewidoczną mapą (pasek LINK zostaje), by jej miejsce zajęła nakładka vibecheckGPS w SimHub.",
-    "VCCC-Minimap-Classic": "Build 35, ostatnia minimapa sprawdzona w grze: bezpieczny powrót, gdy nowsza wersja sprawia problemy."
+    "VCCC-Minimap-Classic": "Build 35, ostatnia minimapa sprawdzona w grze: bezpieczny powrót, gdy nowsza wersja sprawia problemy.",
+    "VCCC-Minimap-CarSprite": "Wersja testowa: zwykła minimapa plus auto z góry w stylu GTA przy małej prędkości; przy dużej strzałka."
   },
   "tip_label": "PORADA VIBECHECK",
   "tips": [

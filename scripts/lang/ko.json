@@ -114,7 +114,8 @@
     "VCCC-Splash": "시작 스플래시 이미지를 기본 아트 대신 클럽 스크린샷으로.",
     "VCCC-MapHD": "더 선명한 미니맵: 게임 지도를 2배 업스케일한 추가 디테일 레이어 (약 540 MB, 로컬에서 생성).",
     "VCCC-Minimap-Hidden": "지도만 보이지 않는 미니맵 (LINK 줄은 유지). 그 자리에 SimHub의 vibecheckGPS 오버레이를 띄웁니다.",
-    "VCCC-Minimap-Classic": "빌드 35, 게임에서 마지막으로 확인된 미니맵: 새 빌드에 문제가 있을 때 안전하게 되돌릴 수 있습니다."
+    "VCCC-Minimap-Classic": "빌드 35, 게임에서 마지막으로 확인된 미니맵: 새 빌드에 문제가 있을 때 안전하게 되돌릴 수 있습니다.",
+    "VCCC-Minimap-CarSprite": "체험판: 기본 미니맵에 저속에서는 GTA 스타일의 위에서 본 자동차, 고속에서는 화살표."
   },
   "tip_label": "VIBECHECK 팁",
   "tips": [

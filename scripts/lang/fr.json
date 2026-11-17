@@ -114,7 +114,8 @@
     "VCCC-Splash": "Captures du club comme images de lancement à la place de l'illustration d'origine.",
     "VCCC-MapHD": "Mini-carte plus nette : la carte du jeu agrandie 2x en couche de détail supplémentaire (environ 540 Mo, générée localement).",
     "VCCC-Minimap-Hidden": "Minicarte avec la carte invisible (la rangée LINK reste), pour que l'overlay vibecheckGPS dans SimHub prenne sa place.",
-    "VCCC-Minimap-Classic": "Build 35, la dernière minicarte validée en jeu : le repli sûr si une version plus récente pose problème."
+    "VCCC-Minimap-Classic": "Build 35, la dernière minicarte validée en jeu : le repli sûr si une version plus récente pose problème.",
+    "VCCC-Minimap-CarSprite": "Version d'essai : la minicarte normale plus une voiture vue de dessus façon GTA à basse vitesse ; ta flèche à haute vitesse."
   },
   "tip_label": "ASTUCE VIBECHECK",
   "tips": [
