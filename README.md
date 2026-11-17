@@ -42,7 +42,7 @@ Picking one version of a mod (`2B`, preview first):
 </details>
 
 ## What you get
-- **A minimap that looks like a real GPS.** Monochrome with hot pink as the only accent: a boot screen ("ACQUIRING SIGNAL… SIGNAL FOUND") every time it comes up, a signal chip, a square N, sharp corner brackets. Friends and convoy are small hot-pink arrows, so a convoy reads as a snake; everyone else is a small grey pellet. It zooms out with speed, keeps showing players in estates, and ForzaLink messages pop up inside the map as alert cards with the sender's name. Sized for a HUD scale around 66%.
+- **A minimap that looks like a real GPS.** Monochrome with hot pink as the only accent: a boot screen ("ACQUIRING SIGNAL… SIGNAL FOUND") every time it comes up, a signal chip, a square N, sharp corner brackets, NOW ENTERING on region changes, ROUTE SET when you drop a waypoint, undiscovered roads in pink. Friends and convoy are small hot-pink arrows, so a convoy reads as a snake; everyone else is a small grey pellet. It zooms out with speed, keeps showing players in estates, and ForzaLink messages pop up inside the map as alert cards with the sender's name. Sized for a HUD scale around 66%.
 - **Dark menus that don't burn your eyes,** with an option that tones down the bright picture tiles too.
 - **Loading screens worth looking at.** Eleven themed videos cut from the club's own screenshots (snow runs, golden hour, sakura, neon nights, tandem trains, the FH5 days), the vibecheck mascot in the corner, tips that are actually useful, and none of the "favourite radio station" filler.
 - **Start screen with its own music.** Pick an original drift phonk beat or a synth-trance theme (or silence). It's the game's own menu-music slot, so it fades out by itself when you hit Continue.
@@ -87,12 +87,14 @@ Same order as the menu. Mods with versions show them underneath as A, B, C; pick
 </details>
 
 <details>
-<summary><b>2 · vibecheckGPS minimap</b> (A Standard · B Hidden · C NorthUp · D Silver)</summary>
+<summary><b>2 · vibecheckGPS minimap</b> (Standard · CarSprite · Classic · Hidden · NorthUp · Silver)</summary>
 
-- **A Standard:** the GPS-style minimap described above.
-- **B Hidden:** the map itself invisible (LINK row stays), for the vibecheckGPS overlay in SimHub.
-- **C NorthUp:** same map, north always up.
-- **D Silver:** same map with a silver tag.
+- **Standard:** the GPS-style minimap described above, plus a NOW ENTERING strip on region changes, a ROUTE SET chip, and undiscovered roads in hot pink (minimap and pause map).
+- **CarSprite** (try-it): the same, plus a GTA-style top-down car for you at lower speeds; your arrow when speed zoom pulls out.
+- **Classic:** build 35, the last one confirmed in game: the one-key fallback.
+- **Hidden:** the map itself invisible (LINK row stays), for the vibecheckGPS overlay in SimHub.
+- **NorthUp:** same map, north always up.
+- **Silver:** same map with a silver tag.
 - Plus **VCCC-CarArrow** (your arrow as a sharp white arrow) and opt-in **VCCC-MapHD** (experimental sharper map art, built locally).
 </details>
 
@@ -114,6 +116,7 @@ Same order as the menu. Mods with versions show them underneath as A, B, C; pick
 <summary><b>QoL and extras</b>: boot, music, HUD, name tags, start and loading screens</summary>
 
 - **VCCC-FastBoot:** skips the black-screen wait on boot (DLL).
+- **VCCC-QuickMenus** (opt-in): menu transitions at about 40% of their stock time.
 - **VCCC-QuietStart:** no start-screen music. Options **B Phonk** / **C Trance**: our own tracks on the start screen, faded out by the game on Continue.
 - **VCCC-SkillHUD:** the score block as a small feed in the top-left; stays put and cross-fades.
 - **VCCC-NameTags:** name tags right above the cars, half size, see-through, name-only in free roam; long gamertags shrink to fit.
