@@ -82,3 +82,5 @@ Copy-Item .\builds\minimap\UI_06_tall.zip .\mods\VCCC-Minimap\mediapc\UI.zip -Fo
 Rolling back works the same way, using any earlier build. When a build is confirmed in game, mark it ✅ here and tag the commit `minimap-NN-name-good`.
 | `UI_31_mono.zip` | 30 | 🧪 staged | Catch-all player icon group (every human car that is not you, any state except hide & seek / eliminator / infected / copter), so players stop popping; overlay colours (flash, chase, active LINK/CHAT outline silver-white E8EBEF, pink only on the GPS tag); camera 1360 -> 1800. `tools\make_minimap_31.py` | — | |
 | `UI_31n_mono_northup.zip` | 30n | 🧪 staged | 31 with north up. | — | |
+| `UI_32_vanilla_players.zip` | 31 | 🧪 staged | 31 with the STOCK MapIncludeHudVehicles.xml: vanilla shows every player on the minimap, our icon edits (builds 08-31) dropped far ones. Player dots look stock again. `tools\make_minimap_31.py` | — | |
+| `UI_32n_vanilla_players_northup.zip` | 31n | 🧪 staged | 32 with north up. | — | |

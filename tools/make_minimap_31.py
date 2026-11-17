@@ -1,4 +1,5 @@
-"""Minimap build 31: build 30 with reliable player dots, the vibecheckGPS overlay's colours, and a bit further out.
+"""Minimap build 32 (was 31): player icons back to the STOCK MapIncludeHudVehicles.xml, because vanilla shows
+every player reliably and our 212 lines of icon edits dropped far ones. Build 31: build 30 with reliable player dots, the vibecheckGPS overlay's colours, and a bit further out.
 
 - Players: one extra catch-all icon group draws every human-driven car that isn't you (normal, remote, other shard,
   other universe) in any state except hide & seek / eliminator / infected-style modes, where hiding is the game.
@@ -23,7 +24,7 @@ import make_minimap_30 as m30  # noqa: E402
 
 B = m29.B
 W = os.path.join(ROOT, 'work', 'minimap-edit', 'b31')
-JOBS = [('UI_27_sleek.zip', 'UI_31_mono.zip'), ('UI_27n_sleek_northup.zip', 'UI_31n_mono_northup.zip')]
+JOBS = [('UI_27_sleek.zip', 'UI_32_vanilla_players.zip'), ('UI_27n_sleek_northup.zip', 'UI_32n_vanilla_players_northup.zip')]
 MONO = 'E8EBEF'
 
 CATCH_ALL = '''
@@ -102,6 +103,13 @@ def always_on(t):
     return t[:j] + t[j + len(old):]
 
 
+def stock_vehicles():
+    """The game's own MapIncludeHudVehicles.xml (vanilla shows every player; ours dropped far ones)."""
+    import zipfile
+    game = os.environ.get('FH6_GAME', r'E:\XBOX\Forza Horizon 6\Content')
+    return zipfile.ZipFile(os.path.join(game, 'media', 'UI.zip')).read(m29.VEH).decode('utf-8-sig').replace('\r\n', '\n')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--distance', type=float, default=1800)
@@ -113,7 +121,7 @@ def main():
         zf = os.path.join(B, src)
         args = []
         for entry, fn in ((m29.ENTRY, lambda s: always_on(mono(m30.forzalink(m30.edits30(m29.anna(s, a), a))))),
-                          (m29.VEH, lambda s: vehicles31(s, a.you)), (m30.SHARED, m30.keep_icons_hidden)):
+                          (m29.VEH, lambda s: stock_vehicles()), (m30.SHARED, m30.keep_icons_hidden)):
             p = os.path.join(W, dst + '__' + entry.split('/')[-1])
             open(p, 'wb').write(m29.rewrite(zf, entry, fn))
             args.append(f'{entry}={p}')
