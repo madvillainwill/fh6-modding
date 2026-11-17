@@ -313,7 +313,7 @@
                 <local:FZMaterial x:Name="Fader" Color="Black" Opacity="0" IsHitTestVisible="False"/>
                 <local:EventFire x:Name="EventFire" />
             </Grid>
-            <!-- vibecheck: Continue / Options out of the 16:9 scene box, into the real bottom-left corner -->
+            <!-- vibecheck: Continue / Options out of the 16:9 scene box, into the real bottom-left corner (85%, on the bottom edge) -->
             <local:CommonListBox Style="{StaticResource A_Style_ListBox_TextMenu_Default}"
                                      x:Name="PART_List"
                                      Width="396"
@@ -321,8 +321,12 @@
                                      HorizontalAlignment="Left"
                                      ItemContainerStyle="{StaticResource A_Style_ListBoxItem_TextMenu_Default}"
                                      ItemsSource="{Binding BootOptions}"
-                                     Margin="40,0,0,40"
-                                     SelectedIndex="{Binding SelectedIndex, Mode=OneWayToSource}"/>
+                                     Margin="40,0,0,10"
+                                     RenderTransformOrigin="0,1"
+                                     SelectedIndex="{Binding SelectedIndex, Mode=OneWayToSource}">
+                <!-- vibecheck: a bit smaller and down on the bottom edge, so Settings' left column (it opens on top of this page) clears it -->
+                <local:CommonListBox.RenderTransform><ScaleTransform ScaleX="0.85" ScaleY="0.85"/></local:CommonListBox.RenderTransform>
+            </local:CommonListBox>
             <!-- vibecheck: club website, small, bottom centre, clear of the video corner badge -->
             <local:FZTextBlock Text="www.vibecheckcarclub.net" FontFamily="Horizon_D" CapHeight="13" TrackingAdjust="0.08"
                                Color="#B3FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom"
