@@ -695,7 +695,8 @@
                         <Grid Margin="0,8,0,0"
                               HorizontalAlignment="Stretch">
                             <local:WrapListBox Style="{StaticResource H_Style_FullScreenCarousel}"
-                                               ItemTemplate="{StaticResource A_DataTemplate_CarSelectCarouselItem}"
+                                               ItemWidth="249"
+                                               ItemHeight="189"
                                                SelectedItem="{Binding SelectedItem}"
                                                ItemsSource="{Binding Collection}"
                                                SelectionLimitTop="292"
@@ -705,6 +706,11 @@
                                                x:Name="PART_List"
                                                DeferFailedFocusAttempts="False"
                                                local:FocusOnPageFocusGained.SelectorSelectedItem="True">
+                                <local:WrapListBox.ItemTemplate><DataTemplate> <!-- VCCC rows: stock tile, scaled 0.75 -->
+                                    <Decorator Width="332" Height="252" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                        <Decorator.LayoutTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75" /></Decorator.LayoutTransform>
+                                        <ContentControl Content="{Binding}" Focusable="False" ContentTemplate="{StaticResource A_DataTemplate_CarSelectCarouselItem}" />
+                                    </Decorator></DataTemplate></local:WrapListBox.ItemTemplate>
                                 <local:WrapListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem" BasedOn="{StaticResource H_Style_FullScreenCarousel_ContainerStyle}">
                                         <Setter Property="DynamicData.Data">

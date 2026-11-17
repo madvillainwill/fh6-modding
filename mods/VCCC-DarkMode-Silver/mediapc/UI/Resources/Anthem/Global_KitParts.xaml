@@ -1877,7 +1877,7 @@
                         DataType="Style">
             <Style TargetType="local:FZMaterial">
                 <Setter Property="Color"
-                        Value="{Binding (BindingProxy.B), ConverterParameter=color, FallbackValue={StaticResource H_Color_CarClassBadge_Unknown}, RelativeSource={RelativeSource AncestorType=Control}, Converter={CarClassConverter AllowInvalidClassID=True}}" />
+                        Value="#FF4E545C" /> <!-- Silver: class badge steel grey (was the class colour) -->
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding (BindingProxy.B), RelativeSource={RelativeSource AncestorType=Control}}" Value="{StaticResource H_InvalidCarClassRestriction}">
                         <Setter Property="Color"

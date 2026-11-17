@@ -111,17 +111,17 @@
     <Color
         x:Key="A_Color_HighlightGradientB">#FFFC0254</Color>
     <Color
-        x:Key="A_Color_Rarity_Common">#2AA819</Color>
+        x:Key="A_Color_Rarity_Common">#2B2F34</Color>
     <Color
-        x:Key="A_Color_Rarity_Rare">#07ABD1</Color>
+        x:Key="A_Color_Rarity_Rare">#3D4249</Color>
     <Color
-        x:Key="A_Color_Rarity_Epic">#D147EA</Color>
+        x:Key="A_Color_Rarity_Epic">#50565E</Color>
     <Color
-        x:Key="A_Color_Rarity_Legendary">#ED8507</Color>
+        x:Key="A_Color_Rarity_Legendary">#656B74</Color>
     <Color
-        x:Key="A_Color_HorizonEditionGradientA">#FFDF39DC</Color>
+        x:Key="A_Color_HorizonEditionGradientA">#FFA3AAB3</Color>
     <Color
-        x:Key="A_Color_HorizonEditionGradientB">#FF406FFF</Color>
+        x:Key="A_Color_HorizonEditionGradientB">#FF4E545C</Color>
     <Color
         x:Key="A_Color_SeasonalContentGradientA">#FF6214</Color>
     <Color

@@ -59,6 +59,41 @@ def recolour(t):
     return t, done
 
 
+THEME_MONO = {   # car tile bars: rarity strip (white text on top, so dark greys), Forza Edition gradient
+    'A_Color_Rarity_Common': '2B2F34', 'A_Color_Rarity_Rare': '3D4249', 'A_Color_Rarity_Epic': '50565E',
+    'A_Color_Rarity_Legendary': '656B74', 'A_Color_HorizonEditionGradientA': 'FFA3AAB3', 'A_Color_HorizonEditionGradientB': 'FF4E545C',
+}
+
+
+def _rw(rel, fn):
+    p = os.path.join(DST, 'mediapc', 'UI', 'Resources', 'Anthem', rel)
+    raw = open(p, 'rb').read()
+    bom = raw.startswith(b'\xef\xbb\xbf')
+    t = fn(raw.decode('utf-8-sig'))
+    data = (b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8')
+    xml.dom.minidom.parseString(data)
+    open(p, 'wb').write(data)
+
+
+def tiles_mono():
+    """Monochrome car tiles too: rarity and Forza Edition colours (Theme), class badge colour (KitParts) -> greys."""
+    def theme(t):
+        for k, v in THEME_MONO.items():
+            t, n = re.subn(r'(x:Key="' + k + r'">#)[0-9A-Fa-f]{6,8}(</Color>)', r'\g<1>' + v + r'\g<2>', t)
+            if n != 1:
+                raise SystemExit(f'{k}: found {n}')
+        return t
+
+    def kit(t):
+        old = 'Value="{Binding (BindingProxy.B), ConverterParameter=color, FallbackValue={StaticResource H_Color_CarClassBadge_Unknown}, RelativeSource={RelativeSource AncestorType=Control}, Converter={CarClassConverter AllowInvalidClassID=True}}" />'
+        if t.count(old) != 1:
+            raise SystemExit(f'class badge colour: found {t.count(old)}')
+        return t.replace(old, 'Value="#FF4E545C" /> <!-- Silver: class badge steel grey (was the class colour) -->')
+
+    _rw('Global_Theme_Default.xaml', theme)
+    _rw('Global_KitParts.xaml', kit)
+
+
 def main():
     keep = {'README.md', 'mod.json'}
     if os.path.isdir(DST):
@@ -76,6 +111,7 @@ def main():
     data = (b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8')
     xml.dom.minidom.parseString(data)
     open(p, 'wb').write(data)
+    tiles_mono()
     meta = os.path.join(DST, 'mod.json')
     if not os.path.exists(meta):
         json.dump({'order': 10, 'variantOf': 'VCCC-DarkMode', 'title': 'VCCC-DarkMode-Silver',

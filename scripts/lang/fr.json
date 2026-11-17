@@ -107,7 +107,7 @@
     "VCCC-NameTags": "Étiquettes de nom plus discrètes juste au-dessus des voitures : 45 % transparentes, moitié plus petites, nom seul en exploration libre ; les noms longs rétrécissent.",
     "VCCC-SkillHUD": "La chaîne de figures passe à gauche, façon fil d'actu : elle reste en place et fond d'une entrée à l'autre.",
     "VCCC-StartScreenVideo": "Vidéo de bienvenue vibecheck sur l'écran titre, Continuer/Options rangés dans le coin.",
-    "VCCC-DarkMode-Silver": "Monochrome : accents argentés sur verre noir, tuiles assombries. Couleurs de classe et d'équipe conservées.",
+    "VCCC-DarkMode-Silver": "Tout en monochrome : accents argent sur verre noir, tuiles atténuées, barres de rareté et de classe grises ; 4 rangées de voitures.",
     "VCCC-Minimap-Silver": "La même mini-carte en monochrome : étiquette GPS argentée.",
     "VCCC-NameTags-Silver": "Pseudos comme VCCC-NameTags, avec une ligne argentée.",
     "VCCC-LoadingLogo-Silver": "Le logo vibecheck qui tourne, en haut à gauche, disque noir et anneau argenté.",

@@ -107,7 +107,7 @@
     "VCCC-NameTags": "車のすぐ上に控えめなネームタグ：45%透過、半分のサイズ、フリーロームでは名前のみ。長い名前は縮小して収まります。",
     "VCCC-SkillHUD": "スキルチェーンを左の列にフィード風で表示。位置は固定でクロスフェード。",
     "VCCC-StartScreenVideo": "スタート画面に vibecheck のウェルカム動画。「続ける」「オプション」は隅に配置。",
-    "VCCC-DarkMode-Silver": "モノクロ：黒いガラスにシルバーのアクセント、タイルは暗め。クラスとチームの色はそのまま。",
+    "VCCC-DarkMode-Silver": "すべてモノクロ：黒いガラスに銀のアクセント、暗めのタイル、レア度とクラスのバーもグレー。車は4列表示。",
     "VCCC-Minimap-Silver": "同じミニマップをモノクロで。GPSタグがシルバーに。",
     "VCCC-NameTags-Silver": "VCCC-NameTags と同じ名前表示で、引き出し線をシルバーに。",
     "VCCC-LoadingLogo-Silver": "左上で回る vibecheck ロゴ。シルバーのリング付き黒ディスク。",
