@@ -112,3 +112,9 @@ Like the FH5 SimHub map, SimHub can serve the page and feed it the car itself:
 No `Start-GPS.cmd` and no extra forwarding: it reads SimHub's own game data (`/api/getgamedata`), so SimHub just needs FH6 telemetry as usual. Rerun the installer after rebuilding tiles or updating the page.
 
 **Overlay controls:** scroll wheel = zoom, drag = pan, **double-click = fixed north on/off** (in an overlay the game has the keyboard, so `N` only works in a normal browser window).
+
+## One zoom for every screen (and Stream Deck buttons)
+Zoom and fixed north are shared: change them in any browser tab and the OBS source and SimHub overlay follow within a second (they can't take clicks themselves). For buttons (Stream Deck "Website"/web request actions, hotkey tools), open these links in the background:
+- `http://127.0.0.1:8787/view?zoom=in` / `?zoom=out` / `?zoom=7` (a level, about 3-9)
+- `http://127.0.0.1:8787/view?north=toggle` / `?north=on` / `?north=off`
+These need `Start-GPS.cmd` running (the SimHub-served copy has no shared settings).

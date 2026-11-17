@@ -144,6 +144,7 @@ class Hub:
     def __init__(self, udp_port, yaw_fix=True, demo=False):
         self.cond = threading.Condition()
         self.seq = 0
+        self.view = {'v': 0}      # zoom / fixed north shared by every open page (POST /view)
         self.state = None
         self.last_valid = 0.0
         self.jump = 0
@@ -220,6 +221,7 @@ class Hub:
             'live': age is not None and age < 0.6, 'age': None if age is None else round(age, 2),
             'has_data': bool(st), 'pps': round(self.pps, 1), 'udp': self.udp_port, 'demo': self.demo,
             'yaw_note': self.yaw.note, 'yaw_trusted': self.yaw.trusted, 'version': VERSION,
+            'view': dict(self.view),
         })
         return st
 
@@ -379,6 +381,26 @@ class Handler(BaseHTTPRequestHandler):
         if not head and body:
             self.wfile.write(body)
 
+    def do_POST(self):
+        # a page changed zoom / fixed north: share it with every other page (OBS, SimHub overlay, tablet)
+        if urllib.parse.urlsplit(self.path).path != '/view':
+            return self._send(404, b'not found')
+        try:
+            n = min(int(self.headers.get('Content-Length') or 0), 1024)
+            d = json.loads(self.rfile.read(n) or b'{}')
+            upd = {}
+            if isinstance(d.get('zoom'), (int, float)) and 0 <= d['zoom'] <= 12:
+                upd['zoom'] = round(float(d['zoom']), 2)
+            if isinstance(d.get('north'), bool):
+                upd['north'] = d['north']
+        except (ValueError, TypeError, AttributeError):
+            return self._send(400, b'bad view')
+        if upd:
+            with self.hub.cond:
+                self.hub.view.update(upd)
+                self.hub.view['v'] += 1
+        return self._send(204, b'', 'text/plain', {'Access-Control-Allow-Origin': '*'})
+
     def do_HEAD(self):
         self.do_GET(head=True)
 
@@ -392,6 +414,27 @@ class Handler(BaseHTTPRequestHandler):
                                   {'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*'}, head)
             if path == '/events':
                 return self._events()
+            if path == '/view':
+                # Stream Deck / hotkey links: /view?zoom=in|out|<level>  /view?north=toggle|on|off
+                q = urllib.parse.parse_qs(url.query)
+                with self.hub.cond:
+                    v = self.hub.view
+                    z = (q.get('zoom') or [''])[0]
+                    cur = v.get('zoom', 6.4)
+                    if z in ('in', 'out'):
+                        v['zoom'] = round(min(12.0, max(0.0, cur + (0.5 if z == 'in' else -0.5))), 2)
+                    elif z:
+                        try:
+                            v['zoom'] = round(min(12.0, max(0.0, float(z))), 2)
+                        except ValueError:
+                            pass
+                    nq = (q.get('north') or [''])[0]
+                    if nq in ('toggle', 'on', 'off'):
+                        v['north'] = (not v.get('north', False)) if nq == 'toggle' else nq == 'on'
+                    if z or nq:
+                        v['v'] += 1
+                    body = json.dumps(v).encode()
+                return self._send(200, body, 'application/json', {'Cache-Control': 'no-store'}, head)
             if path.startswith('/tiles/'):
                 return self._file(TILES, path[len('/tiles/'):], head, tiles=True)
             if path in ('/', ''):

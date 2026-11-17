@@ -123,6 +123,7 @@
       if (T.offs.length > 90) T.offs.shift();
       T.offset = Math.min(...T.offs);
     }
+    if (d.view) applyView(d.view);
     if (!d.has_data || typeof d.t !== 'number') return;
     const s = T.samples;
     const last = s[s.length - 1];
@@ -639,6 +640,7 @@
     S.zoom = clamp(S.zoom + d, CFG.zoomMin, CFG.zoomMax);
     userZoomAt = nowS();
     if (persist) store.set('zoom', Math.round(S.zoom * 100) / 100);
+    if (persist) postView();
     dirty = true;
   }
 
@@ -685,7 +687,29 @@
   // double-click toggles fixed north: in a SimHub overlay the game has the keyboard, so N never arrives
   canvas.addEventListener('dblclick', () => toggleNorth());
 
-  function toggleNorth() { S.north = !S.north; store.set('north', S.north); $('compass').classList.toggle('on', S.north); dirty = true; }
+  function toggleNorth() { S.north = !S.north; store.set('north', S.north); $('compass').classList.toggle('on', S.north); dirty = true; postView(); }
+
+  // zoom / fixed north are shared through the server: change them in any browser tab and the OBS source and
+  // the SimHub overlay (which can't take clicks) follow within a second
+  let viewV = null, viewTimer = 0;
+  function postView() {
+    if (SIMHUB) return;
+    clearTimeout(viewTimer);
+    viewTimer = setTimeout(() => {
+      fetch('view', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ zoom: Math.round(S.zoom * 100) / 100, north: S.north }) }).catch(() => {});
+    }, 250);
+  }
+  function applyView(v) {
+    if (v.v === viewV) return;
+    const first = viewV === null;
+    viewV = v.v;
+    if (first && !v.v) return;                         // nobody has changed it yet: keep this page's own settings
+    if (typeof v.zoom === 'number' && Math.abs(v.zoom - S.zoom) > 0.01) { S.zoom = clamp(v.zoom, CFG.zoomMin, CFG.zoomMax); dirty = true; }
+    if (typeof v.north === 'boolean' && v.north !== S.north) {
+      S.north = v.north; $('compass').classList.toggle('on', S.north); dirty = true;
+    }
+  }
   function toggleAuto() { S.auto = !S.auto; store.set('auto', S.auto); $('auto').classList.toggle('on', S.auto); dirty = true; }
   function toggleUnits() { S.units = S.units === 'mph' ? 'kmh' : 'mph'; store.set('units', S.units); lastSpd = ''; lastScale = ''; dirty = true; }
   function nextSeason() {
