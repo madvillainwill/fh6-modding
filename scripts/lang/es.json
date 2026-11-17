@@ -113,7 +113,8 @@
     "VCCC-LoadingLogo-Silver": "El logo giratorio de vibecheck, arriba a la izquierda, disco negro con anillo plateado.",
     "VCCC-Splash": "Capturas del club como imágenes de arranque en lugar del arte original.",
     "VCCC-MapHD": "Minimapa más nítido: el mapa del juego ampliado 2x como capa de detalle extra (unos 540 MB, generado en local).",
-    "VCCC-Minimap-Hidden": "Minimapa con el mapa invisible (la fila LINK se queda), para que el overlay de vibecheckGPS en SimHub ocupe su lugar."
+    "VCCC-Minimap-Hidden": "Minimapa con el mapa invisible (la fila LINK se queda), para que el overlay de vibecheckGPS en SimHub ocupe su lugar.",
+    "VCCC-Minimap-Classic": "Build 35, el último minimapa confirmado en el juego: la opción segura si una versión nueva da problemas."
   },
   "tip_label": "CONSEJO VIBECHECK",
   "tips": [
