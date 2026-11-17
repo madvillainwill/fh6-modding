@@ -143,5 +143,7 @@
     "VCCC-DarkMode-Glass-Light": "还是太暗？Silver 保留游戏原本的暂停背景。",
     "AtmosphereMax": "帧数下降？试试 Atmosphere-Lite。",
     "VCCC-Minimap": "地图出问题？Classic 是最后一个在游戏中确认可用的版本。"
-  }
+  },
+  "tier_experimental": "实验性（尚未在游戏中确认）",
+  "tag_experimental": "实验性"
 }

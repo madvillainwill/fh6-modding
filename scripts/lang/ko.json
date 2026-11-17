@@ -143,5 +143,7 @@
     "VCCC-DarkMode-Glass-Light": "아직도 어둡나요? Silver 는 게임 원래의 일시정지 배경을 유지합니다.",
     "AtmosphereMax": "FPS 가 떨어지나요? Atmosphere-Lite 를 써 보세요.",
     "VCCC-Minimap": "지도가 이상한가요? Classic 은 게임에서 마지막으로 확인된 빌드입니다."
-  }
+  },
+  "tier_experimental": "실험적 (게임에서 아직 확인 안 됨)",
+  "tag_experimental": "실험적"
 }

@@ -143,5 +143,7 @@
     "VCCC-DarkMode-Glass-Light": "Всё ещё темно? В Silver остаётся родной фон паузы.",
     "AtmosphereMax": "Падает FPS? Попробуйте Atmosphere-Lite.",
     "VCCC-Minimap": "Карта глючит? Classic — последняя версия, проверенная в игре."
-  }
+  },
+  "tier_experimental": "экспериментальное (ещё не проверено в игре)",
+  "tag_experimental": "эксперимент"
 }

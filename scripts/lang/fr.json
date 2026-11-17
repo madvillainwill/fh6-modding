@@ -143,5 +143,7 @@
     "VCCC-DarkMode-Glass-Light": "Toujours trop sombre ? Silver garde le fond de pause du jeu.",
     "AtmosphereMax": "Chute de FPS ? Essayez Atmosphere-Lite.",
     "VCCC-Minimap": "Carte capricieuse ? Classic est la dernière version vérifiée en jeu."
-  }
+  },
+  "tier_experimental": "expérimental (pas encore vérifié en jeu)",
+  "tag_experimental": "expérimental"
 }

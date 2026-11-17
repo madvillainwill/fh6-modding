@@ -143,5 +143,7 @@
     "VCCC-DarkMode-Glass-Light": "Immer noch zu dunkel? Silver behält den Pausenhintergrund des Spiels.",
     "AtmosphereMax": "FPS-Einbruch? Probier Atmosphere-Lite.",
     "VCCC-Minimap": "Karte spinnt? Classic ist die letzte im Spiel bestätigte Version."
-  }
+  },
+  "tier_experimental": "experimentell (im Spiel noch nicht bestätigt)",
+  "tag_experimental": "experimentell"
 }

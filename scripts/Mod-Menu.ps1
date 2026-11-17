@@ -94,12 +94,14 @@ $English = @{
     tier_big             = 'big stuff'
     tier_visual          = 'visual tweaks'
     tier_qol             = 'qol + extras'
+    tier_experimental    = 'experimental (not confirmed in game yet)'
     label_installed      = '[installed]'
     label_update         = '[update ready]'
     label_broken         = '[needs reinstall]'
     label_available      = '[ -- ]'
     tag_option           = 'option for {0}'
     tag_optin            = 'opt-in'
+    tag_experimental     = 'experimental'
     tag_retired          = 'retired'
     retired_hint         = 'no longer offered: pick it to remove it (originals restored)'
     retired_hint_variant = 'no longer offered: pick it to remove it (originals restored); or pick {0} or another version of it to switch'
@@ -187,12 +189,15 @@ function Get-ModList {
         #                            (they share files), "A" skips variants, and picking one while
         #                            its sibling is installed offers to switch.
         #   "optIn": true            "A" never installs it (third-party or experimental); pick it by number
+        #   "experimental": true     not confirmed in game yet: own section at the end (or a tag on an
+        #                            option), and "A" / profile "*" skip it like optIn
         #   "retired": true          out of the installer: hidden once uninstalled, and while still
         #                            installed it can only be removed or switched away from, never
         #                            updated or reinstalled
         $order = 1000
         $variantOf = $null
         $optIn = $false
+        $experimental = $false
         $retired = $false
         $meta = Join-Path $_.FullName 'mod.json'
         $j = $null
@@ -202,6 +207,7 @@ function Get-ModList {
                 if ($null -ne $j.order) { $order = [int]$j.order }
                 if ($j.variantOf) { $variantOf = [string]$j.variantOf }
                 if ($j.optIn) { $optIn = [bool]$j.optIn }
+                if ($j.experimental) { $experimental = [bool]$j.experimental }
                 if ($j.retired) { $retired = [bool]$j.retired }
             } catch { }
         }
@@ -227,6 +233,7 @@ function Get-ModList {
             Title       = $title
             VariantOf   = $variantOf
             OptIn       = $optIn
+            Experimental = $experimental
             Retired     = $retired
             Group       = $(if ($variantOf) { $variantOf } else { $_.Name })
             Path        = $_.FullName
@@ -380,7 +387,7 @@ function Get-ProfilePlan($prof, $mods) {
     $except = @($prof.except | ForEach-Object { [string]$_ })
     $usable = @($mods | Where-Object { -not $_.Retired })
     $wanted = @($usable | Where-Object {
-        ($names -contains $_.Name -or ($names -contains '*' -and -not $_.VariantOf -and -not $_.OptIn)) -and
+        ($names -contains $_.Name -or ($names -contains '*' -and -not $_.VariantOf -and -not $_.OptIn -and -not $_.Experimental)) -and
         $except -notcontains $_.Name -and -not ($except -contains '@dll' -and $_.HasDll)
     })
     $unknown = @($names | Where-Object { $_ -ne '*' -and -not ($usable | Where-Object Name -eq $_) })
@@ -604,7 +611,9 @@ function Get-MenuGroups($mods) {
         $list = @($byBase[$k] | Where-Object Name -eq $k) + @($byBase[$k] | Where-Object Name -ne $k)
         [void]$out.Add($list)
     }
-    , $out.ToArray()
+    # experimental mods (not confirmed in game) go last, in their own section
+    $done = @($out | Where-Object { -not $_[0].Experimental }) + @($out | Where-Object { $_[0].Experimental })
+    , $done
 }
 
 function Get-StateLook($m) {
@@ -633,7 +642,7 @@ function Write-ModList($groups, $mods) {
     $lastTier = $null
     for ($gi = 0; $gi -lt $groups.Count; $gi++) {
         $g = @($groups[$gi]); $base = $g[0]
-        $tier = Get-Tier $base.Order
+        $tier = if ($base.Experimental) { 'tier_experimental' } else { Get-Tier $base.Order }
         if ($tier -ne $lastTier) { Write-Host ''; Write-Host (Format-Rule (L $tier)) -ForegroundColor DarkCyan; $lastTier = $tier }
         $flags = ''
         if ($base.OptIn) { $flags += '   (' + (L 'tag_optin') + ')' }
@@ -652,7 +661,7 @@ function Write-ModList($groups, $mods) {
             $m = $g[$j]
             $look = Get-StateLook $m
             $name = if ($j -eq 0) { $m.Title } elseif ($m.Title.StartsWith($base.Title + '-')) { $m.Title.Substring($base.Title.Length + 1) } else { $m.Title }
-            $rt = if ($m.Retired) { '   (' + (L 'tag_retired') + ')' } else { '' }
+            $rt = if ($m.Retired) { '   (' + (L 'tag_retired') + ')' } elseif ($m.Experimental -and -not $base.Experimental) { '   (' + (L 'tag_experimental') + ')' } else { '' }
             Write-Host ('      {0}  {1} {2}{3}' -f [char](65 + $j), (Format-Pad $look[0] $labelWidth), $name, $rt) -ForegroundColor $look[1]
             Write-ModNotes $m $mods '            '
         }
@@ -751,7 +760,7 @@ while ($true) {
     } elseif ($choice -match '^a!?$') {
         $yes = $choice -match '!'
         # skips variants, opt-ins, and anything whose other version is already in
-        foreach ($m in $mods | Where-Object { $_.State -eq 'available' -and -not $_.VariantOf -and -not $_.OptIn -and -not (Get-InstalledSibling $_ $mods) }) {
+        foreach ($m in $mods | Where-Object { $_.State -eq 'available' -and -not $_.VariantOf -and -not $_.OptIn -and -not $_.Experimental -and -not (Get-InstalledSibling $_ $mods) }) {
             Invoke-Safely { Install-One $m -Yes:$yes }
         }
     } elseif ($choice -match '^f!?$' -and $brokenCount) {

@@ -143,5 +143,7 @@
     "VCCC-DarkMode-Glass-Light": "Hâlâ çok mu karanlık? Silver oyunun kendi duraklatma arka planını korur.",
     "AtmosphereMax": "FPS mi düştü? Atmosphere-Lite'ı deneyin.",
     "VCCC-Minimap": "Harita sorun mu çıkarıyor? Classic oyunda doğrulanmış son sürümdür."
-  }
+  },
+  "tier_experimental": "deneysel (oyunda henüz doğrulanmadı)",
+  "tag_experimental": "deneysel"
 }

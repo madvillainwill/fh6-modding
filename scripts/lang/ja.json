@@ -143,5 +143,7 @@
     "VCCC-DarkMode-Glass-Light": "まだ暗すぎる？ Silver はゲーム本来のポーズ背景のままです。",
     "AtmosphereMax": "FPS が落ちる？ Atmosphere-Lite を試してください。",
     "VCCC-Minimap": "マップの調子が悪い？ Classic はゲーム内で確認済みの最後のビルドです。"
-  }
+  },
+  "tier_experimental": "実験的（ゲーム内で未確認）",
+  "tag_experimental": "実験的"
 }

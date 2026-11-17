@@ -143,5 +143,7 @@
     "VCCC-DarkMode-Glass-Light": "Wciąż za ciemno? Silver zostawia oryginalne tło pauzy.",
     "AtmosphereMax": "Spadek FPS? Spróbuj Atmosphere-Lite.",
     "VCCC-Minimap": "Mapa wariuje? Classic to ostatnia wersja sprawdzona w grze."
-  }
+  },
+  "tier_experimental": "eksperymentalne (jeszcze niesprawdzone w grze)",
+  "tag_experimental": "eksperymentalne"
 }
