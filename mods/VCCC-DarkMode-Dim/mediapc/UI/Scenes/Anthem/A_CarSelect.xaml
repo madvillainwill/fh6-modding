@@ -683,6 +683,9 @@
                                            Style="{StaticResource H_Style_TabBar_Scrolling}"
                                            Width="1688"
                                            Visibility="{Binding IsBarnFindsScene, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}">
+                            <FZButtonsSelector.ItemsPanel> <!-- VCCC rows: narrower make tabs -->
+                                <ItemsPanelTemplate><VirtualizingScrollPanel Style="{StaticResource H_Style_MotionBlurScrollPanel_TabBar}" ItemWidth="190" Padding="190,0,0,0" x:Name="PART_MenuGroups" /></ItemsPanelTemplate>
+                            </FZButtonsSelector.ItemsPanel>
                             <FZButtonsSelector.ItemContainerStyle>
                                 <Style TargetType="FZButton"
                                        BasedOn="{StaticResource H_Style_TabButton_Scrolling}">

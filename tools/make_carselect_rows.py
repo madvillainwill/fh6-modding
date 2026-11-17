@@ -19,6 +19,7 @@ MARK = 'VCCC rows:'
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--scale', type=float, default=0.75)
+    ap.add_argument('--tab-width', type=int, default=190, help='make tab width (stock 261; 0 = stock)')
     a = ap.parse_args()
     raw = open(P, 'rb').read()
     bom = raw.startswith(b'\xef\xbb\xbf')
@@ -44,6 +45,17 @@ def main():
             f'{lead}        <ContentControl Content="{{Binding}}" Focusable="False" ContentTemplate="{{StaticResource A_DataTemplate_CarSelectCarouselItem}}" />\n'
             f'{lead}    </Decorator></DataTemplate></local:WrapListBox.ItemTemplate>\n{lead}')
     t = t[:anchor] + tmpl + t[anchor:]
+    # narrower make tabs (more makes visible at once): a local ItemsPanel on the manufacturer tab bar only
+    t = re.sub(r'\n *<FZButtonsSelector\.ItemsPanel> <!-- ' + MARK + r'.*?</FZButtonsSelector\.ItemsPanel>', '', t, flags=re.S)
+    if a.tab_width:
+        sel = t.index('<FZButtonsSelector x:Name="PART_ManufacturerItemsSelector"')
+        anchor2 = t.index('<FZButtonsSelector.ItemContainerStyle>', sel)
+        lead2 = t[t.rindex('\n', 0, anchor2) + 1:anchor2]
+        panel = (f'<FZButtonsSelector.ItemsPanel> <!-- {MARK} narrower make tabs -->\n'
+                 f'{lead2}    <ItemsPanelTemplate><VirtualizingScrollPanel Style="{{StaticResource H_Style_MotionBlurScrollPanel_TabBar}}" '
+                 f'ItemWidth="{a.tab_width}" Padding="{a.tab_width},0,0,0" x:Name="PART_MenuGroups" /></ItemsPanelTemplate>\n'
+                 f'{lead2}</FZButtonsSelector.ItemsPanel>\n{lead2}')
+        t = t[:anchor2] + panel + t[anchor2:]
     data = (b'\xef\xbb\xbf' if bom else b'') + t.replace('\n', nl).encode('utf-8')
     xml.dom.minidom.parseString(data)
     open(P, 'wb').write(data)
