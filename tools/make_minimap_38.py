@@ -80,6 +80,7 @@ STYLES = ('\n            <!-- VCCC 38: GPS boot screen, plays each time the map 
           + boot_style('VCCC_Style_BootScreen', 'Grid', [(0, 1, 'Discrete'), (1.85, 1, 'Discrete'), (2.40, 0, 'Linear')])
           + boot_style('VCCC_Style_BootSearching', 'local:FZTextBlock', [(0, 0, 'Discrete'), (0.40, 1, 'Discrete'), (1.80, 1, 'Discrete'), (1.81, 0, 'Discrete')])
           + boot_style('VCCC_Style_BootFound', 'local:FZTextBlock', [(0, 0, 'Discrete'), (1.80, 1, 'Discrete'), (2.40, 1, 'Discrete')])
+          + boot_style('VCCC_Style_RouteSet', 'Grid', [(0, 1, 'Discrete'), (2.0, 1, 'Discrete'), (2.5, 0, 'Linear')], binding='CanShowDestination')
           + BAR_STYLE).rstrip('\n')
 
 BOOT = f'''{I20}<!-- VCCC 38: GPS boot screen -->
