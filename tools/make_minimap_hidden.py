@@ -33,7 +33,7 @@ EDITS = [
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--src', default='UI_33_stockcam.zip')
+    ap.add_argument('--src', default='UI_34_gps.zip')
     a = ap.parse_args()
     os.makedirs(W, exist_ok=True)
     zf = os.path.join(B, a.src)

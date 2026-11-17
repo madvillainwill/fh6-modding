@@ -86,3 +86,5 @@ Rolling back works the same way, using any earlier build. When a build is confir
 | `UI_32n_vanilla_players_northup.zip` | 31n | 🧪 staged | 32 with north up. | — | |
 | `UI_33_stockcam.zip` | 32 | ✅ works (2026-11-16): players show in free roam and estates | 32 tested 2026-11-16: stock player icons scale with camera distance, so at 1800/top-down they were huge and the map cut in half. Camera back to stock lens + tilt (FOV 55, elevation 60) at distance 700. `tools\make_minimap_31.py` | — | |
 | `UI_33n_stockcam_northup.zip` | 32n | 🧪 staged | 33 with north up. | — | |
+| `UI_34_gps.zip` | 33 | 🧪 staged | Real-GPS look, monochrome: GPS SIGNAL FOUND chip (blinking dot, signal bars), square N chip, white corner brackets, white GPS tag; dots: you see-through black, friends/convoy black, others light grey, both with a white rim (colour-only edits + one underlay symbolizer; no filter changes). Fallback: 33. `tools\make_minimap_34.py` | — | |
+| `UI_34n_gps_northup.zip` | 33n | 🧪 staged | 34 with north up. | — | |
