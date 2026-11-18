@@ -15,6 +15,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       IsPC="{Binding IsPC, Source={StaticResource PART_UISceneContext}}">
     <Page.Resources>
+        <DropShadowEffect x:Key="VCCC_Effect_TeleEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- vibeLiNK telemetry -->
         <local:LinearTransformConverter Scale="91"
                                         x:Key="A_Converter_TelemetrySteering" />
         <System:Double x:Key="A_Size_Panel">310</System:Double>
@@ -1402,7 +1403,7 @@
                 </Grid>              
                 <Grid Height="614"
                       Opacity="0"
-                      x:Name="GeneralPanel">
+                      x:Name="GeneralPanel" Visibility="Collapsed">
                     <Grid HorizontalAlignment="Left"
                           Width="{StaticResource A_Size_Panel}">
                         <StackPanel VerticalAlignment="Top">
@@ -2416,5 +2417,39 @@
                 </Grid>
             </Grid>
         </Decorator>
+        <!-- vibeLiNK telemetry: slim white cluster above the speedo, shown with the General telemetry page (tools\make_telemetry.py) -->
+        <Grid x:Name="VCCC_TeleCluster" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,30,330" IsHitTestVisible="False" Opacity="{Binding Opacity, ElementName=GeneralPanel}">
+            <Grid Margin="-8">
+                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Left" Width="14" Height="2" Color="#FFFFFFFF"/>
+                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Left" Width="2" Height="14" Color="#FFFFFFFF"/>
+                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Right" Width="14" Height="2" Color="#FFFFFFFF"/>
+                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Right" Width="2" Height="14" Color="#FFFFFFFF"/>
+                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="14" Height="2" Color="#FFFFFFFF"/>
+                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="2" Height="14" Color="#FFFFFFFF"/>
+                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="14" Height="2" Color="#FFFFFFFF"/>
+                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="2" Height="14" Color="#FFFFFFFF"/>
+            </Grid>
+            <StackPanel Margin="6">
+                <Grid HorizontalAlignment="Center">
+                    <Grid.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.LayoutTransform>
+                    <local:FZMaterial Height="146" Width="224" VerticalAlignment="Top" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringRange.png" Color="#59FFFFFF"/>
+                    <Grid Height="224" Width="224" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform><RotateTransform Angle="{Binding SteeringAngle, Converter={StaticResource A_Converter_TelemetrySteering}}"/></Grid.RenderTransform>
+                        <local:FZMaterial Height="36" Width="63" HorizontalAlignment="Center" VerticalAlignment="Top" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringIndicator.png" Color="#FFFFFFFF"/>
+                    </Grid>
+                </Grid>
+                <local:FZTextBlock Text="{Binding Boost}" FontFamily="Horizon_A" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TeleEdge}" CapHeight="26" TrackingAdjust="0.04" HorizontalAlignment="Center" Margin="0,-40,0,0"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                    <local:FZTextBlock Text="T" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="0,0,5,0"/>
+                    <local:FZTextBlock Text="{Binding AccelMeter}" FontFamily="Horizon_A" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TeleEdge}" CapHeight="11" TrackingAdjust="0.06" VerticalAlignment="Center"/>
+                    <local:FZTextBlock Text="B" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="14,0,5,0"/>
+                    <local:FZTextBlock Text="{Binding BrakeMeter}" FontFamily="Horizon_A" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TeleEdge}" CapHeight="11" TrackingAdjust="0.06" VerticalAlignment="Center"/>
+                    <local:FZTextBlock Text="C" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="14,0,5,0"/>
+                    <local:FZTextBlock Text="{Binding ClutchMeter}" FontFamily="Horizon_A" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TeleEdge}" CapHeight="11" TrackingAdjust="0.06" VerticalAlignment="Center"/>
+                    <local:FZTextBlock Text="H" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="14,0,5,0"/>
+                    <local:FZTextBlock Text="{Binding HandBrakeMeter}" FontFamily="Horizon_A" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TeleEdge}" CapHeight="11" TrackingAdjust="0.06" VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid> <!-- /vibeLiNK telemetry -->
     </Grid>
 </TelemetryScene>
