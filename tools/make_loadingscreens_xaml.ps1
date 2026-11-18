@@ -36,7 +36,7 @@ param(
         'Park for a bit and the navi recalibrates. Drive off and it clears.',
         'Chat lands top-left in the map; LINK options open to the right of it.',
         'Set a waypoint: the distance shows top-left on the map, under the GPS chip.',
-        'Set Proximity Radar to Right Bottom in HUD settings to stack it above the speedo.',
+        'Set Proximity Radar to Right Bottom in HUD settings: it becomes a compass in the navi.',
         'Game updated or repaired? Open the installer and press F to put the mods back.',
         'Something feels off? In the installer, K goes back to the known-good set.',
         'Drive clean, park cleaner. vibecheck.'

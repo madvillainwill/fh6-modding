@@ -21,6 +21,7 @@
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/>
         <DropShadowEffect x:Key="VCCC_Effect_RadarEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>
         <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_RadarRing" CornerRadius="93" Thickness="1.5"/>
+        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarDisc" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="93,93,93,93"/>
         <Style x:Key="VCCC_Style_RadarSweep" TargetType="{x:Type Grid}">
             <Style.Triggers>
                 <EventTrigger RoutedEvent="FrameworkElement.Loaded">
@@ -100,17 +101,26 @@
                                             </TransformGroup>
                                         </Grid.RenderTransform>
 
-                                        <!-- VCCC radar: just the ring and the sweep (user 2026-11-17): a bright line with two fading after-images (tools\make_radar.py) -->
+                                        <!-- VCCC radar: compass in the navi screen (user 2026-11-17): dark glass disc, bezel ticks, sweep with after-images, ring (tools\make_radar.py) -->
                                         <Grid x:Name="VCCC_RadarPanel" Width="{StaticResource A_Radar_Size}" Height="{StaticResource A_Radar_Size}" IsHitTestVisible="False">
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarDisc}" Color="#8C050508"/>
+                                            <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="0"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="11" Margin="0,4,0,0" Color="#D9FFFFFF"/></Grid>
+                                            <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="30"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="1.5" Height="6" Margin="0,4,0,0" Color="#73FFFFFF"/></Grid>
+                                            <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="60"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="1.5" Height="6" Margin="0,4,0,0" Color="#73FFFFFF"/></Grid>
+                                            <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="90"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="11" Margin="0,4,0,0" Color="#D9FFFFFF"/></Grid>
+                                            <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="120"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="1.5" Height="6" Margin="0,4,0,0" Color="#73FFFFFF"/></Grid>
+                                            <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="150"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="1.5" Height="6" Margin="0,4,0,0" Color="#73FFFFFF"/></Grid>
+                                            <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="180"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="11" Margin="0,4,0,0" Color="#D9FFFFFF"/></Grid>
+                                            <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="210"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="1.5" Height="6" Margin="0,4,0,0" Color="#73FFFFFF"/></Grid>
+                                            <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="240"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="1.5" Height="6" Margin="0,4,0,0" Color="#73FFFFFF"/></Grid>
+                                            <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="270"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="11" Margin="0,4,0,0" Color="#D9FFFFFF"/></Grid>
+                                            <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="300"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="1.5" Height="6" Margin="0,4,0,0" Color="#73FFFFFF"/></Grid>
+                                            <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="330"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="1.5" Height="6" Margin="0,4,0,0" Color="#73FFFFFF"/></Grid>
                                             <Grid Style="{StaticResource VCCC_Style_RadarSweep}" RenderTransformOrigin="0.5,0.5">
                                                 <Grid.RenderTransform><RotateTransform Angle="0"/></Grid.RenderTransform>
-                                                <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#1FFFFFFF" RenderTransformOrigin="0.5,1">
-                                                    <local:FZMaterial.RenderTransform><RotateTransform Angle="-14"/></local:FZMaterial.RenderTransform>
-                                                </local:FZMaterial>
-                                                <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#4DFFFFFF" RenderTransformOrigin="0.5,1">
-                                                    <local:FZMaterial.RenderTransform><RotateTransform Angle="-7"/></local:FZMaterial.RenderTransform>
-                                                </local:FZMaterial>
-                                                <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#CCFFFFFF"/>
+                                                <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="80" Margin="0,13,0,0" Color="#1FFFFFFF" RenderTransformOrigin="0.5,1"><local:FZMaterial.RenderTransform><RotateTransform Angle="-14"/></local:FZMaterial.RenderTransform></local:FZMaterial>
+                                                <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="80" Margin="0,13,0,0" Color="#4DFFFFFF" RenderTransformOrigin="0.5,1"><local:FZMaterial.RenderTransform><RotateTransform Angle="-7"/></local:FZMaterial.RenderTransform></local:FZMaterial>
+                                                <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="80" Margin="0,13,0,0" Color="#CCFFFFFF"/>
                                             </Grid>
                                             <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarRing}" Color="#B3FFFFFF"/> <!-- VCCC radar: the circle: a car inside it is in range -->
                                         </Grid>

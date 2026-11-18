@@ -39,9 +39,13 @@ MARK = 'VCCC radar'
 # RightBottom radar ~347 units left of its grid and ~12 up, both times SCALE; scaled from the grid's bottom-right corner
 # the radar's right edge lands 587 left of the grid's right edge. Speedo 288 x 1.5 = 432 wide / tall, centre 221 from
 # the right edge -> radar right edge 64 from the edge: margin -523. Bottom: speedo top ~427 + 10 gap - 20 -> 417.
-RIGHT = -580   # -523 put it 64 from the edge; 57 further right so the ring sits ~7 from the screen edge (user: molded into the wall)
-BOTTOM = 417
-SCALE = 1.69   # whole radar incl. car icons (1.35, then 25% bigger: user 2026-11-17)
+# Compass in the navi screen (user 2026-11-17): RightBottom now docks the radar LEFT-anchored inside the minimap's
+# bottom-left corner. Measured earlier with left anchoring: the game draws the radar ~342 units left of its dock and a
+# few units up (both x scale), so the dock sits 342 x SCALE to the right of where the ring should land.
+RING_LEFT, RING_BOTTOM = 17, 17   # where the ring should land: 10 inside the map frame (map block at 7, 7)
+SCALE = 0.9    # ring 186 x 0.9 = ~167 units
+RIGHT = round(RING_LEFT + 342 * SCALE)    # (kept the name: apply()/Silver pass it on) left dock margin
+BOTTOM = round(RING_BOTTOM - 10 * SCALE)
 
 # car-type and blindspot colours (Global_Theme_Default.xaml); {A} = the accent
 THEME = {
@@ -68,20 +72,21 @@ def _rw(path, fn, raw=None):
 
 def panel(accent):
     S = ' ' * 40
-    br = ''.join(f'{S}    <local:FZMaterial VerticalAlignment="{v}" HorizontalAlignment="{h}" Width="{w}" Height="{ht}" Color="#FFFFFFFF"/>\n'
-                 for v in ('Top', 'Bottom') for h in ('Left', 'Right') for w, ht in ((12, 1.5), (1.5, 12)))   # thin like the map's (x1.35 scale = ~2)
-    return (f'{S}<!-- {MARK}: just the ring and the sweep (user 2026-11-17): a bright line with two fading after-images (tools\\make_radar.py) -->\n'
-            f'{S}<Grid x:Name="VCCC_RadarPanel" Width="{{StaticResource A_Radar_Size}}" Height="{{StaticResource A_Radar_Size}}"'
-            f' IsHitTestVisible="False">\n'
+    ticks = ''.join(f'{S}    <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="{k * 30}"/></Grid.RenderTransform>'
+                    f'<local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="{2 if k % 3 == 0 else 1.5}" '
+                    f'Height="{11 if k % 3 == 0 else 6}" Margin="0,4,0,0" Color="{"#D9FFFFFF" if k % 3 == 0 else "#73FFFFFF"}"/></Grid>\n'
+                    for k in range(12))
+    line = lambda col, ang: (f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="80" Margin="0,13,0,0" '
+                             f'Color="{col}" RenderTransformOrigin="0.5,1">'
+                             f'<local:FZMaterial.RenderTransform><RotateTransform Angle="{ang}"/></local:FZMaterial.RenderTransform></local:FZMaterial>\n')
+    return (f'{S}<!-- {MARK}: compass in the navi screen (user 2026-11-17): dark glass disc, bezel ticks, sweep with after-images, ring (tools\\make_radar.py) -->\n'
+            f'{S}<Grid x:Name="VCCC_RadarPanel" Width="{{StaticResource A_Radar_Size}}" Height="{{StaticResource A_Radar_Size}}" IsHitTestVisible="False">\n'
+            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarDisc}}" Color="#8C050508"/>\n'
+            f'{ticks}'
             f'{S}    <Grid Style="{{StaticResource VCCC_Style_RadarSweep}}" RenderTransformOrigin="0.5,0.5">\n'
             f'{S}        <Grid.RenderTransform><RotateTransform Angle="0"/></Grid.RenderTransform>\n'
-            f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#1FFFFFFF" RenderTransformOrigin="0.5,1">\n'
-            f'{S}            <local:FZMaterial.RenderTransform><RotateTransform Angle="-14"/></local:FZMaterial.RenderTransform>\n'
-            f'{S}        </local:FZMaterial>\n'
-            f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#4DFFFFFF" RenderTransformOrigin="0.5,1">\n'
-            f'{S}            <local:FZMaterial.RenderTransform><RotateTransform Angle="-7"/></local:FZMaterial.RenderTransform>\n'
-            f'{S}        </local:FZMaterial>\n'
-            f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#CCFFFFFF"/>\n'
+            + line('#1FFFFFFF', -14) + line('#4DFFFFFF', -7) +
+            f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="80" Margin="0,13,0,0" Color="#CCFFFFFF"/>\n'
             f'{S}    </Grid>\n'
             f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarRing}}" Color="#B3FFFFFF"/> <!-- {MARK}: the circle: a car inside it is in range -->\n'
             f'{S}</Grid>\n')
@@ -93,6 +98,7 @@ def blindspot(accent):
                '        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/>\n'
                '        <DropShadowEffect x:Key="VCCC_Effect_RadarEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>\n'
                '        <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_RadarRing" CornerRadius="93" Thickness="1.5"/>\n'
+               '        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarDisc" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="93,93,93,93"/>\n'
                '        <Style x:Key="VCCC_Style_RadarSweep" TargetType="{x:Type Grid}">\n'
                '            <Style.Triggers>\n'
                '                <EventTrigger RoutedEvent="FrameworkElement.Loaded">\n'
@@ -119,13 +125,26 @@ def blindspot(accent):
     return fn
 
 
+def _grid_end(t, start):
+    """Index just past the </Grid> closing the <Grid ...> at start."""
+    depth = 0
+    for m in re.finditer(r'<Grid(?=[\s>/])[^>]*?(/?)>|</Grid>', t[start:]):   # not <Grid.RenderTransform>
+        if m.group(0).startswith('</'):
+            depth -= 1
+            if depth == 0:
+                return start + m.end()
+        elif not m.group(1):
+            depth += 1
+    raise SystemExit('unclosed Grid')
+
+
 def hud(right, bottom):
     def fn(t):
         t = re.sub(r'\n *<!-- VCCC radar -->.*?<!-- /VCCC radar -->\n', '', t, flags=re.S)
         t = re.sub(r'\n\s*Margin="\{Binding ProximityRadarPosition, Converter=\{StaticResource VCCC_Converter_RadarPosition_to_Margin\}\}"', '', t)
-        res = ('\n        <!-- VCCC radar --> <!-- RightBottom docks the radar above the speedo, anchored right (tools\\make_radar.py) -->\n'
+        res = ('\n        <!-- VCCC radar --> <!-- RightBottom docks the radar as a compass in the minimap\'s bottom-left (tools\\make_radar.py) -->\n'
                '        <Thickness x:Key="VCCC_Thickness_Zero">0</Thickness>\n'
-               f'        <Thickness x:Key="VCCC_Thickness_RadarDock">0,0,{right},{bottom}</Thickness>\n'
+               f'        <Thickness x:Key="VCCC_Thickness_RadarDock">{right},0,0,{bottom}</Thickness>\n'
                '        <local:MappingConverter x:Key="VCCC_Converter_RadarPosition_to_Margin" Default="{StaticResource VCCC_Thickness_Zero}">\n'
                '            <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{StaticResource VCCC_Thickness_RadarDock}"/>\n'
                '        </local:MappingConverter> <!-- /VCCC radar -->\n')
@@ -133,10 +152,10 @@ def hud(right, bottom):
         if t.count(anchor) != 1:
             raise SystemExit('A_Hud resources anchor not found')
         t = t.replace(anchor, '        </local:MappingConverter>\n' + res + '\n    </Page.Resources>')
-        # right-anchored again (stock alignment for RightBottom); undo the earlier left-column switch
-        t = t.replace('RightBottom}" Value="{x:Static HorizontalAlignment.Left}"/> <!-- VCCC radar: left column -->',
-                      'RightBottom}" Value="{x:Static HorizontalAlignment.Right}"/>')
-        if t.count('RightBottom}" Value="{x:Static HorizontalAlignment.Right}"/>') != 1:
+        # left-anchored (compass in the minimap's bottom-left)
+        t = t.replace('RightBottom}" Value="{x:Static HorizontalAlignment.Right}"/>',
+                      'RightBottom}" Value="{x:Static HorizontalAlignment.Left}"/> <!-- VCCC radar: left column -->', 1)
+        if t.count('RightBottom}" Value="{x:Static HorizontalAlignment.Left}"/> <!-- VCCC radar: left column -->') != 1:
             raise SystemExit('RightBottom horizontal entry not found')
         # size: the whole radar (panel, rings, car icons, their spacing) scaled from its bottom-left corner
         t = re.sub(r'(A_Converter_RadarPositionEnum_to_VerticalAlignment\}\}")\n\s*RenderTransformOrigin="[01],1"', r'\1', t)
@@ -145,11 +164,22 @@ def hud(right, bottom):
         if t.count(g) != 1:
             raise SystemExit('HUDProximity grid not found')
         t = t.replace(g, g + '\n                      Margin="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Margin}}"'
-                      + ('\n                      RenderTransformOrigin="1,1"' if SCALE != 1 else ''))   # scale from the bottom-right corner
+                      + ('\n                      RenderTransformOrigin="0,1"' if SCALE != 1 else ''))   # scale from the bottom-left corner
         if SCALE != 1:
             i = t.index('>\n', t.index('x:Name="HUDProximity"')) + 2
             t = (t[:i] + f'                    <Grid.RenderTransform><ScaleTransform ScaleX="{SCALE:g}" ScaleY="{SCALE:g}"/></Grid.RenderTransform>'
                  ' <!-- VCCC radar scale -->\n' + t[i:])
+        # drawn after the minimap so the map doesn't cover it
+        anna = '<Grid x:Name="HUDAnnaAndSpeedometerAndConvertibleAndLoadingSpinner">'
+        if t.index('x:Name="HUDProximity"') < t.index(anna):
+            s = t.rindex('\n', 0, t.index('<Grid x:Name="HUDProximity"')) + 1
+            e = _grid_end(t, t.index('<Grid x:Name="HUDProximity"'))
+            e = t.index('\n', e) + 1
+            block = t[s:e]
+            t = t[:s] + t[e:]
+            a0 = t.index(anna)
+            a1 = t.index('\n', _grid_end(t, a0)) + 1
+            t = t[:a1] + '\n' + block + t[a1:]
         return t
     return fn
 
@@ -175,7 +205,7 @@ def apply(mod, accent=PINK, right=RIGHT, bottom=BOTTOM, stock=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--right", type=int, default=RIGHT, help="dock margin from the right edge (negative: the game shifts the radar left by ~347 x scale)")
+    ap.add_argument("--right", type=int, default=RIGHT, help="LEFT dock margin (the game draws the radar ~342 x scale left of its dock)")
     ap.add_argument("--bottom", type=int, default=BOTTOM, help="dock margin from the bottom (the radar lands ~12 x scale higher)")
     a = ap.parse_args()
     apply(DARKMODE, PINK, a.right, a.bottom)

@@ -71,7 +71,7 @@ def main():
     ap.add_argument('--major-top', type=int, default=200, help='major notifications: units from the top')
     ap.add_argument('--announce-scale', type=float, default=0.75, help='announcement size')
     ap.add_argument('--speedo-in', type=int, default=0, help='speedometer: extra units in from the right edge (0 = in the corner)')
-    ap.add_argument('--speedo-scale', type=float, default=1.5, help='speedometer size, grown from its bottom-right corner (1 = stock)')
+    ap.add_argument('--speedo-scale', type=float, default=1.2, help='speedometer size, grown from its bottom-right corner (1 = stock)')
     ap.add_argument('--skill-top', type=int, default=36, help='skill feed at the top-left, this far from the top (-1 = bottom-anchored box instead)')
     ap.add_argument('--skill-scale', type=float, default=0.75, help='skill feed size when at the top-left')
     ap.add_argument('--spinner', default='#FFFF2BD6', help='colour of every dot spinner (DarkMode had white / grey)')

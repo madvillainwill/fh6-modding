@@ -49,7 +49,7 @@
         </Style>
 
         <local:MappingConverter x:Key="A_Converter_RadarPositionEnum_to_HorizontalAlignment" Default="{x:Static HorizontalAlignment.Center}">
-            <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{x:Static HorizontalAlignment.Right}"/>
+            <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{x:Static HorizontalAlignment.Left}"/> <!-- VCCC radar: left column -->
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.CenterLeft}" Value="{x:Static HorizontalAlignment.Center}"/>
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.CenterRight}" Value="{x:Static HorizontalAlignment.Center}"/>
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.CenterTop}" Value="{x:Static HorizontalAlignment.Center}"/>
@@ -66,9 +66,9 @@
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightTop}" Value="{x:Static VerticalAlignment.Bottom}"/>
         </local:MappingConverter>
 
-        <!-- VCCC radar --> <!-- RightBottom docks the radar above the speedo, anchored right (tools\make_radar.py) -->
+        <!-- VCCC radar --> <!-- RightBottom docks the radar as a compass in the minimap's bottom-left (tools\make_radar.py) -->
         <Thickness x:Key="VCCC_Thickness_Zero">0</Thickness>
-        <Thickness x:Key="VCCC_Thickness_RadarDock">0,0,-580,417</Thickness>
+        <Thickness x:Key="VCCC_Thickness_RadarDock">325,0,0,8</Thickness>
         <local:MappingConverter x:Key="VCCC_Converter_RadarPosition_to_Margin" Default="{StaticResource VCCC_Thickness_Zero}">
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{StaticResource VCCC_Thickness_RadarDock}"/>
         </local:MappingConverter> <!-- /VCCC radar -->
@@ -104,15 +104,6 @@
                     <local:HUDSkillSongControl HUDData.Type="HUDStatusSkillSong"/>
                 </Grid>
 
-                <Grid x:Name="HUDProximity"
-                      HorizontalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_HorizontalAlignment}}"
-                      VerticalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_VerticalAlignment}}"
-                      Margin="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Margin}}"
-                      RenderTransformOrigin="1,1">
-                    <Grid.RenderTransform><ScaleTransform ScaleX="1.69" ScaleY="1.69"/></Grid.RenderTransform> <!-- VCCC radar scale -->
-                    <local:HUDProximityBlindspotControl HUDData.Type="HUDStatusProximityBlindspot"/>
-                    <local:HUDProximityRadarControl HUDData.Type="HUDStatusProximityRadar"/>
-                </Grid>
 
                 <Grid x:Name="HUDAnnaAndSpeedometerAndConvertibleAndLoadingSpinner">
                     <local:HUDAnnaControl HUDData.Type="HUDStatusAnna" local:BindingProxy.A="{Binding DataContext.SpeedLessOrEqualOne, ElementName=VCCC_Speedo}" local:BindingProxy.B="{Binding DataContext.RPMGaugeNumbers, ElementName=VCCC_Speedo}" local:BindingProxy.C="{Binding DataContext.GaugeRedlineAmount, ElementName=VCCC_Speedo}"/> <!-- VCCC layout: map knows when the car is stopped / changed -->
@@ -122,8 +113,18 @@
                             <local:HUDWaitSpinnerControl HUDData.Type="HUDStatusWaitSpinner" HorizontalAlignment="Right"/>
                             <local:HUDConvertibleControl HUDData.Type="HUDStatusConvertible" VerticalAlignment="Bottom" HorizontalAlignment="Right"/>
                         </StackPanel>
-                        <local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" x:Name="VCCC_Speedo" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,0,0" RenderTransformOrigin="1,1" Visibility="{Binding IsSpeedoVisible, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><local:HUDSpeedometerControl.RenderTransform><ScaleTransform ScaleX="1.5" ScaleY="1.5"/></local:HUDSpeedometerControl.RenderTransform></local:HUDSpeedometerControl> <!-- VCCC layout: speedo size -->
+                        <local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" x:Name="VCCC_Speedo" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,0,0" RenderTransformOrigin="1,1" Visibility="{Binding IsSpeedoVisible, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><local:HUDSpeedometerControl.RenderTransform><ScaleTransform ScaleX="1.2" ScaleY="1.2"/></local:HUDSpeedometerControl.RenderTransform></local:HUDSpeedometerControl> <!-- VCCC layout: speedo size -->
                     </StackPanel>
+                </Grid>
+
+                <Grid x:Name="HUDProximity"
+                      HorizontalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_HorizontalAlignment}}"
+                      VerticalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_VerticalAlignment}}"
+                      Margin="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Margin}}"
+                      RenderTransformOrigin="0,1">
+                    <Grid.RenderTransform><ScaleTransform ScaleX="0.9" ScaleY="0.9"/></Grid.RenderTransform> <!-- VCCC radar scale -->
+                    <local:HUDProximityBlindspotControl HUDData.Type="HUDStatusProximityBlindspot"/>
+                    <local:HUDProximityRadarControl HUDData.Type="HUDStatusProximityRadar"/>
                 </Grid>
 
                 <!--SimpleStatusControls-->

@@ -236,6 +236,8 @@ def recal_screen(height):
             f'{S}</Grid>\n')
 
 
+BOOT_BG = '#8C050508'        # boot screen backing: see-through (was solid)
+BOOT_CLUB_BG = '#B3050508'   # club logo screen backing, over the boot text
 CLUB_AT = 2.25         # the VIBECHECK / CAR / CLUB screen, after SIGNAL FOUND, until the boot screen fades (3.85 -> 4.40)
 
 
@@ -306,7 +308,7 @@ def effects(t):
     line = 'FontFamily="Horizon_A" Color="#FFFFFFFF" HorizontalAlignment="Left" Effect="{StaticResource VCCC_Effect_TextEdge}"'
     club = (f'{I}<!-- VCCC 43: club logo screen, stacked and slanted -->\n'
             f'{I}<Grid Style="{{StaticResource VCCC_Style_BootClub}}">\n'
-            f'{I}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_Square}}" Color="#FF050508"/>\n'
+            f'{I}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_Square}}" Color="{BOOT_CLUB_BG}"/>\n'
             f'{I}    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">\n'
             f'{I}        <StackPanel.RenderTransform><SkewTransform AngleX="-10"/></StackPanel.RenderTransform>\n'
             f'{I}        <local:FZTextBlock Text="VIBECHECK" {line} CapHeight="34" TrackingAdjust="-0.02"/>\n'
@@ -317,6 +319,12 @@ def effects(t):
             f'{I}</Grid>\n')
     line_start = t.rindex('\n', 0, close) + 1
     t = t[:line_start] + club + t[line_start:]
+    # boot screen see-through so the map shows as it loads in (user 2026-11-17)
+    bg = '<local:FZMaterial Preset="{StaticResource VCCC_Preset_Square}" Color="#FF050508"/>'
+    if t.count(bg, b, b + 600) != 1:
+        raise SystemExit('boot backing not found')
+    k = t.index(bg, b)
+    t = t[:k] + bg.replace('#FF050508', BOOT_BG) + t[k + len(bg):]
     # ForzaLink chase: thicker, brighter, white-hot, bigger glow
     c = t.index('<Grid x:Name="VCCC_Chase"')
     ce = _close(t, c, 'Grid')
