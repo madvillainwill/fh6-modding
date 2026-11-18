@@ -166,7 +166,7 @@
                 <!-- Notifications and Transient Controls -->
                 <local:HUDMajorNotificationControl HUDData.Type="HUDStatusMajorNotification" />
                 
-                <local:HUDAnnouncementControl HUDData.Type="HUDStatusAnnouncement" />
+                <local:HUDAnnouncementControl HUDData.Type="HUDStatusAnnouncement" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,40,30,0" RenderTransformOrigin="1,0"><local:HUDAnnouncementControl.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:HUDAnnouncementControl.RenderTransform></local:HUDAnnouncementControl> <!-- VCCC layout: announcements top-right -->
 
                 <local:HUDRaceVersusControl HUDData.Type="HUDStatusRaceVersus" />
 

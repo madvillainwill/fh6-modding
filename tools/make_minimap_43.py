@@ -50,7 +50,7 @@ MAP_OPACITY = 0.4     # the whole map 60% see-through (a centre-to-edge fade isn
 #    # closer (user 2026-11-17: 700 still looked far out; the 75 mph zoom never kicked in at drift speeds)
 SPEED = (33.5, 56)    # m/s: stays at the close view up to 75 mph (tandems), fully out by ~125 mph
 COMP = 1.1           # player icon size multiplier (700/260 made them huge: icons do not shrink with a closer camera, seen in game 2026-11-17)
-BOOT_END = 2.40       # the boot screen is gone by then (make_minimap_38.py)
+BOOT_END = 4.40       # the boot screen is gone by then (38: 2.40; 43: +2 s for the club logo screen)
 LINES = [('VCCC_Style_ChipFirmware', 'VIBEPLAY FIRMWARE V1.3'), ('VCCC_Style_ChipBluetooth', 'BLUETOOTH ACTIVE'),
          ('VCCC_Style_ChipGps', 'GPS SIGNAL FOUND')]
 STEP = 1.15           # seconds each boot line stays up
@@ -180,6 +180,60 @@ def recal_screen(height):
             f'{S}        <local:FZTextBlock Text="STAND BY" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.4" Color="#99FFFFFF" HorizontalAlignment="Center" Margin="0,12,0,0"/>\n'
             f'{S}    </StackPanel>\n'
             f'{S}</Grid>\n')
+
+
+CLUB_AT = 2.25         # the VIBECHECK / CAR / CLUB screen, after SIGNAL FOUND, until the boot screen fades (3.85 -> 4.40)
+
+
+def effects(t):
+    """Boot screen 2 s longer with a stacked club logo screen, a stronger ForzaLink chase, and embers off the map's corners."""
+    # boot screen: hold to 3.85, fade by 4.40 (was 1.85 / 2.40)
+    t = _in_style(t, 'VCCC_Style_BootScreen', '<DiscreteDoubleKeyFrame KeyTime="0:0:1.85" Value="1"/>', '<DiscreteDoubleKeyFrame KeyTime="0:0:3.85" Value="1"/>')
+    t = _in_style(t, 'VCCC_Style_BootScreen', '<LinearDoubleKeyFrame KeyTime="0:0:2.40" Value="0"/>', '<LinearDoubleKeyFrame KeyTime="0:0:4.40" Value="0"/>')
+    club_style = m38.boot_style('VCCC_Style_BootClub', 'Grid', [(0, 0, 'Discrete'), (CLUB_AT, 1, 'Discrete'), (CLUB_AT + 0.06, 0.3, 'Discrete'),
+                                                                 (CLUB_AT + 0.12, 1, 'Discrete'), (CLUB_AT + 0.20, 0.6, 'Discrete'), (CLUB_AT + 0.26, 1, 'Discrete')])
+    t = _once(t, '            <Style x:Key="VCCC_Style_BootScreen"', club_style + '            <Style x:Key="VCCC_Style_BootScreen"', 'club style')
+    b = t.index('<Grid x:Name="VCCC_Boot"')
+    e = _close(t, b, 'Grid')
+    close = t.rindex('</Grid>', b, e)
+    I = ' ' * 24
+    line = 'FontFamily="Horizon_A" Color="#FFFFFFFF" HorizontalAlignment="Left" Effect="{StaticResource VCCC_Effect_TextEdge}"'
+    club = (f'{I}<!-- VCCC 43: club logo screen, stacked and slanted -->\n'
+            f'{I}<Grid Style="{{StaticResource VCCC_Style_BootClub}}">\n'
+            f'{I}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_Square}}" Color="#FF050508"/>\n'
+            f'{I}    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">\n'
+            f'{I}        <StackPanel.RenderTransform><SkewTransform AngleX="-10"/></StackPanel.RenderTransform>\n'
+            f'{I}        <local:FZTextBlock Text="VIBECHECK" {line} CapHeight="34" TrackingAdjust="-0.02"/>\n'
+            f'{I}        <local:FZTextBlock Text="CAR" {line} CapHeight="34" TrackingAdjust="-0.02" Margin="0,6,0,0"/>\n'
+            f'{I}        <local:FZTextBlock Text="CLUB" {line} CapHeight="34" TrackingAdjust="-0.02" Margin="0,6,0,0"/>\n'
+            f'{I}        <local:FZMaterial Height="3" Color="#FFFFFFFF" Margin="0,12,0,0"/>\n'
+            f'{I}    </StackPanel>\n'
+            f'{I}</Grid>\n')
+    line_start = t.rindex('\n', 0, close) + 1
+    t = t[:line_start] + club + t[line_start:]
+    # ForzaLink chase: thicker, brighter, white-hot, bigger glow
+    c = t.index('<Grid x:Name="VCCC_Chase"')
+    ce = _close(t, c, 'Grid')
+    seg = t[c:ce]
+    seg = (seg.replace('Height="2"', 'Height="3"').replace('Width="2"', 'Width="3"')
+              .replace('Height="4"', 'Height="6"').replace('Width="4"', 'Width="6"')
+              .replace('#40E8EBEF', '#80FFFFFF').replace('#59E8EBEF', '#99FFFFFF').replace('#B3E8EBEF', '#E6FFFFFF')
+              .replace('#FFE8EBEF', '#FFFFFFFF').replace('#FFFFD6F5', '#FFFFFFFF'))
+    t = t[:c] + seg + t[ce:]
+    # embers off both bottom corners of the map (the tag's spark styles, which already run in game)
+    s = t.index('<!-- VCCC 29: the rising sparks are back -->')
+    g0 = t.index('<Grid Width="190" Height="20"', s)
+    g1 = _close(t, g0, 'Grid')
+    sparks = t[g0:g1]
+    I = ' ' * 20
+    embers = ''.join(f'{I}<!-- VCCC 43: embers rising off the {side} corner of the map -->\n'
+                     f'{I}' + sparks.replace('HorizontalAlignment="Left" VerticalAlignment="Bottom">',
+                                           f'HorizontalAlignment="{side.title()}" VerticalAlignment="Bottom" Margin="8,0,8,4" IsHitTestVisible="False" ZPanel.ZIndex="5"{" RenderTransformOrigin=" + chr(34) + "0.5,0.5" + chr(34) + ">" + "<Grid.RenderTransform><ScaleTransform ScaleX=" + chr(34) + "-1" + chr(34) + "/></Grid.RenderTransform>" if side == "right" else ">"}', 1) + '\n'
+                     for side in ('left', 'right'))
+    rb = t.index('<Grid x:Name="VCCC_Recal"')
+    rb = t.rindex('\n', 0, t.rindex('<!--', 0, rb)) + 1
+    t = t[:rb] + embers + t[rb:]
+    return t
 
 
 def hud(t):
@@ -325,7 +379,7 @@ def hud(t):
     if n < 5:
         raise SystemExit(f'text edge: only {n} white texts found')
     print(f'  {n} white texts edged')
-    return t
+    return effects(t)
 
 
 OTHER_RIM = '<Resource key="vccc_other_rim">' + chr(10) + '            <DefaultValue resource_key="vccc_col_white" />'

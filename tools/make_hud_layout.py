@@ -63,6 +63,9 @@ def main():
     ap.add_argument('--feed-left', type=int, default=7, help='info feed (joined the convoy etc.): units from the left')
     ap.add_argument('--feed-top', type=int, default=250, help='info feed: units from the top (under the skill feed, which ends ~231)')
     ap.add_argument('--feed-scale', type=float, default=0.75, help='info feed size')
+    ap.add_argument('--announce-top', type=int, default=40, help='announcements (X joined the convoy...): top-right, units from the top')
+    ap.add_argument('--announce-right', type=int, default=30, help='announcements: units from the right')
+    ap.add_argument('--announce-scale', type=float, default=0.75, help='announcement size')
     ap.add_argument('--speedo-scale', type=float, default=1.5, help='speedometer size, grown from its bottom-right corner (1 = stock)')
     ap.add_argument('--skill-top', type=int, default=36, help='skill feed at the top-left, this far from the top (-1 = bottom-anchored box instead)')
     ap.add_argument('--skill-scale', type=float, default=0.75, help='skill feed size when at the top-left')
@@ -109,6 +112,15 @@ def main():
                        lambda m: grid, t, flags=re.S)
         if n != 1:
             raise SystemExit(f'skill grid: found {n}')
+        # announcements (convoy joins and the like): from top centre to the top-right corner, smaller
+        an = (f'<local:HUDAnnouncementControl HUDData.Type="HUDStatusAnnouncement" HorizontalAlignment="Right" VerticalAlignment="Top" '
+              f'Margin="0,{a.announce_top},{a.announce_right},0" RenderTransformOrigin="1,0">'
+              f'<local:HUDAnnouncementControl.RenderTransform><ScaleTransform ScaleX="{a.announce_scale:g}" ScaleY="{a.announce_scale:g}"/>'
+              '</local:HUDAnnouncementControl.RenderTransform></local:HUDAnnouncementControl> <!-- VCCC layout: announcements top-right -->')
+        t, n = re.subn(r'<local:HUDAnnouncementControl HUDData\.Type="HUDStatusAnnouncement"(?: />|[^>]*>.*?</local:HUDAnnouncementControl>(?: <!-- VCCC layout: announcements top-right -->)?)',
+                       lambda m: an, t, flags=re.S)
+        if n != 1:
+            raise SystemExit(f'announcement: found {n}')
         # speedometer bigger, scaled from its bottom-right corner so it stays in the corner
         sp = ('<local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" VerticalAlignment="Bottom" HorizontalAlignment="Right" '
               f'RenderTransformOrigin="1,1" Visibility="{{Binding IsSpeedoVisible, RelativeSource={{RelativeSource AncestorType=Page}}, '
