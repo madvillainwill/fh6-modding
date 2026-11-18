@@ -41,7 +41,7 @@ STACK_LEFT = 14        # navi stack text inset; chip glass sits 7 in from the ma
 LINK_TOP = 66          # LINK / CHAT chip row, under the GPS chip
 LINK_SCALE = 1.0      # LINK / CHAT buttons, full size in their row above the map
 LINK_WIDTH = 340       # unscaled row width (CHAT 170 + LINK); ~204 on screen
-ELEVATION = 45         # camera tilt (stock 60): more perspective, a more 3D look (the map art itself is flat)
+ELEVATION = 60         # camera tilt, stock (45 looked zoomed out: it shows far more ground ahead)
 YOU_GROW = 1.3         # you 30% bigger again (user: the chevrons are great)
 FRIEND_GROW = 1.25     # friends 25% bigger
 OTHER_ARROW = 0.15     # everyone else: small arrows (were grey dots), smaller than friends
@@ -297,7 +297,7 @@ def hud(t):
     new = (f'<Grid Margin="7,0,0,0" VerticalAlignment="Center"> <!-- VCCC 43: boot line, ends on GPS SIGNAL FOUND -->\n'
            f'{tb}{S}</Grid>')
     t = _once(t, old, new, 'chip text')
-    for k in ('MinElevation', 'MaxElevation'):
+    for k in (('MinElevation', 'MaxElevation') if ELEVATION != 60 else ()):
         t = _once(t, f'A_Double_MiniMap_{k}">60<', f'A_Double_MiniMap_{k}">{ELEVATION}<', 'elevation ' + k)
     t = _once(t, '<Grid Opacity="0.7"> <!-- VCCC 30: the map is a little see-through -->',
               f'<Grid Opacity="{MAP_OPACITY:g}"> <!-- VCCC 43: the map {round((1 - MAP_OPACITY) * 100)}% see-through (30: 0.7) -->', 'map opacity')
