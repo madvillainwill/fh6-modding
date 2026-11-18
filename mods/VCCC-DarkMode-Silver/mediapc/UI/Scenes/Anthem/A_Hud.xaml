@@ -68,7 +68,7 @@
 
         <!-- VCCC radar --> <!-- RightBottom docks the radar above the speedo, anchored right (tools\make_radar.py) -->
         <Thickness x:Key="VCCC_Thickness_Zero">0</Thickness>
-        <Thickness x:Key="VCCC_Thickness_RadarDock">0,0,-523,417</Thickness>
+        <Thickness x:Key="VCCC_Thickness_RadarDock">0,0,-483,417</Thickness>
         <local:MappingConverter x:Key="VCCC_Converter_RadarPosition_to_Margin" Default="{StaticResource VCCC_Thickness_Zero}">
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{StaticResource VCCC_Thickness_RadarDock}"/>
         </local:MappingConverter> <!-- /VCCC radar -->
@@ -121,7 +121,7 @@
                             <local:HUDWaitSpinnerControl HUDData.Type="HUDStatusWaitSpinner" HorizontalAlignment="Right"/>
                             <local:HUDConvertibleControl HUDData.Type="HUDStatusConvertible" VerticalAlignment="Bottom" HorizontalAlignment="Right"/>
                         </StackPanel>
-                        <local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" VerticalAlignment="Bottom" HorizontalAlignment="Right" RenderTransformOrigin="1,1" Visibility="{Binding IsSpeedoVisible, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><local:HUDSpeedometerControl.RenderTransform><ScaleTransform ScaleX="1.5" ScaleY="1.5"/></local:HUDSpeedometerControl.RenderTransform></local:HUDSpeedometerControl> <!-- VCCC layout: speedo size -->
+                        <local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,40,0" RenderTransformOrigin="1,1" Visibility="{Binding IsSpeedoVisible, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><local:HUDSpeedometerControl.RenderTransform><ScaleTransform ScaleX="1.5" ScaleY="1.5"/></local:HUDSpeedometerControl.RenderTransform></local:HUDSpeedometerControl> <!-- VCCC layout: speedo size -->
                     </StackPanel>
                 </Grid>
 

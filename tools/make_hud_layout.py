@@ -66,6 +66,7 @@ def main():
     ap.add_argument('--announce-top', type=int, default=40, help='announcements (X joined the convoy...): top-right, units from the top')
     ap.add_argument('--announce-right', type=int, default=30, help='announcements: units from the right')
     ap.add_argument('--announce-scale', type=float, default=0.75, help='announcement size')
+    ap.add_argument('--speedo-in', type=int, default=40, help='speedometer: extra units in from the right edge (so the bigger dial stays on screen)')
     ap.add_argument('--speedo-scale', type=float, default=1.5, help='speedometer size, grown from its bottom-right corner (1 = stock)')
     ap.add_argument('--skill-top', type=int, default=36, help='skill feed at the top-left, this far from the top (-1 = bottom-anchored box instead)')
     ap.add_argument('--skill-scale', type=float, default=0.75, help='skill feed size when at the top-left')
@@ -123,6 +124,7 @@ def main():
             raise SystemExit(f'announcement: found {n}')
         # speedometer bigger, scaled from its bottom-right corner so it stays in the corner
         sp = ('<local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" VerticalAlignment="Bottom" HorizontalAlignment="Right" '
+              f'Margin="0,0,{a.speedo_in},0" '
               f'RenderTransformOrigin="1,1" Visibility="{{Binding IsSpeedoVisible, RelativeSource={{RelativeSource AncestorType=Page}}, '
               'Converter={StaticResource A_FZBooleanToVisibilityConverter}}">'
               f'<local:HUDSpeedometerControl.RenderTransform><ScaleTransform ScaleX="{a.speedo_scale:g}" ScaleY="{a.speedo_scale:g}"/>'

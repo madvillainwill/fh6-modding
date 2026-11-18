@@ -39,7 +39,7 @@ MARK = 'VCCC radar'
 # RightBottom radar ~347 units left of its grid and ~12 up, both times SCALE; scaled from the grid's bottom-right corner
 # the radar's right edge lands 587 left of the grid's right edge. Speedo 288 x 1.5 = 432 wide / tall, centre 221 from
 # the right edge -> radar right edge 64 from the edge: margin -523. Bottom: speedo top ~427 + 10 gap - 20 -> 417.
-RIGHT = -523
+RIGHT = -483   # -523 + 40: moved in with the speedo (make_hud_layout --speedo-in 40)
 BOTTOM = 417
 SCALE = 1.69   # whole radar incl. car icons (1.35, then 25% bigger: user 2026-11-17)
 
