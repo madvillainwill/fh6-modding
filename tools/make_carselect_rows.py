@@ -4,7 +4,10 @@ The stock carousel fits Height / ItemHeight rows (759 / 252 = 3). This shrinks t
 template in a Decorator with a LayoutTransform scale, so the tile's own fixed sizes scale with it and the shared
 template (also used by the garage display) stays untouched. Rebuild DarkMode-Dim and -Silver afterwards.
 
-python -I tools/make_carselect_rows.py [--scale 0.75]     (0.75 = 4 rows, ~22 cars; 0.6 = 5 rows, text gets small)
+python -I tools/make_carselect_rows.py [--scale 0.92] [--rows 4]
+  --rows sets the list's own height to rows x slot height (the stock 759 only fits 759 / slot rows), so bigger
+  tiles still get 4 rows. 0.92 x 4 rows fills the free space down to the button hints at 21:9 (user, 2026-11-17).
+  0 = stock height (then 0.75 = 4 rows, 0.6 = 5 rows).
 """
 import argparse
 import os
@@ -18,7 +21,8 @@ MARK = 'VCCC rows:'
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--scale', type=float, default=0.75)
+    ap.add_argument('--scale', type=float, default=0.92)
+    ap.add_argument('--rows', type=int, default=4, help='rows on screen; sets the list height (0 = stock height)')
     ap.add_argument('--tab-width', type=int, default=190, help='make tab width (stock 261; 0 = stock)')
     a = ap.parse_args()
     raw = open(P, 'rb').read()
@@ -28,7 +32,7 @@ def main():
     t = t.replace('\r\n', '\n')
     # undo a previous run
     t = re.sub(r'\n *<local:WrapListBox\.ItemTemplate><DataTemplate> <!-- ' + MARK + r'.*?</DataTemplate></local:WrapListBox\.ItemTemplate>', '', t, flags=re.S)
-    t = re.sub(r'(<local:WrapListBox Style="\{StaticResource H_Style_FullScreenCarousel\}"\n( *))ItemWidth="\d+"\n *ItemHeight="\d+"(?: <!-- ' + MARK + '[^>]*-->)?',
+    t = re.sub(r'(<local:WrapListBox Style="\{StaticResource H_Style_FullScreenCarousel\}"\n( *))ItemWidth="\d+"\n *ItemHeight="\d+"(?:\n *Height="\d+")?(?: <!-- ' + MARK + '[^>]*-->)?',
                r'\1ItemTemplate="{StaticResource A_DataTemplate_CarSelectCarouselItem}"', t)
     head = re.search(r'<local:WrapListBox Style="\{StaticResource H_Style_FullScreenCarousel\}"\n( *)ItemTemplate="\{StaticResource A_DataTemplate_CarSelectCarouselItem\}"', t)
     if not head:
@@ -36,7 +40,7 @@ def main():
     ind = head.group(1)
     w, h = round(332 * a.scale), round(252 * a.scale)
     t = (t[:head.start()] + '<local:WrapListBox Style="{StaticResource H_Style_FullScreenCarousel}"\n'
-         + f'{ind}ItemWidth="{w}"\n{ind}ItemHeight="{h}"' + t[head.end():])   # no comment here: still inside the start tag
+         + f'{ind}ItemWidth="{w}"\n{ind}ItemHeight="{h}"' + (f'\n{ind}Height="{a.rows * h}"' if a.rows else '') + t[head.end():])   # no comment here: still inside the start tag
     anchor = t.index('<local:WrapListBox.ItemContainerStyle>', head.start())
     lead = t[t.rindex('\n', 0, anchor) + 1:anchor]
     tmpl = (f'<local:WrapListBox.ItemTemplate><DataTemplate> <!-- {MARK} stock tile, scaled {a.scale:g} -->\n'
@@ -59,7 +63,7 @@ def main():
     data = (b'\xef\xbb\xbf' if bom else b'') + t.replace('\n', nl).encode('utf-8')
     xml.dom.minidom.parseString(data)
     open(P, 'wb').write(data)
-    print(f'{P}: slots {w}x{h} (scale {a.scale:g})')
+    print(f'{P}: slots {w}x{h} (scale {a.scale:g})' + (f', list height {a.rows * h} ({a.rows} rows)' if a.rows else ''))
 
 
 if __name__ == '__main__':

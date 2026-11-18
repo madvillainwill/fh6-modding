@@ -15,7 +15,7 @@
   only appears in debug screens). LINK / CHAT lettering in the navi caps with the same edge.
 - Brand: the tag and the boot screen say vibeLiNKv<VERSION> (repo VERSION file; bump it with every installer update);
   the GPS chips next to them are gone.
-- LINK / CHAT option list: 72% size, under the GPS chip, rows as dark-glass chips (steel when selected), edged text.
+- LINK / CHAT option list: 60% size, narrow rows, under the GPS chip, rows as dark-glass chips (steel when selected), edged text.
 - Experimental option VCCC-Minimap-NaviLink: the same, plus the LINK / CHAT bar moved from above the map into its
   bottom edge (LINK_INSIDE). The game's button row and its menu animations were tuned for the old spot.
 
@@ -52,11 +52,12 @@ BOOT_END = 2.40       # the boot screen is gone by then (make_minimap_38.py)
 LINES = [('VCCC_Style_ChipFirmware', 'VIBEPLAY FIRMWARE V1.3'), ('VCCC_Style_ChipBluetooth', 'BLUETOOTH ACTIVE'),
          ('VCCC_Style_ChipGps', 'GPS SIGNAL FOUND')]
 STEP = 1.15           # seconds each boot line stays up
-OPTIONS_SCALE = 0.72  # LINK / CHAT option list size
+OPTIONS_SCALE = 0.6   # LINK / CHAT option list size
 VERSION = open(os.path.join(ROOT, 'VERSION'), encoding='utf-8').read().strip()   # bump with every installer update
 BRAND = f'vibeLiNKv{VERSION}'   # the tag top-left and the boot screen (was VIBECHECK + a GPS chip)
-OPTIONS_WIDTH = 440   # unscaled; ~317 on screen
-OPTIONS_TOP = 100     # rows start under the GPS chip; the LINK menu's car-name header sits ~35 above
+OPTIONS_WIDTH = 330   # unscaled; ~198 on screen, so the rows hug the text instead of running far left
+OPTIONS_TOP = 66      # right under the GPS chip (the LINK menu's title row sits ~29 above, over the chip, while it's open)
+OPTIONS_LEFT = 4      # lines up with the chips' glass
 
 
 def configure():
@@ -183,7 +184,7 @@ def hud(t):
     t = _in_style(t, 'A_Style_FZTextBlock_CommandItemText', '<Setter Property="FontSize" Value="24"/>',
                   '<Setter Property="FontSize" Value="24"/>\n                <Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}"/> <!-- VCCC 43 -->')
     t = _once(t, '<Grid x:Name="VCCC_Options" Grid.Column="0" Grid.Row="1" Width="{StaticResource A_Double_Map_Width}" Height="216" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,40,0,0" ZPanel.ZIndex="7">',
-              f'<Grid x:Name="VCCC_Options" Grid.Column="0" Grid.Row="1" Width="{OPTIONS_WIDTH}" Height="216" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,{OPTIONS_TOP},0,0" ZPanel.ZIndex="7"'
+              f'<Grid x:Name="VCCC_Options" Grid.Column="0" Grid.Row="1" Width="{OPTIONS_WIDTH}" Height="216" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{OPTIONS_LEFT},{OPTIONS_TOP},0,0" ZPanel.ZIndex="7"'
               f' RenderTransformOrigin="0,0"> <!-- VCCC 43: {OPTIONS_SCALE:g}x, under the GPS chip -->\n'
               f'                    <Grid.RenderTransform><ScaleTransform ScaleX="{OPTIONS_SCALE:g}" ScaleY="{OPTIONS_SCALE:g}"/></Grid.RenderTransform>', 'options box')
 
