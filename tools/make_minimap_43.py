@@ -12,7 +12,7 @@
   Traffic can't be shown: the game doesn't send civilian traffic to the map (TRAFFIC group kept off).
 - Brand from the repo VERSION file; bump it with every installer update and rebuild.
 
-python -I tools/make_minimap_43.py   (needs builds/minimap/UI_43base_small*.zip); then make_minimap_40.py (CarSprite),
+python -I tools/make_minimap_43.py   (needs builds/minimap/UI_43base_short*.zip); then make_minimap_40.py (CarSprite),
 make_minimap_silver.py and make_minimap_hidden.py
 """
 import os
@@ -32,15 +32,21 @@ import make_minimap_42 as m42  # noqa: E402
 
 B = m34.B
 W = os.path.join(ROOT, 'work', 'minimap-edit', 'b43')
-JOBS = [('UI_43base_small.zip', 'UI_43_zoom.zip', 'VCCC-Minimap'),
-        ('UI_43basen_small_northup.zip', 'UI_43n_zoom_northup.zip', 'VCCC-Minimap-NorthUp')]
-BASE_CMD = 'python -I tools/make_minimap_31.py --height 720 --width 460 --tag 43base_small'
+JOBS = [('UI_43base_short.zip', 'UI_43_zoom.zip', 'VCCC-Minimap'),
+        ('UI_43basen_short_northup.zip', 'UI_43n_zoom_northup.zip', 'VCCC-Minimap-NorthUp')]
+BASE_CMD = 'python -I tools/make_minimap_31.py --height 660 --width 460 --tag 43base_short'
+MAP_H = 660             # map height (720 before LINK moved back above the map)
 WIDTH = 460            # map width (36-42: 480; 43: 540 x 760, then 510 x 800); height 720
 STACK_LEFT = 14        # navi stack text inset; chip glass sits 7 in from the map edge, like the map from the screen
 LINK_TOP = 66          # LINK / CHAT chip row, under the GPS chip
-LINK_SCALE = 0.8      # LINK / CHAT buttons (41 -> ~33 tall)
+LINK_SCALE = 1.0      # LINK / CHAT buttons, full size in their row above the map
 LINK_WIDTH = 340       # unscaled row width (CHAT 170 + LINK); ~204 on screen
 ELEVATION = 45         # camera tilt (stock 60): more perspective, a more 3D look (the map art itself is flat)
+YOU_GROW = 1.3         # you 30% bigger again (user: the chevrons are great)
+FRIEND_GROW = 1.25     # friends 25% bigger
+OTHER_ARROW = 0.15     # everyone else: small arrows (were grey dots), smaller than friends
+YOU_COLOUR = 'r="155" g="77" b="255" a="185"'      # you: see-through purple (the sprite keeps its black edge)
+OTHER_COLOUR = 'r="18" g="18" b="22" a="170"'      # everyone else: see-through, almost black
 YOU_SIZE = 0.6         # your arrow (and friends' arrows, 75% of it) smaller: user found it way too big
 GLASS = '#D8050508'    # map glass 10% more see-through than 41's #F0 (user 2026-11-17)
 OTHER_DOT = 0.19       # other players' grey dot vs the stock dot (was 0.25)
@@ -54,12 +60,13 @@ BOOT_END = 4.40       # the boot screen is gone by then (38: 2.40; 43: +2 s for 
 LINES = [('VCCC_Style_ChipFirmware', 'VIBEPLAY FIRMWARE V1.3'), ('VCCC_Style_ChipBluetooth', 'BLUETOOTH ACTIVE'),
          ('VCCC_Style_ChipGps', 'GPS SIGNAL FOUND')]
 STEP = 1.15           # seconds each boot line stays up
-OPTIONS_SCALE = 0.8   # LINK / CHAT option rows (user: 0.6 was hard to read)
+OPTIONS_SCALE = 1.0   # LINK / CHAT option rows, full size, above the LINK button
 VERSION = open(os.path.join(ROOT, 'VERSION'), encoding='utf-8').read().strip()   # bump with every installer update
 BRAND = f'vibeLiNKv{VERSION}'   # the tag top-left and the boot screen (was VIBECHECK + a GPS chip)
 OPTIONS_WIDTH = 330   # unscaled; ~198 on screen, so the rows hug the text instead of running far left
 OPTIONS_TOP = 132     # right under the distance chip
 OPTIONS_LEFT = 7      # lines up with the chips' glass
+LINK_ROW_H = 49        # LINK / CHAT row height (41 + its 4 margin + gap): the options sit right above it
 
 
 def configure():
@@ -264,7 +271,7 @@ def hud(t):
     t = _in_style(t, 'A_Style_StackPanel_Destination', '<Setter Property="HorizontalAlignment" Value="Center"/>',
                   '<Setter Property="HorizontalAlignment" Value="Left"/> <!-- VCCC 43: top-left navi stack, under the GPS chip -->')
     t = _in_style(t, 'A_Style_StackPanel_Destination', '<Setter Property="Margin" Value="0,8,0,0"/>',
-                  f'<Setter Property="Margin" Value="{STACK_LEFT},104,0,0"/>')
+                  f'<Setter Property="Margin" Value="{STACK_LEFT},70,0,0"/>')
     t = _in_style(t, 'A_Style_StackPanel_Destination', '<Setter Property="MinHeight" Value="24"/>', '<Setter Property="MinHeight" Value="14"/>')
     # GPS-chip lettering, a size up from the chip's 9
     t = _in_style(t, 'A_Style_FZTextBlock_Destination', '<Setter Property="CapHeight" Value="19"/>',
@@ -281,7 +288,7 @@ def hud(t):
     b = t.rindex('\n', 0, b) + 1
     e = _close(t, b + len(t[b:]) - len(t[b:].lstrip()), 'Grid')
     e = t.index('\n', e) + 1
-    t = t[:e] + recal_screen(720) + t[e:]
+    t = t[:e] + recal_screen(MAP_H) + t[e:]
     old = ('<local:FZTextBlock Text="GPS SIGNAL FOUND" Margin="7,0,0,0" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.24" '
            'Color="#FFFFFFFF" VerticalAlignment="Center"/>')
     S = ' ' * 24
@@ -336,30 +343,44 @@ def hud(t):
               '<local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#FFFFFFFF" Margin="-7,0,-7,-3"/>', 'tag line')
     t = _once(t, 'HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0" IsHitTestVisible="False"> <!-- VCCC 36: top-right, clear of the waypoint distance -->',
               f'HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{STACK_LEFT},40,0,0" IsHitTestVisible="False"> <!-- VCCC 43: navi stack, under the tag -->', 'status chip')
-    # LINK / CHAT buttons: from their row above the map into the stack, chip size, black glass like the chips
+    # LINK / CHAT buttons: in their own row above the map (stock place), full size, styled like the vibeLiNK tag:
+    # black glass with a white line along the bottom
     s = t.index('            <Decorator x:Name="BottomButtons"')
     i = _close(t, s, 'Decorator')
-    block = t[s:i]
-    t = t[:s] + '            <!-- VCCC 43: LINK / CHAT moved into the navi stack (see below) -->' + t[i:]
-    bar = block.replace('Width="{StaticResource A_Double_Map_Width}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,4" Grid.Row="0"',
-                        f'Width="{LINK_WIDTH}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,{LINK_TOP},0,0" Grid.Row="1" RenderTransformOrigin="0,0"', 1)
-    bar = bar.replace('<Grid Width="{StaticResource A_Double_Map_Width}">', f'<Grid Width="{LINK_WIDTH}">', 1)
-    if 'Grid.Row="1"' not in bar.split('\n')[0] or bar.count(f'Width="{LINK_WIDTH}"') != 2:
-        raise SystemExit('LINK row attributes not found')
+    bar = t[s:i]
     k = bar.count('Color="{StaticResource A_Color_HUDAnna_CommandGlassPanel}"')
     if k != 2:
         raise SystemExit(f'LINK / CHAT backgrounds: found {k}')
-    bar = bar.replace('Color="{StaticResource A_Color_HUDAnna_CommandGlassPanel}"', 'Color="#E6050508"')
-    first = bar.index('\n') + 1
-    bar = (bar[:first] + f'                <Decorator.RenderTransform><ScaleTransform ScaleX="{LINK_SCALE:g}" ScaleY="{LINK_SCALE:g}"/></Decorator.RenderTransform>'
-           ' <!-- VCCC 43: chip size -->\n' + bar[first:])
-    # last child of the outer grid, so it draws over the map
-    j = t.index('\n            <Grid Grid.Row="1">\n') + 1
-    k2 = _close(t, j, 'Grid')
-    t = t[:k2] + '\n            <!-- VCCC 43: LINK / CHAT chip in the navi stack, under GPS SIGNAL FOUND -->\n' + bar + t[k2:]
+    bar = bar.replace('Color="{StaticResource A_Color_HUDAnna_CommandGlassPanel}"', 'Color="#F2050508"')
+    edge = '<local:FZMaterial Preset="{StaticResource VCCC_Preset_StrokeSquare2}" Color="#FF000000" Margin="-2"/>'
+    if bar.count(edge) != 2:
+        raise SystemExit(f'LINK / CHAT edges: found {bar.count(edge)}')
+    bar = bar.replace(edge, '<local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#FFFFFFFF"/> <!-- VCCC 43: tag line -->\n'
+                            '                                ' + edge)
+    t = t[:s] + bar + t[i:]
+    # the option list: out of the map, into the row above it, bottom-aligned just over the LINK / CHAT buttons
+    o = t.index('<Grid x:Name="VCCC_Options"')
+    o = t.rindex('\n', 0, o) + 1
+    oe = _close(t, o + len(t[o:]) - len(t[o:].lstrip()), 'Grid')
+    oe = t.index('\n', oe) + 1
+    opts = t[o:oe]
+    t = t[:o] + t[oe:]
+    opts = opts.replace('Grid.Column="0" Grid.Row="1"', 'Grid.Row="0"', 1)
+    opts = opts.replace(f'VerticalAlignment="Top" Margin="{OPTIONS_LEFT},{OPTIONS_TOP},0,0"', f'VerticalAlignment="Bottom" Margin="0,0,0,{LINK_ROW_H}"', 1)
+    opts = opts.replace('RenderTransformOrigin="0,0"> <!-- VCCC 43:', 'RenderTransformOrigin="0,1"> <!-- VCCC 43:', 1)
+    if 'Grid.Row="0"' not in opts or f'0,0,0,{LINK_ROW_H}' not in opts:
+        raise SystemExit('options attributes not found')
+    s = t.index('            <Decorator x:Name="BottomButtons"')
+    i = _close(t, s, 'Decorator')
+    t = t[:i] + '\n            <!-- VCCC 43: LINK / CHAT options open above the buttons, outside the map -->\n' + opts.rstrip('\n') + t[i:]
+    # glow round the map frame while the ForzaLink menu is open (with the chase)
+    c = t.index('<Grid x:Name="VCCC_Chase"')
+    c = t.index('>', c) + 1
+    t = (t[:c] + '\n                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_StrokeSquare2}" Color="#FFFF2BD6" Margin="5" '
+         'Effect="{StaticResource VCCC_Effect_PinkGlow}"/> <!-- VCCC 43: frame glow while ForzaLink is open -->' + t[c:])
     # LINK / CHAT lettering: the navi caps, a touch bigger than the chips, with the black edge
     t = _in_style(t, 'A_Style_FZTextBlock_StatusBase', '<Setter Property="CapHeight" Value="16"/>',
-                  '<Setter Property="CapHeight" Value="14"/> <!-- VCCC 43: navi caps (LINK / CHAT, shown at 0.8x) -->\n                <Setter Property="TrackingAdjust" Value="0.24"/>')
+                  '<Setter Property="CapHeight" Value="14"/> <!-- VCCC 43: navi caps (LINK / CHAT) -->\n                <Setter Property="TrackingAdjust" Value="0.24"/>')
     t = _in_style(t, 'A_Style_FZTextBlock_StatusBase', '<Setter Property="Effect" Value="{StaticResource A_DropShadowEffect_StatusHud}" />',
                   '<Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}" />')
     # thin black edge on every white text we draw, so it reads on any background (a tight black halo: the game's own
@@ -404,6 +425,34 @@ def vehicles(t):
     # traffic as tiny black dots: the game tags open-world AI cars is_in_world_car and stock hides them on purpose
     # (vehicle_festival_ai_local has NotFilter is_in_world_car). This group draws exactly those, under the players.
     # Whether that covers civilian traffic or only roaming drivatars only shows in game; if nothing is sent, nothing draws.
+    # you: see-through purple (was see-through black)
+    i = t.index('<Group name="vehicle_player_local_plain">')
+    j = t.index('</Group>', i)
+    g = t[i:j]
+    if 'r="0" g="0" b="0" a="150"' not in g:
+        raise SystemExit('your arrow colour not found')
+    t = t[:i] + g.replace('r="0" g="0" b="0" a="150"', YOU_COLOUR) + t[j:]
+    # everyone else: the grey dot becomes a small arrow (the chevron sprite, turned to their heading), almost black
+    m = t.index('<!-- VCCC 35: everyone else, light grey, small -->')
+    s0 = t.rindex('<Symbolizer', 0, m)
+    s1 = t.index('</Symbolizer>', m)
+    sy = t[s0:s1]
+    sy, n1 = re.subn(r'<TransformScale order="101" value="[\d.]+" factor="1" />', f'<TransformScale order="101" value="{OTHER_ARROW * COMP:g}" factor="1" />', sy)
+    for old, new in (('resource_key="remote_player_plain_dynamic_size"', 'resource_key="all_sunrise_dynamic_size_4x4"'),
+                     ('<TransformViewOrientation />', '<TransformIconOrientation order="150" />'),
+                     ('<AtlasSlots resource_key="remote_player_plain_atlas_slots" />', '<AtlasSlots resource_key="atlas_4x4" />'),
+                     ('<AtlasPos resource_key="remote_player_plain_pos"/>', '<AtlasPos resource_key="pos_local_player"/>'),
+                     ('everyone else, light grey, small -->', 'everyone else, light grey, small --> <!-- VCCC 43: now a small near-black arrow -->')):
+        if sy.count(old) != 1:
+            raise SystemExit(f'other players symbolizer: {old}')
+        sy = sy.replace(old, new)
+    if n1 != 1:
+        raise SystemExit('other players size not found')
+    t = t[:s0] + sy + t[s1:]
+    grey = '<Resource Key="vccc_col_grey" r="205" g="208" b="213" a="255" />'
+    if t.count(grey) != 1:
+        raise SystemExit('grey colour resource not found')
+    t = t.replace(grey, f'<Resource Key="vccc_col_grey" {OTHER_COLOUR} /> <!-- VCCC 43: everyone else almost black -->')
     if not TRAFFIC:
         return t
     group = (TRAFFIC_GROUP.replace('{SIZE}', f'{TRAFFIC_SIZE * COMP:g}')
@@ -486,7 +535,9 @@ def main():
     m37.YOU = m37.YOU * COMP
     m37.YOU = m37.YOU * YOU_SIZE
     m35.YOU = m35.YOU * YOU_SIZE
-    m37.FRIEND_ARROW = m37.YOU * 0.75
+    m37.FRIEND_ARROW = m37.YOU * 0.75 * FRIEND_GROW
+    m37.YOU = m37.YOU * YOU_GROW
+    m35.YOU = m35.YOU * YOU_GROW
     os.makedirs(W, exist_ok=True)
     for src, dst, mod in JOBS:
         os.makedirs(os.path.join(ROOT, 'mods', mod, 'mediapc'), exist_ok=True)

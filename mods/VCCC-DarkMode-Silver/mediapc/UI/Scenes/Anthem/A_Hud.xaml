@@ -159,14 +159,14 @@
                     <local:HUDEliminatorCarGradeControl HUDData.Type="HUDStatusEliminatorCarGrade" />
                 </StackPanel>
                 <!-- VCCC layout: player list on the left, above the ForzaLink/minimap block, growing upward (tools\make_hud_layout.py) -->
-                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-4,0,0,740" RenderTransformOrigin="0,1">
+                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-4,0,0,723" RenderTransformOrigin="0,1">
                     <local:HUDMiniLeaderboardControl.RenderTransform><ScaleTransform ScaleX="0.95" ScaleY="0.95"/></local:HUDMiniLeaderboardControl.RenderTransform> <!-- VCCC layout: bigger text -->
                 </local:HUDMiniLeaderboardControl>
 
                 <!-- Notifications and Transient Controls -->
-                <local:HUDMajorNotificationControl HUDData.Type="HUDStatusMajorNotification" />
+                <local:HUDMajorNotificationControl HUDData.Type="HUDStatusMajorNotification" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,200,30,0" RenderTransformOrigin="1,0"><local:HUDMajorNotificationControl.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:HUDMajorNotificationControl.RenderTransform></local:HUDMajorNotificationControl> <!-- VCCC layout: major notifications top-right -->
                 
-                <local:HUDAnnouncementControl HUDData.Type="HUDStatusAnnouncement" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,330,0,0" RenderTransformOrigin="0,0"><local:HUDAnnouncementControl.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:HUDAnnouncementControl.RenderTransform></local:HUDAnnouncementControl> <!-- VCCC layout: announcements left -->
+                <local:HUDAnnouncementControl HUDData.Type="HUDStatusAnnouncement" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,40,30,0" RenderTransformOrigin="1,0"><local:HUDAnnouncementControl.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:HUDAnnouncementControl.RenderTransform></local:HUDAnnouncementControl> <!-- VCCC layout: announcements top-right -->
 
                 <local:HUDRaceVersusControl HUDData.Type="HUDStatusRaceVersus" />
 
@@ -189,7 +189,7 @@
                 <StackPanel VerticalAlignment="Bottom">
                     <local:HUDEliminatorUpgradeChoiceControl HUDData.Type="HUDStatusEliminatorUpgradeChoiceBase"/>
                     <Grid>
-                        <local:HUDMinorNotificationControl HUDData.Type="HUDStatusMinorNotification" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,400,0,0" RenderTransformOrigin="0,0"><local:HUDMinorNotificationControl.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:HUDMinorNotificationControl.RenderTransform></local:HUDMinorNotificationControl> <!-- VCCC layout: minor notifications left -->
+                        <local:HUDMinorNotificationControl HUDData.Type="HUDStatusMinorNotification" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,120,30,0" RenderTransformOrigin="1,0"><local:HUDMinorNotificationControl.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:HUDMinorNotificationControl.RenderTransform></local:HUDMinorNotificationControl> <!-- VCCC layout: minor notifications top-right -->
                         <local:HUDStuntPartyProgressControl HUDData.Type="HUDStatusStuntPartyProgress" />
                         <local:HUDRivalsEverywhereControl HUDData.Type="HUDStatusRivalsEverywhere"/>
                         <local:HUDStagedAmbientEventControl HUDData.Type="HUDStatusStagedAmbientEvent"/>

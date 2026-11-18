@@ -51,7 +51,7 @@ def once(t, old, new, what):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--bottom', type=int, default=740, help='HUD units above the screen bottom (minimap 29 block: 7 + 720 map + 220 LINK row / menu = 947, then the banner)')
+    ap.add_argument('--bottom', type=int, default=723, help='HUD units above the screen bottom (minimap 29 block: 7 + 720 map + 220 LINK row / menu = 947, then the banner)')
     ap.add_argument('--left', type=int, default=-4, help='row text lines up with the minimap frame (rows carry ~11 units of padding)')
     ap.add_argument('--act-left', type=int, default=491, help='location banner: units from the left (left column; its text has ~12 units of padding; stock 25)')
     ap.add_argument('--act-bottom', type=int, default=330, help='location banner: units above the screen bottom (just above the LINK menu slot; stock 740)')
@@ -63,9 +63,10 @@ def main():
     ap.add_argument('--feed-left', type=int, default=7, help='info feed (joined the convoy etc.): units from the left')
     ap.add_argument('--feed-top', type=int, default=250, help='info feed: units from the top (under the skill feed, which ends ~231)')
     ap.add_argument('--feed-scale', type=float, default=0.75, help='info feed size')
-    ap.add_argument('--announce-top', type=int, default=330, help='announcements (X joined the convoy...): top-left, units from the top (under the info feed)')
-    ap.add_argument('--announce-left', type=int, default=7, help='announcements: units from the left')
-    ap.add_argument('--minor-top', type=int, default=400, help='minor notifications: top-left, units from the top')
+    ap.add_argument('--notif-right', type=int, default=30, help='notifications (announcements, minor, major): top-right, units from the right')
+    ap.add_argument('--announce-top', type=int, default=40, help='announcements (X joined the convoy...): units from the top')
+    ap.add_argument('--minor-top', type=int, default=120, help='minor notifications: units from the top')
+    ap.add_argument('--major-top', type=int, default=200, help='major notifications: units from the top')
     ap.add_argument('--announce-scale', type=float, default=0.75, help='announcement size')
     ap.add_argument('--speedo-in', type=int, default=0, help='speedometer: extra units in from the right edge (0 = in the corner)')
     ap.add_argument('--speedo-scale', type=float, default=1.5, help='speedometer size, grown from its bottom-right corner (1 = stock)')
@@ -114,24 +115,18 @@ def main():
                        lambda m: grid, t, flags=re.S)
         if n != 1:
             raise SystemExit(f'skill grid: found {n}')
-        # announcements (convoy joins and the like): from top centre to the left column under the info feed, smaller
-        an = (f'<local:HUDAnnouncementControl HUDData.Type="HUDStatusAnnouncement" HorizontalAlignment="Left" VerticalAlignment="Top" '
-              f'Margin="{a.announce_left},{a.announce_top},0,0" RenderTransformOrigin="0,0">'
-              f'<local:HUDAnnouncementControl.RenderTransform><ScaleTransform ScaleX="{a.announce_scale:g}" ScaleY="{a.announce_scale:g}"/>'
-              '</local:HUDAnnouncementControl.RenderTransform></local:HUDAnnouncementControl> <!-- VCCC layout: announcements left -->')
-        t, n = re.subn(r'<local:HUDAnnouncementControl HUDData\.Type="HUDStatusAnnouncement"(?: />|[^>]*>.*?</local:HUDAnnouncementControl>(?: <!-- VCCC layout: announcements (?:top-right|left) -->)?)',
-                       lambda m: an, t, flags=re.S)
-        if n != 1:
-            raise SystemExit(f'announcement: found {n}')
-        # minor notifications (the other centre line): left column too, under the announcements
-        mn = (f'<local:HUDMinorNotificationControl HUDData.Type="HUDStatusMinorNotification" HorizontalAlignment="Left" VerticalAlignment="Top" '
-              f'Margin="{a.announce_left},{a.minor_top},0,0" RenderTransformOrigin="0,0">'
-              f'<local:HUDMinorNotificationControl.RenderTransform><ScaleTransform ScaleX="{a.announce_scale:g}" ScaleY="{a.announce_scale:g}"/>'
-              '</local:HUDMinorNotificationControl.RenderTransform></local:HUDMinorNotificationControl> <!-- VCCC layout: minor notifications left -->')
-        t, n = re.subn(r'<local:HUDMinorNotificationControl HUDData\.Type="HUDStatusMinorNotification"(?: />|[^>]*>.*?</local:HUDMinorNotificationControl>(?: <!-- VCCC layout: minor notifications left -->)?)',
-                       lambda m: mn, t, flags=re.S)
-        if n != 1:
-            raise SystemExit(f'minor notification: found {n}')
+        # every notification (announcements, minor and major) top-right, stacked, smaller (user 2026-11-17)
+        for ctl, typ, top, tag in (('HUDAnnouncementControl', 'HUDStatusAnnouncement', a.announce_top, 'announcements'),
+                                   ('HUDMinorNotificationControl', 'HUDStatusMinorNotification', a.minor_top, 'minor notifications'),
+                                   ('HUDMajorNotificationControl', 'HUDStatusMajorNotification', a.major_top, 'major notifications')):
+            el = (f'<local:{ctl} HUDData.Type="{typ}" HorizontalAlignment="Right" VerticalAlignment="Top" '
+                  f'Margin="0,{top},{a.notif_right},0" RenderTransformOrigin="1,0">'
+                  f'<local:{ctl}.RenderTransform><ScaleTransform ScaleX="{a.announce_scale:g}" ScaleY="{a.announce_scale:g}"/>'
+                  f'</local:{ctl}.RenderTransform></local:{ctl}> <!-- VCCC layout: {tag} top-right -->')
+            t, n = re.subn(r'<local:' + ctl + r' HUDData\.Type="' + typ + r'"(?: />|[^>]*>.*?</local:' + ctl + r'>(?: <!-- VCCC layout: [a-z ]+ (?:top-right|left) -->)?)',
+                           lambda m, el=el: el, t, flags=re.S)
+            if n != 1:
+                raise SystemExit(f'{tag}: found {n}')
         # speedometer bigger, scaled from its bottom-right corner so it stays in the corner
         sp = ('<local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" VerticalAlignment="Bottom" HorizontalAlignment="Right" '
               f'Margin="0,0,{a.speedo_in},0" '

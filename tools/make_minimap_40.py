@@ -63,7 +63,9 @@ def main():
     m37.YOU = m37.YOU * m43.COMP
     m37.YOU = m37.YOU * m43.YOU_SIZE
     m35.YOU = m35.YOU * m43.YOU_SIZE
-    m37.FRIEND_ARROW = m37.YOU * 0.75
+    m37.FRIEND_ARROW = m37.YOU * 0.75 * m43.FRIEND_GROW
+    m37.YOU = m37.YOU * m43.YOU_GROW
+    m35.YOU = m35.YOU * m43.YOU_GROW
     os.makedirs(W, exist_ok=True)
     zf = os.path.join(B, SRC)
     args = []
