@@ -54,6 +54,7 @@ def main():
     ap.add_argument('--bottom', type=int, default=864, help='HUD units above the screen bottom: 708 = just over LINK, + 156 for the thin chat / LINK option set over it')
     ap.add_argument('--left', type=int, default=7, help='convoy list left edge, units (7 = the header bar lines up with the minimap frame)')
     ap.add_argument('--list-width', type=float, default=290, help='convoy row width before --list-scale (stock 350; narrower so the icons sit near the names, user 2026-11-17)')
+    ap.add_argument('--act-corner', type=int, default=7, help='location banner: top-right, units from the top and right edges (the map block sits 7 from its corner)')
     ap.add_argument('--act-left', type=int, default=491, help='location banner: units from the left (left column; its text has ~12 units of padding; stock 25)')
     ap.add_argument('--act-bottom', type=int, default=330, help='location banner: units above the screen bottom (just above the LINK menu slot; stock 740)')
     ap.add_argument('--skill-left', type=int, default=7, help='skill feed box: units from the left (second column)')
@@ -99,9 +100,10 @@ def main():
                   '                </local:HUDMiniLeaderboardControl>'))
         t = once(t, old, new, 'A_Hud player list')
         # the location banner ("Yashiki House / OWNED / Enter House"): stock 25,740 up the left edge;
-        # build 29 keeps it in the left column, above the LINK menu's slot
-        t, n = re.subn(r'(<local:HUDActivationControl x:Name="HUDStatusActivation" [^\n]*?Margin=")[^"]*(")',
-                       rf'\g<1>{a.act_left},0,0,{a.act_bottom}\g<2>', t)
+        # now the top-right corner, as far from that corner as the map block is from its own (user 2026-11-17)
+        act = (f'<local:HUDActivationControl x:Name="HUDStatusActivation" HUDData.Type="HUDStatusActivation" HorizontalAlignment="Right" '
+               f'VerticalAlignment="Top" Margin="0,{a.act_corner},{a.act_corner},0"/>')
+        t, n = re.subn(r'<local:HUDActivationControl x:Name="HUDStatusActivation" [^\n]*?/>', lambda m: act, t)
         if n != 1:
             raise SystemExit(f'activation banner: found {n}')
         # the skill feed: a fixed-height box anchored at the bottom, so it keeps its place next to

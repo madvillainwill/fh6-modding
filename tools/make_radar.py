@@ -42,7 +42,7 @@ MARK = 'VCCC radar'
 # Compass in the navi screen (user 2026-11-17): RightBottom now docks the radar LEFT-anchored inside the minimap's
 # bottom-left corner. Measured earlier with left anchoring: the game draws the radar ~342 units left of its dock and a
 # few units up (both x scale), so the dock sits 342 x SCALE to the right of where the ring should land.
-RING_LEFT, RING_BOTTOM = 17, 17   # where the ring should land: 10 inside the map frame (map block at 7, 7)
+RING_LEFT, RING_BOTTOM = 17, 23   # where the ring should land: 10 inside the map frame (map block at 7, 7)
 SCALE = 0.9    # ring 186 x 0.9 = ~167 units
 RIGHT = round(RING_LEFT + 342 * SCALE)    # (kept the name: apply()/Silver pass it on) left dock margin
 BOTTOM = round(RING_BOTTOM - 10 * SCALE)
