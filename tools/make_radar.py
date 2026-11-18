@@ -79,15 +79,10 @@ def panel(accent):
     line = lambda col, ang: (f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="80" Margin="0,13,0,0" '
                              f'Color="{col}" RenderTransformOrigin="0.5,1">'
                              f'<local:FZMaterial.RenderTransform><RotateTransform Angle="{ang}"/></local:FZMaterial.RenderTransform></local:FZMaterial>\n')
-    return (f'{S}<!-- {MARK}: compass in the navi screen (user 2026-11-17): dark glass disc, bezel ticks, sweep with after-images, ring (tools\\make_radar.py) -->\n'
+    return (f'{S}<!-- {MARK}: compass in the navi screen (user 2026-11-17): dark glass disc, bezel ticks, ring; no sweep (user 2026-11-17) (tools\\make_radar.py) -->\n'
             f'{S}<Grid x:Name="VCCC_RadarPanel" Width="{{StaticResource A_Radar_Size}}" Height="{{StaticResource A_Radar_Size}}" IsHitTestVisible="False">\n'
             f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarDisc}}" Color="#8C050508"/>\n'
             f'{ticks}'
-            f'{S}    <Grid Style="{{StaticResource VCCC_Style_RadarSweep}}" RenderTransformOrigin="0.5,0.5">\n'
-            f'{S}        <Grid.RenderTransform><RotateTransform Angle="0"/></Grid.RenderTransform>\n'
-            + line('#1FFFFFFF', -14) + line('#4DFFFFFF', -7) +
-            f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="80" Margin="0,13,0,0" Color="#CCFFFFFF"/>\n'
-            f'{S}    </Grid>\n'
             f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarRing}}" Color="#B3FFFFFF"/> <!-- {MARK}: the circle: a car inside it is in range -->\n'
             f'{S}</Grid>\n')
 
