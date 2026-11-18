@@ -103,6 +103,16 @@ def build(t, a):
         inner = t[s0 + len(head):e0 - len(ind + '</Grid>\n')]
         if inner.count('A_Style_CarLabel_OpponentTag') != 2:
             raise SystemExit('gamertag block not found')
+        # name: pure white with a thin black edge all round (the offset grey shadow copy goes)
+        shadow = 'Color="{StaticResource A_Color_DropShadow}"\n'
+        if inner.count(shadow) != 1:
+            raise SystemExit('name shadow copy not found')
+        inner = inner.replace(shadow, 'Color="{StaticResource A_Color_DropShadow}" Visibility="Collapsed"\n', 1)
+        main_txt = 'Text="{Binding UserProfile.FormattedGamertag}">'
+        if inner.count(main_txt) != 1:
+            raise SystemExit('name text not found')
+        inner = inner.replace(main_txt, 'Text="{Binding UserProfile.FormattedGamertag}" Color="#FFFFFFFF"> <!-- VCCC-NameTags: bright white, black edge -->\n'
+                              + ind + '                <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="5" Color="#FF000000"/></local:FZTextBlock.Effect>', 1)
         t = (t[:s0]
              + f'<Viewbox StretchDirection="DownOnly" MaxWidth="{a.fit}" '
              + 'Visibility="{Binding HideSeekShowIconOnly, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"> <!-- VCCC-NameTags: long names shrink to fit -->\n'
@@ -112,9 +122,9 @@ def build(t, a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--opacity', type=float, default=0.45)
+    ap.add_argument('--opacity', type=float, default=0.9)   # 0.45 read grey; brighter white (user 2026-11-17)
     ap.add_argument('--scale', type=float, default=0.64)
-    ap.add_argument('--lift', type=int, default=-40, help='float the tag up (negative = down, closer to the car roof; 0 = stock height)')
+    ap.add_argument('--lift', type=int, default=-90, help='float the tag up (negative = down, closer to the car roof; 0 = stock height)')
     ap.add_argument('--line', default='', help="leader line colour when lifted ('' = none)")
     ap.add_argument('--fit', type=int, default=520, help='max name width in label units; longer names shrink (0 = off)')
     a = ap.parse_args()

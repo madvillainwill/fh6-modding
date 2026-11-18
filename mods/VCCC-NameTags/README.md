@@ -2,10 +2,10 @@
 
 Player name tags above cars, toned down so they stop blocking the road.
 
-- **See-through:** 45% opacity on top of the game's own fade (`--opacity`).
+- **Bright name with a black edge:** 90% opacity on top of the game's own fade (`--opacity`), the name pure white with a thin black outline instead of the offset grey shadow.
 - **Smaller:** drawn at 0.64 instead of the stock 1.3 (about half the size) (`--scale`).
 - **Name-only in free roam:** level / prestige boxes, the right-hand box and the badge are hidden while you're free-roaming. Races and playground games keep them (positions, teams).
-- **Right above the car:** no lift and no leader line (`--lift`, `--line` bring them back). Long gamertags shrink to fit the width of a ~10-letter name (`--fit 520`).
+- **Down on the roof:** pulled 90 units lower than stock (`--lift -90`), no leader line (`--lift`, `--line` bring them back). Long gamertags shrink to fit the width of a ~10-letter name (`--fit 520`).
 - **Can't do:** shrink with distance. The game doesn't give the tag a distance value (only its own fade).
 - **Installs to:** `mediapc\UI\Scenes\Anthem\AR_OpponentLabel.xaml` (loose). Built by `tools\make_nametags.py` from the current game's copy; rebuild after a game update.
 - **Contains no code.** Cosmetic, fine online. Untested in game (2026-11-15): the leader line's end point is estimated from the pointer arrow's size, so it may need a nudge.

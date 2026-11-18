@@ -283,9 +283,9 @@
             <RowDefinition />
             <RowDefinition />
         </Grid.RowDefinitions>
-        <Grid Opacity="0.45"> <!-- VCCC-NameTags: see-through, floated -40 up -->
+        <Grid Opacity="0.9"> <!-- VCCC-NameTags: see-through, floated -90 up -->
             <Grid.RenderTransform>
-                <TranslateTransform Y="40" />
+                <TranslateTransform Y="90" />
             </Grid.RenderTransform>
             <FrameworkElement.Style>
                 <Style TargetType="Grid">
@@ -531,14 +531,15 @@
                                     <Grid>
                                         <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
                                                             Text="{Binding UserProfile.FormattedGamertag}"
-                                                            Color="{StaticResource A_Color_DropShadow}"
+                                                            Color="{StaticResource A_Color_DropShadow}" Visibility="Collapsed"
                                                             Margin="7,7,0,0">
                                             <local:FZTextBlock.Preset>
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
                                         </local:FZTextBlock>
                                         <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
-                                                        Text="{Binding UserProfile.FormattedGamertag}">
+                                                        Text="{Binding UserProfile.FormattedGamertag}" Color="#FFFFFFFF"> <!-- VCCC-NameTags: bright white, black edge -->
+                                                    <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="5" Color="#FF000000"/></local:FZTextBlock.Effect>
                                             <local:FZTextBlock.Preset>
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
