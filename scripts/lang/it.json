@@ -88,7 +88,7 @@
   "no_known_good": "Nessun profilo \"known-good\" in mods\\profiles.json.",
   "unknown_choice": "Scelta non valida.",
   "mods": {
-    "AtmosphereMax": "Erba più fitta, nebbia, pioggia e polvere; bloom originale, niente raggi di luce né lens flare. Costa FPS.",
+    "AtmosphereMax": "Erba, nebbia, pioggia e polvere più fitte; niente bloom, raggi di luce o riflessi dell'obiettivo. Costa FPS.",
     "AtmosphereMax-Lite": "Il look dell'atmosfera senza ciò che mangia FPS (erba, cubemap e ombre di serie).",
     "FastStartup": "Salta l'attesa a schermo nero sui video introduttivi.",
     "NoVignette": "Toglie gli angoli scuri dello schermo.",

@@ -88,7 +88,7 @@
   "no_known_good": "mods\\profiles.json에 \"known-good\" 프로필이 없습니다.",
   "unknown_choice": "알 수 없는 선택입니다.",
   "mods": {
-    "AtmosphereMax": "더 촘촘한 풀, 안개, 비와 먼지. 블룸은 기본값, 빛줄기와 렌즈 플레어 없음. FPS 소모.",
+    "AtmosphereMax": "더 빽빽한 풀, 안개, 비, 먼지. 블룸, 빛줄기, 렌즈 플레어 없음. FPS 가 떨어집니다.",
     "AtmosphereMax-Lite": "분위기는 그대로, 프레임 잡아먹는 요소만 제외 (잔디 거리, 큐브맵, 그림자는 기본값).",
     "FastStartup": "인트로 영상의 검은 화면 대기를 건너뜁니다.",
     "NoVignette": "화면 모서리의 어두운 비네팅을 없앱니다.",

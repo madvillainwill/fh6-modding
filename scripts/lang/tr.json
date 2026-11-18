@@ -88,7 +88,7 @@
   "no_known_good": "mods\\profiles.json içinde \"known-good\" profili yok.",
   "unknown_choice": "Bilinmeyen seçim.",
   "mods": {
-    "AtmosphereMax": "Daha sık çim, sis, yağmur ve toz; orijinal bloom, ışık hüzmesi ve lens parlaması yok. FPS yer.",
+    "AtmosphereMax": "Daha yoğun çim, sis, yağmur ve toz; bloom, ışık huzmesi ve lens parlaması yok. FPS düşürür.",
     "AtmosphereMax-Lite": "FPS yiyen ayarlar olmadan atmosfer görünümü (orijinal çim mesafesi, cubemap'ler, gölgeler).",
     "FastStartup": "Giriş videolarındaki siyah ekran beklemesini atlar.",
     "NoVignette": "Ekran köşelerindeki kararmayı kaldırır.",

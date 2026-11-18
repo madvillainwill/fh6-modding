@@ -88,7 +88,7 @@
   "no_known_good": "Nenhum perfil \"known-good\" em mods\\profiles.json.",
   "unknown_choice": "Opção desconhecida.",
   "mods": {
-    "AtmosphereMax": "Grama mais densa, névoa, chuva e poeira; bloom original, sem raios de luz nem reflexos de lente. Custa FPS.",
+    "AtmosphereMax": "Grama, névoa, chuva e poeira mais densas; sem bloom, raios de luz ou reflexos de lente. Custa FPS.",
     "AtmosphereMax-Lite": "O visual da atmosfera sem o que mais pesa no FPS (grama, cubemaps e sombras originais).",
     "FastStartup": "Pula a espera de tela preta nos vídeos de abertura.",
     "NoVignette": "Tira os cantos escuros da tela.",

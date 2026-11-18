@@ -88,7 +88,7 @@
   "no_known_good": "mods\\profiles.json に \"known-good\" プロファイルがありません。",
   "unknown_choice": "不明な選択です。",
   "mods": {
-    "AtmosphereMax": "草の密度、霧、雨、砂埃を強化。ブルームは標準、光芒とレンズフレアはなし。FPSは下がります。",
+    "AtmosphereMax": "草・霧・雨・砂ぼこりを濃く。ブルーム、光芒、レンズフレアなし。FPS が下がります。",
     "AtmosphereMax-Lite": "雰囲気はそのまま、FPSを食う要素を除外（草の距離・キューブマップ・影は標準）。",
     "FastStartup": "イントロ動画の黒画面待ちをスキップ。",
     "NoVignette": "画面四隅の暗さを除去。",

@@ -88,7 +88,7 @@
   "no_known_good": "Pas de profil \"known-good\" dans mods\\profiles.json.",
   "unknown_choice": "Choix inconnu.",
   "mods": {
-    "AtmosphereMax": "Herbe plus dense, brouillard, pluie et poussière ; bloom d'origine, sans rayons de lumière ni reflets d'objectif. Coûte des FPS.",
+    "AtmosphereMax": "Herbe, brouillard, pluie et poussière plus denses ; sans bloom, rayons de lumière ni reflets d'objectif. Coûte des FPS.",
     "AtmosphereMax-Lite": "Le look atmosphère sans ce qui bouffe les FPS (herbe, cubemaps et ombres d'origine).",
     "FastStartup": "Saute l'attente sur écran noir des vidéos d'intro.",
     "NoVignette": "Supprime les coins sombres de l'écran.",
