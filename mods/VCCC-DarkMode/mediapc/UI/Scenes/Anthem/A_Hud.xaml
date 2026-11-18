@@ -159,8 +159,8 @@
                     <local:HUDEliminatorCarGradeControl HUDData.Type="HUDStatusEliminatorCarGrade" />
                 </StackPanel>
                 <!-- VCCC layout: player list on the left, above the ForzaLink/minimap block, growing upward (tools\make_hud_layout.py) -->
-                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7,0,0,723" RenderTransformOrigin="0,1">
-                    <local:HUDMiniLeaderboardControl.RenderTransform><ScaleTransform ScaleX="0.95" ScaleY="0.95"/></local:HUDMiniLeaderboardControl.RenderTransform> <!-- VCCC layout: bigger text -->
+                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7,0,0,708" RenderTransformOrigin="0,1">
+                    <local:HUDMiniLeaderboardControl.RenderTransform><ScaleTransform ScaleX="0.9" ScaleY="0.9"/></local:HUDMiniLeaderboardControl.RenderTransform> <!-- VCCC layout: bigger text -->
                 </local:HUDMiniLeaderboardControl>
 
                 <!-- Notifications and Transient Controls -->
