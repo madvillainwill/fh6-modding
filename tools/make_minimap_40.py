@@ -29,7 +29,7 @@ import make_minimap_43 as m43  # noqa: E402
 
 B = m34.B
 W = os.path.join(ROOT, 'work', 'minimap-edit', 'b40')
-SRC, DST = 'UI_43base_wider.zip', 'UI_40_carsprite.zip'
+SRC, DST = 'UI_43base_tall.zip', 'UI_40_carsprite.zip'
 MOD = os.path.join(ROOT, 'mods', 'VCCC-Minimap-CarSprite')
 S12 = ' ' * 12
 SPRITE = 0.55 * m43.COMP # vs the stock 4x4 icon size (build 43 camera: no compensation)
@@ -59,7 +59,7 @@ def vehicles(t):
 
 def main():
     m43.configure()
-    m35.YOU, m35.FRIEND, m35.OTHER = m37.YOU * m43.COMP, 0.4 * m43.COMP, 0.25 * m43.COMP
+    m35.YOU, m35.FRIEND, m35.OTHER = m37.YOU * m43.COMP, 0.4 * m43.COMP, m43.OTHER_DOT * m43.COMP
     m37.YOU = m37.YOU * m43.COMP
     m37.FRIEND_ARROW = m37.YOU * 0.75
     os.makedirs(W, exist_ok=True)

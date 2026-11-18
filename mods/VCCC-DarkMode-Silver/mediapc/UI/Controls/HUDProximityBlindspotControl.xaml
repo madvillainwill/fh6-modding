@@ -19,6 +19,20 @@
         <Thickness x:Key="A_Radar_Thickness">2</Thickness>
         <!-- VCCC radar -->
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/>
+        <Style x:Key="VCCC_Style_RadarSweep" TargetType="{x:Type Grid}">
+            <Style.Triggers>
+                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                    <local:BeginUIStoryboard>
+                        <local:UIStoryboard RepeatBehavior="Forever">
+                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)">
+                                <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0"/>
+                                <LinearDoubleKeyFrame KeyTime="0:0:3" Value="360"/>
+                            </DoubleAnimationUsingKeyFrames>
+                        </local:UIStoryboard>
+                    </local:BeginUIStoryboard>
+                </EventTrigger>
+            </Style.Triggers>
+        </Style>
 
         <local:MappingConverter x:Key="A_Converter_CarClosenessEnum_to_Color" Default="{StaticResource A_Color_RadarCarCloseness_Clear}">
             <local:MappingConverterEntry Key="{x:Static local:CarClosenessEnum.Clear}" Value="{StaticResource A_Color_RadarCarCloseness_Clear}"/>
@@ -86,8 +100,16 @@
 
                                         <!-- VCCC radar: square dark glass like the GPS, white corner brackets, faint rings (tools\make_radar.py) -->
                                         <Grid x:Name="VCCC_RadarPanel" Width="{StaticResource A_Radar_Size}" Height="{StaticResource A_Radar_Size}" IsHitTestVisible="False">
-                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarSquare}" Color="#E6050508"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarSquare}" Color="#B8050508"/> <!-- 20% more see-through (was E6) -->
                                             <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>
+                                            <!-- VCCC radar: sweep, a faint line turning round the centre every 3 s, with a dimmer trail -->
+                                            <Grid Style="{StaticResource VCCC_Style_RadarSweep}" RenderTransformOrigin="0.5,0.5">
+                                                <Grid.RenderTransform><RotateTransform Angle="0"/></Grid.RenderTransform>
+                                                <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#80FFFFFF"/>
+                                                <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#26FFFFFF" RenderTransformOrigin="0.5,1">
+                                                    <local:FZMaterial.RenderTransform><RotateTransform Angle="-8"/></local:FZMaterial.RenderTransform>
+                                                </local:FZMaterial>
+                                            </Grid>
                                             <local:FZMaterial HorizontalAlignment="Center" Width="1" Color="#1FFFFFFF" Margin="0,10,0,10"/>
                                             <local:FZMaterial VerticalAlignment="Center" Height="1" Color="#1FFFFFFF" Margin="10,0,10,0"/>
                                             <local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#59FFFFFF" Margin="22,0,22,0"/>
@@ -101,10 +123,10 @@
                                                 <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="16" Height="2" Color="#FFFFFFFF"/>
                                                 <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="2" Height="16" Color="#FFFFFFFF"/>
                                             </Grid>
-                                            <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="11,10,0,0" RenderTransformOrigin="0,0.5">
-                                                <Grid.RenderTransform><SkewTransform AngleX="-12"/></Grid.RenderTransform>
-                                                <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarSquare}" Color="#FFFFFFFF" Margin="-4,-4,-4,-4"/>
-                                                <local:FZTextBlock Text="RADAR" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.14" Color="#FF050508"/>
+                                            <!-- VCCC radar: RADAR tag, a small flat rectangle flush in the top-left corner (like the vibeLiNK tag on the map) -->
+                                            <Grid HorizontalAlignment="Left" VerticalAlignment="Top">
+                                                <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarSquare}" Color="#FFFFFFFF"/>
+                                                <local:FZTextBlock Text="RADAR" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.16" Color="#FF050508" Margin="5,3,5,2"/>
                                             </Grid>
                                         </Grid>
 

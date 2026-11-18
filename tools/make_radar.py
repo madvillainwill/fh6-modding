@@ -67,16 +67,24 @@ def panel(accent):
     return (f'{S}<!-- {MARK}: square dark glass like the GPS, white corner brackets, faint rings (tools\\make_radar.py) -->\n'
             f'{S}<Grid x:Name="VCCC_RadarPanel" Width="{{StaticResource A_Radar_Size}}" Height="{{StaticResource A_Radar_Size}}"'
             f' IsHitTestVisible="False">\n'
-            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarSquare}}" Color="#E6050508"/>\n'
+            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarSquare}}" Color="#B8050508"/> <!-- 20% more see-through (was E6) -->\n'
             f'{S}    <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>\n'
+            f'{S}    <!-- {MARK}: sweep, a faint line turning round the centre every 3 s, with a dimmer trail -->\n'
+            f'{S}    <Grid Style="{{StaticResource VCCC_Style_RadarSweep}}" RenderTransformOrigin="0.5,0.5">\n'
+            f'{S}        <Grid.RenderTransform><RotateTransform Angle="0"/></Grid.RenderTransform>\n'
+            f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#80FFFFFF"/>\n'
+            f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#26FFFFFF" RenderTransformOrigin="0.5,1">\n'
+            f'{S}            <local:FZMaterial.RenderTransform><RotateTransform Angle="-8"/></local:FZMaterial.RenderTransform>\n'
+            f'{S}        </local:FZMaterial>\n'
+            f'{S}    </Grid>\n'
             f'{S}    <local:FZMaterial HorizontalAlignment="Center" Width="1" Color="#1FFFFFFF" Margin="0,10,0,10"/>\n'
             f'{S}    <local:FZMaterial VerticalAlignment="Center" Height="1" Color="#1FFFFFFF" Margin="10,0,10,0"/>\n'
             f'{S}    <local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#59FFFFFF" Margin="22,0,22,0"/>\n'
             f'{S}    <Grid Margin="-2">\n{br.replace(S + "    <", S + "        <")}{S}    </Grid>\n'
-            f'{S}    <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="11,10,0,0" RenderTransformOrigin="0,0.5">\n'
-            f'{S}        <Grid.RenderTransform><SkewTransform AngleX="-12"/></Grid.RenderTransform>\n'
-            f'{S}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarSquare}}" Color="#FFFFFFFF" Margin="-4,-4,-4,-4"/>\n'
-            f'{S}        <local:FZTextBlock Text="RADAR" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.14" Color="#FF050508"/>\n'
+            f'{S}    <!-- {MARK}: RADAR tag, a small flat rectangle flush in the top-left corner (like the vibeLiNK tag on the map) -->\n'
+            f'{S}    <Grid HorizontalAlignment="Left" VerticalAlignment="Top">\n'
+            f'{S}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarSquare}}" Color="#FFFFFFFF"/>\n'
+            f'{S}        <local:FZTextBlock Text="RADAR" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.16" Color="#FF050508" Margin="5,3,5,2"/>\n'
             f'{S}    </Grid>\n'
             f'{S}</Grid>\n')
 
@@ -84,7 +92,21 @@ def panel(accent):
 def blindspot(accent):
     def fn(t):
         res = ('        <!-- VCCC radar -->\n'
-               '        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/>\n')
+               '        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/>\n'
+               '        <Style x:Key="VCCC_Style_RadarSweep" TargetType="{x:Type Grid}">\n'
+               '            <Style.Triggers>\n'
+               '                <EventTrigger RoutedEvent="FrameworkElement.Loaded">\n'
+               '                    <local:BeginUIStoryboard>\n'
+               '                        <local:UIStoryboard RepeatBehavior="Forever">\n'
+               '                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)">\n'
+               '                                <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0"/>\n'
+               '                                <LinearDoubleKeyFrame KeyTime="0:0:3" Value="360"/>\n'
+               '                            </DoubleAnimationUsingKeyFrames>\n'
+               '                        </local:UIStoryboard>\n'
+               '                    </local:BeginUIStoryboard>\n'
+               '                </EventTrigger>\n'
+               '            </Style.Triggers>\n'
+               '        </Style>\n')
         t = t.replace('        <Thickness x:Key="A_Radar_Thickness">2</Thickness>\n',
                       '        <Thickness x:Key="A_Radar_Thickness">2</Thickness>\n' + res, 1)
         s = t.index('<FZMaterial x:Name="RadarBackground"')
@@ -143,7 +165,7 @@ def theme(accent):
     return fn
 
 
-def apply(mod, accent=PINK, left=1051, bottom=40, stock=None):
+def apply(mod, accent=PINK, left=993, bottom=-9, stock=None):
     ui = os.path.join(mod, 'mediapc', 'UI')
     if stock is None:
         stock = zipfile.ZipFile(os.path.join(find_game(None), 'media', 'UI.zip')).read(BLIND)
@@ -154,8 +176,8 @@ def apply(mod, accent=PINK, left=1051, bottom=40, stock=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--left", type=int, default=1051, help="dock margin, HUD units. The game adds ~-347 X, +7 Y for RightBottom (measured 2026-11-17), scaled with SCALE, so 1051 = radar left edge at ~583, lined up with the house banner text")
-    ap.add_argument("--bottom", type=int, default=40, help="dock margin, HUD units: 40 = scaled radar (186 x 1.35) top at ~300, just under the house banner (its bottom sits at 330)")
+    ap.add_argument("--left", type=int, default=993, help="dock margin, HUD units. Measured: the scaled radar lands at dock + (-469, +16). 993 = radar left 524 (map 7..517 + the same 7 gap), bottom 7 like the map")
+    ap.add_argument("--bottom", type=int, default=-9, help="dock margin, HUD units: -9 puts the scaled radar bottom at 7, level with the map")
     a = ap.parse_args()
     apply(DARKMODE, PINK, a.left, a.bottom)
     print(f'radar: docked at {a.left},{a.bottom}; square GPS-style panel; colours set (VCCC-DarkMode)')

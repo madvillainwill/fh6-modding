@@ -14,6 +14,7 @@
     DataContext="{x:Null}">
     <UserControl.Resources>
         <ResourceDictionary>
+            <DropShadowEffect x:Key="VCCC_Effect_ScorePink" ShadowDepth="0" BlurRadius="14" Color="#FFFF2BD6"/> <!-- VCCC: banked score glow -->
             <ImageSource x:Key="A_BitmapImage_SkillComboIcon_SkillChain">/ForzaUI;component/Textures/Anthem/HUD/SkillCombos/Combo_Icon_SkillChain.png</ImageSource>
             <ImageSource x:Key="A_BitmapImage_SkillComboIcon_DareDevil">/ForzaUI;component/Textures/Anthem/HUD/SkillCombos/Combo_Icon_Daredevil.png</ImageSource>
             <ImageSource x:Key="A_BitmapImage_SkillComboIcon_Stuntman">/ForzaUI;component/Textures/Anthem/HUD/SkillCombos/Combo_Icon_Stuntman.png</ImageSource>
@@ -1079,7 +1080,7 @@
                 <StackPanel x:Name="FinalScore" HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0" RenderTransformOrigin="0.5,0.5" Orientation="Vertical">
                     <local:FZTextBlock Text="{local:Loc RaceFeats.IDS_NewPB}" Style="{StaticResource A_Style_FZTextBlock_Score}" Color="#FFFFFFFE" CapHeight="19" Effect="{StaticResource A_DropShadowEffect_SkillsHud}" Margin="0,24,0,8" 
                                        Visibility="{HUDDataBinding IsPB, Converter={StaticResource A_FZBooleanToVisibilityConverter}}" HorizontalAlignment="Center"/>
-                    <local:FZTextBlock Text="{HUDDataBinding FinalScore}" CapHeight="34" Style="{StaticResource A_Style_FZTextBlock_Score}"  Effect="{StaticResource A_DropShadowEffect_SkillsHud}" HorizontalAlignment="Center" Margin="0,0,0,0"
+                    <local:FZTextBlock Text="{HUDDataBinding FinalScore}" CapHeight="34" Style="{StaticResource A_Style_FZTextBlock_Score}" Color="#FFFF2BD6" Effect="{StaticResource VCCC_Effect_ScorePink}" HorizontalAlignment="Center" Margin="0,0,0,0"
                                        RenderTransformOrigin="0.5,0.5" RenderTransform="{StaticResource A_SkewTransform_HUD_Italics}"/>
                     <StackPanel.RenderTransform>
                         <TransformGroup>
@@ -1097,7 +1098,7 @@
                         Height="80"
                         Width="160"
                         Margin="0,0,0,0"
-                        Color="{StaticResource A_Color_HUD_GlowTint}"
+                        Color="#FFFF2BD6"
                         Preset="{StaticResource A_FZMaterialPresetAdditive}"
                         VerticalAlignment="Center"
                         HorizontalAlignment="Center">

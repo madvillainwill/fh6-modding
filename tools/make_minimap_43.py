@@ -1,25 +1,18 @@
-"""Minimap build 43: the navi screen. Build 42, wider, closer, with a top-left status stack and edged text.
+"""Minimap build 43: the navi screen. Build 42, reshaped, closer, with a top-left status stack and edged text.
 
-- Map 540 wide (36-42: 480), same height. Base: python -I tools/make_minimap_31.py --height 760 --width 540
-  --tag 43base_wider (the 480 base's recipe). The projection cap scales with the width.
-- Zoom: 520 at anything up to 75 mph (the close view for tandems), then out to 760 by ~125 mph (42 sat at
-  950 -> 1150 from 18 mph, so the zoom barely showed). Closer means the faint map picture is stretched ~1.35x again
-  at low speed; the vector roads stay sharp. Icon sizes back to build 39's (no camera compensation at 700).
-- Top-left navi stack, all in the same wide Horizon_A caps on dark glass chips:
-  VIBECHECK GPS tag (was bottom-left) -> GPS chip -> route distance ("4.7 M." + waypoint icon, a size up, 12 vs 9;
-  was top centre). The game's dark cut-out behind the old centred distance is off.
-- GPS chip runs a short device boot once the boot screen is done: VIBEPLAY FIRMWARE V1.3 -> BLUETOOTH ACTIVE ->
-  GPS SIGNAL FOUND, then stays there. Same trigger as the boot screen (IsMapVisible); the last line is visible by
-  default, so if the trigger never fires you still get it.
-- White text gets a thin black edge (a tight black drop shadow, the effect the game's HUD uses; its outline effect
-  only appears in debug screens). LINK / CHAT lettering in the navi caps with the same edge.
-- Brand: the tag and the boot screen say vibeLiNKv<VERSION> (repo VERSION file; bump it with every installer update);
-  the GPS chips next to them are gone.
-- LINK / CHAT option list: 60% size, narrow rows, under the GPS chip, rows as dark-glass chips (steel when selected), edged text.
-- Experimental option VCCC-Minimap-NaviLink: the same, plus the LINK / CHAT bar moved from above the map into its
-  bottom edge (LINK_INSIDE). The game's button row and its menu animations were tuned for the old spot.
+- Map 510 x 800 (36-42: 480 x 760; first 43: 540 x 760). Base: python -I tools/make_minimap_31.py --height 800
+  --width 510 --tag 43base_tall. The projection cap scales with the width.
+- Zoom: 520 at anything up to 75 mph (the close view for tandems), out to 760 by ~125 mph. Icon sizes compensated.
+- Top-left navi stack, all in the same Horizon_A caps on black glass, glass 7 in from the map edge:
+  vibeLiNKv<VERSION> tag -> GPS chip (boot line VIBEPLAY FIRMWARE V1.3 -> BLUETOOTH ACTIVE -> GPS SIGNAL FOUND) ->
+  LINK / CHAT buttons (moved in from their row above the map, chip size, black) -> route distance chip or the
+  LINK / CHAT option list (60%, narrow dark-glass rows).
+- White text gets a thin black edge (tight black drop shadow; the game's outline effect only exists in debug screens).
+- Players: other players are small grey dots with only the sprite's thin black outline; friends white arrows.
+  Traffic can't be shown: the game doesn't send civilian traffic to the map (TRAFFIC group kept off).
+- Brand from the repo VERSION file; bump it with every installer update and rebuild.
 
-python -I tools/make_minimap_43.py   (needs builds/minimap/UI_43base_wider*.zip); then make_minimap_40.py (CarSprite),
+python -I tools/make_minimap_43.py   (needs builds/minimap/UI_43base_tall*.zip); then make_minimap_40.py (CarSprite),
 make_minimap_silver.py and make_minimap_hidden.py
 """
 import os
@@ -39,12 +32,17 @@ import make_minimap_42 as m42  # noqa: E402
 
 B = m34.B
 W = os.path.join(ROOT, 'work', 'minimap-edit', 'b43')
-JOBS = [('UI_43base_wider.zip', 'UI_43_zoom.zip', 'VCCC-Minimap'),
-        ('UI_43basen_wider_northup.zip', 'UI_43n_zoom_northup.zip', 'VCCC-Minimap-NorthUp')]
-BASE_CMD = 'python -I tools/make_minimap_31.py --height 760 --width 540 --tag 43base_wider'
-WIDTH = 540            # map width (36-42: 480)
-LINK_INSIDE = False    # True for the experimental option: LINK / CHAT bar inside the bottom of the map
-NAVILINK = ('UI_43base_wider.zip', 'UI_43_navilink.zip', 'VCCC-Minimap-NaviLink')
+JOBS = [('UI_43base_tall.zip', 'UI_43_zoom.zip', 'VCCC-Minimap'),
+        ('UI_43basen_tall_northup.zip', 'UI_43n_zoom_northup.zip', 'VCCC-Minimap-NorthUp')]
+BASE_CMD = 'python -I tools/make_minimap_31.py --height 800 --width 510 --tag 43base_tall'
+WIDTH = 510            # map width (36-42: 480; first 43: 540 x 760); height 800
+STACK_LEFT = 14        # navi stack text inset; chip glass sits 7 in from the map edge, like the map from the screen
+LINK_TOP = 68          # LINK / CHAT chip row, under the GPS chip
+LINK_SCALE = 0.6      # LINK / CHAT buttons down to chip size (41 -> ~25 tall)
+LINK_WIDTH = 340       # unscaled row width (CHAT 170 + LINK); ~204 on screen
+GLASS = '#D8050508'    # map glass 10% more see-through than 41's #F0 (user 2026-11-17)
+OTHER_DOT = 0.19       # other players' grey dot vs the stock dot (was 0.25)
+TRAFFIC = False        # traffic dots: the game doesn't send civilian traffic to the map (tested 2026-11-17)
 DIST = (520, 760)    # closer (user 2026-11-17: 700 still looked far out; the 75 mph zoom never kicked in at drift speeds)
 SPEED = (33.5, 56)    # m/s: stays at the close view up to 75 mph (tandems), fully out by ~125 mph
 COMP = 700 / 520     # player icons shrink with a closer camera; scale them back to build 39 size
@@ -56,8 +54,8 @@ OPTIONS_SCALE = 0.6   # LINK / CHAT option list size
 VERSION = open(os.path.join(ROOT, 'VERSION'), encoding='utf-8').read().strip()   # bump with every installer update
 BRAND = f'vibeLiNKv{VERSION}'   # the tag top-left and the boot screen (was VIBECHECK + a GPS chip)
 OPTIONS_WIDTH = 330   # unscaled; ~198 on screen, so the rows hug the text instead of running far left
-OPTIONS_TOP = 66      # right under the GPS chip (the LINK menu's title row sits ~29 above, over the chip, while it's open)
-OPTIONS_LEFT = 4      # lines up with the chips' glass
+OPTIONS_TOP = 100     # right under the LINK / CHAT chip (the LINK menu's title row sits ~29 above while it's open)
+OPTIONS_LEFT = 7      # lines up with the chips' glass
 
 
 def configure():
@@ -65,6 +63,7 @@ def configure():
     m41.DIST = DIST
     m41.COMP = COMP
     m37.SPEED = SPEED
+    m41.GLASS = GLASS
 
 
 def _once(t, old, new, what):
@@ -142,7 +141,7 @@ def hud(t):
     t = _in_style(t, 'A_Style_StackPanel_Destination', '<Setter Property="HorizontalAlignment" Value="Center"/>',
                   '<Setter Property="HorizontalAlignment" Value="Left"/> <!-- VCCC 43: top-left navi stack, under the GPS chip -->')
     t = _in_style(t, 'A_Style_StackPanel_Destination', '<Setter Property="Margin" Value="0,8,0,0"/>',
-                  '<Setter Property="Margin" Value="10,70,0,0"/>')
+                  f'<Setter Property="Margin" Value="{STACK_LEFT},100,0,0"/>')
     t = _in_style(t, 'A_Style_StackPanel_Destination', '<Setter Property="MinHeight" Value="24"/>', '<Setter Property="MinHeight" Value="14"/>')
     # GPS-chip lettering, a size up from the chip's 9
     t = _in_style(t, 'A_Style_FZTextBlock_Destination', '<Setter Property="CapHeight" Value="19"/>',
@@ -193,27 +192,38 @@ def hud(t):
     t, k = re.subn(r'(A_Double_MiniMap_MaxiumProjectionSize">)(\d+)(<)', lambda m: f'{m.group(1)}{round(int(m.group(2)) * WIDTH / 480)}{m.group(3)}', t)
     if k != 1:
         raise SystemExit('projection size not found')
-    # top-left stack: VIBECHECK GPS tag, GPS chip, distance chip
+    # top-left stack: vibeLiNK tag, GPS chip, LINK / CHAT chip, then the distance chip or the LINK / CHAT options
     t = _once(t, '                      HorizontalAlignment="Left"\n                      VerticalAlignment="Bottom"\n                      Margin="8,0,0,5">',
-              '                      HorizontalAlignment="Left"\n                      VerticalAlignment="Top"\n                      Margin="10,10,0,0"> <!-- VCCC 43: top of the navi stack -->', 'label')
+              '                      HorizontalAlignment="Left"\n                      VerticalAlignment="Top"\n'
+              f'                      Margin="{STACK_LEFT},10,0,0"> <!-- VCCC 43: top of the navi stack -->', 'label')
+    # tag glass: 7 in from the map edge, even padding (4 above the letters, 3 below)
+    t = _once(t, '<local:FZMaterial Preset="{StaticResource VCCC_Preset_Square}" Color="#F2050508" Margin="-8,-6,-8,-6"/>',
+              '<local:FZMaterial Preset="{StaticResource VCCC_Preset_Square}" Color="#F2050508" Margin="-7,-4,-7,-3"/>', 'tag glass')
+    t = _once(t, '<local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#FFFFFFFF" Margin="-8,0,-8,-6"/>',
+              '<local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#FFFFFFFF" Margin="-7,0,-7,-3"/>', 'tag line')
     t = _once(t, 'HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0" IsHitTestVisible="False"> <!-- VCCC 36: top-right, clear of the waypoint distance -->',
-              'HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,40,0,0" IsHitTestVisible="False"> <!-- VCCC 43: navi stack, under the tag -->', 'status chip')
-    # LINK / CHAT bar into the map: only for the experimental option VCCC-Minimap-NaviLink (LINK_INSIDE)
-    if LINK_INSIDE:
-        # LINK / CHAT bar: from above the map into its bottom edge
-        s = t.index('            <Decorator x:Name="BottomButtons"')
-        i = _close(t, s, 'Decorator')
-        block = t[s:i]
-        t = t[:s] + '            <!-- VCCC 43: LINK / CHAT bar moved into the bottom of the map (see below) -->' + t[i:]
-        bar = (block.replace('Width="{StaticResource A_Double_Map_Width}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,4" Grid.Row="0"',
-                             f'Width="{WIDTH - 16}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8,0,0,8" Grid.Row="1"', 1)
-                  .replace('<Grid Width="{StaticResource A_Double_Map_Width}">', f'<Grid Width="{WIDTH - 16}">', 1))
-        if 'Grid.Row="1"' not in bar.split('\n')[0]:
-            raise SystemExit('LINK bar attributes not found')
-        # last child of the outer grid, so it draws over the map
-        j = t.index('\n            <Grid Grid.Row="1">\n') + 1
-        k2 = _close(t, j, 'Grid')
-        t = t[:k2] + '\n            <!-- VCCC 43: LINK / CHAT bar inside the bottom of the navi screen -->\n' + bar + t[k2:]
+              f'HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{STACK_LEFT},40,0,0" IsHitTestVisible="False"> <!-- VCCC 43: navi stack, under the tag -->', 'status chip')
+    # LINK / CHAT buttons: from their row above the map into the stack, chip size, black glass like the chips
+    s = t.index('            <Decorator x:Name="BottomButtons"')
+    i = _close(t, s, 'Decorator')
+    block = t[s:i]
+    t = t[:s] + '            <!-- VCCC 43: LINK / CHAT moved into the navi stack (see below) -->' + t[i:]
+    bar = block.replace('Width="{StaticResource A_Double_Map_Width}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,4" Grid.Row="0"',
+                        f'Width="{LINK_WIDTH}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,{LINK_TOP},0,0" Grid.Row="1" RenderTransformOrigin="0,0"', 1)
+    bar = bar.replace('<Grid Width="{StaticResource A_Double_Map_Width}">', f'<Grid Width="{LINK_WIDTH}">', 1)
+    if 'Grid.Row="1"' not in bar.split('\n')[0] or bar.count(f'Width="{LINK_WIDTH}"') != 2:
+        raise SystemExit('LINK row attributes not found')
+    k = bar.count('Color="{StaticResource A_Color_HUDAnna_CommandGlassPanel}"')
+    if k != 2:
+        raise SystemExit(f'LINK / CHAT backgrounds: found {k}')
+    bar = bar.replace('Color="{StaticResource A_Color_HUDAnna_CommandGlassPanel}"', 'Color="#E6050508"')
+    first = bar.index('\n') + 1
+    bar = (bar[:first] + f'                <Decorator.RenderTransform><ScaleTransform ScaleX="{LINK_SCALE:g}" ScaleY="{LINK_SCALE:g}"/></Decorator.RenderTransform>'
+           ' <!-- VCCC 43: chip size -->\n' + bar[first:])
+    # last child of the outer grid, so it draws over the map
+    j = t.index('\n            <Grid Grid.Row="1">\n') + 1
+    k2 = _close(t, j, 'Grid')
+    t = t[:k2] + '\n            <!-- VCCC 43: LINK / CHAT chip in the navi stack, under GPS SIGNAL FOUND -->\n' + bar + t[k2:]
     # LINK / CHAT lettering: the navi caps, a touch bigger than the chips, with the black edge
     t = _in_style(t, 'A_Style_FZTextBlock_StatusBase', '<Setter Property="CapHeight" Value="16"/>',
                   '<Setter Property="CapHeight" Value="11"/> <!-- VCCC 43: navi caps -->\n                <Setter Property="TrackingAdjust" Value="0.24"/>')
@@ -251,6 +261,8 @@ def vehicles(t):
     # traffic as tiny black dots: the game tags open-world AI cars is_in_world_car and stock hides them on purpose
     # (vehicle_festival_ai_local has NotFilter is_in_world_car). This group draws exactly those, under the players.
     # Whether that covers civilian traffic or only roaming drivatars only shows in game; if nothing is sent, nothing draws.
+    if not TRAFFIC:
+        return t
     group = (TRAFFIC_GROUP.replace('{SIZE}', f'{TRAFFIC_SIZE * COMP:g}')
              .replace('{RIM}', f'{TRAFFIC_SIZE * TRAFFIC_RIM * COMP:g}'))
     return _once(t, '    <Group name="vehicle_player_remote_plain">', group + '    <Group name="vehicle_player_remote_plain">', 'traffic group')
@@ -294,14 +306,12 @@ TRAFFIC_GROUP = '''    <Group name="vehicle_vccc_traffic"> <!-- VCCC 43: traffic
 
 
 def main():
-    global LINK_INSIDE
     configure()
-    m35.YOU, m35.FRIEND, m35.OTHER = m37.YOU * COMP, 0.4 * COMP, 0.25 * COMP
+    m35.YOU, m35.FRIEND, m35.OTHER = m37.YOU * COMP, 0.4 * COMP, OTHER_DOT * COMP
     m37.YOU = m37.YOU * COMP
     m37.FRIEND_ARROW = m37.YOU * 0.75
     os.makedirs(W, exist_ok=True)
-    for src, dst, mod in JOBS + [NAVILINK]:
-        LINK_INSIDE = mod == NAVILINK[2]
+    for src, dst, mod in JOBS:
         os.makedirs(os.path.join(ROOT, 'mods', mod, 'mediapc'), exist_ok=True)
         zf = os.path.join(B, src)
         args = []
