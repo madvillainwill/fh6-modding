@@ -246,8 +246,38 @@ def vehicles(t):
     """42's player icons, minus the white rim under everyone else's grey dot: the dot sprite's own thin black
     outline is the only border left (user, 2026-11-17)."""
     t = m42.vehicles(t)
-    return _once(t, OTHER_RIM, OTHER_RIM.replace('vccc_col_white', 'vccc_col_none') + ' <!-- VCCC 43: no white rim on other players -->',
-                 'other rim')
+    t = _once(t, OTHER_RIM, OTHER_RIM.replace('vccc_col_white', 'vccc_col_none') + ' <!-- VCCC 43: no white rim on other players -->',
+              'other rim')
+    # traffic as tiny black dots: the game tags open-world AI cars is_in_world_car and stock hides them on purpose
+    # (vehicle_festival_ai_local has NotFilter is_in_world_car). This group draws exactly those, under the players.
+    # Whether that covers civilian traffic or only roaming drivatars only shows in game; if nothing is sent, nothing draws.
+    group = TRAFFIC_GROUP.replace('{SIZE}', f'{TRAFFIC_SIZE * COMP:g}')
+    return _once(t, '    <Group name="vehicle_player_remote_plain">', group + '    <Group name="vehicle_player_remote_plain">', 'traffic group')
+
+
+TRAFFIC_SIZE = 0.18    # vs the stock 2x2 dot (other players: 0.25)
+TRAFFIC_GROUP = '''    <Group name="vehicle_vccc_traffic"> <!-- VCCC 43: traffic / open-world AI as tiny black dots -->
+        <Symbolizer type="icon" sort_order="150" sort_group="vehicle">
+            <TransformScale order="100" resource_key="all_sunrise_dynamic_size_2x2" />
+            <TransformScale order="101" value="{SIZE}" factor="1" />
+            <TransformViewOrientation />
+            <TransformIconPosition order="10000"/>
+            <AtlasSlots resource_key="atlas_2x2" />
+            <AtlasPos resource_key="pos_remote_player_default" />
+            <Texture resource_key="atlas_texture" />
+            <ColourPrimary r="0" g="0" b="0" a="255" />
+            <ColourSecondary r="0" g="0" b="0" a="255" />
+        </Symbolizer>
+        <AndFilter>
+            <Filter tag="type" value="vehicle" />
+            <Filter tag="game_state" value="free_roam" />
+            <Filter tag="is_in_world_car" value="true" />
+            <Filter tag="car_controller_state" value="ai" />
+            <NotFilter tag="car_state" value="showcase" />
+        </AndFilter>
+    </Group>
+
+'''
 
 
 def main():
