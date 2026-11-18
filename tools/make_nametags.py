@@ -122,7 +122,7 @@ def build(t, a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--opacity', type=float, default=0.9)   # 0.45 read grey; brighter white (user 2026-11-17)
+    ap.add_argument('--opacity', type=float, default=0.7)   # 0.45 read grey, 0.9 too strong (user 2026-11-17)
     ap.add_argument('--scale', type=float, default=0.64)
     ap.add_argument('--lift', type=int, default=-90, help='float the tag up (negative = down, closer to the car roof; 0 = stock height)')
     ap.add_argument('--line', default='', help="leader line colour when lifted ('' = none)")
