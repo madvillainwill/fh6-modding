@@ -63,10 +63,11 @@ def main():
     ap.add_argument('--feed-left', type=int, default=7, help='info feed (joined the convoy etc.): units from the left')
     ap.add_argument('--feed-top', type=int, default=250, help='info feed: units from the top (under the skill feed, which ends ~231)')
     ap.add_argument('--feed-scale', type=float, default=0.75, help='info feed size')
-    ap.add_argument('--announce-top', type=int, default=40, help='announcements (X joined the convoy...): top-right, units from the top')
-    ap.add_argument('--announce-right', type=int, default=30, help='announcements: units from the right')
+    ap.add_argument('--announce-top', type=int, default=330, help='announcements (X joined the convoy...): top-left, units from the top (under the info feed)')
+    ap.add_argument('--announce-left', type=int, default=7, help='announcements: units from the left')
+    ap.add_argument('--minor-top', type=int, default=400, help='minor notifications: top-left, units from the top')
     ap.add_argument('--announce-scale', type=float, default=0.75, help='announcement size')
-    ap.add_argument('--speedo-in', type=int, default=40, help='speedometer: extra units in from the right edge (so the bigger dial stays on screen)')
+    ap.add_argument('--speedo-in', type=int, default=0, help='speedometer: extra units in from the right edge (0 = in the corner)')
     ap.add_argument('--speedo-scale', type=float, default=1.5, help='speedometer size, grown from its bottom-right corner (1 = stock)')
     ap.add_argument('--skill-top', type=int, default=36, help='skill feed at the top-left, this far from the top (-1 = bottom-anchored box instead)')
     ap.add_argument('--skill-scale', type=float, default=0.75, help='skill feed size when at the top-left')
@@ -113,15 +114,24 @@ def main():
                        lambda m: grid, t, flags=re.S)
         if n != 1:
             raise SystemExit(f'skill grid: found {n}')
-        # announcements (convoy joins and the like): from top centre to the top-right corner, smaller
-        an = (f'<local:HUDAnnouncementControl HUDData.Type="HUDStatusAnnouncement" HorizontalAlignment="Right" VerticalAlignment="Top" '
-              f'Margin="0,{a.announce_top},{a.announce_right},0" RenderTransformOrigin="1,0">'
+        # announcements (convoy joins and the like): from top centre to the left column under the info feed, smaller
+        an = (f'<local:HUDAnnouncementControl HUDData.Type="HUDStatusAnnouncement" HorizontalAlignment="Left" VerticalAlignment="Top" '
+              f'Margin="{a.announce_left},{a.announce_top},0,0" RenderTransformOrigin="0,0">'
               f'<local:HUDAnnouncementControl.RenderTransform><ScaleTransform ScaleX="{a.announce_scale:g}" ScaleY="{a.announce_scale:g}"/>'
-              '</local:HUDAnnouncementControl.RenderTransform></local:HUDAnnouncementControl> <!-- VCCC layout: announcements top-right -->')
-        t, n = re.subn(r'<local:HUDAnnouncementControl HUDData\.Type="HUDStatusAnnouncement"(?: />|[^>]*>.*?</local:HUDAnnouncementControl>(?: <!-- VCCC layout: announcements top-right -->)?)',
+              '</local:HUDAnnouncementControl.RenderTransform></local:HUDAnnouncementControl> <!-- VCCC layout: announcements left -->')
+        t, n = re.subn(r'<local:HUDAnnouncementControl HUDData\.Type="HUDStatusAnnouncement"(?: />|[^>]*>.*?</local:HUDAnnouncementControl>(?: <!-- VCCC layout: announcements (?:top-right|left) -->)?)',
                        lambda m: an, t, flags=re.S)
         if n != 1:
             raise SystemExit(f'announcement: found {n}')
+        # minor notifications (the other centre line): left column too, under the announcements
+        mn = (f'<local:HUDMinorNotificationControl HUDData.Type="HUDStatusMinorNotification" HorizontalAlignment="Left" VerticalAlignment="Top" '
+              f'Margin="{a.announce_left},{a.minor_top},0,0" RenderTransformOrigin="0,0">'
+              f'<local:HUDMinorNotificationControl.RenderTransform><ScaleTransform ScaleX="{a.announce_scale:g}" ScaleY="{a.announce_scale:g}"/>'
+              '</local:HUDMinorNotificationControl.RenderTransform></local:HUDMinorNotificationControl> <!-- VCCC layout: minor notifications left -->')
+        t, n = re.subn(r'<local:HUDMinorNotificationControl HUDData\.Type="HUDStatusMinorNotification"(?: />|[^>]*>.*?</local:HUDMinorNotificationControl>(?: <!-- VCCC layout: minor notifications left -->)?)',
+                       lambda m: mn, t, flags=re.S)
+        if n != 1:
+            raise SystemExit(f'minor notification: found {n}')
         # speedometer bigger, scaled from its bottom-right corner so it stays in the corner
         sp = ('<local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" VerticalAlignment="Bottom" HorizontalAlignment="Right" '
               f'Margin="0,0,{a.speedo_in},0" '
