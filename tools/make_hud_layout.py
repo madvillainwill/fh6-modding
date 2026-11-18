@@ -52,7 +52,8 @@ def once(t, old, new, what):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--bottom', type=int, default=723, help='HUD units above the screen bottom (minimap 29 block: 7 + 720 map + 220 LINK row / menu = 947, then the banner)')
-    ap.add_argument('--left', type=int, default=-4, help='row text lines up with the minimap frame (rows carry ~11 units of padding)')
+    ap.add_argument('--left', type=int, default=7, help='convoy list left edge, units (7 = the header bar lines up with the minimap frame)')
+    ap.add_argument('--list-width', type=float, default=492, help='convoy row width before --list-scale (stock 350; 492 x 0.95 = the map block width)')
     ap.add_argument('--act-left', type=int, default=491, help='location banner: units from the left (left column; its text has ~12 units of padding; stock 25)')
     ap.add_argument('--act-bottom', type=int, default=330, help='location banner: units above the screen bottom (just above the LINK menu slot; stock 740)')
     ap.add_argument('--skill-left', type=int, default=7, help='skill feed box: units from the left (second column)')
@@ -204,6 +205,15 @@ def main():
         res = '    <UserControl.Resources>' + NL + '        <ResourceDictionary>' + NL
         head = once(head, res, res + f'            <System:Double x:Key="A_Double_HUDMiniLeaderboard_RowHeight">{a.row_height:g}</System:Double>'
                     ' <!-- VCCC layout: row height -->' + NL, 'leaderboard row height')
+        # wider rows so the header bar and the car icons span the map block's width (user 2026-11-17: line them up);
+        # every row / text width moves by the same amount from its stock value
+        d = a.list_width - 350
+        for key, stock in (('RowWidth', 350), ('ConvoyRowWidth', 350), ('Score_RowWidth', 388), ('Time_RowWidth', 400),
+                           ('TextWidth', 272), ('TextWidth_WithScore', 240), ('TextWidth_WithTime', 224)):
+            head, n = re.subn(r'(<System:Double x:Key="A_Double_MiniLeaderboard_' + key + r'">)[\d.]+(</System:Double>)',
+                              lambda m, v=stock + d: m.group(1) + f'{v:g}' + m.group(2), head)
+            if n != 1:
+                raise SystemExit(f'leaderboard {key}: found {n}')
         head, n = re.subn(r'(<Thickness x:Key="A_Thickness_LeaderboardItemMargin">)[^<]*(</Thickness>)', r'\g<1>0,0,0,1\g<2>', head)
         if n != 1:
             raise SystemExit(f'leaderboard item margin: found {n}')
