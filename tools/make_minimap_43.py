@@ -407,9 +407,9 @@ def hud(t):
     opts = t[o:oe]
     t = t[:o] + t[oe:]
     opts = opts.replace('Grid.Column="0" Grid.Row="1"', 'Grid.Row="0"', 1)
-    opts = opts.replace(f'VerticalAlignment="Top" Margin="{OPTIONS_LEFT},{OPTIONS_TOP},0,0"', f'VerticalAlignment="Bottom" Margin="0,0,0,{LINK_ROW_H}"', 1)
+    opts = opts.replace(f'VerticalAlignment="Top" Margin="{OPTIONS_LEFT},{OPTIONS_TOP},0,0"', f'VerticalAlignment="Bottom" Margin="{WIDTH + HIST_GAP},0,{-(WIDTH + HIST_GAP + OPTIONS_WIDTH)},0"', 1)   # right of the map, clear of the convoy list (user 2026-11-17)
     opts = opts.replace('RenderTransformOrigin="0,0"> <!-- VCCC 43:', 'RenderTransformOrigin="0,1"> <!-- VCCC 43:', 1)
-    if 'Grid.Row="0"' not in opts or f'0,0,0,{LINK_ROW_H}' not in opts:
+    if 'Grid.Row="0"' not in opts or f'{WIDTH + HIST_GAP},0,' not in opts:
         raise SystemExit('options attributes not found')
     s = t.index('            <Decorator x:Name="BottomButtons"')
     i = _close(t, s, 'Decorator')
