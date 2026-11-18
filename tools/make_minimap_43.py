@@ -16,6 +16,7 @@ python -I tools/make_minimap_43.py   (needs builds/minimap/UI_43base_short*.zip)
 make_minimap_silver.py and make_minimap_hidden.py
 """
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -124,10 +125,20 @@ def chip_styles():
     return '            <!-- VCCC 43: GPS chip boot line -->\n' + fw + bt + gps
 
 
-RECAL_CYCLE = 80.0     # seconds between "SIGNAL RECALIBRATING" screens (runs on a timer: the map has no "stopped" signal)
-RECAL_AT = 77.0        # when in the cycle it shows (first one ~77 s after the HUD loads)
+# SIGNAL RECALIBRATING: only while the car stands still (speedo's SpeedLessOrEqualOne, handed over by make_hud_layout).
+# First screen 7 s after stopping (user: 5-10), then gaps of 1-10 s, shuffled (seeded) so they feel random; the
+# schedule repeats after RECAL_SCREENS screens. Driving off stops it at once.
+RECAL_FIRST = 7.0
+RECAL_SCREENS = 24
+RECAL_GAPS = (1.0, 10.0)
 RECAL_LEN = 2.6
 RECAL_SEGS = 10
+_rng = random.Random(4343)
+RECAL_STARTS = [RECAL_FIRST]
+for _ in range(RECAL_SCREENS - 1):
+    RECAL_STARTS.append(round(RECAL_STARTS[-1] + RECAL_LEN + _rng.uniform(*RECAL_GAPS), 2))
+RECAL_CYCLE = round(RECAL_STARTS[-1] + RECAL_LEN + _rng.uniform(*RECAL_GAPS), 2)
+STILL = '{Binding (local:BindingProxy.A), RelativeSource={RelativeSource AncestorType=local:HUDAnnaControl}}'
 
 
 def _kt(s):
@@ -154,16 +165,44 @@ def loop_style(key, target, frames, cycle):
             '            </Style>\n')
 
 
+def still_style(key, target, screen):
+    """Opacity keyframes for one screen (times from its start), repeated at every RECAL_STARTS entry; runs only while
+    the car stands still (DataTrigger on STILL, stopped on exit so it vanishes the moment you drive off)."""
+    frames = [(0, 0)]
+    for a in RECAL_STARTS:
+        frames += [(a + dt, v) for dt, v in screen]
+    keys = ''.join(f'                                    <DiscreteDoubleKeyFrame KeyTime="{_kt(s)}" Value="{v:g}"/>\n' for s, v in frames)
+    keys += f'                                    <DiscreteDoubleKeyFrame KeyTime="{_kt(RECAL_CYCLE)}" Value="0"/>\n'
+    return (f'            <Style x:Key="{key}" TargetType="{{x:Type {target}}}">\n'
+            '                <Setter Property="Opacity" Value="0"/>\n'
+            '                <Style.Triggers>\n'
+            f'                    <DataTrigger Binding="{STILL}" Value="True">\n'
+            '                        <DataTrigger.EnterActions>\n'
+            f'                            <local:BeginUIStoryboard x:Name="{key}_Run">\n'
+            '                                <local:UIStoryboard RepeatBehavior="Forever">\n'
+            '                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">\n'
+            f'{keys}'
+            '                                </DoubleAnimationUsingKeyFrames>\n'
+            '                                </local:UIStoryboard>\n'
+            '                            </local:BeginUIStoryboard>\n'
+            '                        </DataTrigger.EnterActions>\n'
+            '                        <DataTrigger.ExitActions>\n'
+            f'                            <StopStoryboard BeginStoryboardName="{key}_Run"/>\n'
+            '                        </DataTrigger.ExitActions>\n'
+            '                    </DataTrigger>\n'
+            '                </Style.Triggers>\n'
+            '            </Style>\n')
+
+
 def recal_styles():
-    a, e = RECAL_AT, RECAL_AT + RECAL_LEN
-    s = loop_style('VCCC_Style_Recal', 'Grid', [(0, 0), (a, 1), (a + 0.06, 0.35), (a + 0.12, 1), (e - 0.25, 1), (e - 0.12, 0.4), (e, 0)],
-                   RECAL_CYCLE)
-    s += loop_style('VCCC_Style_RecalCursor', 'local:FZMaterial',
-                    [(0, 0)] + [(a + k * 0.3, 1 if k % 2 == 0 else 0) for k in range(int(RECAL_LEN / 0.3))] + [(e, 0)], RECAL_CYCLE)
+    e = RECAL_LEN
+    s = still_style('VCCC_Style_Recal', 'Grid', [(0, 1), (0.06, 0.35), (0.12, 1), (e - 0.25, 1), (e - 0.12, 0.4), (e, 0)])
+    s += still_style('VCCC_Style_RecalCursor', 'local:FZMaterial',
+                     [(k * 0.3, 1 if k % 2 == 0 else 0) for k in range(int(RECAL_LEN / 0.3))] + [(e, 0)])
     for i in range(RECAL_SEGS):
-        on = a + 0.3 + i * (RECAL_LEN - 0.7) / RECAL_SEGS
-        s += loop_style(f'VCCC_Style_RecalSeg{i}', 'local:FZMaterial', [(0, 0), (on, 1), (e, 0)], RECAL_CYCLE)
-    return '            <!-- VCCC 43: SIGNAL RECALIBRATING, codec-style screen on a timer -->\n' + s
+        on = 0.3 + i * (RECAL_LEN - 0.7) / RECAL_SEGS
+        s += still_style(f'VCCC_Style_RecalSeg{i}', 'local:FZMaterial', [(round(on, 3), 1), (e, 0)])
+    return '            <!-- VCCC 43: SIGNAL RECALIBRATING, codec-style screen while the car stands still -->\n' + s
 
 
 def recal_screen(height):
@@ -172,7 +211,7 @@ def recal_screen(height):
                     for y in range(3, height, 6))
     segs = ''.join(f'{S}            <local:FZMaterial Style="{{StaticResource VCCC_Style_RecalSeg{i}}}" Width="14" Height="6" Margin="{0 if i == 0 else 3},0,0,0" Color="#FFFFFFFF"/>\n'
                    for i in range(RECAL_SEGS))
-    return (f'{S}<!-- VCCC 43: SIGNAL RECALIBRATING (codec style: scanlines, block cursor, segmented bar), every {RECAL_CYCLE:g} s -->\n'
+    return (f'{S}<!-- VCCC 43: SIGNAL RECALIBRATING (codec style: scanlines, block cursor, segmented bar), while stopped: 7 s, then every 1-10 s -->\n'
             f'{S}<Grid x:Name="VCCC_Recal" Style="{{StaticResource VCCC_Style_Recal}}" IsHitTestVisible="False" ZPanel.ZIndex="8">\n'
             f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_Square}}" Color="#C0050508"/>\n'
             f'{lines}'

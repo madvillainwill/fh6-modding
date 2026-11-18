@@ -1879,6 +1879,29 @@
                 <Setter Property="Color"
                         Value="#FF4E545C" /> <!-- Silver: class badge steel grey (was the class colour) -->
                 <Style.Triggers>
+                    <!-- VCCC classes: pink-teal ramp -->
+                    <DataTrigger Binding="{Binding (BindingProxy.B), ConverterParameter=string, RelativeSource={RelativeSource AncestorType=Control}, Converter={CarClassConverter AllowInvalidClassID=True}}" Value="D">
+                        <Setter Property="Color" Value="#FFFF2BD6" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding (BindingProxy.B), ConverterParameter=string, RelativeSource={RelativeSource AncestorType=Control}, Converter={CarClassConverter AllowInvalidClassID=True}}" Value="C">
+                        <Setter Property="Color" Value="#FFD447D2" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding (BindingProxy.B), ConverterParameter=string, RelativeSource={RelativeSource AncestorType=Control}, Converter={CarClassConverter AllowInvalidClassID=True}}" Value="B">
+                        <Setter Property="Color" Value="#FFAA62CF" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding (BindingProxy.B), ConverterParameter=string, RelativeSource={RelativeSource AncestorType=Control}, Converter={CarClassConverter AllowInvalidClassID=True}}" Value="A">
+                        <Setter Property="Color" Value="#FF807ECC" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding (BindingProxy.B), ConverterParameter=string, RelativeSource={RelativeSource AncestorType=Control}, Converter={CarClassConverter AllowInvalidClassID=True}}" Value="S1">
+                        <Setter Property="Color" Value="#FF559AC8" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding (BindingProxy.B), ConverterParameter=string, RelativeSource={RelativeSource AncestorType=Control}, Converter={CarClassConverter AllowInvalidClassID=True}}" Value="S2">
+                        <Setter Property="Color" Value="#FF2AB5C4" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding (BindingProxy.B), ConverterParameter=string, RelativeSource={RelativeSource AncestorType=Control}, Converter={CarClassConverter AllowInvalidClassID=True}}" Value="R">
+                        <Setter Property="Color" Value="#FF00D1C1" />
+                    </DataTrigger>
+                    <!-- /VCCC classes -->
                     <DataTrigger Binding="{Binding (BindingProxy.B), RelativeSource={RelativeSource AncestorType=Control}}" Value="{StaticResource H_InvalidCarClassRestriction}">
                         <Setter Property="Color"
                         Value="{StaticResource H_Color_CarClassBadge_PIRange}" />

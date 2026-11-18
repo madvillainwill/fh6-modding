@@ -128,7 +128,7 @@ def main():
             if n != 1:
                 raise SystemExit(f'{tag}: found {n}')
         # speedometer bigger, scaled from its bottom-right corner so it stays in the corner
-        sp = ('<local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" VerticalAlignment="Bottom" HorizontalAlignment="Right" '
+        sp = ('<local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" x:Name="VCCC_Speedo" VerticalAlignment="Bottom" HorizontalAlignment="Right" '
               f'Margin="0,0,{a.speedo_in},0" '
               f'RenderTransformOrigin="1,1" Visibility="{{Binding IsSpeedoVisible, RelativeSource={{RelativeSource AncestorType=Page}}, '
               'Converter={StaticResource A_FZBooleanToVisibilityConverter}}">'
@@ -138,6 +138,14 @@ def main():
                        lambda m: sp, t, flags=re.S)
         if n != 1:
             raise SystemExit(f'speedometer: found {n}')
+        # the map's SIGNAL RECALIBRATING screen only runs while the car stands still: hand it the speedo's
+        # SpeedLessOrEqualOne flag (the map's own data has no speed); read in HUDAnnaControl via BindingProxy.A
+        anna = ('<local:HUDAnnaControl HUDData.Type="HUDStatusAnna" local:BindingProxy.A="{Binding DataContext.SpeedLessOrEqualOne, '
+                'ElementName=VCCC_Speedo}"/> <!-- VCCC layout: map knows when the car is stopped -->')
+        t, n = re.subn(r'<local:HUDAnnaControl HUDData\.Type="HUDStatusAnna"[^>]*/>(?: <!-- VCCC layout: map knows when the car is stopped -->)?',
+                       lambda m: anna, t)
+        if n != 1:
+            raise SystemExit(f'map control: found {n}')
         # info feed ("X joined the convoy" etc.): from bottom-left (over the map) to top-left under the skill feed, smaller
         feed = (f'<local:HUDInfoFeedControl HUDData.Type="HUDStatusInfoFeed" HorizontalAlignment="Left" VerticalAlignment="Top" '
                 f'Margin="{a.feed_left},{a.feed_top},0,0" RenderTransformOrigin="0,0">'

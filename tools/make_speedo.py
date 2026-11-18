@@ -43,7 +43,7 @@ EDITS = [
     ('<Color x:Key="A_Color_GaugeNumber_Redline">#FFFF0088</Color>',
      '<Color x:Key="A_Color_GaugeNumber_Redline">#FFA3AAB3</Color> <!-- vibeLiNK: silver (was pink) -->'),
     ('<Color x:Key="A_Color_GaugeNumber_LitRedline">#CDFF0088</Color>',
-     '<Color x:Key="A_Color_GaugeNumber_LitRedline">#FFFF2BD6</Color> <!-- vibeLiNK: pink only while the needle is there -->'),
+     '<Color x:Key="A_Color_GaugeNumber_LitRedline">#FF686E76</Color> <!-- vibeLiNK: dark silver (monochrome speedo, user 2026-11-17) -->'),
     ('                    Margin="0,0,5,-5.5">\n                    <local:FZMaterial x:Name="Gauge"\n',
      '                    Margin="0,0,5,-5.5">\n' + panel() + '                    <local:FZMaterial x:Name="Gauge"\n'),
 ]

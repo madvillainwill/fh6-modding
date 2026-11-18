@@ -46,7 +46,7 @@
             <Color x:Key="A_Color_GaugeNumber">#66FFFFFF</Color> <!--40% op-->
             <Color x:Key="A_Color_GaugeNumber_Lit">#66FFFFFF</Color>
             <Color x:Key="A_Color_GaugeNumber_Redline">#FFA3AAB3</Color> <!-- vibeLiNK: silver (was pink) --> <!--100% op-->
-            <Color x:Key="A_Color_GaugeNumber_LitRedline">#FFFF2BD6</Color> <!-- vibeLiNK: pink only while the needle is there -->
+            <Color x:Key="A_Color_GaugeNumber_LitRedline">#FF686E76</Color> <!-- vibeLiNK: dark silver (monochrome speedo, user 2026-11-17) -->
 
             <!-- DIGITAL -->
             <String x:Key="A_String_Digit_Digital_0">/ForzaUI;component/Textures/Data_Bound/Speedo_Digital/HUD_Dial_Speed_Digital_0.png</String>
