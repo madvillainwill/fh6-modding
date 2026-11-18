@@ -25,6 +25,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STOCK = r'E:\XBOX\Forza Horizon 6\Content\media\UI.zip'
 ENTRY = 'Scenes/Anthem/AR_OpponentLabel.xaml'
 OUT = os.path.join(ROOT, 'mods', 'VCCC-NameTags', 'mediapc', 'UI', 'Scenes', 'Anthem', 'AR_OpponentLabel.xaml')
+CONVOY = '#FFC9A6FF'            # names of players in your convoy: light purple
+CONVOY_STRANGER = '#FFA3AAB3'   # in your convoy but not a friend: silver
 OUTLINE = 2.5     # name outline thickness, label units (x0.64 on screen)
 ARROW_TIP = -60   # roughly where the stock pointer arrow's tip sits below the label grid (its 164-unit image spans -80..+84)
 
@@ -127,6 +129,37 @@ def build(t, a):
              + f'<Viewbox StretchDirection="DownOnly" MaxWidth="{a.fit}" '
              + 'Visibility="{Binding HideSeekShowIconOnly, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"> <!-- VCCC-NameTags: long names shrink to fit -->\n'
              + f'{ind}<Grid>\n{inner}{ind}</Grid>\n{ind}</Viewbox>\n' + t[e0:])
+    # name colour by relation (the label data has IsInConvoy / IsFriend, as the stock convoy icon uses):
+    # everyone white; in your convoy light purple; in your convoy but not a friend silver (user 2026-11-17).
+    # Moved into a Style so the triggers can win (a local Color would beat them).
+    m = t.index('<!-- VCCC-NameTags: bright white -->')
+    s0 = t.rindex('<local:FZTextBlock', 0, m)
+    tag = t[s0:m]
+    for old in (' Style="{StaticResource A_Style_CarLabel_OpponentTag}"', ' Color="#FFFFFFFF"'):
+        if tag.count(old) != 1:
+            raise SystemExit(f'name text: {old}')
+        tag = tag.replace(old, '')
+    eol = t.index('\n', m) + 1
+    ind = ' ' * 52
+    style = (f'{ind}<local:FZTextBlock.Style>\n'
+             f'{ind}    <Style TargetType="{{x:Type local:FZTextBlock}}" BasedOn="{{StaticResource A_Style_CarLabel_OpponentTag}}">\n'
+             f'{ind}        <Setter Property="Color" Value="#FFFFFFFF"/>\n'
+             f'{ind}        <Style.Triggers>\n'
+             f'{ind}            <DataTrigger Binding="{{Binding IsInConvoy}}" Value="True">\n'
+             f'{ind}                <Setter Property="Color" Value="{CONVOY}"/>\n'
+             f'{ind}            </DataTrigger>\n'
+             f'{ind}            <MultiDataTrigger>\n'
+             f'{ind}                <MultiDataTrigger.Conditions>\n'
+             f'{ind}                    <Condition Binding="{{Binding IsInConvoy}}" Value="True"/>\n'
+             f'{ind}                    <Condition Binding="{{Binding IsFriend}}" Value="False"/>\n'
+             f'{ind}                </MultiDataTrigger.Conditions>\n'
+             f'{ind}                <Setter Property="Color" Value="{CONVOY_STRANGER}"/>\n'
+             f'{ind}            </MultiDataTrigger>\n'
+             f'{ind}        </Style.Triggers>\n'
+             f'{ind}    </Style>\n'
+             f'{ind}</local:FZTextBlock.Style>\n')
+    t = (t[:s0] + tag + '<!-- VCCC-NameTags: white; convoy light purple; convoy non-friends silver -->'
+         + t[m + len('<!-- VCCC-NameTags: bright white -->'):eol] + style + t[eol:])
     return t
 
 

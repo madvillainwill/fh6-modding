@@ -594,8 +594,25 @@
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
                                         </local:FZTextBlock>
-                                        <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
-                                                        Text="{Binding UserProfile.FormattedGamertag}" Color="#FFFFFFFF"> <!-- VCCC-NameTags: bright white -->
+                                        <local:FZTextBlock
+                                                        Text="{Binding UserProfile.FormattedGamertag}"> <!-- VCCC-NameTags: white; convoy light purple; convoy non-friends silver -->
+                                                    <local:FZTextBlock.Style>
+                                                        <Style TargetType="{x:Type local:FZTextBlock}" BasedOn="{StaticResource A_Style_CarLabel_OpponentTag}">
+                                                            <Setter Property="Color" Value="#FFFFFFFF"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsInConvoy}" Value="True">
+                                                                    <Setter Property="Color" Value="#FFC9A6FF"/>
+                                                                </DataTrigger>
+                                                                <MultiDataTrigger>
+                                                                    <MultiDataTrigger.Conditions>
+                                                                        <Condition Binding="{Binding IsInConvoy}" Value="True"/>
+                                                                        <Condition Binding="{Binding IsFriend}" Value="False"/>
+                                                                    </MultiDataTrigger.Conditions>
+                                                                    <Setter Property="Color" Value="#FFA3AAB3"/>
+                                                                </MultiDataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </local:FZTextBlock.Style>
                                             <local:FZTextBlock.Preset>
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
