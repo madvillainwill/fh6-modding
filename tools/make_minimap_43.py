@@ -525,6 +525,16 @@ def hud(t):
     c = t.index('>', c) + 1
     t = (t[:c] + '\n                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_StrokeSquare2}" Color="#FFFF2BD6" Margin="5" '
          'Effect="{StaticResource VCCC_Effect_PinkGlow}"/> <!-- VCCC 43: frame glow while ForzaLink is open -->' + t[c:])
+    # chat cards in the LINK lettering (user 2026-11-17): Horizon_A for name and message, LINK's cap height, wide tracking,
+    # the black edge (mixed case stays: the game's text has no all-caps switch)
+    t = _once(t, '<System:Double x:Key="A_Double_HistoryItem_CapHeight">17</System:Double>',
+              '<System:Double x:Key="A_Double_HistoryItem_CapHeight">14</System:Double> <!-- VCCC 43: LINK size -->', 'chat cap height')
+    look = ('\n                <Setter Property="TrackingAdjust" Value="0.16"/> <!-- VCCC 43: LINK lettering -->'
+            '\n                <Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}"/>')
+    t = _in_style(t, 'A_Style_FZTextBlock_HistoryItemPlayerID', '<Setter Property="FontFamily" Value="Horizon_A"/>',
+                  '<Setter Property="FontFamily" Value="Horizon_A"/>' + look)
+    t = _in_style(t, 'A_Style_FZTextBlock_HistoryItemMessage', '<Setter Property="FontFamily" Value="Horizon_B"/>',
+                  '<Setter Property="FontFamily" Value="Horizon_A"/>' + look)
     # LINK / CHAT lettering: the navi caps, a touch bigger than the chips, with the black edge
     t = _in_style(t, 'A_Style_FZTextBlock_StatusBase', '<Setter Property="CapHeight" Value="16"/>',
                   '<Setter Property="CapHeight" Value="14"/> <!-- VCCC 43: navi caps (LINK / CHAT) -->\n                <Setter Property="TrackingAdjust" Value="0.24"/>')
