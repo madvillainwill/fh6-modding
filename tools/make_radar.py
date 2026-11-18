@@ -70,21 +70,20 @@ def panel(accent):
     S = ' ' * 40
     br = ''.join(f'{S}    <local:FZMaterial VerticalAlignment="{v}" HorizontalAlignment="{h}" Width="{w}" Height="{ht}" Color="#FFFFFFFF"/>\n'
                  for v in ('Top', 'Bottom') for h in ('Left', 'Right') for w, ht in ((12, 1.5), (1.5, 12)))   # thin like the map's (x1.35 scale = ~2)
-    return (f'{S}<!-- {MARK}: round (user 2026-11-17): thin white ring border, faint rings, crosshair and the sweep (tools\\make_radar.py) -->\n'
+    return (f'{S}<!-- {MARK}: just the ring and the sweep (user 2026-11-17): a bright line with two fading after-images (tools\\make_radar.py) -->\n'
             f'{S}<Grid x:Name="VCCC_RadarPanel" Width="{{StaticResource A_Radar_Size}}" Height="{{StaticResource A_Radar_Size}}"'
             f' IsHitTestVisible="False">\n'
-            f'{S}    <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>\n'
-            f'{S}    <!-- {MARK}: sweep, a faint line turning round the centre every 3 s, with a dimmer trail -->\n'
             f'{S}    <Grid Style="{{StaticResource VCCC_Style_RadarSweep}}" RenderTransformOrigin="0.5,0.5">\n'
             f'{S}        <Grid.RenderTransform><RotateTransform Angle="0"/></Grid.RenderTransform>\n'
-            f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#80FFFFFF"/>\n'
-            f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#26FFFFFF" RenderTransformOrigin="0.5,1">\n'
-            f'{S}            <local:FZMaterial.RenderTransform><RotateTransform Angle="-8"/></local:FZMaterial.RenderTransform>\n'
+            f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#1FFFFFFF" RenderTransformOrigin="0.5,1">\n'
+            f'{S}            <local:FZMaterial.RenderTransform><RotateTransform Angle="-14"/></local:FZMaterial.RenderTransform>\n'
             f'{S}        </local:FZMaterial>\n'
+            f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#4DFFFFFF" RenderTransformOrigin="0.5,1">\n'
+            f'{S}            <local:FZMaterial.RenderTransform><RotateTransform Angle="-7"/></local:FZMaterial.RenderTransform>\n'
+            f'{S}        </local:FZMaterial>\n'
+            f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#CCFFFFFF"/>\n'
             f'{S}    </Grid>\n'
-            f'{S}    <local:FZMaterial HorizontalAlignment="Center" Width="1" Color="#1FFFFFFF" Margin="0,10,0,10"/>\n'
             f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarRing}}" Color="#B3FFFFFF"/> <!-- {MARK}: the circle: a car inside it is in range -->\n'
-            f'{S}    <local:FZMaterial VerticalAlignment="Center" Height="1" Color="#1FFFFFFF" Margin="10,0,10,0"/>\n'
             f'{S}</Grid>\n')
 
 

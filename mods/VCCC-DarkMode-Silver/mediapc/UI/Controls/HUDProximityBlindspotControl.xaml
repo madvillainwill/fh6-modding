@@ -100,20 +100,19 @@
                                             </TransformGroup>
                                         </Grid.RenderTransform>
 
-                                        <!-- VCCC radar: round (user 2026-11-17): thin white ring border, faint rings, crosshair and the sweep (tools\make_radar.py) -->
+                                        <!-- VCCC radar: just the ring and the sweep (user 2026-11-17): a bright line with two fading after-images (tools\make_radar.py) -->
                                         <Grid x:Name="VCCC_RadarPanel" Width="{StaticResource A_Radar_Size}" Height="{StaticResource A_Radar_Size}" IsHitTestVisible="False">
-                                            <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>
-                                            <!-- VCCC radar: sweep, a faint line turning round the centre every 3 s, with a dimmer trail -->
                                             <Grid Style="{StaticResource VCCC_Style_RadarSweep}" RenderTransformOrigin="0.5,0.5">
                                                 <Grid.RenderTransform><RotateTransform Angle="0"/></Grid.RenderTransform>
-                                                <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#80FFFFFF"/>
-                                                <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#26FFFFFF" RenderTransformOrigin="0.5,1">
-                                                    <local:FZMaterial.RenderTransform><RotateTransform Angle="-8"/></local:FZMaterial.RenderTransform>
+                                                <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#1FFFFFFF" RenderTransformOrigin="0.5,1">
+                                                    <local:FZMaterial.RenderTransform><RotateTransform Angle="-14"/></local:FZMaterial.RenderTransform>
                                                 </local:FZMaterial>
+                                                <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#4DFFFFFF" RenderTransformOrigin="0.5,1">
+                                                    <local:FZMaterial.RenderTransform><RotateTransform Angle="-7"/></local:FZMaterial.RenderTransform>
+                                                </local:FZMaterial>
+                                                <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="83" Margin="0,10,0,0" Color="#CCFFFFFF"/>
                                             </Grid>
-                                            <local:FZMaterial HorizontalAlignment="Center" Width="1" Color="#1FFFFFFF" Margin="0,10,0,10"/>
                                             <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarRing}" Color="#B3FFFFFF"/> <!-- VCCC radar: the circle: a car inside it is in range -->
-                                            <local:FZMaterial VerticalAlignment="Center" Height="1" Color="#1FFFFFFF" Margin="10,0,10,0"/>
                                         </Grid>
 
                                         <Grid x:Name="Grid_Opacity" 
