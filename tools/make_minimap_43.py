@@ -37,6 +37,8 @@ JOBS = [('UI_43base_short.zip', 'UI_43_zoom.zip', 'VCCC-Minimap'),
         ('UI_43basen_short_northup.zip', 'UI_43n_zoom_northup.zip', 'VCCC-Minimap-NorthUp')]
 BASE_CMD = 'python -I tools/make_minimap_31.py --height 660 --width 460 --tag 43base_short'
 MAP_H = 660             # map height (720 before LINK moved back above the map)
+HIST_GAP = 14          # chat messages: gap right of the map
+HIST_WIDTH = 360       # chat messages: box width
 WIDTH = 460            # map width (36-42: 480; 43: 540 x 760, then 510 x 800); height 720
 STACK_LEFT = 14        # navi stack text inset; chip glass sits 7 in from the map edge, like the map from the screen
 LINK_TOP = 66          # LINK / CHAT chip row, under the GPS chip
@@ -412,6 +414,28 @@ def hud(t):
     s = t.index('            <Decorator x:Name="BottomButtons"')
     i = _close(t, s, 'Decorator')
     t = t[:i] + '\n            <!-- VCCC 43: LINK / CHAT options open above the buttons, outside the map -->\n' + opts.rstrip('\n') + t[i:]
+    # chat messages (history cards): out of the option box (which sits over the convoy list) to the right of the map,
+    # bottom level with the map's top edge, growing upward (user 2026-11-17: they overlapped the convoy list).
+    # Negative right margin: the grid adds no width, so the map block doesn't move.
+    o = t.index('<Grid x:Name="VCCC_Options"')
+    oe = _close(t, o, 'Grid')
+    h = t.index('<StackPanel x:Name="HistoryItems"', o)
+    if h > oe:
+        raise SystemExit('history not inside the option box')
+    h = t.rindex('\n', 0, t.rindex('<!--', 0, h)) + 1      # with its comment line
+    he = _close(t, t.index('<StackPanel x:Name="HistoryItems"', h), 'StackPanel')
+    he = t.index('\n', he) + 1
+    hist = t[h:he]
+    t = t[:h] + t[he:]
+    oe = _close(t, o, 'Grid')
+    oe = t.index('\n', oe) + 1
+    left = WIDTH + HIST_GAP
+    box = (f'            <!-- VCCC 43: chat messages right of the map, clear of the convoy list -->\n'
+           f'            <Grid x:Name="VCCC_History" Grid.Row="0" Width="{HIST_WIDTH}" HorizontalAlignment="Left" VerticalAlignment="Bottom" '
+           f'Margin="{left},0,{-(left + HIST_WIDTH)},0" ZPanel.ZIndex="7" IsHitTestVisible="False">\n'
+           + hist +
+           '            </Grid>\n')
+    t = t[:oe] + box + t[oe:]
     # glow round the map frame while the ForzaLink menu is open (with the chase)
     c = t.index('<Grid x:Name="VCCC_Chase"')
     c = t.index('>', c) + 1
