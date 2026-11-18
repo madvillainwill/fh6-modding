@@ -134,9 +134,9 @@ def chip_styles():
 # SIGNAL RECALIBRATING: only while the car stands still (speedo's SpeedLessOrEqualOne, handed over by make_hud_layout).
 # First screen 7 s after stopping (user: 5-10), then gaps of 1-10 s, shuffled (seeded) so they feel random; the
 # schedule repeats after RECAL_SCREENS screens. Driving off stops it at once.
-RECAL_FIRST = 7.0
-RECAL_SCREENS = 24
-RECAL_GAPS = (1.0, 10.0)
+RECAL_FIRST = 17.0     # 7, then 10 s later (user 2026-11-17: cleaner)
+RECAL_SCREENS = 16
+RECAL_GAPS = (11.0, 20.0)   # 1-10, then +10 s (user 2026-11-17)
 RECAL_LEN = 2.6
 RECAL_SEGS = 10
 _rng = random.Random(4343)
@@ -217,7 +217,7 @@ def recal_screen(height):
                     for y in range(3, height, 6))
     segs = ''.join(f'{S}            <local:FZMaterial Style="{{StaticResource VCCC_Style_RecalSeg{i}}}" Width="14" Height="6" Margin="{0 if i == 0 else 3},0,0,0" Color="#FFFFFFFF"/>\n'
                    for i in range(RECAL_SEGS))
-    return (f'{S}<!-- VCCC 43: SIGNAL RECALIBRATING (codec style: scanlines, block cursor, segmented bar), while stopped: 7 s, then every 1-10 s -->\n'
+    return (f'{S}<!-- VCCC 43: SIGNAL RECALIBRATING (codec style: scanlines, block cursor, segmented bar), while stopped: 17 s, then every 11-20 s -->\n'
             f'{S}<Grid x:Name="VCCC_Recal" Style="{{StaticResource VCCC_Style_Recal}}" IsHitTestVisible="False" ZPanel.ZIndex="8">\n'
             f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_Square}}" Color="#C0050508"/>\n'
             f'{lines}'
