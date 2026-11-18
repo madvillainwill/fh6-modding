@@ -49,7 +49,7 @@
         </Style>
 
         <local:MappingConverter x:Key="A_Converter_RadarPositionEnum_to_HorizontalAlignment" Default="{x:Static HorizontalAlignment.Center}">
-            <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{x:Static HorizontalAlignment.Left}"/> <!-- VCCC radar: left column -->
+            <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{x:Static HorizontalAlignment.Right}"/>
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.CenterLeft}" Value="{x:Static HorizontalAlignment.Center}"/>
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.CenterRight}" Value="{x:Static HorizontalAlignment.Center}"/>
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.CenterTop}" Value="{x:Static HorizontalAlignment.Center}"/>
@@ -66,9 +66,9 @@
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightTop}" Value="{x:Static VerticalAlignment.Bottom}"/>
         </local:MappingConverter>
 
-        <!-- VCCC radar --> <!-- RightBottom docks the radar in the left column beside the map (tools\make_radar.py) -->
+        <!-- VCCC radar --> <!-- RightBottom docks the radar above the speedo, anchored right (tools\make_radar.py) -->
         <Thickness x:Key="VCCC_Thickness_Zero">0</Thickness>
-        <Thickness x:Key="VCCC_Thickness_RadarDock">1067,0,0,-13</Thickness>
+        <Thickness x:Key="VCCC_Thickness_RadarDock">0,0,-523,417</Thickness>
         <local:MappingConverter x:Key="VCCC_Converter_RadarPosition_to_Margin" Default="{StaticResource VCCC_Thickness_Zero}">
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{StaticResource VCCC_Thickness_RadarDock}"/>
         </local:MappingConverter> <!-- /VCCC radar -->
@@ -107,7 +107,7 @@
                       HorizontalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_HorizontalAlignment}}"
                       VerticalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_VerticalAlignment}}"
                       Margin="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Margin}}"
-                      RenderTransformOrigin="0,1">
+                      RenderTransformOrigin="1,1">
                     <Grid.RenderTransform><ScaleTransform ScaleX="1.69" ScaleY="1.69"/></Grid.RenderTransform> <!-- VCCC radar scale -->
                     <local:HUDProximityBlindspotControl HUDData.Type="HUDStatusProximityBlindspot"/>
                     <local:HUDProximityRadarControl HUDData.Type="HUDStatusProximityRadar"/>
@@ -121,8 +121,7 @@
                             <local:HUDWaitSpinnerControl HUDData.Type="HUDStatusWaitSpinner" HorizontalAlignment="Right"/>
                             <local:HUDConvertibleControl HUDData.Type="HUDStatusConvertible" VerticalAlignment="Bottom" HorizontalAlignment="Right"/>
                         </StackPanel>
-                        <local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" VerticalAlignment="Bottom" HorizontalAlignment="Right" 
-                                                     Visibility="{Binding IsSpeedoVisible, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"/>
+                        <local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" VerticalAlignment="Bottom" HorizontalAlignment="Right" RenderTransformOrigin="1,1" Visibility="{Binding IsSpeedoVisible, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><local:HUDSpeedometerControl.RenderTransform><ScaleTransform ScaleX="1.5" ScaleY="1.5"/></local:HUDSpeedometerControl.RenderTransform></local:HUDSpeedometerControl> <!-- VCCC layout: speedo size -->
                     </StackPanel>
                 </Grid>
 

@@ -35,6 +35,12 @@ DARKMODE = os.path.join(ROOT, 'mods', 'VCCC-DarkMode')
 BLIND = 'Controls/HUDProximityBlindspotControl.xaml'
 PINK = 'FF2BD6'
 MARK = 'VCCC radar'
+# Dock above the speedo (1.5x, bottom right; tools/make_hud_layout.py --speedo-scale). Measured: the game draws the
+# RightBottom radar ~347 units left of its grid and ~12 up, both times SCALE; scaled from the grid's bottom-right corner
+# the radar's right edge lands 587 left of the grid's right edge. Speedo 288 x 1.5 = 432 wide / tall, centre 221 from
+# the right edge -> radar right edge 64 from the edge: margin -523. Bottom: speedo top ~427 + 10 gap - 20 -> 417.
+RIGHT = -523
+BOTTOM = 417
 SCALE = 1.69   # whole radar incl. car icons (1.35, then 25% bigger: user 2026-11-17)
 
 # car-type and blindspot colours (Global_Theme_Default.xaml); {A} = the accent
@@ -64,10 +70,9 @@ def panel(accent):
     S = ' ' * 40
     br = ''.join(f'{S}    <local:FZMaterial VerticalAlignment="{v}" HorizontalAlignment="{h}" Width="{w}" Height="{ht}" Color="#FFFFFFFF"/>\n'
                  for v in ('Top', 'Bottom') for h in ('Left', 'Right') for w, ht in ((12, 1.5), (1.5, 12)))   # thin like the map's (x1.35 scale = ~2)
-    return (f'{S}<!-- {MARK}: square dark glass like the GPS, white corner brackets, faint rings (tools\\make_radar.py) -->\n'
+    return (f'{S}<!-- {MARK}: no box (user 2026-11-17): faint rings, crosshair and the sweep only (tools\\make_radar.py) -->\n'
             f'{S}<Grid x:Name="VCCC_RadarPanel" Width="{{StaticResource A_Radar_Size}}" Height="{{StaticResource A_Radar_Size}}"'
             f' IsHitTestVisible="False">\n'
-            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarSquare}}" Color="#45050508"/> <!-- see-through (E6 -> B8 -> 8A -> 45) -->\n'
             f'{S}    <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>\n'
             f'{S}    <!-- {MARK}: sweep, a faint line turning round the centre every 3 s, with a dimmer trail -->\n'
             f'{S}    <Grid Style="{{StaticResource VCCC_Style_RadarSweep}}" RenderTransformOrigin="0.5,0.5">\n'
@@ -79,10 +84,6 @@ def panel(accent):
             f'{S}    </Grid>\n'
             f'{S}    <local:FZMaterial HorizontalAlignment="Center" Width="1" Color="#1FFFFFFF" Margin="0,10,0,10"/>\n'
             f'{S}    <local:FZMaterial VerticalAlignment="Center" Height="1" Color="#1FFFFFFF" Margin="10,0,10,0"/>\n'
-            f'{S}    <local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#59FFFFFF" Margin="22,0,22,0"/>\n'
-            f'{S}    <Grid Margin="-1.5">\n{br.replace(S + "    <", S + "        <")}{S}    </Grid>\n'
-            f'{S}    <!-- {MARK}: RADAR label, small white letters with a black edge in the top-left corner -->\n'
-            f'{S}    <local:FZTextBlock Text="RADAR" FontFamily="Horizon_A" CapHeight="6" TrackingAdjust="0.2" Color="#FFFFFFFF" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,5,0,0" Effect="{{StaticResource VCCC_Effect_RadarEdge}}"/>\n'
             f'{S}</Grid>\n')
 
 
@@ -117,13 +118,13 @@ def blindspot(accent):
     return fn
 
 
-def hud(left, bottom):
+def hud(right, bottom):
     def fn(t):
         t = re.sub(r'\n *<!-- VCCC radar -->.*?<!-- /VCCC radar -->\n', '', t, flags=re.S)
         t = re.sub(r'\n\s*Margin="\{Binding ProximityRadarPosition, Converter=\{StaticResource VCCC_Converter_RadarPosition_to_Margin\}\}"', '', t)
-        res = ('\n        <!-- VCCC radar --> <!-- RightBottom docks the radar in the left column beside the map (tools\\make_radar.py) -->\n'
+        res = ('\n        <!-- VCCC radar --> <!-- RightBottom docks the radar above the speedo, anchored right (tools\\make_radar.py) -->\n'
                '        <Thickness x:Key="VCCC_Thickness_Zero">0</Thickness>\n'
-               f'        <Thickness x:Key="VCCC_Thickness_RadarDock">{left},0,0,{bottom}</Thickness>\n'
+               f'        <Thickness x:Key="VCCC_Thickness_RadarDock">0,0,{right},{bottom}</Thickness>\n'
                '        <local:MappingConverter x:Key="VCCC_Converter_RadarPosition_to_Margin" Default="{StaticResource VCCC_Thickness_Zero}">\n'
                '            <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{StaticResource VCCC_Thickness_RadarDock}"/>\n'
                '        </local:MappingConverter> <!-- /VCCC radar -->\n')
@@ -131,20 +132,19 @@ def hud(left, bottom):
         if t.count(anchor) != 1:
             raise SystemExit('A_Hud resources anchor not found')
         t = t.replace(anchor, '        </local:MappingConverter>\n' + res + '\n    </Page.Resources>')
-        old = 'RightBottom}" Value="{x:Static HorizontalAlignment.Right}"/>'
-        new = 'RightBottom}" Value="{x:Static HorizontalAlignment.Left}"/> <!-- VCCC radar: left column -->'
-        if new not in t:
-            if t.count(old) != 1:
-                raise SystemExit('RightBottom horizontal entry not found')
-            t = t.replace(old, new)
+        # right-anchored again (stock alignment for RightBottom); undo the earlier left-column switch
+        t = t.replace('RightBottom}" Value="{x:Static HorizontalAlignment.Left}"/> <!-- VCCC radar: left column -->',
+                      'RightBottom}" Value="{x:Static HorizontalAlignment.Right}"/>')
+        if t.count('RightBottom}" Value="{x:Static HorizontalAlignment.Right}"/>') != 1:
+            raise SystemExit('RightBottom horizontal entry not found')
         # size: the whole radar (panel, rings, car icons, their spacing) scaled from its bottom-left corner
-        t = re.sub(r'(A_Converter_RadarPositionEnum_to_VerticalAlignment\}\}")\n\s*RenderTransformOrigin="0,1"', r'\1', t)
+        t = re.sub(r'(A_Converter_RadarPositionEnum_to_VerticalAlignment\}\}")\n\s*RenderTransformOrigin="[01],1"', r'\1', t)
         t = re.sub(r'\n *<Grid\.RenderTransform><ScaleTransform [^>]*/></Grid\.RenderTransform> <!-- VCCC radar scale -->', '', t)
         g = 'VerticalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_VerticalAlignment}}"'
         if t.count(g) != 1:
             raise SystemExit('HUDProximity grid not found')
         t = t.replace(g, g + '\n                      Margin="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Margin}}"'
-                      + ('\n                      RenderTransformOrigin="0,1"' if SCALE != 1 else ''))
+                      + ('\n                      RenderTransformOrigin="1,1"' if SCALE != 1 else ''))   # scale from the bottom-right corner
         if SCALE != 1:
             i = t.index('>\n', t.index('x:Name="HUDProximity"')) + 2
             t = (t[:i] + f'                    <Grid.RenderTransform><ScaleTransform ScaleX="{SCALE:g}" ScaleY="{SCALE:g}"/></Grid.RenderTransform>'
@@ -163,22 +163,22 @@ def theme(accent):
     return fn
 
 
-def apply(mod, accent=PINK, left=1067, bottom=-13, stock=None):
+def apply(mod, accent=PINK, right=RIGHT, bottom=BOTTOM, stock=None):
     ui = os.path.join(mod, 'mediapc', 'UI')
     if stock is None:
         stock = zipfile.ZipFile(os.path.join(find_game(None), 'media', 'UI.zip')).read(BLIND)
     _rw(os.path.join(ui, *BLIND.split('/')), blindspot(accent), raw=stock)
-    _rw(os.path.join(ui, 'Scenes', 'Anthem', 'A_Hud.xaml'), hud(left, bottom))
+    _rw(os.path.join(ui, 'Scenes', 'Anthem', 'A_Hud.xaml'), hud(right, bottom))
     _rw(os.path.join(ui, 'Resources', 'Anthem', 'Global_Theme_Default.xaml'), theme(accent))
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--left", type=int, default=1067, help="dock margin, HUD units. Measured: the scaled radar lands at dock + (-469, +16). 993 = radar left 524 (map 7..517 + the same 7 gap), bottom 7 like the map")
-    ap.add_argument("--bottom", type=int, default=-13, help="dock margin, HUD units: -9 puts the scaled radar bottom at 7, level with the map")
+    ap.add_argument("--right", type=int, default=RIGHT, help="dock margin from the right edge (negative: the game shifts the radar left by ~347 x scale)")
+    ap.add_argument("--bottom", type=int, default=BOTTOM, help="dock margin from the bottom (the radar lands ~12 x scale higher)")
     a = ap.parse_args()
-    apply(DARKMODE, PINK, a.left, a.bottom)
-    print(f'radar: docked at {a.left},{a.bottom}; square GPS-style panel; colours set (VCCC-DarkMode)')
+    apply(DARKMODE, PINK, a.right, a.bottom)
+    print(f'radar: docked right {a.right}, bottom {a.bottom}, above the speedo; no box; colours set (VCCC-DarkMode)')
 
 
 if __name__ == '__main__':

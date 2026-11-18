@@ -63,6 +63,7 @@ def main():
     ap.add_argument('--feed-left', type=int, default=7, help='info feed (joined the convoy etc.): units from the left')
     ap.add_argument('--feed-top', type=int, default=250, help='info feed: units from the top (under the skill feed, which ends ~231)')
     ap.add_argument('--feed-scale', type=float, default=0.75, help='info feed size')
+    ap.add_argument('--speedo-scale', type=float, default=1.5, help='speedometer size, grown from its bottom-right corner (1 = stock)')
     ap.add_argument('--skill-top', type=int, default=36, help='skill feed at the top-left, this far from the top (-1 = bottom-anchored box instead)')
     ap.add_argument('--skill-scale', type=float, default=0.75, help='skill feed size when at the top-left')
     ap.add_argument('--spinner', default='#FFFF2BD6', help='colour of every dot spinner (DarkMode had white / grey)')
@@ -108,6 +109,16 @@ def main():
                        lambda m: grid, t, flags=re.S)
         if n != 1:
             raise SystemExit(f'skill grid: found {n}')
+        # speedometer bigger, scaled from its bottom-right corner so it stays in the corner
+        sp = ('<local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" VerticalAlignment="Bottom" HorizontalAlignment="Right" '
+              f'RenderTransformOrigin="1,1" Visibility="{{Binding IsSpeedoVisible, RelativeSource={{RelativeSource AncestorType=Page}}, '
+              'Converter={StaticResource A_FZBooleanToVisibilityConverter}}">'
+              f'<local:HUDSpeedometerControl.RenderTransform><ScaleTransform ScaleX="{a.speedo_scale:g}" ScaleY="{a.speedo_scale:g}"/>'
+              '</local:HUDSpeedometerControl.RenderTransform></local:HUDSpeedometerControl> <!-- VCCC layout: speedo size -->')
+        t, n = re.subn(r'<local:HUDSpeedometerControl HUDData\.Type="HUDStatusSpeedometer"(?:[^>]*?/>|[^>]*>.*?</local:HUDSpeedometerControl>(?: <!-- VCCC layout: speedo size -->)?)',
+                       lambda m: sp, t, flags=re.S)
+        if n != 1:
+            raise SystemExit(f'speedometer: found {n}')
         # info feed ("X joined the convoy" etc.): from bottom-left (over the map) to top-left under the skill feed, smaller
         feed = (f'<local:HUDInfoFeedControl HUDData.Type="HUDStatusInfoFeed" HorizontalAlignment="Left" VerticalAlignment="Top" '
                 f'Margin="{a.feed_left},{a.feed_top},0,0" RenderTransformOrigin="0,0">'
