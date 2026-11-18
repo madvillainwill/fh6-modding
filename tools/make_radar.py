@@ -18,7 +18,7 @@
 Run after tools/make_hud_layout.py (both edit A_Hud.xaml), before tools/make_darkmode_dim.ps1 and
 tools/make_darkmode_silver.py (Silver calls apply() again with its silver accent). Safe to rerun.
 
-python -I tools/make_radar.py [--left 930] [--bottom 107]
+python -I tools/make_radar.py [--left 1051] [--bottom 40]   (dock = wanted spot + 1.35 x the game's offset)
 """
 import argparse
 import os
@@ -35,6 +35,7 @@ DARKMODE = os.path.join(ROOT, 'mods', 'VCCC-DarkMode')
 BLIND = 'Controls/HUDProximityBlindspotControl.xaml'
 PINK = 'FF2BD6'
 MARK = 'VCCC radar'
+SCALE = 1.35   # whole radar incl. car icons (user 2026-11-17: easier to see cars closing in while drifting)
 
 # car-type and blindspot colours (Global_Theme_Default.xaml); {A} = the accent
 THEME = {
@@ -116,10 +117,19 @@ def hud(left, bottom):
             if t.count(old) != 1:
                 raise SystemExit('RightBottom horizontal entry not found')
             t = t.replace(old, new)
+        # size: the whole radar (panel, rings, car icons, their spacing) scaled from its bottom-left corner
+        t = re.sub(r'(A_Converter_RadarPositionEnum_to_VerticalAlignment\}\}")\n\s*RenderTransformOrigin="0,1"', r'\1', t)
+        t = re.sub(r'\n *<Grid\.RenderTransform><ScaleTransform [^>]*/></Grid\.RenderTransform> <!-- VCCC radar scale -->', '', t)
         g = 'VerticalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_VerticalAlignment}}"'
         if t.count(g) != 1:
             raise SystemExit('HUDProximity grid not found')
-        return t.replace(g, g + '\n                      Margin="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Margin}}"')
+        t = t.replace(g, g + '\n                      Margin="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Margin}}"'
+                      + ('\n                      RenderTransformOrigin="0,1"' if SCALE != 1 else ''))
+        if SCALE != 1:
+            i = t.index('>\n', t.index('x:Name="HUDProximity"')) + 2
+            t = (t[:i] + f'                    <Grid.RenderTransform><ScaleTransform ScaleX="{SCALE:g}" ScaleY="{SCALE:g}"/></Grid.RenderTransform>'
+                 ' <!-- VCCC radar scale -->\n' + t[i:])
+        return t
     return fn
 
 
@@ -133,7 +143,7 @@ def theme(accent):
     return fn
 
 
-def apply(mod, accent=PINK, left=930, bottom=107, stock=None):
+def apply(mod, accent=PINK, left=1051, bottom=40, stock=None):
     ui = os.path.join(mod, 'mediapc', 'UI')
     if stock is None:
         stock = zipfile.ZipFile(os.path.join(find_game(None), 'media', 'UI.zip')).read(BLIND)
@@ -144,8 +154,8 @@ def apply(mod, accent=PINK, left=930, bottom=107, stock=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--left", type=int, default=930, help="dock margin, HUD units. The game adds ~-347 X, +7 Y for RightBottom (measured 2026-11-17), so 930 = radar left edge at ~583, lined up with the house banner text")
-    ap.add_argument("--bottom", type=int, default=107, help="dock margin, HUD units: 107 = radar top at ~300, just under the house banner (its bottom sits at 330)")
+    ap.add_argument("--left", type=int, default=1051, help="dock margin, HUD units. The game adds ~-347 X, +7 Y for RightBottom (measured 2026-11-17), scaled with SCALE, so 1051 = radar left edge at ~583, lined up with the house banner text")
+    ap.add_argument("--bottom", type=int, default=40, help="dock margin, HUD units: 40 = scaled radar (186 x 1.35) top at ~300, just under the house banner (its bottom sits at 330)")
     a = ap.parse_args()
     apply(DARKMODE, PINK, a.left, a.bottom)
     print(f'radar: docked at {a.left},{a.bottom}; square GPS-style panel; colours set (VCCC-DarkMode)')
