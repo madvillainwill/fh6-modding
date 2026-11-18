@@ -13,6 +13,9 @@
   default, so if the trigger never fires you still get it.
 - White text gets a thin black edge (a tight black drop shadow, the effect the game's HUD uses; its outline effect
   only appears in debug screens). LINK / CHAT lettering in the navi caps with the same edge.
+- Brand: the tag and the boot screen say vibeLiNKv<VERSION> (repo VERSION file; bump it with every installer update);
+  the GPS chips next to them are gone.
+- LINK / CHAT option list: 72% size, under the GPS chip, rows as dark-glass chips (steel when selected), edged text.
 - Experimental option VCCC-Minimap-NaviLink: the same, plus the LINK / CHAT bar moved from above the map into its
   bottom edge (LINK_INSIDE). The game's button row and its menu animations were tuned for the old spot.
 
@@ -49,6 +52,11 @@ BOOT_END = 2.40       # the boot screen is gone by then (make_minimap_38.py)
 LINES = [('VCCC_Style_ChipFirmware', 'VIBEPLAY FIRMWARE V1.3'), ('VCCC_Style_ChipBluetooth', 'BLUETOOTH ACTIVE'),
          ('VCCC_Style_ChipGps', 'GPS SIGNAL FOUND')]
 STEP = 1.15           # seconds each boot line stays up
+OPTIONS_SCALE = 0.72  # LINK / CHAT option list size
+VERSION = open(os.path.join(ROOT, 'VERSION'), encoding='utf-8').read().strip()   # bump with every installer update
+BRAND = f'vibeLiNKv{VERSION}'   # the tag top-left and the boot screen (was VIBECHECK + a GPS chip)
+OPTIONS_WIDTH = 440   # unscaled; ~317 on screen
+OPTIONS_TOP = 100     # rows start under the GPS chip; the LINK menu's car-name header sits ~35 above
 
 
 def configure():
@@ -153,6 +161,31 @@ def hud(t):
     new = (f'<Grid Margin="7,0,0,0" VerticalAlignment="Center"> <!-- VCCC 43: boot line, ends on GPS SIGNAL FOUND -->\n'
            f'{tb}{S}</Grid>')
     t = _once(t, old, new, 'chip text')
+
+    # brand: vibeLiNKv<version> (VERSION file) on the tag and the boot screen; the GPS chips next to it are gone.
+    # Horizon_A is Helvetica Now Display Cn Bold (the game's font test menu), so mixed case renders.
+    t, k = re.subn(r'Text="VIBECHECK" FontFamily="Horizon_A" CapHeight="(14|22)" TrackingAdjust="0.22"',
+                   lambda m: f'Text="{BRAND}" FontFamily="Horizon_A" CapHeight="{m.group(1)}" TrackingAdjust="0.08"', t)
+    if k != 4:
+        raise SystemExit(f'brand texts: found {k}, expected 4')
+    for margin in ('Margin="9,0,0,0"', 'Margin="12,0,0,0"'):
+        pat = (r'\n[ \t]*<Grid (?:VerticalAlignment="Center" ' + margin + r'|' + margin + r' VerticalAlignment="Center")>\s*'
+               r'<local:FZMaterial [^>]*/>\s*<local:FZTextBlock Text="GPS"[^>]*/>\s*</Grid>')
+        t, k = re.subn(pat, '', t)
+        if k != 1:
+            raise SystemExit(f'GPS chip ({margin}): found {k}')
+
+    # LINK / CHAT options: smaller, tucked under the GPS chip, rows as the same dark-glass chips (was a grey gradient)
+    t = _once(t, 'GradientColorA="#E65A5E66" GradientColorB="#E6141418"/> <!-- VCCC 30: ForzaLink options, square, monochrome gradient -->',
+              'GradientColorA="#E6050508" GradientColorB="#E6050508"/> <!-- VCCC 43: options as dark-glass chips -->', 'option rows')
+    t = _once(t, 'GradientColorA="#F2D8DCE1" GradientColorB="#F24E545C"/> <!-- VCCC 30: selected option, lighter -->',
+              'GradientColorA="#F24E545C" GradientColorB="#F24E545C"/> <!-- VCCC 43: selected option, steel -->', 'selected row')
+    t = _in_style(t, 'A_Style_FZTextBlock_CommandItemText', '<Setter Property="FontSize" Value="24"/>',
+                  '<Setter Property="FontSize" Value="24"/>\n                <Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}"/> <!-- VCCC 43 -->')
+    t = _once(t, '<Grid x:Name="VCCC_Options" Grid.Column="0" Grid.Row="1" Width="{StaticResource A_Double_Map_Width}" Height="216" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,40,0,0" ZPanel.ZIndex="7">',
+              f'<Grid x:Name="VCCC_Options" Grid.Column="0" Grid.Row="1" Width="{OPTIONS_WIDTH}" Height="216" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,{OPTIONS_TOP},0,0" ZPanel.ZIndex="7"'
+              f' RenderTransformOrigin="0,0"> <!-- VCCC 43: {OPTIONS_SCALE:g}x, under the GPS chip -->\n'
+              f'                    <Grid.RenderTransform><ScaleTransform ScaleX="{OPTIONS_SCALE:g}" ScaleY="{OPTIONS_SCALE:g}"/></Grid.RenderTransform>', 'options box')
 
     # ---- the navi screen: everything inside the map ----
     # projection cap scaled with the wider map, so the camera numbers keep their meaning
