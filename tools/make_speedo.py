@@ -30,9 +30,8 @@ def panel():
     S = ' ' * 20
     br = ''.join(f'{S}        <local:FZMaterial VerticalAlignment="{v}" HorizontalAlignment="{h}" Width="{w}" Height="{ht}" Color="#FFFFFFFF"/>\n'
                  for v in ('Top', 'Bottom') for h in ('Left', 'Right') for w, ht in ((16, 2), (2, 16)))
-    return (f'{S}<!-- vibeLiNK speedo: no box, the radar\'s faint rings behind the dial (tools\\make_speedo.py) -->\n'
+    return (f'{S}<!-- vibeLiNK speedo: no box, just the dial (rings removed: user 2026-11-17) (tools\\make_speedo.py) -->\n'
             f'{S}<Grid IsHitTestVisible="False" Margin="-6,-6,-6,-3">\n'
-            f'{S}    <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#2EFFFFFF" Margin="14"/>\n'
             f'{S}</Grid>\n')
 
 

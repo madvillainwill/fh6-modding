@@ -20,6 +20,7 @@
         <!-- VCCC radar -->
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/>
         <DropShadowEffect x:Key="VCCC_Effect_RadarEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>
+        <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_RadarRing" CornerRadius="93" Thickness="1.5"/>
         <Style x:Key="VCCC_Style_RadarSweep" TargetType="{x:Type Grid}">
             <Style.Triggers>
                 <EventTrigger RoutedEvent="FrameworkElement.Loaded">
@@ -99,7 +100,7 @@
                                             </TransformGroup>
                                         </Grid.RenderTransform>
 
-                                        <!-- VCCC radar: no box (user 2026-11-17): faint rings, crosshair and the sweep only (tools\make_radar.py) -->
+                                        <!-- VCCC radar: round (user 2026-11-17): thin white ring border, faint rings, crosshair and the sweep (tools\make_radar.py) -->
                                         <Grid x:Name="VCCC_RadarPanel" Width="{StaticResource A_Radar_Size}" Height="{StaticResource A_Radar_Size}" IsHitTestVisible="False">
                                             <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>
                                             <!-- VCCC radar: sweep, a faint line turning round the centre every 3 s, with a dimmer trail -->
@@ -111,6 +112,7 @@
                                                 </local:FZMaterial>
                                             </Grid>
                                             <local:FZMaterial HorizontalAlignment="Center" Width="1" Color="#1FFFFFFF" Margin="0,10,0,10"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarRing}" Color="#B3FFFFFF"/> <!-- VCCC radar: the circle: a car inside it is in range -->
                                             <local:FZMaterial VerticalAlignment="Center" Height="1" Color="#1FFFFFFF" Margin="10,0,10,0"/>
                                         </Grid>
 

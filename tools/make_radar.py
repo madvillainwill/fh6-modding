@@ -39,7 +39,7 @@ MARK = 'VCCC radar'
 # RightBottom radar ~347 units left of its grid and ~12 up, both times SCALE; scaled from the grid's bottom-right corner
 # the radar's right edge lands 587 left of the grid's right edge. Speedo 288 x 1.5 = 432 wide / tall, centre 221 from
 # the right edge -> radar right edge 64 from the edge: margin -523. Bottom: speedo top ~427 + 10 gap - 20 -> 417.
-RIGHT = -523
+RIGHT = -580   # -523 put it 64 from the edge; 57 further right so the ring sits ~7 from the screen edge (user: molded into the wall)
 BOTTOM = 417
 SCALE = 1.69   # whole radar incl. car icons (1.35, then 25% bigger: user 2026-11-17)
 
@@ -70,7 +70,7 @@ def panel(accent):
     S = ' ' * 40
     br = ''.join(f'{S}    <local:FZMaterial VerticalAlignment="{v}" HorizontalAlignment="{h}" Width="{w}" Height="{ht}" Color="#FFFFFFFF"/>\n'
                  for v in ('Top', 'Bottom') for h in ('Left', 'Right') for w, ht in ((12, 1.5), (1.5, 12)))   # thin like the map's (x1.35 scale = ~2)
-    return (f'{S}<!-- {MARK}: no box (user 2026-11-17): faint rings, crosshair and the sweep only (tools\\make_radar.py) -->\n'
+    return (f'{S}<!-- {MARK}: round (user 2026-11-17): thin white ring border, faint rings, crosshair and the sweep (tools\\make_radar.py) -->\n'
             f'{S}<Grid x:Name="VCCC_RadarPanel" Width="{{StaticResource A_Radar_Size}}" Height="{{StaticResource A_Radar_Size}}"'
             f' IsHitTestVisible="False">\n'
             f'{S}    <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>\n'
@@ -83,6 +83,7 @@ def panel(accent):
             f'{S}        </local:FZMaterial>\n'
             f'{S}    </Grid>\n'
             f'{S}    <local:FZMaterial HorizontalAlignment="Center" Width="1" Color="#1FFFFFFF" Margin="0,10,0,10"/>\n'
+            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarRing}}" Color="#B3FFFFFF"/> <!-- {MARK}: the circle: a car inside it is in range -->\n'
             f'{S}    <local:FZMaterial VerticalAlignment="Center" Height="1" Color="#1FFFFFFF" Margin="10,0,10,0"/>\n'
             f'{S}</Grid>\n')
 
@@ -92,6 +93,7 @@ def blindspot(accent):
         res = ('        <!-- VCCC radar -->\n'
                '        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/>\n'
                '        <DropShadowEffect x:Key="VCCC_Effect_RadarEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>\n'
+               '        <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_RadarRing" CornerRadius="93" Thickness="1.5"/>\n'
                '        <Style x:Key="VCCC_Style_RadarSweep" TargetType="{x:Type Grid}">\n'
                '            <Style.Triggers>\n'
                '                <EventTrigger RoutedEvent="FrameworkElement.Loaded">\n'
