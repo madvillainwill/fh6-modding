@@ -11,13 +11,14 @@
 - Colours (Global_Theme_Default.xaml), monochrome: you and friends white, opponents silver, traffic steel grey. The
   blindspot zones warn white when a car is close and red when it's really close. Per-car colour by distance isn't
   possible: radar cars only carry a position, and the UI's converters can't do arithmetic.
-- Measured in game (2026-11-17): for RightBottom the game shifts the radar ~342 units left and a little up, so
-  --left 696 puts it inside the map's bottom-right corner (map 43: 7..547 wide).
+- Measured in game (2026-11-17, twice): for RightBottom the game shifts the radar ~347 units left and ~7 up. Dock
+  930 / 107 puts it right of the map, left edge lined up with the house banner text (~583), top just under the banner
+  (~300; the banner's bottom is at 330). 696 / 7 was inside the map's bottom-right corner.
 
 Run after tools/make_hud_layout.py (both edit A_Hud.xaml), before tools/make_darkmode_dim.ps1 and
 tools/make_darkmode_silver.py (Silver calls apply() again with its silver accent). Safe to rerun.
 
-python -I tools/make_radar.py [--left 696] [--bottom 7]
+python -I tools/make_radar.py [--left 930] [--bottom 107]
 """
 import argparse
 import os
@@ -132,7 +133,7 @@ def theme(accent):
     return fn
 
 
-def apply(mod, accent=PINK, left=696, bottom=7, stock=None):
+def apply(mod, accent=PINK, left=930, bottom=107, stock=None):
     ui = os.path.join(mod, 'mediapc', 'UI')
     if stock is None:
         stock = zipfile.ZipFile(os.path.join(find_game(None), 'media', 'UI.zip')).read(BLIND)
@@ -143,8 +144,8 @@ def apply(mod, accent=PINK, left=696, bottom=7, stock=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--left", type=int, default=696, help="dock margin, HUD units (the game adds ~-342 X for RightBottom; 696 = inside the map, bottom-right)")
-    ap.add_argument('--bottom', type=int, default=7, help='radar bottom edge, HUD units (7 = level with the bottom of the map)')
+    ap.add_argument("--left", type=int, default=930, help="dock margin, HUD units. The game adds ~-347 X, +7 Y for RightBottom (measured 2026-11-17), so 930 = radar left edge at ~583, lined up with the house banner text")
+    ap.add_argument("--bottom", type=int, default=107, help="dock margin, HUD units: 107 = radar top at ~300, just under the house banner (its bottom sits at 330)")
     a = ap.parse_args()
     apply(DARKMODE, PINK, a.left, a.bottom)
     print(f'radar: docked at {a.left},{a.bottom}; square GPS-style panel; colours set (VCCC-DarkMode)')
