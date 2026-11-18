@@ -7,14 +7,17 @@
   the corner it is aligned to, so if the radar lands a bit off, change --left / --bottom; nothing else depends on it.
 - Look (Controls/HUDProximityBlindspotControl.xaml): the round grey disc becomes a square of dark glass with the
   GPS's sharp white corner brackets, faint range rings and a crosshair, and a small skewed RADAR chip like the GPS tag.
-  The panel follows the game's own radar fade (RadarBackgroundOpacity) and shows whatever the background setting is.
-- Colours (Global_Theme_Default.xaml), monochrome: you and friends white, opponents silver, traffic steel grey. Pink only
-  shows when it means something and goes away again: the blindspot warnings (soft pink close, hot pink really close).
+  The panel is always drawn while the game shows the radar (no fade with RadarBackgroundOpacity).
+- Colours (Global_Theme_Default.xaml), monochrome: you and friends white, opponents silver, traffic steel grey. The
+  blindspot zones warn white when a car is close and red when it's really close. Per-car colour by distance isn't
+  possible: radar cars only carry a position, and the UI's converters can't do arithmetic.
+- Measured in game (2026-11-17): for RightBottom the game shifts the radar ~342 units left and a little up, so
+  --left 696 puts it inside the map's bottom-right corner (map 43: 7..547 wide).
 
 Run after tools/make_hud_layout.py (both edit A_Hud.xaml), before tools/make_darkmode_dim.ps1 and
 tools/make_darkmode_silver.py (Silver calls apply() again with its silver accent). Safe to rerun.
 
-python -I tools/make_radar.py [--left 511] [--bottom 7]
+python -I tools/make_radar.py [--left 696] [--bottom 7]
 """
 import argparse
 import os
@@ -38,8 +41,8 @@ THEME = {
     'A_Color_RadarCarType_Friendly': 'FFFFFFFF',
     'A_Color_RadarCarType_Opponent': 'FFA3AAB3',
     'A_Color_RadarCarType_Traffic': 'FF5A6068',
-    'A_Color_RadarCarCloseness_Close': '99{A}',
-    'A_Color_RadarCarCloseness_ReallyClose': 'FF{A}',
+    'A_Color_RadarCarCloseness_Close': 'B3FFFFFF',          # close: soft white
+    'A_Color_RadarCarCloseness_ReallyClose': 'FFFF2A2A',    # really close: red (user, 2026-11-17)
 }
 
 
@@ -61,7 +64,7 @@ def panel(accent):
                  for v in ('Top', 'Bottom') for h in ('Left', 'Right') for w, ht in ((16, 2), (2, 16)))
     return (f'{S}<!-- {MARK}: square dark glass like the GPS, white corner brackets, faint rings (tools\\make_radar.py) -->\n'
             f'{S}<Grid x:Name="VCCC_RadarPanel" Width="{{StaticResource A_Radar_Size}}" Height="{{StaticResource A_Radar_Size}}"'
-            f' Opacity="{{Binding RadarBackgroundOpacity}}" IsHitTestVisible="False">\n'
+            f' IsHitTestVisible="False">\n'
             f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarSquare}}" Color="#E6050508"/>\n'
             f'{S}    <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>\n'
             f'{S}    <local:FZMaterial HorizontalAlignment="Center" Width="1" Color="#1FFFFFFF" Margin="0,10,0,10"/>\n'
@@ -129,7 +132,7 @@ def theme(accent):
     return fn
 
 
-def apply(mod, accent=PINK, left=571, bottom=7, stock=None):
+def apply(mod, accent=PINK, left=696, bottom=7, stock=None):
     ui = os.path.join(mod, 'mediapc', 'UI')
     if stock is None:
         stock = zipfile.ZipFile(os.path.join(find_game(None), 'media', 'UI.zip')).read(BLIND)
@@ -140,7 +143,7 @@ def apply(mod, accent=PINK, left=571, bottom=7, stock=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--left', type=int, default=571, help='radar left edge, HUD units (map 43 is 7..547 wide; 571 = the banner column)')
+    ap.add_argument("--left", type=int, default=696, help="dock margin, HUD units (the game adds ~-342 X for RightBottom; 696 = inside the map, bottom-right)")
     ap.add_argument('--bottom', type=int, default=7, help='radar bottom edge, HUD units (7 = level with the bottom of the map)')
     a = ap.parse_args()
     apply(DARKMODE, PINK, a.left, a.bottom)

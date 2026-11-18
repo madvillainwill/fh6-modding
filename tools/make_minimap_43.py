@@ -2,7 +2,7 @@
 
 - Map 540 wide (36-42: 480), same height. Base: python -I tools/make_minimap_31.py --height 760 --width 540
   --tag 43base_wider (the 480 base's recipe). The projection cap scales with the width.
-- Zoom: 700 at anything up to 75 mph (the close view for tandems), then out to 950 by ~125 mph (42 sat at
+- Zoom: 520 at anything up to 75 mph (the close view for tandems), then out to 760 by ~125 mph (42 sat at
   950 -> 1150 from 18 mph, so the zoom barely showed). Closer means the faint map picture is stretched ~1.35x again
   at low speed; the vector roads stay sharp. Icon sizes back to build 39's (no camera compensation at 700).
 - Top-left navi stack, all in the same wide Horizon_A caps on dark glass chips:
@@ -45,9 +45,9 @@ BASE_CMD = 'python -I tools/make_minimap_31.py --height 760 --width 540 --tag 43
 WIDTH = 540            # map width (36-42: 480)
 LINK_INSIDE = False    # True for the experimental option: LINK / CHAT bar inside the bottom of the map
 NAVILINK = ('UI_43base_wider.zip', 'UI_43_navilink.zip', 'VCCC-Minimap-NaviLink')
-DIST = (700, 950)
-SPEED = (33.5, 56)    # m/s: stays at 700 up to 75 mph (tandems), fully out (950) by ~125 mph
-COMP = 1.0
+DIST = (520, 760)    # closer (user 2026-11-17: 700 still looked far out; the 75 mph zoom never kicked in at drift speeds)
+SPEED = (33.5, 56)    # m/s: stays at the close view up to 75 mph (tandems), fully out by ~125 mph
+COMP = 700 / 520     # player icons shrink with a closer camera; scale them back to build 39 size
 BOOT_END = 2.40       # the boot screen is gone by then (make_minimap_38.py)
 LINES = [('VCCC_Style_ChipFirmware', 'VIBEPLAY FIRMWARE V1.3'), ('VCCC_Style_ChipBluetooth', 'BLUETOOTH ACTIVE'),
          ('VCCC_Style_ChipGps', 'GPS SIGNAL FOUND')]

@@ -33,7 +33,7 @@ SRC, DST = 'UI_43base_wider.zip', 'UI_40_carsprite.zip'
 MOD = os.path.join(ROOT, 'mods', 'VCCC-Minimap-CarSprite')
 S12 = ' ' * 12
 SPRITE = 0.55 * m43.COMP # vs the stock 4x4 icon size (build 43 camera: no compensation)
-RANGE = (800, 860)       # fully shown up to 800, gone by 860 (build 43 camera: 700 slow -> 950 fast)
+RANGE = (600, 650)       # fully shown up to 600, gone by 650 (build 43 camera: 520 slow -> 760 fast)
 
 
 def vehicles(t):
