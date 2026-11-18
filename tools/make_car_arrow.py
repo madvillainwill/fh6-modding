@@ -1,5 +1,6 @@
-"""VCCC-CarArrow: your minimap/pause-map arrow, redrawn. Default: a sharp white navigation arrow
-with a crisp black outline (--shape arrow); --shape car draws the earlier top-down car.
+"""VCCC-CarArrow: the minimap/pause-map player arrow, redrawn. Default: a thin dart, white at the tip fading to
+dark silver at the tail, thin black outline (--shape dart). Friends' arrows use the same sprite. --shape arrow is the
+earlier wide white arrow; --shape car the top-down car.
 
 The arrow is atlas slot (5,0) of the map icon sheet (MapIncludeSharedResources:
 atlas_4x4 = 8x4 slots, whatever the name says; mapincludeatlaslocations:
@@ -17,7 +18,7 @@ the car's heading; TransformIconOrientation does the turning.
 --preview DIR writes car_<size>.png there (needs ffmpeg): the re-encoded cell decoded
 again and tinted white, black and neon pink over a map-ish green.
 
-python -I tools/make_car_arrow.py [--shape arrow|car] [--preview work/cararrow]
+python -I tools/make_car_arrow.py [--shape dart|arrow|car] [--preview work/cararrow]
 """
 import os
 import struct
@@ -101,6 +102,23 @@ def draw_arrow(size):
     return finish(rgb, a, size)
 
 
+def draw_dart(size):
+    """A thin dart, nose up: white at the tip fading to dark silver at the tail, thin black outline.
+    Easy to read heading at a glance (user, 2026-11-17). The game multiplies it by the tint, so a white tint
+    keeps the fade (friends) and the see-through black tint (you) stays dark."""
+    n = size * SS
+    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
+    tip, tail = 0.06, 0.92
+    dart = sd_polygon(x, y, [(0.5, tip), (0.655, tail), (0.5, 0.78), (0.345, tail)])
+    t = np.clip((y - tip) / (tail - tip), 0, 1)[..., None]
+    white, silver = np.array([255.0, 255.0, 255.0]), np.array([104.0, 110.0, 118.0])
+    rgb = np.zeros((n, n, 3))
+    fill = dart < 0
+    rgb[fill] = (white * (1 - t) + silver * t)[fill]
+    a = (dart < 0.024).astype(float)                 # thin black outline + fill
+    return finish(rgb, a, size)
+
+
 def draw(size):
     """The car as a size x size RGBA cell, nose up, drawn SS times bigger and averaged down."""
     n = size * SS
@@ -162,8 +180,8 @@ def splice(sheet, cell, size):
 
 def main():
     prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
-    shape = sys.argv[sys.argv.index('--shape') + 1] if '--shape' in sys.argv else 'arrow'
-    drawer = {'arrow': draw_arrow, 'car': draw}[shape]
+    shape = sys.argv[sys.argv.index('--shape') + 1] if '--shape' in sys.argv else 'dart'
+    drawer = {'dart': draw_dart, 'arrow': draw_arrow, 'car': draw}[shape]
     for zpath, rel, size in SHEETS:
         stock = zipfile.ZipFile(zpath).read(ENTRY)
         cell = drawer(size)

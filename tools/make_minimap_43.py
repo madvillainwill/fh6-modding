@@ -1,7 +1,7 @@
 """Minimap build 43: the navi screen. Build 42, reshaped, closer, with a top-left status stack and edged text.
 
 - Map 510 x 800 (36-42: 480 x 760; first 43: 540 x 760). Base: python -I tools/make_minimap_31.py --height 800
-  --width 510 --tag 43base_tall. The projection cap scales with the width.
+  --width 460 --tag 43base_small (was 510 x 800). The projection cap scales with the width.
 - Zoom: 520 at anything up to 75 mph (the close view for tandems), out to 760 by ~125 mph. Icon sizes compensated.
 - Top-left navi stack, all in the same Horizon_A caps on black glass, glass 7 in from the map edge:
   vibeLiNKv<VERSION> tag -> GPS chip (boot line VIBEPLAY FIRMWARE V1.3 -> BLUETOOTH ACTIVE -> GPS SIGNAL FOUND) ->
@@ -12,7 +12,7 @@
   Traffic can't be shown: the game doesn't send civilian traffic to the map (TRAFFIC group kept off).
 - Brand from the repo VERSION file; bump it with every installer update and rebuild.
 
-python -I tools/make_minimap_43.py   (needs builds/minimap/UI_43base_tall*.zip); then make_minimap_40.py (CarSprite),
+python -I tools/make_minimap_43.py   (needs builds/minimap/UI_43base_small*.zip); then make_minimap_40.py (CarSprite),
 make_minimap_silver.py and make_minimap_hidden.py
 """
 import os
@@ -32,29 +32,31 @@ import make_minimap_42 as m42  # noqa: E402
 
 B = m34.B
 W = os.path.join(ROOT, 'work', 'minimap-edit', 'b43')
-JOBS = [('UI_43base_tall.zip', 'UI_43_zoom.zip', 'VCCC-Minimap'),
-        ('UI_43basen_tall_northup.zip', 'UI_43n_zoom_northup.zip', 'VCCC-Minimap-NorthUp')]
-BASE_CMD = 'python -I tools/make_minimap_31.py --height 800 --width 510 --tag 43base_tall'
-WIDTH = 510            # map width (36-42: 480; first 43: 540 x 760); height 800
+JOBS = [('UI_43base_small.zip', 'UI_43_zoom.zip', 'VCCC-Minimap'),
+        ('UI_43basen_small_northup.zip', 'UI_43n_zoom_northup.zip', 'VCCC-Minimap-NorthUp')]
+BASE_CMD = 'python -I tools/make_minimap_31.py --height 720 --width 460 --tag 43base_small'
+WIDTH = 460            # map width (36-42: 480; 43: 540 x 760, then 510 x 800); height 720
 STACK_LEFT = 14        # navi stack text inset; chip glass sits 7 in from the map edge, like the map from the screen
-LINK_TOP = 68          # LINK / CHAT chip row, under the GPS chip
-LINK_SCALE = 0.6      # LINK / CHAT buttons down to chip size (41 -> ~25 tall)
+LINK_TOP = 66          # LINK / CHAT chip row, under the GPS chip
+LINK_SCALE = 0.8      # LINK / CHAT buttons (41 -> ~33 tall)
 LINK_WIDTH = 340       # unscaled row width (CHAT 170 + LINK); ~204 on screen
 GLASS = '#D8050508'    # map glass 10% more see-through than 41's #F0 (user 2026-11-17)
 OTHER_DOT = 0.19       # other players' grey dot vs the stock dot (was 0.25)
 TRAFFIC = False        # traffic dots: the game doesn't send civilian traffic to the map (tested 2026-11-17)
-DIST = (520, 760)    # closer (user 2026-11-17: 700 still looked far out; the 75 mph zoom never kicked in at drift speeds)
+DIST = (260, 520)    # 50% closer than 520 (user 2026-11-17), and 2x out at speed so the zoom is obvious if it fires
+MAP_OPACITY = 0.4     # the whole map 60% see-through (a centre-to-edge fade isn't possible: no opacity masks)
+#    # closer (user 2026-11-17: 700 still looked far out; the 75 mph zoom never kicked in at drift speeds)
 SPEED = (33.5, 56)    # m/s: stays at the close view up to 75 mph (tandems), fully out by ~125 mph
-COMP = 700 / 520     # player icons shrink with a closer camera; scale them back to build 39 size
+COMP = 700 / 260     # player icons shrink with a closer camera; scale them back to build 39 size
 BOOT_END = 2.40       # the boot screen is gone by then (make_minimap_38.py)
 LINES = [('VCCC_Style_ChipFirmware', 'VIBEPLAY FIRMWARE V1.3'), ('VCCC_Style_ChipBluetooth', 'BLUETOOTH ACTIVE'),
          ('VCCC_Style_ChipGps', 'GPS SIGNAL FOUND')]
 STEP = 1.15           # seconds each boot line stays up
-OPTIONS_SCALE = 0.6   # LINK / CHAT option list size
+OPTIONS_SCALE = 0.8   # LINK / CHAT option rows (user: 0.6 was hard to read)
 VERSION = open(os.path.join(ROOT, 'VERSION'), encoding='utf-8').read().strip()   # bump with every installer update
 BRAND = f'vibeLiNKv{VERSION}'   # the tag top-left and the boot screen (was VIBECHECK + a GPS chip)
 OPTIONS_WIDTH = 330   # unscaled; ~198 on screen, so the rows hug the text instead of running far left
-OPTIONS_TOP = 100     # right under the LINK / CHAT chip (the LINK menu's title row sits ~29 above while it's open)
+OPTIONS_TOP = 132     # right under the distance chip
 OPTIONS_LEFT = 7      # lines up with the chips' glass
 
 
@@ -113,6 +115,71 @@ def chip_styles():
     return '            <!-- VCCC 43: GPS chip boot line -->\n' + fw + bt + gps
 
 
+RECAL_CYCLE = 80.0     # seconds between "SIGNAL RECALIBRATING" screens (runs on a timer: the map has no "stopped" signal)
+RECAL_AT = 77.0        # when in the cycle it shows (first one ~77 s after the HUD loads)
+RECAL_LEN = 2.6
+RECAL_SEGS = 10
+
+
+def _kt(s):
+    return f'0:{int(s // 60)}:{s % 60:05.2f}'
+
+
+def loop_style(key, target, frames, cycle):
+    """Opacity keyframes looped forever from Loaded (the same construct as VCCC_Style_Blink, which runs in game)."""
+    keys = ''.join(f'                                    <DiscreteDoubleKeyFrame KeyTime="{_kt(s)}" Value="{v:g}"/>\n' for s, v in frames)
+    keys += f'                                    <DiscreteDoubleKeyFrame KeyTime="{_kt(cycle)}" Value="0"/>\n'
+    return (f'            <Style x:Key="{key}" TargetType="{{x:Type {target}}}">\n'
+            '                <Setter Property="Opacity" Value="0"/>\n'
+            '                <Style.Triggers>\n'
+            '                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">\n'
+            '                        <local:BeginUIStoryboard>\n'
+            '                            <local:UIStoryboard RepeatBehavior="Forever">\n'
+            '                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">\n'
+            f'{keys}'
+            '                                </DoubleAnimationUsingKeyFrames>\n'
+            '                            </local:UIStoryboard>\n'
+            '                        </local:BeginUIStoryboard>\n'
+            '                    </EventTrigger>\n'
+            '                </Style.Triggers>\n'
+            '            </Style>\n')
+
+
+def recal_styles():
+    a, e = RECAL_AT, RECAL_AT + RECAL_LEN
+    s = loop_style('VCCC_Style_Recal', 'Grid', [(0, 0), (a, 1), (a + 0.06, 0.35), (a + 0.12, 1), (e - 0.25, 1), (e - 0.12, 0.4), (e, 0)],
+                   RECAL_CYCLE)
+    s += loop_style('VCCC_Style_RecalCursor', 'local:FZMaterial',
+                    [(0, 0)] + [(a + k * 0.3, 1 if k % 2 == 0 else 0) for k in range(int(RECAL_LEN / 0.3))] + [(e, 0)], RECAL_CYCLE)
+    for i in range(RECAL_SEGS):
+        on = a + 0.3 + i * (RECAL_LEN - 0.7) / RECAL_SEGS
+        s += loop_style(f'VCCC_Style_RecalSeg{i}', 'local:FZMaterial', [(0, 0), (on, 1), (e, 0)], RECAL_CYCLE)
+    return '            <!-- VCCC 43: SIGNAL RECALIBRATING, codec-style screen on a timer -->\n' + s
+
+
+def recal_screen(height):
+    S = ' ' * 20
+    lines = ''.join(f'{S}    <local:FZMaterial VerticalAlignment="Top" Height="1" Margin="0,{y},0,0" Color="#1AFFFFFF"/>\n'
+                    for y in range(3, height, 6))
+    segs = ''.join(f'{S}            <local:FZMaterial Style="{{StaticResource VCCC_Style_RecalSeg{i}}}" Width="14" Height="6" Margin="{0 if i == 0 else 3},0,0,0" Color="#FFFFFFFF"/>\n'
+                   for i in range(RECAL_SEGS))
+    return (f'{S}<!-- VCCC 43: SIGNAL RECALIBRATING (codec style: scanlines, block cursor, segmented bar), every {RECAL_CYCLE:g} s -->\n'
+            f'{S}<Grid x:Name="VCCC_Recal" Style="{{StaticResource VCCC_Style_Recal}}" IsHitTestVisible="False" ZPanel.ZIndex="8">\n'
+            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_Square}}" Color="#C0050508"/>\n'
+            f'{lines}'
+            f'{S}    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">\n'
+            f'{S}        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">\n'
+            f'{S}            <local:FZTextBlock Text="SIGNAL RECALIBRATING" FontFamily="Horizon_A" CapHeight="12" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{{StaticResource VCCC_Effect_TextEdge}}"/>\n'
+            f'{S}            <local:FZMaterial Style="{{StaticResource VCCC_Style_RecalCursor}}" Width="9" Height="13" Margin="6,0,0,0" Color="#FFFFFFFF" VerticalAlignment="Center"/>\n'
+            f'{S}        </StackPanel>\n'
+            f'{S}        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">\n'
+            f'{segs}'
+            f'{S}        </StackPanel>\n'
+            f'{S}        <local:FZTextBlock Text="STAND BY" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.4" Color="#99FFFFFF" HorizontalAlignment="Center" Margin="0,12,0,0"/>\n'
+            f'{S}    </StackPanel>\n'
+            f'{S}</Grid>\n')
+
+
 def hud(t):
     t = m41.hud(t)
     # route distance: a second chip right under the GPS chip (top-right), same look, so the two read as one stack
@@ -141,7 +208,7 @@ def hud(t):
     t = _in_style(t, 'A_Style_StackPanel_Destination', '<Setter Property="HorizontalAlignment" Value="Center"/>',
                   '<Setter Property="HorizontalAlignment" Value="Left"/> <!-- VCCC 43: top-left navi stack, under the GPS chip -->')
     t = _in_style(t, 'A_Style_StackPanel_Destination', '<Setter Property="Margin" Value="0,8,0,0"/>',
-                  f'<Setter Property="Margin" Value="{STACK_LEFT},100,0,0"/>')
+                  f'<Setter Property="Margin" Value="{STACK_LEFT},104,0,0"/>')
     t = _in_style(t, 'A_Style_StackPanel_Destination', '<Setter Property="MinHeight" Value="24"/>', '<Setter Property="MinHeight" Value="14"/>')
     # GPS-chip lettering, a size up from the chip's 9
     t = _in_style(t, 'A_Style_FZTextBlock_Destination', '<Setter Property="CapHeight" Value="19"/>',
@@ -152,7 +219,13 @@ def hud(t):
     t = _in_style(t, 'A_Style_FZMaterial_MiniMapDestinationCutout', '<Setter Property="Height" Value="150"/>',
                   '<Setter Property="Height" Value="150"/>\n                <Setter Property="Visibility" Value="Collapsed"/> <!-- VCCC 43: the distance chip has its own glass -->')
     # GPS chip: firmware -> bluetooth -> GPS SIGNAL FOUND
-    t = _once(t, '            <Style x:Key="VCCC_Style_BootScreen"', chip_styles() + '            <Style x:Key="VCCC_Style_BootScreen"', 'styles')
+    t = _once(t, '            <Style x:Key="VCCC_Style_BootScreen"', chip_styles() + recal_styles() + '            <Style x:Key="VCCC_Style_BootScreen"', 'styles')
+    # the recalibrating screen sits right after the boot screen, same place and layer
+    b = t.index('<Grid x:Name="VCCC_Boot"')
+    b = t.rindex('\n', 0, b) + 1
+    e = _close(t, b + len(t[b:]) - len(t[b:].lstrip()), 'Grid')
+    e = t.index('\n', e) + 1
+    t = t[:e] + recal_screen(720) + t[e:]
     old = ('<local:FZTextBlock Text="GPS SIGNAL FOUND" Margin="7,0,0,0" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.24" '
            'Color="#FFFFFFFF" VerticalAlignment="Center"/>')
     S = ' ' * 24
@@ -161,6 +234,8 @@ def hud(t):
     new = (f'<Grid Margin="7,0,0,0" VerticalAlignment="Center"> <!-- VCCC 43: boot line, ends on GPS SIGNAL FOUND -->\n'
            f'{tb}{S}</Grid>')
     t = _once(t, old, new, 'chip text')
+    t = _once(t, '<Grid Opacity="0.7"> <!-- VCCC 30: the map is a little see-through -->',
+              f'<Grid Opacity="{MAP_OPACITY:g}"> <!-- VCCC 43: the map {round((1 - MAP_OPACITY) * 100)}% see-through (30: 0.7) -->', 'map opacity')
 
     # brand: vibeLiNKv<version> (VERSION file) on the tag and the boot screen; the GPS chips next to it are gone.
     # Horizon_A is Helvetica Now Display Cn Bold (the game's font test menu), so mixed case renders.
@@ -226,7 +301,7 @@ def hud(t):
     t = t[:k2] + '\n            <!-- VCCC 43: LINK / CHAT chip in the navi stack, under GPS SIGNAL FOUND -->\n' + bar + t[k2:]
     # LINK / CHAT lettering: the navi caps, a touch bigger than the chips, with the black edge
     t = _in_style(t, 'A_Style_FZTextBlock_StatusBase', '<Setter Property="CapHeight" Value="16"/>',
-                  '<Setter Property="CapHeight" Value="11"/> <!-- VCCC 43: navi caps -->\n                <Setter Property="TrackingAdjust" Value="0.24"/>')
+                  '<Setter Property="CapHeight" Value="14"/> <!-- VCCC 43: navi caps (LINK / CHAT, shown at 0.8x) -->\n                <Setter Property="TrackingAdjust" Value="0.24"/>')
     t = _in_style(t, 'A_Style_FZTextBlock_StatusBase', '<Setter Property="Effect" Value="{StaticResource A_DropShadowEffect_StatusHud}" />',
                   '<Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}" />')
     # thin black edge on every white text we draw, so it reads on any background (a tight black halo: the game's own
@@ -256,6 +331,16 @@ def vehicles(t):
     """42's player icons, minus the white rim under everyone else's grey dot: the dot sprite's own thin black
     outline is the only border left (user, 2026-11-17)."""
     t = m42.vehicles(t)
+    # the green link-skill star (and its flash) over a player you're linked with: off
+    t = _once(t, '<Resource Key="colour_player_remote_link_skill_on" r="255" g="255" b="255" a="255" />',
+              '<Resource Key="colour_player_remote_link_skill_on" r="255" g="255" b="255" a="0" /> <!-- VCCC 43: link-skill star off -->', 'link star')
+    # friends: no white rim under the arrow, so the dart's white-to-silver fade and thin outline read (VCCC-CarArrow)
+    i = t.index('<Resource key="vccc_friend_rim">')
+    j = t.index('</Resource>', i)
+    seg = t[i:j]
+    if seg.count('<Value resource_key="vccc_col_white">') != 1:
+        raise SystemExit('friend rim value not found')
+    t = t[:i] + seg.replace('<Value resource_key="vccc_col_white">', '<Value resource_key="vccc_col_none"> <!-- VCCC 43: no rim on friends -->') + t[j:]
     t = _once(t, OTHER_RIM, OTHER_RIM.replace('vccc_col_white', 'vccc_col_none') + ' <!-- VCCC 43: no white rim on other players -->',
               'other rim')
     # traffic as tiny black dots: the game tags open-world AI cars is_in_world_car and stock hides them on purpose

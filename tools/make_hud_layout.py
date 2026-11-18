@@ -51,14 +51,18 @@ def once(t, old, new, what):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--bottom', type=int, default=825, help='HUD units above the screen bottom (minimap 29 block: 7 + 720 map + 220 LINK row / menu = 947, then the banner)')
+    ap.add_argument('--bottom', type=int, default=740, help='HUD units above the screen bottom (minimap 29 block: 7 + 720 map + 220 LINK row / menu = 947, then the banner)')
     ap.add_argument('--left', type=int, default=-4, help='row text lines up with the minimap frame (rows carry ~11 units of padding)')
-    ap.add_argument('--act-left', type=int, default=541, help='location banner: units from the left (left column; its text has ~12 units of padding; stock 25)')
+    ap.add_argument('--act-left', type=int, default=491, help='location banner: units from the left (left column; its text has ~12 units of padding; stock 25)')
     ap.add_argument('--act-bottom', type=int, default=330, help='location banner: units above the screen bottom (just above the LINK menu slot; stock 740)')
     ap.add_argument('--skill-left', type=int, default=7, help='skill feed box: units from the left (second column)')
     ap.add_argument('--skill-bottom', type=int, default=40, help='skill feed box: units above the screen bottom (the second column is otherwise empty)')
     ap.add_argument('--skill-height', type=int, default=260, help='skill feed box height; the skill controls sit at its top (tools/make_skill_left.py --left 0 --top 6)')
-    ap.add_argument('--list-scale', type=float, default=1.25, help='player / convoy list size (1 = stock)')
+    ap.add_argument('--list-scale', type=float, default=0.95, help='player / convoy list size (1 = stock; was 1.25)')
+    ap.add_argument('--row-height', type=float, default=30, help='convoy list row height (stock 36)')
+    ap.add_argument('--feed-left', type=int, default=7, help='info feed (joined the convoy etc.): units from the left')
+    ap.add_argument('--feed-top', type=int, default=250, help='info feed: units from the top (under the skill feed, which ends ~231)')
+    ap.add_argument('--feed-scale', type=float, default=0.75, help='info feed size')
     ap.add_argument('--skill-top', type=int, default=36, help='skill feed at the top-left, this far from the top (-1 = bottom-anchored box instead)')
     ap.add_argument('--skill-scale', type=float, default=0.75, help='skill feed size when at the top-left')
     ap.add_argument('--spinner', default='#FFFF2BD6', help='colour of every dot spinner (DarkMode had white / grey)')
@@ -104,6 +108,15 @@ def main():
                        lambda m: grid, t, flags=re.S)
         if n != 1:
             raise SystemExit(f'skill grid: found {n}')
+        # info feed ("X joined the convoy" etc.): from bottom-left (over the map) to top-left under the skill feed, smaller
+        feed = (f'<local:HUDInfoFeedControl HUDData.Type="HUDStatusInfoFeed" HorizontalAlignment="Left" VerticalAlignment="Top" '
+                f'Margin="{a.feed_left},{a.feed_top},0,0" RenderTransformOrigin="0,0">'
+                f'<local:HUDInfoFeedControl.RenderTransform><ScaleTransform ScaleX="{a.feed_scale:g}" ScaleY="{a.feed_scale:g}"/>'
+                '</local:HUDInfoFeedControl.RenderTransform></local:HUDInfoFeedControl> <!-- VCCC layout: info feed top-left -->')
+        t, n = re.subn(r'<local:HUDInfoFeedControl HUDData\.Type="HUDStatusInfoFeed"(?: />|[^>]*>.*?</local:HUDInfoFeedControl>(?: <!-- VCCC layout: info feed top-left -->)?)',
+                       lambda m: feed, t, flags=re.S)
+        if n != 1:
+            raise SystemExit(f'info feed: found {n}')
         return t
 
     def lb(t):
@@ -141,6 +154,14 @@ def main():
                     raise SystemExit(f'{key} not found')
                 head = (head[:m.end()] + '                <Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}" /> <!-- VCCC layout -->'
                         + NL + head[m.end():])
+        # tighter rows: a local row height (shadows Shared_Hud's 36) and less gap between rows
+        head = re.sub(r'\n *<System:Double x:Key="A_Double_HUDMiniLeaderboard_RowHeight">[\d.]+</System:Double> <!-- VCCC layout: row height -->', '', head)
+        res = '    <UserControl.Resources>' + NL + '        <ResourceDictionary>' + NL
+        head = once(head, res, res + f'            <System:Double x:Key="A_Double_HUDMiniLeaderboard_RowHeight">{a.row_height:g}</System:Double>'
+                    ' <!-- VCCC layout: row height -->' + NL, 'leaderboard row height')
+        head, n = re.subn(r'(<Thickness x:Key="A_Thickness_LeaderboardItemMargin">)[^<]*(</Thickness>)', r'\g<1>0,0,0,1\g<2>', head)
+        if n != 1:
+            raise SystemExit(f'leaderboard item margin: found {n}')
         return head + body
 
     def colours(t):

@@ -13,10 +13,11 @@
     Margin="0,0,0,0">
     <UserControl.Resources>
         <ResourceDictionary>
+            <System:Double x:Key="A_Double_HUDMiniLeaderboard_RowHeight">30</System:Double> <!-- VCCC layout: row height -->
             <DropShadowEffect x:Key="VCCC_Effect_TextEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- VCCC layout: text edge -->
 
             <Thickness x:Key="A_Thickness_TemplateSelectionTitleMargin">0,0,0,8</Thickness>
-            <Thickness x:Key="A_Thickness_LeaderboardItemMargin">0,0,0,4</Thickness>
+            <Thickness x:Key="A_Thickness_LeaderboardItemMargin">0,0,0,1</Thickness>
 
             <QuadraticEase x:Key="A_EasingFunction_EaseIn" EasingMode="EaseIn"/>
 

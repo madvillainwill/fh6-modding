@@ -29,11 +29,11 @@ import make_minimap_43 as m43  # noqa: E402
 
 B = m34.B
 W = os.path.join(ROOT, 'work', 'minimap-edit', 'b40')
-SRC, DST = 'UI_43base_tall.zip', 'UI_40_carsprite.zip'
+SRC, DST = 'UI_43base_small.zip', 'UI_40_carsprite.zip'
 MOD = os.path.join(ROOT, 'mods', 'VCCC-Minimap-CarSprite')
 S12 = ' ' * 12
 SPRITE = 0.55 * m43.COMP # vs the stock 4x4 icon size (build 43 camera: no compensation)
-RANGE = (600, 650)       # fully shown up to 600, gone by 650 (build 43 camera: 520 slow -> 760 fast)
+RANGE = (300, 330)       # fully shown up to 300, gone by 330 (build 43 camera: 260 slow -> 520 fast)
 
 
 def vehicles(t):
