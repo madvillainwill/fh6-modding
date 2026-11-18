@@ -108,7 +108,7 @@
     "VCCC-SkillHUD": "A cadeia de habilidades vai para a coluna esquerda, estilo feed: fica parada e troca com fade.",
     "VCCC-StartScreenVideo": "Vídeo de boas-vindas vibecheck na tela inicial, com Continuar/Opções no canto.",
     "VCCC-DarkMode-Silver": "Tudo monocromático: detalhes prata sobre vidro preto, blocos atenuados, barras de raridade e classe cinza; 4 fileiras de carros.",
-    "VCCC-Minimap-Silver": "O mesmo minimapa em monocromático: etiqueta GPS prateada.",
+    "VCCC-Minimap-Silver": "O mesmo minimapa com prateado onde o padrão pisca em rosa (inicialização, alertas, ROUTE SET, NOW ENTERING).",
     "VCCC-NameTags-Silver": "Nomes como no VCCC-NameTags, com linha guia prateada.",
     "VCCC-LoadingLogo-Silver": "O logo giratório do vibecheck, no canto superior esquerdo, disco preto com anel prateado.",
     "VCCC-Splash": "Capturas do clube como imagens de abertura no lugar da arte original.",

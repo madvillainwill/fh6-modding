@@ -108,7 +108,7 @@
     "VCCC-SkillHUD": "La chaîne de figures passe à gauche, façon fil d'actu : elle reste en place et fond d'une entrée à l'autre.",
     "VCCC-StartScreenVideo": "Vidéo de bienvenue vibecheck sur l'écran titre, Continuer/Options rangés dans le coin.",
     "VCCC-DarkMode-Silver": "Tout en monochrome : accents argent sur verre noir, tuiles atténuées, barres de rareté et de classe grises ; 4 rangées de voitures.",
-    "VCCC-Minimap-Silver": "La même mini-carte en monochrome : étiquette GPS argentée.",
+    "VCCC-Minimap-Silver": "La même minicarte, en argent là où la normale flashe en rose (démarrage, alertes, ROUTE SET, NOW ENTERING).",
     "VCCC-NameTags-Silver": "Pseudos comme VCCC-NameTags, avec une ligne argentée.",
     "VCCC-LoadingLogo-Silver": "Le logo vibecheck qui tourne, en haut à gauche, disque noir et anneau argenté.",
     "VCCC-Splash": "Captures du club comme images de lancement à la place de l'illustration d'origine.",

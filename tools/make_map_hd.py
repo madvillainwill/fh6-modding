@@ -127,8 +127,10 @@ RESOURCES = (
     ' load_on_demand="True" />\r\n')
 SYMBOLIZER = (
     '          <Symbolizer type="tiles_fow" sort_order="2" wait_for_load="false"><Texture resource_key="background_textures_4_load_on_demand"/>'
-    '<TexturePriority value="low" load_in_background="true" /><VisibleRange resource_key="vccc_tiles_visible_range"/>'
-    ' <!-- VCCC-MapHD: level 4 (16x16) over the level-3 layers, which stay as the fallback while it loads -->'
+    '<TexturePriority value="low" load_in_background="true" /><ColourPrimary r="255" g="255" b="255" a="140"/>'
+    '<VisibleRange resource_key="vccc_tiles_visible_range"/>'
+    ' <!-- VCCC-MapHD: level 4 (16x16) over the level-3 layers, which stay as the fallback while it loads;'
+    ' dimmed like level 3 (minimap 41+), so the dark glass look stays -->'
     '<TransformScale resource_key="background_size" order="0"/><TransformIconPosition order="10000"/>'
     '<TransformTranslate resource_key="background_offset" order="10"/><Tiles resource_key="background_tiles_4"/>'
     '<Season resource_key="texture_season_replace_string"/></Symbolizer>\r\n')
