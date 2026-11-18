@@ -51,10 +51,10 @@ YOU_SIZE = 0.6         # your arrow (and friends' arrows, 75% of it) smaller: us
 GLASS = '#D8050508'    # map glass 10% more see-through than 41's #F0 (user 2026-11-17)
 OTHER_DOT = 0.19       # other players' grey dot vs the stock dot (was 0.25)
 TRAFFIC = False        # traffic dots: the game doesn't send civilian traffic to the map (tested 2026-11-17)
-DIST = (260, 520)    # 50% closer than 520 (user 2026-11-17), and 2x out at speed so the zoom is obvious if it fires
+DIST = (260, 260)    # fixed close view: the speed zoom went out and stayed out in game (2026-11-17), so it is off
 MAP_OPACITY = 0.4     # the whole map 60% see-through (a centre-to-edge fade isn't possible: no opacity masks)
 #    # closer (user 2026-11-17: 700 still looked far out; the 75 mph zoom never kicked in at drift speeds)
-SPEED = (33.5, 56)    # m/s: stays at the close view up to 75 mph (tandems), fully out by ~125 mph
+SPEED = (999, 1000)   # speed zoom off (same as build 26, which ran fine)
 COMP = 1.1           # player icon size multiplier (700/260 made them huge: icons do not shrink with a closer camera, seen in game 2026-11-17)
 BOOT_END = 4.40       # the boot screen is gone by then (38: 2.40; 43: +2 s for the club logo screen)
 LINES = [('VCCC_Style_ChipFirmware', 'VIBEPLAY FIRMWARE V1.3'), ('VCCC_Style_ChipBluetooth', 'BLUETOOTH ACTIVE'),
