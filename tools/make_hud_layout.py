@@ -51,7 +51,7 @@ def once(t, old, new, what):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--bottom', type=int, default=708, help='HUD units above the screen bottom: the list sits just over the LINK button (723 left a ~22 unit gap)')
+    ap.add_argument('--bottom', type=int, default=864, help='HUD units above the screen bottom: 708 = just over LINK, + 156 for the thin chat / LINK option set over it')
     ap.add_argument('--left', type=int, default=7, help='convoy list left edge, units (7 = the header bar lines up with the minimap frame)')
     ap.add_argument('--list-width', type=float, default=290, help='convoy row width before --list-scale (stock 350; narrower so the icons sit near the names, user 2026-11-17)')
     ap.add_argument('--act-left', type=int, default=491, help='location banner: units from the left (left column; its text has ~12 units of padding; stock 25)')
@@ -59,6 +59,7 @@ def main():
     ap.add_argument('--skill-left', type=int, default=7, help='skill feed box: units from the left (second column)')
     ap.add_argument('--skill-bottom', type=int, default=40, help='skill feed box: units above the screen bottom (the second column is otherwise empty)')
     ap.add_argument('--skill-height', type=int, default=260, help='skill feed box height; the skill controls sit at its top (tools/make_skill_left.py --left 0 --top 6)')
+    ap.add_argument('--night', type=float, default=0.7, help='whole HUD opacity while the headlights are on (night); 1 = off')
     ap.add_argument('--list-scale', type=float, default=0.9, help='player / convoy list size (1 = stock; 0.95, then 0.9 to sit under LINK and the map tag in size)')
     ap.add_argument('--row-height', type=float, default=30, help='convoy list row height (stock 36)')
     ap.add_argument('--feed-left', type=int, default=7, help='info feed (joined the convoy etc.): units from the left')
@@ -139,6 +140,14 @@ def main():
                        lambda m: sp, t, flags=re.S)
         if n != 1:
             raise SystemExit(f'speedometer: found {n}')
+        # night: the whole HUD dims while the headlights are on (the speedo's AreHeadlightsOn; auto lights come on at night)
+        t = re.sub(r'\n *<Grid\.Style><Style TargetType="Grid"><Setter Property="Opacity" Value="1"/>.*?</Grid\.Style> <!-- VCCC layout: night dim -->', '', t, flags=re.S)
+        if a.night < 1:
+            sf = '<Grid x:Name="AdjustableSafeFrame"\n                  Margin="{Binding SafeFrameMargin}">'
+            t = once(t, sf, sf + '\n                <Grid.Style><Style TargetType="Grid"><Setter Property="Opacity" Value="1"/><Style.Triggers>'
+                     '<DataTrigger Binding="{Binding DataContext.AreHeadlightsOn, ElementName=VCCC_Speedo}" Value="True">'
+                     f'<Setter Property="Opacity" Value="{a.night:g}"/></DataTrigger></Style.Triggers></Style></Grid.Style> <!-- VCCC layout: night dim -->',
+                     'safe frame')
         # the spinning skill token / multiplier above the score sat over the skill feed: hidden (user 2026-11-17)
         tok = '<local:HUDSkillTokenControl HUDData.Type="HUDStatusSkillToken" Visibility="Collapsed"/> <!-- VCCC layout: skill token hidden -->'
         t, n = re.subn(r'<local:HUDSkillTokenControl HUDData\.Type="HUDStatusSkillToken"[^>]*/>(?: <!-- VCCC layout: skill token hidden -->)?', lambda m: tok, t)

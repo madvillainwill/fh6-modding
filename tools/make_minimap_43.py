@@ -37,11 +37,10 @@ JOBS = [('UI_43base_short.zip', 'UI_43_zoom.zip', 'VCCC-Minimap'),
         ('UI_43basen_short_northup.zip', 'UI_43n_zoom_northup.zip', 'VCCC-Minimap-NorthUp')]
 BASE_CMD = 'python -I tools/make_minimap_31.py --height 660 --width 460 --tag 43base_short'
 MAP_H = 660             # map height (720 before LINK moved back above the map)
-HIST_LEFT = 7          # chat messages: inside the map, lined up with the chips' glass
-HIST_TOP = 66          # under the GPS chip (14,40)
-HIST_TOP_ROUTE = 98    # under the distance chip (14,70) while a route is set
-HIST_SCALE = 1.35      # LINK-sized text (user 2026-11-17)
-HIST_WIDTH = 320       # unscaled box width: 320 x 1.35 = 432, inside the 460 map
+HIST_LEFT = 10         # chat messages: the cards' backing reaches 10 left of the text, so it starts on the map's edge
+HIST_ROWS = 4          # chat messages: a thin set of 4 (28 units each) over the LINK button
+HIST_SCALE = 1.0
+HIST_WIDTH = 440
 HIST_GAP = 14          # LINK / CHAT option list: gap right of the map
 WIDTH = 460            # map width (36-42: 480; 43: 540 x 760, then 510 x 800); height 720
 STACK_LEFT = 14        # navi stack text inset; chip glass sits 7 in from the map edge, like the map from the screen
@@ -49,8 +48,9 @@ LINK_TOP = 66          # LINK / CHAT chip row, under the GPS chip
 LINK_SCALE = 1.0      # LINK / CHAT buttons, full size in their row above the map
 LINK_WIDTH = 340       # unscaled row width (CHAT 170 + LINK); ~204 on screen
 ELEVATION = 60         # camera tilt, stock (45 looked zoomed out: it shows far more ground ahead)
-YOU_GROW = 1.3         # you 30% bigger again (user: the chevrons are great)
+YOU_GROW = 1.05        # you a little bigger than friends (1.3 read huge next to the route line, user 2026-11-17)
 FRIEND_GROW = 1.25     # friends 25% bigger
+AI_ARROW = 0.5         # drivatars: half the stock size (they drew about twice the route line's width)
 FRIEND_COLOUR = 'r="201" g="166" b="255" a="255"'    # friends (and friends in your convoy): light purple
 CONVOY_COLOUR = 'r="163" g="170" b="179" a="255"'    # in your convoy but not a friend: silver
 OTHER_ARROW = 0.15     # everyone else: small arrows (were grey dots), smaller than friends
@@ -69,7 +69,7 @@ BOOT_END = 4.40       # the boot screen is gone by then (38: 2.40; 43: +2 s for 
 LINES = [('VCCC_Style_ChipFirmware', 'VIBEPLAY FIRMWARE V1.3'), ('VCCC_Style_ChipBluetooth', 'BLUETOOTH ACTIVE'),
          ('VCCC_Style_ChipGps', 'GPS SIGNAL FOUND')]
 STEP = 1.15           # seconds each boot line stays up
-OPTIONS_SCALE = 1.0   # LINK / CHAT option rows, full size, above the LINK button
+OPTIONS_SCALE = 0.7   # LINK / CHAT option rows: a thin set under the convoy list, over the LINK button
 VERSION = open(os.path.join(ROOT, 'VERSION'), encoding='utf-8').read().strip()   # bump with every installer update
 BRAND = f'vibeLiNKv{VERSION}'   # the tag top-left and the boot screen (was VIBECHECK + a GPS chip)
 OPTIONS_WIDTH = 330   # unscaled; ~198 on screen, so the rows hug the text instead of running far left
@@ -239,6 +239,10 @@ def recal_screen(height):
 CLUB_AT = 2.25         # the VIBECHECK / CAR / CLUB screen, after SIGNAL FOUND, until the boot screen fades (3.85 -> 4.40)
 
 
+def key_of(seg):
+    return re.match(r'<Style x:Key="([^"]+)"', seg).group(1)
+
+
 def car_change_boot(t):
     """Boot animation also when you get in a car: each VCCC boot style gets setters binding BindingProxy.B / .C to the
     map control's B / C (A_Hud: the speedo's RPMGaugeNumbers / GaugeRedlineAmount) with NotifyOnTargetUpdated, and an
@@ -261,10 +265,20 @@ def car_change_boot(t):
         m = re.search(r'<(local:BeginUIStoryboard|BeginStoryboard)\b[^>]*>.*?</\1>', seg, re.S)
         if not m:
             continue
-        sb = re.sub(r' x:Name="[^"]*"', '', m.group(0), count=1)
+        tag = m.group(1)
+        boot_name, car_name = key_of(seg) + '_Boot', key_of(seg) + '_Car'
+        named = re.sub(r'^<' + re.escape(tag) + r'\b(?: x:Name="[^"]*")?', f'<{tag} x:Name="{boot_name}"', m.group(0), count=1)
+        seg = seg[:m.start()] + named + seg[m.end():]
+        sb = re.sub(r'^<' + re.escape(tag) + r'\b(?: x:Name="[^"]*")?', f'<{tag} x:Name="{car_name}"', m.group(0), count=1)
         trig = ('                    <EventTrigger RoutedEvent="Binding.TargetUpdated"> <!-- VCCC 43: replay on car change -->\n'
                 '                        ' + sb + '\n'
-                '                    </EventTrigger>\n')
+                '                    </EventTrigger>\n'
+                '                    <DataTrigger Binding="' + STILL + '" Value="False"> <!-- VCCC 43: driving off skips the boot to its end -->\n'
+                '                        <DataTrigger.EnterActions>\n'
+                f'                            <SeekStoryboard BeginStoryboardName="{boot_name}" Offset="0:0:30" Origin="{{x:Static TimeSeekOrigin.BeginTime}}"/>\n'
+                f'                            <SeekStoryboard BeginStoryboardName="{car_name}" Offset="0:0:30" Origin="{{x:Static TimeSeekOrigin.BeginTime}}"/>\n'
+                '                        </DataTrigger.EnterActions>\n'
+                '                    </DataTrigger>\n')
         k = seg.index('<Style.Triggers>')
         line0 = seg.rindex('\n', 0, k) + 1
         seg = seg[:line0] + setters + seg[line0:k] + '<Style.Triggers>\n' + trig + seg[k + len('<Style.Triggers>\n'):]
@@ -450,10 +464,10 @@ def hud(t):
     oe = t.index('\n', oe) + 1
     opts = t[o:oe]
     t = t[:o] + t[oe:]
-    opts = opts.replace('Grid.Column="0" Grid.Row="1"', 'Grid.Row="1"', 1)   # outer row 1 = the map: options sit beside it
-    opts = opts.replace(f'VerticalAlignment="Top" Margin="{OPTIONS_LEFT},{OPTIONS_TOP},0,0"', f'VerticalAlignment="Bottom" Margin="{WIDTH + HIST_GAP},0,{-(WIDTH + HIST_GAP + OPTIONS_WIDTH)},0"', 1)   # bottom-right of the map, level with its bottom edge (user 2026-11-17)
+    opts = opts.replace('Grid.Column="0" Grid.Row="1"', 'Grid.Row="0"', 1)   # outer row 0: above the LINK button, under the convoy list
+    opts = opts.replace(f'VerticalAlignment="Top" Margin="{OPTIONS_LEFT},{OPTIONS_TOP},0,0"', f'VerticalAlignment="Bottom" Margin="0,0,0,{LINK_ROW_H}"', 1)   # under the convoy list, just over LINK (user 2026-11-17: right of the map was lala land)
     opts = opts.replace('RenderTransformOrigin="0,0"> <!-- VCCC 43:', 'RenderTransformOrigin="0,1"> <!-- VCCC 43:', 1)
-    if 'Grid.Row="1"' not in opts or f'{WIDTH + HIST_GAP},0,' not in opts:
+    if 'Grid.Row="0"' not in opts or f'0,0,0,{LINK_ROW_H}' not in opts:
         raise SystemExit('options attributes not found')
     s = t.index('            <Decorator x:Name="BottomButtons"')
     i = _close(t, s, 'Decorator')
@@ -471,30 +485,25 @@ def hud(t):
     he = t.index('\n', he) + 1
     hist = t[h:he]
     t = t[:h] + t[he:]
-    hist = hist.replace('<StackPanel x:Name="HistoryItems" Style="{StaticResource A_Style_StackPanel_HistoryItems}" VerticalAlignment="Bottom">',
-                        '<StackPanel x:Name="HistoryItems" Style="{StaticResource A_Style_StackPanel_HistoryItems}" VerticalAlignment="Top">', 1)
-    if 'VerticalAlignment="Top">' not in hist:
-        raise SystemExit('history alignment not found')
-    se = _close(t, t.index('<Grid x:Name="VCCC_Status"'), 'Grid')
-    se = t.index('\n', se) + 1
-    I = ' ' * 16
-    box = (f'{I}<!-- VCCC 43: chat messages top-left of the map under the GPS chip, LINK size -->\n'
-           f'{I}<Grid x:Name="VCCC_History" Grid.Column="0" Grid.Row="1" Width="{HIST_WIDTH}" HorizontalAlignment="Left" VerticalAlignment="Top" '
-           f'ZPanel.ZIndex="6" IsHitTestVisible="False" RenderTransformOrigin="0,0">\n'
+    # newest message at the bottom, just over the LINK button; at most HIST_ROWS cards (stock: 6), no stock bottom gap
+    if hist.count('MaxHeight="168"') != 1:
+        raise SystemExit('history max height not found')
+    hist = hist.replace('MaxHeight="168"', f'MaxHeight="{HIST_ROWS * 28}"', 1)
+    gap = '<FrameworkElement Height="{StaticResource PART_A_Double_History_BottomOffset}"/>'
+    if hist.count(gap) != 1:
+        raise SystemExit('history bottom offset not found')
+    hist = hist.replace(gap, '<!-- VCCC 43: no bottom gap -->', 1)
+    b = t.index('            <Decorator x:Name="BottomButtons"')
+    be = _close(t, b, 'Decorator')
+    be = t.index('\n', be) + 1
+    I = ' ' * 12
+    box = (f'{I}<!-- VCCC 43: chat messages: a thin set of {HIST_ROWS} under the convoy list, just over LINK -->\n'
+           f'{I}<Grid x:Name="VCCC_History" Grid.Row="0" Width="{HIST_WIDTH}" HorizontalAlignment="Left" VerticalAlignment="Bottom" '
+           f'Margin="{HIST_LEFT},0,0,{LINK_ROW_H}" ZPanel.ZIndex="6" IsHitTestVisible="False" RenderTransformOrigin="0,1">\n'
            f'{I}    <Grid.RenderTransform><ScaleTransform ScaleX="{HIST_SCALE:g}" ScaleY="{HIST_SCALE:g}"/></Grid.RenderTransform>\n'
-           f'{I}    <Grid.Style>\n'
-           f'{I}        <Style TargetType="{{x:Type Grid}}">\n'
-           f'{I}            <Setter Property="Margin" Value="{HIST_LEFT},{HIST_TOP},0,0"/>\n'
-           f'{I}            <Style.Triggers>\n'
-           f'{I}                <DataTrigger Binding="{{Binding CanShowDestination}}" Value="True">\n'
-           f'{I}                    <Setter Property="Margin" Value="{HIST_LEFT},{HIST_TOP_ROUTE},0,0"/>\n'
-           f'{I}                </DataTrigger>\n'
-           f'{I}            </Style.Triggers>\n'
-           f'{I}        </Style>\n'
-           f'{I}    </Grid.Style>\n'
            + hist +
            f'{I}</Grid>\n')
-    t = t[:se] + box + t[se:]
+    t = t[:be] + box + t[be:]
     # glow round the map frame while the ForzaLink menu is open (with the chase)
     c = t.index('<Grid x:Name="VCCC_Chase"')
     c = t.index('>', c) + 1
@@ -601,6 +610,15 @@ def vehicles(t):
                  '                </OrFilter>\n'
                  '            </Value>\n'
                  '        </Resource>') + t[j:]
+    # drivatars (white AI arrows) about the route line's width like everyone else
+    g0 = t.index('<Group name="vehicle_festival_ai_local">')
+    g1 = t.index('</Group>', g0)
+    seg = t[g0:g1]
+    old = '<TransformScale order="100" resource_key="all_sunrise_dynamic_size_2x2" />'
+    if seg.count(old) != 1:
+        raise SystemExit('drivatar size not found')
+    seg = seg.replace(old, old + f'\n            <TransformScale order="101" value="{AI_ARROW:g}" factor="1" /> <!-- VCCC 43: drivatars smaller -->', 1)
+    t = t[:g0] + seg + t[g1:]
     if not TRAFFIC:
         return t
     group = (TRAFFIC_GROUP.replace('{SIZE}', f'{TRAFFIC_SIZE * COMP:g}')

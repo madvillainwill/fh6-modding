@@ -88,6 +88,7 @@
               Width="Auto">
             <Grid x:Name="AdjustableSafeFrame"
                   Margin="{Binding SafeFrameMargin}">
+                <Grid.Style><Style TargetType="Grid"><Setter Property="Opacity" Value="1"/><Style.Triggers><DataTrigger Binding="{Binding DataContext.AreHeadlightsOn, ElementName=VCCC_Speedo}" Value="True"><Setter Property="Opacity" Value="0.7"/></DataTrigger></Style.Triggers></Style></Grid.Style> <!-- VCCC layout: night dim -->
 
                 <!-- HUD Controls -->
                 <local:HUDActivationControl x:Name="HUDStatusActivation" HUDData.Type="HUDStatusActivation" HorizontalAlignment="Left" VerticalAlignment=" Bottom" Margin="491,0,0,330"/>
@@ -159,7 +160,7 @@
                     <local:HUDEliminatorCarGradeControl HUDData.Type="HUDStatusEliminatorCarGrade" />
                 </StackPanel>
                 <!-- VCCC layout: player list on the left, above the ForzaLink/minimap block, growing upward (tools\make_hud_layout.py) -->
-                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7,0,0,708" RenderTransformOrigin="0,1">
+                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7,0,0,864" RenderTransformOrigin="0,1">
                     <local:HUDMiniLeaderboardControl.RenderTransform><ScaleTransform ScaleX="0.9" ScaleY="0.9"/></local:HUDMiniLeaderboardControl.RenderTransform> <!-- VCCC layout: bigger text -->
                 </local:HUDMiniLeaderboardControl>
 
