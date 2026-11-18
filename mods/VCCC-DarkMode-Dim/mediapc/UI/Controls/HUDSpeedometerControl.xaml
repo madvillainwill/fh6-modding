@@ -1754,9 +1754,9 @@
                 <Grid Width="{StaticResource A_Double_Speedo_Analog_Width}"
                     Height="{StaticResource A_Double_Speedo_Analog_Height}" 
                     Margin="0,0,5,-5.5">
-                    <!-- vibeLiNK speedo: dark glass, white corner brackets, flat SPEED tag (tools\make_speedo.py) -->
+                    <!-- vibeLiNK speedo: no box, the radar's faint rings behind the dial (tools\make_speedo.py) -->
                     <Grid IsHitTestVisible="False" Margin="-6,-6,-6,-3">
-                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_SpeedoSquare}" Color="#00050508"/>
+                        <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#2EFFFFFF" Margin="14"/>
                     </Grid>
                     <local:FZMaterial x:Name="Gauge" Opacity="0.85"
                         Height="{StaticResource A_Double_Speedo_Analog_Height}"
