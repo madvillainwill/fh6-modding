@@ -25,6 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STOCK = r'E:\XBOX\Forza Horizon 6\Content\media\UI.zip'
 ENTRY = 'Scenes/Anthem/AR_OpponentLabel.xaml'
 OUT = os.path.join(ROOT, 'mods', 'VCCC-NameTags', 'mediapc', 'UI', 'Scenes', 'Anthem', 'AR_OpponentLabel.xaml')
+OUTLINE = 2.5     # name outline thickness, label units (x0.64 on screen)
 ARROW_TIP = -60   # roughly where the stock pointer arrow's tip sits below the label grid (its 164-unit image spans -80..+84)
 
 
@@ -103,16 +104,25 @@ def build(t, a):
         inner = t[s0 + len(head):e0 - len(ind + '</Grid>\n')]
         if inner.count('A_Style_CarLabel_OpponentTag') != 2:
             raise SystemExit('gamertag block not found')
-        # name: pure white with a thin black edge all round (the offset grey shadow copy goes)
-        shadow = 'Color="{StaticResource A_Color_DropShadow}"\n'
-        if inner.count(shadow) != 1:
+        # name: pure white with a black outline made the way the stock tag makes its shadow: copies of the name in
+        # black behind it, here 8 of them nudged OUTLINE units round it (no effects: those are untried on these labels)
+        shadow_s = inner.index('<local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"')
+        shadow_e = inner.index('</local:FZTextBlock>', shadow_s) + len('</local:FZTextBlock>')
+        shadow = inner[shadow_s:shadow_e]
+        if 'Margin="7,7,0,0"' not in shadow or 'A_Color_DropShadow' not in shadow:
             raise SystemExit('name shadow copy not found')
-        inner = inner.replace(shadow, 'Color="{StaticResource A_Color_DropShadow}" Visibility="Collapsed"\n', 1)
+        o = OUTLINE
+        copies = []
+        for dx, dy in ((-o, 0), (o, 0), (0, -o), (0, o), (-o, -o), (o, -o), (-o, o), (o, o)):
+            copies.append(shadow.replace('Margin="7,7,0,0"', f'Margin="{dx:g},{dy:g},{-dx:g},{-dy:g}"')
+                                .replace('Color="{StaticResource A_Color_DropShadow}"', 'Color="#FF000000"'))
+        sep = '\n' + ind + '        '
+        inner = (inner[:shadow_s] + '<!-- VCCC-NameTags: black outline (8 offset copies) -->' + sep
+                 + sep.join(copies) + inner[shadow_e:])
         main_txt = 'Text="{Binding UserProfile.FormattedGamertag}">'
         if inner.count(main_txt) != 1:
             raise SystemExit('name text not found')
-        inner = inner.replace(main_txt, 'Text="{Binding UserProfile.FormattedGamertag}" Color="#FFFFFFFF"> <!-- VCCC-NameTags: bright white, black edge -->\n'
-                              + ind + '                <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="5" Color="#FF000000"/></local:FZTextBlock.Effect>', 1)
+        inner = inner.replace(main_txt, 'Text="{Binding UserProfile.FormattedGamertag}" Color="#FFFFFFFF"> <!-- VCCC-NameTags: bright white -->', 1)
         t = (t[:s0]
              + f'<Viewbox StretchDirection="DownOnly" MaxWidth="{a.fit}" '
              + 'Visibility="{Binding HideSeekShowIconOnly, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"> <!-- VCCC-NameTags: long names shrink to fit -->\n'
