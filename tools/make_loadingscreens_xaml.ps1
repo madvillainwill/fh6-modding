@@ -31,16 +31,17 @@
 #>
 param(
     [string[]]$Tips = @(
-        'Friends are white arrows on the minimap; other players are small grey dots.',
-        'The map stays close up to 75 mph for tandems and only zooms out above that.',
-        'Set a waypoint: the distance shows top-left on the map, under the LINK chip.',
-        'Chat and ForzaLink options open top-left on the map, under the LINK chip.',
-        'Set Proximity Radar to Right Bottom in HUD settings to dock it next to the map.',
+        'Friends are light purple arrows on the map, convoy members silver, everyone else dark.',
+        'The map keeps one close zoom at every speed, made for tandems.',
+        'Park for a bit and the navi recalibrates. Drive off and it clears.',
+        'Chat lands top-left in the map; LINK options open to the right of it.',
+        'Set a waypoint: the distance shows top-left on the map, under the GPS chip.',
+        'Set Proximity Radar to Right Bottom in HUD settings to stack it above the speedo.',
         'Game updated or repaired? Open the installer and press F to put the mods back.',
         'Something feels off? In the installer, K goes back to the known-good set.',
         'Drive clean, park cleaner. vibecheck.'
     ),
-    [ValidateRange(3, 30)][double]$TipSeconds = 7,
+    [ValidateRange(3, 30)][double]$TipSeconds = 6.5,
     # the game's stat blurbs (favourite radio station etc.) are hidden unless this is set
     [switch]$ShowStats,
     # which of the six loading videos normal loads play (the game only rotates them on season changes);

@@ -27,10 +27,12 @@ def cluster(right, bottom):
     S = ' ' * 8
     br = ''.join(f'{S}        <local:FZMaterial VerticalAlignment="{v}" HorizontalAlignment="{h}" Width="{w}" Height="{ht}" Color="#FFFFFFFF"/>\n'
                  for v in ('Top', 'Bottom') for h in ('Left', 'Right') for w, ht in ((14, 2), (2, 14)))
-    txt = 'FontFamily="Horizon_A" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TeleEdge}"'
+    # values: the game's own FastTextBlock + telemetry text style, as the stock panel shows them (an FZTextBlock
+    # bound to these showed nothing in game, 2026-11-17)
+    val = 'Style="{StaticResource A_Style_TextBlock_TelemetryDefault}"'
     key = 'FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}"'
     pedals = ''.join(f'{S}            <local:FZTextBlock Text="{k}" {key} Margin="{"0" if i == 0 else "14"},0,5,0"/>\n'
-                     f'{S}            <local:FZTextBlock Text="{{Binding {b}}}" {txt} CapHeight="11" TrackingAdjust="0.06" VerticalAlignment="Center"/>\n'
+                     f'{S}            <local:FastTextBlock Text="{{Binding {b}}}" {val} FontSize="18" VerticalAlignment="Center"/>\n'
                      for i, (k, b) in enumerate((('T', 'AccelMeter'), ('B', 'BrakeMeter'), ('C', 'ClutchMeter'), ('H', 'HandBrakeMeter'))))
     return (f'{S}<!-- {MARK}: slim white cluster above the speedo, shown with the General telemetry page (tools\\make_telemetry.py) -->\n'
             f'{S}<Grid x:Name="VCCC_TeleCluster" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,{right},{bottom}" '
@@ -44,7 +46,7 @@ def cluster(right, bottom):
             f'{S}                <local:FZMaterial Height="36" Width="63" HorizontalAlignment="Center" VerticalAlignment="Top" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringIndicator.png" Color="#FFFFFFFF"/>\n'
             f'{S}            </Grid>\n'
             f'{S}        </Grid>\n'
-            f'{S}        <local:FZTextBlock Text="{{Binding Boost}}" {txt} CapHeight="26" TrackingAdjust="0.04" HorizontalAlignment="Center" Margin="0,-40,0,0"/>\n'
+            f'{S}        <local:FastTextBlock Text="{{Binding Boost}}" {val} FontSize="30" HorizontalAlignment="Center" Margin="0,-40,0,0"/>\n'
             f'{S}        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">\n'
             f'{pedals}'
             f'{S}        </StackPanel>\n'

@@ -122,11 +122,12 @@
   },
   "tip_label": "VIBECHECK-TIPP",
   "tips": [
-    "Freunde sind weiße Pfeile auf der Minimap, andere Spieler kleine graue Punkte.",
-    "Bis 75 mph bleibt die Karte nah für Tandems, erst darüber zoomt sie raus.",
-    "Wegpunkt gesetzt? Die Entfernung steht oben links unter dem LINK-Chip.",
-    "Chat und ForzaLink öffnen sich oben links in der Karte, unter dem LINK-Chip.",
-    "Stell das Annäherungsradar im HUD auf Rechts unten, dann sitzt es neben der Karte.",
+    "Freunde sind hellviolette Pfeile auf der Minimap, Convoy-Mitglieder silbern, alle anderen dunkel.",
+    "Die Karte bleibt bei jedem Tempo nah gezoomt, gemacht für Tandems.",
+    "Kurz parken und das Navi kalibriert sich neu. Losfahren und es verschwindet.",
+    "Chat erscheint oben links in der Karte, LINK-Optionen öffnen sich rechts daneben.",
+    "Wegpunkt gesetzt? Die Entfernung steht oben links in der Karte, unter dem GPS-Chip.",
+    "Stell das Annäherungsradar im HUD auf Rechts unten, dann sitzt es über dem Tacho.",
     "Spiel aktualisiert oder repariert? Installer öffnen und F drücken.",
     "Irgendwas komisch? Im Installer bringt dich K zum bewährten Set zurück.",
     "Sauber fahren, noch sauberer parken. vibecheck."

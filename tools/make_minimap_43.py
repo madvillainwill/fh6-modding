@@ -8,7 +8,7 @@
   LINK / CHAT buttons (moved in from their row above the map, chip size, black) -> route distance chip or the
   LINK / CHAT option list (60%, narrow dark-glass rows).
 - White text gets a thin black edge (tight black drop shadow; the game's outline effect only exists in debug screens).
-- Players: other players are small grey dots with only the sprite's thin black outline; friends white arrows.
+- Players: friends light purple arrows, convoy members who aren't friends silver, everyone else small near-black arrows; you a see-through purple arrow.
   Traffic can't be shown: the game doesn't send civilian traffic to the map (TRAFFIC group kept off).
 - Brand from the repo VERSION file; bump it with every installer update and rebuild.
 

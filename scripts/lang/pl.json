@@ -122,11 +122,12 @@
   },
   "tip_label": "PORADA VIBECHECK",
   "tips": [
-    "Znajomi to białe strzałki na minimapie, pozostali gracze to małe szare kropki.",
-    "Do 75 mph mapa zostaje blisko dla tandemów i oddala się dopiero powyżej.",
-    "Ustaw cel: odległość widać w lewym górnym rogu mapy, pod znacznikiem LINK.",
-    "Czat i ForzaLink otwierają się w lewym górnym rogu mapy, pod znacznikiem LINK.",
-    "Ustaw radar zbliżeniowy na Prawy dół (HUD), a stanie obok mapy.",
+    "Znajomi to jasnofioletowe strzałki na minimapie, członkowie konwoju srebrne, reszta ciemne.",
+    "Mapa trzyma bliski zoom przy każdej prędkości, z myślą o tandemach.",
+    "Zaparkuj na chwilę, a nawigacja się przekalibruje. Ruszysz i zniknie.",
+    "Czat pojawia się w lewym górnym rogu mapy, a opcje LINK otwierają się po jej prawej.",
+    "Ustaw cel: odległość widać w lewym górnym rogu mapy, pod znacznikiem GPS.",
+    "Ustaw radar zbliżeniowy na Prawy dół (HUD), a stanie nad prędkościomierzem.",
     "Gra zaktualizowana lub naprawiona? Otwórz instalator i wciśnij F.",
     "Coś nie gra? W instalatorze K wraca do sprawdzonego zestawu.",
     "Jedź czysto, parkuj jeszcze czyściej. vibecheck."
