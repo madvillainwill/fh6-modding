@@ -37,7 +37,7 @@ RANGE = (600, 650)       # fully shown up to 600, gone by 650 (build 43 camera: 
 
 
 def vehicles(t):
-    t = m42.vehicles(t)   # 42: friends white
+    t = m43.vehicles(t)   # 42: friends white; 43: no white rim on other players
     res = (f'        <Resource key="vccc_car_sprite_range" min_distance="0" min_fade_distance="0" max_distance="{RANGE[1]}" max_fade_distance="{RANGE[0]}" />'
            ' <!-- VCCC 40: car sprite only at close zoom -->\n')
     sprite = (f'        <Symbolizer type="icon" sort_order="601" > <!-- VCCC 40: GTA-style car sprite over your arrow at close zoom -->\n'

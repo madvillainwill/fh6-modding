@@ -239,6 +239,17 @@ def hud(t):
     return t
 
 
+OTHER_RIM = '<Resource key="vccc_other_rim">' + chr(10) + '            <DefaultValue resource_key="vccc_col_white" />'
+
+
+def vehicles(t):
+    """42's player icons, minus the white rim under everyone else's grey dot: the dot sprite's own thin black
+    outline is the only border left (user, 2026-11-17)."""
+    t = m42.vehicles(t)
+    return _once(t, OTHER_RIM, OTHER_RIM.replace('vccc_col_white', 'vccc_col_none') + ' <!-- VCCC 43: no white rim on other players -->',
+                 'other rim')
+
+
 def main():
     global LINK_INSIDE
     configure()
@@ -251,7 +262,7 @@ def main():
         os.makedirs(os.path.join(ROOT, 'mods', mod, 'mediapc'), exist_ok=True)
         zf = os.path.join(B, src)
         args = []
-        for entry, fn in [(m34.ENTRY, hud), (m34.VEH, m42.vehicles), (m41.BRIO, m41.brio)]:
+        for entry, fn in [(m34.ENTRY, hud), (m34.VEH, vehicles), (m41.BRIO, m41.brio)]:
             p = os.path.join(W, dst + '__' + entry.split('/')[-1])
             open(p, 'wb').write(m34.rewrite(zf, entry, fn))
             args.append(f'{entry}={p}')
