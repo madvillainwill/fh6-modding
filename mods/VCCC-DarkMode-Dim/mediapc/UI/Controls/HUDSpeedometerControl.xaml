@@ -14,6 +14,7 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_SpeedoSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/> <!-- vibeLiNK speedo -->
+            <DropShadowEffect x:Key="VCCC_Effect_SpeedoEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>
             <System:Double x:Key="A_Double_Speedo_Analog_Width">288</System:Double>
             <System:Double x:Key="A_Double_Speedo_Analog_Height">288</System:Double>
             <System:Double x:Key="A_Double_Speedo_Digital_Width">302</System:Double>
@@ -1755,7 +1756,7 @@
                     Margin="0,0,5,-5.5">
                     <!-- vibeLiNK speedo: dark glass, white corner brackets, flat SPEED tag (tools\make_speedo.py) -->
                     <Grid IsHitTestVisible="False" Margin="-6,-6,-6,-3">
-                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_SpeedoSquare}" Color="#B8050508"/>
+                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_SpeedoSquare}" Color="#00050508"/>
                         <Grid Margin="-2">
                             <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Left" Width="16" Height="2" Color="#FFFFFFFF"/>
                             <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Left" Width="2" Height="16" Color="#FFFFFFFF"/>
@@ -1765,10 +1766,6 @@
                             <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="2" Height="16" Color="#FFFFFFFF"/>
                             <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="16" Height="2" Color="#FFFFFFFF"/>
                             <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="2" Height="16" Color="#FFFFFFFF"/>
-                        </Grid>
-                        <Grid HorizontalAlignment="Left" VerticalAlignment="Top">
-                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_SpeedoSquare}" Color="#FFFFFFFF"/>
-                            <local:FZTextBlock Text="SPEED" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.16" Color="#FF050508" Margin="5,3,5,2"/>
                         </Grid>
                     </Grid>
                     <local:FZMaterial x:Name="Gauge" Opacity="0.85"

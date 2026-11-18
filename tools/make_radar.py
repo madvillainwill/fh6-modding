@@ -63,11 +63,11 @@ def _rw(path, fn, raw=None):
 def panel(accent):
     S = ' ' * 40
     br = ''.join(f'{S}    <local:FZMaterial VerticalAlignment="{v}" HorizontalAlignment="{h}" Width="{w}" Height="{ht}" Color="#FFFFFFFF"/>\n'
-                 for v in ('Top', 'Bottom') for h in ('Left', 'Right') for w, ht in ((16, 2), (2, 16)))
+                 for v in ('Top', 'Bottom') for h in ('Left', 'Right') for w, ht in ((12, 1.5), (1.5, 12)))   # thin like the map's (x1.35 scale = ~2)
     return (f'{S}<!-- {MARK}: square dark glass like the GPS, white corner brackets, faint rings (tools\\make_radar.py) -->\n'
             f'{S}<Grid x:Name="VCCC_RadarPanel" Width="{{StaticResource A_Radar_Size}}" Height="{{StaticResource A_Radar_Size}}"'
             f' IsHitTestVisible="False">\n'
-            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarSquare}}" Color="#B8050508"/> <!-- 20% more see-through (was E6) -->\n'
+            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarSquare}}" Color="#8A050508"/> <!-- see-through (E6 -> B8 -> 8A) -->\n'
             f'{S}    <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>\n'
             f'{S}    <!-- {MARK}: sweep, a faint line turning round the centre every 3 s, with a dimmer trail -->\n'
             f'{S}    <Grid Style="{{StaticResource VCCC_Style_RadarSweep}}" RenderTransformOrigin="0.5,0.5">\n'
@@ -80,12 +80,9 @@ def panel(accent):
             f'{S}    <local:FZMaterial HorizontalAlignment="Center" Width="1" Color="#1FFFFFFF" Margin="0,10,0,10"/>\n'
             f'{S}    <local:FZMaterial VerticalAlignment="Center" Height="1" Color="#1FFFFFFF" Margin="10,0,10,0"/>\n'
             f'{S}    <local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#59FFFFFF" Margin="22,0,22,0"/>\n'
-            f'{S}    <Grid Margin="-2">\n{br.replace(S + "    <", S + "        <")}{S}    </Grid>\n'
-            f'{S}    <!-- {MARK}: RADAR tag, a small flat rectangle flush in the top-left corner (like the vibeLiNK tag on the map) -->\n'
-            f'{S}    <Grid HorizontalAlignment="Left" VerticalAlignment="Top">\n'
-            f'{S}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarSquare}}" Color="#FFFFFFFF"/>\n'
-            f'{S}        <local:FZTextBlock Text="RADAR" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.16" Color="#FF050508" Margin="5,3,5,2"/>\n'
-            f'{S}    </Grid>\n'
+            f'{S}    <Grid Margin="-1.5">\n{br.replace(S + "    <", S + "        <")}{S}    </Grid>\n'
+            f'{S}    <!-- {MARK}: RADAR label, small white letters with a black edge in the top-left corner -->\n'
+            f'{S}    <local:FZTextBlock Text="RADAR" FontFamily="Horizon_A" CapHeight="6" TrackingAdjust="0.2" Color="#FFFFFFFF" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,5,0,0" Effect="{{StaticResource VCCC_Effect_RadarEdge}}"/>\n'
             f'{S}</Grid>\n')
 
 
@@ -93,6 +90,7 @@ def blindspot(accent):
     def fn(t):
         res = ('        <!-- VCCC radar -->\n'
                '        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/>\n'
+               '        <DropShadowEffect x:Key="VCCC_Effect_RadarEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>\n'
                '        <Style x:Key="VCCC_Style_RadarSweep" TargetType="{x:Type Grid}">\n'
                '            <Style.Triggers>\n'
                '                <EventTrigger RoutedEvent="FrameworkElement.Loaded">\n'
@@ -165,7 +163,7 @@ def theme(accent):
     return fn
 
 
-def apply(mod, accent=PINK, left=955, bottom=-8, stock=None):
+def apply(mod, accent=PINK, left=955, bottom=-7, stock=None):
     ui = os.path.join(mod, 'mediapc', 'UI')
     if stock is None:
         stock = zipfile.ZipFile(os.path.join(find_game(None), 'media', 'UI.zip')).read(BLIND)
@@ -177,7 +175,7 @@ def apply(mod, accent=PINK, left=955, bottom=-8, stock=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--left", type=int, default=955, help="dock margin, HUD units. Measured: the scaled radar lands at dock + (-469, +16). 993 = radar left 524 (map 7..517 + the same 7 gap), bottom 7 like the map")
-    ap.add_argument("--bottom", type=int, default=-8, help="dock margin, HUD units: -9 puts the scaled radar bottom at 7, level with the map")
+    ap.add_argument("--bottom", type=int, default=-7, help="dock margin, HUD units: -9 puts the scaled radar bottom at 7, level with the map")
     a = ap.parse_args()
     apply(DARKMODE, PINK, a.left, a.bottom)
     print(f'radar: docked at {a.left},{a.bottom}; square GPS-style panel; colours set (VCCC-DarkMode)')

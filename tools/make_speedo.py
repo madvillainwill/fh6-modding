@@ -3,8 +3,7 @@ Controls/HUDSpeedometerControl.xaml, built from the current stock file.
 
 The dial's arc, ticks and needle come from the game's own gauge / needle renderers (FZMaterialPresetAnalogGauge /
 AnalogNeedle: drawn in code), so those keep their shape. Around and on them:
-- a square of dark glass behind the dial with the radar's white corner brackets and a flat SPEED tag flush in the
-  top-left corner (the same look as the radar and the map chips);
+- no background (user: transparent), just the radar's white corner brackets, no label;
 - the dial itself a little see-through (Opacity 0.85);
 - redline numbers silver instead of pink, and pink only while the needle lights them (the game's "lit" state),
   in line with the pink-only-when-it-moves rule.
@@ -23,7 +22,7 @@ from make_gps_tiles import find_game  # noqa: E402
 
 ENTRY = 'Controls/HUDSpeedometerControl.xaml'
 OUT = os.path.join(ROOT, 'mods', 'VCCC-DarkMode', 'mediapc', 'UI', *ENTRY.split('/'))
-GLASS = '#B8050508'      # same as the radar
+GLASS = '#00050508'      # no background (user 2026-11-17): just the dial, brackets and label
 DIAL_OPACITY = 0.85
 
 
@@ -35,16 +34,13 @@ def panel():
             f'{S}<Grid IsHitTestVisible="False" Margin="-6,-6,-6,-3">\n'
             f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_SpeedoSquare}}" Color="{GLASS}"/>\n'
             f'{S}    <Grid Margin="-2">\n{br}{S}    </Grid>\n'
-            f'{S}    <Grid HorizontalAlignment="Left" VerticalAlignment="Top">\n'
-            f'{S}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_SpeedoSquare}}" Color="#FFFFFFFF"/>\n'
-            f'{S}        <local:FZTextBlock Text="SPEED" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.16" Color="#FF050508" Margin="5,3,5,2"/>\n'
-            f'{S}    </Grid>\n'
             f'{S}</Grid>\n')
 
 
 EDITS = [
     ('            <System:Double x:Key="A_Double_Speedo_Analog_Width">288</System:Double>\n',
      '            <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_SpeedoSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/> <!-- vibeLiNK speedo -->\n'
+     '            <DropShadowEffect x:Key="VCCC_Effect_SpeedoEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>\n'
      '            <System:Double x:Key="A_Double_Speedo_Analog_Width">288</System:Double>\n'),
     ('<Color x:Key="A_Color_GaugeNumber_Redline">#FFFF0088</Color>',
      '<Color x:Key="A_Color_GaugeNumber_Redline">#FFA3AAB3</Color> <!-- vibeLiNK: silver (was pink) -->'),

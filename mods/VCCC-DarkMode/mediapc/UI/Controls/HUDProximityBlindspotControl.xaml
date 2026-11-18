@@ -19,6 +19,7 @@
         <Thickness x:Key="A_Radar_Thickness">2</Thickness>
         <!-- VCCC radar -->
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/>
+        <DropShadowEffect x:Key="VCCC_Effect_RadarEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>
         <Style x:Key="VCCC_Style_RadarSweep" TargetType="{x:Type Grid}">
             <Style.Triggers>
                 <EventTrigger RoutedEvent="FrameworkElement.Loaded">
@@ -100,7 +101,7 @@
 
                                         <!-- VCCC radar: square dark glass like the GPS, white corner brackets, faint rings (tools\make_radar.py) -->
                                         <Grid x:Name="VCCC_RadarPanel" Width="{StaticResource A_Radar_Size}" Height="{StaticResource A_Radar_Size}" IsHitTestVisible="False">
-                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarSquare}" Color="#B8050508"/> <!-- 20% more see-through (was E6) -->
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarSquare}" Color="#8A050508"/> <!-- see-through (E6 -> B8 -> 8A) -->
                                             <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>
                                             <!-- VCCC radar: sweep, a faint line turning round the centre every 3 s, with a dimmer trail -->
                                             <Grid Style="{StaticResource VCCC_Style_RadarSweep}" RenderTransformOrigin="0.5,0.5">
@@ -113,21 +114,18 @@
                                             <local:FZMaterial HorizontalAlignment="Center" Width="1" Color="#1FFFFFFF" Margin="0,10,0,10"/>
                                             <local:FZMaterial VerticalAlignment="Center" Height="1" Color="#1FFFFFFF" Margin="10,0,10,0"/>
                                             <local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#59FFFFFF" Margin="22,0,22,0"/>
-                                            <Grid Margin="-2">
-                                                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Left" Width="16" Height="2" Color="#FFFFFFFF"/>
-                                                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Left" Width="2" Height="16" Color="#FFFFFFFF"/>
-                                                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Right" Width="16" Height="2" Color="#FFFFFFFF"/>
-                                                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Right" Width="2" Height="16" Color="#FFFFFFFF"/>
-                                                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="16" Height="2" Color="#FFFFFFFF"/>
-                                                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="2" Height="16" Color="#FFFFFFFF"/>
-                                                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="16" Height="2" Color="#FFFFFFFF"/>
-                                                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="2" Height="16" Color="#FFFFFFFF"/>
+                                            <Grid Margin="-1.5">
+                                                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Left" Width="12" Height="1.5" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Left" Width="1.5" Height="12" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Right" Width="12" Height="1.5" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Right" Width="1.5" Height="12" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="12" Height="1.5" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="1.5" Height="12" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="12" Height="1.5" Color="#FFFFFFFF"/>
+                                                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="1.5" Height="12" Color="#FFFFFFFF"/>
                                             </Grid>
-                                            <!-- VCCC radar: RADAR tag, a small flat rectangle flush in the top-left corner (like the vibeLiNK tag on the map) -->
-                                            <Grid HorizontalAlignment="Left" VerticalAlignment="Top">
-                                                <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarSquare}" Color="#FFFFFFFF"/>
-                                                <local:FZTextBlock Text="RADAR" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.16" Color="#FF050508" Margin="5,3,5,2"/>
-                                            </Grid>
+                                            <!-- VCCC radar: RADAR label, small white letters with a black edge in the top-left corner -->
+                                            <local:FZTextBlock Text="RADAR" FontFamily="Horizon_A" CapHeight="6" TrackingAdjust="0.2" Color="#FFFFFFFF" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,5,0,0" Effect="{StaticResource VCCC_Effect_RadarEdge}"/>
                                         </Grid>
 
                                         <Grid x:Name="Grid_Opacity" 
