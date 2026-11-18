@@ -236,6 +236,8 @@ def recal_screen(height):
             f'{S}</Grid>\n')
 
 
+CLUB_UP = 120          # club logo this far above centre
+BOOT_DOWN = 95         # boot text this far below centre
 BOOT_BG = '#8C050508'        # boot screen backing: see-through (was solid)
 BOOT_CLUB_BG = '#B3050508'   # club logo screen backing, over the boot text
 CLUB_AT = 2.25         # the VIBECHECK / CAR / CLUB screen, after SIGNAL FOUND, until the boot screen fades (3.85 -> 4.40)
@@ -309,7 +311,7 @@ def effects(t):
     club = (f'{I}<!-- VCCC 43: club logo screen, stacked and slanted -->\n'
             f'{I}<Grid Style="{{StaticResource VCCC_Style_BootClub}}">\n'
             f'{I}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_Square}}" Color="{BOOT_CLUB_BG}"/>\n'
-            f'{I}    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">\n'
+            f'{I}    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5" Margin="0,0,0,{CLUB_UP * 2}">\n'
             f'{I}        <StackPanel.RenderTransform><SkewTransform AngleX="-10"/></StackPanel.RenderTransform>\n'
             f'{I}        <local:FZTextBlock Text="VIBECHECK" {line} CapHeight="34" TrackingAdjust="-0.02"/>\n'
             f'{I}        <local:FZTextBlock Text="CAR" {line} CapHeight="34" TrackingAdjust="-0.02" Margin="0,6,0,0"/>\n'
@@ -325,6 +327,12 @@ def effects(t):
         raise SystemExit('boot backing not found')
     k = t.index(bg, b)
     t = t[:k] + bg.replace('#FF050508', BOOT_BG) + t[k + len(bg):]
+    # the see-through club screen showed the boot text through it: club logo up, boot text down (user 2026-11-17)
+    st = '<StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">'
+    k = t.index(st, b)
+    if k > _close(t, b, 'Grid'):
+        raise SystemExit('boot text stack not found')
+    t = t[:k] + st.replace('>', f' Margin="0,{BOOT_DOWN * 2},0,0">') + t[k + len(st):]
     # ForzaLink chase: thicker, brighter, white-hot, bigger glow
     c = t.index('<Grid x:Name="VCCC_Chase"')
     ce = _close(t, c, 'Grid')
@@ -618,6 +626,19 @@ def vehicles(t):
                  '                </OrFilter>\n'
                  '            </Value>\n'
                  '        </Resource>') + t[j:]
+    # other players in estates too: the stock list only draws a fixed set of game states and an estate is none of them
+    # (build 22's branch: any state that isn't a special mode; user 2026-11-17: everyone vanished in the estate)
+    s0 = t.index('<Group name="vehicle_player_remote_plain">')
+    s1 = t.index('</Group>', s0)
+    seg = t[s0:s1]
+    anchor = '                <Filter tag="game_state" value="multiplayer_building" />' + chr(10)
+    if seg.count(anchor) != 1:
+        raise SystemExit('remote players filter layout changed')
+    special = ['hide_seek', 'race_encounter', 'flag_rush', 'infected', 'king', 'team_flag_rush', 'team_infected', 'team_king', 'team_race']
+    seg = seg.replace(anchor, anchor + '                <!-- VCCC 43: any other state (estates...) that is not a special mode -->' + chr(10)
+                      + '                <AndFilter>' + chr(10) + ''.join(f'                    <NotFilter tag="game_state" value="{g}" />' + chr(10) for g in special)
+                      + '                </AndFilter>' + chr(10))
+    t = t[:s0] + seg + t[s1:]
     # drivatars (white AI arrows) about the route line's width like everyone else
     g0 = t.index('<Group name="vehicle_festival_ai_local">')
     g1 = t.index('</Group>', g0)
