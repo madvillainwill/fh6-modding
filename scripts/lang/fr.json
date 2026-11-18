@@ -122,14 +122,14 @@
   },
   "tip_label": "ASTUCE VIBECHECK",
   "tips": [
-    "Appuie sur LINK au-dessus de la minicarte pour ForzaLink. La carte clignote en rose à l'ouverture.",
-    "Les autres joueurs sont des points blancs sur la minicarte ; ta voiture est la flèche blanche.",
-    "Tu joues en ligne ? Prends le profil online dans l'installeur : aucun mod DLL.",
-    "Jeu mis à jour ou réparé ? Ouvre Install-Mods.cmd et appuie sur F pour remettre les mods.",
-    "Un truc cloche ? Install-Mods.cmd, K : retour à la config sûre en une touche.",
-    "Les chaînes de figures restent en place. Regarde le score, pas les pop-ups.",
-    "Pas assez de FPS ? Le profil performance passe sur AtmosphereMax-Lite.",
-    "Conduis propre, gare-toi encore plus proprement. vibecheck."
+    "Vos amis sont des flèches blanches sur la minicarte ; les autres, des points blancs.",
+    "La carte reste proche jusqu'à 75 mph pour les tandems et ne recule qu'au-delà.",
+    "Placez un repère : la distance s'affiche en haut à gauche, sous le GPS.",
+    "Le chat et ForzaLink s'ouvrent en haut à gauche de la carte, sous le GPS.",
+    "Réglez le radar de proximité sur En bas à droite (HUD) pour l'accoler à la carte.",
+    "Jeu mis à jour ou réparé ? Ouvrez l'installateur et appuyez sur F.",
+    "Un souci ? Dans l'installateur, K revient à la configuration stable.",
+    "Conduisez propre, garez-vous encore plus propre. vibecheck."
   ],
   "legend_list": "1, 3, 9 = en installer plusieurs d'un coup ; 9! = sans question pour celui-ci (1!, 3!, 9! = aucune)",
   "multi_already": "{0} est déjà installé.",

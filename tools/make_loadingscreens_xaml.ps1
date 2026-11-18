@@ -31,13 +31,13 @@
 #>
 param(
     [string[]]$Tips = @(
-        'Press LINK above the minimap for ForzaLink. The map flashes pink when it opens.',
-        'Other players are white dots on the minimap; your car is the white arrow.',
-        'Playing online? Pick the online profile in the installer: no DLL mods.',
-        'Game updated or repaired? Open Install-Mods.cmd and press F to put the mods back.',
-        'Something feels off? Install-Mods.cmd, K: back to the known-good set in one key.',
-        'Skill chains stay in one spot now. Watch the score, not the popups.',
-        'Low on frames? The performance profile swaps in AtmosphereMax-Lite.',
+        'Friends are white arrows on the minimap; everyone else is a white dot.',
+        'The map stays close up to 75 mph for tandems and only zooms out above that.',
+        'Set a waypoint: the distance shows top-left on the map, under the GPS chip.',
+        'Chat and ForzaLink options open top-left on the map, under the GPS chip.',
+        'Set Proximity Radar to Right Bottom in HUD settings to dock it next to the map.',
+        'Game updated or repaired? Open the installer and press F to put the mods back.',
+        'Something feels off? In the installer, K goes back to the known-good set.',
         'Drive clean, park cleaner. vibecheck.'
     ),
     [ValidateRange(3, 30)][double]$TipSeconds = 7,
