@@ -114,7 +114,7 @@
                 </Grid>
 
                 <Grid x:Name="HUDAnnaAndSpeedometerAndConvertibleAndLoadingSpinner">
-                    <local:HUDAnnaControl HUDData.Type="HUDStatusAnna" local:BindingProxy.A="{Binding DataContext.SpeedLessOrEqualOne, ElementName=VCCC_Speedo}"/> <!-- VCCC layout: map knows when the car is stopped -->
+                    <local:HUDAnnaControl HUDData.Type="HUDStatusAnna" local:BindingProxy.A="{Binding DataContext.SpeedLessOrEqualOne, ElementName=VCCC_Speedo}" local:BindingProxy.B="{Binding DataContext.RPMGaugeNumbers, ElementName=VCCC_Speedo}" local:BindingProxy.C="{Binding DataContext.GaugeRedlineAmount, ElementName=VCCC_Speedo}"/> <!-- VCCC layout: map knows when the car is stopped / changed -->
                     <StackPanel x:Name="HUDSpeedometerAndHUDStatusConvertible" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
                         <!-- pivot should be right aligned so that we can specify the correct right margin without having to think about the width-->
                         <StackPanel x:Name="ConvertibleAndLoadingSpinner" Orientation="Vertical" VerticalAlignment="Bottom" HorizontalAlignment="Right">

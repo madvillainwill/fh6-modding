@@ -51,6 +51,8 @@ LINK_WIDTH = 340       # unscaled row width (CHAT 170 + LINK); ~204 on screen
 ELEVATION = 60         # camera tilt, stock (45 looked zoomed out: it shows far more ground ahead)
 YOU_GROW = 1.3         # you 30% bigger again (user: the chevrons are great)
 FRIEND_GROW = 1.25     # friends 25% bigger
+FRIEND_COLOUR = 'r="201" g="166" b="255" a="255"'    # friends (and friends in your convoy): light purple
+CONVOY_COLOUR = 'r="163" g="170" b="179" a="255"'    # in your convoy but not a friend: silver
 OTHER_ARROW = 0.15     # everyone else: small arrows (were grey dots), smaller than friends
 YOU_COLOUR = 'r="155" g="77" b="255" a="185"'      # you: see-through purple (the sprite keeps its black edge)
 OTHER_COLOUR = 'r="18" g="18" b="22" a="170"'      # everyone else: see-through, almost black
@@ -235,6 +237,44 @@ def recal_screen(height):
 
 
 CLUB_AT = 2.25         # the VIBECHECK / CAR / CLUB screen, after SIGNAL FOUND, until the boot screen fades (3.85 -> 4.40)
+
+
+def car_change_boot(t):
+    """Boot animation also when you get in a car: each VCCC boot style gets setters binding BindingProxy.B / .C to the
+    map control's B / C (A_Hud: the speedo's RPMGaugeNumbers / GaugeRedlineAmount) with NotifyOnTargetUpdated, and an
+    EventTrigger on Binding.TargetUpdated running the same storyboard (the construct the stock HUD uses for the token
+    multiplier). The control's own B / C only change when the value really changes, so it can't loop."""
+    anc = 'RelativeSource={RelativeSource AncestorType=local:HUDAnnaControl}, NotifyOnTargetUpdated=True'
+    setters = ('                <Setter Property="local:BindingProxy.B" Value="{Binding (local:BindingProxy.B), ' + anc + '}"/>\n'
+               '                <Setter Property="local:BindingProxy.C" Value="{Binding (local:BindingProxy.C), ' + anc + '}"/>\n')
+    n = 0
+    pos = 0
+    while True:
+        s = t.find('<Style x:Key="VCCC_', pos)
+        if s < 0:
+            break
+        e = t.index('</Style>', s)
+        seg = t[s:e]
+        pos = e
+        if 'DataTrigger Binding="{Binding IsMapVisible}" Value="True"' not in seg or 'Binding.TargetUpdated' in seg:
+            continue
+        m = re.search(r'<(local:BeginUIStoryboard|BeginStoryboard)\b[^>]*>.*?</\1>', seg, re.S)
+        if not m:
+            continue
+        sb = re.sub(r' x:Name="[^"]*"', '', m.group(0), count=1)
+        trig = ('                    <EventTrigger RoutedEvent="Binding.TargetUpdated"> <!-- VCCC 43: replay on car change -->\n'
+                '                        ' + sb + '\n'
+                '                    </EventTrigger>\n')
+        k = seg.index('<Style.Triggers>')
+        line0 = seg.rindex('\n', 0, k) + 1
+        seg = seg[:line0] + setters + seg[line0:k] + '<Style.Triggers>\n' + trig + seg[k + len('<Style.Triggers>\n'):]
+        t = t[:s] + seg + t[e:]
+        pos = s + len(seg)
+        n += 1
+    if n < 5:
+        raise SystemExit(f'car-change boot: only {n} styles')
+    print(f'  boot replays on car change: {n} styles')
+    return t
 
 
 def effects(t):
@@ -482,7 +522,7 @@ def hud(t):
     if n < 5:
         raise SystemExit(f'text edge: only {n} white texts found')
     print(f'  {n} white texts edged')
-    return effects(t)
+    return car_change_boot(effects(t))
 
 
 OTHER_RIM = '<Resource key="vccc_other_rim">' + chr(10) + '            <DefaultValue resource_key="vccc_col_white" />'
@@ -535,6 +575,32 @@ def vehicles(t):
     if t.count(grey) != 1:
         raise SystemExit('grey colour resource not found')
     t = t.replace(grey, f'<Resource Key="vccc_col_grey" {OTHER_COLOUR} /> <!-- VCCC 43: everyone else almost black -->')
+    # friends light purple, convoy members who aren't friends silver (user 2026-11-17); everyone else stays near-black
+    old = '<Resource Key="vccc_col_pink" r="255" g="255" b="255" a="255" />'
+    if t.count(old) != 1:
+        raise SystemExit('friend colour resource not found')
+    t = t.replace(old, f'<Resource Key="vccc_col_pink" {FRIEND_COLOUR} /> <!-- VCCC 43: friends light purple -->\n'
+                       f'        <Resource Key="vccc_col_silver" {CONVOY_COLOUR} /> <!-- VCCC 43: convoy, not a friend: silver -->')
+    i = t.index('<Resource key="vccc_friend_fill">')
+    j = t.index('</Resource>', i) + len('</Resource>')
+    t = t[:i] + ('<Resource key="vccc_friend_fill">\n'
+                 '            <DefaultValue resource_key="vccc_col_none" />\n'
+                 '            <Value resource_key="vccc_col_silver"> <!-- VCCC 43: convoy member, not a friend -->\n'
+                 '                <AndFilter>\n'
+                 '                    <Filter tag="friend_state" value="not_friends" />\n'
+                 '                    <OrFilter>\n'
+                 '                        <Filter tag="car_state" value="convoy" />\n'
+                 '                        <Filter tag="car_state" value="convoy_race_opponent" />\n'
+                 '                    </OrFilter>\n'
+                 '                </AndFilter>\n'
+                 '            </Value>\n'
+                 '            <Value resource_key="vccc_col_pink">\n'
+                 '                <OrFilter>\n'
+                 '                    <Filter tag="friend_state" value="friends" />\n'
+                 '                    <Filter tag="car_state" value="convoy" />\n'
+                 '                </OrFilter>\n'
+                 '            </Value>\n'
+                 '        </Resource>') + t[j:]
     if not TRAFFIC:
         return t
     group = (TRAFFIC_GROUP.replace('{SIZE}', f'{TRAFFIC_SIZE * COMP:g}')

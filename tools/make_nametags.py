@@ -25,8 +25,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STOCK = r'E:\XBOX\Forza Horizon 6\Content\media\UI.zip'
 ENTRY = 'Scenes/Anthem/AR_OpponentLabel.xaml'
 OUT = os.path.join(ROOT, 'mods', 'VCCC-NameTags', 'mediapc', 'UI', 'Scenes', 'Anthem', 'AR_OpponentLabel.xaml')
-CONVOY = '#FFC9A6FF'            # names of players in your convoy: light purple
-CONVOY_STRANGER = '#FFA3AAB3'   # in your convoy but not a friend: silver
+CONVOY = ''                     # name colour for convoy members ('' = off: tags stay monochrome, user 2026-11-17)
+CONVOY_STRANGER = '#FFA3AAB3'   # in your convoy but not a friend (only with CONVOY)
+STRANGER_OPACITY = 0.57         # non-friends' names fainter: 0.7 x 0.57 = ~40% (user 2026-11-17)
 OUTLINE = 2.5     # name outline thickness, label units (x0.64 on screen)
 ARROW_TIP = -60   # roughly where the stock pointer arrow's tip sits below the label grid (its 164-unit image spans -80..+84)
 
@@ -132,6 +133,23 @@ def build(t, a):
     # name colour by relation (the label data has IsInConvoy / IsFriend, as the stock convoy icon uses):
     # everyone white; in your convoy light purple; in your convoy but not a friend silver (user 2026-11-17).
     # Moved into a Style so the triggers can win (a local Color would beat them).
+    # non-friends fainter: an Opacity style on the name's Viewbox (name + its outline)
+    vb = '<Viewbox StretchDirection="DownOnly" MaxWidth="'
+    v = t.index(vb)
+    ve = t.index('\n', v) + 1
+    vind = ' ' * 40
+    t = (t[:ve] + f'{vind}<Viewbox.Style>\n'
+         f'{vind}    <Style TargetType="{{x:Type Viewbox}}">\n'
+         f'{vind}        <Setter Property="Opacity" Value="{STRANGER_OPACITY:g}"/> <!-- VCCC-NameTags: non-friends fainter -->\n'
+         f'{vind}        <Style.Triggers>\n'
+         f'{vind}            <DataTrigger Binding="{{Binding IsFriend}}" Value="True">\n'
+         f'{vind}                <Setter Property="Opacity" Value="1"/>\n'
+         f'{vind}            </DataTrigger>\n'
+         f'{vind}        </Style.Triggers>\n'
+         f'{vind}    </Style>\n'
+         f'{vind}</Viewbox.Style>\n' + t[ve:])
+    if not CONVOY:
+        return t
     m = t.index('<!-- VCCC-NameTags: bright white -->')
     s0 = t.rindex('<local:FZTextBlock', 0, m)
     tag = t[s0:m]

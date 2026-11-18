@@ -528,6 +528,16 @@
                                         </local:FZMaterial>
                                     </Grid>
                                     <Viewbox StretchDirection="DownOnly" MaxWidth="520" Visibility="{Binding HideSeekShowIconOnly, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"> <!-- VCCC-NameTags: long names shrink to fit -->
+                                        <Viewbox.Style>
+                                            <Style TargetType="{x:Type Viewbox}">
+                                                <Setter Property="Opacity" Value="0.57"/> <!-- VCCC-NameTags: non-friends fainter -->
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsFriend}" Value="True">
+                                                        <Setter Property="Opacity" Value="1"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Viewbox.Style>
                                     <Grid>
                                         <!-- VCCC-NameTags: black outline (8 offset copies) -->
                                             <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
@@ -594,25 +604,8 @@
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
                                         </local:FZTextBlock>
-                                        <local:FZTextBlock
-                                                        Text="{Binding UserProfile.FormattedGamertag}"> <!-- VCCC-NameTags: white; convoy light purple; convoy non-friends silver -->
-                                                    <local:FZTextBlock.Style>
-                                                        <Style TargetType="{x:Type local:FZTextBlock}" BasedOn="{StaticResource A_Style_CarLabel_OpponentTag}">
-                                                            <Setter Property="Color" Value="#FFFFFFFF"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsInConvoy}" Value="True">
-                                                                    <Setter Property="Color" Value="#FFC9A6FF"/>
-                                                                </DataTrigger>
-                                                                <MultiDataTrigger>
-                                                                    <MultiDataTrigger.Conditions>
-                                                                        <Condition Binding="{Binding IsInConvoy}" Value="True"/>
-                                                                        <Condition Binding="{Binding IsFriend}" Value="False"/>
-                                                                    </MultiDataTrigger.Conditions>
-                                                                    <Setter Property="Color" Value="#FFA3AAB3"/>
-                                                                </MultiDataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </local:FZTextBlock.Style>
+                                        <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
+                                                        Text="{Binding UserProfile.FormattedGamertag}" Color="#FFFFFFFF"> <!-- VCCC-NameTags: bright white -->
                                             <local:FZTextBlock.Preset>
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
