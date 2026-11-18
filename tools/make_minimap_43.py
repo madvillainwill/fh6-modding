@@ -37,8 +37,12 @@ JOBS = [('UI_43base_short.zip', 'UI_43_zoom.zip', 'VCCC-Minimap'),
         ('UI_43basen_short_northup.zip', 'UI_43n_zoom_northup.zip', 'VCCC-Minimap-NorthUp')]
 BASE_CMD = 'python -I tools/make_minimap_31.py --height 660 --width 460 --tag 43base_short'
 MAP_H = 660             # map height (720 before LINK moved back above the map)
-HIST_GAP = 14          # chat messages: gap right of the map
-HIST_WIDTH = 360       # chat messages: box width
+HIST_LEFT = 7          # chat messages: inside the map, lined up with the chips' glass
+HIST_TOP = 66          # under the GPS chip (14,40)
+HIST_TOP_ROUTE = 98    # under the distance chip (14,70) while a route is set
+HIST_SCALE = 1.35      # LINK-sized text (user 2026-11-17)
+HIST_WIDTH = 320       # unscaled box width: 320 x 1.35 = 432, inside the 460 map
+HIST_GAP = 14          # LINK / CHAT option list: gap right of the map
 WIDTH = 460            # map width (36-42: 480; 43: 540 x 760, then 510 x 800); height 720
 STACK_LEFT = 14        # navi stack text inset; chip glass sits 7 in from the map edge, like the map from the screen
 LINK_TOP = 66          # LINK / CHAT chip row, under the GPS chip
@@ -415,8 +419,8 @@ def hud(t):
     i = _close(t, s, 'Decorator')
     t = t[:i] + '\n            <!-- VCCC 43: LINK / CHAT options open above the buttons, outside the map -->\n' + opts.rstrip('\n') + t[i:]
     # chat messages (history cards): out of the option box (which sits over the convoy list) to the right of the map,
-    # bottom level with the map's top edge, growing upward (user 2026-11-17: they overlapped the convoy list).
-    # Negative right margin: the grid adds no width, so the map block doesn't move.
+    # into the map's top-left under the GPS chip, growing downward, at LINK size (user 2026-11-17: they overlapped the
+    # convoy list; right of the map read as floating). Pushed below the distance chip while a route is set.
     o = t.index('<Grid x:Name="VCCC_Options"')
     oe = _close(t, o, 'Grid')
     h = t.index('<StackPanel x:Name="HistoryItems"', o)
@@ -427,15 +431,30 @@ def hud(t):
     he = t.index('\n', he) + 1
     hist = t[h:he]
     t = t[:h] + t[he:]
-    oe = _close(t, o, 'Grid')
-    oe = t.index('\n', oe) + 1
-    left = WIDTH + HIST_GAP
-    box = (f'            <!-- VCCC 43: chat messages right of the map, clear of the convoy list -->\n'
-           f'            <Grid x:Name="VCCC_History" Grid.Row="0" Width="{HIST_WIDTH}" HorizontalAlignment="Left" VerticalAlignment="Bottom" '
-           f'Margin="{left},0,{-(left + HIST_WIDTH)},0" ZPanel.ZIndex="7" IsHitTestVisible="False">\n'
+    hist = hist.replace('<StackPanel x:Name="HistoryItems" Style="{StaticResource A_Style_StackPanel_HistoryItems}" VerticalAlignment="Bottom">',
+                        '<StackPanel x:Name="HistoryItems" Style="{StaticResource A_Style_StackPanel_HistoryItems}" VerticalAlignment="Top">', 1)
+    if 'VerticalAlignment="Top">' not in hist:
+        raise SystemExit('history alignment not found')
+    se = _close(t, t.index('<Grid x:Name="VCCC_Status"'), 'Grid')
+    se = t.index('\n', se) + 1
+    I = ' ' * 16
+    box = (f'{I}<!-- VCCC 43: chat messages top-left of the map under the GPS chip, LINK size -->\n'
+           f'{I}<Grid x:Name="VCCC_History" Grid.Column="0" Grid.Row="1" Width="{HIST_WIDTH}" HorizontalAlignment="Left" VerticalAlignment="Top" '
+           f'ZPanel.ZIndex="6" IsHitTestVisible="False" RenderTransformOrigin="0,0">\n'
+           f'{I}    <Grid.RenderTransform><ScaleTransform ScaleX="{HIST_SCALE:g}" ScaleY="{HIST_SCALE:g}"/></Grid.RenderTransform>\n'
+           f'{I}    <Grid.Style>\n'
+           f'{I}        <Style TargetType="{{x:Type Grid}}">\n'
+           f'{I}            <Setter Property="Margin" Value="{HIST_LEFT},{HIST_TOP},0,0"/>\n'
+           f'{I}            <Style.Triggers>\n'
+           f'{I}                <DataTrigger Binding="{{Binding CanShowDestination}}" Value="True">\n'
+           f'{I}                    <Setter Property="Margin" Value="{HIST_LEFT},{HIST_TOP_ROUTE},0,0"/>\n'
+           f'{I}                </DataTrigger>\n'
+           f'{I}            </Style.Triggers>\n'
+           f'{I}        </Style>\n'
+           f'{I}    </Grid.Style>\n'
            + hist +
-           '            </Grid>\n')
-    t = t[:oe] + box + t[oe:]
+           f'{I}</Grid>\n')
+    t = t[:se] + box + t[se:]
     # glow round the map frame while the ForzaLink menu is open (with the chase)
     c = t.index('<Grid x:Name="VCCC_Chase"')
     c = t.index('>', c) + 1
