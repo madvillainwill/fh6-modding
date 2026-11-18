@@ -2419,16 +2419,6 @@
         </Decorator>
         <!-- vibeLiNK telemetry: slim white cluster above the speedo, shown with the General telemetry page (tools\make_telemetry.py) -->
         <Grid x:Name="VCCC_TeleCluster" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,30,330" IsHitTestVisible="False" Opacity="{Binding Opacity, ElementName=GeneralPanel}">
-            <Grid Margin="-8">
-                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Left" Width="14" Height="2" Color="#FFFFFFFF"/>
-                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Left" Width="2" Height="14" Color="#FFFFFFFF"/>
-                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Right" Width="14" Height="2" Color="#FFFFFFFF"/>
-                <local:FZMaterial VerticalAlignment="Top" HorizontalAlignment="Right" Width="2" Height="14" Color="#FFFFFFFF"/>
-                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="14" Height="2" Color="#FFFFFFFF"/>
-                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="2" Height="14" Color="#FFFFFFFF"/>
-                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="14" Height="2" Color="#FFFFFFFF"/>
-                <local:FZMaterial VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="2" Height="14" Color="#FFFFFFFF"/>
-            </Grid>
             <StackPanel Margin="6">
                 <Grid HorizontalAlignment="Center">
                     <Grid.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.LayoutTransform>

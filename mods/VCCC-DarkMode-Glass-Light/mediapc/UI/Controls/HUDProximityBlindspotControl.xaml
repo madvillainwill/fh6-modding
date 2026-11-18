@@ -101,7 +101,7 @@
 
                                         <!-- VCCC radar: square dark glass like the GPS, white corner brackets, faint rings (tools\make_radar.py) -->
                                         <Grid x:Name="VCCC_RadarPanel" Width="{StaticResource A_Radar_Size}" Height="{StaticResource A_Radar_Size}" IsHitTestVisible="False">
-                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarSquare}" Color="#8A050508"/> <!-- see-through (E6 -> B8 -> 8A) -->
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarSquare}" Color="#45050508"/> <!-- see-through (E6 -> B8 -> 8A -> 45) -->
                                             <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>
                                             <!-- VCCC radar: sweep, a faint line turning round the centre every 3 s, with a dimmer trail -->
                                             <Grid Style="{StaticResource VCCC_Style_RadarSweep}" RenderTransformOrigin="0.5,0.5">

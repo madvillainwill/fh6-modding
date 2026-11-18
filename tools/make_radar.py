@@ -35,7 +35,7 @@ DARKMODE = os.path.join(ROOT, 'mods', 'VCCC-DarkMode')
 BLIND = 'Controls/HUDProximityBlindspotControl.xaml'
 PINK = 'FF2BD6'
 MARK = 'VCCC radar'
-SCALE = 1.35   # whole radar incl. car icons (user 2026-11-17: easier to see cars closing in while drifting)
+SCALE = 1.69   # whole radar incl. car icons (1.35, then 25% bigger: user 2026-11-17)
 
 # car-type and blindspot colours (Global_Theme_Default.xaml); {A} = the accent
 THEME = {
@@ -67,7 +67,7 @@ def panel(accent):
     return (f'{S}<!-- {MARK}: square dark glass like the GPS, white corner brackets, faint rings (tools\\make_radar.py) -->\n'
             f'{S}<Grid x:Name="VCCC_RadarPanel" Width="{{StaticResource A_Radar_Size}}" Height="{{StaticResource A_Radar_Size}}"'
             f' IsHitTestVisible="False">\n'
-            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarSquare}}" Color="#8A050508"/> <!-- see-through (E6 -> B8 -> 8A) -->\n'
+            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarSquare}}" Color="#45050508"/> <!-- see-through (E6 -> B8 -> 8A -> 45) -->\n'
             f'{S}    <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/Full_Radar_V1.png" Stretch="Uniform" Color="#33FFFFFF" Margin="8"/>\n'
             f'{S}    <!-- {MARK}: sweep, a faint line turning round the centre every 3 s, with a dimmer trail -->\n'
             f'{S}    <Grid Style="{{StaticResource VCCC_Style_RadarSweep}}" RenderTransformOrigin="0.5,0.5">\n'
@@ -163,7 +163,7 @@ def theme(accent):
     return fn
 
 
-def apply(mod, accent=PINK, left=955, bottom=-7, stock=None):
+def apply(mod, accent=PINK, left=1067, bottom=-13, stock=None):
     ui = os.path.join(mod, 'mediapc', 'UI')
     if stock is None:
         stock = zipfile.ZipFile(os.path.join(find_game(None), 'media', 'UI.zip')).read(BLIND)
@@ -174,8 +174,8 @@ def apply(mod, accent=PINK, left=955, bottom=-7, stock=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--left", type=int, default=955, help="dock margin, HUD units. Measured: the scaled radar lands at dock + (-469, +16). 993 = radar left 524 (map 7..517 + the same 7 gap), bottom 7 like the map")
-    ap.add_argument("--bottom", type=int, default=-7, help="dock margin, HUD units: -9 puts the scaled radar bottom at 7, level with the map")
+    ap.add_argument("--left", type=int, default=1067, help="dock margin, HUD units. Measured: the scaled radar lands at dock + (-469, +16). 993 = radar left 524 (map 7..517 + the same 7 gap), bottom 7 like the map")
+    ap.add_argument("--bottom", type=int, default=-13, help="dock margin, HUD units: -9 puts the scaled radar bottom at 7, level with the map")
     a = ap.parse_args()
     apply(DARKMODE, PINK, a.left, a.bottom)
     print(f'radar: docked at {a.left},{a.bottom}; square GPS-style panel; colours set (VCCC-DarkMode)')

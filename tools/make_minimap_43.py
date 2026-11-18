@@ -40,6 +40,8 @@ STACK_LEFT = 14        # navi stack text inset; chip glass sits 7 in from the ma
 LINK_TOP = 66          # LINK / CHAT chip row, under the GPS chip
 LINK_SCALE = 0.8      # LINK / CHAT buttons (41 -> ~33 tall)
 LINK_WIDTH = 340       # unscaled row width (CHAT 170 + LINK); ~204 on screen
+ELEVATION = 45         # camera tilt (stock 60): more perspective, a more 3D look (the map art itself is flat)
+YOU_SIZE = 0.6         # your arrow (and friends' arrows, 75% of it) smaller: user found it way too big
 GLASS = '#D8050508'    # map glass 10% more see-through than 41's #F0 (user 2026-11-17)
 OTHER_DOT = 0.19       # other players' grey dot vs the stock dot (was 0.25)
 TRAFFIC = False        # traffic dots: the game doesn't send civilian traffic to the map (tested 2026-11-17)
@@ -47,7 +49,7 @@ DIST = (260, 520)    # 50% closer than 520 (user 2026-11-17), and 2x out at spee
 MAP_OPACITY = 0.4     # the whole map 60% see-through (a centre-to-edge fade isn't possible: no opacity masks)
 #    # closer (user 2026-11-17: 700 still looked far out; the 75 mph zoom never kicked in at drift speeds)
 SPEED = (33.5, 56)    # m/s: stays at the close view up to 75 mph (tandems), fully out by ~125 mph
-COMP = 700 / 260     # player icons shrink with a closer camera; scale them back to build 39 size
+COMP = 1.1           # player icon size multiplier (700/260 made them huge: icons do not shrink with a closer camera, seen in game 2026-11-17)
 BOOT_END = 2.40       # the boot screen is gone by then (make_minimap_38.py)
 LINES = [('VCCC_Style_ChipFirmware', 'VIBEPLAY FIRMWARE V1.3'), ('VCCC_Style_ChipBluetooth', 'BLUETOOTH ACTIVE'),
          ('VCCC_Style_ChipGps', 'GPS SIGNAL FOUND')]
@@ -234,6 +236,8 @@ def hud(t):
     new = (f'<Grid Margin="7,0,0,0" VerticalAlignment="Center"> <!-- VCCC 43: boot line, ends on GPS SIGNAL FOUND -->\n'
            f'{tb}{S}</Grid>')
     t = _once(t, old, new, 'chip text')
+    for k in ('MinElevation', 'MaxElevation'):
+        t = _once(t, f'A_Double_MiniMap_{k}">60<', f'A_Double_MiniMap_{k}">{ELEVATION}<', 'elevation ' + k)
     t = _once(t, '<Grid Opacity="0.7"> <!-- VCCC 30: the map is a little see-through -->',
               f'<Grid Opacity="{MAP_OPACITY:g}"> <!-- VCCC 43: the map {round((1 - MAP_OPACITY) * 100)}% see-through (30: 0.7) -->', 'map opacity')
 
@@ -390,17 +394,51 @@ TRAFFIC_GROUP = '''    <Group name="vehicle_vccc_traffic"> <!-- VCCC 43: traffic
 '''
 
 
+MAIN_VEH = 'MapProfiles/MapIncludes/MapIncludeMainVehicles.xml'
+MAIN_ARROW = 0.6       # world-map player arrow vs the stock badge size
+
+
+def main_vehicles(t):
+    """World / pause map: other players drawn as the same white dart as the minimap (VCCC-CarArrow's sprite, turned to
+    each car's heading) instead of the big coloured player badges; the badge's icon on top is hidden."""
+    i = t.index('<Group name="vehicle_player_remote_pg_main_map">')
+    j = t.index('</Group>', i)
+    g = t[i:j]
+    bg_s = g.index('<Symbolizer name="background"')
+    bg_e = g.index('</Symbolizer>', bg_s)
+    bg = g[bg_s:bg_e]
+    for old, new in (('<TransformScale value="~scale" factor="1" />',
+                      f'<TransformScale value="~scale" factor="1" /><TransformScale value="{MAIN_ARROW:g}" factor="1" /> <!-- VCCC 43: arrow size -->'),
+                     ('<TransformViewOrientation />', '<TransformIconOrientation order="150" /> <!-- VCCC 43: turns with the car -->'),
+                     ('<AtlasPos resource_key="remote_player_pg_background_pos" />', '<AtlasPos resource_key="pos_local_player" /> <!-- VCCC 43: the dart sprite -->'),
+                     ('<AtlasSlots resource_key="minimap_vehicle_atlas_4x4" />', '<AtlasSlots resource_key="atlas_4x4" />'),
+                     ('<Texture resource_key="minimap_vehicle_atlas_texture" />', '<Texture resource_key="atlas_texture" />'),
+                     ('<ColourPrimary resource_key="remote_player_pg_background_color" />',
+                      '<ColourPrimary r="255" g="255" b="255" a="255" /><ColourSecondary r="255" g="255" b="255" a="255" /> <!-- VCCC 43: white -->')):
+        if bg.count(old) != 1:
+            raise SystemExit(f'world map arrow: expected once, found {bg.count(old)}: {old}')
+        bg = bg.replace(old, new)
+    g = g[:bg_s] + bg + g[bg_e:]
+    old = '<ColourPrimary resource_key="remote_player_pg_foreground_color" />'
+    if g.count(old) != 1:
+        raise SystemExit('world map badge icon colour not found')
+    g = g.replace(old, '<ColourPrimary r="0" g="0" b="0" a="0" /> <!-- VCCC 43: badge icon hidden -->')
+    return t[:i] + g + t[j:]
+
+
 def main():
     configure()
     m35.YOU, m35.FRIEND, m35.OTHER = m37.YOU * COMP, 0.4 * COMP, OTHER_DOT * COMP
     m37.YOU = m37.YOU * COMP
+    m37.YOU = m37.YOU * YOU_SIZE
+    m35.YOU = m35.YOU * YOU_SIZE
     m37.FRIEND_ARROW = m37.YOU * 0.75
     os.makedirs(W, exist_ok=True)
     for src, dst, mod in JOBS:
         os.makedirs(os.path.join(ROOT, 'mods', mod, 'mediapc'), exist_ok=True)
         zf = os.path.join(B, src)
         args = []
-        for entry, fn in [(m34.ENTRY, hud), (m34.VEH, vehicles), (m41.BRIO, m41.brio)]:
+        for entry, fn in [(m34.ENTRY, hud), (m34.VEH, vehicles), (MAIN_VEH, main_vehicles), (m41.BRIO, m41.brio)]:
             p = os.path.join(W, dst + '__' + entry.split('/')[-1])
             open(p, 'wb').write(m34.rewrite(zf, entry, fn))
             args.append(f'{entry}={p}')

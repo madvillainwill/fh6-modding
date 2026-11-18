@@ -61,11 +61,13 @@ def main():
     m43.configure()
     m35.YOU, m35.FRIEND, m35.OTHER = m37.YOU * m43.COMP, 0.4 * m43.COMP, m43.OTHER_DOT * m43.COMP
     m37.YOU = m37.YOU * m43.COMP
+    m37.YOU = m37.YOU * m43.YOU_SIZE
+    m35.YOU = m35.YOU * m43.YOU_SIZE
     m37.FRIEND_ARROW = m37.YOU * 0.75
     os.makedirs(W, exist_ok=True)
     zf = os.path.join(B, SRC)
     args = []
-    for entry, fn in [(m34.ENTRY, m43.hud), (m34.VEH, vehicles), (m41.BRIO, m41.brio)]:   # 42: stock undiscovered roads
+    for entry, fn in [(m34.ENTRY, m43.hud), (m34.VEH, vehicles), (m43.MAIN_VEH, m43.main_vehicles), (m41.BRIO, m41.brio)]:   # 42: stock undiscovered roads
         p = os.path.join(W, entry.split('/')[-1])
         open(p, 'wb').write(m34.rewrite(zf, entry, fn))
         args.append(f'{entry}={p}')

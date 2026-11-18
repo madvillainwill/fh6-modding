@@ -18,7 +18,7 @@ the car's heading; TransformIconOrientation does the turning.
 --preview DIR writes car_<size>.png there (needs ffmpeg): the re-encoded cell decoded
 again and tinted white, black and neon pink over a map-ish green.
 
-python -I tools/make_car_arrow.py [--shape dart|arrow|car] [--preview work/cararrow]
+python -I tools/make_car_arrow.py [--shape chevron|dart|arrow|car] [--preview work/cararrow]
 """
 import os
 import struct
@@ -102,6 +102,22 @@ def draw_arrow(size):
     return finish(rgb, a, size)
 
 
+def draw_chevron(size):
+    """A thin ^ chevron, nose up: two slim strokes meeting in a sharp point, white at the tip fading to silver at the
+    arm ends, hairline black edge. Crisp like the convoy snake line (user, 2026-11-17)."""
+    n = size * SS
+    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
+    tip, tail = 0.08, 0.86
+    chev = sd_polygon(x, y, [(0.5, tip), (0.78, tail - 0.02), (0.70, tail + 0.03), (0.5, 0.36), (0.30, tail + 0.03), (0.22, tail - 0.02)])
+    t = np.clip((y - tip) / (tail - tip), 0, 1)[..., None]
+    white, silver = np.array([255.0, 255.0, 255.0]), np.array([150.0, 156.0, 164.0])
+    rgb = np.zeros((n, n, 3))
+    fill = chev < 0
+    rgb[fill] = (white * (1 - t) + silver * t)[fill]
+    a = (chev < 0.016).astype(float)                 # hairline black edge + fill
+    return finish(rgb, a, size)
+
+
 def draw_dart(size):
     """A thin dart, nose up: white at the tip fading to dark silver at the tail, thin black outline.
     Easy to read heading at a glance (user, 2026-11-17). The game multiplies it by the tint, so a white tint
@@ -180,8 +196,8 @@ def splice(sheet, cell, size):
 
 def main():
     prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
-    shape = sys.argv[sys.argv.index('--shape') + 1] if '--shape' in sys.argv else 'dart'
-    drawer = {'dart': draw_dart, 'arrow': draw_arrow, 'car': draw}[shape]
+    shape = sys.argv[sys.argv.index('--shape') + 1] if '--shape' in sys.argv else 'chevron'
+    drawer = {'chevron': draw_chevron, 'dart': draw_dart, 'arrow': draw_arrow, 'car': draw}[shape]
     for zpath, rel, size in SHEETS:
         stock = zipfile.ZipFile(zpath).read(ENTRY)
         cell = drawer(size)

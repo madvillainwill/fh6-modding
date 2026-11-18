@@ -7,7 +7,7 @@ the steering angle as a number. So:
 - boost as big white digits (the game's own text, unit included); an analog needle isn't possible from text;
 - the steering indicator: the game's range arc and pointer, both white, turning with the wheel (its own converter);
 - throttle / brake / clutch / handbrake as small values with one-letter keys (T B C H).
-White on nothing (no panel), thin corner brackets like the speedo, black-edged text. Shows exactly when the game's
+White on nothing (no panel, no brackets), black-edged text. Shows exactly when the game's
 General telemetry page does (it follows that panel's opacity), bottom right above the speedo. The stock General
 panel is hidden; the other telemetry pages (friction, suspension, tyres...) are untouched.
 
@@ -35,7 +35,6 @@ def cluster(right, bottom):
     return (f'{S}<!-- {MARK}: slim white cluster above the speedo, shown with the General telemetry page (tools\\make_telemetry.py) -->\n'
             f'{S}<Grid x:Name="VCCC_TeleCluster" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,{right},{bottom}" '
             f'IsHitTestVisible="False" Opacity="{{Binding Opacity, ElementName=GeneralPanel}}">\n'
-            f'{S}    <Grid Margin="-8">\n{br}{S}    </Grid>\n'
             f'{S}    <StackPanel Margin="6">\n'
             f'{S}        <Grid HorizontalAlignment="Center">\n'
             f'{S}            <Grid.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.LayoutTransform>\n'

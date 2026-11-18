@@ -3,7 +3,7 @@ Controls/HUDSpeedometerControl.xaml, built from the current stock file.
 
 The dial's arc, ticks and needle come from the game's own gauge / needle renderers (FZMaterialPresetAnalogGauge /
 AnalogNeedle: drawn in code), so those keep their shape. Around and on them:
-- no background (user: transparent), just the radar's white corner brackets, no label;
+- no background, no brackets, no label (user 2026-11-17): just the dial;
 - the dial itself a little see-through (Opacity 0.85);
 - redline numbers silver instead of pink, and pink only while the needle lights them (the game's "lit" state),
   in line with the pink-only-when-it-moves rule.
@@ -33,7 +33,6 @@ def panel():
     return (f'{S}<!-- vibeLiNK speedo: dark glass, white corner brackets, flat SPEED tag (tools\\make_speedo.py) -->\n'
             f'{S}<Grid IsHitTestVisible="False" Margin="-6,-6,-6,-3">\n'
             f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_SpeedoSquare}}" Color="{GLASS}"/>\n'
-            f'{S}    <Grid Margin="-2">\n{br}{S}    </Grid>\n'
             f'{S}</Grid>\n')
 
 
