@@ -138,6 +138,11 @@ def main():
                        lambda m: sp, t, flags=re.S)
         if n != 1:
             raise SystemExit(f'speedometer: found {n}')
+        # the spinning skill token / multiplier above the score sat over the skill feed: hidden (user 2026-11-17)
+        tok = '<local:HUDSkillTokenControl HUDData.Type="HUDStatusSkillToken" Visibility="Collapsed"/> <!-- VCCC layout: skill token hidden -->'
+        t, n = re.subn(r'<local:HUDSkillTokenControl HUDData\.Type="HUDStatusSkillToken"[^>]*/>(?: <!-- VCCC layout: skill token hidden -->)?', lambda m: tok, t)
+        if n != 1:
+            raise SystemExit(f'skill token: found {n}')
         # the map's SIGNAL RECALIBRATING screen only runs while the car stands still: hand it the speedo's
         # SpeedLessOrEqualOne flag (the map's own data has no speed); read in HUDAnnaControl via BindingProxy.A
         anna = ('<local:HUDAnnaControl HUDData.Type="HUDStatusAnna" local:BindingProxy.A="{Binding DataContext.SpeedLessOrEqualOne, '
