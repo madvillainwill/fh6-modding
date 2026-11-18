@@ -251,13 +251,26 @@ def vehicles(t):
     # traffic as tiny black dots: the game tags open-world AI cars is_in_world_car and stock hides them on purpose
     # (vehicle_festival_ai_local has NotFilter is_in_world_car). This group draws exactly those, under the players.
     # Whether that covers civilian traffic or only roaming drivatars only shows in game; if nothing is sent, nothing draws.
-    group = TRAFFIC_GROUP.replace('{SIZE}', f'{TRAFFIC_SIZE * COMP:g}')
+    group = (TRAFFIC_GROUP.replace('{SIZE}', f'{TRAFFIC_SIZE * COMP:g}')
+             .replace('{RIM}', f'{TRAFFIC_SIZE * TRAFFIC_RIM * COMP:g}'))
     return _once(t, '    <Group name="vehicle_player_remote_plain">', group + '    <Group name="vehicle_player_remote_plain">', 'traffic group')
 
 
-TRAFFIC_SIZE = 0.18    # vs the stock 2x2 dot (other players: 0.25)
-TRAFFIC_GROUP = '''    <Group name="vehicle_vccc_traffic"> <!-- VCCC 43: traffic / open-world AI as tiny black dots -->
-        <Symbolizer type="icon" sort_order="150" sort_group="vehicle">
+TRAFFIC_SIZE = 0.14    # black core vs the stock 2x2 dot; with its rim ~0.19, still under other players' 0.25
+TRAFFIC_RIM = 1.35     # thin white edge: a white dot this much bigger, drawn just underneath
+TRAFFIC_GROUP = '''    <Group name="vehicle_vccc_traffic"> <!-- VCCC 43: traffic / open-world AI as tiny black dots with a thin white edge -->
+        <Symbolizer type="icon" sort_order="149" sort_group="vehicle"> <!-- VCCC 43: thin white edge -->
+            <TransformScale order="100" resource_key="all_sunrise_dynamic_size_2x2" />
+            <TransformScale order="101" value="{RIM}" factor="1" />
+            <TransformViewOrientation />
+            <TransformIconPosition order="10000"/>
+            <AtlasSlots resource_key="atlas_2x2" />
+            <AtlasPos resource_key="pos_remote_player_default" />
+            <Texture resource_key="atlas_texture" />
+            <ColourPrimary r="255" g="255" b="255" a="230" />
+            <ColourSecondary r="255" g="255" b="255" a="230" />
+        </Symbolizer>
+        <Symbolizer type="icon" sort_order="150" sort_group="vehicle"> <!-- VCCC 43: black core -->
             <TransformScale order="100" resource_key="all_sunrise_dynamic_size_2x2" />
             <TransformScale order="101" value="{SIZE}" factor="1" />
             <TransformViewOrientation />
