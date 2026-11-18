@@ -386,7 +386,7 @@
                     <StackPanel Orientation="Vertical">
                         <local:FZTextBlock Text="VIBECHECK TIP" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.12" Color="#FFFF2BD6" Margin="0,0,0,8"/>
                         <Grid>
-                            <local:FZTextBlock Text="Friends are white arrows on the minimap; everyone else is a white dot." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                            <local:FZTextBlock Text="Friends are white arrows on the minimap; other players are small grey dots." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
                                 <local:FZTextBlock.Style>
                                     <Style TargetType="{x:Type local:FZTextBlock}">
                                         <Style.Triggers>
@@ -429,7 +429,7 @@
                                     </Style>
                                 </local:FZTextBlock.Style>
                             </local:FZTextBlock>
-                            <local:FZTextBlock Text="Set a waypoint: the distance shows top-left on the map, under the GPS chip." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                            <local:FZTextBlock Text="Set a waypoint: the distance shows top-left on the map, under the LINK chip." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
                                 <local:FZTextBlock.Style>
                                     <Style TargetType="{x:Type local:FZTextBlock}">
                                         <Style.Triggers>
@@ -451,7 +451,7 @@
                                     </Style>
                                 </local:FZTextBlock.Style>
                             </local:FZTextBlock>
-                            <local:FZTextBlock Text="Chat and ForzaLink options open top-left on the map, under the GPS chip." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                            <local:FZTextBlock Text="Chat and ForzaLink options open top-left on the map, under the LINK chip." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
                                 <local:FZTextBlock.Style>
                                     <Style TargetType="{x:Type local:FZTextBlock}">
                                         <Style.Triggers>

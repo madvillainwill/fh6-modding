@@ -122,10 +122,10 @@
   },
   "tip_label": "DICA VIBECHECK",
   "tips": [
-    "Amigos são setas brancas no minimapa; o resto são pontos brancos.",
+    "Amigos são setas brancas no minimapa; os outros jogadores são pontinhos cinza.",
     "O mapa fica próximo até 75 mph para os tandems e só se afasta acima disso.",
-    "Marque um destino: a distância aparece no canto superior esquerdo, sob o GPS.",
-    "Chat e ForzaLink abrem no canto superior esquerdo do mapa, sob o GPS.",
+    "Marque um destino: a distância aparece no canto superior esquerdo, sob o LINK.",
+    "Chat e ForzaLink abrem no canto superior esquerdo do mapa, sob o LINK.",
     "Ponha o radar de proximidade em Inferior direito (HUD) para encaixá-lo ao mapa.",
     "Jogo atualizado ou reparado? Abra o instalador e aperte F para repor os mods.",
     "Algo estranho? No instalador, K volta para a configuração estável.",

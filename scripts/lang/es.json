@@ -122,10 +122,10 @@
   },
   "tip_label": "CONSEJO VIBECHECK",
   "tips": [
-    "Tus amigos son flechas blancas en el minimapa; el resto, puntos blancos.",
+    "Tus amigos son flechas blancas en el minimapa; los demás jugadores, puntitos grises.",
     "El mapa se queda cerca hasta 75 mph para los tándems y solo se aleja por encima.",
-    "Marca un destino: la distancia sale arriba a la izquierda, bajo la etiqueta GPS.",
-    "El chat y ForzaLink se abren arriba a la izquierda del mapa, bajo la etiqueta GPS.",
+    "Marca un destino: la distancia sale arriba a la izquierda, bajo la etiqueta LINK.",
+    "El chat y ForzaLink se abren arriba a la izquierda del mapa, bajo la etiqueta LINK.",
     "Pon el radar de proximidad en Abajo a la derecha (ajustes del HUD) y se acopla al mapa.",
     "¿Juego actualizado o reparado? Abre el instalador y pulsa F para reponer los mods.",
     "¿Algo va raro? En el instalador, K vuelve a la configuración estable.",

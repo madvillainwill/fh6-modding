@@ -122,10 +122,10 @@
   },
   "tip_label": "CONSIGLIO VIBECHECK",
   "tips": [
-    "Gli amici sono frecce bianche sulla minimappa; tutti gli altri, punti bianchi.",
+    "Gli amici sono frecce bianche sulla minimappa; gli altri giocatori, piccoli punti grigi.",
     "Fino a 75 mph la mappa resta vicina per i tandem e si allontana solo oltre.",
-    "Imposta una destinazione: la distanza appare in alto a sinistra, sotto il GPS.",
-    "Chat e ForzaLink si aprono in alto a sinistra sulla mappa, sotto il GPS.",
+    "Imposta una destinazione: la distanza appare in alto a sinistra, sotto LINK.",
+    "Chat e ForzaLink si aprono in alto a sinistra sulla mappa, sotto LINK.",
     "Imposta il radar di prossimità su In basso a destra (HUD) per agganciarlo alla mappa.",
     "Gioco aggiornato o riparato? Apri l'installer e premi F per rimettere le mod.",
     "Qualcosa non va? Nell'installer, K torna al set affidabile.",

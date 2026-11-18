@@ -165,7 +165,7 @@ def theme(accent):
     return fn
 
 
-def apply(mod, accent=PINK, left=993, bottom=-9, stock=None):
+def apply(mod, accent=PINK, left=999, bottom=-6, stock=None):
     ui = os.path.join(mod, 'mediapc', 'UI')
     if stock is None:
         stock = zipfile.ZipFile(os.path.join(find_game(None), 'media', 'UI.zip')).read(BLIND)
@@ -176,8 +176,8 @@ def apply(mod, accent=PINK, left=993, bottom=-9, stock=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--left", type=int, default=993, help="dock margin, HUD units. Measured: the scaled radar lands at dock + (-469, +16). 993 = radar left 524 (map 7..517 + the same 7 gap), bottom 7 like the map")
-    ap.add_argument("--bottom", type=int, default=-9, help="dock margin, HUD units: -9 puts the scaled radar bottom at 7, level with the map")
+    ap.add_argument("--left", type=int, default=999, help="dock margin, HUD units. Measured: the scaled radar lands at dock + (-469, +16). 993 = radar left 524 (map 7..517 + the same 7 gap), bottom 7 like the map")
+    ap.add_argument("--bottom", type=int, default=-6, help="dock margin, HUD units: -9 puts the scaled radar bottom at 7, level with the map")
     a = ap.parse_args()
     apply(DARKMODE, PINK, a.left, a.bottom)
     print(f'radar: docked at {a.left},{a.bottom}; square GPS-style panel; colours set (VCCC-DarkMode)')

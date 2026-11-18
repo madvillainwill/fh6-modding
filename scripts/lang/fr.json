@@ -122,10 +122,10 @@
   },
   "tip_label": "ASTUCE VIBECHECK",
   "tips": [
-    "Vos amis sont des flèches blanches sur la minicarte ; les autres, des points blancs.",
+    "Vos amis sont des flèches blanches sur la minicarte ; les autres joueurs, de petits points gris.",
     "La carte reste proche jusqu'à 75 mph pour les tandems et ne recule qu'au-delà.",
-    "Placez un repère : la distance s'affiche en haut à gauche, sous le GPS.",
-    "Le chat et ForzaLink s'ouvrent en haut à gauche de la carte, sous le GPS.",
+    "Placez un repère : la distance s'affiche en haut à gauche, sous LINK.",
+    "Le chat et ForzaLink s'ouvrent en haut à gauche de la carte, sous LINK.",
     "Réglez le radar de proximité sur En bas à droite (HUD) pour l'accoler à la carte.",
     "Jeu mis à jour ou réparé ? Ouvrez l'installateur et appuyez sur F.",
     "Un souci ? Dans l'installateur, K revient à la configuration stable.",

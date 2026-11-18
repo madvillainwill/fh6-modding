@@ -31,10 +31,10 @@
 #>
 param(
     [string[]]$Tips = @(
-        'Friends are white arrows on the minimap; everyone else is a white dot.',
+        'Friends are white arrows on the minimap; other players are small grey dots.',
         'The map stays close up to 75 mph for tandems and only zooms out above that.',
-        'Set a waypoint: the distance shows top-left on the map, under the GPS chip.',
-        'Chat and ForzaLink options open top-left on the map, under the GPS chip.',
+        'Set a waypoint: the distance shows top-left on the map, under the LINK chip.',
+        'Chat and ForzaLink options open top-left on the map, under the LINK chip.',
         'Set Proximity Radar to Right Bottom in HUD settings to dock it next to the map.',
         'Game updated or repaired? Open the installer and press F to put the mods back.',
         'Something feels off? In the installer, K goes back to the known-good set.',

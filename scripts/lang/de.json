@@ -122,10 +122,10 @@
   },
   "tip_label": "VIBECHECK-TIPP",
   "tips": [
-    "Freunde sind weiße Pfeile auf der Minimap, alle anderen weiße Punkte.",
+    "Freunde sind weiße Pfeile auf der Minimap, andere Spieler kleine graue Punkte.",
     "Bis 75 mph bleibt die Karte nah für Tandems, erst darüber zoomt sie raus.",
-    "Wegpunkt gesetzt? Die Entfernung steht oben links unter dem GPS-Chip.",
-    "Chat und ForzaLink öffnen sich oben links in der Karte, unter dem GPS-Chip.",
+    "Wegpunkt gesetzt? Die Entfernung steht oben links unter dem LINK-Chip.",
+    "Chat und ForzaLink öffnen sich oben links in der Karte, unter dem LINK-Chip.",
     "Stell das Annäherungsradar im HUD auf Rechts unten, dann sitzt es neben der Karte.",
     "Spiel aktualisiert oder repariert? Installer öffnen und F drücken.",
     "Irgendwas komisch? Im Installer bringt dich K zum bewährten Set zurück.",
