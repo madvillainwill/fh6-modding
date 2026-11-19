@@ -6,7 +6,8 @@ in place (no decode / re-encode for almost every block, so the icons keep their 
 ship loose, overriding the zip entries one by one (the same way VCCC-CarArrow overrides the icon sheet).
 
 ForteMapIconSheet.swatchbin is left out: VCCC-CarArrow ships that file (its own arrow cell spliced in) and greys
-the rest of the sheet itself, so install CarArrow too for the main sheet. The payload is generated (~96 MB) and not
+the rest of the sheet itself, so install CarArrow too for the main sheet. SeeItDriveIt/CarPackCar.swatchbin is
+left out too: VCCC-Minimap-CarSprite owns it (its car sprite), and two mods can't ship the same file. The payload is generated (~96 MB) and not
 kept in Git; rerun after a game update.
 
 python -I tools/make_map_icons_mono.py
@@ -18,7 +19,6 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bc7  # noqa: E402
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import game_path  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +26,8 @@ TEX = game_path.media('UI', 'Textures')
 MOD = os.path.join(ROOT, 'mods', 'VCCC-MapIcons-Mono')
 ZIPS = [('data_bound', os.path.join(TEX, 'data_bound', 'Horizon_Map.zip')),
         (os.path.join('hires', 'data_bound'), os.path.join(TEX, 'hires', 'data_bound', 'Horizon_Map.zip'))]
-SKIP = {'icons/MapIcons/ForteMapIconSheet.swatchbin'}   # VCCC-CarArrow's file
+SKIP = {'icons/MapIcons/ForteMapIconSheet.swatchbin',            # VCCC-CarArrow's file
+        'icons/MapIcons/SeeItDriveIt/CarPackCar.swatchbin'}   # VCCC-Minimap-CarSprite's file (its car sprite)
 HEADER = 140
 
 
