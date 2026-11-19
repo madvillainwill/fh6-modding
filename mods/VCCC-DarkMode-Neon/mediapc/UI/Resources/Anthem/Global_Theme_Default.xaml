@@ -1,0 +1,735 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Double
+        x:Key="A_Double_PreRaceIntro_UnderlayOpacity">0.2</Double>
+    <Visibility
+        x:Key="A_Visibility_ShowForHighContrastOnly">Collapsed</Visibility>
+    <Boolean x:Key="H_UseBoldFontsForHigherContrast">False</Boolean>
+    <Color
+        x:Key="A_Color_HUDDropShadow">#3C000000</Color>
+    <DropShadowEffect
+        x:Key="A_DropShadowEffect_DefaultHud"
+        Color="{StaticResource A_Color_HUDDropShadow}"
+        BlurRadius="0"
+        ShadowDepth="2" />
+    <DropShadowEffect
+        x:Key="A_DropShadowEffect_SkillsHud"
+        Color="#3C000000"
+        BlurRadius="0"
+        ShadowDepth="2" />
+    <DropShadowEffect
+        x:Key="A_Effect_HighContrastModeDropShadow"
+        Color="#00000000"
+        BlurRadius="0"
+        ShadowDepth="0" />
+    <DropShadowEffect
+        x:Key="A_Effect_HighContrastModeDropShadow_Large"
+        Color="#00000000"
+        BlurRadius="0"
+        ShadowDepth="0" />
+    
+    <!-- Tab Bar Shadow -->
+    <Color x:Key="A_Color_Tab_Shadow_Start">#40000000</Color>
+    <Color x:Key="A_Color_Tab_Shadow_End">#00000000</Color>
+
+    <!--Accolades Colours Begin-->
+    <Color
+        x:Key="A_Color_MainFestival">#FFEA1E77</Color>
+    <Color
+        x:Key="A_Color_RoadRacing">#FF0090D5</Color>
+    <Color
+        x:Key="A_Color_DirtRacing">#FFFF7110</Color>
+    <Color
+        x:Key="A_Color_CrossCountry">#FF1CA352</Color>
+    <Color
+        x:Key="A_Color_StreetRacing">#FFB52DAE</Color>
+    <Color
+        x:Key="A_Color_PRStunts">#FFB20932</Color>
+    <Color
+        x:Key="A_Color_Skills">#FFFFDE39</Color>
+    <Color
+        x:Key="A_Color_CarCollection">#FF2B5995</Color>
+    <Color
+        x:Key="A_Color_Painting">#FF36BBCC</Color>
+    <Color
+        x:Key="A_Color_Photo">#FF36BBCC</Color>
+    <Color
+        x:Key="A_Color_Tuning">#FF36BBCC</Color>
+    <Color
+        x:Key="A_Color_EventLab">#FF49F2BA</Color>
+    <Color
+        x:Key="A_Color_Super7">#FF36BBCC</Color>
+    <Color
+        x:Key="A_Color_HorizonStories">#FFFBB800</Color>
+    <Color
+        x:Key="A_Color_Discoverables">#FF0090D5</Color>
+    <Color
+        x:Key="A_Color_FestivalPlaylist">#FFEA1E77</Color>
+    <Color
+        x:Key="A_Color_HallOfFame">#FF37276E</Color>
+    <Color
+        x:Key="A_Color_HorizonArcade">#FFEA1E77</Color>
+    <Color
+        x:Key="A_Color_HorizonOpen">#FFFFF200</Color>
+    <Color
+        x:Key="A_Color_HideSeek">#FF288CF8</Color>
+    <Color
+        x:Key="A_Color_HideSeek_Hider">#FFFF7300</Color>
+    <Color
+        x:Key="A_Color_HideSeek_Seeker">#FFFF00AA</Color>
+    <Color
+        x:Key="A_Color_HorizonTour">#FF00C66C</Color>
+    <Color
+        x:Key="A_Color_Rivals">#FF36BBCC</Color>
+    <Color
+        x:Key="A_Color_SpectrumAccolade">#FFEA1E77</Color>
+    <ColorAlias
+        x:Key="A_Color_AstraAccolade"
+        Color="{StaticResource A_Color_Astra_LightGreen}"/>
+    <Color
+        x:Key="A_Color_GenericAccolade">#FF3BBAC8</Color>
+    <!--Accolades Colours End-->
+
+    <Color x:Key="A_Color_MainOutpost">#FFFF188A</Color>
+    <Color x:Key="A_Color_RoadRacingOutpost">#FF1AA0EA</Color>
+    <Color x:Key="A_Color_DirtRacingOutpost">#FFFF5101</Color>
+    <Color x:Key="A_Color_CrossCountryOutpost">#FF2EC755</Color>
+    <Color x:Key="A_Color_PRStuntOutpost">#FFFF1A52</Color>
+    <Color x:Key="A_Color_StreetRacingOutpost">#FF9939E1</Color>
+
+    <ColorAlias
+        x:Key="H_Color_Background_Blue"
+        Color="{StaticResource H_Color_Primary_Blue}"/>
+    <ColorAlias
+        x:Key="H_Color_HighlightedItemBg"
+        Color="{StaticResource H_Color_Primary_Black}"/>
+    <ColorAlias x:Key="H_Color_StrokeHighlight_DefaultInner" Color="{StaticResource H_Color_Primary_Black}"/>
+    <ColorAlias x:Key="H_Color_StrokeHighlight_DefaultOuter" Color="{StaticResource H_Color_Primary_Green}"/>
+    <ColorAlias x:Key="H_Color_StrokeHighlight_ListInner" Color="{StaticResource H_Color_Primary_Green}"/>
+    <ColorAlias x:Key="H_Color_StrokeHighlight_ListOuter" Color="{StaticResource H_Color_Primary_Black}"/>
+    <Color
+        x:Key="A_Color_HighlightGradientA">#FFFF6214</Color>
+    <Color
+        x:Key="A_Color_HighlightGradientB">#FFFC0254</Color>
+    <Color
+        x:Key="A_Color_Rarity_Common">#1A1A1F</Color>
+    <Color
+        x:Key="A_Color_Rarity_Rare">#26262D</Color>
+    <Color
+        x:Key="A_Color_Rarity_Epic">#33333C</Color>
+    <Color
+        x:Key="A_Color_Rarity_Legendary">#40404B</Color>
+    <Color
+        x:Key="A_Color_HorizonEditionGradientA">#FFFF2BD6</Color>
+    <Color
+        x:Key="A_Color_HorizonEditionGradientB">#FF000000</Color>
+    <Color
+        x:Key="A_Color_SeasonalContentGradientA">#FF6214</Color>
+    <Color
+        x:Key="A_Color_SeasonalContentGradientB">#FC0254</Color>
+    <Color
+        x:Key="A_Color_HotWheelsRewardGradientA">#1099D6</Color>
+    <Color
+        x:Key="A_Color_HotWheelsRewardGradientB">#0059AA</Color>
+    <Color
+        x:Key="A_Color_HorizonEditionGradientA_Desaturated">#FF808080</Color>
+    <Color
+        x:Key="A_Color_HorizonEditionGradientB_Desaturated">#FFCCCCCC</Color>
+    <Color
+        x:Key="A_Color_TombolaBackgroundGradientA_Default">#EF8436</Color>
+    <Color
+        x:Key="A_Color_TombolaBackgroundGradientB_Default">#FD1CA6</Color>
+    <Color
+        x:Key="A_Color_TombolaBackgroundGradientA_Common">#8CC63F</Color>
+    <Color
+        x:Key="A_Color_TombolaBackgroundGradientB_Common">#CCFE05</Color>
+    <Color
+        x:Key="A_Color_TombolaBackgroundGradientA_Rare">#24A6F2</Color>
+    <Color
+        x:Key="A_Color_TombolaBackgroundGradientB_Rare">#4ECEEB</Color>
+    <Color
+        x:Key="A_Color_TombolaBackgroundGradientA_Epic">#9327CE</Color>
+    <Color
+        x:Key="A_Color_TombolaBackgroundGradientB_Epic">#D61EFF</Color>
+    <Color
+        x:Key="A_Color_TombolaBackgroundGradientA_Legendary">#FF8306</Color>
+    <Color
+        x:Key="A_Color_TombolaBackgroundGradientB_Legendary">#FFDB37</Color>
+    <Color
+        x:Key="A_Color_TombolaBackgroundGradientA_HorizonEdition">#DF39CF</Color>
+    <Color
+        x:Key="A_Color_TombolaBackgroundGradientB_HorizonEdition">#406FFF</Color>
+    <Color
+        x:Key="A_Color_TombolaPrizeBackgroundGradientA_Default">#FF69008B</Color>
+    <Color
+        x:Key="A_Color_TombolaPrizeBackgroundGradientB_Default">#FFFB0137</Color>
+    <Color
+        x:Key="A_Color_TombolaPrizeBackgroundGradientA_Common">#8CC63F</Color>
+    <Color
+        x:Key="A_Color_TombolaPrizeBackgroundGradientB_Common">#CCFE05</Color>
+    <Color
+        x:Key="A_Color_TombolaPrizeBackgroundGradientA_Rare">#24A6F2</Color>
+    <Color
+        x:Key="A_Color_TombolaPrizeBackgroundGradientB_Rare">#4ECEEB</Color>
+    <Color
+        x:Key="A_Color_TombolaPrizeBackgroundGradientA_Epic">#9327CE</Color>
+    <Color
+        x:Key="A_Color_TombolaPrizeBackgroundGradientB_Epic">#D61EFF</Color>
+    <Color
+        x:Key="A_Color_TombolaPrizeBackgroundGradientA_Legendary">#FF8306</Color>
+    <Color
+        x:Key="A_Color_TombolaPrizeBackgroundGradientB_Legendary">#FFDB37</Color>
+    <Color
+        x:Key="A_Color_TombolaPrizeBackgroundGradientA_HorizonEdition">#DF39CF</Color>
+    <Color
+        x:Key="A_Color_TombolaPrizeBackgroundGradientB_HorizonEdition">#406FFF</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_offline_currency">#00B592</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_asphalt_series">#0090D5</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_mixed_surface_series">#FF7110</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_cross_country_series">#1CA352</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_street_racing_series">#B52DAE</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_drag_racing">#E0346D</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_speed_series">#0080CE</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_extreme_series">#FF5500</Color>
+    <Color x:Key="PART_A_Color_ProgressionThread_rally_series">#FF5500</Color>
+    <Color x:Key="PART_A_Color_ProgressionThread_rally_cross_series">#FF5500</Color>
+    <Color x:Key="PART_A_Color_ProgressionThread_rally_boss_series">#FF5500</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_dirt_rally">#FF7110</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_mixed_rally">#FF7110</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_road_rally">#0090D5</Color>
+    <Color 
+    	x:Key="PART_A_Color_ProgressionThread_street_dirt_rally">#B52DAE</Color>
+    <Color 
+    	x:Key="PART_A_Color_ProgressionThread_street_mixed_rally">#B52DAE</Color>
+    <Color 
+    	x:Key="PART_A_Color_ProgressionThread_street_road_rally">#B52DAE</Color>
+    <Color 
+        x:Key="PART_A_Color_ProgressionThread_rally_boss_battle_road">#0090D5</Color>
+    <Color 
+        x:Key="PART_A_Color_ProgressionThread_rally_boss_battle_dirt">#FF7110</Color>
+    <Color 
+        x:Key="PART_A_Color_ProgressionThread_rally_boss_battle_street">#B52DAE</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_pr_stunt">#E50C0C</Color>
+    <ColorAlias
+        x:Key="PART_A_Color_ProgressionThread_drift_zones"
+        Color="{StaticResource PART_A_Color_ProgressionThread_pr_stunt}"/>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_painter">#A74BAA</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_tuner">#A74BAA</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_photo">#A74BAA</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_blueprint">#A74BAA</Color>
+    <ColorAlias
+        x:Key="PART_A_Color_ProgressionThread_speed_trap"
+        Color="{StaticResource PART_A_Color_ProgressionThread_pr_stunt}"/>
+    <ColorAlias
+        x:Key="PART_A_Color_ProgressionThread_speed_zone"
+        Color="{StaticResource PART_A_Color_ProgressionThread_pr_stunt}"/>
+    <ColorAlias
+        x:Key="PART_A_Color_ProgressionThread_danger_sign"
+        Color="{StaticResource PART_A_Color_ProgressionThread_pr_stunt}"/>
+    <ColorAlias
+        x:Key="PART_A_Color_ProgressionThread_trailblazer"
+        Color="{StaticResource PART_A_Color_ProgressionThread_pr_stunt}"/>
+    <ColorAlias
+        x:Key="PART_A_Color_ProgressionThread_drag_event"
+        Color="{StaticResource PART_A_Color_ProgressionThread_pr_stunt}"/>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_car_collector">#6449D6</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_discovery">#6449D6</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_rivals">#24DDD3</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_online_adventure_racing">#00E59E</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_online_adventure_drift">#00E59E</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_skills">#FFE600</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_horizon_stories">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_online_adventure_mixed">#00E59E</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_online_adventure_playground_games">#00E59E</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_online_life_playground_games">#ff4c00</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_streaming">#FF002050</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_horizon_story_1">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_hs_aaa_taxi">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_hs_stunt_driver">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_hs_worlds_fastest">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_hs_drift_club">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_hs_express_delivery">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_hs_extreme_upgrades">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_hs_lets_play">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_hs_the_car_files">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_hs_british_racing_green">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_hs_skill_streak">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_hs_drift_club_2">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_hs_hype_tour">#FFB000</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_online_adventure_custom">#00E59E</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_hs_story11">#FFB000</Color>
+    <Color 
+    	x:Key="PART_A_Color_ProgressionThread_eliminator">#FF2E97</Color>
+    <Color 
+    	x:Key="PART_A_Color_ProgressionThread_super_7">#331a70</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_GradientA_streaming">#17254E</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_GradientB_streaming">#08CDD2</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_BackgroundGradientA_rivals">#1E83A6</Color>
+    <Color 
+    	x:Key="PART_A_Color_ProgressionThread_BackgroundGradientA_super_7">#100247</Color>
+    <Color
+        x:Key="PART_A_Color_ProgressionThread_BackgroundGradientB_rivals">#128070</Color>
+    <Color
+    	x:Key="PART_A_Color_ProgressionThread_BackgroundGradientB_super_7">#391EBC</Color>
+    <Color
+        x:Key="A_Color_ScreenTitle_Text">#FF969696</Color>
+    <Color
+        x:Key="A_Color_TextMenu_Text_Default">#FFFFFFFF</Color>
+    <Color
+        x:Key="A_Color_Tile_Text">#FF969696</Color>
+    <Color 
+        x:Key="A_Color_Locked_Background_Grey">#FF969696</Color>
+    <Color
+        x:Key="A_Color_Tile_Title">#FF00B592</Color>
+    <Color
+        x:Key="A_Color_Tile_Text_OnDarkBg">#FF969696</Color>
+    <ColorAlias
+        x:Key="A_Color_ListItemText_Focused"
+        Color="{StaticResource H_Color_Primary_White}"/>
+    <ColorAlias
+        x:Key="A_Color_ButtonBar_Background"
+        Color="{StaticResource H_Color_Glass_Purple_20pc}"/>
+    <Color
+        x:Key="A_Color_DarkenedBar_Background">#33000000</Color>
+    <Color
+        x:Key="A_Color_Header_Background">#FF00B592</Color>
+    <Color
+        x:Key="A_Color_GlassPanel_NonInteractive">#26000000</Color>
+    <Color
+        x:Key="A_Color_GlassPanel_Interactive">#26FFFFFF</Color>
+    <Color
+        x:Key="A_Color_GlassPanel_TileMenu_NonInteractive">#32C8C8C8</Color>
+    <Color
+        x:Key="A_Color_Tile_TintedPanel">#BF050505</Color>
+    <Color
+        x:Key="A_Color_Tile_Background_Alternate">#FF00B592</Color>
+    <Color
+        x:Key="A_Color_DriverListRowText">#FF969696</Color>
+    <Color
+        x:Key="A_Color_Notification_BodyText">#FF000000</Color>
+    <Color
+        x:Key="A_Color_Notification_ActivationText">#FF000000</Color>
+    <Color
+        x:Key="A_Color_Notification_ConvoyText">#FF22B573</Color>
+    <Color
+        x:Key="A_Color_Notification_HideSeek">#FF0049FF</Color>
+    <Color
+        x:Key="A_Color_MapPinDescription">#969696</Color>
+    <Color
+        x:Key="A_Color_MapPinPlayer_ConvoyIcon_Background">#FF1CEA79</Color>
+    <Color
+        x:Key="A_Color_ForzaEvents_DailyChallenge_BackgroundBacking">#4D404040</Color>
+    <Color
+        x:Key="A_Color_ForzaEvents_ShopTile_Title">#FF00B592</Color>
+    <Color
+        x:Key="A_Color_ForzaEvents_ShopTile_SubTitle">#FF00B592</Color>
+    <Color
+        x:Key="A_Color_ForzaEvents_WeeklyChallenge_TimerNumbers">#FF00B592</Color>
+    <Color
+        x:Key="A_Color_ForzaEvents_CostBackground">#FF00B592</Color>
+    <Color
+        x:Key="A_Color_ForzaEvents_ItemDescription">#FF969696</Color>
+    <ColorAlias
+        x:Key="A_Color_GlassDescriptionContainer"
+        Color="{StaticResource H_Color_Glass_Purple_40pc}"/>
+    <Color
+        x:Key="A_Color_Notification_HighlightText">#FFFC108E</Color>
+    <Color
+        x:Key="A_Color_TextMenu_Panel_Header">#FF00B592</Color>
+    <ColorAlias
+        x:Key="A_Color_MessageCenter_Text"
+        Color="{StaticResource H_Color_Primary_Black}"/>
+    <Color
+        x:Key="A_Color_TombolaCarText">#FFFFFFFF</Color>
+    <Color
+        x:Key="A_Color_NotificationBadge_Text">#FFFFFFFF</Color>
+    <Color
+        x:Key="A_Color_StatsItem_Value">#FF00B592</Color>
+    <Color
+        x:Key="A_Color_ItemStatusBackground">#FF00B592</Color>
+    <Color
+        x:Key="A_Color_AuctionHouse_PillDetailText">#FF000000</Color>
+    <Color
+        x:Key="A_Color_Tile_Text_ExpansionTwo">#FF969696</Color>
+    <Color
+        x:Key="A_Color_AuctionHouse_BuyOutPrice">#FF00B18D</Color>
+    <Color
+        x:Key="A_Color_NotificationPopup_Highlight">#FFFC108E</Color>
+    <Color
+        x:Key="A_Color_ForzathonLive_Highlight">#EF3782</Color>
+    <Color
+        x:Key="A_Color_HUDAnna_CommandGlassPanel">#00000000</Color>
+    <Color 
+        x:Key="A_Color_OpponentLabel_LightweightBackground">#00AAAAAA</Color>
+    <Color 
+        x:Key="A_Color_OpponentLabel_FullBackground">#26000000</Color>
+    <Color
+        x:Key="A_Color_CurrencyValueContainer_Dark">#66000000</Color>
+    <Color
+        x:Key="A_Color_ItemStatusBackground_Alt">#FF969696</Color>
+    <Color
+        x:Key="A_Color_ItemStatusBackground_Sale">#FFFF3302</Color>
+    <Color
+        x:Key="A_Color_ForzathonWeeklyDescriptionPanelBacking">#80000000</Color>
+    <Color
+        x:Key="A_Color_RadarCarCloseness_Clear">#00000000</Color>
+    <Color
+        x:Key="A_Color_RadarCarCloseness_Close">#B3FFFFFF</Color>
+    <Color
+        x:Key="A_Color_RadarCarCloseness_ReallyClose">#FFFF2A2A</Color>
+    <Color
+        x:Key="A_Color_RadarCarType_Player">#FFFFFFFF</Color>
+    <Color
+        x:Key="A_Color_RadarCarType_Opponent">#FFA3AAB3</Color>
+    <Color
+        x:Key="A_Color_RadarCarType_Friendly">#FFFFFFFF</Color>
+    <Color
+        x:Key="A_Color_RadarCarType_Traffic">#FF5A6068</Color>
+    <Color x:Key="A_Color_VO_Default">#FFF200</Color>
+    <Color x:Key="A_Color_VO_Anna">#38E9FC</Color>
+    <Color x:Key="A_Color_VO_Narrator">#FFF200</Color>
+    <Color x:Key="A_Color_VO_Announcer">#FFDE39</Color>
+    <Color x:Key="A_Color_VO_Mei">#66FF99</Color>
+    <Color x:Key="A_Color_VO_Helena">#EF6100</Color>
+    <Color x:Key="A_Color_VO_Jordan">#14A6EC</Color>
+    <Color x:Key="A_Color_VO_Keiko">#9966FF</Color>
+    <Color x:Key="A_Color_VO_Yuji">#FF1A46</Color>
+    <Color x:Key="A_Color_VO_Midori">#D61A9C</Color>
+    <Color x:Key="A_Color_VO_Isamu">#19D858</Color>
+    <Color x:Key="A_Color_VO_Robert">#165EDB</Color>
+    <Color x:Key="A_Color_VO_Nico">#CC3333</Color>
+    <Color x:Key="A_Color_VO_PulseDJ">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_BassArenaDJ">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_BlockPartyDJ">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_XSDJ">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_HospitalDJ">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_GachaCityDJ">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_WaveDJ">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_SubPopDJ">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_OpusDJ">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_StreamerDJ">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_Announcer_Train">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_Announcer_Chopper">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_Announcer_Rocket">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_Bystander">#FFF200</Color>
+    <Color x:Key="A_Color_VO_BroadcastDirector">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_HorizonMinuteHost">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_BroadcastPresenter">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_HorizonTech">#FFF200</Color>
+    <Color x:Key="A_Color_VO_Commentator">#FFF200</Color>
+    <Color x:Key="A_Color_VO_Customer">#FFF200</Color>
+    <Color x:Key="A_Color_VO_ScottTyler">#59B54A</Color>
+    <Color x:Key="A_Color_VO_AmySimpson">#FFC533</Color>
+    <Color x:Key="A_Color_VO_Isabel">#FFBBFF</Color>
+    <Color x:Key="A_Color_VO_Darius">#FFBBFF</Color>
+    <Color x:Key="A_Color_VO_Warren">#BDCCD4</Color>
+    <Color x:Key="A_Color_VO_Ashley">#18C6A5</Color>
+    <Color x:Key="A_Color_VO_Keira">#0091E2</Color>
+    <Color x:Key="A_Color_VO_Hayley">#8B2BEF</Color>
+    <Color x:Key="A_Color_VO_Announcer_Touge">#CAFF02</Color>
+    <Color x:Key="A_Color_VO_LarryChen">#FF9611</Color>
+    <Color x:Key="A_Color_VO_FoodJobHelper">#FFF200</Color>
+    <Color x:Key="A_Color_VO_Pilot">#FFF200</Color>
+    <Color x:Key="A_Color_VO_ChaserZero">#38E9FC</Color>
+    <Color x:Key="A_Color_VO_RestaurantOwner">#FFF200</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier1">#F2F2F2</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier1_GradientB">#F2F2F2</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier2">#FFD900</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier2_GradientB">#FFF000</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier3">#FFA71E</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier3_GradientB">#FF8212</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier4">#7FFC08</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier4_GradientB">#CAFF02</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier5">#41FFDB</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier5_GradientB">#41FFDB</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier6">#3182F7</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier6_GradientB">#13BAF6</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier7">#B732FD</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier7_GradientB">#A65AFB</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier8">#DB1514</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier8_GradientB">#DB1514</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier9">#FF42A7</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier9_GradientB">#FF487C</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier10">#DD4236</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier10_GradientB">#DD4236</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier11">#97A8BA</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier11_GradientB">#97A8BA</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier12">#1A1A1A</Color>
+    <Color x:Key="A_Color_PlayerLevel_Background_Tier12_GradientB">#4D4D4D</Color>
+    <Color x:Key="A_Color_PlayerLevel_ReadableOnBackground_Tier1">#333333</Color>
+    <Color x:Key="A_Color_PlayerLevel_ReadableOnBackground_Tier2">#000000</Color>
+    <Color x:Key="A_Color_PlayerLevel_ReadableOnBackground_Tier3">#000000</Color>
+    <Color x:Key="A_Color_PlayerLevel_ReadableOnBackground_Tier4">#000000</Color>
+    <Color x:Key="A_Color_PlayerLevel_ReadableOnBackground_Tier5">#333333</Color>
+    <Color x:Key="A_Color_PlayerLevel_ReadableOnBackground_Tier6">#000000</Color>
+    <Color x:Key="A_Color_PlayerLevel_ReadableOnBackground_Tier7">#000000</Color>
+    <Color x:Key="A_Color_PlayerLevel_ReadableOnBackground_Tier8">#FFFFFF</Color>
+    <Color x:Key="A_Color_PlayerLevel_ReadableOnBackground_Tier9">#000000</Color>
+    <Color x:Key="A_Color_PlayerLevel_ReadableOnBackground_Tier10">#1C1C1C</Color>
+    <Color x:Key="A_Color_PlayerLevel_ReadableOnBackground_Tier11">#1C1C1C</Color>
+    <Color x:Key="A_Color_PlayerLevel_ReadableOnBackground_Tier12">#000000</Color>
+
+    <Color 
+    	x:Key="A_Color_Eliminator">#FFEA1E77</Color>
+    <Color 
+    	x:Key="A_Color_HUD_Glass_Eliminator">#40130551</Color>
+    <Color 
+    	x:Key="A_Color_Eliminator_GradientA">#FFFF1A9E</Color>
+    <Color 
+    	x:Key="A_Color_Eliminator_GradientB">#FFFC0254</Color>
+
+    <!-- Eliminator Rarity Gradient Colours -->
+    <Color 
+    	x:Key="A_Color_EliminatorCarGrade_Tier1_GradientA">#FF12D833</Color>
+    <Color 
+    	x:Key="A_Color_EliminatorCarGrade_Tier1_GradientB">#FF469C32</Color>
+    <Color 
+    	x:Key="A_Color_EliminatorCarGrade_Tier2_GradientA">#FF33CFFF</Color>
+    <Color 
+    	x:Key="A_Color_EliminatorCarGrade_Tier2_GradientB">#FF2C84E5</Color>
+    <Color 
+    	x:Key="A_Color_EliminatorCarGrade_Tier3_GradientA">#FFBB39FF</Color>
+    <Color 
+    	x:Key="A_Color_EliminatorCarGrade_Tier3_GradientB">#FF8900E6</Color>
+    <Color 
+    	x:Key="A_Color_EliminatorCarGrade_Tier4_GradientA">#FFFFD62C</Color>
+    <Color 
+    	x:Key="A_Color_EliminatorCarGrade_Tier4_GradientB">#FFFFAC25</Color>
+
+    <!-- Eliminator Rarity Flat Dark Colours -->
+    <Color 
+    	x:Key="A_Color_EliminatorCarGrade_Tier1_GradientA_Dark">#FF223D1E</Color>
+    <Color 
+    	x:Key="A_Color_EliminatorCarGrade_Tier2_GradientA_Dark">#FF0A4A59</Color>
+    <Color 
+    	x:Key="A_Color_EliminatorCarGrade_Tier3_GradientA_Dark">#FF342256</Color>
+    <Color 
+    	x:Key="A_Color_EliminatorCarGrade_Tier4_GradientA_Dark">#FF564500</Color>
+
+    <Color 
+    	x:Key="A_Color_EliminatorHudColor_GradientA">#FF33D9FF</Color>
+
+    <Color
+        x:Key="H_Color_FP_EV">#FF37CEE2</Color>
+
+    <!-- HideSeek Gradient Colours -->
+    <Color 
+        x:Key="A_Color_HiderGradientA">#FF730F</Color>
+    <Color 
+        x:Key="A_Color_HiderGradientB">#FFA73B</Color>
+    <Color
+        x:Key="A_Color_SeekerGradientA">#F00064</Color>
+    <Color 
+        x:Key="A_Color_SeekerGradientB">#FF4DA0</Color>
+
+    <!--  Rare Car Dealership -->
+    <Color 
+    	x:Key="A_Color_Tile_Title_RareCarDealership">#352D64</Color>
+    <Color 
+    	x:Key="A_Color_RareCarDealership_GradientA">#1C426E</Color>
+    <Color 
+    	x:Key="A_Color_RareCarDealership_GradientB">#55267A</Color>
+
+    <Color 
+        x:Key="A_Color_ActivationSpatial2DBackground">#00000000</Color>
+
+    <Color x:Key="A_Color_MiniLeaderboard_Party_TitleBackground">#3322B573</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_LocalPlayerItem">#00000000</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_DefaultGlass">#00000000</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_DarkGlass">#66000000</Color>
+
+    <Color x:Key="A_Color_MiniLeaderboard_Infected_TitleBackground">#FF00A51F</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_Survivor_TitleBackground">#FF9966FF</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_Infected_IconBackground">#FF006313</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_Survivor_IconBackground">#FF5C3D99</Color>
+    
+    <Color x:Key="A_Color_MiniLeaderboard_Background">#66000000</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_Highlight">#FFEA1E77</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_PlaceMaterial">#66000000</Color>
+
+    <Color x:Key="A_Color_MiniLeaderboard_Timer_Background">#FF38E9FC</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_Timer_Bar">#6638E9FC</Color>
+
+    <Color x:Key="A_Color_MiniLeaderboard_BurdenedKingTimer_Background">#FFFFF200</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_BurdenedKingTimer_Bar">#66FFF200</Color>
+
+    <Color x:Key="A_Color_MiniLeaderboard_Session_TitleBackground">#33F7F7F7</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_Team_Left_TitleBackground">#FFEA1F54</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_Team_Right_TitleBackground">#FF0091E2</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_Contaminated_TitleBackground">#FFEF6100</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_Team_Left_IconBackground">#FF8C1332</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_Team_Right_IconBackground">#FF005788</Color>
+    <Color x:Key="A_Color_MiniLeaderboard_Contaminated_IconBackground">#FF8F3A00</Color>
+
+    <ColorAlias x:Key="A_Color_MiniLeaderboard_LocalPlayerText" Color="{StaticResource H_Color_Primary_Yellow}"/>
+
+    <Color x:Key="A_Color_King_ItemBackground">#FFFFF200</Color>
+    <Color x:Key="A_Color_King_PlaceBackground">#66312F00</Color>
+    <Color x:Key="A_Color_King_LocalPlayer">#FFFFF200</Color>
+
+    <Color x:Key="A_Color_FlagRush_Flag0">#FFEA1F54</Color>
+    <Color x:Key="A_Color_FlagRush_Flag1">#FF0091E2</Color>
+    <Color x:Key="A_Color_FlagRush_Flag2">#FFEF7C26</Color>
+    <Color x:Key="A_Color_FlagRush_Flag3">#FF36BBCC</Color>
+    <Color x:Key="A_Color_FlagRush_Flag4">#FFEA1F54</Color>
+
+    <Color x:Key="A_Color_HUD_GlowTint">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_HUD_ItemBackground">#19FFFFFF</Color>
+    <Color x:Key="A_Color_HUD_ClearItemBackground">#33FFFFFF</Color>
+    <Color x:Key="A_Color_HUD_ItemBackgroundHighlight">#4CFFFFFF</Color>
+    <Color x:Key="A_Color_HUD_PartyListTypeBackground_StuntParty">#FFFF3302</Color>
+    <Color x:Key="A_Color_HUD_FadedText">#4DFFFFFF</Color>
+
+    <Color x:Key="A_Color_HUD_Team_Infected_LocalPlayerBackground">#FF00A51F</Color>
+    <Color x:Key="A_Color_HUD_Team_Infected_ItemBackground">#FF00A51F</Color>
+
+    <Color x:Key="A_Color_HUD_Team_Survivor_LocalPlayerBackground">#FF9966FF</Color>
+    <Color x:Key="A_Color_HUD_Team_Survivor_ItemBackground">#FF9966FF</Color>
+
+    <Color x:Key="A_Color_HUD_Team_Contaminated_LocalPlayerBackground">#FFEF6100</Color>
+    <Color x:Key="A_Color_HUD_Team_Contaminated_ItemBackground">#FFEF6100</Color>
+
+    <Color x:Key="A_Color_HUD_Team_A_LocalPlayerBackground">#FFEA1F54</Color>
+    <Color x:Key="A_Color_HUD_Team_A_ItemBackground">#FFEA1F54</Color>
+    <Color x:Key="A_Color_HUD_Team_A_BurdenedKingBackground">#FF8C1332</Color>
+    <Color x:Key="A_Color_HUD_Team_A_NotificationText">#FFEF3F5D</Color>
+    <Color x:Key="A_Color_HUD_Team_B_LocalPlayerBackground">#FF0091E2</Color>
+    <Color x:Key="A_Color_HUD_Team_B_ItemBackground">#FF0091E2</Color>
+    <Color x:Key="A_Color_HUD_Team_B_BurdenedKingBackground">#FF005788</Color>
+    <Color x:Key="A_Color_HUD_Team_B_NotificationText">#FF47ABDD</Color>
+
+    <Color x:Key="A_Color_DriftAttack_ClippingZoneChevronActive">#FF38E9FC</Color>
+    <Color x:Key="A_Color_DriftAttack_ClippingZoneChevronInactive">#19FFFFFF</Color>
+    
+    <Color x:Key="A_Color_ControllerButton_Background">#CC341734</Color>
+    <Color x:Key="A_Color_DrivatarIcon">#FFD9D9D9</Color>
+
+    <ColorAlias x:Key="A_Color_EditLicensePlate_AcceptButton_Text" Color="{StaticResource H_Color_Primary_Black}" />
+    <ColorAlias x:Key="A_Color_EditLicensePlate_AcceptButton_Icon" Color="{StaticResource H_Color_Primary_Black}" />
+    <MappingConverter
+        x:Key="A_Converter_ActiveTrackToMapFilterIconLocation"
+        Default="/ForzaUI;component/Textures/Data_Bound/Horizon_Map/filters/default/" />
+
+    <String x:Key="A_String_ColorblindModeSuffix">.png</String>
+
+    <ColorAlias x:Key="A_Color_RaceInfoPanel_ShareCode_Alt"
+                Color="{StaticResource H_Color_Primary_Black}"/>
+
+    <ColorAlias x:Key="A_Color_Astra_Tile_Blue_Foreground"
+                Color="{StaticResource A_Color_Astra_Blue}"/>
+    <ColorAlias x:Key="A_Color_Astra_Tile_Dark_Foreground"
+                Color="{StaticResource A_Color_Astra_Orange}"/>
+
+    <Color x:Key="A_Color_ProgressionThread_TimeAttack">#FF00586d</Color>
+    <Color x:Key="A_Color_ProgressionThread_DragMeet">#FF701346</Color>
+    
+    <Color x:Key="A_Color_Notifications_UITheme_HorizonRush">#C836DD</Color>
+
+    <Color x:Key="A_Color_AugmentedRealityBeautySpot">#FF6449D6</Color>
+    <Color x:Key="A_Color_AugmentedRealityBucketListStory">#FFFFBE00</Color>
+    <Color x:Key="A_Color_AugmentedRealityBucketListJob">#FF3434f4</Color>
+    <Color x:Key="A_Color_AugmentedRealityBucketListBlueprint">#FF0068E5</Color>
+    <Color x:Key="A_Color_AugmentedRealityTrackSwap">#FF0068E5</Color>
+    <Color x:Key="A_Color_AugmentedRealityDeprecated">#FF2C5EDD</Color>
+    <Color x:Key="A_Color_AugmentedRealityTreasureCar">#6449D6</Color>
+    <Color x:Key="A_Color_AugmentedRealityAftermarket">#009957</Color>
+    <Color x:Key="A_Color_AugmentedRealityPlaylistUpsell">#FD2C38</Color>
+    <Color x:Key="A_Color_AugmentedRealityCarPackUpsell">#6C0099</Color>
+    <Color x:Key="A_Color_AugmentedRealityEliminator_Level1">#FF46EE43</Color>
+    <Color x:Key="A_Color_AugmentedRealityEliminator_Level2">#FF46EE43</Color>
+    <Color x:Key="A_Color_AugmentedRealityEliminator_Level3">#FF46EE43</Color>
+    <Color x:Key="A_Color_AugmentedRealityEliminator_Level4">#FF32C8FD</Color>
+    <Color x:Key="A_Color_AugmentedRealityEliminator_Level5">#FF32C8FD</Color>
+    <Color x:Key="A_Color_AugmentedRealityEliminator_Level6">#FF32C8FD</Color>
+    <Color x:Key="A_Color_AugmentedRealityEliminator_Level7">#FFB132FC</Color>
+    <Color x:Key="A_Color_AugmentedRealityEliminator_Level8">#FFB132FC</Color>
+    <Color x:Key="A_Color_AugmentedRealityEliminator_Level9">#FFB132FC</Color>
+    <Color x:Key="A_Color_AugmentedRealityEliminator_Level10">#FFFFCF2B</Color>
+    <Color x:Key="A_Color_AugmentedRealityFestivalSite_MainOutpost">#FFFF0C9C</Color>
+    <Color x:Key="A_Color_AugmentedRealityFestivalSite_LegendIslandOutpost">#FFFF0C9C</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_Asphalt">#FF0090D5</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_Dirt">#FFFF7110</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_CrossCountry">#FF1CA352</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_Rally">#FF1CA352</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_Drag">#FFE0346D</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_StreetRace">#FFB52DAE</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_Showcase">#FF42F5B0</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_Speed">#FF0B85C8</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_Extreme">#FFEF692D</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_MidnightBattle">#FF501E54</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_RallyCross">#FFFD1F40</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_RallyBoss">#FFFD1F40</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_Touge">#FF20E2E2</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_Rush">#FF42F5B0</Color>
+    <Color x:Key="A_Color_AugmentedReality_Seasonal">#FFFD2C38</Color>
+    <Color x:Key="A_Color_AugmentedRealityArena">#FFFF7110</Color>
+    <Color x:Key="A_Color_AugmentedRealityDragMeet">#FF701346</Color>
+    <Color x:Key="A_Color_AugmentedRealityRace_WristbandEvent">#FF42F5B0</Color>
+
+    <Color x:Key="A_Color_Split_Good">#FF5CBC00</Color>
+    <Color x:Key="A_Color_Split_Bad">#FFEA2828</Color>
+
+    <ColorAlias
+        x:Key="A_Color_NetworkStatus_Available"
+        Color="{StaticResource H_Color_Primary_Green}"/>
+    <ColorAlias
+        x:Key="A_Color_NetworkStatus_Limited"
+        Color="{StaticResource H_Color_Primary_Yellow}"/>
+    <ColorAlias
+        x:Key="A_Color_NetworkStatus_Unavailable"
+        Color="{StaticResource H_Color_Primary_Yellow}"/>
+    
+    <!--For images that only have one variation in all colourblind modes-->
+    <String x:Key="A_String_ColorblindModeSuffix_Basic">.png</String>
+
+    <!-- for the soft ellipse used in white-text announcements like Rivals lap completion, Major Notifications, etc -->
+    <Double x:Key="A_Double_BgEllipse_Softness">25</Double>
+    <Color x:Key="A_Color_BgEllipse">#66000000</Color>
+    <!-- this caused a bit of a stir in the Initial Drive review (Forte Bug 4371397), so we're splitting it out into Hud and Non-Hud versions, and hiding the Hud version except in High Contrast mode -->
+    <Color x:Key="A_Color_HudBgEllipse">#00000000</Color>
+
+</ResourceDictionary>
