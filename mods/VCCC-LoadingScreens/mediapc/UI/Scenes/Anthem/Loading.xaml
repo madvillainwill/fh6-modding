@@ -378,7 +378,7 @@
         <!-- VCCC-LoadingScreens: the usual (cycling-picture) loading screens play the welcome video full-window, looping -->
         <Decorator x:Name="A_CyclingLoadingBackgrounds" Visibility="Collapsed" ClipToBounds="True">
             <Grid>
-                <MediaElement Stretch="UniformToFill" Loop="True" Source="game:/Media/UI/Videos/pgc3604_loading_5.bk2" />
+                <MediaElement Stretch="UniformToFill" Loop="True" Source="game:/Media/UI/Videos/pgc3605_loading_6.bk2" />
                 <!-- VCCC-LoadingScreens: vibecheck tips, one at a time, bottom-left (tools\make_loadingscreens_xaml.ps1 -Tips) -->
                 <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="34,0,0,36">
                     <local:FZMaterial Color="#D9050508" Margin="-14,-10,-18,-10"/>
@@ -386,7 +386,7 @@
                     <StackPanel Orientation="Vertical">
                         <local:FZTextBlock Text="VIBECHECK TIP" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.12" Color="#FFFF2BD6" Margin="0,0,0,8"/>
                         <Grid>
-                            <local:FZTextBlock Text="Friends are white arrows on the minimap; other players are small grey dots." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                            <local:FZTextBlock Text="Friends are light purple arrows on the map, convoy members silver, everyone else dark." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
                                 <local:FZTextBlock.Style>
                                     <Style TargetType="{x:Type local:FZTextBlock}">
                                         <Style.Triggers>
@@ -396,9 +396,9 @@
                                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                                                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
                                                             <LinearDoubleKeyFrame KeyTime="0:0:00.50" Value="1"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:06.50" Value="1"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:07.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:06.00" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:06.50" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:58.50" Value="0"/>
                                                         </DoubleAnimationUsingKeyFrames>
                                                     </local:UIStoryboard>
                                                 </local:BeginUIStoryboard>
@@ -407,7 +407,7 @@
                                     </Style>
                                 </local:FZTextBlock.Style>
                             </local:FZTextBlock>
-                            <local:FZTextBlock Text="The map stays close up to 75 mph for tandems and only zooms out above that." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                            <local:FZTextBlock Text="The map keeps one close zoom at every speed, made for tandems." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
                                 <local:FZTextBlock.Style>
                                     <Style TargetType="{x:Type local:FZTextBlock}">
                                         <Style.Triggers>
@@ -416,11 +416,11 @@
                                                     <local:UIStoryboard RepeatBehavior="Forever">
                                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                                                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:07.00" Value="0"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:07.50" Value="1"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:13.50" Value="1"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:14.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:06.50" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:07.00" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:12.50" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:13.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:58.50" Value="0"/>
                                                         </DoubleAnimationUsingKeyFrames>
                                                     </local:UIStoryboard>
                                                 </local:BeginUIStoryboard>
@@ -429,7 +429,7 @@
                                     </Style>
                                 </local:FZTextBlock.Style>
                             </local:FZTextBlock>
-                            <local:FZTextBlock Text="Set a waypoint: the distance shows top-left on the map, under the LINK chip." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                            <local:FZTextBlock Text="Park for a bit and the navi recalibrates. Drive off and it clears." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
                                 <local:FZTextBlock.Style>
                                     <Style TargetType="{x:Type local:FZTextBlock}">
                                         <Style.Triggers>
@@ -438,11 +438,11 @@
                                                     <local:UIStoryboard RepeatBehavior="Forever">
                                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                                                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:14.00" Value="0"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:14.50" Value="1"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:20.50" Value="1"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:21.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:13.00" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:13.50" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:19.00" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:19.50" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:58.50" Value="0"/>
                                                         </DoubleAnimationUsingKeyFrames>
                                                     </local:UIStoryboard>
                                                 </local:BeginUIStoryboard>
@@ -451,7 +451,7 @@
                                     </Style>
                                 </local:FZTextBlock.Style>
                             </local:FZTextBlock>
-                            <local:FZTextBlock Text="Chat and ForzaLink options open top-left on the map, under the LINK chip." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                            <local:FZTextBlock Text="Chat lands top-left in the map; LINK options open to the right of it." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
                                 <local:FZTextBlock.Style>
                                     <Style TargetType="{x:Type local:FZTextBlock}">
                                         <Style.Triggers>
@@ -460,11 +460,11 @@
                                                     <local:UIStoryboard RepeatBehavior="Forever">
                                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                                                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:21.00" Value="0"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:21.50" Value="1"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:27.50" Value="1"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:28.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:19.50" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:20.00" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:25.50" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:26.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:58.50" Value="0"/>
                                                         </DoubleAnimationUsingKeyFrames>
                                                     </local:UIStoryboard>
                                                 </local:BeginUIStoryboard>
@@ -473,7 +473,7 @@
                                     </Style>
                                 </local:FZTextBlock.Style>
                             </local:FZTextBlock>
-                            <local:FZTextBlock Text="Set Proximity Radar to Right Bottom in HUD settings to dock it next to the map." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                            <local:FZTextBlock Text="Set a waypoint: the distance shows top-left on the map, under the GPS chip." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
                                 <local:FZTextBlock.Style>
                                     <Style TargetType="{x:Type local:FZTextBlock}">
                                         <Style.Triggers>
@@ -482,11 +482,33 @@
                                                     <local:UIStoryboard RepeatBehavior="Forever">
                                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                                                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:28.00" Value="0"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:28.50" Value="1"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:34.50" Value="1"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:35.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:26.00" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:26.50" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:32.00" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:32.50" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:58.50" Value="0"/>
+                                                        </DoubleAnimationUsingKeyFrames>
+                                                    </local:UIStoryboard>
+                                                </local:BeginUIStoryboard>
+                                            </EventTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </local:FZTextBlock.Style>
+                            </local:FZTextBlock>
+                            <local:FZTextBlock Text="Set Proximity Radar to Right Bottom in HUD settings: it becomes a compass in the navi." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                                <local:FZTextBlock.Style>
+                                    <Style TargetType="{x:Type local:FZTextBlock}">
+                                        <Style.Triggers>
+                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                <local:BeginUIStoryboard>
+                                                    <local:UIStoryboard RepeatBehavior="Forever">
+                                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:32.50" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:33.00" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:38.50" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:39.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:58.50" Value="0"/>
                                                         </DoubleAnimationUsingKeyFrames>
                                                     </local:UIStoryboard>
                                                 </local:BeginUIStoryboard>
@@ -504,11 +526,11 @@
                                                     <local:UIStoryboard RepeatBehavior="Forever">
                                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                                                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:35.00" Value="0"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:35.50" Value="1"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:41.50" Value="1"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:42.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:39.00" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:39.50" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:45.00" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:45.50" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:58.50" Value="0"/>
                                                         </DoubleAnimationUsingKeyFrames>
                                                     </local:UIStoryboard>
                                                 </local:BeginUIStoryboard>
@@ -526,11 +548,11 @@
                                                     <local:UIStoryboard RepeatBehavior="Forever">
                                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                                                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:42.00" Value="0"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:42.50" Value="1"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:48.50" Value="1"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:49.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:45.50" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:46.00" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:51.50" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:52.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:58.50" Value="0"/>
                                                         </DoubleAnimationUsingKeyFrames>
                                                     </local:UIStoryboard>
                                                 </local:BeginUIStoryboard>
@@ -548,10 +570,10 @@
                                                     <local:UIStoryboard RepeatBehavior="Forever">
                                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                                                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:49.00" Value="0"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:49.50" Value="1"/>
-                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:55.50" Value="1"/>
-                                                            <LinearDoubleKeyFrame KeyTime="0:0:56.00" Value="0"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:52.00" Value="0"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:52.50" Value="1"/>
+                                                            <DiscreteDoubleKeyFrame KeyTime="0:0:58.00" Value="1"/>
+                                                            <LinearDoubleKeyFrame KeyTime="0:0:58.50" Value="0"/>
                                                         </DoubleAnimationUsingKeyFrames>
                                                     </local:UIStoryboard>
                                                 </local:BeginUIStoryboard>
