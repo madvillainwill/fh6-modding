@@ -415,6 +415,26 @@
             </Style>
 
         </ResourceDictionary>
+        <!-- VCCC rows: scaled tiles for the page states -->
+        <DataTemplate x:Key="VCCC_Scaled_A_DataTemplate_Carousel_LockableCarItem_Livery">
+            <Decorator Width="332" Height="332" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <Decorator.LayoutTransform><ScaleTransform ScaleX="0.494" ScaleY="0.494" /></Decorator.LayoutTransform>
+                <ContentControl Content="{Binding}" Focusable="False" ContentTemplate="{StaticResource A_DataTemplate_Carousel_LockableCarItem_Livery}" />
+            </Decorator>
+        </DataTemplate>
+        <DataTemplate x:Key="VCCC_Scaled_A_DataTemplate_Carousel_GroupCatalogVinylItem">
+            <Decorator Width="332" Height="332" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <Decorator.LayoutTransform><ScaleTransform ScaleX="0.494" ScaleY="0.494" /></Decorator.LayoutTransform>
+                <ContentControl Content="{Binding}" Focusable="False" ContentTemplate="{StaticResource A_DataTemplate_Carousel_GroupCatalogVinylItem}" />
+            </Decorator>
+        </DataTemplate>
+        <DataTemplate x:Key="VCCC_Scaled_A_DataTemplate_Carousel_VinylItem">
+            <Decorator Width="332" Height="332" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <Decorator.LayoutTransform><ScaleTransform ScaleX="0.494" ScaleY="0.494" /></Decorator.LayoutTransform>
+                <ContentControl Content="{Binding}" Focusable="False" ContentTemplate="{StaticResource A_DataTemplate_Carousel_VinylItem}" />
+            </Decorator>
+        </DataTemplate>
+        <!-- /VCCC rows -->
     </Page.Resources>
 
     <Grid x:Name="PART_LayoutRoot">
@@ -427,7 +447,7 @@
                         </StringAnimationUsingKeyFrames>
                         <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="ItemTemplate" Storyboard.TargetName="PART_ItemList">
                             <DiscreteObjectKeyFrame KeyTime="0"
-                                                    Value="{StaticResource A_DataTemplate_Carousel_LockableCarItem_Livery}"/>
+                                                    Value="{StaticResource VCCC_Scaled_A_DataTemplate_Carousel_LockableCarItem_Livery}"/>
                         </ObjectAnimationUsingKeyFrames>
                     </Storyboard>
                 </VisualState>
@@ -438,7 +458,7 @@
                         </StringAnimationUsingKeyFrames>
                         <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="ItemTemplate" Storyboard.TargetName="PART_ItemList">
                             <DiscreteObjectKeyFrame KeyTime="0"
-                                                    Value="{StaticResource A_DataTemplate_Carousel_LockableCarItem_Livery}"/>
+                                                    Value="{StaticResource VCCC_Scaled_A_DataTemplate_Carousel_LockableCarItem_Livery}"/>
                         </ObjectAnimationUsingKeyFrames>
                     </Storyboard>
                 </VisualState>
@@ -451,7 +471,7 @@
                         <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="ItemTemplate"
                                                        Storyboard.TargetName="PART_ItemList">
                             <DiscreteObjectKeyFrame KeyTime="0"
-                                                    Value="{StaticResource A_DataTemplate_Carousel_GroupCatalogVinylItem}" />
+                                                    Value="{StaticResource VCCC_Scaled_A_DataTemplate_Carousel_GroupCatalogVinylItem}" />
                         </ObjectAnimationUsingKeyFrames>
                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="InfoPanelLayerCount" Storyboard.TargetProperty="Visibility">
                             <DiscreteObjectKeyFrame KeyTime="0"
@@ -468,7 +488,7 @@
                         <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="ItemTemplate"
                                                        Storyboard.TargetName="PART_ItemList">
                             <DiscreteObjectKeyFrame KeyTime="0"
-                                                    Value="{StaticResource A_DataTemplate_Carousel_VinylItem}" />
+                                                    Value="{StaticResource VCCC_Scaled_A_DataTemplate_Carousel_VinylItem}" />
                         </ObjectAnimationUsingKeyFrames>
                     </Storyboard>
                 </VisualState>

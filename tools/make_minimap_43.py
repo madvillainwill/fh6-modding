@@ -837,10 +837,23 @@ def unify(t):
     return t
 
 
+STOCK_AGAIN = ['Scenes/Anthem/A_LiveryVinylSelect.xaml']   # carried over from build 15 with no minimap edit, gone stale
+
+
+def stock_fn(entry):
+    """The current game's copy of an entry. The vinyl picker page rode along from build 15 with an old
+    ItemsSource binding the game has since dropped; the map never needed it, so it goes back to stock."""
+    def fn(_t):
+        import game_path
+        return zipfile.ZipFile(game_path.media('UI.zip')).read(entry).decode('utf-8-sig').replace('\r\n', '\n')
+    return fn
+
+
 def map_edits(zf):
     names = {n.split('/')[-1].lower(): n for n in zipfile.ZipFile(zf).namelist()}
     edits = [(names[f.lower() + '.xml'], icons_fn(f)) for f in ICON_FILES]
     edits.append((names['mapincludecolorblindmodedefault.xml'], colours_fn))   # the default palette only
+    edits += [(e, stock_fn(e)) for e in STOCK_AGAIN]
     return edits
 
 

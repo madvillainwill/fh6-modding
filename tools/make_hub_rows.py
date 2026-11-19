@@ -66,6 +66,37 @@ def patch(t, rows=3, height=664):
     return t[:m.start()] + start + '\n' + inner.rstrip('\n') + t[m.end():]
 
 
+STATES = '<!-- VCCC rows: scaled tiles for the page states -->'
+
+
+def states(t, scale):
+    """The design page's visual states (catalog / save / vinyl groups) swap PART_ItemList's ItemTemplate to the stock
+    templates, and an animated value beats our local one, so the scaled tiles never showed there. Point those states at
+    scaled copies of the same templates instead (defined at the end of Page.Resources, after the stock ones)."""
+    t = re.sub(r'\n *' + re.escape(STATES) + r'.*?<!-- /VCCC rows -->', '', t, flags=re.S)
+    pat = re.compile(r'(<ObjectAnimationUsingKeyFrames\s+Storyboard\.TargetProperty="ItemTemplate"[^>]*>\s*<DiscreteObjectKeyFrame\s+KeyTime="0"\s+Value="\{StaticResource )(?:VCCC_Scaled_)?(\w+)(\}")')
+    names = []
+
+    def swap(m):
+        if m.group(2) not in names:
+            names.append(m.group(2))
+        return m.group(1) + 'VCCC_Scaled_' + m.group(2) + m.group(3)
+    t = pat.sub(swap, t)
+    if not names:
+        return t
+    S = ' ' * 8
+    block = ''.join(f'{S}<DataTemplate x:Key="VCCC_Scaled_{n}">\n'
+                    f'{S}    <Decorator Width="332" Height="332" HorizontalAlignment="Left" VerticalAlignment="Top">\n'
+                    f'{S}        <Decorator.LayoutTransform><ScaleTransform ScaleX="{scale:g}" ScaleY="{scale:g}" /></Decorator.LayoutTransform>\n'
+                    f'{S}        <ContentControl Content="{{Binding}}" Focusable="False" ContentTemplate="{{StaticResource {n}}}" />\n'
+                    f'{S}    </Decorator>\n'
+                    f'{S}</DataTemplate>\n' for n in names)
+    end = '    </Page.Resources>'
+    if t.count(end) != 1:
+        raise SystemExit('Page.Resources end not found')
+    return t.replace(end, f'{S}{STATES}\n{block}{S}<!-- /VCCC rows -->\n{end}', 1)
+
+
 def main():
     game = find_game(None)
     z = zipfile.ZipFile(os.path.join(game, 'media', 'UI.zip'))
@@ -76,7 +107,8 @@ def main():
         s = raw.decode('utf-8-sig')
         nl = '\r\n' if '\r\n' in s else '\n'
         rows, height = FILES[rel]
-        data = (b'\xef\xbb\xbf' if bom else b'') + patch(s.replace('\r\n', '\n'), rows, height).replace('\n', nl).encode('utf-8')
+        out = states(patch(s.replace('\r\n', '\n'), rows, height), round((height // rows) / 332, 3))
+        data = (b'\xef\xbb\xbf' if bom else b'') + out.replace('\n', nl).encode('utf-8')
         try:
             xml.dom.minidom.parseString(data)
         except Exception as e:
