@@ -34,20 +34,21 @@ STYLES = {  # file -> our layer styles in it
 }
 
 
-def glass(t, key, tint, focused):
+def glass(t, key, tint, focused, keep_preset=False):
     m = re.search(r'<Style x:Key="' + key + r'".*?</Style>', t, re.S)
     if not m:
         raise SystemExit(f'{key} not found')
     b = m.group(0)
     b, n = re.subn(r'(<Setter Property="Preset" Value=")([^"]*)(" />)',
-                   lambda p: p.group(1) + (ROUND if 'CornerRadius=8' in p.group(2) else SQUARE) + p.group(3), b)
+                   lambda p: p.group(0) if keep_preset else p.group(1) + (ROUND if 'CornerRadius=8' in p.group(2) else SQUARE) + p.group(3), b)
     cols = re.findall(r'<Setter Property="Color" Value="#[0-9A-Fa-f]{8}" />', b)
     if n != 1 or len(cols) != 2:
         raise SystemExit(f'{key}: preset {n}, colours {len(cols)}')
     b = b.replace(cols[0], f'<Setter Property="Color" Value="#{tint}000000" />', 1)
     i = b.rindex(cols[1])
     b = b[:i] + f'<Setter Property="Color" Value="#{focused}000000" />' + b[i + len(cols[1]):]
-    b = b.replace(f'<Style x:Key="{key}"', f'<!-- VCCC-DarkMode-Glass: frosted dark glass instead of a flat black layer -->\n    <Style x:Key="{key}"', 1)
+    note = 'heavy black tint, the tile art faintly through it' if keep_preset else 'frosted dark glass instead of a flat black layer'
+    b = b.replace(f'<Style x:Key="{key}"', f'<!-- VCCC-DarkMode-Glass: {note} -->\n    <Style x:Key="{key}"', 1)
     return t[:m.start()] + b + t[m.end():]
 
 
@@ -86,11 +87,15 @@ def main():
     ap.add_argument('--tint-focused', default='66', help='tint on the selected tile')
     ap.add_argument('--backdrop', default='8C', help='pause screen: dark tint over the sharp paused world, hex alpha (00 = none)')
     ap.add_argument('--light', action='store_true', help='build VCCC-DarkMode-Glass-Light instead: lighter tiles and backdrop (66 / 4D / 59)')
+    ap.add_argument('--tinted', action='store_true', help='build VCCC-DarkMode-Tint instead: the tile art stays, under a heavy black tint (D0 / B3), same pause backdrop')
     a = ap.parse_args()
     global DST
     if a.light:
         DST = DST + '-Light'
         a.tint, a.tint_focused, a.backdrop = '66', '4D', '59'
+    if a.tinted:
+        DST = os.path.join(ROOT, 'mods', 'VCCC-DarkMode-Tint')
+        a.tint, a.tint_focused = 'D0', 'B3'
     keep = {'README.md', 'mod.json'}
     if os.path.isdir(DST):
         for n in os.listdir(DST):
@@ -106,7 +111,7 @@ def main():
         bom = raw.startswith(b'\xef\xbb\xbf')
         t = raw.decode('utf-8-sig')
         for k in keys:
-            t = glass(t, k, a.tint, a.tint_focused)
+            t = glass(t, k, a.tint, a.tint_focused, keep_preset=a.tinted)
         data = (b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8')
         try:
             xml.dom.minidom.parseString(data)
@@ -123,10 +128,13 @@ def main():
     if not os.path.exists(meta):
         title = os.path.basename(DST)
         summary = ('Glass, lighter: thinner tint on the tiles and the pause backdrop.' if a.light else
+                   'Silver with the tile pictures kept, very muted under a heavy black tint; pause screen over your dimmed car.' if a.tinted else
                    'Silver, with the pause screen in frosted dark glass: glass tiles over your sharp, dimmed car.')
-        json.dump({'order': 10, 'variantOf': 'VCCC-DarkMode', 'title': title, 'summary': summary},
-                  open(meta, 'w', encoding='utf-8'), separators=(',', ':'))
-    print(f'Built {DST}: {sum(len(v) for v in STYLES.values())} tile layers -> glass (#{a.tint} / #{a.tint_focused} focused); pause backdrop sharp, tint #{a.backdrop}')
+        meta_d = {'order': 10, 'variantOf': 'VCCC-DarkMode', 'title': title, 'summary': summary}
+        if a.tinted:
+            meta_d['experimental'] = True
+        json.dump(meta_d, open(meta, 'w', encoding='utf-8'), separators=(',', ':'))
+    print(f'Built {DST}: {sum(len(v) for v in STYLES.values())} tile layers -> {"tint" if a.tinted else "glass"} (#{a.tint} / #{a.tint_focused} focused); pause backdrop sharp, tint #{a.backdrop}')
 
 
 if __name__ == '__main__':

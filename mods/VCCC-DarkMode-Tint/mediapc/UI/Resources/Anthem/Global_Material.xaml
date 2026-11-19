@@ -1,0 +1,1246 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_All_1px}"
+        x:Key="H_Roundtangle_Outer_1px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_All_2px}"
+        x:Key="H_Roundtangle_Outer_2px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_Left_1px}"
+        x:Key="H_Roundtangle_LeftOnly_1px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_Left_2px}"
+        x:Key="H_Roundtangle_LeftOnly_2px" />        
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_Right_1px}"
+        x:Key="H_Roundtangle_RightOnly_1px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_Right_2px}"
+        x:Key="H_Roundtangle_RightOnly_2px" />        
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_Right_3px}"
+        x:Key="H_Roundtangle_RightOnly_3px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_Left_3px}"
+        x:Key="H_Roundtangle_LeftOnly_3px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_Top_3px}"
+        x:Key="H_Roundtangle_TopOnly_3px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_Top_8px}"
+        x:Key="H_Roundtangle_TopOnly_8px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_8px}"
+        x:Key="H_Roundtangle_8px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_Bottom_2px}"
+        x:Key="H_Roundtangle_BottomOnly_2px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_Bottom_3px}"
+        x:Key="H_Roundtangle_BottomOnly_3px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_All_3px}"
+        x:Key="H_Roundtangle_Outer_3px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_Bottom_1px}"
+        x:Key="H_Roundtangle_BottomOnly_1px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_Top_1px}"
+        x:Key="H_Roundtangle_TopOnly_1px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="{StaticResource H_CornerRadius_Top_2px}"
+        x:Key="H_Roundtangle_TopOnly_2px" />
+    <FZMaterialPresetRoundtangle
+        CornerRadius="8,0,0,0"
+        x:Key="H_Roundtangle_TopLeftOnly_8px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="High"
+        CornerRadius="{StaticResource H_CornerRadius_Top_2px}"
+        x:Key="H_GlassRoundtangle_TopOnly_2px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="High"
+        CornerRadius="{StaticResource H_CornerRadius_Bottom_2px}"
+        x:Key="H_GlassRoundtangle_BottomOnly_2px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="High"
+        CornerRadius="1,1,1,1"
+        x:Key="H_GlassRoundtangle_1px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="High"
+        CornerRadius="2,2,2,2"
+        x:Key="H_GlassRoundtangle_2px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="Medium"
+        CornerRadius="2,2,2,2"
+        x:Key="H_GlassRoundtangle_Medium_2px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="Low"
+        CornerRadius="1,1,1,1"
+        x:Key="H_GlassRoundtangle_Low_1px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="Low"
+        CornerRadius="2,2,2,2"
+        x:Key="H_GlassRoundtangle_Low_2px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="Low"
+        CornerRadius="3,3,3,3"
+        x:Key="H_GlassRoundtangle_Low_3px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="Low"
+        CornerRadius="4,4,4,4"
+        x:Key="H_GlassRoundtangle_Low_4px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="High"
+        CornerRadius="3,3,3,3"
+        x:Key="H_GlassRoundtangle_3px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="High"
+        CornerRadius="4,4,4,4"
+        x:Key="H_GlassRoundtangle_4px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="Medium"
+        CornerRadius="4,4,4,4"
+        x:Key="H_GlassRoundtangle_Medium_4px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="Medium"
+        CornerRadius="0,0,4,4"
+        x:Key="H_GlassRoundtangle_Medium_4px_BottomOnly" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="Medium"
+        CornerRadius="4,4,0,0"
+        x:Key="H_GlassRoundtangle_Medium_4px_TopOnly" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="High"
+        CornerRadius="8,8,8,8"
+        x:Key="H_GlassRoundtangle_8px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="High"
+        CornerRadius="8,8,0,0"
+        x:Key="H_GlassRoundtangle_TopOnly_8px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="High"
+        CornerRadius="3,3,0,0"
+        x:Key="H_GlassRoundtangle_TopOnly_3px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="High"
+        CornerRadius="0,3,3,0"
+        x:Key="H_GlassRoundtangle_RightOnly_3px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="High"
+        CornerRadius="{StaticResource H_CornerRadius_Right_2px}"
+        x:Key="H_GlassRoundtangle_RightOnly_2px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="High"
+        CornerRadius="{StaticResource H_CornerRadius_Bottom_1px}"
+        x:Key="H_GlassRoundtangle_BottomOnly_1px" />
+    <FZMaterialPresetGlassRoundtangle
+        BlurAmount="High"
+        CornerRadius="0,0,3,3"
+        x:Key="H_GlassRoundtangle_BottomOnly_3px" />
+    <Style
+        TargetType="FZMaterial"
+        x:Key="H_Style_Container_PopUp_Heading">
+        <Setter
+            Property="Color"
+            Value="#CC000000" />
+        <Setter
+            Property="Height"
+            Value="72" />
+        <Setter
+            Property="Margin"
+            Value="0,0,0,4" />
+        <Setter
+            Property="Preset"
+            Value="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_All_2px}, BlurAmount=Medium}" />
+    </Style>
+    <Style
+        TargetType="FZMaterial"
+        x:Key="H_Style_Container_GlassHighBlur_Description">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource H_GlassRoundtangle_2px}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_GlassDescriptionContainer}" />
+    </Style>
+    <Style
+        TargetType="FZMaterial"
+        x:Key="H_Style_Container_GlassLowBlur_Description">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource H_GlassRoundtangle_Low_2px}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_GlassDescriptionContainer}" />
+        <Setter
+            Property="Margin"
+            Value="0,0,0,8" />
+    </Style>
+    <Style
+        TargetType="FZMaterial"
+        x:Key="H_Style_Container_GlassMediumBlur_Description">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource H_GlassRoundtangle_Medium_2px}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_GlassDescriptionContainer}" />
+        <Setter
+            Property="Margin"
+            Value="0,0,0,8" />
+    </Style>
+    <Double
+        x:Key="H_Width_PopUp">668</Double>
+    <Style
+        TargetType="FZMaterial"
+        x:Key="H_Style_Container_ScreenTitle">
+        <Setter
+            Property="Color"
+            Value="{StaticResource H_Color_Primary_Black}" />
+        <Setter
+            Property="Height"
+            Value="50" />
+        <Setter
+            Property="Preset"
+            Value="{Roundtangle CornerRadius=2}" />
+    </Style>
+
+    <MotionBlurEffect
+        x:Key="A_MotionBlurEffect" />
+    <FZMaterialPreset
+        x:Key="A_FZMaterialPresetAdditive"
+        AlphaMode="Additive" />
+    <FZMaterialPresetAlphaOnly
+        x:Key="A_FZMaterialPreset_AlphaOnly" />
+    <FZMaterialPreset
+        x:Key="A_FZMaterialPreset_FlatPanel_Base" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        BlurAmount="Medium" />
+    <CornerRadius
+        x:Key="A_CornerRadius_Outer_All">8</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_Outer_Left">8,0,0,8</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_Outer_Right">0,8,8,0</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_Outer_Top">8,8,0,0</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_Outer_Bottom">0,0,8,8</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_Outer_BottomLeft">0,0,0,8</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_Outer_BottomRight">0,0,8,0</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_Inner_All">4</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_Inner_Left">4,0,0,4</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_Inner_Right">0,4,4,0</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_Inner_Top">4,4,0,0</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_Highlight_All">14</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_InnerInner_All">2</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_InnerInner_Top">2,2,0,0</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_KeyboardButtonBarBackground_All">4</CornerRadius>
+    <CornerRadius
+        x:Key="A_CornerRadius_ConsoleButtonBarBackground_All">22.5</CornerRadius>
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Outer_All}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll1px"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource H_CornerRadius_All_1px}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll2px"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource H_CornerRadius_All_2px}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource H_CornerRadius_All_3px}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll4px"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource H_CornerRadius_All_4px}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_OuterTopOnly4px"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource H_CornerRadius_Top_4px}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_OuterLeftOnly"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Outer_Left}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_OuterRightOnly"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Outer_Right}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_OuterTopOnly"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Outer_Top}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_OuterBottomOnly"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Outer_Bottom}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_InnerAll"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Inner_All}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_InnerTopOnly"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Inner_Top}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_InnerRightOnly"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Inner_Right}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_InnerLeftOnly"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Inner_Left}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_InnerInnerAll"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_InnerInner_All}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_InnerInnerTopOnly"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_InnerInner_Top}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_FlatPanel_ConsoleButtonBarBackground_All"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_ConsoleButtonBarBackground_All}" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterAll"
+        BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Outer_All}" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterAll1px"
+        BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+        CornerRadius="{StaticResource H_CornerRadius_All_1px}" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterAll2px"
+        BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+        CornerRadius="{StaticResource H_CornerRadius_All_2px}" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterAll3px"
+        BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+        CornerRadius="{StaticResource H_CornerRadius_All_3px}" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterLeftOnly"
+        BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Outer_Left}" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterTopOnly"
+        BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Outer_Top}" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterTopOnly3px"
+        BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+        CornerRadius="{StaticResource H_CornerRadius_Top_3px}" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterBottomOnly"
+        BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Outer_Bottom}" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterBottomOnly3px"
+        BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+        CornerRadius="{StaticResource H_CornerRadius_Bottom_3px}" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterBottomLeft"
+        BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Outer_BottomLeft}" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterBottomRight"
+        BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+        CornerRadius="{StaticResource A_CornerRadius_Outer_BottomRight}" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlassRoundtangle_GlassPanel_InnerAll"
+        BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+        CornerRadius="{StaticResource H_CornerRadius_All_3px}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_GradientHighlight"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        GradientColorA="{StaticResource A_Color_HighlightGradientA}"
+        GradientColorB="{StaticResource A_Color_HighlightGradientB}"
+        GradientAngle="90" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_GradientHighlight_InnerAll"
+        BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_GradientHighlight}"
+        CornerRadius="{StaticResource A_CornerRadius_Inner_All}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_GradientHighlight_OuterAll"
+        BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_GradientHighlight}"
+        CornerRadius="{StaticResource A_CornerRadius_Outer_All}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_GradientHorizonEdition"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        GradientColorA="{StaticResource A_Color_HorizonEditionGradientA}"
+        GradientColorB="{StaticResource A_Color_HorizonEditionGradientB}"
+        GradientAngle="90" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_GradientSeasonalContent"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        GradientColorA="{StaticResource A_Color_SeasonalContentGradientA}"
+        GradientColorB="{StaticResource A_Color_SeasonalContentGradientB}"
+        GradientAngle="90" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_GradientSeasonalContent_TopOnly"
+        BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_GradientSeasonalContent}"
+        CornerRadius="{StaticResource H_CornerRadius_Top_3px}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_GradientHorizonEdition_InnerInnerAll"
+        BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_GradientHorizonEdition}"
+        CornerRadius="{StaticResource A_CornerRadius_InnerInner_All}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_GradientHotWheelsReward"
+        BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+        GradientColorA="{StaticResource A_Color_HotWheelsRewardGradientA}"
+        GradientColorB="{StaticResource A_Color_HotWheelsRewardGradientB}"
+        GradientAngle="90" />
+    <Style
+        x:Key="A_Style_FZMaterial_FlatPanel_Base"
+        TargetType="{Type local:FZMaterial}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_FlatPanel_FooterPanel"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterBottomOnly}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_Header_Background}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_FlatPanel_LeftHeaderPanel"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterLeftOnly}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_Header_Background}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_FlatPanel_HeaderPill"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource H_Roundtangle_Outer_1px}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource H_Color_Primary_Black}" />
+    </Style>
+    <Style 
+        x:Key="A_Style_FZMaterial_FlatPanel_Header"
+        TargetType="{Type FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource H_Roundtangle_Outer_2px}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource H_Color_Primary_Black}" />
+    </Style>
+        <Style 
+        x:Key="A_Style_FZMaterial_FlatPanel_BodyPanel"
+        TargetType="{Type FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource H_Roundtangle_Outer_2px}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource H_Color_Primary_White}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_FlatPanel_HeaderPill_Green"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_All_1px}, BlurAmount=Medium}" />
+        <Setter
+            Property="Color"
+            Value="#CC000000" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_FlatPanel_YellowPillInner"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_InnerAll}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource H_Color_Primary_Yellow}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_FlatPanel_Tile"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource H_Roundtangle_Outer_1px}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource H_Color_Primary_White}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_FlatPanel_TileRight"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterRightOnly}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_Tile_Background}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_Infographics_Background"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterTopOnly}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_Infographics_Background}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_Infographics_Background_Alt"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetRoundtangle_GradientHighlight_OuterAll}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_GlassPanel_NonInteractive"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource H_Color_Glass_Purple_40pc}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_GlassPanel_Interactive"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_GlassPanel_Interactive}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_GlassPanel_Pill"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_GlassPanel_NonInteractive}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterAll}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_GlassPanel_Left"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_GlassPanel_NonInteractive}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterLeftOnly}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_GlassPanel_Pill_NonInteractive"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_GlassPanel_NonInteractive}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterAll}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_GlassPanel_Interactive}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_GlassPanel_HeaderPanel"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_GlassPanel_NonInteractive}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterTopOnly}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_GlassPanel_BodyPanel"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_GlassPanel_NonInteractive}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterBottomOnly}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_FlatPanel_Highlight"
+        TargetType="{Type local:FZMaterial}"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Color"
+            Value="{StaticResource H_Color_Primary_Pink}" />
+    </Style>
+    <FZMaterialPresetRoundtangleStroke
+        x:Key="A_FZMaterialPresetRoundtangleStroke_Sliders_ArrowButtons_PC"
+        BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll}"
+        CornerRadius="{StaticResource H_CornerRadius_All_1px}"
+        Thickness="2" />
+    <FZMaterialPresetRoundtangleStroke
+        x:Key="A_FZMaterialPresetRoundtangleStroke_FlatPanel_Medium_Inner_All"
+        BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_InnerAll}"
+        Thickness="2" />
+    <FZMaterialPresetRoundtangleStroke
+        x:Key="A_FZMaterialPresetRoundtangleStroke_FlatPanel_Thin_Inner_All"
+        BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_InnerAll}"
+        Thickness="1" />
+    <FZMaterialPresetGlass
+        x:Key="A_FZMaterialPresetGlass_Low"
+        BlurAmount="Low" />
+    <FZMaterialPresetGlass
+        x:Key="A_FZMaterialPresetGlass_Standard"
+        BlurAmount="Medium" />
+    <FZMaterialPresetGlass
+        x:Key="A_FZMaterialPresetGlass_High"
+        BlurAmount="High" />
+    <FZMaterialPresetScreenBlur
+        x:Key="A_FZMaterialPresetGlass_ScreenBlur"
+        AlphaMode="Clear"
+        BlurColor="#ffd8d8d8" />
+    <FZMaterialPresetGlass
+        x:Key="A_FZMaterialPresetGlass_ScreenBlurMedium"
+        BlurAmount="Medium"
+        AlphaMode="Clear"
+        GlassColor="#ffd0d0d0"
+        HighQuality="True" />
+    <FZMaterialPresetGlass
+        x:Key="A_FZMaterialPresetGlass_ScreenBlurHigh"
+        BlurAmount="High"
+        AlphaMode="Clear"
+        GlassColor="#ffd0d0d0" />
+    <FZMaterialPresetPauseBackground
+        x:Key="A_FZMaterialPresetPauseBackground"
+        MaskTexture="Game:\Media\UI\Textures\Data_Bound\BackgroundMasks\Mask.tga" />
+    <FZMaterialPresetGlassRoundtangle
+        x:Key="A_FZMaterialPresetGlass_HudItem"
+        BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_InnerAll}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_HudItem"
+        BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_InnerAll}" />
+    <FZMaterialPresetRoundtangle
+        x:Key="A_FZMaterialPresetRoundtangle_Vignette"
+        Softness="250"
+        Reflectivity="0"
+        SpecularBrightness="0"
+        SpecularPower="0" />
+    <Double
+        x:Key="A_Double_Depth_Acrylic">10</Double>
+    <Double
+        x:Key="A_Double_ZOffset_Acrylic">-100</Double>
+    <Double
+        x:Key="A_Double_Depth_Acrylic_Deep">20</Double>
+    <FZMaterialPresetAcrylicPanel
+        x:Key="A_FZMaterialPresetAcrylicPanel_Base"
+        GlassColor="White"
+        EdgeColor="White"
+        GlassEmission="0.0"
+        EdgeEmission="0.0"
+        FrontEdgeTransparency="0.0"
+        RearTransparency="0.0"
+        OuterEdgeTransparency="0.0"
+        SubsurfaceSize="0.0"
+        SubsurfaceIntensity="0.0"
+        ReflectionTextureType="Sharp"
+        Reflectivity="0.3"
+        BlurAmount="Medium"
+        SideReflectionIntensity="0.8"
+        NormalDepth="0.005"
+        Depth="{StaticResource A_Double_Depth_Acrylic}" />
+    <FZMaterialPresetAcrylicPanel
+        x:Key="A_FZMaterialPresetAcrylicPanel_ScreenBlurMedium"
+        BasedOn="{StaticResource A_FZMaterialPresetAcrylicPanel_Base}"
+        GlassColor="#ffd0d0d0"
+        BlurAmount="Medium"
+        FrontEdgeTransparency="0.4"
+        RearTransparency="0.4"
+        OuterEdgeTransparency="0.4"
+        Reflectivity="0.15"
+        ReflectionTextureType="Soft" />
+    <FZMaterialPresetAcrylicPanel
+        x:Key="A_FZMaterialPresetAcrylicPanel_TitleBlock"
+        GlassColor="#ffd0d0d0"
+        EdgeColor="#ff606060"
+        FrontEdgeTransparency="0.3"
+        NormalDepth="0"
+        Reflectivity="0.2"
+        Depth="{StaticResource A_Double_Depth_Acrylic_Deep}"
+        BasedOn="{StaticResource A_FZMaterialPresetAcrylicPanel_Base}" />
+    <Style
+        x:Key="A_Style_FZMaterial_ScreenTitleBlockIcon"
+        TargetType="local:FZMaterial"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterLeftOnly}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_ScreenTitle_IconBackground}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_ScreenTitleBlockBacking"
+        TargetType="local:FZMaterial"
+        BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Base}">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterRightOnly}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_ScreenTitle_TextBacking}" />
+    </Style>
+    <FZMaterialPresetAcrylicPanel
+        x:Key="A_FZMaterialPresetAcrylicPanel_Opaque"
+        GlassColor="#FFBEBEBE"
+        BlurAmount="High"
+        ReflectionTextureType="Soft"
+        Reflectivity="0.1"
+        NormalDepth="0.0025"
+        SideReflectionIntensity="1"
+        SubsurfaceIntensity="-0.1"
+        SubsurfaceSize="20"
+        BasedOn="{StaticResource A_FZMaterialPresetAcrylicPanel_Base}" />
+    <Style
+        x:Key="A_Style_FZMaterial_AcrylicPanel_Tile_Background"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetAcrylicPanel_Opaque}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_Acrylic_Tile_Background}" />
+    </Style>
+    <FZMaterialPresetAcrylicPanel
+        x:Key="A_FZMaterialPresetAcrylicPanel_Highlight"
+        GlassColor="{StaticResource A_Color_Acrylic_Highlight}"
+        EdgeColor="{StaticResource A_Color_Acrylic_HighlightEdge}"
+        GlassEmission="0.7"
+        EdgeEmission="0.8"
+        FrontEdgeTransparency="0.5"
+        RearTransparency="0.05"
+        BlurAmount="Low"
+        ReflectionTextureType="Sharp"
+        Reflectivity="0.2"
+        NormalDepth="0.003"
+        SideReflectionIntensity="0.6"
+        SubsurfaceIntensity="0.5"
+        SubsurfaceSize="4"
+        BasedOn="{StaticResource A_FZMaterialPresetAcrylicPanel_Base}" />
+    <FZMaterialPresetAcrylicPanel
+        x:Key="A_FZMaterialPresetAcrylicPanel_EmptyItem"
+        GlassColor="#FFC8C9C9"
+        EdgeColor="#FF8C8C8C"
+        EdgeEmission="0.6"
+        FrontEdgeTransparency="0.5"
+        GlassEmission="0.05"
+        BlurAmount="Low"
+        Reflectivity="0.05"
+        NormalDepth="0.0005"
+        SideReflectionIntensity="1"
+        SubsurfaceIntensity="0.1"
+        SubsurfaceSize="10"
+        BasedOn="{StaticResource A_FZMaterialPresetAcrylicPanel_Base}" />
+    <Style
+        x:Key="A_Style_FZMaterial_AcrylicPanel_EmptyItem"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetAcrylicPanel_EmptyItem}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_Acrylic_Tile_EmptyItem}" />
+    </Style>
+    <FZMaterialPresetAcrylicPanel
+        x:Key="A_FZMaterialPresetAcrylicPanel_Fans"
+        GlassColor="{StaticResource A_Color_Acrylic_Fans}"
+        EdgeColor="{StaticResource A_Color_Acrylic_Fans}"
+        Reflectivity="0.1"
+        NormalDepth="0"
+        GlassEmission="0.7"
+        EdgeEmission="1"
+        FrontEdgeTransparency="0.5"
+        RearTransparency="0.05"
+        BlurAmount="Low"
+        ReflectionTextureType="Sharp"
+        SideReflectionIntensity="1"
+        SubsurfaceIntensity="0"
+        SubsurfaceSize="4"
+        BasedOn="{StaticResource A_FZMaterialPresetAcrylicPanel_Highlight}" />
+    <FZMaterialPresetAcrylicPanel
+        x:Key="A_FZMaterialPresetAcrylicPanel_HeaderPanel"
+        GlassColor="{StaticResource A_Color_Acrylic_HeaderPanel}"
+        EdgeColor="{StaticResource A_Color_Acrylic_HeaderPanelEdge}"
+        GlassEmission="0.6"
+        EdgeEmission="1.0"
+        FrontEdgeTransparency="0.5"
+        RearTransparency="0.05"
+        BlurAmount="Medium"
+        ReflectionTextureType="Sharp"
+        Reflectivity="0.2"
+        NormalDepth="0.004"
+        SideReflectionIntensity="1.0"
+        SubsurfaceIntensity="0.5"
+        SubsurfaceSize="8"
+        Depth="{StaticResource A_Double_Depth_Acrylic}" />
+    <Style
+        x:Key="A_Style_FZMaterial_AcrylicPanel_HeaderPanel"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetAcrylicPanel_HeaderPanel}" />
+        <Setter
+            Property="Color"
+            Value="#28E0D32D" />
+        <Setter
+            Property="MinHeight"
+            Value="80" />
+    </Style>
+    <FZMaterialPresetAcrylicPanel
+        x:Key="A_FZMaterialPresetAcrylicPanel_BodyPanel"
+        GlassColor="#ffd0d0d0"
+        EdgeColor="#ff505050"
+        FrontEdgeTransparency="0.5"
+        BlurAmount="High"
+        Reflectivity="0.1"
+        ReflectionTextureType="Soft"
+        NormalDepth="0.01"
+        BasedOn="{StaticResource A_FZMaterialPresetAcrylicPanel_Base}" />
+    <FZMaterialPresetAcrylicPanel
+        x:Key="A_FZMaterialPresetGlass_BodyPanel_AcrylicSurface"
+        OuterEdgeTransparency="1.0"
+        BasedOn="{StaticResource A_FZMaterialPresetAcrylicPanel_BodyPanel}" />
+    <Style
+        x:Key="A_Style_FZMaterial_AcrylicSurface_BodyPanel"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetGlass_BodyPanel_AcrylicSurface}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_Acrylic_BodyPanel}" />
+    </Style>
+    <FZMaterialPresetAcrylicPanel
+        x:Key="A_FZMaterialPresetAcrylicPanel_BodyPanel_Alt"
+        GlassColor="#ffffffff"
+        EdgeColor="#ffffffff"
+        BasedOn="{StaticResource A_FZMaterialPresetAcrylicPanel_BodyPanel}" />
+    <FZMaterialPreset
+        x:Key="A_FZMaterialPreset_Glossy"
+        Reflectivity="0.2"
+        ReflectionTextureType="Sharp" />
+    <Style
+        x:Key="A_Style_FZMaterial_GlossyBlack"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPreset_Glossy}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_GlossyBlack}" />
+    </Style>
+    <FZMaterialPreset
+        x:Key="A_FZMaterialPreset_Matte"
+        Reflectivity="0.0" />
+    <FZMaterialPreset
+        x:Key="A_FZMaterialPreset_Unlit"
+        Unlit="True" />
+    <Style
+        x:Key="A_Style_FZMaterial_ScreenTitle_Background"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetAcrylicPanel_TitleBlock}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_InactiveTitle_Background"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_InactiveTitle_Background}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_InactiveDescription_Background"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_InactiveDescription_Background}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_Tile_Background"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_Tile_Background}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_TileSelected_Background"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_TileSelected_Background}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_TileEmpty_Background"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_TileEmpty_Background}" />
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetGlass_Standard}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_GlassPanel_Background"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_Description_Background}" />
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetGlass_Standard}" />
+    </Style>
+    <!-- Menu Background -->
+    <Style
+        x:Key="A_Style_FZMaterial_Glass_ScreenBackground"
+        BasedOn="{StaticResource A_Style_FrameworkElement_ScreenBlurTransition}"
+        TargetType="local:FZMaterial">
+        <Setter Property="Preset" Value="{StaticResource A_FZMaterialPresetGlass_ScreenBlurMedium}" />
+        <Setter Property="Color" Value="#00000000" />
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Style.Triggers>
+            <DataTrigger
+                Binding="{Binding IsInPlayerHouse, FallbackValue=False, Source={StaticResource PART_UISceneContext}}"
+                Value="True">
+                <Setter
+                    Property="Preset"
+                    Value="{StaticResource A_FZMaterialPresetGlass_Standard}" />
+                <Setter
+                    Property="Color"
+                    Value="{StaticResource A_Color_Tint_ScreenBackground}" />
+            </DataTrigger>
+            <DataTrigger
+                Binding="{Binding ScreenBackgroundStyle, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"
+                Value="{x:Static UIScreenBackgroundStyle.GlassOnly}">
+                <Setter
+                    Property="Preset"
+                    Value="{StaticResource A_FZMaterialPresetGlass_Standard}" />
+                <Setter
+                    Property="Color"
+                    Value="{StaticResource A_Color_Tint_ScreenBackground}" />
+            </DataTrigger>
+            <DataTrigger
+                Binding="{Binding ScreenBackgroundStyle, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"
+                Value="{x:Static UIScreenBackgroundStyle.Blue}">
+                <Setter
+                    Property="Preset"
+                    Value="{StaticResource A_FZMaterialPresetPauseBackground}" />
+                <Setter
+                    Property="Color"
+                    Value="#FFFFFFFF" />
+            </DataTrigger>
+            <!--Override the background selection in the xaml-->
+            <DataTrigger Binding="{Binding (local:BindingProxy.A), RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Control}}}" Value="{x:Static UIScreenBackgroundStyle.GlassOnly}">
+                <Setter
+                    Property="Preset"
+                    Value="{StaticResource A_FZMaterialPresetGlass_Standard}" />
+                <Setter
+                    Property="Color"
+                    Value="{StaticResource A_Color_Tint_ScreenBackground}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding (local:BindingProxy.A), RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Control}}}" Value="{x:Static UIScreenBackgroundStyle.Blue}">
+                <Setter
+                    Property="Preset"
+                    Value="{StaticResource A_FZMaterialPresetPauseBackground}" />
+                <Setter
+                    Property="Color"
+                    Value="#FFFFFFFF" />
+            </DataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding InSplash, FallbackValue=False, Source={StaticResource PART_UISceneContext}}"
+                               Value="True"/>
+                    <Condition Binding="{Binding MovingBackgrounds, FallbackValue=True, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"
+                               Value="False"/>
+                </MultiDataTrigger.Conditions>
+                <Setter
+                    Property="Preset"
+                    Value="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" />
+                <Setter
+                    Property="Color"
+                    Value="#FFFFFFFF" />
+                <Setter
+                    Property="ImageSourceNoPreload"
+                    Value="Game:\Media\UI\Textures\Data_Bound\Anthem\Splash_Menu_Background.png" />
+                <Setter
+                    Property="Visibility"
+                    Value="{Binding Downloaded, RelativeSource={RelativeSource Self}, Converter={FZBooleanToVisibilityConverter}}" />
+            </MultiDataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsInPlayerHouse, FallbackValue=False, Source={StaticResource PART_UISceneContext}}"
+                               Value="True"/>
+                    <Condition Binding="{Binding MovingBackgrounds, FallbackValue=True, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"
+                               Value="False"/>
+                </MultiDataTrigger.Conditions>
+                <Setter
+                    Property="Preset"
+                    Value="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" />
+                <Setter
+                    Property="Color"
+                    Value="#FFFFFFFF" />
+                <Setter
+                    Property="ImageSourceNoPreload"
+                    Value="Game:\Media\UI\Textures\Data_Bound\Anthem\Splash_Menu_Background.png" />
+                <Setter
+                    Property="Visibility"
+                    Value="{Binding Downloaded, RelativeSource={RelativeSource Self}, Converter={FZBooleanToVisibilityConverter}}" />
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="A_Style_FZMaterial_ScreenBackground_MovingBackgroundsOffOnly"
+           TargetType="FZMaterial">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding InSplash, FallbackValue=False, Source={StaticResource PART_UISceneContext}}"
+                               Value="True"/>
+                    <Condition Binding="{Binding MovingBackgrounds, FallbackValue=True, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"
+                               Value="False"/>
+                </MultiDataTrigger.Conditions>
+                <Setter
+                    Property="ImageSourceNoPreload"
+                    Value="Game:\Media\UI\Textures\Data_Bound\Anthem\Splash_Menu_Background.png" />
+                <Setter
+                    Property="Visibility"
+                    Value="{Binding Downloaded, RelativeSource={RelativeSource Self}, Converter={FZBooleanToVisibilityConverter}}" />
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_Popup_Background"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_PopupBgGlass}" />
+        <Setter
+            Property="Preset"
+            Value="{StaticResource A_FZMaterialPresetGlass_ScreenBlurMedium}" />
+        <Style.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding InSplash, FallbackValue=False, Source={StaticResource PART_UISceneContext}}"
+                               Value="True"/>
+                    <Condition Binding="{Binding MovingBackgrounds, FallbackValue=True, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"
+                               Value="False"/>
+                </MultiDataTrigger.Conditions>
+                <Setter
+                    Property="Preset"
+                    Value="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" />
+                <Setter
+                    Property="Color"
+                    Value="#FFFFFFFF" />
+                <Setter
+                    Property="ImageSourceNoPreload"
+                    Value="Game:\Media\UI\Textures\Data_Bound\Anthem\Splash_Menu_Background.png" />
+                <Setter
+                    Property="Visibility"
+                    Value="{Binding Downloaded, RelativeSource={RelativeSource Self}, Converter={FZBooleanToVisibilityConverter}}" />
+            </MultiDataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsInPlayerHouse, FallbackValue=False, Source={StaticResource PART_UISceneContext}}"
+                               Value="True"/>
+                    <Condition Binding="{Binding MovingBackgrounds, FallbackValue=True, RelativeSource={RelativeSource FindAncestor, AncestorType=Page}}"
+                               Value="False"/>
+                </MultiDataTrigger.Conditions>
+                <Setter
+                    Property="Preset"
+                    Value="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" />
+                <Setter
+                    Property="Color"
+                    Value="#FFFFFFFF" />
+                <Setter
+                    Property="ImageSourceNoPreload"
+                    Value="Game:\Media\UI\Textures\Data_Bound\Anthem\Splash_Menu_Background.png" />
+                <Setter
+                    Property="Visibility"
+                    Value="{Binding Downloaded, RelativeSource={RelativeSource Self}, Converter={FZBooleanToVisibilityConverter}}" />
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_Panel_Divider"
+        TargetType="local:FZMaterial">
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_Description_Divider}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_Panel_HorizontalDivider"
+        TargetType="local:FZMaterial"
+        BasedOn="{StaticResource A_Style_FZMaterial_Panel_Divider}">
+        <Setter
+            Property="Height"
+            Value="{StaticResource A_Double_DividerSize}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_GlassPanel_HorizontalDivider"
+        TargetType="local:FZMaterial"
+        BasedOn="{StaticResource A_Style_FZMaterial_Panel_Divider}">
+        <Setter
+            Property="Height"
+            Value="{StaticResource A_Double_DividerSize}" />
+        <Setter
+            Property="Color"
+            Value="{StaticResource A_Color_ThinDivider}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_LargePanel_Background"
+        TargetType="local:FZMaterial"
+        BasedOn="{StaticResource A_Style_FZMaterial_GlassPanel_Background}">
+        <Setter
+            Property="Color"
+            Value="#cc14171a" />
+    </Style>
+    <FZGeometry
+        x:Key="A_Geometry_SpinnerArrow"
+        Data="M0,1.0 L0.5,-1.5 -0.5,-1.5" />
+    <FZMaterialPreset
+        x:Key="A_FZMaterialPreset_Cutout"
+        AlphaMode="Cutout" />
+    <Color
+        x:Key="A_Color_GoliathRaceCollectionRewardBacking">#FF9b52ef</Color>
+    <Style
+        x:Key="A_Style_FZMaterial_RewardBacking"
+        TargetType="local:FZMaterial">
+        <Style.Resources>
+            <ResourceDictionary>
+                <CornerRadius x:Key="A_CornerRadius_RewardBacking_Dynamic">3,3,3,3</CornerRadius>
+
+                <FZMaterialPresetRoundtangle
+                    x:Key="A_Preset_Reward_Gradient"
+                    BasedOn="{StaticResource H_Roundtangle_Outer_3px}"
+                    CornerRadius="{DynamicResource A_CornerRadius_RewardBacking_Dynamic}"
+                    GradientAngle="90"/>
+                <FZMaterialPresetRoundtangle
+                    x:Key="A_Preset_HorizonEdition_Gradient"
+                    BasedOn="{StaticResource A_Preset_Reward_Gradient}"
+                    GradientColorA="{StaticResource A_Color_HorizonEditionGradientA}"
+                    GradientColorB="{StaticResource A_Color_HorizonEditionGradientB}" />
+
+                <MappingConverter x:Key="A_Converter_RarityToPreset" Default="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_InnerInnerAll}">
+                    <MappingConverterEntry Key="{x:Static XAMLRarity.HorizonEdition}" Value="{StaticResource A_Preset_HorizonEdition_Gradient}" />
+                </MappingConverter>
+            </ResourceDictionary>
+        </Style.Resources>
+        <Setter 
+            Property="Preset"
+            Value="{Binding Rarity, Converter={StaticResource A_Converter_RarityToPreset}}" />
+        <Setter
+            Property="Color"
+            Value="{Binding Rarity, Converter={StaticResource A_Converter_RarityToColor}}" />
+        <Style.Triggers>
+            <DataTrigger
+                Binding="{Binding RewardType, Converter={StaticResource A_Converter_RewardTypeShouldUseNoRarityColor}}"
+                Value="{StaticResource A_Boolean_True}">
+                <Setter
+                    Property="Color"
+                    Value="{StaticResource A_Color_NonRarity_Reward}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_RewardBacking_InnerAll"
+        TargetType="local:FZMaterial"
+        BasedOn="{StaticResource A_Style_FZMaterial_RewardBacking}">
+        <Style.Resources>
+            <ResourceDictionary>
+                <CornerRadius x:Key="A_CornerRadius_RewardBacking_Dynamic">1,1,1,1</CornerRadius>
+            </ResourceDictionary>
+        </Style.Resources>
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_PassthroughImageSourceWhilePageInitialized"
+        TargetType="{Type local:FZMaterial}">
+        <Setter
+            Property="local:ManualPassthroughProperty.Allowed"
+            Value="{Binding IsInitialized, RelativeSource={RelativeSource AncestorType=Page}, FallbackValue={StaticResource A_Boolean_True}}" />
+        <Setter
+            Property="ImageSource"
+            Value="{Binding (local:ManualPassthroughProperty.Output), RelativeSource={RelativeSource Self}}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_PassthroughImageSourceNoPreloadWhilePageInitialized"
+        TargetType="{Type local:FZMaterial}">
+        <Setter
+            Property="local:ManualPassthroughProperty.Allowed"
+            Value="{Binding IsInitialized, RelativeSource={RelativeSource AncestorType=Page}, FallbackValue={StaticResource A_Boolean_True}}" />
+        <Setter
+            Property="ImageSourceNoPreload"
+            Value="{Binding (local:ManualPassthroughProperty.Output), RelativeSource={RelativeSource Self}}" />
+    </Style>
+    <Style
+        x:Key="A_Style_FZMaterial_ExclusiveGlow"
+        TargetType="{Type local:FZMaterial}" >
+        <Style.Resources>
+            <ResourceDictionary>
+                <FZMaterialPresetRoundtangle x:Key="A_FZMaterialPresetRoundtangle_Preset_Roundtangle_Soft"
+                                             AlphaMode="Normal"
+                                             Softness="20"/>
+            </ResourceDictionary>
+        </Style.Resources>
+        <Setter Property="Preset" Value="{StaticResource A_FZMaterialPresetRoundtangle_Preset_Roundtangle_Soft}" />
+        <Setter Property="Color" Value="{StaticResource H_Color_Primary_Yellow}" />
+        <Setter Property="Opacity" Value="0.7" />
+        <Setter Property="Margin" Value="-12" />
+    </Style>
+
+    <Style
+        x:Key="H_Style_Selected_Shadow"
+        TargetType="{Type FZMaterial}">
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Color" Value="#4D000000" />
+        <Setter Property="Preset">
+            <Setter.Value>
+                <FZMaterialPresetSelfShadow Softness="24" CornerRadius="20"/>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Margin" Value="-24" />
+        <Setter Property="Opacity" Value="0" />
+    </Style>
+
+</ResourceDictionary>
