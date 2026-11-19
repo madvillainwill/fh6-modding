@@ -19,7 +19,8 @@ param(
     [string]$ApplySelection,    # selection file -> do it (same steps as a profile, no questions)
     [switch]$Fix,               # reinstall everything a repair / update undid (F)
     [switch]$RemoveAll,         # restore every installed mod (U)
-    [switch]$NextTheme          # next loading-screen theme (T)
+    [switch]$NextTheme,         # next loading-screen theme (T)
+    [string]$JsonOut            # with -ListJson / -PlanJson: write the JSON to this file (UTF-8) instead of stdout
 )
 $ErrorActionPreference = 'Stop'
 # Not a param() default: in Windows PowerShell 5.1 $PSScriptRoot is still empty there.
@@ -770,6 +771,11 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $mods = @(Get-ModList)
+    function Write-JsonResult([string]$Json) {
+        # a file is the safe route: piped output of a long single line can come back broken into pieces
+        if ($JsonOut) { [IO.File]::WriteAllText($JsonOut, $Json, (New-Object System.Text.UTF8Encoding $false)) }
+        else { [Console]::Out.Write($Json) }
+    }
     function Read-Selection([string]$Path) {
         # {"name": "...", "exact": true, "mods": ["ModA", "ModB-Variant", ...]}: the whole wanted state
         Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -800,7 +806,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
                 [ordered]@{ name = [string]$_.name; summary = [string]$_.summary; desired = @((Get-ProfileDesired $_ $mods).Values | ForEach-Object { $_.Name }) }
             })
         }
-        [Console]::Out.Write(($out | ConvertTo-Json -Depth 6 -Compress))
+        Write-JsonResult ($out | ConvertTo-Json -Depth 6 -Compress)
         exit 0
     }
     if ($PlanJson) {
@@ -812,7 +818,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             reinstall = @($plan.Reinstall | ForEach-Object { $_.Title })
             unknown   = @($plan.Unknown)
         }
-        [Console]::Out.Write(($out | ConvertTo-Json -Depth 4 -Compress))
+        Write-JsonResult ($out | ConvertTo-Json -Depth 4 -Compress)
         exit 0
     }
     if ($ApplySelection) { Invoke-Profile (Read-Selection $ApplySelection) $mods -Yes; exit 0 }

@@ -459,11 +459,19 @@ function Build-List {
     Update-Buttons
 }
 
+function Read-Json([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path)) { return $null }
+    [IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) | ConvertFrom-Json
+}
+$ListFile = Join-Path $env:TEMP 'vibecheck_list.json'
+$PlanFile = Join-Path $env:TEMP 'vibecheck_plan.json'
+
 function Load-Data {
-    Start-Mode '-ListJson' {
+    Remove-Item -LiteralPath $ListFile -ErrorAction SilentlyContinue
+    Start-Mode "-ListJson -JsonOut `"$ListFile`"" {
         param($code, $out)
-        try { $S.Data = (($out -join "`n") | ConvertFrom-Json) }
-        catch { Add-Log ($out -join "`n"); $ui.Busy.Text = T 'gui_failed'; return }
+        try { $S.Data = Read-Json $ListFile; if (-not $S.Data) { throw 'no list' } }
+        catch { Add-Log ($out -join "`n"); $ui.Busy.Text = 'Could not read the mod list (see the log).'; return }
         $S.Text = @{}
         foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
         $win.Title = 'VIBECHECK - ' + (T 'gui_title')
@@ -501,9 +509,10 @@ function Write-Selection {
 
 $ui.BtnApply.Add_Click({
     $f = Write-Selection
-    Start-Mode "-PlanJson `"$f`"" {
+    Remove-Item -LiteralPath $PlanFile -ErrorAction SilentlyContinue
+    Start-Mode "-PlanJson `"$f`" -JsonOut `"$PlanFile`"" {
         param($code, $out)
-        try { $plan = ($out -join "`n") | ConvertFrom-Json } catch { Add-Log ($out -join "`n"); return }
+        try { $plan = Read-Json $PlanFile; if (-not $plan) { throw 'no plan' } } catch { Add-Log ($out -join "`n"); return }
         $lines = @()
         foreach ($r in $plan.remove) { $lines += '-  ' + (T 'plan_remove') + '  ' + $r }
         foreach ($w in $plan.switch) { $lines += '~  ' + (T 'plan_switch') + '  ' + $w.from + '  ->  ' + $w.to }
@@ -541,8 +550,11 @@ $ui.Profiles.Add_SelectionChanged({
 $ui.BtnApply.Content = 'Apply changes'
 $ui.Busy.Text = 'Checking your mods...'
 if ($SelfTestPng) {
-    $raw = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Menu -ListJson @(if ($ConfigPath) { '-ConfigPath', $ConfigPath }) @(if ($ModsPath) { '-ModsPath', $ModsPath })
-    $S.Data = ($raw -join "`n") | ConvertFrom-Json
+    Remove-Item -LiteralPath $ListFile -ErrorAction SilentlyContinue
+    $c = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" -ListJson -JsonOut `"$ListFile`"$Pass"
+    while (-not $c.Finished) { Start-Sleep -Milliseconds 100 }
+    $S.Data = Read-Json $ListFile
+    if (-not $S.Data) { 'SELFTEST FAILED: no mod list'; $line = $null; while ($c.Lines.TryDequeue([ref]$line)) { $line }; return }
     foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
     $ui.Sub.Text = 'vibeLiNK v' + $S.Data.version + '   //   ' + (T 'gui_title')
     foreach ($b in @(@('BtnRefresh', 'gui_refresh'), @('BtnText', 'gui_advanced'), @('BtnRemoveAll', 'gui_remove_all'), @('BtnTheme', 'gui_theme'))) { $ui[$b[0]].Content = T $b[1] }
