@@ -30,6 +30,7 @@ import make_minimap_37 as m37  # noqa: E402
 import make_minimap_38 as m38  # noqa: E402
 import make_minimap_41 as m41  # noqa: E402
 import make_minimap_42 as m42  # noqa: E402
+import make_radar as mr  # noqa: E402  (compass ring position, for the orbiting N)
 
 B = m34.B
 W = os.path.join(ROOT, 'work', 'minimap-edit', 'b43')
@@ -236,6 +237,7 @@ def recal_screen(height):
             f'{S}</Grid>\n')
 
 
+N_GAP = 8              # the orbiting N sits this far outside the compass ring
 CLUB_UP = 120          # club logo this far above centre
 BOOT_DOWN = 95         # boot text this far below centre
 BOOT_BG = '#8C050508'        # boot screen backing: see-through (was solid)
@@ -245,6 +247,39 @@ CLUB_AT = 2.25         # the VIBECHECK / CAR / CLUB screen, after SIGNAL FOUND, 
 
 def key_of(seg):
     return re.match(r'<Style x:Key="([^"]+)"', seg).group(1)
+
+
+def north_on_compass(t):
+    """The north marker leaves the map's edge and orbits the compass ring instead (user 2026-11-17): the map is
+    car-heading-up, so the game's NorthAngle already swings round as the car turns; same angle, a circle the size of
+    the radar ring, centred where make_radar puts the ring (map block 7,7 from the screen corner; ring RING_LEFT /
+    RING_BOTTOM, 186 x SCALE across). The radar can't read the angle itself (it lives on the map's camera), so the
+    map draws the N right where the ring sits, just outside it."""
+    d = 186 * mr.SCALE
+    left, bottom = mr.RING_LEFT - 7, mr.RING_BOTTOM - 7
+    r = d / 2 + N_GAP
+    t = _once(t, '<local:AnglePositionConverter x:Key="A_AnglePositionConverter_NorthY"',
+              f'<local:AnglePositionConverter x:Key="VCCC_AnglePositionConverter_RingX" Cosine="False" ResultScale="-{r:g}" /> <!-- VCCC 43: N on the compass ring -->\n'
+              f'            <local:AnglePositionConverter x:Key="VCCC_AnglePositionConverter_RingY" Cosine="True" ResultScale="-{r:g}" />\n'
+              '            <local:AnglePositionConverter x:Key="A_AnglePositionConverter_NorthY"', 'ring converters')
+    s = t.index('                    <!-- VCCC 34: north marker as a sharp chip -->')
+    g = t.index('<Grid', s)
+    e = _close(t, g, 'Grid')
+    e = t.index('\n', e) + 1
+    I = ' ' * 20
+    new = (f'{I}<!-- VCCC 43: north marker on the compass ring (radar bottom-left), turning with the car -->\n'
+           f'{I}<Grid Width="{d:g}" Height="{d:g}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="{left:g},0,0,{bottom:g}" '
+           f'IsHitTestVisible="False" ZPanel.ZIndex="7">\n'
+           f'{I}    <Grid Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">\n'
+           f'{I}        <Grid.RenderTransform>\n'
+           f'{I}            <TranslateTransform X="{{Binding NorthAngle, ElementName=MiniMapView, Converter={{StaticResource VCCC_AnglePositionConverter_RingX}}}}"\n'
+           f'{I}                                Y="{{Binding NorthAngle, ElementName=MiniMapView, Converter={{StaticResource VCCC_AnglePositionConverter_RingY}}}}"/>\n'
+           f'{I}        </Grid.RenderTransform>\n'
+           f'{I}        <local:FZTextBlock Text="N" FontFamily="Horizon_A" CapHeight="11" Color="#FFFFFFFF" HorizontalAlignment="Center" '
+           f'VerticalAlignment="Center" Effect="{{StaticResource VCCC_Effect_TextEdge}}"/>\n'
+           f'{I}    </Grid>\n'
+           f'{I}</Grid>\n')
+    return t[:s] + new + t[e:]
 
 
 def car_change_boot(t):
@@ -557,7 +592,7 @@ def hud(t):
     if n < 5:
         raise SystemExit(f'text edge: only {n} white texts found')
     print(f'  {n} white texts edged')
-    return car_change_boot(effects(t))
+    return north_on_compass(car_change_boot(effects(t)))
 
 
 OTHER_RIM = '<Resource key="vccc_other_rim">' + chr(10) + '            <DefaultValue resource_key="vccc_col_white" />'
