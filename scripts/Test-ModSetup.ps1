@@ -132,6 +132,22 @@ if ($stray) {
 # deleted, until whoever made them speaks up.
 foreach ($odd in 'media\mediapc', 'mediapc.rar') { if (Test-Path -LiteralPath (Join-Path $game $odd)) { Warn "$odd exists (not from Deploy-Mod; see the vibecheck notes)" } }
 
+Head '7b. Files outside mediapc the game doesn''t ship and no mod owns'
+# The Xbox package lists every file it ships (layout_*.xml). Anything else outside mediapc is an
+# old hand install, a mod leftover or a log: that's where FastStartup's version.dll hid.
+$pkg = Get-PackageFiles $cfg
+if ($null -eq $pkg) { Write-Host '  skipped (no package file list to compare with)' }
+else {
+    $runtimeLogs = @{ 'fastboot.log' = 'FastStartup'; 'fh6_ziploader.log' = 'Revolusound' }
+    $outside = @(Get-ChildItem -LiteralPath $game -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { Get-RelativePath $game $_.FullName } |
+        Where-Object { $_ -notmatch '^(mediapc|media\\mediapc)\\' -and $_ -ne 'mediapc.rar' -and -not $pkg.Contains($_) -and -not $owner.ContainsKey($_.ToLower()) })
+    $logs = @($outside | Where-Object { $runtimeLogs.ContainsKey($_.ToLower()) })
+    foreach ($l in $logs) { Write-Host "  log  $l (written at runtime by $($runtimeLogs[$l.ToLower()]))" }
+    $rest = @($outside | Where-Object { -not $runtimeLogs.ContainsKey($_.ToLower()) })
+    if ($rest) { $rest | Group-Object { $d = Split-Path $_ -Parent; if ($d) { $d } else { '(game root)' } } | ForEach-Object { Warn ("{0}: {1} file(s) not shipped by the game and not from any install record (e.g. {2})" -f $_.Name, $_.Count, (Split-Path $_.Group[0] -Leaf)) } }
+    elseif (-not $logs) { Write-Host '  none' }
+}
+
 Head '8. Mod folders (installed or not)'
 foreach ($m in Get-ChildItem (Join-Path $root 'mods') -Directory) {
     $mx = @(Get-ChildItem -LiteralPath $m.FullName -Recurse -File -Include *.xaml, *.xml)

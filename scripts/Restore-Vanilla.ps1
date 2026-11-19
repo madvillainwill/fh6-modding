@@ -64,6 +64,16 @@ foreach ($rec in $targets) {
             $problems++; continue
         }
         if ((Test-Path -LiteralPath $target) -and ((Get-FileSha256 $target) -ne $f.DeployedSHA256)) {
+            if ($f.Action -eq 'Added' -and -not (Test-GameFile $cfg $f.RelPath)) {
+                # Something changed a file the mod added (a DLL rewriting its own ini, say). It still
+                # isn't the game's, so there's nothing of the game's to keep: it goes.
+                if ($PSCmdlet.ShouldProcess($target, 'Delete file the mod added (changed since install)')) {
+                    Remove-Item -LiteralPath $target -Force
+                    Write-Warning "$($f.RelPath) had changed since it was installed; removed anyway (it isn't a game file)."
+                    "Removed  $($f.RelPath)"
+                }
+                continue
+            }
             # A repair or update already swapped our copy for the game's own file.
             # Vanilla again; putting our backup over it could undo an update.
             "Kept     $($f.RelPath) (the game already put its own version back)"

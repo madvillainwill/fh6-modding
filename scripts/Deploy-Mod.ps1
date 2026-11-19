@@ -88,35 +88,59 @@ foreach ($f in $modFiles) {
 $vanillaRoot = Join-Path $cfg.BackupRoot 'vanilla'
 $entries = New-Object System.Collections.Generic.List[object]
 $changedCount = 0
+$done = @{}      # RelPath -> handled this run (kept, written or undone)
 
+# The record gets written even if this run dies half way (disk full, a locked file, Ctrl+C):
+# whatever got copied is in it, and anything from the old record this run never reached stays in
+# it, so Restore-Vanilla can still undo all of it and no backup is left without an owner.
+function Save-Record {
+    $all = New-Object System.Collections.Generic.List[object]
+    foreach ($e in $entries) { $all.Add($e) }
+    foreach ($k in $previous.Keys) { if (-not $done.ContainsKey($k)) { $all.Add($previous[$k]) } }
+    if ($all.Count -eq 0) { if (Test-Path -LiteralPath $recordPath) { Remove-Item -LiteralPath $recordPath -Force }; return }
+    [pscustomobject]@{
+        ModName     = $ModName
+        Source      = $ModPath
+        InstalledAt = $(if ($Reinstall -and $old) { $old.InstalledAt } else { (Get-Date).ToString('o') })
+        Files       = $all
+    } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $recordPath -Encoding UTF8
+}
+
+$finished = $false
+try {
 foreach ($f in $modFiles) {
     $rel = Get-RelativePath $ModPath $f.FullName
     $target = Join-Path $cfg.GamePath $rel
     $backup = Join-Path $vanillaRoot $rel
     $existed = Test-Path -LiteralPath $target
     $prev = $previous[$rel]
+    # Only a file the game ships can be an original worth backing up. Anything else that's already
+    # there (an old hand install, a leftover) gets overwritten and removed again on uninstall.
+    $isGame = Test-GameFile $cfg $rel
 
     $targetHash = if ($existed) { Get-FileSha256 $target } else { $null }
     $stillDeployed = $prev -and $existed -and ($targetHash -eq $prev.DeployedSHA256)
 
     # Reinstall: still exactly as deployed and unchanged in the mod. Nothing to do.
     if ($stillDeployed -and ((Get-FileSha256 $f.FullName) -eq $prev.DeployedSHA256)) {
-        $entries.Add($prev)
+        $entries.Add($prev); $done[$rel] = $true
         continue
     }
 
     # Changed behind our back since deploy (game repair or update): whatever the game has
     # there now is the new original. If it's still our own earlier copy, this is just the
-    # mod upgrading itself and the backup stays put.
-    $refreshBackup = $prev -and $existed -and -not $stillDeployed
+    # mod upgrading itself and the backup stays put. A file that isn't the game's never
+    # becomes a backup, however it changed.
+    $refreshBackup = $prev -and $existed -and -not $stillDeployed -and $isGame
     $verb = if ($stillDeployed) { 'Upgrade to the mod''s newer version' }
             elseif ($refreshBackup) { 'Replace (game changed it; current file becomes the backup)' }
+            elseif ($existed -and -not $isGame) { 'Replace (not a game file: no backup, removed again on uninstall)' }
             elseif ($existed) { 'Replace (original backed up)' }
             else { 'Add new file' }
     if (-not $PSCmdlet.ShouldProcess($target, $verb)) { continue }
 
     # Never back up our own earlier copy as if it were the game's original. That's how vanilla gets lost for good.
-    if ($existed -and -not $stillDeployed -and ($refreshBackup -or -not (Test-Path -LiteralPath $backup))) {
+    if ($existed -and $isGame -and -not $stillDeployed -and ($refreshBackup -or -not (Test-Path -LiteralPath $backup))) {
         New-Item -ItemType Directory -Force (Split-Path $backup -Parent) | Out-Null
         Copy-Item -LiteralPath $target -Destination $backup -Force
     }
@@ -124,15 +148,16 @@ foreach ($f in $modFiles) {
     Copy-Item -LiteralPath $f.FullName -Destination $target -Force
 
     $action = if ($stillDeployed) { $prev.Action }
-              elseif ($existed -or ($prev -and $prev.Action -eq 'Replaced' -and (Test-Path -LiteralPath $backup))) { 'Replaced' }
+              elseif ($isGame -and ($existed -or ($prev -and $prev.Action -eq 'Replaced' -and (Test-Path -LiteralPath $backup)))) { 'Replaced' }
               else { 'Added' }
     $entries.Add([pscustomobject]@{
         RelPath        = $rel
         Action         = $action
         DeployedSHA256 = Get-FileSha256 $target
     })
+    $done[$rel] = $true
     $changedCount++
-    $label = if ($stillDeployed) { 'Upgraded' } elseif ($refreshBackup) { 'Updated' } elseif ($prev) { 'Restored' } elseif ($existed) { 'Replaced' } else { 'Added' }
+    $label = if ($stillDeployed) { 'Upgraded' } elseif ($refreshBackup) { 'Updated' } elseif ($prev) { 'Restored' } elseif ($existed -and $isGame) { 'Replaced' } else { 'Added' }
     '{0,-8} {1}' -f $label, $rel
 }
 
@@ -146,16 +171,23 @@ if ($Reinstall) {
         if ($current.ContainsKey($p.RelPath.ToLower())) { continue }
         $target = Join-Path $cfg.GamePath $p.RelPath
         $backup = Join-Path $vanillaRoot $p.RelPath
+        $changed = (Test-Path -LiteralPath $target) -and (Get-FileSha256 $target) -ne $p.DeployedSHA256
         if ($owned.ContainsKey($p.RelPath)) {
             Write-Warning "$($p.RelPath) is no longer in the mod, but '$($owned[$p.RelPath])' also changes it; left to that mod."
-        } elseif (-not (Test-Path -LiteralPath $target) -or (Get-FileSha256 $target) -ne $p.DeployedSHA256) {
+        } elseif ($changed -and $p.Action -eq 'Added' -and -not (Test-GameFile $cfg $p.RelPath)) {
+            # ours, not the game's: it goes even though something changed it
+            if (-not $PSCmdlet.ShouldProcess($target, 'Delete file no longer in the mod (changed since install; not a game file)')) { continue }
+            Remove-Item -LiteralPath $target -Force
+            Write-Warning "$($p.RelPath) had changed since it was installed; removed anyway (it isn't a game file)."
+            "Removed  $($p.RelPath) (no longer in the mod)"
+        } elseif (-not (Test-Path -LiteralPath $target) -or $changed) {
             # already gone, or the game put its own version back: nothing to undo
             if (-not $PSCmdlet.ShouldProcess($target, 'Forget file no longer in the mod (the game has its own version)')) { continue }
             "Dropped  $($p.RelPath) (no longer in the mod; the game's own version is in place)"
         } elseif ($p.Action -eq 'Replaced') {
             if (-not (Test-Path -LiteralPath $backup)) {
                 Write-Warning "$($p.RelPath) is no longer in the mod, but there's no backup to restore; it stays in the install record."
-                $entries.Add($p); continue
+                $entries.Add($p); $done[$p.RelPath] = $true; continue
             }
             if (-not $PSCmdlet.ShouldProcess($target, 'Restore original (file no longer in the mod)')) { continue }
             Copy-Item -LiteralPath $backup -Destination $target -Force
@@ -165,21 +197,24 @@ if ($Reinstall) {
             Remove-Item -LiteralPath $target -Force
             "Removed  $($p.RelPath) (no longer in the mod)"
         }
+        $done[$p.RelPath] = $true
         # backup's spent now, unless another installed mod also changes this file
         if (-not $owned.ContainsKey($p.RelPath) -and (Test-Path -LiteralPath $backup)) { Remove-Item -LiteralPath $backup -Force }
         $droppedCount++
     }
 }
+$finished = $true
+} finally {
+    if (-not $finished -and -not $WhatIfPreference) {
+        Save-Record
+        Write-Warning "Stopped part way. The install record has everything done so far, so Restore-Vanilla.ps1 -ModName '$ModName' can still undo it: $recordPath"
+    }
+}
 
 if ($WhatIfPreference) { return }
 if ($Reinstall -and $changedCount + $droppedCount -eq 0) { "'$ModName' was already fully in place; nothing to do."; return }
+Save-Record
 if ($entries.Count -gt 0) {
-    [pscustomobject]@{
-        ModName     = $ModName
-        Source      = $ModPath
-        InstalledAt = $(if ($Reinstall -and $old) { $old.InstalledAt } else { (Get-Date).ToString('o') })
-        Files       = $entries
-    } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $recordPath -Encoding UTF8
     $what = if ($Reinstall) { 'Reinstalled' } else { 'Installed' }
     $dropNote = if ($droppedCount) { "; $droppedCount no longer in the mod, undone" } else { '' }
     "$what '$ModName' ($changedCount of $($entries.Count) files written$dropNote). Record: $recordPath"

@@ -27,6 +27,7 @@
   "issue_removed": "usunięty",
   "blockers_head": "{0} zmienia pliki, które {1} już zmienił:",
   "blockers_fix": "Najpierw usuń {0} (wybierz numerem), potem spróbuj ponownie. Nic nie zostało zmienione.",
+  "blockers_update": "{0} ma oczekującą aktualizację, która nie zawiera już tych plików. Naciśnij F, aby zaktualizować, i spróbuj ponownie. Nic nie zostało zmienione.",
   "switch_cant": "Nie można zainstalować {0}: {1}",
   "switch_kept": "Nic nie zostało zmienione; {0} zostaje zainstalowany.",
   "switch_explain": "To dwie wersje tego samego moda; zainstalowana może być tylko jedna. {0} zostanie usunięty (oryginały wrócą), potem zainstaluje się {1}.",

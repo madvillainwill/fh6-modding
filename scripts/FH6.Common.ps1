@@ -351,6 +351,41 @@ function Assert-ModDeployable {
     if ($badZips -and -not $Force) { throw "These zips don't have the game's layout and would likely crash it:`n  $($badZips -join "`n  ")`nRepack with tools\fzip_repack.py, or pass -Force." }
 }
 
+function Get-PackageFiles {
+    # Every file the game itself ships, from the Xbox package's own list (Content\layout_*.xml).
+    # Anything else in the game folder isn't the game's: an old hand install, a log, a mod leftover.
+    # That's how FastStartup's version.dll once got "backed up" as an original and came straight
+    # back on every uninstall. $null when there's no layout we can read (a Steam install, the dummy
+    # test folders): then every file that's already there counts as the game's, like before.
+    param($Config)
+    if ($script:PackageFilesFor -ne $Config.GamePath) {
+        $script:PackageFilesFor = $Config.GamePath
+        $script:PackageFiles = $null
+        $layouts = @(Get-ChildItem -LiteralPath $Config.GamePath -Filter 'layout_*.xml' -File -ErrorAction SilentlyContinue)
+        if ($layouts) {
+            $set = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+            foreach ($l in $layouts) {
+                foreach ($m in [regex]::Matches([IO.File]::ReadAllText($l.FullName), '<FileGroup\s+DestinationPath="([^"]*)"[^>]*?\sInclude="([^"]*)"')) {
+                    $dir = $m.Groups[1].Value.Trim('\')
+                    [void]$set.Add($(if ($dir) { "$dir\$($m.Groups[2].Value)" } else { $m.Groups[2].Value }))
+                }
+            }
+            if ($set.Count -ge 100) { $script:PackageFiles = $set }   # fewer means it's not a layout we understand
+        }
+    }
+    # the comma keeps PowerShell from unrolling the set into an array on the way out
+    if ($null -eq $script:PackageFiles) { return $null }
+    return ,$script:PackageFiles
+}
+
+function Test-GameFile {
+    # True when the game ships this file (or when we can't tell, see Get-PackageFiles).
+    param($Config, [string]$RelPath)
+    $set = Get-PackageFiles $Config
+    if ($null -eq $set) { return $true }
+    $set.Contains($RelPath)
+}
+
 function Get-LogicalPath {
     # media\X and mediapc\X are one file as far as the game cares, and mediapc wins.
     param([string]$RelPath)

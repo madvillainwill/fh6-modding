@@ -64,6 +64,7 @@ $English = @{
     issue_removed        = 'removed'
     blockers_head        = '{0} changes files that {1} already changed:'
     blockers_fix         = 'Remove {0} first (pick it by number), then try again. Nothing was changed.'
+    blockers_update      = '{0} has an update waiting that no longer ships these files. Press F to update it, then try again. Nothing was changed.'
     switch_cant          = '{0} can''t be installed: {1}'
     switch_kept          = 'Nothing was changed; {0} stays installed.'
     switch_explain       = 'These are two versions of the same mod; only one can be installed. {0} is removed (originals restored), then {1} is installed.'
@@ -374,7 +375,10 @@ function Show-Blockers($mod, $blockers) {
     $owners = @($blockers | Select-Object -ExpandProperty Owner | Sort-Object -Unique | ForEach-Object { Get-Title $_ })
     Write-Host (L 'blockers_head' $mod.Title ($owners -join ', ')) -ForegroundColor Yellow
     foreach ($b in $blockers) { Write-Host ("  {0}  ({1})" -f $b.RelPath, (Get-Title $b.Owner)) -ForegroundColor Yellow }
-    Write-Host (L 'blockers_fix' ($owners -join ', ')) -ForegroundColor Yellow
+    # an owner whose own mod folder no longer ships the file just needs updating (F), not removing
+    $stale = @($blockers | Where-Object { -not (Test-Path -LiteralPath (Join-Path (Join-Path $ModsPath $_.Owner) $_.RelPath)) })
+    if ($stale.Count -eq @($blockers).Count) { Write-Host (L 'blockers_update' ($owners -join ', ')) -ForegroundColor Yellow }
+    else { Write-Host (L 'blockers_fix' ($owners -join ', ')) -ForegroundColor Yellow }
 }
 
 function Switch-One($from, $to, [switch]$Yes) {
@@ -499,16 +503,23 @@ function Invoke-Profile($prof, $mods, [switch]$Yes) {
     Show-Plan $plan
     if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { Write-Host (L 'close_game_first') -ForegroundColor Yellow; return }
     if (-not $Yes -and -not (Confirm-YesNo (L 'ask_profile' $prof.name))) { Write-Host (L 'skipped'); return }
-    # removals first, so installs never trip over files a removed mod still owns
-    foreach ($m in $plan.Remove) {
-        Write-Host ''; Write-Host (L 'hdr_remove' $m.Title) -ForegroundColor Cyan
-        Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $m.Name @cfgArgs | ForEach-Object { "  $_" } }
+    # One pass can leave something blocked by a step that only ran after it (a switch needing a
+    # file a later update frees), so go again while each pass still gets somewhere. Max 3 passes.
+    for ($pass = 0; $pass -lt 3; $pass++) {
+        # removals first, so installs never trip over files a removed mod still owns
+        foreach ($m in $plan.Remove) {
+            Write-Host ''; Write-Host (L 'hdr_remove' $m.Title) -ForegroundColor Cyan
+            Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $m.Name @cfgArgs | ForEach-Object { "  $_" } }
+        }
+        foreach ($s in $plan.Switch) { Invoke-Safely { Switch-One $s.From $s.To -Yes } }
+        # updates before new installs: an updated mod can drop a file a new one takes over (the speedo left DarkMode)
+        foreach ($m in $plan.Reinstall) { Invoke-Safely { Reinstall-One $m -Yes } }
+        foreach ($m in $plan.Install) { Invoke-Safely { Install-One $m -Yes } }
+        $before = ($plan | ConvertTo-Json -Depth 4 -Compress)
+        $plan = Get-ProfilePlan $prof @(Get-ModList)
+        if ((Test-PlanEmpty $plan) -or ($plan | ConvertTo-Json -Depth 4 -Compress) -eq $before) { break }
     }
-    foreach ($s in $plan.Switch) { Invoke-Safely { Switch-One $s.From $s.To -Yes } }
-    # updates before new installs: an updated mod can drop a file a new one takes over (the speedo left DarkMode)
-    foreach ($m in $plan.Reinstall) { Invoke-Safely { Reinstall-One $m -Yes } }
-    foreach ($m in $plan.Install) { Invoke-Safely { Install-One $m -Yes } }
-    $left = Get-ProfilePlan $prof @(Get-ModList)
+    $left = $plan
     if (Test-PlanEmpty $left) { Write-Host ''; Write-Host (L 'profile_done' $prof.name) -ForegroundColor Green }
     else { Write-Host ''; Write-Host (L 'profile_left') -ForegroundColor Yellow; Show-Plan $left }
 }

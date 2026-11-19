@@ -27,6 +27,7 @@
   "issue_removed": "kaldırıldı",
   "blockers_head": "{0}, {1} modunun zaten değiştirdiği dosyaları değiştiriyor:",
   "blockers_fix": "Önce {0} modunu kaldır (numarasıyla seç), sonra tekrar dene. Hiçbir şey değişmedi.",
+  "blockers_update": "{0} için bu dosyaları artık içermeyen bir güncelleme bekliyor. Güncellemek için F tuşuna bas, sonra tekrar dene. Hiçbir şey değiştirilmedi.",
   "switch_cant": "{0} kurulamıyor: {1}",
   "switch_kept": "Hiçbir şey değişmedi; {0} kurulu kalıyor.",
   "switch_explain": "Bunlar aynı modun iki sürümü; yalnızca biri kurulu olabilir. Önce {0} kaldırılır (orijinaller geri gelir), sonra {1} kurulur.",

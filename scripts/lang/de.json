@@ -27,6 +27,7 @@
   "issue_removed": "entfernt",
   "blockers_head": "{0} ändert Dateien, die {1} schon geändert hat:",
   "blockers_fix": "Erst {0} entfernen (per Nummer wählen), dann nochmal versuchen. Nichts wurde geändert.",
+  "blockers_update": "{0} hat ein Update, das diese Dateien nicht mehr enthält. Drück F zum Aktualisieren, dann nochmal versuchen. Nichts wurde geändert.",
   "switch_cant": "{0} lässt sich nicht installieren: {1}",
   "switch_kept": "Nichts wurde geändert; {0} bleibt installiert.",
   "switch_explain": "Das sind zwei Versionen derselben Mod; nur eine kann installiert sein. {0} wird entfernt (Originale zurück), dann wird {1} installiert.",
