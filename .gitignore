@@ -43,3 +43,4 @@ mods/VCCC-MapHD/**/*.swatchbin
 # local launcher exe (tools/launcher/build.ps1)
 /VIBECHECK.exe
 /tools/launcher/*.png
+mods/VCCC-MapIcons-Mono/mediapc/

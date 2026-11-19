@@ -1,0 +1,60 @@
+"""VCCC-MapIcons-Mono: every map icon in greyscale (user 2026-11-19: monochrome map icons).
+
+The map's icons are BC7 textures (swatchbin format 6) in media\\UI\\Textures\\(hires\\)data_bound\\Horizon_Map.zip,
+under icons/MapIcons/. Each one is rewritten block by block with bc7.grey_block(), which greys the endpoint colours
+in place (no decode / re-encode for almost every block, so the icons keep their exact shapes and alpha). The files
+ship loose, overriding the zip entries one by one (the same way VCCC-CarArrow overrides the icon sheet).
+
+ForteMapIconSheet.swatchbin is left out: VCCC-CarArrow ships that file (its own arrow cell spliced in) and greys
+the rest of the sheet itself, so install CarArrow too for the main sheet. The payload is generated (~96 MB) and not
+kept in Git; rerun after a game update.
+
+python -I tools/make_map_icons_mono.py
+"""
+import json
+import os
+import sys
+import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bc7  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TEX = r'E:\XBOX\Forza Horizon 6\Content\media\UI\Textures'
+MOD = os.path.join(ROOT, 'mods', 'VCCC-MapIcons-Mono')
+ZIPS = [('data_bound', os.path.join(TEX, 'data_bound', 'Horizon_Map.zip')),
+        (os.path.join('hires', 'data_bound'), os.path.join(TEX, 'hires', 'data_bound', 'Horizon_Map.zip'))]
+SKIP = {'icons/MapIcons/ForteMapIconSheet.swatchbin'}   # VCCC-CarArrow's file
+HEADER = 140
+
+
+def grey_swatchbin(d):
+    if d[:4] != b'burG' or d[0x5B] != 6:
+        raise ValueError('not a BC7 swatchbin')
+    w, h = int.from_bytes(d[76:80], 'little'), int.from_bytes(d[80:84], 'little')
+    end = HEADER + (w // 4) * (h // 4) * 16
+    body = b''.join(bc7.grey_block(d[i:i + 16]) for i in range(HEADER, end, 16))
+    return d[:HEADER] + body + d[end:]
+
+
+def main():
+    n = 0
+    for sub, zp in ZIPS:
+        z = zipfile.ZipFile(zp)
+        for name in z.namelist():
+            if not name.startswith('icons/MapIcons/') or not name.endswith('.swatchbin') or name in SKIP:
+                continue
+            out = os.path.join(MOD, 'mediapc', 'UI', 'Textures', sub, 'Horizon_Map', *name.split('/'))
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            open(out, 'wb').write(grey_swatchbin(z.read(name)))
+            n += 1
+    meta = os.path.join(MOD, 'mod.json')
+    if not os.path.exists(meta):
+        json.dump({'order': 46, 'title': 'VCCC-MapIcons-Mono', 'experimental': True,
+                   'summary': 'Every map icon in greyscale (with CarArrow for the main icon sheet).'},
+                  open(meta, 'w', encoding='utf-8'), separators=(',', ':'))
+    print(f'{MOD}: {n} icon files in greyscale')
+
+
+if __name__ == '__main__':
+    main()

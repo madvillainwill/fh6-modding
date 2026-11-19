@@ -245,6 +245,74 @@ def encode_best(px):
     return best[1]
 
 
+# Field layout per mode, after the mode bits: (extra header bits, endpoints, colour bits, alpha bits, p-bits)
+#   p-bits: 'ep' one per endpoint, 'sp' one per subset (pairs of endpoints), None
+# Header extras: partition index (modes 0-3, 7); rotation + index-set bit (mode 4), rotation (mode 5).
+LAYOUT = {0: (4, 6, 4, 0, 'ep'), 1: (6, 4, 6, 0, 'sp'), 2: (6, 6, 5, 0, None), 3: (6, 4, 7, 0, 'ep'),
+          4: (3, 2, 5, 6, None), 5: (2, 2, 7, 8, None), 6: (0, 2, 7, 7, 'ep'), 7: (6, 4, 5, 5, 'ep')}
+
+
+def grey_block(b):
+    """The block in greyscale, without decoding it: every BC7 colour is a blend of two endpoint colours with one
+    weight shared by R, G and B, so setting each endpoint's R = G = B = its luminance makes every pixel grey (the
+    blend of two greys) whatever the partition or indices. Alpha, indices and p-bits stay as they are. Modes 4 / 5
+    with a channel rotation keep one colour channel in the alpha slot (other indices), so those are decoded and
+    re-encoded instead (both modes decode exactly here)."""
+    b = bytes(b)
+    m = mode_of(b[0])
+    if m == 8:
+        return b
+    extra, n, cb, ab, pk = LAYOUT[m]
+    v = int.from_bytes(b, 'little')
+    if m in (4, 5) and (v >> (m + 1)) & 3:
+        px = decode_block(b).astype(np.float64)
+        y = np.clip(np.rint(px[..., 0] * 0.299 + px[..., 1] * 0.587 + px[..., 2] * 0.114), 0, 255)
+        g = px.copy()
+        g[..., 0] = g[..., 1] = g[..., 2] = y
+        return encode_best(g.astype(np.uint8))
+    start = m + 1 + extra
+    pstart = start + 3 * n * cb + n * ab
+    top = (1 << cb) - 1
+
+    def field(pos, k):
+        return (v >> pos) & ((1 << k) - 1)
+
+    for i in range(n):
+        p = None
+        if pk == 'ep':
+            p = field(pstart + i, 1)
+        elif pk == 'sp':
+            p = field(pstart + i // 2, 1)
+        c = [field(start + (ch * n + i) * cb, cb) for ch in range(3)]
+        if p is None:
+            y = round(0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2])
+            q = min(top, max(0, y))
+        else:
+            full = [(x << 1) | p for x in c]
+            y = 0.299 * full[0] + 0.587 * full[1] + 0.114 * full[2]
+            q = min(top, max(0, int(round((y - p) / 2))))
+        for ch in range(3):
+            pos = start + (ch * n + i) * cb
+            v = (v & ~(top << pos)) | (q << pos)
+    return v.to_bytes(16, 'little')
+
+
+def grey_test():
+    """grey_block on exactly-decodable modes (4/5/6): output decodes to R = G = B, alpha unchanged, luminance close."""
+    rng = np.random.default_rng(7)
+    worst = 0
+    for k in range(400):
+        px = rng.integers(0, 256, (4, 4, 4), dtype=np.uint8)
+        b = (encode_mode6 if k % 2 else encode_mode5)(px)
+        g = decode_block(grey_block(b))
+        o = decode_block(b).astype(int)
+        assert (g[..., 0] == g[..., 1]).all() and (g[..., 1] == g[..., 2]).all(), k
+        assert (g[..., 3] == o[..., 3]).all(), k
+        lum = o[..., 0] * 0.299 + o[..., 1] * 0.587 + o[..., 2] * 0.114
+        worst = max(worst, np.abs(g[..., 0] - lum).max())
+    print('grey_block ok on modes 5/6, worst luminance error:', round(float(worst), 1))
+
+
 def selftest():
     """Round trips: an icon-edge block within 1, random blocks must at least decode, flat
     black and white exact."""
@@ -273,3 +341,4 @@ def selftest():
 
 if __name__ == '__main__':
     selftest()
+    grey_test()

@@ -200,6 +200,9 @@ def main():
     drawer = {'chevron': draw_chevron, 'dart': draw_dart, 'arrow': draw_arrow, 'car': draw}[shape]
     for zpath, rel, size in SHEETS:
         stock = zipfile.ZipFile(zpath).read(ENTRY)
+        if '--colour' not in sys.argv:
+            # the rest of the sheet's icons in greyscale (VCCC-MapIcons-Mono does every other map icon file)
+            stock = stock[:140] + b''.join(bc7.grey_block(stock[i:i + 16]) for i in range(140, len(stock), 16))
         cell = drawer(size)
         data, worst = splice(stock, cell, size)
         # changed blocks across the whole sheet; only the cell's can differ, so this says how many of those really moved
