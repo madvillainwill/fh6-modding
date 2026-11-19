@@ -16,7 +16,7 @@
   Also adds vibecheck tips: one line at a time in the bottom-left corner over the video,
   changing every -TipSeconds. The game has no tip list to borrow; its loading screens show
   your stats instead. Edit -Tips to change them, one short line each. The whole cycle (tips x
-  -TipSeconds) has to stay under 60 s because the KeyTimes are written as 0:0:ss.ss.
+  -TipSeconds) can run past a minute (KeyTimes are written as 0:m:ss.ss).
 
   Language: the tips and their label come from scripts\lang\<lang>.json ("tips", "tip_label")
   when there's a translation, picked the same way the installer picks its language (config,
@@ -30,16 +30,24 @@
   powershell -File tools\make_loadingscreens_xaml.ps1 [-Tips 'one','two'] [-TipSeconds 7] [-ShowStats] [-Lang ja]
 #>
 param(
+    # every load starts at the top, so the first lines get seen the most: the stream first, then club
+    # lines mixed with the HUD tips that still matter
     [string[]]$Tips = @(
+        'Stay sideways and in the know by tuning into twitch.tv/madvillainwill',
         'Friends are light purple arrows on the map, convoy members silver, everyone else dark.',
-        'The map keeps one close zoom at every speed, made for tandems.',
-        'Park for a bit and the navi recalibrates. Drive off and it clears.',
-        'Chat lands top-left in the map; LINK options open to the right of it.',
-        'Set a waypoint: the distance shows top-left on the map, under the GPS chip.',
+        'Add MADViLLNWiLL on Xbox and roll with the club.',
+        'Tandem rule one: match the lead''s line, not their speed.',
         'Set Proximity Radar to Right Bottom in HUD settings: it becomes a compass in the navi.',
+        'Clean entries beat big angle. Every time.',
+        'Lost your lead? Don''t chase the bumper, chase the line.',
+        'Fresh livery? Post it and tag @madvillainwill so we can see it.',
         'Game updated or repaired? Open the installer and press F to put the mods back.',
+        'Meet''s at the spot. Park nose out, hazards optional.',
+        'No rams, no ghosting, no drama. Just vibes and smoke.',
+        'Best seat in the house is door to door.',
         'Something feels off? In the installer, K goes back to the known-good set.',
-        'Drive clean, park cleaner. vibecheck.'
+        'Low and slow in the city, wide open on the mountain.',
+        'vibecheck car club: drive clean, park cleaner.'
     ),
     [ValidateRange(3, 30)][double]$TipSeconds = 6.5,
     # the game's stat blurbs (favourite radio station etc.) are hidden unless this is set
@@ -100,8 +108,10 @@ if ($Slot -notmatch '^pgc36\d\d_loading_\d$') { throw "not a loading video slot:
 function New-TipsXaml([string[]]$tips, [string]$nl) {
     $n = $tips.Count
     $period = $n * $TipSeconds
-    $f = { param($s) '0:0:{0:00.00}' -f $s }   # KeyTime as 0:0:ss.ss, so nothing past 59.99 s
-    if ($period -ge 60) { throw "tips cycle must stay under 60 s (now $period s): fewer tips or shorter -TipSeconds" }
+    # KeyTime as 0:m:ss.ss, so the cycle can run past a minute (the map's parked screen times its
+    # screens the same way in game)
+    $f = { param($s) '0:{0}:{1:00.00}' -f [math]::Floor($s / 60), ($s % 60) }
+    if ($period -ge 600) { throw "tips cycle over 10 minutes (now $period s): fewer tips or shorter -TipSeconds" }
     $x = @(
         '                <!-- VCCC-LoadingScreens: vibecheck tips, one at a time, bottom-left (tools\make_loadingscreens_xaml.ps1 -Tips) -->',
         '                <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="34,0,0,36">',
