@@ -239,6 +239,8 @@ def recal_screen(height):
 
 
 N_GAP = 8              # the orbiting N sits this far outside the compass ring
+BUNNY = 40             # boot spinner size, UI units
+BUNNY_SPIN = 1.6       # seconds per turn
 CLUB_UP = 120          # club logo this far above centre
 BOOT_DOWN = 95         # boot text this far below centre
 BOOT_BG = '#8C050508'        # boot screen backing: see-through (was solid)
@@ -369,6 +371,19 @@ def effects(t):
     if k > _close(t, b, 'Grid'):
         raise SystemExit('boot text stack not found')
     t = t[:k] + st.replace('>', f' Margin="0,{BOOT_DOWN * 2},0,0">') + t[k + len(st):]
+    # the boot spinner: our bunny (tools/make_boot_logo.py redraws the unused NorthIndicator texture), turning
+    # like the game's own loading spinner, right above the vibeLiNK name
+    k = t.index('>', k) + 1
+    t = t[:k] + ('\n' + ' ' * 28 + '<Grid Width="{0}" Height="{0}" HorizontalAlignment="Center" Margin="0,0,0,14" '
+                 'RenderTransformOrigin="0.5,0.5">'.format(BUNNY)
+                 + '<Grid.RenderTransform><RotateTransform Angle="0"/></Grid.RenderTransform>'
+                 + '<Grid.Style><Style TargetType="{x:Type Grid}"><Style.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded">'
+                 + '<local:BeginUIStoryboard><local:UIStoryboard RepeatBehavior="Forever">'
+                 + '<DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)">'
+                 + '<LinearDoubleKeyFrame KeyTime="0:0:0" Value="0"/><LinearDoubleKeyFrame KeyTime="0:0:{0:.2f}" Value="360"/>'.format(BUNNY_SPIN)
+                 + '</DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard></EventTrigger></Style.Triggers></Style></Grid.Style>'
+                 + '<local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/HUD/ANNA/NorthIndicator.png" Stretch="Uniform"/>'
+                 + '</Grid> <!-- VCCC 43: boot spinner bunny -->') + t[k:]
     # ForzaLink chase: thicker, brighter, white-hot, bigger glow
     c = t.index('<Grid x:Name="VCCC_Chase"')
     ce = _close(t, c, 'Grid')
