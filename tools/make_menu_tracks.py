@@ -15,6 +15,8 @@ import re
 import shutil
 import subprocess
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_path  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1] if len(sys.argv) > 1 else r'G:\My Drive\FORZA-GOOGLEDRIVE'
@@ -39,7 +41,7 @@ def main():
     os.makedirs(WORK, exist_ok=True)
     if not os.path.exists(VANILLA):
         # keep our own copy of the stock bank: the backup under backups\vanilla goes away if SilentStartMenu is removed
-        for cand in (os.path.join(ROOT, 'backups', 'vanilla', BANK), os.path.join(r'E:\XBOX\Forza Horizon 6\Content', BANK)):
+        for cand in (os.path.join(ROOT, 'backups', 'vanilla', BANK), os.path.join(game_path.content(), BANK)):
             if os.path.exists(cand) and os.path.getsize(cand) > 8_000_000:
                 shutil.copyfile(cand, VANILLA)
                 break

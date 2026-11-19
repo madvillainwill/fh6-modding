@@ -21,6 +21,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import make_minimap_29 as m29  # noqa: E402
 import make_minimap_30 as m30  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_path  # noqa: E402
 
 B = m29.B
 W = os.path.join(ROOT, 'work', 'minimap-edit', 'b31')
@@ -106,7 +108,7 @@ def always_on(t):
 def stock_vehicles():
     """The game's own MapIncludeHudVehicles.xml (vanilla shows every player; ours dropped far ones)."""
     import zipfile
-    game = os.environ.get('FH6_GAME', r'E:\XBOX\Forza Horizon 6\Content')
+    game = game_path.content()   # FH6_GAME still wins
     return zipfile.ZipFile(os.path.join(game, 'media', 'UI.zip')).read(m29.VEH).decode('utf-8-sig').replace('\r\n', '\n')
 
 

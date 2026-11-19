@@ -20,9 +20,11 @@ import os
 import re
 import sys
 import zipfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_path  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STOCK = r'E:\XBOX\Forza Horizon 6\Content\media\UI.zip'
+STOCK = game_path.media('UI.zip')
 MINIMAP = os.path.join(ROOT, 'mods', 'VCCC-Minimap', 'mediapc', 'UI.zip')
 
 KEY_DEF = re.compile(r'x:Key="([^"]+)"')

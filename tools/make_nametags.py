@@ -20,9 +20,12 @@ import re
 import os
 import zipfile
 import xml.dom.minidom
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_path  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STOCK = r'E:\XBOX\Forza Horizon 6\Content\media\UI.zip'
+STOCK = game_path.media('UI.zip')
 ENTRY = 'Scenes/Anthem/AR_OpponentLabel.xaml'
 OUT = os.path.join(ROOT, 'mods', 'VCCC-NameTags', 'mediapc', 'UI', 'Scenes', 'Anthem', 'AR_OpponentLabel.xaml')
 CONVOY = ''                     # name colour for convoy members ('' = off: tags stay monochrome, user 2026-11-17)

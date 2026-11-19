@@ -15,9 +15,11 @@ python -I tools/make_atmosphere_calm.py ["E:\\XBOX\\Forza Horizon 6\\Content"]
 import os
 import re
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_path  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GAME = sys.argv[1] if len(sys.argv) > 1 else r'E:\XBOX\Forza Horizon 6\Content'
+GAME = sys.argv[1] if len(sys.argv) > 1 else game_path.content()
 TS = os.path.join('media', 'tracks', 'DefaultTrackSettings.xml')
 LF = os.path.join('media', 'lensflare', 'LensFlares.xml')
 TAG = re.compile(r'^\s*<((?:[Cc]ockpit)?(?:[Bb]loom\w*|LensFlareIntensity))\b')   # bloom + overall flare strength

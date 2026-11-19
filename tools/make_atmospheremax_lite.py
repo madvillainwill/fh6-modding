@@ -19,9 +19,11 @@ import os
 import re
 import shutil
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_path  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GAME = r'E:\XBOX\Forza Horizon 6\Content'
+GAME = game_path.content()
 SRC = os.path.join(ROOT, 'mods', 'AtmosphereMax')
 DST = os.path.join(ROOT, 'mods', 'AtmosphereMax-Lite')
 

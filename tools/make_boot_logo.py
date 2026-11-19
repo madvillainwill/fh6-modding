@@ -16,9 +16,11 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bc7  # noqa: E402
 from make_car_arrow import sd_round_rect, finish, SS  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_path  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEX = r'E:\XBOX\Forza Horizon 6\Content\media\UI\Textures'
+TEX = game_path.media('UI', 'Textures')
 ENTRY = 'HUD/ANNA/NorthIndicator.swatchbin'
 SHEETS = [(os.path.join(TEX, 'Anthem.zip'), os.path.join('Anthem', 'HUD', 'ANNA', 'NorthIndicator.swatchbin')),
           (os.path.join(TEX, 'HiRes', 'Anthem.zip'), os.path.join('HiRes', 'Anthem', 'HUD', 'ANNA', 'NorthIndicator.swatchbin'))]

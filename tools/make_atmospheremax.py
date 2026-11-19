@@ -629,7 +629,7 @@ The game rewrote `cars\_library\GlobalCarAttributes.xml` on 2026-11-14 (same siz
 
 ## Rebuild (after a game update)
 ```powershell
-python -I tools\make_atmospheremax.py "E:\XBOX\Forza Horizon 6\Content" work\incoming mods --report work\incoming\_scratch\AtmosphereMax-rebase\diffs
+python -I tools\make_atmospheremax.py "<game Content folder>" work\incoming mods --report work\incoming\_scratch\AtmosphereMax-rebase\diffs
 ```
 It refuses to build if a stock file changed since it was verified; review the change, then add `--allow-stock-change`. Then press `F` in the menu (or `Deploy-Mod -Reinstall`).
 

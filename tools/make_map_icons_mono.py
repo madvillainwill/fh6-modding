@@ -18,9 +18,11 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bc7  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_path  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEX = r'E:\XBOX\Forza Horizon 6\Content\media\UI\Textures'
+TEX = game_path.media('UI', 'Textures')
 MOD = os.path.join(ROOT, 'mods', 'VCCC-MapIcons-Mono')
 ZIPS = [('data_bound', os.path.join(TEX, 'data_bound', 'Horizon_Map.zip')),
         (os.path.join('hires', 'data_bound'), os.path.join(TEX, 'hires', 'data_bound', 'Horizon_Map.zip'))]

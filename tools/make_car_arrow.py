@@ -30,9 +30,11 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bc7  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_path  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEX = r'E:\XBOX\Forza Horizon 6\Content\media\UI\Textures'
+TEX = game_path.media('UI', 'Textures')
 ENTRY = 'icons/MapIcons/ForteMapIconSheet.swatchbin'
 SHEETS = [  # (stock zip, mod output path relative to the mod folder, cell size)
     (os.path.join(TEX, 'data_bound', 'Horizon_Map.zip'),

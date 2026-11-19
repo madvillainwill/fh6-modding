@@ -17,11 +17,13 @@ import sys
 import tempfile
 import zipfile
 import xml.dom.minidom
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_path  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOD = os.path.join(ROOT, 'mods', 'VCCC-DarkMode', 'mediapc', 'UI')
 OLD = zipfile.ZipFile(os.path.join(ROOT, 'builds', 'minimap', 'UI_13_tall.zip'))
-STOCK = zipfile.ZipFile(r'E:\XBOX\Forza Horizon 6\Content\media\UI.zip')
+STOCK = zipfile.ZipFile(game_path.media('UI.zip'))
 BASE_FROM_STOCK = {'Controls/HUDInfoFeedControl.xaml', 'Resources/Anthem/Global_Colors.xaml',
                    'Resources/Anthem/Global_Controls.xaml', 'Scenes/Anthem/A_Hud.xaml'}
 

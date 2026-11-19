@@ -30,11 +30,13 @@ import os
 import subprocess
 import sys
 import zipfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_path  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, 'builds', 'minimap')
 W = os.path.join(ROOT, 'work', 'minimap-edit', 'b15')
-GAME = r'E:\XBOX\Forza Horizon 6\Content'
+GAME = game_path.content()
 JOBS = [('UI_14_fx.zip', 'UI_15_rebased.zip'),
         ('UI_14s_fx_h512.zip', 'UI_15s_rebased_h512.zip'),
         ('UI_14n_fx_northup.zip', 'UI_15n_rebased_northup.zip'),
