@@ -116,7 +116,7 @@ def main():
     xml.dom.minidom.parseString(data)
     open(p, 'wb').write(data)
     tiles_mono()
-    make_radar.apply(DST, accent=SILVER)   # radar: silver friends / warnings instead of pink
+    make_radar.apply(DST)   # radar on top of the Silver copy of A_Hud (its colours are the same in every theme)
     meta = os.path.join(DST, 'mod.json')
     if not os.path.exists(meta):
         json.dump({'order': 10, 'variantOf': 'VCCC-DarkMode', 'title': 'VCCC-DarkMode-Silver',

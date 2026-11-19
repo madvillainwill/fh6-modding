@@ -94,7 +94,7 @@
     <Color x:Key="A_Color_Astra_Blue">#FF26274B</Color>
     <Color x:Key="A_Color_Astra_Red">#FFF82D5D</Color>
     <Color x:Key="A_Color_Astra_Orange">#FFFF6833</Color>
-    <Color x:Key="A_Color_Astra_Black">#FF1C1C1C</Color>
+    <Color x:Key="A_Color_Astra_Black">#FF000000</Color>
     <Color x:Key="A_Color_Astra_Team_Alejandra">#FF0C99BA</Color>
     <Color x:Key="A_Color_Astra_Team_Alex">#FFF29B1C</Color>
     <Color x:Key="A_Color_Astra_Team_Rami">#FF913AD6</Color>
@@ -120,7 +120,7 @@
     <!-- Infographics Colors -->
     <Color x:Key="A_Color_Infographics_Background">#FF00B592</Color>
 
-    <Color x:Key="A_Color_InactiveTitle_Background">#D0212121</Color>
+    <Color x:Key="A_Color_InactiveTitle_Background">#D0000000</Color>
     <Color x:Key="A_Color_InactiveTitle_Text">#FFFFFFFF</Color>
 
     <Color x:Key="A_Color_InactiveDescription_Background">#64202020</Color>
@@ -183,7 +183,7 @@
     <ColorAlias x:Key="A_Color_Header_Text" Color="{StaticResource H_Color_Primary_White}"/>
 
     <Color x:Key="A_Color_InactiveHeader_Text">#FF777777</Color>
-    <Color x:Key="A_Color_GlossyBlack">#FF212121</Color>
+    <Color x:Key="A_Color_GlossyBlack">#FF000000</Color>
 
 
     <Color x:Key="A_Color_Background_Text">#33FFFFFF</Color>

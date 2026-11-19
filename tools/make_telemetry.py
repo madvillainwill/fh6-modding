@@ -42,7 +42,7 @@ WIDTH = 250            # table width inside the glass
 PAD = 12               # glass padding
 CELL = 78              # one wheel's value box
 GAP = 10               # between the L and R boxes
-GLASS = '#8C050508'
+GLASS = '#8C000000'
 RESOURCES = (
     f'        <DropShadowEffect x:Key="VCCC_Effect_TeleEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- {MARK} -->\n'
     f'        <Style x:Key="VCCC_Style_TeleBar" TargetType="{{x:Type ProgressBar}}"> <!-- {MARK}: thin white bar, the stock bar\'s setup -->\n'

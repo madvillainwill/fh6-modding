@@ -344,7 +344,7 @@
     <Color
         x:Key="A_Color_GlassPanel_TileMenu_NonInteractive">#32C8C8C8</Color>
     <Color
-        x:Key="A_Color_Tile_TintedPanel">#BF050505</Color>
+        x:Key="A_Color_Tile_TintedPanel">#BF000000</Color>
     <Color
         x:Key="A_Color_Tile_Background_Alternate">#FF00B592</Color>
     <Color

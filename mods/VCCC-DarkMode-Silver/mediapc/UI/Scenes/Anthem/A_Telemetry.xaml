@@ -1415,7 +1415,7 @@
                       x:Name="GeneralPanel">
                     <!-- vibeLiNK telemetry: one table on dark glass, right-hand side above the speedo (tools\make_telemetry.py) -->
                     <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-60,250" IsHitTestVisible="False">
-                        <local:FZMaterial Color="#8C050508"/>
+                        <local:FZMaterial Color="#8C000000"/>
                         <StackPanel Margin="12">
                             <local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.35" Color="#FFFFFFFF" HorizontalAlignment="Left" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
                             <Grid Height="146" Width="224" HorizontalAlignment="Center" Margin="0,8,0,0" x:Name="Grid_SteeringIndicatorContainer">

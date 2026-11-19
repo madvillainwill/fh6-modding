@@ -34,7 +34,7 @@ PINK = 'FF2BD6'
 
 STYLES = {
     'VCCC-Speedo': dict(
-        disc='#8C050508', ring='#80FFFFFF', ring_glow=None, needle=True, halo='#26FFFFFF',
+        disc='#8C000000', ring='#80FFFFFF', ring_glow=None, needle=True, halo='#26FFFFFF',
         num='#8CFFFFFF', num_lit='#FFFFFFFF', num_red='#FFA3AAB3', num_red_lit=f'#FF{PINK}',
         gear='#FFFFFFFF', flash=f'#FF{PINK}', ring_flash=f'#FF{PINK}', unit='#B3FFFFFF',
         meta={'order': 45, 'category': 'map', 'title': 'VCCC-Speedo',

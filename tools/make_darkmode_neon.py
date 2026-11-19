@@ -24,7 +24,7 @@ SRC = os.path.join(ROOT, 'mods', 'VCCC-DarkMode-Dim', 'mediapc')
 DST = os.path.join(ROOT, 'mods', 'VCCC-DarkMode-Neon')
 COLORS = os.path.join('mediapc', 'UI', 'Resources', 'Anthem', 'Global_Colors.xaml')
 
-WHITE = 'E9EBEE'          # text and icons, the installer's white
+WHITE = 'FFFFFF'          # text and icons: one white everywhere
 PINK = 'FF2BD6'           # edges and accents
 PINK_DEEP = 'C8189F'      # selected tile and other highlight backgrounds: white text still reads on it
 BLACK = '000000'          # the old dark blue / purple / grey base tones
@@ -111,7 +111,7 @@ def main():
         rw(f, lambda t, keys=keys: _tint(t, keys))
     glass.DST = DST
     glass.pause_backdrop('8C')            # the pause screen: your car, sharp, under a dark tint (as Glass / Tint)
-    make_radar.apply(DST)                  # radar keeps its pink
+    make_radar.apply(DST)                  # radar on top of the Neon copy of A_Hud
     meta = os.path.join(DST, 'mod.json')
     if not os.path.exists(meta):
         json.dump({'order': 10, 'variantOf': 'VCCC-DarkMode', 'title': 'VCCC-DarkMode-Neon', 'experimental': True,

@@ -9,13 +9,13 @@
     <Color
         x:Key="H_Color_Primary_Pink">#FFFF2BD6</Color>
     <Color
-        x:Key="H_Color_Primary_Yellow">#FFE9EBEE</Color>
+        x:Key="H_Color_Primary_Yellow">#FFFFFFFF</Color>
     <Color
         x:Key="H_Color_Primary_Blue">#FF000000</Color>
     <Color
-        x:Key="H_Color_Primary_LightBlue">#FFE9EBEE</Color>
+        x:Key="H_Color_Primary_LightBlue">#FFFFFFFF</Color>
     <Color
-        x:Key="H_Color_Primary_Green">#FFE9EBEE</Color>
+        x:Key="H_Color_Primary_Green">#FFFFFFFF</Color>
     <Color
         x:Key="H_Color_Primary_White">#FFffffff</Color>
     <Color 
@@ -45,7 +45,7 @@
     <Color
         x:Key="H_Color_TabBar_Divider">#FF666666</Color>
     <Color
-        x:Key="H_Color_Secondary_Positive">#E9EBEE</Color>
+        x:Key="H_Color_Secondary_Positive">#FFFFFF</Color>
     <Color
         x:Key="H_Color_Secondary_Negative">#FFF43156</Color>
     <Color
@@ -94,7 +94,7 @@
     <Color x:Key="A_Color_Astra_Blue">#FF26274B</Color>
     <Color x:Key="A_Color_Astra_Red">#FFF82D5D</Color>
     <Color x:Key="A_Color_Astra_Orange">#FFFF6833</Color>
-    <Color x:Key="A_Color_Astra_Black">#FF1C1C1C</Color>
+    <Color x:Key="A_Color_Astra_Black">#FF000000</Color>
     <Color x:Key="A_Color_Astra_Team_Alejandra">#FF0C99BA</Color>
     <Color x:Key="A_Color_Astra_Team_Alex">#FFF29B1C</Color>
     <Color x:Key="A_Color_Astra_Team_Rami">#FF913AD6</Color>
@@ -141,12 +141,12 @@
     <Color x:Key="A_Color_GlassPanel_Gold">#78382502</Color>
 
     <Color x:Key="A_Color_Tile_Title_Alternate">#FFFFFFFF</Color>
-    <Color x:Key="A_Color_Tile_Text_Alternate">#FFE9EBEE</Color>
+    <Color x:Key="A_Color_Tile_Text_Alternate">#FFFFFFFF</Color>
 
     <Color x:Key="A_Color_Tile_Title_ExpansionTwo">#FFE2000B</Color>
     <Color x:Key="A_Color_Tile_Title_Alternate_ExpansionTwo">#FFFFFFFF</Color>
     <Color x:Key="A_Color_Tile_Text_Alternate_ExpansionTwo">#FFFFEC00</Color>
-    <Color x:Key="A_Color_Tile_Text_Alternate_Eliminator">#FFE9EBEE</Color>
+    <Color x:Key="A_Color_Tile_Text_Alternate_Eliminator">#FFFFFFFF</Color>
 
     <Color x:Key="A_Color_Tile_Text_NonInteractive">#FF808080</Color>
     <Color x:Key="A_Color_Tile_Title_Locked">#FF969696</Color>
@@ -183,7 +183,7 @@
     <ColorAlias x:Key="A_Color_Header_Text" Color="{StaticResource H_Color_Primary_White}"/>
 
     <Color x:Key="A_Color_InactiveHeader_Text">#FF777777</Color>
-    <Color x:Key="A_Color_GlossyBlack">#FF212121</Color>
+    <Color x:Key="A_Color_GlossyBlack">#FF000000</Color>
 
 
     <Color x:Key="A_Color_Background_Text">#33FFFFFF</Color>
@@ -240,7 +240,7 @@
 
     
 
-    <Color x:Key="A_Color_Fans_Text">#FFE9EBEE</Color>
+    <Color x:Key="A_Color_Fans_Text">#FFFFFFFF</Color>
 
 
     <!--Acrylic colors -->
@@ -258,7 +258,7 @@
 
     <!-- Color Main -->
     <Color x:Key="A_Color_Tile_Selected">#FFC8189F</Color>
-    <Color x:Key="A_Color_SmallTile_Icon">#FFE9EBEE</Color>
+    <Color x:Key="A_Color_SmallTile_Icon">#FFFFFFFF</Color>
     <Color x:Key="A_Color_SmallTile_Icon_ExpansionTwo">#FFE2000B</Color>
     <Color x:Key="A_Color_SmallTile_Icon_Alternate">#FFFFFFFF</Color>
     <Color x:Key="A_Color_SmallTile_Icon_Locked">#80FFFFFF</Color>
@@ -285,14 +285,14 @@
     <!-- Color Alt -->
     <Color x:Key="A_Color_ScreenTitle_Background">#FFFF2BD6</Color>
     <Color x:Key="A_Color_Tile_AlternateBackground">#FFC8189F</Color>
-    <Color x:Key="A_Color_Tile_LiveText">#FFE9EBEE</Color>
+    <Color x:Key="A_Color_Tile_LiveText">#FFFFFFFF</Color>
     <Color x:Key="A_Color_HighlightText">#FFFFFFFF</Color>
-    <Color x:Key="A_Color_HUD_AlternateText">#FFE9EBEE</Color>
-    <Color x:Key="A_Color_HUD_RadioAlternateText">#FFE9EBEE</Color>
-    <Color x:Key="A_Color_PostRace_ARUI_Title">#FFE9EBEE</Color>
-    <Color x:Key="A_Color_Bucketlist_Text">#FFE9EBEE</Color>
-    <Color x:Key="A_Color_Cutscene_Subtitle_Foreground">#FFE9EBEE</Color>
-    <Color x:Key="A_Color_DNF_Foreground">#FFE9EBEE</Color>
+    <Color x:Key="A_Color_HUD_AlternateText">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_HUD_RadioAlternateText">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_PostRace_ARUI_Title">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_Bucketlist_Text">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_Cutscene_Subtitle_Foreground">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_DNF_Foreground">#FFFFFFFF</Color>
     <Color x:Key="A_Color_Tombola_PrizeValue">#FFFFFFFF</Color>
     <ColorAlias x:Key="A_Color_HUD_HighlightText"
         Color="{StaticResource H_Color_Primary_Yellow}"/>
@@ -382,7 +382,7 @@
     <Color x:Key="A_Color_ExpansionTwoInfographicsGradientB">#FFE31C4D</Color>
 
 
-    <Color x:Key="A_Color_Accessibility">#FFE9EBEE</Color>
+    <Color x:Key="A_Color_Accessibility">#FFFFFFFF</Color>
     <Color x:Key="A_Color_CarCollectionDetailPanelFooterLocked">#FF969696</Color>
 
     <Color x:Key="A_Color_CommunityGiftEventGradientA">#533FE3</Color>

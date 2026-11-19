@@ -59,7 +59,7 @@ OTHER_ARROW = 0.15     # everyone else: small arrows (were grey dots), smaller t
 YOU_COLOUR = 'r="155" g="77" b="255" a="185"'      # you: see-through purple (the sprite keeps its black edge)
 OTHER_COLOUR = 'r="18" g="18" b="22" a="170"'      # everyone else: see-through, almost black
 YOU_SIZE = 0.6         # your arrow (and friends' arrows, 75% of it) smaller: user found it way too big
-GLASS = '#D8050508'    # map glass 10% more see-through than 41's #F0 (user 2026-11-17)
+GLASS = '#D8000000'    # map glass 10% more see-through than 41's #F0 (user 2026-11-17)
 OTHER_DOT = 0.19       # other players' grey dot vs the stock dot (was 0.25)
 TRAFFIC = False        # traffic dots: the game doesn't send civilian traffic to the map (tested 2026-11-17)
 DIST = (260, 260)    # fixed close view: the speed zoom went out and stayed out in game (2026-11-17), so it is off
@@ -243,8 +243,8 @@ BUNNY = 40             # boot spinner size, UI units
 BUNNY_SPIN = 1.6       # seconds per turn
 CLUB_UP = 120          # club logo this far above centre
 BOOT_DOWN = 95         # boot text this far below centre
-BOOT_BG = '#8C050508'        # boot screen backing: see-through (was solid)
-BOOT_CLUB_BG = '#B3050508'   # club logo screen backing, over the boot text
+BOOT_BG = '#8C000000'        # boot screen backing: see-through (was solid)
+BOOT_CLUB_BG = '#B3000000'   # club logo screen backing, over the boot text
 CLUB_AT = 2.25         # the VIBECHECK / CAR / CLUB screen, after SIGNAL FOUND, until the boot screen fades (3.85 -> 4.40)
 
 
@@ -823,6 +823,20 @@ def colours_fn(t):
     return t
 
 
+CHIP_ALPHA = 'EB'   # one see-through level for every small dark chip (they were E6, EB and F2)
+
+
+def unify(t):
+    """One black, one white: every near-black (#..050508) becomes #..000000 and the near-white E8EBEF becomes
+    FFFFFF, each keeping its own transparency; the small dark chips (GPS / distance / option rows, the tag and the
+    LINK / CHAT buttons, chat cards) all share CHIP_ALPHA. Bigger panels (map glass, boot, recal) keep their levels."""
+    t, a = re.subn(r'#(?:E6|F2)050508\b', f'#{CHIP_ALPHA}000000', t, flags=re.I)
+    t, b = re.subn(r'#([0-9A-Fa-f]{2})050508\b', r'#\g<1>000000', t, flags=re.I)
+    t, c = re.subn(r'#([0-9A-Fa-f]{2})E8EBEF\b', r'#\g<1>FFFFFF', t, flags=re.I)
+    print(f'  one black / one white: {a} chip(s) to #{CHIP_ALPHA}, {b} other black(s), {c} white(s)')
+    return t
+
+
 def map_edits(zf):
     names = {n.split('/')[-1].lower(): n for n in zipfile.ZipFile(zf).namelist()}
     edits = [(names[f.lower() + '.xml'], icons_fn(f)) for f in ICON_FILES]
@@ -844,7 +858,7 @@ def main():
         os.makedirs(os.path.join(ROOT, 'mods', mod, 'mediapc'), exist_ok=True)
         zf = os.path.join(B, src)
         args = []
-        for entry, fn in [(m34.ENTRY, hud), (m34.VEH, vehicles), (MAIN_VEH, main_vehicles), (m41.BRIO, m41.brio)] + map_edits(zf):
+        for entry, fn in [(m34.ENTRY, lambda t: unify(hud(t))), (m34.VEH, vehicles), (MAIN_VEH, main_vehicles), (m41.BRIO, m41.brio)] + map_edits(zf):
             p = os.path.join(W, dst + '__' + entry.split('/')[-1])
             open(p, 'wb').write(m34.rewrite(zf, entry, fn))
             args.append(f'{entry}={p}')

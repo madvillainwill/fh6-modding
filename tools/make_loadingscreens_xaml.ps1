@@ -105,10 +105,10 @@ function New-TipsXaml([string[]]$tips, [string]$nl) {
     $x = @(
         '                <!-- VCCC-LoadingScreens: vibecheck tips, one at a time, bottom-left (tools\make_loadingscreens_xaml.ps1 -Tips) -->',
         '                <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="34,0,0,36">',
-        '                    <local:FZMaterial Color="#D9050508" Margin="-14,-10,-18,-10"/>',
-        '                    <local:FZMaterial HorizontalAlignment="Left" Width="3" Color="#FFFF2BD6" Margin="-14,-10,0,-10"/>',
+        '                    <local:FZMaterial Color="#D9000000" Margin="-14,-10,-18,-10"/>',
+        '                    <local:FZMaterial HorizontalAlignment="Left" Width="3" Color="#FFFFFFFF" Margin="-14,-10,0,-10"/>',
         '                    <StackPanel Orientation="Vertical">',
-        ('                        <local:FZTextBlock Text="' + (ConvertTo-XamlText $TipLabel) + '" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.12" Color="#FFFF2BD6" Margin="0,0,0,8"/>'),
+        ('                        <local:FZTextBlock Text="' + (ConvertTo-XamlText $TipLabel) + '" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.12" Color="#FFFFFFFF" Margin="0,0,0,8"/>'),
         '                        <Grid>')
     # Every tip runs on the same period: hidden, 0.5 s fade in, hold, 0.5 s fade out, then
     # hidden until its next turn. Tip i owns slot i, so two are never up at once.

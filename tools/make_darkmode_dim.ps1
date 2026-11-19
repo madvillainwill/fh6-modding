@@ -258,5 +258,14 @@ $t = Edit-InBlock $t '(?s)<ControlTemplate x:Key="A_ControlTemplate_InfoBoxWithI
 }
 Save-GameText $tp $tp $t
 
+# loading spinners white, not pink: they spin on screen for a whole load, and in the dark themes pink
+# only shows up in short flashes (Silver turns them silver again, Neon pink)
+$gc = Join-Path $dst 'mediapc\UI\Resources\Anthem\Global_Colors.xaml'
+$t = Read-GameText $gc
+foreach ($k in 'A_Color_LoadingSpinner_Default', 'A_Color_LoadingSpinner_Dark') {
+    $t = Edit-Exact $t "<Color x:Key=`"$k`">#FFFF2BD6</Color>" "<Color x:Key=`"$k`">#FFFFFFFF</Color>"
+}
+Save-GameText $gc $gc $t
+
 $n = @(Get-ChildItem $dst -Recurse -File | Where-Object { $_.Name -notin $keep }).Count
-"Built $dst ($n files; 4 patched; layer $a, selected $af)"
+"Built $dst ($n files; 5 patched; layer $a, selected $af)"

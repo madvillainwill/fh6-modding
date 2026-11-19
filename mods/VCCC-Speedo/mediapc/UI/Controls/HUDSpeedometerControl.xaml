@@ -1815,7 +1815,7 @@
                         </local:FZMaterial.Preset>
                     </local:FZMaterial>
                     <!-- vibeLiNK speedo: dial -->
-                    <local:FZMaterial Width="288" Height="288" Preset="{StaticResource VCCC_Preset_SpeedoDisc}" Color="#8C050508"/>
+                    <local:FZMaterial Width="288" Height="288" Preset="{StaticResource VCCC_Preset_SpeedoDisc}" Color="#8C000000"/>
                     <local:FZMaterial Width="288" Height="288" Preset="{StaticResource VCCC_Preset_SpeedoRing}" Color="#80FFFFFF"/>
                     <Grid Style="{StaticResource VCCC_Style_SpeedoRingFlash}"><local:FZMaterial Width="288" Height="288" Preset="{StaticResource VCCC_Preset_SpeedoRing}" Color="#FFFF2BD6"/></Grid>
                     <Grid Margin="0,0,0,3"> <!-- vibeLiNK speedo: rev numbers in the LINK lettering, where the game puts them -->

@@ -16,7 +16,7 @@
   (~300; the banner's bottom is at 330). 696 / 7 was inside the map's bottom-right corner.
 
 Run after tools/make_hud_layout.py (both edit A_Hud.xaml), before tools/make_darkmode_dim.ps1 and
-tools/make_darkmode_silver.py (Silver calls apply() again with its silver accent). Safe to rerun.
+tools/make_darkmode_silver.py and make_darkmode_neon.py call apply() again on their own copies. Safe to rerun.
 
 python -I tools/make_radar.py [--left 1051] [--bottom 40]   (dock = wanted spot + 1.35 x the game's offset)
 """
@@ -47,7 +47,7 @@ SCALE = 0.9    # ring 186 x 0.9 = ~167 units
 RIGHT = round(RING_LEFT + 342 * SCALE)    # (kept the name: apply()/Silver pass it on) left dock margin
 BOTTOM = round(RING_BOTTOM - 10 * SCALE)
 
-# car-type and blindspot colours (Global_Theme_Default.xaml); {A} = the accent
+# car-type and blindspot colours (Global_Theme_Default.xaml), the same in every theme
 THEME = {
     'A_Color_RadarCarType_Player': 'FFFFFFFF',
     'A_Color_RadarCarType_Friendly': 'FFFFFFFF',
@@ -70,7 +70,7 @@ def _rw(path, fn, raw=None):
     open(path, 'wb').write(data)
 
 
-def panel(accent):
+def panel():
     S = ' ' * 40
     ticks = ''.join(f'{S}    <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="{k * 30}"/></Grid.RenderTransform>'
                     f'<local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="{2 if k % 3 == 0 else 1.5}" '
@@ -81,17 +81,16 @@ def panel(accent):
                              f'<local:FZMaterial.RenderTransform><RotateTransform Angle="{ang}"/></local:FZMaterial.RenderTransform></local:FZMaterial>\n')
     return (f'{S}<!-- {MARK}: compass in the navi screen (user 2026-11-17): dark glass disc, bezel ticks, ring; no sweep (user 2026-11-17) (tools\\make_radar.py) -->\n'
             f'{S}<Grid x:Name="VCCC_RadarPanel" Width="{{StaticResource A_Radar_Size}}" Height="{{StaticResource A_Radar_Size}}" IsHitTestVisible="False">\n'
-            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarDisc}}" Color="#8C050508"/>\n'
+            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarDisc}}" Color="#8C000000"/>\n'
             f'{ticks}'
             f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarRing}}" Color="#B3FFFFFF"/> <!-- {MARK}: the circle: a car inside it is in range -->\n'
             f'{S}</Grid>\n')
 
 
-def blindspot(accent):
+def blindspot():
     def fn(t):
         res = ('        <!-- VCCC radar -->\n'
                '        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/>\n'
-               '        <DropShadowEffect x:Key="VCCC_Effect_RadarEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>\n'
                '        <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_RadarRing" CornerRadius="93" Thickness="1.5"/>\n'
                '        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarDisc" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="93,93,93,93"/>\n'
                '        <Style x:Key="VCCC_Style_RadarSweep" TargetType="{x:Type Grid}">\n'
@@ -113,7 +112,7 @@ def blindspot(accent):
         s = t.index('<FZMaterial x:Name="RadarBackground"')
         s = t.rindex('\n', 0, s) + 1
         e = t.index('</FZMaterial>', t.index('x:Name="RadarBorder"')) + len('</FZMaterial>\n')
-        t = t[:s] + panel(accent) + t[e:]
+        t = t[:s] + panel() + t[e:]
         if t.count('VCCC_RadarPanel') != 1 or 'VCCC_Preset_RadarSquare" BasedOn' not in t:
             raise SystemExit('blindspot edit failed')
         return t
@@ -179,23 +178,23 @@ def hud(right, bottom):
     return fn
 
 
-def theme(accent):
+def theme():
     def fn(t):
         for k, v in THEME.items():
-            t, n = re.subn(r'(x:Key="' + k + r'">#)[0-9A-Fa-f]{8}(</Color>)', r'\g<1>' + v.format(A=accent) + r'\g<2>', t)
+            t, n = re.subn(r'(x:Key="' + k + r'">#)[0-9A-Fa-f]{8}(</Color>)', r'\g<1>' + v + r'\g<2>', t)
             if n != 1:
                 raise SystemExit(f'{k}: found {n}')
         return t
     return fn
 
 
-def apply(mod, accent=PINK, right=RIGHT, bottom=BOTTOM, stock=None):
+def apply(mod, right=RIGHT, bottom=BOTTOM, stock=None):
     ui = os.path.join(mod, 'mediapc', 'UI')
     if stock is None:
         stock = zipfile.ZipFile(os.path.join(find_game(None), 'media', 'UI.zip')).read(BLIND)
-    _rw(os.path.join(ui, *BLIND.split('/')), blindspot(accent), raw=stock)
+    _rw(os.path.join(ui, *BLIND.split('/')), blindspot(), raw=stock)
     _rw(os.path.join(ui, 'Scenes', 'Anthem', 'A_Hud.xaml'), hud(right, bottom))
-    _rw(os.path.join(ui, 'Resources', 'Anthem', 'Global_Theme_Default.xaml'), theme(accent))
+    _rw(os.path.join(ui, 'Resources', 'Anthem', 'Global_Theme_Default.xaml'), theme())
 
 
 def main():
@@ -203,7 +202,7 @@ def main():
     ap.add_argument("--right", type=int, default=RIGHT, help="LEFT dock margin (the game draws the radar ~342 x scale left of its dock)")
     ap.add_argument("--bottom", type=int, default=BOTTOM, help="dock margin from the bottom (the radar lands ~12 x scale higher)")
     a = ap.parse_args()
-    apply(DARKMODE, PINK, a.right, a.bottom)
+    apply(DARKMODE, a.right, a.bottom)
     print(f'radar: docked right {a.right}, bottom {a.bottom}, above the speedo; no box; colours set (VCCC-DarkMode)')
 
 
