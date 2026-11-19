@@ -13,8 +13,6 @@
 
     <UserControl.Resources>
         <ResourceDictionary>
-            <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_SpeedoSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/> <!-- vibeLiNK speedo -->
-            <DropShadowEffect x:Key="VCCC_Effect_SpeedoEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>
             <System:Double x:Key="A_Double_Speedo_Analog_Width">288</System:Double>
             <System:Double x:Key="A_Double_Speedo_Analog_Height">288</System:Double>
             <System:Double x:Key="A_Double_Speedo_Digital_Width">302</System:Double>
@@ -45,8 +43,8 @@
 
             <Color x:Key="A_Color_GaugeNumber">#66FFFFFF</Color> <!--40% op-->
             <Color x:Key="A_Color_GaugeNumber_Lit">#66FFFFFF</Color>
-            <Color x:Key="A_Color_GaugeNumber_Redline">#FFA3AAB3</Color> <!-- vibeLiNK: silver (was pink) --> <!--100% op-->
-            <Color x:Key="A_Color_GaugeNumber_LitRedline">#FF686E76</Color> <!-- vibeLiNK: dark silver (monochrome speedo, user 2026-11-17) -->
+            <Color x:Key="A_Color_GaugeNumber_Redline">#FFFF0088</Color> <!--100% op-->
+            <Color x:Key="A_Color_GaugeNumber_LitRedline">#CDFF0088</Color>
 
             <!-- DIGITAL -->
             <String x:Key="A_String_Digit_Digital_0">/ForzaUI;component/Textures/Data_Bound/Speedo_Digital/HUD_Dial_Speed_Digital_0.png</String>
@@ -1750,14 +1748,43 @@
 
             <!-- ANALOG SPEEDOMETER -->
 
+            <!-- vibeLiNK speedo (tools\make_speedo.py) -->
+            <DropShadowEffect x:Key="VCCC_Effect_SpeedoEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>
+            <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_SpeedoDisc" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="144,144,144,144"/>
+            <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_SpeedoRing" CornerRadius="144" Thickness="1.5"/>
+            <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_SpeedoGlow" CornerRadius="146" Thickness="6"/>
+            <local:MappingConverter x:Key="VCCC_Converter_GearText" Default="N"><local:MappingConverterEntry Key="0" Value="R"/><local:MappingConverterEntry Key="1" Value="1"/><local:MappingConverterEntry Key="2" Value="2"/><local:MappingConverterEntry Key="3" Value="3"/><local:MappingConverterEntry Key="4" Value="4"/><local:MappingConverterEntry Key="5" Value="5"/><local:MappingConverterEntry Key="6" Value="6"/><local:MappingConverterEntry Key="7" Value="7"/><local:MappingConverterEntry Key="8" Value="8"/><local:MappingConverterEntry Key="9" Value="9"/><local:MappingConverterEntry Key="10" Value="10"/><local:MappingConverterEntry Key="11" Value="N"/></local:MappingConverter>
+            <Style x:Key="VCCC_Style_RevNumber" TargetType="{x:Type local:FZTextBlock}">
+                <Setter Property="FontFamily" Value="Horizon_A"/>
+                <Setter Property="CapHeight" Value="11"/>
+                <Setter Property="Color" Value="#8CFFFFFF"/>
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsRedline}" Value="True"><Setter Property="Color" Value="#FFA3AAB3"/></DataTrigger>
+                    <DataTrigger Binding="{Binding IsLit}" Value="True"><Setter Property="Color" Value="#FFFFFFFF"/></DataTrigger>
+                    <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsRedline}" Value="True"/><Condition Binding="{Binding IsLit}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Color" Value="#FFFF2BD6"/></MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="VCCC_Style_SpeedoDimH" TargetType="{x:Type Grid}"><Style.Triggers><DataTrigger Binding="{Binding SpeedLessHundred}" Value="True"><Setter Property="Opacity" Value="0.3"/></DataTrigger></Style.Triggers></Style>
+            <Style x:Key="VCCC_Style_SpeedoDimT" TargetType="{x:Type Grid}"><Style.Triggers><DataTrigger Binding="{Binding SpeedLessTen}" Value="True"><Setter Property="Opacity" Value="0.3"/></DataTrigger></Style.Triggers></Style>
+            <Style x:Key="VCCC_Style_SpeedoDimO" TargetType="{x:Type Grid}"><Style.Triggers><DataTrigger Binding="{Binding SpeedLessOrEqualOne}" Value="True"><Setter Property="Opacity" Value="0.3"/></DataTrigger></Style.Triggers></Style>
+            <Style x:Key="VCCC_Style_SpeedoGearFlash" TargetType="{x:Type Grid}">
+                <Setter Property="Opacity" Value="0"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsShiftLightOn}" Value="True">
+                        <DataTrigger.EnterActions>
+                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoGearFlash_Run"><local:UIStoryboard RepeatBehavior="Forever"><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.10" Value="0.25"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.20" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
+                        </DataTrigger.EnterActions>
+                        <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="VCCC_Style_SpeedoGearFlash_Run"/></DataTrigger.ExitActions>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
             <ControlTemplate x:Key="A_ControlTemplate_AnalogSpeedometer">
                 <Grid Width="{StaticResource A_Double_Speedo_Analog_Width}"
                     Height="{StaticResource A_Double_Speedo_Analog_Height}" 
                     Margin="0,0,5,-5.5">
-                    <!-- vibeLiNK speedo: no box, just the dial (rings removed: user 2026-11-17) (tools\make_speedo.py) -->
-                    <Grid IsHitTestVisible="False" Margin="-6,-6,-6,-3">
-                    </Grid>
-                    <local:FZMaterial x:Name="Gauge" Opacity="0.85"
+                    <local:FZMaterial x:Name="Gauge" Visibility="Collapsed"
                         Height="{StaticResource A_Double_Speedo_Analog_Height}"
                         Width="{StaticResource A_Double_Speedo_Analog_Width}"
                         RenderTransformOrigin="0.5,0.5" > <!-- Gauge -->
@@ -1765,38 +1792,39 @@
                             <local:FZMaterialPresetAnalogGauge RedLineAmount="{Binding GaugeRedlineAmount}" SmallDash="{Binding GaugeSmallDashAmount}" LargeDash="{Binding GaugeLargeDashAmount}" />
                         </local:FZMaterial.Preset>
                     </local:FZMaterial>
-                    <Grid Margin="0,0,0,3">
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[0]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_0}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[1]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_1}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[2]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_2}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[3]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_3}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[4]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_4}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[5]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_5}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[6]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_6}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[7]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_7}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[8]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_8}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[9]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_9}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[10]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_10}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[11]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_11}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[12]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_12}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[13]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_13}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[14]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_14}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[15]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_15}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[16]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_16}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[17]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_17}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[18]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_18}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[19]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_19}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[20]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_20}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[21]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_21}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[22]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_22}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[23]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_23}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[24]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_24}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[25]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_25}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[26]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_26}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[27]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_27}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[28]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_28}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[29]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_29}"/>
-                        <local:FZMaterial DataContext="{Binding RPMGaugeNumbers[30]}" Style="{StaticResource A_Style_FZMaterial_GaugeNumbers}" ImageSourceNoPreload="{StaticResource A_String_RevNumbers_Analog_30}"/>
+                    <!-- vibeLiNK speedo: dial -->
+                    <Grid Margin="0,0,0,3"> <!-- vibeLiNK speedo: rev numbers in the LINK lettering, where the game puts them -->
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[0]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="0" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[1]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="1" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[2]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="2" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[3]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="3" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[4]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="4" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[5]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="5" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[6]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="6" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[7]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="7" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[8]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="8" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[9]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="9" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[10]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="10" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[11]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="11" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[12]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="12" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[13]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="13" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[14]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="14" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[15]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="15" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[16]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="16" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[17]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="17" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[18]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="18" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[19]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="19" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[20]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="20" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[21]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="21" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[22]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="22" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[23]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="23" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[24]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="24" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[25]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="25" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[26]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="26" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[27]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="27" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[28]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="28" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[29]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="29" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
+                        <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[30]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="30" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
                     </Grid>
 
                     <Grid x:Name="Assists"
@@ -1828,10 +1856,14 @@
                         </Decorator>
                     </Grid>
 
-                    <local:FZMaterial x:Name="Gear" Style="{StaticResource A_Style_FZMaterial_GearDisplay}" Width="100" Height="100" Margin="0,0,0,0"/> <!-- Gear -->
-                    <local:FZMaterial x:Name="GearRedline" Style="{StaticResource A_Style_FZMaterial_GearDisplay_ShiftLight}" Width="100" Height="100" Margin="0,0,0,0"/> <!-- Gear w/ShiftLight -->
+                    <local:FZMaterial x:Name="Gear" Visibility="Collapsed" Style="{StaticResource A_Style_FZMaterial_GearDisplay}" Width="100" Height="100" Margin="0,0,0,0"/> <!-- Gear -->
+                    <local:FZMaterial x:Name="GearRedline" Visibility="Collapsed" Style="{StaticResource A_Style_FZMaterial_GearDisplay_ShiftLight}" Width="100" Height="100" Margin="0,0,0,0"/> <!-- Gear w/ShiftLight -->
+                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center"> <!-- vibeLiNK speedo: gear, flashes at the shift point -->
+                        <local:FZTextBlock Text="{Binding Gear, Converter={StaticResource VCCC_Converter_GearText}, FallbackValue=N}" FontFamily="Horizon_A" CapHeight="36" HorizontalAlignment="Center" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Color="#FFFFFFFF"/>
+                        <Grid Style="{StaticResource VCCC_Style_SpeedoGearFlash}"><local:FZTextBlock Text="{Binding Gear, Converter={StaticResource VCCC_Converter_GearText}, FallbackValue=N}" FontFamily="Horizon_A" CapHeight="36" HorizontalAlignment="Center" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Color="#FFFF2BD6"/></Grid>
+                    </Grid>
 
-                    <Decorator x:Name="Needle" Width="0" Height="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Decorator x:Name="Needle" Visibility="Collapsed" Width="0" Height="0" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Decorator.RenderTransform>
                             <RotateTransform Angle="{Binding NeedleAngle}" />
                         </Decorator.RenderTransform>
@@ -1846,142 +1878,53 @@
                             </local:FZMaterial.Preset>
                         </local:FZMaterial>
                     </Decorator>
-                    <local:FZMaterial x:Name="SpeedUnits" Style="{StaticResource A_Style_FZMaterial_Analog_SpeedUnits}"
+                    <local:FZMaterial x:Name="SpeedUnits" Visibility="Collapsed" Style="{StaticResource A_Style_FZMaterial_Analog_SpeedUnits}"
                             Margin="0,0,0,104"
                             VerticalAlignment="Bottom"
                             HorizontalAlignment="Right" />
-                    <StackPanel Orientation="Horizontal"
-                        VerticalAlignment="Bottom"
-                        HorizontalAlignment="Right"
-                        Margin="0,0,12,1">
-                        <!-- Having a grid of FZMaterials and changing visibility saves signifiant perf (over 1ms when all 3 digits roll over a multiple of 100)
-                             vs having a single FZMaterial per digit and changing its ImageSourceNoPreload to a different preloaded image -->
-                        <Grid>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="0" 
-                                local:BindingProxy.B="{Binding SpeedLessHundred}"
-                                Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=0, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="1" 
-                                local:BindingProxy.B="{Binding SpeedLessHundred}"
-                                Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=1, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="2" 
-                                local:BindingProxy.B="{Binding SpeedLessHundred}"
-                                Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=2, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="3" 
-                                local:BindingProxy.B="{Binding SpeedLessHundred}"
-                                Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=3, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="4" 
-                                local:BindingProxy.B="{Binding SpeedLessHundred}"
-                                Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=4, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="5" 
-                                local:BindingProxy.B="{Binding SpeedLessHundred}"
-                                Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=5, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="6" 
-                                local:BindingProxy.B="{Binding SpeedLessHundred}"
-                                Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=6, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="7" 
-                                local:BindingProxy.B="{Binding SpeedLessHundred}"
-                                Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=7, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="8" 
-                                local:BindingProxy.B="{Binding SpeedLessHundred}"
-                                Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=8, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="9" 
-                                local:BindingProxy.B="{Binding SpeedLessHundred}"
-                                Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=9, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                    <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,14,4"> <!-- vibeLiNK speedo: speed -->
+                        <Grid HorizontalAlignment="Right" Margin="0,0,2,4">
+                            <local:FZTextBlock Text="MPH" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.25" Color="#B3FFFFFF" HorizontalAlignment="Right" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding IsUsingMPH, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"/>
+                            <local:FZTextBlock Text="KM/H" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.25" Color="#B3FFFFFF" HorizontalAlignment="Right" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding IsUsingMPH, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"/>
                         </Grid>
-                        <Grid>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="0" 
-                                local:BindingProxy.B="{Binding SpeedLessTen}"
-                                Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=0, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="1" 
-                                local:BindingProxy.B="{Binding SpeedLessTen}"
-                                Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=1, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="2" 
-                                local:BindingProxy.B="{Binding SpeedLessTen}"
-                                Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=2, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="3" 
-                                local:BindingProxy.B="{Binding SpeedLessTen}"
-                                Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=3, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="4" 
-                                local:BindingProxy.B="{Binding SpeedLessTen}"
-                                Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=4, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="5" 
-                                local:BindingProxy.B="{Binding SpeedLessTen}"
-                                Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=5, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="6" 
-                                local:BindingProxy.B="{Binding SpeedLessTen}"
-                                Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=6, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="7" 
-                                local:BindingProxy.B="{Binding SpeedLessTen}"
-                                Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=7, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="8" 
-                                local:BindingProxy.B="{Binding SpeedLessTen}"
-                                Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=8, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="9" 
-                                local:BindingProxy.B="{Binding SpeedLessTen}"
-                                Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=9, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                        </Grid>
-                        <Grid>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="0" 
-                                local:BindingProxy.B="{Binding SpeedLessOrEqualOne}"
-                                Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=0, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="1" 
-                                local:BindingProxy.B="{Binding SpeedLessOrEqualOne}"
-                                Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=1, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="2" 
-                                local:BindingProxy.B="{Binding SpeedLessOrEqualOne}"
-                                Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=2, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="3" 
-                                local:BindingProxy.B="{Binding SpeedLessOrEqualOne}"
-                                Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=3, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="4" 
-                                local:BindingProxy.B="{Binding SpeedLessOrEqualOne}"
-                                Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=4, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="5" 
-                                local:BindingProxy.B="{Binding SpeedLessOrEqualOne}"
-                                Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=5, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="6" 
-                                local:BindingProxy.B="{Binding SpeedLessOrEqualOne}"
-                                Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=6, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="7" 
-                                local:BindingProxy.B="{Binding SpeedLessOrEqualOne}"
-                                Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=7, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="8" 
-                                local:BindingProxy.B="{Binding SpeedLessOrEqualOne}"
-                                Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=8, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Speedometer_Speed_Digit_Analog}"
-                                local:BindingProxy.A="9" 
-                                local:BindingProxy.B="{Binding SpeedLessOrEqualOne}"
-                                Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=9, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
-                        </Grid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Grid Width="31" Style="{StaticResource VCCC_Style_SpeedoDimH}">
+                                <local:FZTextBlock Text="0" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=0, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="1" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=1, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="2" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=2, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="3" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=3, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="4" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=4, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="5" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=5, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="6" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=6, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="7" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=7, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="8" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=8, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="9" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitHundred, Converter={CompareConverter Value=9, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                            </Grid>
+                            <Grid Width="31" Style="{StaticResource VCCC_Style_SpeedoDimT}">
+                                <local:FZTextBlock Text="0" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=0, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="1" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=1, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="2" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=2, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="3" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=3, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="4" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=4, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="5" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=5, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="6" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=6, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="7" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=7, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="8" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=8, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="9" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitTen, Converter={CompareConverter Value=9, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                            </Grid>
+                            <Grid Width="31" Style="{StaticResource VCCC_Style_SpeedoDimO}">
+                                <local:FZTextBlock Text="0" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=0, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="1" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=1, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="2" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=2, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="3" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=3, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="4" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=4, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="5" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=5, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="6" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=6, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="7" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=7, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="8" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=8, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                                <local:FZTextBlock Text="9" FontFamily="Horizon_A" CapHeight="44" Color="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding SpeedDigitOne, Converter={CompareConverter Value=9, Equal=Visible, NotEqual=Hidden}, FallbackValue=Hidden}"/>
+                            </Grid>
+                        </StackPanel>
                     </StackPanel>
                 </Grid>
             </ControlTemplate>
@@ -2592,12 +2535,6 @@
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
-        <Grid.RenderTransform>
-            <TransformGroup>
-                <RotateTransform Angle="{Binding Vibration.OffsetAngle}"/>
-                <TranslateTransform X="{Binding Vibration.OffsetX}" Y="{Binding Vibration.OffsetY}"/>
-            </TransformGroup>
-        </Grid.RenderTransform>
         <Control x:Name="Speedo"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"

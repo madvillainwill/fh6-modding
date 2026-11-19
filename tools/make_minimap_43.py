@@ -15,7 +15,6 @@
 python -I tools/make_minimap_43.py   (needs builds/minimap/UI_43base_short*.zip); then make_minimap_40.py (CarSprite),
 make_minimap_silver.py and make_minimap_hidden.py
 """
-import math
 import os
 import random
 import re
@@ -246,53 +245,7 @@ CLUB_UP = 120          # club logo this far above centre
 BOOT_DOWN = 95         # boot text this far below centre
 BOOT_BG = '#8C050508'        # boot screen backing: see-through (was solid)
 BOOT_CLUB_BG = '#B3050508'   # club logo screen backing, over the boot text
-CLUB_AT = 2.25         # the wavy club logo screen, after SIGNAL FOUND, until the boot screen fades (3.85 -> 4.40)
-
-# the wavy logo. Forza only has its own fonts, so no real wavy typeface: every letter is its own bit of text riding a
-# sine wave that rolls across the word, leaning with the slope and stretching a touch on the crests
-WAVE_WORD = 'vibe check car club'   # the club logo, all lowercase like the old ASSC one
-WAVE_CAP = 30           # letter size (cap height, UI units)
-WAVE_SPACE = 9          # gap for a space
-WAVE_AMP = 5            # how far a letter rides up and down
-WAVE_TILT = 8           # how far it leans with the wave, degrees
-WAVE_STRETCH = 0.08     # taller on the crest, shorter in the trough
-WAVE_PERIOD = 2.4       # seconds for one swell to roll through
-WAVE_STEP = 0.6         # wave offset from one letter to the next (radians): about two swells across the logo
-WAVE_FRAMES = 12        # keyframes per swell
-
-
-def wave_styles():
-    """One looping style per letter: scale / rotate / translate in the stock skill HUD's TransformGroup layout
-    (Scale, Skew, Rotate, Translate), started on Loaded like the radar sweep."""
-    out = ''
-    for i, ch in enumerate(WAVE_WORD):
-        if ch == ' ':
-            continue
-        tracks = {'(TransformGroup.Children)[0].(ScaleTransform.ScaleY)': lambda th: 1 + WAVE_STRETCH * math.sin(th),
-                  '(TransformGroup.Children)[2].(RotateTransform.Angle)': lambda th: -WAVE_TILT * math.cos(th),
-                  '(TransformGroup.Children)[3].(TranslateTransform.Y)': lambda th: -WAVE_AMP * math.sin(th)}
-        anims = ''
-        for path, fn in tracks.items():
-            keys = ''
-            for k in range(WAVE_FRAMES + 1):
-                s = WAVE_PERIOD * k / WAVE_FRAMES
-                th = WAVE_STEP * i - 2 * math.pi * k / WAVE_FRAMES
-                keys += f'                                    <LinearDoubleKeyFrame KeyTime="{_kt(s)}" Value="{fn(th):.3f}"/>\n'
-            anims += (f'                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).{path}">\n'
-                      f'{keys}'
-                      '                                </DoubleAnimationUsingKeyFrames>\n')
-        out += (f'            <Style x:Key="VCCC_Style_Wave{i}" TargetType="{{x:Type Grid}}">\n'
-                '                <Style.Triggers>\n'
-                '                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">\n'
-                '                        <local:BeginUIStoryboard>\n'
-                '                            <local:UIStoryboard RepeatBehavior="Forever">\n'
-                f'{anims}'
-                '                            </local:UIStoryboard>\n'
-                '                        </local:BeginUIStoryboard>\n'
-                '                    </EventTrigger>\n'
-                '                </Style.Triggers>\n'
-                '            </Style>\n')
-    return out
+CLUB_AT = 2.25         # the VIBECHECK / CAR / CLUB screen, after SIGNAL FOUND, until the boot screen fades (3.85 -> 4.40)
 
 
 def key_of(seg):
@@ -388,23 +341,20 @@ def effects(t):
     club_style = m38.boot_style('VCCC_Style_BootClub', 'Grid', [(0, 0, 'Discrete'), (CLUB_AT, 1, 'Discrete'), (CLUB_AT + 0.06, 0.3, 'Discrete'),
                                                                  (CLUB_AT + 0.12, 1, 'Discrete'), (CLUB_AT + 0.20, 0.6, 'Discrete'), (CLUB_AT + 0.26, 1, 'Discrete')])
     t = _once(t, '            <Style x:Key="VCCC_Style_BootScreen"', club_style + '            <Style x:Key="VCCC_Style_BootScreen"', 'club style')
-    t = _once(t, '            <Style x:Key="VCCC_Style_BootScreen"', wave_styles() + '            <Style x:Key="VCCC_Style_BootScreen"', 'wave styles')
     b = t.index('<Grid x:Name="VCCC_Boot"')
     e = _close(t, b, 'Grid')
     close = t.rindex('</Grid>', b, e)
     I = ' ' * 24
-    line = 'FontFamily="Horizon_A" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TextEdge}"'
-    letters = ''.join(
-        f'{I}        <Grid Width="{WAVE_SPACE}"/>\n' if ch == ' ' else
-        f'{I}        <Grid Style="{{StaticResource VCCC_Style_Wave{i}}}" RenderTransformOrigin="0.5,0.5">'
-        '<Grid.RenderTransform><TransformGroup><ScaleTransform/><SkewTransform/><RotateTransform/><TranslateTransform/></TransformGroup></Grid.RenderTransform>'
-        f'<local:FZTextBlock Text="{ch}" {line} CapHeight="{WAVE_CAP}"/></Grid>\n'
-        for i, ch in enumerate(WAVE_WORD))
-    club = (f'{I}<!-- VCCC 43: vibe check car club, old-school wavy ASSC style -->\n'
+    line = 'FontFamily="Horizon_A" Color="#FFFFFFFF" HorizontalAlignment="Left" Effect="{StaticResource VCCC_Effect_TextEdge}"'
+    club = (f'{I}<!-- VCCC 43: club logo screen, stacked and slanted -->\n'
             f'{I}<Grid Style="{{StaticResource VCCC_Style_BootClub}}">\n'
             f'{I}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_Square}}" Color="{BOOT_CLUB_BG}"/>\n'
-            f'{I}    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,{CLUB_UP * 2}">\n'
-            f'{letters}'
+            f'{I}    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5" Margin="0,0,0,{CLUB_UP * 2}">\n'
+            f'{I}        <StackPanel.RenderTransform><SkewTransform AngleX="-10"/></StackPanel.RenderTransform>\n'
+            f'{I}        <local:FZTextBlock Text="VIBECHECK" {line} CapHeight="34" TrackingAdjust="-0.02"/>\n'
+            f'{I}        <local:FZTextBlock Text="CAR" {line} CapHeight="34" TrackingAdjust="-0.02" Margin="0,6,0,0"/>\n'
+            f'{I}        <local:FZTextBlock Text="CLUB" {line} CapHeight="34" TrackingAdjust="-0.02" Margin="0,6,0,0"/>\n'
+            f'{I}        <local:FZMaterial Height="3" Color="#FFFFFFFF" Margin="0,12,0,0"/>\n'
             f'{I}    </StackPanel>\n'
             f'{I}</Grid>\n')
     line_start = t.rindex('\n', 0, close) + 1

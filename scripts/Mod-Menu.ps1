@@ -505,8 +505,9 @@ function Invoke-Profile($prof, $mods, [switch]$Yes) {
         Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $m.Name @cfgArgs | ForEach-Object { "  $_" } }
     }
     foreach ($s in $plan.Switch) { Invoke-Safely { Switch-One $s.From $s.To -Yes } }
-    foreach ($m in $plan.Install) { Invoke-Safely { Install-One $m -Yes } }
+    # updates before new installs: an updated mod can drop a file a new one takes over (the speedo left DarkMode)
     foreach ($m in $plan.Reinstall) { Invoke-Safely { Reinstall-One $m -Yes } }
+    foreach ($m in $plan.Install) { Invoke-Safely { Install-One $m -Yes } }
     $left = Get-ProfilePlan $prof @(Get-ModList)
     if (Test-PlanEmpty $left) { Write-Host ''; Write-Host (L 'profile_done' $prof.name) -ForegroundColor Green }
     else { Write-Host ''; Write-Host (L 'profile_left') -ForegroundColor Yellow; Show-Plan $left }

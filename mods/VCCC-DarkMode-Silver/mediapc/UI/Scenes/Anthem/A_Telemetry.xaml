@@ -1401,105 +1401,50 @@
                     </local:SpinnerControl>
                     </local:FZMaterial>
                 </Grid>              
-                <Grid Height="614"
+                <Grid
                       Opacity="0"
-                      x:Name="GeneralPanel" Visibility="Collapsed">
-                    <Grid HorizontalAlignment="Left"
-                          Width="{StaticResource A_Size_Panel}">
-                        <StackPanel VerticalAlignment="Top">
-                            <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
-                            <ContentControl Content="{local:Loc Telemetry.IDS_Power}"
-                                            Margin="0, 24, 0, 0"
-                                            Tag="{Binding EnginePower}"
-                                            Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned}" />
-                            <ContentControl Content="{local:Loc Telemetry.IDS_Torque}"
-                                            Margin="0, 24, 0, 0"
-                                            Tag="{Binding EngineTorque}"
-                                            Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned}" />
-                            <ContentControl Content="{local:Loc Telemetry.IDS_Boost}"
-                                            Margin="0, 24, 0, 0"
-                                            Tag="{Binding Boost}"
-                                            Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned}" />
-                        </StackPanel>
-                        <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,-23" Width ="330">
-                            <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
-                            <Grid Margin="0, 20, 0, 0">
-                                <ContentControl Content="{local:Loc Telemetry.IDS_RPM}"
-                                                Tag="{Binding RPM}"
-                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned}" />
-                                <ContentControl Content="{local:Loc Telemetry.IDS_Handbrake}"
-                                                Tag="{Binding HandBrakeMeter}"
-                                                Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned}" />
-                            </Grid>
-                            <local:FZMaterial Margin="0, 24, 0, 0"
-                                              Style="{StaticResource A_Material_Divider}" />
-                            <Grid Margin="0, 30, 0, 0">
-                                <ContentControl Content="{local:Loc Telemetry.IDS_Gear}"
-                                                Tag="{Binding Gear}"
-                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_ExtraLarge}" />
-                                <ContentControl Content="{local:Loc Telemetry.IDS_Clutch}"
-                                                Tag="{Binding ClutchMeter}"
-                                                Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned}" />
-                            </Grid>
-                            <local:FZMaterial Margin="0, 0, 0, 0"
-                                              Style="{StaticResource A_Material_Divider}" />
-                        </StackPanel>
-                    </Grid>
-                    <Grid HorizontalAlignment="Right"
-                          Width="{StaticResource A_Size_Panel_Big}"
-                            Margin="0, 0, -8, 0">
-                        <StackPanel VerticalAlignment="Top">
-                            <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
-                            <ContentControl Content="{local:Loc Telemetry.IDS_Steering}"
-                                            HorizontalAlignment="Left"
-                                            Margin="0, 24, 0, 0"
-                                            Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}" />
-                            <Grid Height="146"
-                                  HorizontalAlignment="Left"
-                                  Margin="0, 24, 0, 0"
-                                  x:Name="Grid_SteeringIndicatorContainer">
-                                <local:FZMaterial Height="146"
-                                ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringRange.png"
-                                Width="224" />
-                                <Grid Height="224"
-                                      RenderTransformOrigin="0.5,0.5"
-                                      Width="224">
-                                    <Grid.RenderTransform>
-                                        <TransformGroup>
-                                            <ScaleTransform />
-                                            <SkewTransform />
-                                            <RotateTransform Angle="{Binding SteeringAngle, Converter={StaticResource A_Converter_TelemetrySteering}}" />
-                                            <TranslateTransform />
-                                        </TransformGroup>
-                                    </Grid.RenderTransform>
-                                    <local:FZMaterial Height="36"
-                                                      HorizontalAlignment="Center"
-                                                      ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringIndicator.png"
-                                                      VerticalAlignment="Top"
-                                                      Width="63"
-                                                      Color="{StaticResource H_Color_Primary_Pink}"/>
+                      x:Name="GeneralPanel">
+                    <!-- vibeLiNK telemetry: right-hand column above the speedo (tools\make_telemetry.py) -->
+                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-60,250" IsHitTestVisible="False">
+                            <Grid Height="146" Width="224" HorizontalAlignment="Center" x:Name="Grid_SteeringIndicatorContainer">
+                                <Grid.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.LayoutTransform>
+                                <local:FZMaterial Height="146" Width="224" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringRange.png" Color="#59FFFFFF"/>
+                                <Grid Height="224" Width="224" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform><RotateTransform Angle="{Binding SteeringAngle, Converter={StaticResource A_Converter_TelemetrySteering}}"/></Grid.RenderTransform>
+                                    <local:FZMaterial Height="36" Width="63" HorizontalAlignment="Center" VerticalAlignment="Top" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringIndicator.png" Color="#FFFFFFFF"/>
                                 </Grid>
                             </Grid>
-                        </StackPanel>
-                        <StackPanel VerticalAlignment="Bottom" Height="300">
-                            <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
-                            <Grid Margin="0, 24, 0, 0">
-                                <ContentControl Content="{local:Loc Telemetry.IDS_Throttle}"
-                                                Tag="{Binding AccelMeter}"
-                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned}" />
-                                <ContentControl Content="{local:Loc Telemetry.IDS_Brake}"
-                                                Tag="{Binding BrakeMeter}"
-                                                Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned}" />
+                            <local:FZMaterial Width="230" Height="1" Color="#40FFFFFF" Margin="0,6,0,6"/>
+                            <Grid Width="230" Height="26">
+                                <local:FZTextBlock Text="FL" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding TireFrontLeft.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="80" Margin="0,0,123,0"/>
+                                <local:FZTextBlock Text="FR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="123,0,0,0"/>
+                                <local:FastTextBlock Text="{Binding TireFrontRight.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="80"/>
                             </Grid>
-                            <local:FZMaterial Margin="0, 24, 0, 0"
-                                              Style="{StaticResource A_Material_Divider}" />
-                            <Grid Margin="0, 24, 0, 0">
-                                <ContentControl Template="{StaticResource A_ControlTemplate_DataComponent_Speed}" />
+                            <Grid Width="230" Height="26">
+                                <local:FZTextBlock Text="RL" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding TireRearLeft.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="80" Margin="0,0,123,0"/>
+                                <local:FZTextBlock Text="RR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="123,0,0,0"/>
+                                <local:FastTextBlock Text="{Binding TireRearRight.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="80"/>
                             </Grid>
-                            <local:FZMaterial Margin="0, 0, 0, 0"
-                                              Style="{StaticResource A_Material_Divider}" />
-                        </StackPanel>
-                    </Grid>
+                            <local:FZMaterial Width="230" Height="1" Color="#40FFFFFF" Margin="0,6,0,6"/>
+                            <Grid Width="230" Height="26">
+                                <local:FZTextBlock Text="GAS" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding AccelMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="120"/>
+                            </Grid>
+                            <Grid Width="230" Height="26">
+                                <local:FZTextBlock Text="BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding BrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="120"/>
+                            </Grid>
+                            <Grid Width="230" Height="26">
+                                <local:FZTextBlock Text="CLUTCH" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding ClutchMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="120"/>
+                            </Grid>
+                            <Grid Width="230" Height="26">
+                                <local:FZTextBlock Text="E-BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding HandBrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="120"/>
+                            </Grid>
+                    </StackPanel> <!-- /vibeLiNK telemetry -->
                 </Grid>
                 <Grid Height="614"
                       Opacity="0"
@@ -2417,29 +2362,5 @@
                 </Grid>
             </Grid>
         </Decorator>
-        <!-- vibeLiNK telemetry: slim white cluster above the speedo, shown with the General telemetry page (tools\make_telemetry.py) -->
-        <Grid x:Name="VCCC_TeleCluster" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,30,330" IsHitTestVisible="False" Opacity="{Binding Opacity, ElementName=GeneralPanel}">
-            <StackPanel Margin="6">
-                <Grid HorizontalAlignment="Center">
-                    <Grid.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.LayoutTransform>
-                    <local:FZMaterial Height="146" Width="224" VerticalAlignment="Top" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringRange.png" Color="#59FFFFFF"/>
-                    <Grid Height="224" Width="224" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5">
-                        <Grid.RenderTransform><RotateTransform Angle="{Binding SteeringAngle, Converter={StaticResource A_Converter_TelemetrySteering}}"/></Grid.RenderTransform>
-                        <local:FZMaterial Height="36" Width="63" HorizontalAlignment="Center" VerticalAlignment="Top" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringIndicator.png" Color="#FFFFFFFF"/>
-                    </Grid>
-                </Grid>
-                <local:FastTextBlock Text="{Binding Boost}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="30" HorizontalAlignment="Center" Margin="0,-40,0,0"/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
-                    <local:FZTextBlock Text="T" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="0,0,5,0"/>
-                    <local:FastTextBlock Text="{Binding AccelMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="18" VerticalAlignment="Center"/>
-                    <local:FZTextBlock Text="B" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="14,0,5,0"/>
-                    <local:FastTextBlock Text="{Binding BrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="18" VerticalAlignment="Center"/>
-                    <local:FZTextBlock Text="C" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="14,0,5,0"/>
-                    <local:FastTextBlock Text="{Binding ClutchMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="18" VerticalAlignment="Center"/>
-                    <local:FZTextBlock Text="H" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="14,0,5,0"/>
-                    <local:FastTextBlock Text="{Binding HandBrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="18" VerticalAlignment="Center"/>
-                </StackPanel>
-            </StackPanel>
-        </Grid> <!-- /vibeLiNK telemetry -->
     </Grid>
 </TelemetryScene>
