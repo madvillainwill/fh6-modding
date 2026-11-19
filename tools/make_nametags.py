@@ -28,6 +28,9 @@ OUT = os.path.join(ROOT, 'mods', 'VCCC-NameTags', 'mediapc', 'UI', 'Scenes', 'An
 CONVOY = ''                     # name colour for convoy members ('' = off: tags stay monochrome, user 2026-11-17)
 CONVOY_STRANGER = '#FFA3AAB3'   # in your convoy but not a friend (only with CONVOY)
 STRANGER_OPACITY = 0.57         # non-friends' names fainter: 0.7 x 0.57 = ~40% (user 2026-11-17)
+TRACK = 0.12           # letter spacing, like the LINK / vibeLiNK lettering (both Horizon A)
+BOX_FILL = '#2E000000'  # box style: nearly clear dark fill
+BOX_EDGE = 4           # box style: black edge, label units (x0.64 on screen)
 OUTLINE = 2.5     # name outline thickness, label units (x0.64 on screen)
 ARROW_TIP = -60   # roughly where the stock pointer arrow's tip sits below the label grid (its 164-unit image spans -80..+84)
 
@@ -114,14 +117,24 @@ def build(t, a):
         shadow = inner[shadow_s:shadow_e]
         if 'Margin="7,7,0,0"' not in shadow or 'A_Color_DropShadow' not in shadow:
             raise SystemExit('name shadow copy not found')
+        # the vibeLiNK / LINK lettering: same Horizon A, with its wider letter spacing (copies too, so they line up)
+        track = f'Style="{{StaticResource A_Style_CarLabel_OpponentTag}}" TrackingAdjust="{TRACK:g}"'
+        shadow = shadow.replace('Style="{StaticResource A_Style_CarLabel_OpponentTag}"', track, 1)
         o = OUTLINE
         copies = []
         for dx, dy in ((-o, 0), (o, 0), (0, -o), (0, o), (-o, -o), (o, -o), (-o, o), (o, o)):
             copies.append(shadow.replace('Margin="7,7,0,0"', f'Margin="{dx:g},{dy:g},{-dx:g},{-dy:g}"')
                                 .replace('Color="{StaticResource A_Color_DropShadow}"', 'Color="#FF000000"'))
         sep = '\n' + ind + '        '
-        inner = (inner[:shadow_s] + '<!-- VCCC-NameTags: black outline (8 offset copies) -->' + sep
-                 + sep.join(copies) + inner[shadow_e:])
+        if a.style == 'box':
+            # version 2: no outline on the letters; the box behind the name carries the black edge
+            inner = inner[:shadow_s] + '<!-- VCCC-NameTags: no text outline (box style) -->' + inner[shadow_e:]
+        else:
+            inner = (inner[:shadow_s] + '<!-- VCCC-NameTags: black outline (8 offset copies) -->' + sep
+                     + sep.join(copies) + inner[shadow_e:])
+        main_s = inner.index('Text="{Binding UserProfile.FormattedGamertag}">')
+        main_s = inner.rindex('<local:FZTextBlock', 0, main_s)
+        inner = inner[:main_s] + inner[main_s:].replace('Style="{StaticResource A_Style_CarLabel_OpponentTag}"', track, 1)
         main_txt = 'Text="{Binding UserProfile.FormattedGamertag}">'
         if inner.count(main_txt) != 1:
             raise SystemExit('name text not found')
@@ -130,6 +143,16 @@ def build(t, a):
              + f'<Viewbox StretchDirection="DownOnly" MaxWidth="{a.fit}" '
              + 'Visibility="{Binding HideSeekShowIconOnly, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"> <!-- VCCC-NameTags: long names shrink to fit -->\n'
              + f'{ind}<Grid>\n{inner}{ind}</Grid>\n{ind}</Viewbox>\n' + t[e0:])
+    # the bar behind the name (the lightweight label background): gone in both styles
+    lw = '<local:FZMaterial x:Name="LightweightBackground" '
+    t = once(t, lw, lw + 'Visibility="Collapsed" ', 'name bar')
+    if a.style == 'box':
+        end = 'Style="{StaticResource A_Style_FZMaterial_LightweightBackground}"/>'
+        k = t.index(end, t.index('x:Name="LightweightBackground"')) + len(end)
+        ind2 = ' ' * 48
+        t = (t[:k] + f'\n{ind2}<!-- VCCC-NameTags (box): nearly clear dark box, black edge round it -->'
+             f'\n{ind2}<local:FZMaterial Preset="{{Roundtangle CornerRadius=0}}" Color="{BOX_FILL}" />'
+             f'\n{ind2}<local:FZMaterial Preset="{{RoundtangleStroke CornerRadius=0, Thickness={BOX_EDGE:g}}}" Color="#E6000000" />' + t[k:])
     # name colour by relation (the label data has IsInConvoy / IsFriend, as the stock convoy icon uses):
     # everyone white; in your convoy light purple; in your convoy but not a friend silver (user 2026-11-17).
     # Moved into a Style so the triggers can win (a local Color would beat them).
@@ -188,6 +211,8 @@ def main():
     ap.add_argument('--lift', type=int, default=-90, help='float the tag up (negative = down, closer to the car roof; 0 = stock height)')
     ap.add_argument('--line', default='', help="leader line colour when lifted ('' = none)")
     ap.add_argument('--fit', type=int, default=520, help='max name width in label units; longer names shrink (0 = off)')
+    ap.add_argument('--style', choices=('text', 'box'), default='text',
+                    help='text = no bar, white name with a black outline (VCCC-NameTags); box = nearly clear box with a black edge (VCCC-NameTags-Box)')
     a = ap.parse_args()
     raw = zipfile.ZipFile(STOCK).read(ENTRY)
     bom = raw.startswith(b'\xef\xbb\xbf')
@@ -204,9 +229,15 @@ def main():
             print(f'(stock copy is not strict XML either: {e})')
         else:
             raise SystemExit(f'output no longer parses: {e}')
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, 'wb').write(data)
-    print(f'wrote {OUT}: opacity {a.opacity}, scale {a.scale}, lift {a.lift}, line {a.line or "none"}, fit {a.fit}')
+    out_path = OUT if a.style == 'text' else OUT.replace(os.sep + 'VCCC-NameTags' + os.sep, os.sep + 'VCCC-NameTags-Box' + os.sep)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    open(out_path, 'wb').write(data)
+    if a.style == 'box':
+        meta = os.path.join(ROOT, 'mods', 'VCCC-NameTags-Box', 'mod.json')
+        if not os.path.exists(meta):
+            open(meta, 'w', encoding='utf-8').write('{"order":87,"variantOf":"VCCC-NameTags","title":"VCCC-NameTags-Box",'
+                                                   '"summary":"Name tags in a nearly clear box with a black edge, white name, no bar."}')
+    print(f'wrote {out_path} ({a.style}): opacity {a.opacity}, scale {a.scale}, lift {a.lift}, line {a.line or "none"}, fit {a.fit}')
 
 
 if __name__ == '__main__':
