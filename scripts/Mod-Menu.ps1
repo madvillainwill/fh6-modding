@@ -12,7 +12,14 @@
 [CmdletBinding()]
 param(
     [string]$ConfigPath,
-    [string]$ModsPath
+    [string]$ModsPath,
+    # Non-interactive modes for the window installer (scripts\Install-Gui.ps1); each runs once and exits.
+    [switch]$ListJson,          # mods, states, sections, profiles and the UI text as JSON on stdout
+    [string]$PlanJson,          # selection file -> what applying it would do, as JSON
+    [string]$ApplySelection,    # selection file -> do it (same steps as a profile, no questions)
+    [switch]$Fix,               # reinstall everything a repair / update undid (F)
+    [switch]$RemoveAll,         # restore every installed mod (U)
+    [switch]$NextTheme          # next loading-screen theme (T)
 )
 $ErrorActionPreference = 'Stop'
 # Not a param() default: in Windows PowerShell 5.1 $PSScriptRoot is still empty there.
@@ -123,6 +130,41 @@ $English = @{
     prompt_broken        = '{0} needs reinstalling. R = reinstall, X = remove it, anything else = back'
     no_known_good        = 'No "known-good" profile in mods\profiles.json.'
     unknown_choice       = 'Unknown choice.'
+    # window installer (scripts\Install-Gui.ps1)
+    gui_title            = 'vibecheck mod installer'
+    gui_checking         = 'Checking your mods...'
+    gui_cat_menus        = 'Menus'
+    gui_cat_map          = 'Map & HUD'
+    gui_cat_look         = 'Look'
+    gui_cat_sound        = 'Sound'
+    gui_cat_startup      = 'Startup & loading'
+    gui_cat_other        = 'Other'
+    gui_off              = 'Off'
+    gui_standard         = 'Standard'
+    gui_on_count         = '{0} on'
+    gui_installed        = 'Installed'
+    gui_update           = 'Update ready'
+    gui_broken           = 'Needs reinstall'
+    gui_not_installed    = 'Not installed'
+    gui_experimental     = 'experimental'
+    gui_offline          = 'offline only'
+    gui_profile          = 'Load a profile...'
+    gui_apply            = 'Apply changes'
+    gui_apply_n          = 'Apply {0} changes'
+    gui_fix              = 'Fix after game update ({0})'
+    gui_remove_all       = 'Remove all'
+    gui_theme            = 'Next loading theme'
+    gui_advanced         = 'Text menu'
+    gui_refresh          = 'Refresh'
+    gui_log              = 'Log'
+    gui_confirm_title    = 'Apply these changes?'
+    gui_game_running     = 'Forza Horizon 6 is running. Close it to install or remove mods.'
+    gui_working          = 'Working... keep the game closed.'
+    gui_done             = 'Done.'
+    gui_failed           = 'Something went wrong. The log below says what.'
+    gui_nothing          = 'Nothing to change.'
+    gui_profile_loaded   = 'Profile "{0}" loaded into the list. Check it, then Apply.'
+    gui_dll_note         = 'Ships code that runs in the game: offline / single player only.'
 }
 $Text = $English.Clone()
 $ModText = @{}   # mod folder name -> translated summary, beats mod.json's English one
@@ -236,6 +278,8 @@ function Get-ModList {
             Experimental = $experimental
             Retired     = $retired
             Group       = $(if ($variantOf) { $variantOf } else { $_.Name })
+            # window installer section (mod.json "category" on the base mod; variants follow their base)
+            Category    = $(if ($j -and $j.category) { [string]$j.category } else { '' })
             Path        = $_.FullName
             State       = $state
             Problems    = $(if ($health) { $health.Problems } else { @() })
@@ -377,6 +421,32 @@ function Get-Profiles {
     catch { Write-Host (L 'profiles_bad' $_.Exception.Message) -ForegroundColor Yellow; @() }
 }
 
+function Get-ProfileDesired($prof, $mods) {
+    # group -> the one mod of it the profile wants. A selection from the window installer sets
+    # "exact": true, so naming a base means the base (no keeping another installed version).
+    $names = @($prof.mods | ForEach-Object { [string]$_ })
+    $except = @($prof.except | ForEach-Object { [string]$_ })
+    $usable = @($mods | Where-Object { -not $_.Retired })
+    $wanted = @($usable | Where-Object {
+        ($names -contains $_.Name -or ($names -contains '*' -and -not $_.VariantOf -and -not $_.OptIn -and -not $_.Experimental)) -and
+        $except -notcontains $_.Name -and -not ($except -contains '@dll' -and $_.HasDll)
+    })
+    $desired = @{}
+    foreach ($w in $wanted) {
+        # a named variant beats its base
+        if (-not $desired.ContainsKey($w.Group) -or $w.VariantOf) { $desired[$w.Group] = $w }
+    }
+    if ($prof.exact) { return $desired }
+    foreach ($g in @($desired.Keys)) {
+        $d = $desired[$g]
+        if ($d.VariantOf) { continue }
+        # profile only names the base: keep whichever other version you already run (NorthUp, Dim...)
+        $have = $usable | Where-Object { $_.Group -eq $g -and $_.Name -ne $d.Name -and $_.State -ne 'available' } | Select-Object -First 1
+        if ($have) { $desired[$g] = $have }
+    }
+    $desired
+}
+
 function Get-ProfilePlan($prof, $mods) {
     # What applying $prof would do: Remove (installed, not wanted), Switch (another version of a
     # wanted mod is installed), Install (wanted, not there), Reinstall (wanted, but the game undid
@@ -391,18 +461,7 @@ function Get-ProfilePlan($prof, $mods) {
         $except -notcontains $_.Name -and -not ($except -contains '@dll' -and $_.HasDll)
     })
     $unknown = @($names | Where-Object { $_ -ne '*' -and -not ($usable | Where-Object Name -eq $_) })
-    $desired = @{}
-    foreach ($w in $wanted) {
-        # a named variant beats its base
-        if (-not $desired.ContainsKey($w.Group) -or $w.VariantOf) { $desired[$w.Group] = $w }
-    }
-    foreach ($g in @($desired.Keys)) {
-        $d = $desired[$g]
-        if ($d.VariantOf) { continue }
-        # profile only names the base: keep whichever other version you already run (NorthUp, Dim...)
-        $have = $usable | Where-Object { $_.Group -eq $g -and $_.Name -ne $d.Name -and $_.State -ne 'available' } | Select-Object -First 1
-        if ($have) { $desired[$g] = $have }
-    }
+    $desired = Get-ProfileDesired $prof $mods
     $plan = [pscustomobject]@{ Remove = @(); Switch = @(); Install = @(); Reinstall = @(); Unknown = $unknown }
     foreach ($m in $mods | Where-Object { $_.State -ne 'available' }) {
         $d = $desired[$m.Group]
@@ -705,6 +764,64 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
             elseif ($a -match '^x$') { Invoke-Safely { Remove-One $m } }
         }
     }
+}
+
+# ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme) {
+    try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
+    $mods = @(Get-ModList)
+    function Read-Selection([string]$Path) {
+        # {"name": "...", "exact": true, "mods": ["ModA", "ModB-Variant", ...]}: the whole wanted state
+        Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+    }
+    if ($ListJson) {
+        $verFile = Join-Path (Split-Path $PSScriptRoot -Parent) 'VERSION'
+        $ver = if (Test-Path -LiteralPath $verFile) { (Get-Content -LiteralPath $verFile -TotalCount 1).Trim() } else { '?' }
+        $catOf = @{}
+        foreach ($m in $mods) { if (-not $m.VariantOf) { $catOf[$m.Name] = $m.Category } }
+        $theme = $null
+        try { $lt = Get-LoadingThemeNow; if ($lt) { $theme = $lt.Name } } catch { }
+        $out = [ordered]@{
+            version  = $ver
+            gamePath = [string]$cfg.GamePath
+            running  = [bool](Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)
+            lang     = [string]$Lang
+            theme    = $theme
+            text     = $Text
+            mods     = @($mods | ForEach-Object {
+                $cat = if ($_.Category) { $_.Category } elseif ($catOf.ContainsKey($_.Group)) { $catOf[$_.Group] } else { '' }
+                [ordered]@{
+                    name = $_.Name; title = $_.Title; group = $_.Group; variantOf = $_.VariantOf; order = $_.Order; category = $cat
+                    state = $_.State; updateOnly = $_.UpdateOnly; experimental = $_.Experimental; optIn = $_.OptIn; retired = $_.Retired
+                    hasDll = $_.HasDll; description = [string]$_.Description; hint = [string]$_.Hint; problems = @($_.Problems).Count
+                }
+            })
+            profiles = @(Get-Profiles | ForEach-Object {
+                [ordered]@{ name = [string]$_.name; summary = [string]$_.summary; desired = @((Get-ProfileDesired $_ $mods).Values | ForEach-Object { $_.Name }) }
+            })
+        }
+        [Console]::Out.Write(($out | ConvertTo-Json -Depth 6 -Compress))
+        exit 0
+    }
+    if ($PlanJson) {
+        $plan = Get-ProfilePlan (Read-Selection $PlanJson) $mods
+        $out = [ordered]@{
+            remove    = @($plan.Remove | ForEach-Object { $_.Title })
+            switch    = @($plan.Switch | ForEach-Object { [ordered]@{ from = $_.From.Title; to = $_.To.Title } })
+            install   = @($plan.Install | ForEach-Object { [ordered]@{ title = $_.Title; dll = $_.HasDll } })
+            reinstall = @($plan.Reinstall | ForEach-Object { $_.Title })
+            unknown   = @($plan.Unknown)
+        }
+        [Console]::Out.Write(($out | ConvertTo-Json -Depth 4 -Compress))
+        exit 0
+    }
+    if ($ApplySelection) { Invoke-Profile (Read-Selection $ApplySelection) $mods -Yes; exit 0 }
+    if ($Fix) {
+        foreach ($m in $mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired }) { Invoke-Safely { Reinstall-One $m -Yes } }
+        exit 0
+    }
+    if ($RemoveAll) { Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -All @cfgArgs | ForEach-Object { "  $_" } }; exit 0 }
+    if ($NextTheme) { Invoke-Safely { Step-LoadingTheme $mods }; exit 0 }
 }
 
 try {

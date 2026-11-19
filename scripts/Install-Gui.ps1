@@ -1,0 +1,572 @@
+<#
+.SYNOPSIS
+  The vibecheck mod installer as a window: one row per mod, grouped in folding sections, a dropdown
+  where a mod comes in versions, an on/off switch where it doesn't. Apply shows the plan and asks once.
+  Everything runs through Mod-Menu.ps1's non-interactive modes (-ListJson / -PlanJson / -ApplySelection /
+  -Fix / -RemoveAll / -NextTheme), so installs still go through Deploy-Mod.ps1 / Restore-Vanilla.ps1
+  with backups, records and every safety check. The text menu (Mod-Menu.ps1) stays as the advanced view.
+  Pure ASCII on purpose (Windows PowerShell 5.1 reads BOM-less scripts as ANSI); all words come from
+  Mod-Menu.ps1's text table, translated through scripts\lang.
+.EXAMPLE
+  powershell -NoProfile -ExecutionPolicy Bypass -STA -File scripts\Install-Gui.ps1
+#>
+[CmdletBinding()]
+param(
+    [string]$ConfigPath,
+    [string]$ModsPath,
+    [string]$SelfTestPng,      # render the window with live data to this PNG and exit (no clicks, no installs)
+    [string]$ExpandSection     # with -SelfTestPng: open this section (menus / map / look / sound / startup)
+)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
+
+$Root = Split-Path $PSScriptRoot -Parent
+$Menu = Join-Path $PSScriptRoot 'Mod-Menu.ps1'
+$Pass = ''
+if ($ConfigPath) { $Pass += " -ConfigPath `"$ConfigPath`"" }
+if ($ModsPath) { $Pass += " -ModsPath `"$ModsPath`"" }
+
+# A child powershell run whose output lines land in a thread-safe queue; the window drains it on a timer.
+# (A PowerShell scriptblock can't be a .NET event handler on another thread, so this bit is C#.)
+if (-not ('VibeChild' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Text;
+public class VibeChild {
+    public ConcurrentQueue<string> Lines = new ConcurrentQueue<string>();
+    public Process P;
+    public VibeChild(string file, string args) {
+        var psi = new ProcessStartInfo(file, args);
+        psi.UseShellExecute = false; psi.CreateNoWindow = true;
+        psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
+        psi.StandardOutputEncoding = Encoding.UTF8; psi.StandardErrorEncoding = Encoding.UTF8;
+        P = new Process(); P.StartInfo = psi;
+        P.OutputDataReceived += (s, e) => { if (e.Data != null) Lines.Enqueue(e.Data); };
+        P.ErrorDataReceived += (s, e) => { if (e.Data != null) Lines.Enqueue(e.Data); };
+        P.Start(); P.BeginOutputReadLine(); P.BeginErrorReadLine();
+    }
+    public bool Finished { get { if (!P.HasExited) return false; P.WaitForExit(); return true; } }
+    public int Code { get { return P.ExitCode; } }
+}
+'@
+}
+
+$xaml = @'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VIBECHECK" Width="980" Height="760" WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize"
+        Background="#0D0D11" Foreground="#E9EBEE" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Line" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="Dim" Color="#8C939C"/>
+    <SolidColorBrush x:Key="Pink" Color="#FF2BD6"/>
+    <SolidColorBrush x:Key="Panel" Color="#15151B"/>
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="#E9EBEE"/>
+      <Setter Property="Background" Value="#1C1C24"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="Padding" Value="14,7"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#99FFFFFF"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="#FF2BD6"/>
+      <Setter Property="Foreground" Value="#0D0D11"/>
+      <Setter Property="BorderBrush" Value="#FF2BD6"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <Style x:Key="Switch" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Grid Width="44" Height="22" Background="Transparent">
+              <Border x:Name="track" CornerRadius="11" Background="#2A2A33" BorderBrush="{StaticResource Line}" BorderThickness="1"/>
+              <Ellipse x:Name="knob" Width="16" Height="16" Fill="#8C939C" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="track" Property="Background" Value="#E9EBEE"/>
+                <Setter TargetName="knob" Property="Fill" Value="#0D0D11"/>
+                <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
+                <Setter TargetName="knob" Property="Margin" Value="0,0,3,0"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <ControlTemplate x:Key="ComboToggle" TargetType="ToggleButton">
+      <Border x:Name="b" Background="#1C1C24" BorderBrush="{StaticResource Line}" BorderThickness="1">
+        <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Fill="#C8CDD3" Data="M0,0 L8,0 L4,5 Z"/>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#99FFFFFF"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <Style TargetType="ComboBox">
+      <Setter Property="Foreground" Value="#E9EBEE"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton Template="{StaticResource ComboToggle}" Focusable="False" ClickMode="Press"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+              <ContentPresenter IsHitTestVisible="False" Margin="10,0,26,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+              <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                <Border Background="#17171D" BorderBrush="#55FFFFFF" BorderThickness="1" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="320">
+                  <ScrollViewer><StackPanel IsItemsHost="True"/></ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="#E9EBEE"/>
+      <Setter Property="Padding" Value="10,6"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="b" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="b" Property="Background" Value="#2A2A33"/></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="Background" Value="#33FF2BD6"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="Expander">
+      <Setter Property="Foreground" Value="#E9EBEE"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Expander">
+            <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+              <DockPanel>
+                <ToggleButton DockPanel.Dock="Top" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Cursor="Hand">
+                  <ToggleButton.Template>
+                    <ControlTemplate TargetType="ToggleButton">
+                      <Border Background="Transparent" Padding="14,9">
+                        <DockPanel>
+                          <Path x:Name="arrow" DockPanel.Dock="Right" VerticalAlignment="Center" Fill="#8C939C" Data="M0,0 L10,0 L5,6 Z"/>
+                          <ContentPresenter Content="{Binding Header, RelativeSource={RelativeSource AncestorType=Expander}}"/>
+                        </DockPanel>
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="arrow" Property="Data" Value="M0,6 L10,6 L5,0 Z"/></Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </ToggleButton.Template>
+                </ToggleButton>
+                <ContentPresenter x:Name="body" Visibility="Collapsed" Margin="14,0,14,10"/>
+              </DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsExpanded" Value="True"><Setter TargetName="body" Property="Visibility" Value="Visible"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ToolTip">
+      <Setter Property="Background" Value="#17171D"/>
+      <Setter Property="Foreground" Value="#E9EBEE"/>
+      <Setter Property="BorderBrush" Value="#55FFFFFF"/>
+      <Setter Property="MaxWidth" Value="420"/>
+      <Setter Property="Padding" Value="10,8"/>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="22,18,22,16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="96"/>
+    </Grid.RowDefinitions>
+    <DockPanel Grid.Row="0" Margin="0,0,0,12">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="BtnRefresh" Margin="0,0,8,0"/>
+        <Button x:Name="BtnText"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+        <TextBlock Text="VIBECHECK" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF"/>
+        <Border Width="3" Height="22" Background="#FF2BD6" Margin="12,0,12,6" VerticalAlignment="Bottom"/>
+        <TextBlock x:Name="Sub" Foreground="{StaticResource Dim}" VerticalAlignment="Bottom" Margin="0,0,0,7"/>
+      </StackPanel>
+    </DockPanel>
+    <Border x:Name="Banner" Grid.Row="1" Background="#33FF2A2A" BorderBrush="#99FF2A2A" BorderThickness="1" Padding="12,8" Margin="0,0,0,10" Visibility="Collapsed">
+      <TextBlock x:Name="BannerText" TextWrapping="Wrap"/>
+    </Border>
+    <Grid Grid.Row="2">
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Sections"/></ScrollViewer>
+      <TextBlock x:Name="Busy" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Dim}" FontSize="15"/>
+    </Grid>
+    <DockPanel Grid.Row="3" Margin="0,10,0,10">
+      <Button x:Name="BtnApply" DockPanel.Dock="Right" Style="{StaticResource Primary}" MinWidth="170"/>
+      <StackPanel Orientation="Horizontal">
+        <ComboBox x:Name="Profiles" Width="210" Margin="0,0,8,0"/>
+        <Button x:Name="BtnFix" Margin="0,0,8,0"/>
+        <Button x:Name="BtnTheme" Margin="0,0,8,0"/>
+        <Button x:Name="BtnRemoveAll"/>
+      </StackPanel>
+    </DockPanel>
+    <Border Grid.Row="4" Background="#0A0A0D" BorderBrush="{StaticResource Line}" BorderThickness="1">
+      <TextBox x:Name="Log" Background="Transparent" Foreground="#AEB4BB" BorderThickness="0" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
+               VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" Padding="8,6"/>
+    </Border>
+  </Grid>
+</Window>
+'@
+
+$win = [Windows.Markup.XamlReader]::Parse($xaml)
+$ui = @{}
+foreach ($n in 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
+$icon = Join-Path $Root 'tools\launcher\vibecheck_256.png'
+if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
+
+$S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Expanded = $null; Controls = @() }
+
+function T([string]$Key) {
+    $s = $S.Text[$Key]
+    if ($null -eq $s) { return $Key }
+    if ($args.Count) { try { return ($s -f $args) } catch { return $s } }
+    $s
+}
+function Brush([string]$Hex) { New-Object Windows.Media.SolidColorBrush ([Windows.Media.ColorConverter]::ConvertFromString($Hex)) }
+function Add-Log([string]$Line) {
+    $ui.Log.AppendText($Line + [Environment]::NewLine)
+    $ui.Log.ScrollToEnd()
+}
+
+# ---- running Mod-Menu.ps1 modes ----
+$timer = New-Object Windows.Threading.DispatcherTimer
+$timer.Interval = [TimeSpan]::FromMilliseconds(150)
+$timer.Add_Tick({
+    $c = $S.Child
+    if (-not $c) { $timer.Stop(); return }
+    $line = $null
+    while ($c.Lines.TryDequeue([ref]$line)) { if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line } }
+    if ($c.Finished) {
+        while ($c.Lines.TryDequeue([ref]$line)) { if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line } }
+        $timer.Stop()
+        $S.Child = $null
+        $done = $S.OnDone; $out = $S.Out
+        $S.OnDone = $null; $S.Out = $null
+        Set-Busy $false
+        if ($done) { & $done $c.Code $out }
+    }
+})
+function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [string]$BusyText) {
+    if ($S.Child) { return }
+    $S.OnDone = $OnDone
+    $S.Out = if ($Capture) { New-Object System.Collections.ArrayList } else { $null }
+    Set-Busy $true $BusyText
+    $S.Child = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" $ModeArgs$Pass"
+    $timer.Start()
+}
+function Set-Busy([bool]$On, [string]$What) {
+    foreach ($b in 'BtnApply', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'BtnRefresh', 'Profiles') { $ui[$b].IsEnabled = -not $On }
+    foreach ($c in $S.Controls) { $c.IsEnabled = -not $On }
+    if ($On) { $ui.Busy.Text = $What } else { $ui.Busy.Text = '' ; Update-Buttons }
+}
+
+# ---- the list ----
+function Get-StateColour($m) {
+    if (-not $m) { return '#3A3F46' }
+    switch ($m.state) { 'installed' { '#E9EBEE' } 'broken' { if ($m.updateOnly) { '#4FC3F7' } else { '#FFB020' } } default { '#3A3F46' } }
+}
+function Get-StateText($m) {
+    if (-not $m) { return (T 'gui_not_installed') }
+    switch ($m.state) { 'installed' { T 'gui_installed' } 'broken' { if ($m.updateOnly) { T 'gui_update' } else { T 'gui_broken' } } default { T 'gui_not_installed' } }
+}
+function Get-Groups {
+    $groups = [ordered]@{}
+    foreach ($m in $S.Data.mods) {
+        if (-not $groups.Contains($m.group)) { $groups[$m.group] = New-Object System.Collections.ArrayList }
+        [void]$groups[$m.group].Add($m)
+    }
+    $groups
+}
+function Get-Installed($members) { @($members | Where-Object { $_.state -ne 'available' })[0] }
+function Get-Nice([string]$s) {
+    # 'VCCC-CarArrow' -> 'Car Arrow', 'MapIcons-Mono' -> 'Map Icons Mono': the folder-style names read like labels
+    $s = $s -replace '^VCCC-', ''
+    $s = $s -creplace '([a-z])([A-Z])', '$1 $2'
+    $s = $s -creplace '([A-Z]+)([A-Z][a-z])', '$1 $2'
+    ($s -replace '-', ' ').Trim()
+}
+function Get-ShortTitle($m, $base) {
+    if ($base -and $m.name -eq $base.name) { return (T 'gui_standard') }
+    if ($base -and $m.title.StartsWith($base.title + '-')) { return (Get-Nice $m.title.Substring($base.title.Length + 1)) }
+    Get-Nice $m.title
+}
+function Get-Tip($m) {
+    $t = $m.description
+    if ($m.hint) { $t += "`n> " + $m.hint }
+    if ($m.hasDll) { $t += "`n" + (T 'gui_dll_note') }
+    $t
+}
+function Count-Changes {
+    $n = 0
+    foreach ($g in (Get-Groups).GetEnumerator()) {
+        $inst = Get-Installed $g.Value
+        $want = $S.Sel[$g.Key]
+        $have = if ($inst) { $inst.name } else { $null }
+        if ($want -ne $have) { $n++ }
+    }
+    $n
+}
+function Update-Buttons {
+    if (-not $S.Data) { return }
+    $n = Count-Changes
+    $ui.BtnApply.Content = if ($n) { T 'gui_apply_n' $n } else { T 'gui_apply' }
+    $broken = @($S.Data.mods | Where-Object { $_.state -eq 'broken' -and -not $_.retired }).Count
+    $ui.BtnFix.Content = T 'gui_fix' $broken
+    $running = [bool]$S.Data.running
+    $ui.BtnApply.IsEnabled = ($n -gt 0) -and -not $running -and -not $S.Child
+    $ui.BtnFix.IsEnabled = ($broken -gt 0) -and -not $running -and -not $S.Child
+    $ui.BtnRemoveAll.IsEnabled = -not $running -and -not $S.Child -and [bool]@($S.Data.mods | Where-Object { $_.state -ne 'available' }).Count
+    $ui.BtnTheme.Visibility = if (@($S.Data.mods | Where-Object { $_.name -eq 'VCCC-LoadingScreens' }).Count) { 'Visible' } else { 'Collapsed' }
+    foreach ($e in $ui.Sections.Children) {
+        if ($e.Tag -is [hashtable]) { $e.Tag.Label.Text = T 'gui_on_count' @($e.Tag.Groups | Where-Object { $S.Sel[$_] }).Count }
+    }
+}
+
+function New-Text([string]$Text, [string]$Colour = '#E9EBEE', [double]$Size = 13, [string]$Weight = 'Normal') {
+    $tb = New-Object Windows.Controls.TextBlock
+    $tb.Text = $Text; $tb.Foreground = Brush $Colour; $tb.FontSize = $Size; $tb.FontWeight = $Weight
+    $tb.VerticalAlignment = 'Center'
+    $tb
+}
+function New-Pill([string]$Text, [string]$Colour) {
+    $b = New-Object Windows.Controls.Border
+    $b.BorderBrush = Brush $Colour; $b.BorderThickness = 1; $b.Padding = '6,1'; $b.Margin = '8,0,0,0'; $b.VerticalAlignment = 'Center'
+    $b.Child = New-Text $Text.ToUpper() $Colour 10 'SemiBold'
+    $b
+}
+
+function Build-List {
+    $ui.Sections.Children.Clear()
+    $S.Controls = @()
+    $groups = Get-Groups
+    $order = 'menus', 'map', 'look', 'sound', 'startup', ''
+    foreach ($cat in $order) {
+        $mine = @($groups.GetEnumerator() | Where-Object { $base = @($_.Value | Where-Object { -not $_.variantOf })[0]; if (-not $base) { $base = $_.Value[0] }; ($base.category -eq $cat) -or ($cat -eq '' -and $order -notcontains $base.category) })
+        if (-not $mine) { continue }
+        $exp = New-Object Windows.Controls.Expander
+        $head = New-Object Windows.Controls.DockPanel
+        $title = New-Text (T ("gui_cat_" + $(if ($cat) { $cat } else { 'other' }))).ToUpper() '#FFFFFF' 14 'Bold'
+        $summary = New-Text '' '#8C939C' 12
+        $summary.Margin = '14,0,0,0'
+        [void]$head.Children.Add($title); [void]$head.Children.Add($summary)
+        $exp.Header = $head
+        $body = New-Object Windows.Controls.StackPanel
+        foreach ($g in $mine) {
+            $members = @($g.Value)
+            $base = @($members | Where-Object { $_.name -eq $g.Key })[0]
+            if (-not $base) { $base = $members[0] }
+            $ordered = @($base) + @($members | Where-Object { $_.name -ne $base.name })
+            $row = New-Object Windows.Controls.Grid
+            $row.Margin = '0,2,0,2'; $row.Height = 30
+            foreach ($w in 22, 0, 0, 240) {
+                $cd = New-Object Windows.Controls.ColumnDefinition
+                $cd.Width = if ($w -eq 0) { [Windows.GridLength]::Auto } else { New-Object Windows.GridLength $w }
+                [void]$row.ColumnDefinitions.Add($cd)
+            }
+            $row.ColumnDefinitions[1].Width = New-Object Windows.GridLength 1, ([Windows.GridUnitType]::Star)
+            $dot = New-Object Windows.Shapes.Ellipse
+            $dot.Width = 9; $dot.Height = 9; $dot.HorizontalAlignment = 'Left'; $dot.VerticalAlignment = 'Center'
+            $inst = Get-Installed $members
+            $dot.Fill = Brush (Get-StateColour $inst)
+            $dot.ToolTip = Get-StateText $inst
+            $name = New-Text (Get-Nice $base.title) '#E9EBEE' 13 'SemiBold'
+            $name.ToolTip = Get-Tip $base
+            $tags = New-Object Windows.Controls.StackPanel
+            $tags.Orientation = 'Horizontal'; $tags.Margin = '0,0,12,0'
+            if (@($members | Where-Object hasDll).Count) { [void]$tags.Children.Add((New-Pill (T 'gui_offline') '#FFB020')) }
+            if ($members.Count -eq 1 -and $base.experimental) { [void]$tags.Children.Add((New-Pill (T 'gui_experimental') '#FF2BD6')) }
+            if ($inst -and $inst.state -eq 'broken') { [void]$tags.Children.Add((New-Pill (Get-StateText $inst) (Get-StateColour $inst))) }
+            [Windows.Controls.Grid]::SetColumn($name, 1); [Windows.Controls.Grid]::SetColumn($tags, 2)
+            [void]$row.Children.Add($dot); [void]$row.Children.Add($name); [void]$row.Children.Add($tags)
+            $key = $g.Key
+            if ($members.Count -gt 1) {
+                $cb = New-Object Windows.Controls.ComboBox
+                $cb.Width = 240
+                $off = New-Object Windows.Controls.ComboBoxItem
+                $off.Content = T 'gui_off'; $off.Tag = $null
+                [void]$cb.Items.Add($off)
+                foreach ($m in $ordered) {
+                    $it = New-Object Windows.Controls.ComboBoxItem
+                    $label = Get-ShortTitle $m $base
+                    if ($m.experimental) { $label += '  (' + (T 'gui_experimental') + ')' }
+                    if ($m.retired) { $label += '  (' + (T 'tag_retired') + ')' }
+                    $it.Content = $label; $it.Tag = $m.name; $it.ToolTip = Get-Tip $m
+                    [void]$cb.Items.Add($it)
+                }
+                $cb.SelectedIndex = 0
+                for ($i = 1; $i -lt $cb.Items.Count; $i++) { if ($cb.Items[$i].Tag -eq $S.Sel[$key]) { $cb.SelectedIndex = $i } }
+                $cb.Tag = $key
+                $cb.Add_SelectionChanged({ param($sender) $S.Sel[$sender.Tag] = $sender.SelectedItem.Tag; Update-Buttons })
+                $ctl = $cb
+            } else {
+                $sw = New-Object Windows.Controls.CheckBox
+                $sw.Style = $win.FindResource('Switch')
+                $sw.HorizontalAlignment = 'Right'
+                $sw.IsChecked = [bool]$S.Sel[$key]
+                $sw.Tag = @($key, $base.name)
+                $sw.Add_Click({ param($sender) $S.Sel[$sender.Tag[0]] = $(if ($sender.IsChecked) { $sender.Tag[1] } else { $null }); Update-Buttons })
+                $ctl = $sw
+            }
+            [Windows.Controls.Grid]::SetColumn($ctl, 3)
+            [void]$row.Children.Add($ctl)
+            $S.Controls += $ctl
+            [void]$body.Children.Add($row)
+        }
+        $exp.Content = $body
+        # header summary: how many of this section are on, and which version where there's a choice
+        $catGroups = @($mine | ForEach-Object { $_.Key })
+        $exp.Tag = @{ Groups = $catGroups; Label = $summary }
+        # one section open at a time keeps the window from scrolling
+        $exp.Add_Expanded({ param($sender) foreach ($e in $ui.Sections.Children) { if ($e -ne $sender) { $e.IsExpanded = $false } }; $S.Expanded = $sender.Header.Children[0].Text })
+        if ($S.Expanded -and $title.Text -eq $S.Expanded) { $exp.IsExpanded = $true }
+        [void]$ui.Sections.Children.Add($exp)
+    }
+    Update-Buttons
+}
+
+function Load-Data {
+    Start-Mode '-ListJson' {
+        param($code, $out)
+        try { $S.Data = (($out -join "`n") | ConvertFrom-Json) }
+        catch { Add-Log ($out -join "`n"); $ui.Busy.Text = T 'gui_failed'; return }
+        $S.Text = @{}
+        foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
+        $win.Title = 'VIBECHECK - ' + (T 'gui_title')
+        $ui.Sub.Text = 'vibeLiNK v' + $S.Data.version + '   //   ' + (T 'gui_title')
+        $ui.BtnRefresh.Content = T 'gui_refresh'
+        $ui.BtnText.Content = T 'gui_advanced'
+        $ui.BtnRemoveAll.Content = T 'gui_remove_all'
+        $ui.BtnTheme.Content = T 'gui_theme'
+        if ($S.Data.theme) { $ui.BtnTheme.ToolTip = $S.Data.theme }
+        $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
+        $ui.BannerText.Text = T 'gui_game_running'
+        $S.Sel = @{}
+        foreach ($g in (Get-Groups).GetEnumerator()) { $i = Get-Installed $g.Value; $S.Sel[$g.Key] = if ($i) { $i.name } else { $null } }
+        $ui.Profiles.Items.Clear()
+        $ph = New-Object Windows.Controls.ComboBoxItem
+        $ph.Content = T 'gui_profile'; $ph.Tag = $null
+        [void]$ui.Profiles.Items.Add($ph)
+        foreach ($p in $S.Data.profiles) {
+            $it = New-Object Windows.Controls.ComboBoxItem
+            $it.Content = $p.name; $it.Tag = $p; $it.ToolTip = $p.summary
+            [void]$ui.Profiles.Items.Add($it)
+        }
+        $ui.Profiles.SelectedIndex = 0
+        Build-List
+    } -Capture -BusyText 'Checking your mods...'
+}
+
+function Write-Selection {
+    $names = @($S.Sel.Values | Where-Object { $_ })
+    $f = Join-Path $env:TEMP 'vibecheck_selection.json'
+    $json = ([ordered]@{ name = 'selection'; exact = $true; mods = $names } | ConvertTo-Json -Compress)
+    [IO.File]::WriteAllText($f, $json, (New-Object Text.UTF8Encoding $false))
+    $f
+}
+
+$ui.BtnApply.Add_Click({
+    $f = Write-Selection
+    Start-Mode "-PlanJson `"$f`"" {
+        param($code, $out)
+        try { $plan = ($out -join "`n") | ConvertFrom-Json } catch { Add-Log ($out -join "`n"); return }
+        $lines = @()
+        foreach ($r in $plan.remove) { $lines += '-  ' + (T 'plan_remove') + '  ' + $r }
+        foreach ($w in $plan.switch) { $lines += '~  ' + (T 'plan_switch') + '  ' + $w.from + '  ->  ' + $w.to }
+        foreach ($i in $plan.install) { $lines += '+  ' + (T 'plan_install') + '  ' + $i.title + $(if ($i.dll) { '   (' + (T 'gui_offline') + ')' } else { '' }) }
+        foreach ($r in $plan.reinstall) { $lines += '*  ' + (T 'plan_reinstall') + '  ' + $r }
+        if (-not $lines) { Add-Log (T 'gui_nothing'); return }
+        $ok = [Windows.MessageBox]::Show($win, ($lines -join "`n"), (T 'gui_confirm_title'), 'OKCancel', 'Question')
+        if ($ok -ne 'OK') { return }
+        $ui.Log.Clear()
+        Start-Mode "-ApplySelection `"$f`"" { param($c, $o) Add-Log ''; Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working')
+    } -Capture -BusyText (T 'gui_checking')
+})
+$ui.BtnFix.Add_Click({ $ui.Log.Clear(); Start-Mode '-Fix' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') })
+$ui.BtnTheme.Add_Click({ Start-Mode '-NextTheme' { param($c, $o) Load-Data } -BusyText (T 'gui_working') })
+$ui.BtnRemoveAll.Add_Click({
+    $ok = [Windows.MessageBox]::Show($win, (T 'ask_remove_all'), (T 'gui_remove_all'), 'OKCancel', 'Warning')
+    if ($ok -eq 'OK') { $ui.Log.Clear(); Start-Mode '-RemoveAll' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') }
+})
+$ui.BtnRefresh.Add_Click({ Load-Data })
+$ui.BtnText.Add_Click({ Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`"$Pass" })
+$ui.Profiles.Add_SelectionChanged({
+    $p = $ui.Profiles.SelectedItem.Tag
+    if (-not $p) { return }
+    # a profile fills the list; nothing happens until Apply
+    $want = @($p.desired)
+    foreach ($g in (Get-Groups).GetEnumerator()) {
+        $hit = @($g.Value | Where-Object { $want -contains $_.name })[0]
+        $S.Sel[$g.Key] = if ($hit) { $hit.name } else { $null }
+    }
+    Build-List
+    Add-Log (T 'gui_profile_loaded' $p.name)
+    $ui.Profiles.SelectedIndex = 0
+})
+
+$ui.BtnApply.Content = 'Apply changes'
+$ui.Busy.Text = 'Checking your mods...'
+if ($SelfTestPng) {
+    $raw = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Menu -ListJson @(if ($ConfigPath) { '-ConfigPath', $ConfigPath }) @(if ($ModsPath) { '-ModsPath', $ModsPath })
+    $S.Data = ($raw -join "`n") | ConvertFrom-Json
+    foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
+    $ui.Sub.Text = 'vibeLiNK v' + $S.Data.version + '   //   ' + (T 'gui_title')
+    foreach ($b in @(@('BtnRefresh', 'gui_refresh'), @('BtnText', 'gui_advanced'), @('BtnRemoveAll', 'gui_remove_all'), @('BtnTheme', 'gui_theme'))) { $ui[$b[0]].Content = T $b[1] }
+    $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
+    $ui.BannerText.Text = T 'gui_game_running'
+    foreach ($g in (Get-Groups).GetEnumerator()) { $i = Get-Installed $g.Value; $S.Sel[$g.Key] = if ($i) { $i.name } else { $null } }
+    $ph = New-Object Windows.Controls.ComboBoxItem; $ph.Content = T 'gui_profile'; [void]$ui.Profiles.Items.Add($ph); $ui.Profiles.SelectedIndex = 0
+    $ui.Busy.Text = ''
+    Build-List
+    if ($ExpandSection) { foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq (T "gui_cat_$ExpandSection").ToUpper()) { $e.IsExpanded = $true } } }
+    $win.Left = -10000; $win.ShowInTaskbar = $false; $win.Show()
+    $win.UpdateLayout()
+    [Windows.Threading.Dispatcher]::CurrentDispatcher.Invoke([Action] {}, [Windows.Threading.DispatcherPriority]::ApplicationIdle)
+    $c = $win.Content
+    $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap ([int]$win.ActualWidth), ([int]$win.ActualHeight), 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
+    $vis = New-Object Windows.Media.DrawingVisual
+    $dc = $vis.RenderOpen(); $dc.DrawRectangle($win.Background, $null, (New-Object Windows.Rect 0, 0, $win.ActualWidth, $win.ActualHeight)); $dc.Close()
+    $bmp.Render($vis); $bmp.Render($c)
+    $enc = New-Object Windows.Media.Imaging.PngBitmapEncoder
+    $enc.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($bmp))
+    $fs = [IO.File]::Create($SelfTestPng); $enc.Save($fs); $fs.Close()
+    $win.Close()
+    "rendered $SelfTestPng"
+    return
+}
+$win.Add_ContentRendered({ Load-Data })
+[void]$win.ShowDialog()

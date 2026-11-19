@@ -26,10 +26,10 @@ My Forza Horizon 6 setup, packaged: reworked mods, a bunch written from scratch,
 
 Made for the vibecheck car club: **[www.vibecheckcarclub.net](https://www.vibecheckcarclub.net)**
 
-![The mod menu](docs/menu.png)
+![The installer](docs/installer.png)
 
 <details>
-<summary><b>See the installer in action</b></summary>
+<summary><b>The old text menu in action</b> (still there: <i>Text menu</i> in the window)</summary>
 
 Picking a preset (`P`, then "online"; answered no at the end):
 
@@ -56,12 +56,17 @@ Forza Horizon 6 on PC (Xbox app / Game Pass). Every install backs up what it rep
 ## Install
 1. Launch FH6 once to the start screen, then quit.
 2. **Code → Download ZIP**, unzip anywhere.
-3. Double-click `Install-Mods.cmd`. If Windows says it protected your PC: **More info → Run anyway**.
-4. Pick a number to install or remove that mod, confirm with `y`. The game has to be closed.
+3. Double-click `Install-Mods.cmd` (or `VIBECHECK.exe` if you built the launcher). If Windows says it protected your PC: **More info → Run anyway**.
+4. Open a section, set what you want (a dropdown where a mod comes in versions, a switch where it doesn't), then **Apply**. It shows the plan and asks once. The game has to be closed.
 
 It finds the game by itself and shows the folder at the top. If it picks the wrong one, put your path in `GamePath` in `fh6.config.psd1`.
 
 The menu talks in your PC's display language: English, 简体中文, Español, Português, Français, Deutsch, Русский, 日本語, 한국어, Italiano, Türkçe or Polski, and the loading-screen tips follow along. Want a different one? Set `Language` in `fh6.config.psd1` (`'de'`, `'ja'`...).
+
+In the window: the dot by each mod says installed (white), update ready (blue) or undone by a game update (amber); **Fix after game update** puts all of those back. **Load a profile** fills the list with a preset (nothing changes until Apply). Hover a mod for what it does.
+
+<details>
+<summary><b>Text menu keys</b> (the <i>Text menu</i> button)</summary>
 
 | Key | What it does |
 |---|---|
@@ -73,6 +78,8 @@ The menu talks in your PC's display language: English, 简体中文, Español, P
 | `P` | profiles: *everything*, *online* (no DLL mods), *performance* (Lite atmosphere), *known-good*, *vanilla*, *silver* (the whole pack in monochrome) |
 | `K` / `K!` | straight back to the last setup I know is solid |
 | `T` | next loading-screen theme |
+
+</details>
 | `U` | remove everything, originals back |
 
 ## The mods
@@ -170,7 +177,7 @@ To the original designers, and everyone who put the scripts, ideas and groundwor
 The creators whose mods some of this grew out of are listed at the top, with links; their OK is still pending. Everything in here has been reworked by me, and the installer, the scripts, the rebuilds, the new mods, the videos and the music are mine.
 
 ## What's in here
-- `Install-Mods.cmd` → `scripts\Mod-Menu.ps1`: the menu
+- `Install-Mods.cmd` → `scripts\Install-Gui.ps1`: the installer window; `scripts\Mod-Menu.ps1` does the work underneath and is the text menu
 - `scripts\`: deploy, restore, snapshot, compare, check
 - `tools\`: generators for every mod, the zip repacker, video and music pipelines, the checkers (resources, duplicate keys, zip layout, comment-only diffs), crash capture
 - `gps\`: vibecheckGPS, the browser map (`Start-GPS.cmd`, the server, the page, the tile builder)
