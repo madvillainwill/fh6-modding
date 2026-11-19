@@ -31,10 +31,11 @@ HEADER = 140
 def grey_swatchbin(d):
     if d[:4] != b'burG' or d[0x5B] != 6:
         raise ValueError('not a BC7 swatchbin')
-    w, h = int.from_bytes(d[76:80], 'little'), int.from_bytes(d[80:84], 'little')
-    end = HEADER + (w // 4) * (h // 4) * 16
-    body = b''.join(bc7.grey_block(d[i:i + 16]) for i in range(HEADER, end, 16))
-    return d[:HEADER] + body + d[end:]
+    # every 16-byte block after the header: the main image and, where a file has them, its smaller mip levels
+    # (115 of the 944 files carry mips; leaving those coloured showed up as colour in the far-zoom icons)
+    if (len(d) - HEADER) % 16:
+        raise ValueError('block data not a multiple of 16 bytes')
+    return d[:HEADER] + b''.join(bc7.grey_block(d[i:i + 16]) for i in range(HEADER, len(d), 16))
 
 
 def main():
