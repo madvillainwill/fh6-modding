@@ -2,13 +2,22 @@
 
 The vibecheckGPS minimap (build 29, rebased onto the current game): 340×720, bottom-left, one fixed close zoom at any speed, crisp roads over the map art, thin 2-unit black frame, rotates with the car. You: a white arrow (VCCC-CarArrow); friends/convoy: white dots 80% of your arrow; other players: smaller white dots, all with a black border, including players in another server shard, in estates and while paused. LINK / CHAT row on top of the map, with their menu and chat history opening above it. Hot-pink pop (wash + frame, back to black in under a second) when LINK or CHAT opens, on entering a region and when a destination is set; the LINK / CHAT outline is hot pink while active, and a neon-pink comet chases round the frame until you pick a ForzaLink option. Region names show over the top of the map. GPS tag in the corner: wide VIBECHECK caps with a cyan / pink split that glitches now and then, GPS on a pink chip, sparks rising off it (VCCC-Minimap-Silver: silver instead of pink). The left column (map, LINK menu, location banner, player list) is sized for a HUD scale around 66%. Players can still blink while the game moves them between server shards; the stock pause map does that too.
 
-- **Credit:** see Credits in the main README.
-- **Source:** extracted from `VCCC_mediapc_link_left.zip` (last known good, 2026-11-14). Originals in `work\VCCC_link_left\`.
-- **Installs to:**
-  - `mediapc\UI.zip`: a complete replacement for the game's `media\UI.zip`. The main minimap edit is `Controls\HUDAnnaControl.xaml`; it also carries the base minimap edits it grew out of and the loading-screen XAML (`Resources\Anthem\Shared_LoadingScreens.xaml`, `Scenes\Anthem\Loading.xaml`).
-  - `mediapc\UI\Textures\Anthem.zip`: a complete replacement for `media\UI\Textures\Anthem.zip`, with 7 minimap masks/border and 21 ForzaLink list-item textures changed.
-  - `mediapc\UI\Textures\HiRes\Anthem\HUD\ANNA\`: 29 loose 4K versions of those textures.
+## Now: build 43, the ViBELiNK navi screen (`tools\make_minimap_43.py`)
+- **The map:** 460×660, bottom-left, one fixed close zoom at any speed (Forza's speed zoom zoomed out and never came back), tilted a bit for a 3D look, dark glass behind it.
+- **Top-left stack:** the ViBELiNKv<version> tag, the GPS chip with its boot lines, the distance-to-waypoint chip.
+- **Boot screen** every time the map shows up: spinning bunny, the stacked VIBECHECK / CAR / CLUB logo, ACQUIRING SIGNAL. It jumps to the end the moment you drive off.
+- **LINK / CHAT** in their own row above the map; the options and the last few chat cards open right above LINK.
+- **Players:** you = a see-through purple arrow (shape from VCCC-CarArrow), friends light purple, convoy silver, everyone else small dark arrows, drivatars half size.
+- **Compass:** the N orbits the compass ring bottom-left as you turn (the ring itself comes with DarkMode).
+- **Parked:** sit still for a bit and the map does a SIGNAL RECALIBRATING screen (needs DarkMode's HUD file, that's where it gets your speed).
+- **Routes and icons:** thin route lines (group silver, yours hot pink, both half see-through), map icons at 50%. Those live in shared map files, so the pause map gets them too.
+- **Versions** (pick one in the installer): NorthUp, Silver, CarSprite (car sprite over your arrow, experimental), Hidden (map invisible, for the vibecheckGPS overlay), Classic (build 35, the old fallback).
+- **Installs to:** `mediapc\UI.zip` (a complete copy of the game's `media\UI.zip` with my edits in it: `Controls\HUDAnnaControl.xaml`, the map include XMLs and a few small ones) plus loose HUD textures in `mediapc\UI\Textures\(HiRes\)Anthem\HUD\ANNA\` (map masks, border, list rows, the bunny).
+- **Rebuild after a game update:** `make_minimap_43.py`, then `make_minimap_40.py`, `make_car_sprite.py`, `make_minimap_silver.py`, `make_minimap_hidden.py`, `sync_minimap_textures.py`, `make_boot_logo.py`. Every step stops if the game's files changed under it instead of guessing.
+- **Credit:** see Credits in the main README. Grew out of VCCC's minimap (`VCCC_mediapc_link_left.zip`, 2026-11-14; originals in `work\VCCC_link_left\`).
 - **Contains no code.**
+
+Everything below is the history of how it got here (the opening paragraph is build 29).
 
 ## Changes since the link_left build
 - **2026-11-14, 6 px padding:** the whole minimap block's root margin in `Controls\HUDAnnaControl.xaml` went from `Margin="-126,0,0,-55"` (tuned for a pushed-in HUD safe area) to `Margin="7,0,0,7"`. With the **default** safe area at **66% HUD** on 3840×1600, 1 UI unit ≈ 0.98 px, so the map's black border (1 unit outside the map) sits about 6 px from the left and bottom screen edges. Repacked with `tools\fzip_repack.py`; only that one entry differs from the link_left `UI.zip`.
