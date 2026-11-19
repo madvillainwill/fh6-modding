@@ -60,7 +60,7 @@ if (-not $Lang) {
     if (Test-Path -LiteralPath $common) { . $common }
     $Lang = if (Get-Command Get-FH6Language -ErrorAction SilentlyContinue) { [string](Get-FH6Language) } else { 'en' }
 }
-$TipLabel = 'VIBECHECK TIP'
+$TipLabel = 'ViBECHECK TIP'
 $langFile = Join-Path $root "scripts\lang\$Lang.json"
 if ($Lang -ne 'en' -and (Test-Path -LiteralPath $langFile)) {
     # a lang file that won't parse or has odd values just means English tips, same as the menu

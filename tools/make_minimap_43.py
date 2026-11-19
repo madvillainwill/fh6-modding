@@ -4,7 +4,7 @@
   --width 460 --tag 43base_small (was 510 x 800). The projection cap scales with the width.
 - Zoom: 520 at anything up to 75 mph (the close view for tandems), out to 760 by ~125 mph. Icon sizes compensated.
 - Top-left navi stack, all in the same Horizon_A caps on black glass, glass 7 in from the map edge:
-  vibeLiNKv<VERSION> tag -> GPS chip (boot line VIBEPLAY FIRMWARE V1.3 -> BLUETOOTH ACTIVE -> GPS SIGNAL FOUND) ->
+  ViBELiNKv<VERSION> tag -> GPS chip (boot line VIBEPLAY FIRMWARE V1.3 -> BLUETOOTH ACTIVE -> GPS SIGNAL FOUND) ->
   LINK / CHAT buttons (moved in from their row above the map, chip size, black) -> route distance chip or the
   LINK / CHAT option list (60%, narrow dark-glass rows).
 - White text gets a thin black edge (tight black drop shadow; the game's outline effect only exists in debug screens).
@@ -15,6 +15,7 @@
 python -I tools/make_minimap_43.py   (needs builds/minimap/UI_43base_short*.zip); then make_minimap_40.py (CarSprite),
 make_minimap_silver.py and make_minimap_hidden.py
 """
+import math
 import os
 import random
 import re
@@ -73,7 +74,7 @@ LINES = [('VCCC_Style_ChipFirmware', 'VIBEPLAY FIRMWARE V1.3'), ('VCCC_Style_Chi
 STEP = 1.15           # seconds each boot line stays up
 OPTIONS_SCALE = 0.7   # LINK / CHAT option rows: a thin set under the convoy list, over the LINK button
 VERSION = open(os.path.join(ROOT, 'VERSION'), encoding='utf-8').read().strip()   # bump with every installer update
-BRAND = f'vibeLiNKv{VERSION}'   # the tag top-left and the boot screen (was VIBECHECK + a GPS chip)
+BRAND = f'ViBELiNKv{VERSION}'   # the tag top-left and the boot screen: lowercase i's, the rest caps
 OPTIONS_WIDTH = 330   # unscaled; ~198 on screen, so the rows hug the text instead of running far left
 OPTIONS_TOP = 132     # right under the distance chip
 OPTIONS_LEFT = 7      # lines up with the chips' glass
@@ -245,7 +246,53 @@ CLUB_UP = 120          # club logo this far above centre
 BOOT_DOWN = 95         # boot text this far below centre
 BOOT_BG = '#8C050508'        # boot screen backing: see-through (was solid)
 BOOT_CLUB_BG = '#B3050508'   # club logo screen backing, over the boot text
-CLUB_AT = 2.25         # the VIBECHECK / CAR / CLUB screen, after SIGNAL FOUND, until the boot screen fades (3.85 -> 4.40)
+CLUB_AT = 2.25         # the wavy club logo screen, after SIGNAL FOUND, until the boot screen fades (3.85 -> 4.40)
+
+# the wavy logo. Forza only has its own fonts, so no real wavy typeface: every letter is its own bit of text riding a
+# sine wave that rolls across the word, leaning with the slope and stretching a touch on the crests
+WAVE_WORD = 'vibe check car club'   # the club logo, all lowercase like the old ASSC one
+WAVE_CAP = 30           # letter size (cap height, UI units)
+WAVE_SPACE = 9          # gap for a space
+WAVE_AMP = 5            # how far a letter rides up and down
+WAVE_TILT = 8           # how far it leans with the wave, degrees
+WAVE_STRETCH = 0.08     # taller on the crest, shorter in the trough
+WAVE_PERIOD = 2.4       # seconds for one swell to roll through
+WAVE_STEP = 0.6         # wave offset from one letter to the next (radians): about two swells across the logo
+WAVE_FRAMES = 12        # keyframes per swell
+
+
+def wave_styles():
+    """One looping style per letter: scale / rotate / translate in the stock skill HUD's TransformGroup layout
+    (Scale, Skew, Rotate, Translate), started on Loaded like the radar sweep."""
+    out = ''
+    for i, ch in enumerate(WAVE_WORD):
+        if ch == ' ':
+            continue
+        tracks = {'(TransformGroup.Children)[0].(ScaleTransform.ScaleY)': lambda th: 1 + WAVE_STRETCH * math.sin(th),
+                  '(TransformGroup.Children)[2].(RotateTransform.Angle)': lambda th: -WAVE_TILT * math.cos(th),
+                  '(TransformGroup.Children)[3].(TranslateTransform.Y)': lambda th: -WAVE_AMP * math.sin(th)}
+        anims = ''
+        for path, fn in tracks.items():
+            keys = ''
+            for k in range(WAVE_FRAMES + 1):
+                s = WAVE_PERIOD * k / WAVE_FRAMES
+                th = WAVE_STEP * i - 2 * math.pi * k / WAVE_FRAMES
+                keys += f'                                    <LinearDoubleKeyFrame KeyTime="{_kt(s)}" Value="{fn(th):.3f}"/>\n'
+            anims += (f'                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).{path}">\n'
+                      f'{keys}'
+                      '                                </DoubleAnimationUsingKeyFrames>\n')
+        out += (f'            <Style x:Key="VCCC_Style_Wave{i}" TargetType="{{x:Type Grid}}">\n'
+                '                <Style.Triggers>\n'
+                '                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">\n'
+                '                        <local:BeginUIStoryboard>\n'
+                '                            <local:UIStoryboard RepeatBehavior="Forever">\n'
+                f'{anims}'
+                '                            </local:UIStoryboard>\n'
+                '                        </local:BeginUIStoryboard>\n'
+                '                    </EventTrigger>\n'
+                '                </Style.Triggers>\n'
+                '            </Style>\n')
+    return out
 
 
 def key_of(seg):
@@ -341,20 +388,23 @@ def effects(t):
     club_style = m38.boot_style('VCCC_Style_BootClub', 'Grid', [(0, 0, 'Discrete'), (CLUB_AT, 1, 'Discrete'), (CLUB_AT + 0.06, 0.3, 'Discrete'),
                                                                  (CLUB_AT + 0.12, 1, 'Discrete'), (CLUB_AT + 0.20, 0.6, 'Discrete'), (CLUB_AT + 0.26, 1, 'Discrete')])
     t = _once(t, '            <Style x:Key="VCCC_Style_BootScreen"', club_style + '            <Style x:Key="VCCC_Style_BootScreen"', 'club style')
+    t = _once(t, '            <Style x:Key="VCCC_Style_BootScreen"', wave_styles() + '            <Style x:Key="VCCC_Style_BootScreen"', 'wave styles')
     b = t.index('<Grid x:Name="VCCC_Boot"')
     e = _close(t, b, 'Grid')
     close = t.rindex('</Grid>', b, e)
     I = ' ' * 24
-    line = 'FontFamily="Horizon_A" Color="#FFFFFFFF" HorizontalAlignment="Left" Effect="{StaticResource VCCC_Effect_TextEdge}"'
-    club = (f'{I}<!-- VCCC 43: club logo screen, stacked and slanted -->\n'
+    line = 'FontFamily="Horizon_A" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TextEdge}"'
+    letters = ''.join(
+        f'{I}        <Grid Width="{WAVE_SPACE}"/>\n' if ch == ' ' else
+        f'{I}        <Grid Style="{{StaticResource VCCC_Style_Wave{i}}}" RenderTransformOrigin="0.5,0.5">'
+        '<Grid.RenderTransform><TransformGroup><ScaleTransform/><SkewTransform/><RotateTransform/><TranslateTransform/></TransformGroup></Grid.RenderTransform>'
+        f'<local:FZTextBlock Text="{ch}" {line} CapHeight="{WAVE_CAP}"/></Grid>\n'
+        for i, ch in enumerate(WAVE_WORD))
+    club = (f'{I}<!-- VCCC 43: vibe check car club, old-school wavy ASSC style -->\n'
             f'{I}<Grid Style="{{StaticResource VCCC_Style_BootClub}}">\n'
             f'{I}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_Square}}" Color="{BOOT_CLUB_BG}"/>\n'
-            f'{I}    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5" Margin="0,0,0,{CLUB_UP * 2}">\n'
-            f'{I}        <StackPanel.RenderTransform><SkewTransform AngleX="-10"/></StackPanel.RenderTransform>\n'
-            f'{I}        <local:FZTextBlock Text="VIBECHECK" {line} CapHeight="34" TrackingAdjust="-0.02"/>\n'
-            f'{I}        <local:FZTextBlock Text="CAR" {line} CapHeight="34" TrackingAdjust="-0.02" Margin="0,6,0,0"/>\n'
-            f'{I}        <local:FZTextBlock Text="CLUB" {line} CapHeight="34" TrackingAdjust="-0.02" Margin="0,6,0,0"/>\n'
-            f'{I}        <local:FZMaterial Height="3" Color="#FFFFFFFF" Margin="0,12,0,0"/>\n'
+            f'{I}    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,{CLUB_UP * 2}">\n'
+            f'{letters}'
             f'{I}    </StackPanel>\n'
             f'{I}</Grid>\n')
     line_start = t.rindex('\n', 0, close) + 1
@@ -372,7 +422,7 @@ def effects(t):
         raise SystemExit('boot text stack not found')
     t = t[:k] + st.replace('>', f' Margin="0,{BOOT_DOWN * 2},0,0">') + t[k + len(st):]
     # the boot spinner: our bunny (tools/make_boot_logo.py redraws the unused NorthIndicator texture), turning
-    # like the game's own loading spinner, right above the vibeLiNK name
+    # like the game's own loading spinner, right above the ViBELiNK name
     k = t.index('>', k) + 1
     t = t[:k] + ('\n' + ' ' * 28 + '<Grid Width="{0}" Height="{0}" HorizontalAlignment="Center" Margin="0,0,0,14" '
                  'RenderTransformOrigin="0.5,0.5">'.format(BUNNY)
@@ -468,7 +518,7 @@ def hud(t):
     t = _once(t, '<Grid Opacity="0.7"> <!-- VCCC 30: the map is a little see-through -->',
               f'<Grid Opacity="{MAP_OPACITY:g}"> <!-- VCCC 43: the map {round((1 - MAP_OPACITY) * 100)}% see-through (30: 0.7) -->', 'map opacity')
 
-    # brand: vibeLiNKv<version> (VERSION file) on the tag and the boot screen; the GPS chips next to it are gone.
+    # brand: ViBELiNKv<version> (VERSION file) on the tag and the boot screen; the GPS chips next to it are gone.
     # Horizon_A is Helvetica Now Display Cn Bold (the game's font test menu), so mixed case renders.
     t, k = re.subn(r'Text="VIBECHECK" FontFamily="Horizon_A" CapHeight="(14|22)" TrackingAdjust="0.22"',
                    lambda m: f'Text="{BRAND}" FontFamily="Horizon_A" CapHeight="{m.group(1)}" TrackingAdjust="0.08"', t)
@@ -498,7 +548,7 @@ def hud(t):
     t, k = re.subn(r'(A_Double_MiniMap_MaxiumProjectionSize">)(\d+)(<)', lambda m: f'{m.group(1)}{round(int(m.group(2)) * WIDTH / 480)}{m.group(3)}', t)
     if k != 1:
         raise SystemExit('projection size not found')
-    # top-left stack: vibeLiNK tag, GPS chip, LINK / CHAT chip, then the distance chip or the LINK / CHAT options
+    # top-left stack: ViBELiNK tag, GPS chip, LINK / CHAT chip, then the distance chip or the LINK / CHAT options
     t = _once(t, '                      HorizontalAlignment="Left"\n                      VerticalAlignment="Bottom"\n                      Margin="8,0,0,5">',
               '                      HorizontalAlignment="Left"\n                      VerticalAlignment="Top"\n'
               f'                      Margin="{STACK_LEFT},10,0,0"> <!-- VCCC 43: top of the navi stack -->', 'label')
@@ -509,7 +559,7 @@ def hud(t):
               '<local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#FFFFFFFF" Margin="-7,0,-7,-3"/>', 'tag line')
     t = _once(t, 'HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0" IsHitTestVisible="False"> <!-- VCCC 36: top-right, clear of the waypoint distance -->',
               f'HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{STACK_LEFT},40,0,0" IsHitTestVisible="False"> <!-- VCCC 43: navi stack, under the tag -->', 'status chip')
-    # LINK / CHAT buttons: in their own row above the map (stock place), full size, styled like the vibeLiNK tag:
+    # LINK / CHAT buttons: in their own row above the map (stock place), full size, styled like the ViBELiNK tag:
     # black glass with a white line along the bottom
     s = t.index('            <Decorator x:Name="BottomButtons"')
     i = _close(t, s, 'Decorator')

@@ -838,7 +838,7 @@ while ($true) {
     Write-Banner
     $verFile = Join-Path (Split-Path $PSScriptRoot -Parent) 'VERSION'
     $ver = if (Test-Path -LiteralPath $verFile) { (Get-Content -LiteralPath $verFile -TotalCount 1).Trim() } else { '?' }
-    Write-Host ('   ' + (L 'tagline') + '  //  vibeLiNK v' + $ver) -ForegroundColor DarkGray
+    Write-Host ('   ' + (L 'tagline') + '  //  ViBELiNK v' + $ver) -ForegroundColor DarkGray
     Write-Host ('   ' + (L 'game_path' $cfg.GamePath)) -ForegroundColor DarkGray
     if ($running) { Write-Host (L 'game_running') -ForegroundColor Yellow }
     Write-Host ''

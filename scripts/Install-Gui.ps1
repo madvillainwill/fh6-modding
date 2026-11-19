@@ -56,7 +56,7 @@ public class VibeChild {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="VIBECHECK" Width="980" Height="760" WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize"
+        Title="ViBECHECK" Width="980" Height="760" WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize"
         Background="#0D0D11" Foreground="#E9EBEE" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
   <Window.Resources>
     <SolidColorBrush x:Key="Line" Color="#26FFFFFF"/>
@@ -474,8 +474,8 @@ function Load-Data {
         catch { Add-Log ($out -join "`n"); $ui.Busy.Text = 'Could not read the mod list (see the log).'; return }
         $S.Text = @{}
         foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
-        $win.Title = 'VIBECHECK - ' + (T 'gui_title')
-        $ui.Sub.Text = 'vibeLiNK v' + $S.Data.version + '   //   ' + (T 'gui_title')
+        $win.Title = 'ViBECHECK - ' + (T 'gui_title')
+        $ui.Sub.Text = 'ViBELiNK v' + $S.Data.version + '   //   ' + (T 'gui_title')
         $ui.BtnRefresh.Content = T 'gui_refresh'
         $ui.BtnText.Content = T 'gui_advanced'
         $ui.BtnRemoveAll.Content = T 'gui_remove_all'
@@ -556,7 +556,7 @@ if ($SelfTestPng) {
     $S.Data = Read-Json $ListFile
     if (-not $S.Data) { 'SELFTEST FAILED: no mod list'; $line = $null; while ($c.Lines.TryDequeue([ref]$line)) { $line }; return }
     foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
-    $ui.Sub.Text = 'vibeLiNK v' + $S.Data.version + '   //   ' + (T 'gui_title')
+    $ui.Sub.Text = 'ViBELiNK v' + $S.Data.version + '   //   ' + (T 'gui_title')
     foreach ($b in @(@('BtnRefresh', 'gui_refresh'), @('BtnText', 'gui_advanced'), @('BtnRemoveAll', 'gui_remove_all'), @('BtnTheme', 'gui_theme'))) { $ui[$b[0]].Content = T $b[1] }
     $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
     $ui.BannerText.Text = T 'gui_game_running'
