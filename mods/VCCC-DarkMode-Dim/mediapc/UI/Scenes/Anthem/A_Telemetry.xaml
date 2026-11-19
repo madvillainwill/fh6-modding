@@ -16,6 +16,14 @@
       IsPC="{Binding IsPC, Source={StaticResource PART_UISceneContext}}">
     <Page.Resources>
         <DropShadowEffect x:Key="VCCC_Effect_TeleEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- vibeLiNK telemetry -->
+        <Style x:Key="VCCC_Style_TeleBar" TargetType="{x:Type ProgressBar}"> <!-- vibeLiNK telemetry: thin white bar, the stock bar's setup -->
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Minimum" Value="0"/>
+            <Setter Property="Maximum" Value="1"/>
+            <Setter Property="Width" Value="78"/>
+            <Setter Property="Height" Value="3"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type ProgressBar}"><Grid><Border Background="#33FFFFFF" x:Name="PART_Track"/><Border Background="#FFFFFFFF" HorizontalAlignment="Left" x:Name="PART_Indicator"/></Grid></ControlTemplate></Setter.Value></Setter>
+        </Style> <!-- /vibeLiNK telemetry -->
         <local:LinearTransformConverter Scale="91"
                                         x:Key="A_Converter_TelemetrySteering" />
         <System:Double x:Key="A_Size_Panel">310</System:Double>
@@ -433,12 +441,12 @@
             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
                                            Storyboard.TargetProperty="(UIElement.Opacity)">
                 <EasingDoubleKeyFrame KeyTime="0"
-                                      Value="1" />
+                                      Value="0" />
             </DoubleAnimationUsingKeyFrames>
             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
                                            Storyboard.TargetProperty="(UIElement.Opacity)">
                 <EasingDoubleKeyFrame KeyTime="0"
-                                      Value="1" />
+                                      Value="0" />
             </DoubleAnimationUsingKeyFrames>
         </Storyboard>
         <Storyboard x:Key="A_Storyboard_FrictionState">
@@ -733,12 +741,12 @@
             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
                                            Storyboard.TargetProperty="(UIElement.Opacity)">
                 <EasingDoubleKeyFrame KeyTime="0:0:0.2"
-                                      Value="1" />
+                                      Value="0" />
             </DoubleAnimationUsingKeyFrames>
             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
                                            Storyboard.TargetProperty="(UIElement.Opacity)">
                 <EasingDoubleKeyFrame KeyTime="0:0:0.2"
-                                      Value="1" />
+                                      Value="0" />
             </DoubleAnimationUsingKeyFrames>
         </Storyboard>
         <Storyboard x:Key="A_Storyboard_Transition_HiddenToFriction">
@@ -1382,6 +1390,7 @@
                                   Color="#66000000"
                                   Preset="{FZMaterialPresetGlassRoundtangle CornerRadius=25, BlurAmount=Medium}"
                                   Style="{StaticResource A_Style_FZMaterial_FlatPanel_HeaderPill}"
+                                  Opacity="{Binding Opacity, ElementName=Menu}"
                                   VerticalAlignment="Top"
                                   Height="50"
                                   Width="330">
@@ -1404,9 +1413,12 @@
                 <Grid
                       Opacity="0"
                       x:Name="GeneralPanel">
-                    <!-- vibeLiNK telemetry: right-hand column above the speedo (tools\make_telemetry.py) -->
-                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-60,250" IsHitTestVisible="False">
-                            <Grid Height="146" Width="224" HorizontalAlignment="Center" x:Name="Grid_SteeringIndicatorContainer">
+                    <!-- vibeLiNK telemetry: one table on dark glass, right-hand side above the speedo (tools\make_telemetry.py) -->
+                    <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-60,250" IsHitTestVisible="False">
+                        <local:FZMaterial Color="#8C050508"/>
+                        <StackPanel Margin="12">
+                            <local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.35" Color="#FFFFFFFF" HorizontalAlignment="Left" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
+                            <Grid Height="146" Width="224" HorizontalAlignment="Center" Margin="0,8,0,0" x:Name="Grid_SteeringIndicatorContainer">
                                 <Grid.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.LayoutTransform>
                                 <local:FZMaterial Height="146" Width="224" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringRange.png" Color="#59FFFFFF"/>
                                 <Grid Height="224" Width="224" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5">
@@ -1414,37 +1426,69 @@
                                     <local:FZMaterial Height="36" Width="63" HorizontalAlignment="Center" VerticalAlignment="Top" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringIndicator.png" Color="#FFFFFFFF"/>
                                 </Grid>
                             </Grid>
-                            <local:FZMaterial Width="230" Height="1" Color="#40FFFFFF" Margin="0,6,0,6"/>
-                            <Grid Width="230" Height="26">
-                                <local:FZTextBlock Text="FL" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <local:FastTextBlock Text="{Binding TireFrontLeft.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="80" Margin="0,0,123,0"/>
-                                <local:FZTextBlock Text="FR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="123,0,0,0"/>
-                                <local:FastTextBlock Text="{Binding TireFrontRight.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="80"/>
+                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>
+                            <Grid Width="250" Height="22">
+                                <local:FZTextBlock Text="TYRES" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="L" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right" Margin="0,0,88,0"/>
+                                <local:FZTextBlock Text="R" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right"/>
                             </Grid>
-                            <Grid Width="230" Height="26">
-                                <local:FZTextBlock Text="RL" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <local:FastTextBlock Text="{Binding TireRearLeft.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="80" Margin="0,0,123,0"/>
-                                <local:FZTextBlock Text="RR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="123,0,0,0"/>
-                                <local:FastTextBlock Text="{Binding TireRearRight.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="80"/>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="FRONT" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <local:FastTextBlock Text="{Binding TireFrontLeft.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
+                                <local:FastTextBlock Text="{Binding TireFrontRight.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
-                            <local:FZMaterial Width="230" Height="1" Color="#40FFFFFF" Margin="0,6,0,6"/>
-                            <Grid Width="230" Height="26">
-                                <local:FZTextBlock Text="GAS" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <local:FastTextBlock Text="{Binding AccelMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="120"/>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="REAR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <local:FastTextBlock Text="{Binding TireRearLeft.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
+                                <local:FastTextBlock Text="{Binding TireRearRight.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
-                            <Grid Width="230" Height="26">
-                                <local:FZTextBlock Text="BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <local:FastTextBlock Text="{Binding BrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="120"/>
+                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>
+                            <Grid Width="250" Height="22">
+                                <local:FZTextBlock Text="SUSPENSION" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="L" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right" Margin="0,0,88,0"/>
+                                <local:FZTextBlock Text="R" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right"/>
                             </Grid>
-                            <Grid Width="230" Height="26">
-                                <local:FZTextBlock Text="CLUTCH" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <local:FastTextBlock Text="{Binding ClutchMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="120"/>
+                            <Grid Width="250" Height="32">
+                                <local:FZTextBlock Text="FRONT" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <Grid HorizontalAlignment="Right" Width="78" Margin="0,0,88,0">
+                                    <local:FastTextBlock Text="{Binding SuspensionFrontLeft.PositionString}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" VerticalAlignment="Top"/>
+                                    <ProgressBar Style="{StaticResource VCCC_Style_TeleBar}" Value="{Binding SuspensionFrontLeft.Position}" VerticalAlignment="Bottom"/>
+                                </Grid>
+                                <Grid HorizontalAlignment="Right" Width="78">
+                                    <local:FastTextBlock Text="{Binding SuspensionFrontRight.PositionString}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" VerticalAlignment="Top"/>
+                                    <ProgressBar Style="{StaticResource VCCC_Style_TeleBar}" Value="{Binding SuspensionFrontRight.Position}" VerticalAlignment="Bottom"/>
+                                </Grid>
                             </Grid>
-                            <Grid Width="230" Height="26">
-                                <local:FZTextBlock Text="E-BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <local:FastTextBlock Text="{Binding HandBrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="120"/>
+                            <Grid Width="250" Height="32">
+                                <local:FZTextBlock Text="REAR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <Grid HorizontalAlignment="Right" Width="78" Margin="0,0,88,0">
+                                    <local:FastTextBlock Text="{Binding SuspensionRearLeft.PositionString}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" VerticalAlignment="Top"/>
+                                    <ProgressBar Style="{StaticResource VCCC_Style_TeleBar}" Value="{Binding SuspensionRearLeft.Position}" VerticalAlignment="Bottom"/>
+                                </Grid>
+                                <Grid HorizontalAlignment="Right" Width="78">
+                                    <local:FastTextBlock Text="{Binding SuspensionRearRight.PositionString}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" VerticalAlignment="Top"/>
+                                    <ProgressBar Style="{StaticResource VCCC_Style_TeleBar}" Value="{Binding SuspensionRearRight.Position}" VerticalAlignment="Bottom"/>
+                                </Grid>
                             </Grid>
-                    </StackPanel> <!-- /vibeLiNK telemetry -->
+                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="GAS" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding AccelMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            </Grid>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding BrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            </Grid>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="CLUTCH" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding ClutchMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            </Grid>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="E-BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding HandBrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid> <!-- /vibeLiNK telemetry -->
                 </Grid>
                 <Grid Height="614"
                       Opacity="0"

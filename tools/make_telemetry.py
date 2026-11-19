@@ -1,17 +1,32 @@
-"""Telemetry, General page: a slim white column on the right, stacked up above the speedo.
+"""Telemetry, General page: one neat table on a dark glass panel, right-hand side, stacked up above the speedo.
 
-Top to bottom: steering (the game's range arc + pointer, white), tyre temps (FL FR / RL RR), then gas, brake,
-clutch and e-brake. Everything else on that page (power, torque, boost, rpm, gear, speed) is gone; the speedo
-already does speed and gear. The other telemetry pages are left alone.
+    TELEMETRY
+    [steering: the game's range arc + pointer, white]
+    TYRES          L       R
+      FRONT       85°     86°
+      REAR        90°     91°
+    SUSPENSION     L       R
+      FRONT      text    text     (+ a thin travel bar under each)
+      REAR       text    text
+    GAS                  100%
+    BRAKE                  0%
+    CLUTCH                 0%
+    E-BRAKE                0%
 
-It lives inside the game's own GeneralPanel, so it shows whenever the telemetry overlay is on that page and stays
-up while you drive. My first go sat outside that panel with auto-sized text and only the steering ever showed up,
-so this one copies how the game's panel does it: same data context, same text style, fixed-width value boxes.
+Same look as the rest of the HUD: Horizon A labels, white values with the black edge, #8C dark glass, thin rules.
+Power, torque, boost, rpm, gear and speed are off this page (the speedo has speed and gear). The other telemetry
+pages are stock.
 
-The pedal values are the game's finished text (it hands out strings, not numbers), so they're numbers, not bars.
+It lives inside the game's own GeneralPanel, so it shows whenever the telemetry overlay is on that page. My first
+go sat outside that panel with auto-sized text and only the steering ever showed up, so this one copies how the
+game's panel does it: same data context, same text style, fixed-width value boxes.
+
+The pedal values are the game's finished text (strings, not numbers), so they stay numbers. Suspension travel is a
+real 0-1 number (the stock suspension page draws its bars from it), so that one gets bars, same progress-bar setup
+as the game's, just thin and white.
 
 Edits VCCC-DarkMode's loose Scenes/Anthem/A_Telemetry.xaml in place (safe to rerun). Rebuild Dim / Silver / Glass /
-Neon after.
+Tint / Neon after.
 
 python -I tools/make_telemetry.py [--right -60] [--bottom 250]
 """
@@ -23,7 +38,23 @@ import xml.dom.minidom
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROOT, 'mods', 'VCCC-DarkMode', 'mediapc', 'UI', 'Scenes', 'Anthem', 'A_Telemetry.xaml')
 MARK = 'vibeLiNK telemetry'
-WIDTH = 230
+WIDTH = 250            # table width inside the glass
+PAD = 12               # glass padding
+CELL = 78              # one wheel's value box
+GAP = 10               # between the L and R boxes
+GLASS = '#8C050508'
+RESOURCES = (
+    f'        <DropShadowEffect x:Key="VCCC_Effect_TeleEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- {MARK} -->\n'
+    f'        <Style x:Key="VCCC_Style_TeleBar" TargetType="{{x:Type ProgressBar}}"> <!-- {MARK}: thin white bar, the stock bar\'s setup -->\n'
+    '            <Setter Property="Focusable" Value="False"/>\n'
+    '            <Setter Property="Minimum" Value="0"/>\n'
+    '            <Setter Property="Maximum" Value="1"/>\n'
+    f'            <Setter Property="Width" Value="{CELL}"/>\n'
+    '            <Setter Property="Height" Value="3"/>\n'
+    '            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type ProgressBar}"><Grid>'
+    '<Border Background="#33FFFFFF" x:Name="PART_Track"/><Border Background="#FFFFFFFF" HorizontalAlignment="Left" x:Name="PART_Indicator"/>'
+    '</Grid></ControlTemplate></Setter.Value></Setter>\n'
+    f'        </Style> <!-- /{MARK} -->\n')
 
 
 def close_of(t, start):
@@ -39,44 +70,105 @@ def close_of(t, start):
     raise SystemExit('unclosed Grid')
 
 
-def column(right, bottom):
+def table(right, bottom):
     S = ' ' * 20
-    label = ('FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" '
-             'Effect="{StaticResource VCCC_Effect_TeleEdge}"')
-    value = 'Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right"'
+    I = S + ' ' * 8
+    edge = 'Effect="{StaticResource VCCC_Effect_TeleEdge}"'
+    lab = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" {edge}'
+    head = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" {edge}'
+    val = 'Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right"'
+    l_box = f'HorizontalAlignment="Right" Width="{CELL}" Margin="0,0,{CELL + GAP},0"'
+    r_box = f'HorizontalAlignment="Right" Width="{CELL}"'
+    rule = f'{I}<local:FZMaterial Width="{WIDTH}" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>\n'
 
-    def row(name, binding):
-        return (f'{S}        <Grid Width="{WIDTH}" Height="26">\n'
-                f'{S}            <local:FZTextBlock Text="{name}" {label} HorizontalAlignment="Left"/>\n'
-                f'{S}            <local:FastTextBlock Text="{{Binding {binding}}}" {value} Width="120"/>\n'
-                f'{S}        </Grid>\n')
+    def section(name):
+        # section name in white, then L / R over the two value columns
+        return (f'{I}<Grid Width="{WIDTH}" Height="22">\n'
+                f'{I}    <local:FZTextBlock Text="{name}" {head} HorizontalAlignment="Left"/>\n'
+                f'{I}    <local:FZTextBlock Text="L" {lab} HorizontalAlignment="Right" Margin="0,0,{CELL + GAP},0"/>\n'
+                f'{I}    <local:FZTextBlock Text="R" {lab} HorizontalAlignment="Right"/>\n'
+                f'{I}</Grid>\n')
 
-    def tyres(a, ab, b, bb):
-        half = WIDTH // 2
-        return (f'{S}        <Grid Width="{WIDTH}" Height="26">\n'
-                f'{S}            <local:FZTextBlock Text="{a}" {label} HorizontalAlignment="Left"/>\n'
-                f'{S}            <local:FastTextBlock Text="{{Binding {ab}}}" {value} Width="80" Margin="0,0,{half + 8},0"/>\n'
-                f'{S}            <local:FZTextBlock Text="{b}" {label} HorizontalAlignment="Left" Margin="{half + 8},0,0,0"/>\n'
-                f'{S}            <local:FastTextBlock Text="{{Binding {bb}}}" {value} Width="80"/>\n'
-                f'{S}        </Grid>\n')
+    def pair(name, left, rgt):
+        return (f'{I}<Grid Width="{WIDTH}" Height="24">\n'
+                f'{I}    <local:FZTextBlock Text="{name}" {lab} HorizontalAlignment="Left" Margin="10,0,0,0"/>\n'
+                f'{I}    <local:FastTextBlock Text="{{Binding {left}}}" {val} {l_box}/>\n'
+                f'{I}    <local:FastTextBlock Text="{{Binding {rgt}}}" {val} {r_box}/>\n'
+                f'{I}</Grid>\n')
 
-    rule = f'{S}        <local:FZMaterial Width="{WIDTH}" Height="1" Color="#40FFFFFF" Margin="0,6,0,6"/>\n'
-    return (f'{S}<!-- {MARK}: right-hand column above the speedo (tools\\make_telemetry.py) -->\n'
-            f'{S}<StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,{right},{bottom}" IsHitTestVisible="False">\n'
-            f'{S}        <Grid Height="146" Width="224" HorizontalAlignment="Center" x:Name="Grid_SteeringIndicatorContainer">\n'
-            f'{S}            <Grid.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.LayoutTransform>\n'
-            f'{S}            <local:FZMaterial Height="146" Width="224" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringRange.png" Color="#59FFFFFF"/>\n'
-            f'{S}            <Grid Height="224" Width="224" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5">\n'
-            f'{S}                <Grid.RenderTransform><RotateTransform Angle="{{Binding SteeringAngle, Converter={{StaticResource A_Converter_TelemetrySteering}}}}"/></Grid.RenderTransform>\n'
-            f'{S}                <local:FZMaterial Height="36" Width="63" HorizontalAlignment="Center" VerticalAlignment="Top" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringIndicator.png" Color="#FFFFFFFF"/>\n'
-            f'{S}            </Grid>\n'
-            f'{S}        </Grid>\n'
+    def susp(name, left, rgt):
+        cell = lambda b, box: (f'{I}    <Grid {box}>\n'
+                               f'{I}        <local:FastTextBlock Text="{{Binding {b}.PositionString}}" {val} HorizontalAlignment="Right" Width="{CELL}" VerticalAlignment="Top"/>\n'
+                               f'{I}        <ProgressBar Style="{{StaticResource VCCC_Style_TeleBar}}" Value="{{Binding {b}.Position}}" VerticalAlignment="Bottom"/>\n'
+                               f'{I}    </Grid>\n')
+        return (f'{I}<Grid Width="{WIDTH}" Height="32">\n'
+                f'{I}    <local:FZTextBlock Text="{name}" {lab} HorizontalAlignment="Left" Margin="10,0,0,0"/>\n'
+                + cell(left, l_box) + cell(rgt, r_box) +
+                f'{I}</Grid>\n')
+
+    def single(name, b):
+        return (f'{I}<Grid Width="{WIDTH}" Height="24">\n'
+                f'{I}    <local:FZTextBlock Text="{name}" {head} HorizontalAlignment="Left"/>\n'
+                f'{I}    <local:FastTextBlock Text="{{Binding {b}}}" {val} {r_box}/>\n'
+                f'{I}</Grid>\n')
+
+    return (f'{S}<!-- {MARK}: one table on dark glass, right-hand side above the speedo (tools\\make_telemetry.py) -->\n'
+            f'{S}<Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,{right},{bottom}" IsHitTestVisible="False">\n'
+            f'{S}    <local:FZMaterial Color="{GLASS}"/>\n'
+            f'{S}    <StackPanel Margin="{PAD}">\n'
+            f'{I}<local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.35" Color="#FFFFFFFF" HorizontalAlignment="Left" {edge}/>\n'
+            f'{I}<Grid Height="146" Width="224" HorizontalAlignment="Center" Margin="0,8,0,0" x:Name="Grid_SteeringIndicatorContainer">\n'
+            f'{I}    <Grid.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.LayoutTransform>\n'
+            f'{I}    <local:FZMaterial Height="146" Width="224" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringRange.png" Color="#59FFFFFF"/>\n'
+            f'{I}    <Grid Height="224" Width="224" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5">\n'
+            f'{I}        <Grid.RenderTransform><RotateTransform Angle="{{Binding SteeringAngle, Converter={{StaticResource A_Converter_TelemetrySteering}}}}"/></Grid.RenderTransform>\n'
+            f'{I}        <local:FZMaterial Height="36" Width="63" HorizontalAlignment="Center" VerticalAlignment="Top" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringIndicator.png" Color="#FFFFFFFF"/>\n'
+            f'{I}    </Grid>\n'
+            f'{I}</Grid>\n'
+            + rule + section('TYRES')
+            + pair('FRONT', 'TireFrontLeft.Temperature', 'TireFrontRight.Temperature')
+            + pair('REAR', 'TireRearLeft.Temperature', 'TireRearRight.Temperature')
+            + rule + section('SUSPENSION')
+            + susp('FRONT', 'SuspensionFrontLeft', 'SuspensionFrontRight')
+            + susp('REAR', 'SuspensionRearLeft', 'SuspensionRearRight')
             + rule
-            + tyres('FL', 'TireFrontLeft.Temperature', 'FR', 'TireFrontRight.Temperature')
-            + tyres('RL', 'TireRearLeft.Temperature', 'RR', 'TireRearRight.Temperature')
-            + rule
-            + row('GAS', 'AccelMeter') + row('BRAKE', 'BrakeMeter') + row('CLUTCH', 'ClutchMeter') + row('E-BRAKE', 'HandBrakeMeter')
-            + f'{S}</StackPanel> <!-- /{MARK} -->\n')
+            + single('GAS', 'AccelMeter') + single('BRAKE', 'BrakeMeter') + single('CLUTCH', 'ClutchMeter') + single('E-BRAKE', 'HandBrakeMeter')
+            + f'{S}    </StackPanel>\n'
+            f'{S}</Grid> <!-- /{MARK} -->\n')
+
+
+def quiet_page_one(t):
+    """Page 1 shows nothing but the table: in every page state / transition that brings the General page in, the
+    page-name pill (Menu, with its arrows) and the button hints (BottomBar) go to opacity 0 instead of 1. The other
+    pages still bring them back. Opacity only, so the buttons keep working. The pill's backing follows Menu."""
+    def anim(block, name):
+        return re.search(r'<DoubleAnimationUsingKeyFrames Storyboard\.TargetName="' + name + r'"[^>]*>.*?</DoubleAnimationUsingKeyFrames>', block, re.S)
+
+    n = 0
+
+    def fix(m):
+        nonlocal n
+        sb = m.group(0)
+        g = anim(sb, 'GeneralPanel')
+        if not g or re.findall(r'Value="([0-9.]+)"', g.group(0))[-1] != '1':
+            return sb
+        for name in ('Menu', 'BottomBar'):
+            a = anim(sb, name)
+            if a:
+                sb = sb[:a.start()] + re.sub(r'Value="[0-9.]+"', 'Value="0"', a.group(0)) + sb[a.end():]
+        n += 1
+        return sb
+
+    t = re.sub(r'<Storyboard x:Key="A_Storyboard_[A-Za-z_]+">.*?</Storyboard>', fix, t, flags=re.S)
+    if n < 2:
+        raise SystemExit(f'page states bringing in General: found {n}')
+    pill = 'Style="{StaticResource A_Style_FZMaterial_FlatPanel_HeaderPill}"'
+    if 'Opacity="{Binding Opacity, ElementName=Menu}"' not in t:
+        if t.count(pill) != 1:
+            raise SystemExit('header pill not found')
+        t = t.replace(pill, pill + '\n                                  Opacity="{Binding Opacity, ElementName=Menu}"', 1)
+    print(f'  page 1 clean: pill + button hints hidden in {n} state(s)')
+    return t
 
 
 def main():
@@ -92,19 +184,21 @@ def main():
     # my first version: a separate cluster at the end of the page, stock panel hidden
     t = re.sub(r'\n *<!-- ' + MARK + r': slim white cluster.*?<!-- /' + MARK + r' -->', '', t, flags=re.S)
     t = t.replace('x:Name="GeneralPanel" Visibility="Collapsed">', 'x:Name="GeneralPanel">')
-    if 'x:Key="VCCC_Effect_TeleEdge"' not in t:
-        if t.count('    <Page.Resources>\n') != 1:
-            raise SystemExit('Page.Resources not found')
-        t = t.replace('    <Page.Resources>\n', '    <Page.Resources>\n'
-                      '        <DropShadowEffect x:Key="VCCC_Effect_TeleEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- ' + MARK + ' -->\n', 1)
-    # the General panel: full height of the page (was a centred 614-tall box), my column instead of its two columns
+    # resources (fresh each run)
+    t = re.sub(r'\n *<DropShadowEffect x:Key="VCCC_Effect_TeleEdge"[^\n]*', '', t)
+    t = re.sub(r'\n *<Style x:Key="VCCC_Style_TeleBar".*?<!-- /' + MARK + r' -->', '', t, flags=re.S)
+    if t.count('    <Page.Resources>\n') != 1:
+        raise SystemExit('Page.Resources not found')
+    t = t.replace('    <Page.Resources>\n', '    <Page.Resources>\n' + RESOURCES, 1)
+    # the General panel: full height of the page (was a centred 614-tall box), my table instead of its two columns
     k = t.index('x:Name="GeneralPanel"')
     g = t.rindex('<Grid', 0, k)
     head_end = t.index('>', k) + 1
     head = re.sub(r'\s*Height="614"', '', t[g:head_end])
     end = close_of(t, g)
-    t = t[:g] + head + '\n' + column(a.right, a.bottom) + ' ' * 16 + '</Grid>' + t[end:]
-    if t.count('x:Name="Grid_SteeringIndicatorContainer"') != 1 or t.count('<!-- /' + MARK + ' -->') != 1:
+    t = t[:g] + head + '\n' + table(a.right, a.bottom) + ' ' * 16 + '</Grid>' + t[end:]
+    t = quiet_page_one(t)
+    if t.count('x:Name="Grid_SteeringIndicatorContainer"') != 1 or t.count('<!-- /' + MARK + ' -->') != 2:
         raise SystemExit('telemetry edit failed')
     data = (b'\xef\xbb\xbf' if bom else b'') + t.replace('\n', nl).encode('utf-8')
     try:
@@ -117,7 +211,7 @@ def main():
         else:
             raise SystemExit(f'output no longer parses: {e}')
     open(P, 'wb').write(data)
-    print(f'wrote {P}: column right {a.right}, bottom {a.bottom}')
+    print(f'wrote {P}: table right {a.right}, bottom {a.bottom}')
 
 
 if __name__ == '__main__':
