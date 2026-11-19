@@ -20,6 +20,7 @@ import random
 import re
 import shutil
 import subprocess
+import zipfile
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -757,6 +758,63 @@ def main_vehicles(t):
     return t[:i] + g + t[j:]
 
 
+# ---- map icons at half opacity, thinner see-through routes (user 2026-11-19) ----
+# These include files are shared by the HUD and the pause / world map, so both change.
+ICON_ALPHA = 0.5
+ICON_FILES = ['MapIncludeHUDAnchoredItems', 'MapIncludeHudPlaygroundGames', 'MapIncludeMainAmbientGameplay', 'MapIncludeMainBucketList',
+              'MapIncludeMainCampaign', 'MapIncludeMainGenericTags', 'MapIncludeMainRewardBoards', 'MapIncludeMiscActivations',
+              'MapIncludeRoutes', 'MapIncludeTreasureHunt']     # not MapIncludeHudVehicles: the player arrows keep their own looks
+ROUTE_LINE = (6, 4)        # route line width (stock 13, and 7 on the expansion map): much less chunky
+ROUTE_COLOURS = {'color_group_route': 'r="216" g="220" b="225" a="128"',    # group route silver, 50% (stock green)
+                 'color_player_route': 'r="255" g="43" b="214" a="128"'}    # your route hot pink, 50% (stock red)
+
+
+def _fade_icons(t):
+    out, pos, n = [], 0, 0
+    for m in re.finditer(r'(<Symbolizer type="icon"[^>]*>)(.*?)(</Symbolizer>)', t, re.S):
+        body = m.group(2)
+        body = re.sub(r'(<Colour(?:Primary|Secondary) r="[\d.]+" g="[\d.]+" b="[\d.]+" a=")([\d.]+)(")',
+                      lambda c: c.group(1) + f'{float(c.group(2)) * ICON_ALPHA:g}' + c.group(3), body)
+        if 'ColourPrimary' not in body:
+            ind = body[body.rfind('\n') + 1:] if '\n' in body else ''
+            body = body.rstrip() + f'\n{ind}    <ColourPrimary r="255" g="255" b="255" a="{255 * ICON_ALPHA:g}" /> <!-- VCCC 43: half opacity -->\n{ind}'
+        out.append(t[pos:m.start()] + m.group(1) + body + m.group(3))
+        pos = m.end()
+        n += 1
+    return ''.join(out) + t[pos:], n
+
+
+def icons_fn(name):
+    def fn(t):
+        t, n = _fade_icons(t)
+        if name == 'MapIncludeRoutes':
+            for old, new in (('<Resource key="route_line_size" value="13" />', f'<Resource key="route_line_size" value="{ROUTE_LINE[0]}" /> <!-- VCCC 43 -->'),
+                             ('<Resource key="route_line_size" value="7" />', f'<Resource key="route_line_size" value="{ROUTE_LINE[1]}" /> <!-- VCCC 43 -->'),
+                             ('<ColourPrimary r="0" g="62" b="76" a="255"/>', '<ColourPrimary r="0" g="62" b="76" a="0"/> <!-- VCCC 43: no dark band under your route -->')):
+                if t.count(old) != 1:
+                    raise SystemExit(f'routes: {old}')
+                t = t.replace(old, new)
+        if not n:
+            raise SystemExit(f'{name}: no icons found')
+        return t
+    return fn
+
+
+def colours_fn(t):
+    for key, val in ROUTE_COLOURS.items():
+        t, k = re.subn(r'<Resource key="' + key + r'" r="\d+" g="\d+" b="\d+" a="\d+" />', f'<Resource key="{key}" {val} /> <!-- VCCC 43 -->', t)
+        if k != 1:
+            raise SystemExit(f'{key}: found {k}')
+    return t
+
+
+def map_edits(zf):
+    names = {n.split('/')[-1].lower(): n for n in zipfile.ZipFile(zf).namelist()}
+    edits = [(names[f.lower() + '.xml'], icons_fn(f)) for f in ICON_FILES]
+    edits.append((names['mapincludecolorblindmodedefault.xml'], colours_fn))   # the default palette only
+    return edits
+
+
 def main():
     configure()
     m35.YOU, m35.FRIEND, m35.OTHER = m37.YOU * COMP, 0.4 * COMP, OTHER_DOT * COMP
@@ -771,7 +829,7 @@ def main():
         os.makedirs(os.path.join(ROOT, 'mods', mod, 'mediapc'), exist_ok=True)
         zf = os.path.join(B, src)
         args = []
-        for entry, fn in [(m34.ENTRY, hud), (m34.VEH, vehicles), (MAIN_VEH, main_vehicles), (m41.BRIO, m41.brio)]:
+        for entry, fn in [(m34.ENTRY, hud), (m34.VEH, vehicles), (MAIN_VEH, main_vehicles), (m41.BRIO, m41.brio)] + map_edits(zf):
             p = os.path.join(W, dst + '__' + entry.split('/')[-1])
             open(p, 'wb').write(m34.rewrite(zf, entry, fn))
             args.append(f'{entry}={p}')
