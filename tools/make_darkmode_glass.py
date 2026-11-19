@@ -13,6 +13,8 @@ it on every text tile), no Saturation or other effects. Rerun after tools/make_d
 
 python -I tools/make_darkmode_glass.py [--tint 8C] [--tint-focused 66] [--backdrop 8C]
 python -I tools/make_darkmode_glass.py --light   (VCCC-DarkMode-Glass-Light)
+python -I tools/make_darkmode_glass.py --tinted   (VCCC-DarkMode-Tint, D0 / B3)
+python -I tools/make_darkmode_glass.py --tinted --tint BF --tint-focused A6 --out VCCC-DarkMode-Tint75   (flat tint test variants: 99/80, BF/A6, D9/C0)
 """
 import argparse
 import json
@@ -83,19 +85,26 @@ def pause_backdrop(tint):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--tint', default='8C', help='glass black tint, hex alpha (DarkMode text tiles: 66)')
-    ap.add_argument('--tint-focused', default='66', help='tint on the selected tile')
+    ap.add_argument('--tint', help='tile tint, hex alpha (Glass 8C, Glass-Light 66, Tint D0; DarkMode text tiles: 66)')
+    ap.add_argument('--tint-focused', help='tint on the selected tile (Glass 66, Glass-Light 4D, Tint B3)')
+    ap.add_argument('--out', help='mod folder name to build into (e.g. VCCC-DarkMode-Tint75), instead of the mode default')
     ap.add_argument('--backdrop', default='8C', help='pause screen: dark tint over the sharp paused world, hex alpha (00 = none)')
     ap.add_argument('--light', action='store_true', help='build VCCC-DarkMode-Glass-Light instead: lighter tiles and backdrop (66 / 4D / 59)')
     ap.add_argument('--tinted', action='store_true', help='build VCCC-DarkMode-Tint instead: the tile art stays, under a heavy black tint (D0 / B3), same pause backdrop')
     a = ap.parse_args()
     global DST
+    # each mode has its own levels; --tint / --tint-focused override them (they used to be ignored with --tinted)
     if a.light:
         DST = DST + '-Light'
-        a.tint, a.tint_focused, a.backdrop = '66', '4D', '59'
-    if a.tinted:
+        tint, focused, a.backdrop = '66', '4D', '59'
+    elif a.tinted:
         DST = os.path.join(ROOT, 'mods', 'VCCC-DarkMode-Tint')
-        a.tint, a.tint_focused = 'D0', 'B3'
+        tint, focused = 'D0', 'B3'
+    else:
+        tint, focused = '8C', '66'
+    a.tint, a.tint_focused = a.tint or tint, a.tint_focused or focused
+    if a.out:
+        DST = os.path.join(ROOT, 'mods', a.out)
     keep = {'README.md', 'mod.json'}
     if os.path.isdir(DST):
         for n in os.listdir(DST):
@@ -127,7 +136,9 @@ def main():
     meta = os.path.join(DST, 'mod.json')
     if not os.path.exists(meta):
         title = os.path.basename(DST)
+        pct = round(int(a.tint, 16) / 255 * 100)
         summary = ('Glass, lighter: thinner tint on the tiles and the pause backdrop.' if a.light else
+                   f'Pause tiles keep their picture under a flat {pct}% black tint, there from the first frame; pause screen over your dimmed car.' if a.tinted and a.out else
                    'Silver with the tile pictures kept, very muted under a heavy black tint; pause screen over your dimmed car.' if a.tinted else
                    'Silver, with the pause screen in frosted dark glass: glass tiles over your sharp, dimmed car.')
         meta_d = {'order': 10, 'variantOf': 'VCCC-DarkMode', 'title': title, 'summary': summary}
