@@ -13,7 +13,7 @@ game doesn't mind a different length/rate/hash in this bank.
 The track is levelled to --rms dBFS so it doesn't blast you, then looped --loops
 times so FMOD's own looping lands on our seam.
 
-python -I tools/make_menu_bank.py <vanilla .assets.bank> <track.wav> <out .assets.bank> [--rms -15]
+python -I tools/make_menu_bank.py <vanilla .assets.bank> <track.wav> <out .assets.bank> [--rms -15] [--fade-in 3]
 """
 import argparse
 import struct
@@ -44,6 +44,7 @@ def main():
     ap.add_argument('out')
     ap.add_argument('--rms', type=float, default=-15.0)
     ap.add_argument('--loops', type=int, default=2)
+    ap.add_argument('--fade-in', type=float, default=0.0, help='seconds of fade-in at the very start (equal-power curve)')
     a = ap.parse_args()
     v = open(a.vanilla, 'rb').read()
     if v[:4] != b'RIFF' or v[8:12] != b'FEV ' or v[SND_HDR:SND_HDR + 4] != b'SND ' or v[SND_HDR + 8 + FSB_PAD:SND_HDR + 12 + FSB_PAD] != b'FSB5':
@@ -58,6 +59,11 @@ def main():
     if np.max(np.abs(x)) > 0.98:
         x *= 0.98 / np.max(np.abs(x))
     x = np.tile(x, (a.loops, 1))
+    if a.fade_in > 0:
+        # only the very start of the sample: FMOD loops the whole thing, so it only fades in again
+        # after all --loops plays have gone round
+        n = min(int(a.fade_in * 48000), x.shape[0])
+        x[:n] *= np.sin(np.pi / 2 * np.arange(n) / n)[:, None]
     fsb = fsb5_pcm16(np.round(x * 32767))
     snd = b'SND ' + struct.pack('<I', FSB_PAD + len(fsb)) + b'\0' * FSB_PAD + fsb
     head = bytearray(v[:SND_HDR])

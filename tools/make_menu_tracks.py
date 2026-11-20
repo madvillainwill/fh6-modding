@@ -26,6 +26,7 @@ BANK = os.path.join('media', 'audio', 'fmodbanks', 'GLB_RadioPressStart.assets.b
 
 
 PRETTY = {'evilfantasy': 'EvilFantasy', 'deadbat': 'DeadBat'}   # word breaks the file names don't have
+FADE_IN = 3.0   # seconds: the songs ease in instead of starting cold
 
 
 def nice(stem):
@@ -47,18 +48,25 @@ def main():
                 break
         else:
             raise SystemExit('no vanilla GLB_RadioPressStart.assets.bank to start from')
-    songs = sorted(f for f in os.listdir(SRC) if f.lower().endswith('.mp3'))
+    if os.path.isdir(SRC):
+        songs = sorted(f for f in os.listdir(SRC) if f.lower().endswith('.mp3'))
+    else:
+        # Drive not mounted: rebuild from the wavs an earlier run left in work/music
+        print(f'{SRC} not reachable; using the wavs already in {WORK}')
+        songs = sorted(f[:-4] + '.mp3' for f in os.listdir(WORK)
+                       if f.endswith('.wav') and os.path.isdir(os.path.join(ROOT, 'mods', f'VCCC-MenuMusic-{nice(f[:-4])}')))
     if not songs:
         raise SystemExit(f'no mp3s in {SRC}')
     for f in songs:
         stem = os.path.splitext(f)[0]
         name = nice(stem)
         wav = os.path.join(WORK, stem + '.wav')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(SRC, f), '-ar', '48000', '-ac', '2', '-sample_fmt', 's16', wav], check=True)
+        if os.path.isdir(SRC):
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(SRC, f), '-ar', '48000', '-ac', '2', '-sample_fmt', 's16', wav], check=True)
         mod = os.path.join(ROOT, 'mods', f'VCCC-MenuMusic-{name}')
         out = os.path.join(mod, BANK)
         os.makedirs(os.path.dirname(out), exist_ok=True)
-        subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'make_menu_bank.py'), VANILLA, wav, out], check=True)
+        subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'make_menu_bank.py'), VANILLA, wav, out, '--fade-in', str(FADE_IN)], check=True)
         meta = os.path.join(mod, 'mod.json')
         if not os.path.exists(meta):
             json.dump({'order': 80, 'variantOf': 'SilentStartMenu', 'title': f'VCCC-MenuMusic-{name}',
