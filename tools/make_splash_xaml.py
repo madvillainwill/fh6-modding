@@ -9,7 +9,13 @@ bottom-right it sat on top of the video's neon badge).
 Built from the VCCC-Minimap UI.zip copy (that one already has the full-window
 video), so rebuild after a minimap rebuild.
 
+Optional Now Playing card (--now-playing "Artist - Title", VCCC-StartScreenVideo-NowPlaying): top-left, slides in a
+second after the start screen loads and stays there until you press Continue. The installer bakes it for whichever
+menu song is installed (scripts/Mod-Menu.ps1, Update-NowPlaying); no song or a title without " - " = no card, and
+the file comes out exactly like the plain StartScreenVideo one.
+
 python -I tools/make_splash_xaml.py [--margin 40] [--website www.vibecheckcarclub.net]
+python -I tools/make_splash_xaml.py --now-playing "Freddie Dredd - Endless Sea" --out mods/VCCC-StartScreenVideo-NowPlaying/.../A_Splash.xaml
 """
 import argparse
 import os
@@ -59,7 +65,51 @@ def build(t, a):
                   f'            <local:FZTextBlock Text="{a.website}" FontFamily="Horizon_D" CapHeight="13" TrackingAdjust="0.08"\n'
                   f'                               Color="#B3FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom"\n'
                   f'                               Margin="0,0,0,{a.margin}" />\n')
+    if a.now_playing and ' - ' in a.now_playing:
+        artist, title = a.now_playing.split(' - ', 1)
+        extra += now_playing(artist.strip(), title.strip(), a.margin)
     return t.replace(LAYOUT_END, LAYOUT_END + extra)
+
+
+def xml_text(s):
+    # attribute-safe, and non-ASCII as character references (the game's own XAML never carries raw UTF-8)
+    s = s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
+    return ''.join(c if ord(c) < 128 else f'&#x{ord(c):04X};' for c in s)
+
+
+def now_playing(artist, title, margin):
+    I = ' ' * 12
+
+    def keys(prop, start, end):
+        return (f'{I}                        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="{prop}">\n'
+                f'{I}                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="{start}"/>\n'
+                f'{I}                            <DiscreteDoubleKeyFrame KeyTime="0:0:01.00" Value="{start}"/>\n'
+                f'{I}                            <LinearDoubleKeyFrame KeyTime="0:0:01.40" Value="{end}"/>\n'
+                f'{I}                        </DoubleAnimationUsingKeyFrames>\n')
+    return (f'{I}<!-- vibecheck: now playing (the menu song), slides in a second after the screen loads and stays -->\n'
+            f'{I}<Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{margin:g},{margin:g},0,0" IsHitTestVisible="False" Opacity="0">\n'
+            f'{I}    <Grid.RenderTransform><TranslateTransform X="-30"/></Grid.RenderTransform>\n'
+            f'{I}    <Grid.Style>\n'
+            f'{I}        <Style TargetType="{{x:Type Grid}}">\n'
+            f'{I}            <Style.Triggers>\n'
+            f'{I}                <EventTrigger RoutedEvent="FrameworkElement.Loaded">\n'
+            f'{I}                    <local:BeginUIStoryboard>\n'
+            f'{I}                        <local:UIStoryboard>\n'
+            + keys('Opacity', 0, 1) + keys('(UIElement.RenderTransform).(TranslateTransform.X)', -30, 0) +
+            f'{I}                        </local:UIStoryboard>\n'
+            f'{I}                    </local:BeginUIStoryboard>\n'
+            f'{I}                </EventTrigger>\n'
+            f'{I}            </Style.Triggers>\n'
+            f'{I}        </Style>\n'
+            f'{I}    </Grid.Style>\n'
+            f'{I}    <local:FZMaterial Color="#B3000000"/>\n'
+            f'{I}    <local:FZMaterial HorizontalAlignment="Left" Width="3" Color="#FFFFFFFF"/>\n'
+            f'{I}    <StackPanel Margin="18,12,22,14">\n'
+            f'{I}        <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#B3FFFFFF"/>\n'
+            f'{I}        <local:FZTextBlock Text="{xml_text(title)}" FontFamily="Horizon_A" CapHeight="22" Color="#FFFFFFFF" Margin="0,10,0,0"/>\n'
+            f'{I}        <local:FZTextBlock Text="{xml_text(artist)}" FontFamily="Horizon_A" CapHeight="13" TrackingAdjust="0.08" Color="#CCFFFFFF" Margin="0,8,0,0"/>\n'
+            f'{I}    </StackPanel>\n'
+            f'{I}</Grid>\n')
 
 
 def main():
@@ -68,6 +118,8 @@ def main():
     ap.add_argument('--website', default='www.vibecheckcarclub.net', help="shown bottom centre ('' = none); plain text, no & < > \"")
     ap.add_argument('--list-scale', type=float, default=0.85, help='Continue / Options list size (1 = stock)')
     ap.add_argument('--list-bottom', type=float, default=10, help='list distance from the bottom edge (default: --margin)')
+    ap.add_argument('--now-playing', default='', help='"Artist - Title" for the Now Playing card (empty = no card)')
+    ap.add_argument('--out', default=OUT, help='where to write A_Splash.xaml (default: VCCC-StartScreenVideo)')
     a = ap.parse_args()
     if any(c in a.website for c in '&<>"'):
         raise SystemExit('website text can\'t contain & < > "')
@@ -77,9 +129,10 @@ def main():
     nl = '\r\n' if '\r\n' in s else '\n'
     data = (b'\xef\xbb\xbf' if bom else b'') + build(s.replace('\r\n', '\n'), a).replace('\n', nl).encode('utf-8')
     xml.dom.minidom.parseString(data)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, 'wb').write(data)
-    print(f'wrote {OUT} (menu margin {a.margin}{", website " + a.website if a.website else ""})')
+    os.makedirs(os.path.dirname(a.out), exist_ok=True)
+    open(a.out, 'wb').write(data)
+    card = f', now playing {a.now_playing}' if a.now_playing and ' - ' in a.now_playing else ''
+    print(f'wrote {a.out} (menu margin {a.margin}{", website " + a.website if a.website else ""}{card})')
 
 
 if __name__ == '__main__':

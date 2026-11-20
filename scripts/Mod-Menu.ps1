@@ -324,11 +324,13 @@ function Install-One($mod, [switch]$Yes) {
         Write-Host (L 'dll_offline') -ForegroundColor Yellow
     }
     Update-LoadingTips $mod
+    Update-NowPlaying $mod
     if (-not $Yes) {
         Show-Preview $mod
         if (-not (Confirm-YesNo (L 'ask_install' $mod.Title))) { Write-Host (L 'skipped'); return }
     }
     & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $mod.Path @cfgArgs | ForEach-Object { "  $_" }
+    if ($mod.Group -eq 'SilentStartMenu') { Sync-NowPlaying }
 }
 
 function Reinstall-One($mod, [switch]$Yes) {
@@ -349,6 +351,7 @@ function Reinstall-One($mod, [switch]$Yes) {
         Write-Host (L 'reinstall_note')
     }
     Update-LoadingTips $mod
+    Update-NowPlaying $mod
     if (-not $Yes) {
         Show-Preview $mod -Reinstall
         if (-not (Confirm-YesNo (L 'ask_reinstall' $mod.Title))) { Write-Host (L 'skipped'); return }
@@ -394,6 +397,7 @@ function Switch-One($from, $to, [switch]$Yes) {
     $blockers = @(Get-Blockers $to $from.Name)
     if ($blockers) { Show-Blockers $to $blockers; return }
     Update-LoadingTips $to
+    Update-NowPlaying $to
     try { Assert-ModDeployable $cfg $to.Path }
     catch { Write-Host (L 'switch_cant' $to.Title $_.Exception.Message) -ForegroundColor Yellow; Write-Host (L 'switch_kept' $from.Title) -ForegroundColor Yellow; return }
     Write-Host (L 'switch_explain' $from.Title $to.Title)
@@ -408,6 +412,7 @@ function Switch-One($from, $to, [switch]$Yes) {
     # copy that could back up some of $to's files as if they were the game's originals.
     try {
         & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $to.Path @cfgArgs | ForEach-Object { "  $_" }
+        if ($to.Group -eq 'SilentStartMenu') { Sync-NowPlaying }
     } catch {
         Write-Host (L 'switch_failed' $to.Title $_.Exception.Message) -ForegroundColor Red
         Write-Host (L 'switch_recover' $from.Title $to.Title) -ForegroundColor Yellow
@@ -419,6 +424,7 @@ function Remove-One($mod) {
     Write-Host (L 'hdr_remove' $mod.Title) -ForegroundColor Cyan
     if (-not (Confirm-YesNo (L 'ask_remove' $mod.Title))) { Write-Host (L 'skipped'); return }
     & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $mod.Name @cfgArgs | ForEach-Object { "  $_" }
+    if ($mod.Group -eq 'SilentStartMenu') { Sync-NowPlaying }
 }
 
 # ---- profiles: whole loadouts in one go, defined in mods\profiles.json ----
@@ -450,7 +456,8 @@ function Get-ProfileDesired($prof, $mods) {
         if ($d.VariantOf) { continue }
         # profile only names the base: keep whichever other version you already run (NorthUp, Dim...)
         $have = $usable | Where-Object { $_.Group -eq $g -and $_.Name -ne $d.Name -and $_.State -ne 'available' } | Select-Object -First 1
-        if ($have) { $desired[$g] = $have }
+        # ...except in known-good: an experimental version isn't known good, so K goes back to the base
+        if ($have -and -not ($prof.name -eq 'known-good' -and $have.Experimental)) { $desired[$g] = $have }
     }
     $desired
 }
@@ -522,7 +529,8 @@ function Invoke-Profile($prof, $mods, [switch]$Yes) {
         $plan = Get-ProfilePlan $prof @(Get-ModList)
         if ((Test-PlanEmpty $plan) -or ($plan | ConvertTo-Json -Depth 4 -Compress) -eq $before) { break }
     }
-    $left = $plan
+    Sync-NowPlaying
+    $left = Get-ProfilePlan $prof @(Get-ModList)
     if (Test-PlanEmpty $left) { Write-Host ''; Write-Host (L 'profile_done' $prof.name) -ForegroundColor Green }
     else { Write-Host ''; Write-Host (L 'profile_left') -ForegroundColor Yellow; Show-Plan $left }
 }
@@ -564,6 +572,35 @@ function Update-LoadingXaml {
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repoRoot 'tools\make_loadingscreens_xaml.ps1') -Lang $Lang | Out-Null
     if ($LASTEXITCODE) { Write-Host (L 'tips_failed') -ForegroundColor Yellow; return $false }
     $true
+}
+# Now Playing card (VCCC-StartScreenVideo-NowPlaying): the start screen file gets the installed menu song's
+# "Artist - Title" baked in right before it goes in, and again whenever the song changes. No song (or a title
+# without " - ") gives the plain start screen.
+$NowPlayingMod = 'VCCC-StartScreenVideo-NowPlaying'
+function Get-MenuSongTitle {
+    $rec = Get-InstallRecords $cfg | Where-Object { $_.ModName -like 'VCCC-MenuMusic-*' } | Select-Object -First 1
+    if (-not $rec) { return '' }
+    $meta = Join-Path (Join-Path $ModsPath $rec.ModName) 'mod.json'
+    try { $title = [string](Get-Content -LiteralPath $meta -Raw -Encoding UTF8 | ConvertFrom-Json).title } catch { return '' }
+    if ($title -like '* - *') { $title } else { '' }
+}
+function Update-NowPlaying($mod) {
+    if ($mod.Name -ne $NowPlayingMod) { return }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
+    $python = Get-PythonPath
+    if (-not $python) { return }
+    $out = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_Splash.xaml'
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    & $python -I (Join-Path $repoRoot 'tools\make_splash_xaml.py') --now-playing (Get-MenuSongTitle) --out $out 2>&1 | Out-Null
+    $ErrorActionPreference = $prev
+}
+function Sync-NowPlaying {
+    # after the menu song changed: the installed card follows it
+    $np = Get-ModList | Where-Object { $_.Name -eq $NowPlayingMod -and $_.State -ne 'available' } | Select-Object -First 1
+    if (-not $np) { return }
+    Update-NowPlaying $np
+    $np = Get-ModList | Where-Object { $_.Name -eq $NowPlayingMod } | Select-Object -First 1
+    if ($np -and $np.State -eq 'broken') { Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $np.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } } }
 }
 function Update-LoadingTips($mod) {
     if ($mod.Name -ne 'VCCC-LoadingScreens') { return }
