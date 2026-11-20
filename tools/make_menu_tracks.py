@@ -26,7 +26,7 @@ BANK = os.path.join('media', 'audio', 'fmodbanks', 'GLB_RadioPressStart.assets.b
 
 
 PRETTY = {'evilfantasy': 'EvilFantasy', 'deadbat': 'DeadBat'}   # word breaks the file names don't have
-FADE_IN = 3.0   # seconds: the songs ease in instead of starting cold
+FADE_IN = 8.0   # seconds: the songs ease in slowly instead of starting cold
 GAIN = 0.5      # half the level we had: full-volume menu songs drowned everything out
 
 
