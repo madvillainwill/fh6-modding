@@ -482,18 +482,11 @@
                         </Grid>
                     </local:FZMaterial>
 
-                    <local:FZMaterial VerticalAlignment="Bottom" Width="72" Height="72" Margin="0,0,0,-68.8"
-                                      ImageSource="/ForzaUI;component/Textures/Anthem/Icons/Spatial/Driverlabel/Arrow.png"> <!-- VCCC-NameTags: small, see-through black / pastel purple -->
-                        <local:FZMaterial.Style>
-                            <Style TargetType="{x:Type local:FZMaterial}">
-                                <Setter Property="Color" Value="#99000000"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsInConvoy}" Value="True"><Setter Property="Color" Value="#FFC9A6FF"/></DataTrigger>
-                                    <DataTrigger Binding="{Binding IsFriend}" Value="True"><Setter Property="Color" Value="#FFC9A6FF"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </local:FZMaterial.Style>
-                    </local:FZMaterial>
+                    <local:FZMaterial VerticalAlignment="Bottom"
+                                      Width="164"
+                                      Height="164"
+                                      Margin="0,0,0,-80"
+                                      ImageSource="/ForzaUI;component/Textures/Anthem/Icons/Spatial/Driverlabel/Arrow.png" />
                 </Grid>
 
             </Decorator>
@@ -508,7 +501,7 @@
                         <Decorator Width="{Binding ActualWidth, ElementName=LeftBoxes}" />
                         <Decorator x:Name="TextBox" >
                             <Grid Style="{StaticResource A_Style_Grid_OpponentText_Container}">
-                                <local:FZMaterial x:Name="LightweightBackground" Visibility="Collapsed" 
+                                <local:FZMaterial x:Name="LightweightBackground" 
                                                 Preset="{StaticResource A_FZMaterialPresetGlass_LightweightCarLabelBackground_WithoutDepthTest}" 
                                                 Opacity="0"
                                                 Color="{StaticResource A_Color_OpponentLabel_LightweightBackground}" 
@@ -537,7 +530,7 @@
                                     <Viewbox StretchDirection="DownOnly" MaxWidth="520" Visibility="{Binding HideSeekShowIconOnly, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"> <!-- VCCC-NameTags: long names shrink to fit -->
                                         <Viewbox.Style>
                                             <Style TargetType="{x:Type Viewbox}">
-                                                <Setter Property="Opacity" Value="1"/> <!-- VCCC-NameTags: non-friends (as solid as friends now) -->
+                                                <Setter Property="Opacity" Value="0.57"/> <!-- VCCC-NameTags: non-friends fainter -->
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsFriend}" Value="True">
                                                         <Setter Property="Opacity" Value="1"/>
@@ -547,7 +540,7 @@
                                         </Viewbox.Style>
                                     <Grid>
                                         <!-- VCCC-NameTags: black outline (8 offset copies) -->
-                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}" TrackingAdjust="0.12"
+                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
                                                             Text="{Binding UserProfile.FormattedGamertag}"
                                                             Color="#FF000000"
                                                             Margin="-2.5,0,2.5,0">
@@ -555,7 +548,7 @@
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
                                         </local:FZTextBlock>
-                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}" TrackingAdjust="0.12"
+                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
                                                             Text="{Binding UserProfile.FormattedGamertag}"
                                                             Color="#FF000000"
                                                             Margin="2.5,0,-2.5,0">
@@ -563,7 +556,7 @@
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
                                         </local:FZTextBlock>
-                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}" TrackingAdjust="0.12"
+                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
                                                             Text="{Binding UserProfile.FormattedGamertag}"
                                                             Color="#FF000000"
                                                             Margin="0,-2.5,0,2.5">
@@ -571,7 +564,7 @@
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
                                         </local:FZTextBlock>
-                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}" TrackingAdjust="0.12"
+                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
                                                             Text="{Binding UserProfile.FormattedGamertag}"
                                                             Color="#FF000000"
                                                             Margin="0,2.5,0,-2.5">
@@ -579,7 +572,7 @@
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
                                         </local:FZTextBlock>
-                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}" TrackingAdjust="0.12"
+                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
                                                             Text="{Binding UserProfile.FormattedGamertag}"
                                                             Color="#FF000000"
                                                             Margin="-2.5,-2.5,2.5,2.5">
@@ -587,7 +580,7 @@
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
                                         </local:FZTextBlock>
-                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}" TrackingAdjust="0.12"
+                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
                                                             Text="{Binding UserProfile.FormattedGamertag}"
                                                             Color="#FF000000"
                                                             Margin="2.5,-2.5,-2.5,2.5">
@@ -595,7 +588,7 @@
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
                                         </local:FZTextBlock>
-                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}" TrackingAdjust="0.12"
+                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
                                                             Text="{Binding UserProfile.FormattedGamertag}"
                                                             Color="#FF000000"
                                                             Margin="-2.5,2.5,2.5,-2.5">
@@ -603,7 +596,7 @@
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
                                         </local:FZTextBlock>
-                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}" TrackingAdjust="0.12"
+                                            <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
                                                             Text="{Binding UserProfile.FormattedGamertag}"
                                                             Color="#FF000000"
                                                             Margin="2.5,2.5,-2.5,-2.5">
@@ -611,7 +604,7 @@
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />
                                             </local:FZTextBlock.Preset>
                                         </local:FZTextBlock>
-                                        <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}" TrackingAdjust="0.12"
+                                        <local:FZTextBlock Style="{StaticResource A_Style_CarLabel_OpponentTag}"
                                                         Text="{Binding UserProfile.FormattedGamertag}" Color="#FFFFFFFF"> <!-- VCCC-NameTags: bright white -->
                                             <local:FZTextBlock.Preset>
                                                 <local:FZMaterialPreset DepthTest="{Binding IsLightweightLabelFeatureEnabled, Converter={StaticResource A_Converter_Boolean_Invert}}" />

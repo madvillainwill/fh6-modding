@@ -393,7 +393,8 @@
           ScreenReader.LineType="ScreenTitle">
           <MappingConverterResourcePreloader Converter="{StaticResource A_Converter_BooleanToToggleIconImageSource}" ValueType="BitmapImage" />
         <!--Main Tile Content -->
-        <!-- VCCC-DarkMode-Glass: own backdrop, the paused world sharp under a dark tint; tiles blur this (was: Control Style="{StaticResource A_Style_Control_ScreenBackground}") -->
+        <!-- VCCC-DarkMode-Glass: own backdrop, the paused world sharp under a dark tint; tiles blur this. The game's own backdrop stays underneath, invisible, since the mouse may need it -->
+        <Control Style="{StaticResource A_Style_Control_ScreenBackground}" Opacity="0" />
         <Grid IsHitTestVisible="False">
             <FZMaterial Color="#8C000000" />
             <FZMaterialGlassCapture />

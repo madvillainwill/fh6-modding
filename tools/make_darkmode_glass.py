@@ -72,7 +72,8 @@ def pause_backdrop(tint):
     i = t.index(STOCK_BG)
     ind = t[t.rindex(LF, 0, i) + 1:i]
     nl = CR + LF if CR + LF in t else LF
-    new = (f'<!-- VCCC-DarkMode-Glass: own backdrop, the paused world sharp under a dark tint; tiles blur this (was: {STOCK_BG[1:-3]}) -->{nl}'
+    new = (f'<!-- VCCC-DarkMode-Glass: own backdrop, the paused world sharp under a dark tint; tiles blur this. The game\'s own backdrop stays underneath, invisible, since the mouse may need it -->{nl}'
+           f'{ind}{STOCK_BG[:-3]} Opacity="0" />{nl}'
            f'{ind}<Grid IsHitTestVisible="False">{nl}'
            f'{ind}    <FZMaterial Color="#{tint}000000" />{nl}'
            f'{ind}    <FZMaterialGlassCapture />{nl}'
