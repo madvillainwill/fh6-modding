@@ -1,1 +1,1 @@
-{"order":25,"summary":"Your map arrow becomes a thin white-to-silver chevron with a fine black edge (minimap and pause map); the rest of its icon sheet goes grey.","category":"map"}
+{"order":25,"summary":"Retired: the arrow now ships inside the Minimap mod, so every arrow always looks the same.","category":"map","retired":true}

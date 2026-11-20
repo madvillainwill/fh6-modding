@@ -43,7 +43,7 @@ SHEETS = [  # (stock zip, mod output path relative to the mod folder, cell size)
      r'mediapc\UI\Textures\hires\data_bound\Horizon_Map\icons\MapIcons\ForteMapIconSheet.swatchbin', 256),
 ]
 SLOT = (5, 0)
-MOD = os.path.join(ROOT, 'mods', 'VCCC-CarArrow')
+MOD = os.path.join(ROOT, 'mods', 'VCCC-Minimap')   # ships with the minimap now, so every arrow always looks the same
 SS = 4   # supersampling per axis, then box-filtered down: cheap antialiasing for the shapes
 
 
@@ -117,6 +117,32 @@ def draw_chevron(size):
     fill = chev < 0
     rgb[fill] = (white * (1 - t) + silver * t)[fill]
     a = (chev < 0.016).astype(float)                 # hairline black edge + fill
+    return finish(rgb, a, size)
+
+
+def draw_chevron3d(size):
+    """The chevron with a bit of depth: lit left face, shaded right face, a bright spine down the middle, hairline
+    black edge and a soft shadow down-right, all inside the cell. The game multiplies it by the tint, so every
+    colour (white you, violet group, amber convoy, black strangers) gets the same shading."""
+    n = size * SS
+    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
+    pts = [(0.5, 0.10), (0.78, 0.80), (0.69, 0.86), (0.5, 0.40), (0.31, 0.86), (0.22, 0.80)]
+    chev = sd_polygon(x, y, pts)
+    shadow = sd_polygon(x - 0.025, y - 0.04, pts)
+    rgb = np.zeros((n, n, 3))
+    a = np.zeros((n, n))
+    sh = np.clip(1 - np.maximum(shadow, 0) / 0.035, 0, 1) * 0.45          # soft edge
+    a = np.maximum(a, sh)
+    edge = chev < 0.014
+    a[edge] = 1.0                                                         # body + hairline edge (black)
+    body = chev < 0
+    left = x < 0.5
+    lit, shade = 255.0, 150.0
+    t = np.clip((y - 0.10) / 0.76, 0, 1)                                  # a touch darker toward the tail
+    rgb[body & left] = (lit - 25 * t[body & left])[:, None]
+    rgb[body & ~left] = (shade - 25 * t[body & ~left])[:, None]
+    spine = body & (np.abs(x - 0.5) < 0.012) & (y < 0.42)
+    rgb[spine] = 255.0
     return finish(rgb, a, size)
 
 
@@ -198,8 +224,8 @@ def splice(sheet, cell, size):
 
 def main():
     prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
-    shape = sys.argv[sys.argv.index('--shape') + 1] if '--shape' in sys.argv else 'chevron'
-    drawer = {'chevron': draw_chevron, 'dart': draw_dart, 'arrow': draw_arrow, 'car': draw}[shape]
+    shape = sys.argv[sys.argv.index('--shape') + 1] if '--shape' in sys.argv else 'chevron3d'
+    drawer = {'chevron3d': draw_chevron3d, 'chevron': draw_chevron, 'dart': draw_dart, 'arrow': draw_arrow, 'car': draw}[shape]
     for zpath, rel, size in SHEETS:
         stock = zipfile.ZipFile(zpath).read(ENTRY)
         if '--colour' not in sys.argv:
