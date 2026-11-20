@@ -1,63 +1,75 @@
 {
-  "_help": "Loadouts for Install-Mods.cmd (P = pick one, K = known-good). mods: names, or * for every regular mod (what A installs). except: names, or @dll for every mod that ships code. A profile that names a mod's base keeps whichever version of it you have installed (e.g. NorthUp); naming the variant switches to it.",
-  "profiles": [
-    {
-      "name": "test-1-bare",
-      "summary": "TEST LADDER 1/5. Bare minimum: the monochrome menus (Silver), the minimap and your arrow. No DLLs, no audio. Start here.",
-      "mods": ["VCCC-DarkMode-Silver", "VCCC-Minimap", "VCCC-CarArrow"]
-    },
-    {
-      "name": "test-2-core",
-      "summary": "TEST LADDER 2/5. Bare + the HUD and look: skill feed, name tags, no vignette, sunsets, silver loading logo.",
-      "mods": ["VCCC-DarkMode-Silver", "VCCC-Minimap", "VCCC-CarArrow", "VCCC-SkillHUD", "VCCC-NameTags", "NoVignette", "RosySunsets", "VCCC-LoadingLogo-Silver"]
-    },
-    {
-      "name": "test-3-qol",
-      "summary": "TEST LADDER 3/5. Core + quality of life: fast boot (DLL), quiet start, welcome video, loading screens, splash.",
-      "mods": ["VCCC-DarkMode-Silver", "VCCC-Minimap", "VCCC-CarArrow", "VCCC-SkillHUD", "VCCC-NameTags", "NoVignette", "RosySunsets", "VCCC-LoadingLogo-Silver", "FastStartup", "SilentStartMenu", "VCCC-StartScreenVideo", "VCCC-LoadingScreens", "VCCC-Splash"]
-    },
-    {
-      "name": "test-4-full",
-      "summary": "TEST LADDER 4/5. Full suite, everything confirmed: QoL + car audio (DLL loader) + Atmosphere. Offline.",
-      "mods": ["VCCC-DarkMode-Silver", "VCCC-Minimap", "VCCC-CarArrow", "VCCC-SkillHUD", "VCCC-NameTags", "NoVignette", "RosySunsets", "VCCC-LoadingLogo-Silver", "FastStartup", "SilentStartMenu", "VCCC-StartScreenVideo", "VCCC-LoadingScreens", "VCCC-Splash", "Revolusound", "AtmosphereMax"]
-    },
-    {
-      "name": "test-5-experimental",
-      "summary": "TEST LADDER 5/5. Full suite with the untried options swapped in: Glass pause menu, CarSprite minimap, QuickMenus.",
-      "mods": ["VCCC-CarArrow", "VCCC-SkillHUD", "VCCC-NameTags", "NoVignette", "RosySunsets", "VCCC-LoadingLogo-Silver", "FastStartup", "SilentStartMenu", "VCCC-StartScreenVideo", "VCCC-LoadingScreens", "VCCC-Splash", "Revolusound", "AtmosphereMax", "VCCC-DarkMode-Glass", "VCCC-Minimap-CarSprite", "VCCC-QuickMenus"]
-    },
-    {
-      "name": "everything",
-      "summary": "Every regular mod, DLL ones included. Offline only (two of them ship code).",
-      "mods": ["*"]
-    },
-    {
-      "name": "online",
-      "summary": "Everything that's fine online: all the visual/UI/audio file mods, no code DLLs.",
-      "mods": ["*"],
-      "except": ["@dll"]
-    },
-    {
-      "name": "performance",
-      "summary": "Online set with the Lite atmosphere option instead of the full one (keeps the look, drops the FPS hogs).",
-      "mods": ["*", "AtmosphereMax-Lite"],
-      "except": ["@dll"]
-    },
-    {
-      "name": "silver",
-      "summary": "Everything, monochrome: silver accents on black glass (DarkMode, minimap, loading logo). Offline (DLLs included).",
-      "mods": ["*", "VCCC-DarkMode-Silver", "VCCC-Minimap-Silver", "VCCC-LoadingLogo-Silver"]
-    },
-    {
-      "name": "known-good",
-      "summary": "The set that ran crash-free on 2026-11-15 (current builds of each). Back to safe in one key.",
-      "mods": ["VCCC-DarkMode", "VCCC-Minimap", "AtmosphereMax", "RosySunsets", "NoVignette", "FastStartup",
-               "SilentStartMenu", "VCCC-StartScreenVideo", "VCCC-LoadingScreens", "VCCC-LoadingLogo"]
-    },
-    {
-      "name": "vanilla",
-      "summary": "Nothing installed: every original file back (same as U).",
-      "mods": []
-    }
-  ]
+ "_help": "Loadouts for Install-Mods.cmd (P = pick one, K = known-good). mods: names, or * for every regular mod (what A installs). except: names, or @dll for every mod that ships code. A profile that names a mod's base keeps whichever version of it you have installed (e.g. NorthUp); naming the variant switches to it.",
+ "profiles": [
+  {
+   "name": "best",
+   "exact": true,
+   "summary": "Best to run, fine online: everything confirmed in game (Glass + chase menus, standard minimap, car arrow, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, Atmosphere Lite, no vignette, sunsets, splash). No DLLs, no untested extras.",
+   "mods": [
+    "VCCC-DarkMode-GlassArt-Chase",
+    "VCCC-Minimap",
+    "VCCC-CarArrow",
+    "VCCC-NameTags",
+    "VCCC-SkillHUD",
+    "VCCC-Speedo-Minimal",
+    "VCCC-LoadingScreens",
+    "VCCC-LoadingLogo",
+    "VCCC-StartScreenVideo-NowPlaying",
+    "VCCC-MenuMusic-Opana",
+    "AtmosphereMax-Lite",
+    "NoVignette",
+    "RosySunsets",
+    "VCCC-Splash"
+   ]
+  },
+  {
+   "name": "everything",
+   "summary": "Every regular mod, DLL ones included. Offline only (two of them ship code).",
+   "mods": [
+    "*"
+   ]
+  },
+  {
+   "name": "online",
+   "summary": "Everything that's fine online: all the visual/UI/audio file mods, no code DLLs.",
+   "mods": [
+    "*"
+   ],
+   "except": [
+    "@dll"
+   ]
+  },
+  {
+   "name": "performance",
+   "summary": "Online set with the Lite atmosphere option instead of the full one (keeps the look, drops the FPS hogs).",
+   "mods": [
+    "*",
+    "AtmosphereMax-Lite"
+   ],
+   "except": [
+    "@dll"
+   ]
+  },
+  {
+   "name": "known-good",
+   "summary": "The set that ran crash-free on 2026-11-15 (current builds of each). Back to safe in one key.",
+   "mods": [
+    "VCCC-DarkMode",
+    "VCCC-Minimap",
+    "AtmosphereMax",
+    "RosySunsets",
+    "NoVignette",
+    "FastStartup",
+    "SilentStartMenu",
+    "VCCC-StartScreenVideo",
+    "VCCC-LoadingScreens",
+    "VCCC-LoadingLogo"
+   ]
+  },
+  {
+   "name": "vanilla",
+   "summary": "Nothing installed: every original file back (same as U).",
+   "mods": []
+  }
+ ]
 }
