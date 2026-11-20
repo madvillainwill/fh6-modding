@@ -126,6 +126,17 @@ def table(right, bottom, scale):
             f'{I}        <local:FZMaterial Height="36" Width="63" HorizontalAlignment="Center" VerticalAlignment="Top" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringIndicator.png" Color="#FFFFFFFF"/>\n'
             f'{I}    </Grid>\n'
             f'{I}</Grid>\n'
+            + rule
+            + single('GEAR', 'Gear')
+            # the telemetry page only has wheel speeds; the front-left one reads as the car's speed (it doesn't spin up in a drift)
+            + (f'{I}<Grid Width="{WIDTH}" Height="24">\n'
+               f'{I}    <local:FZTextBlock Text="SPEED" {head} HorizontalAlignment="Left"/>\n'
+               f'{I}    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">\n'
+               f'{I}        <local:FastTextBlock Text="{{Binding TireFrontLeft.Speed}}" {val}/>\n'
+               f'{I}        <local:FastTextBlock Text="{{Binding TireFrontLeft.SpeedUnit}}" {val} Margin="6,0,0,0"/>\n'
+               f'{I}    </StackPanel>\n'
+               f'{I}</Grid>\n')
+            + single('RPM', 'RPM')
             + rule + section('TYRES')
             + pair('FRONT', 'TireFrontLeft.Temperature', 'TireFrontRight.Temperature')
             + pair('REAR', 'TireRearLeft.Temperature', 'TireRearRight.Temperature')
@@ -180,7 +191,7 @@ def main():
     # edge at 3840x1600, the same gap the map keeps on the left. On a 16:9 screen there's no band: use --right -78.
     ap.add_argument('--right', type=int, default=-414, help='right margin from the page grid (the grid keeps 82; the 21:9 band adds 336)')
     ap.add_argument('--bottom', type=int, default=120, help='units above the page grid bottom (the grid keeps 132; the speedo is under it)')
-    ap.add_argument('--scale', type=float, default=1.25, help='table size')
+    ap.add_argument('--scale', type=float, default=1.5625, help='table size (1.25 + 25%%, 2026-11-19)')
     a = ap.parse_args()
     raw = open(P, 'rb').read()
     bom = raw.startswith(b'\xef\xbb\xbf')
