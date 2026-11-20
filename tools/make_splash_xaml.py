@@ -9,8 +9,9 @@ bottom-right it sat on top of the video's neon badge).
 Built from the VCCC-Minimap UI.zip copy (that one already has the full-window
 video), so rebuild after a minimap rebuild.
 
-Optional Now Playing card (--now-playing "Artist - Title", VCCC-StartScreenVideo-NowPlaying): top-left, slides in a
-second after the start screen loads and stays there until you press Continue. The installer bakes it for whichever
+Optional Now Playing card (--now-playing "Artist - Title", VCCC-StartScreenVideo-NowPlaying): bottom-right, sitting
+right above the bunny badge in the video's corner (she's baked into the video, so the card can't tuck behind her), slides
+in a second after the start screen loads and stays there until you press Continue. The installer bakes it for whichever
 menu song is installed (scripts/Mod-Menu.ps1, Update-NowPlaying); no song or a title without " - " = no card, and
 the file comes out exactly like the plain StartScreenVideo one.
 
@@ -67,7 +68,7 @@ def build(t, a):
                   f'                               Margin="0,0,0,{a.margin}" />\n')
     if a.now_playing and ' - ' in a.now_playing:
         artist, title = a.now_playing.split(' - ', 1)
-        extra += now_playing(artist.strip(), title.strip(), a.margin)
+        extra += now_playing(artist.strip(), title.strip())
     return t.replace(LAYOUT_END, LAYOUT_END + extra)
 
 
@@ -77,7 +78,11 @@ def xml_text(s):
     return ''.join(c if ord(c) < 128 else f'&#x{ord(c):04X};' for c in s)
 
 
-def now_playing(artist, title, margin):
+CARD_RIGHT = 12     # screen units (~1.48 px at 1600p): lined up with the badge's right edge
+CARD_BOTTOM = 128   # clear of the badge: it's ~166 px tall plus her ears, about 115 units at 1600p
+
+
+def now_playing(artist, title):
     I = ' ' * 12
 
     def keys(prop, start, end):
@@ -86,16 +91,16 @@ def now_playing(artist, title, margin):
                 f'{I}                            <DiscreteDoubleKeyFrame KeyTime="0:0:01.00" Value="{start}"/>\n'
                 f'{I}                            <LinearDoubleKeyFrame KeyTime="0:0:01.40" Value="{end}"/>\n'
                 f'{I}                        </DoubleAnimationUsingKeyFrames>\n')
-    return (f'{I}<!-- vibecheck: now playing (the menu song), slides in a second after the screen loads and stays -->\n'
-            f'{I}<Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{margin:g},{margin:g},0,0" IsHitTestVisible="False" Opacity="0">\n'
-            f'{I}    <Grid.RenderTransform><TranslateTransform X="-30"/></Grid.RenderTransform>\n'
+    return (f'{I}<!-- vibecheck: now playing (the menu song), above the corner badge, slides in a second after the screen loads and stays -->\n'
+            f'{I}<Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,{CARD_RIGHT:g},{CARD_BOTTOM:g}" IsHitTestVisible="False" Opacity="0">\n'
+            f'{I}    <Grid.RenderTransform><TranslateTransform X="30"/></Grid.RenderTransform>\n'
             f'{I}    <Grid.Style>\n'
             f'{I}        <Style TargetType="{{x:Type Grid}}">\n'
             f'{I}            <Style.Triggers>\n'
             f'{I}                <EventTrigger RoutedEvent="FrameworkElement.Loaded">\n'
             f'{I}                    <local:BeginUIStoryboard>\n'
             f'{I}                        <local:UIStoryboard>\n'
-            + keys('Opacity', 0, 1) + keys('(UIElement.RenderTransform).(TranslateTransform.X)', -30, 0) +
+            + keys('Opacity', 0, 1) + keys('(UIElement.RenderTransform).(TranslateTransform.X)', 30, 0) +
             f'{I}                        </local:UIStoryboard>\n'
             f'{I}                    </local:BeginUIStoryboard>\n'
             f'{I}                </EventTrigger>\n'
@@ -103,11 +108,11 @@ def now_playing(artist, title, margin):
             f'{I}        </Style>\n'
             f'{I}    </Grid.Style>\n'
             f'{I}    <local:FZMaterial Color="#B3000000"/>\n'
-            f'{I}    <local:FZMaterial HorizontalAlignment="Left" Width="3" Color="#FFFFFFFF"/>\n'
-            f'{I}    <StackPanel Margin="18,12,22,14">\n'
-            f'{I}        <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#B3FFFFFF"/>\n'
-            f'{I}        <local:FZTextBlock Text="{xml_text(title)}" FontFamily="Horizon_A" CapHeight="22" Color="#FFFFFFFF" Margin="0,10,0,0"/>\n'
-            f'{I}        <local:FZTextBlock Text="{xml_text(artist)}" FontFamily="Horizon_A" CapHeight="13" TrackingAdjust="0.08" Color="#CCFFFFFF" Margin="0,8,0,0"/>\n'
+            f'{I}    <local:FZMaterial HorizontalAlignment="Right" Width="3" Color="#FFFFFFFF"/>\n'
+            f'{I}    <StackPanel Margin="22,12,18,14">\n'
+            f'{I}        <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#B3FFFFFF" HorizontalAlignment="Right"/>\n'
+            f'{I}        <local:FZTextBlock Text="{xml_text(title)}" FontFamily="Horizon_A" CapHeight="22" Color="#FFFFFFFF" HorizontalAlignment="Right" Margin="0,10,0,0"/>\n'
+            f'{I}        <local:FZTextBlock Text="{xml_text(artist)}" FontFamily="Horizon_A" CapHeight="13" TrackingAdjust="0.08" Color="#CCFFFFFF" HorizontalAlignment="Right" Margin="0,8,0,0"/>\n'
             f'{I}    </StackPanel>\n'
             f'{I}</Grid>\n')
 

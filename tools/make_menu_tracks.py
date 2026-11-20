@@ -27,6 +27,7 @@ BANK = os.path.join('media', 'audio', 'fmodbanks', 'GLB_RadioPressStart.assets.b
 
 PRETTY = {'evilfantasy': 'EvilFantasy', 'deadbat': 'DeadBat'}   # word breaks the file names don't have
 FADE_IN = 3.0   # seconds: the songs ease in instead of starting cold
+GAIN = 0.5      # half the level we had: full-volume menu songs drowned everything out
 
 
 def nice(stem):
@@ -66,7 +67,7 @@ def main():
         mod = os.path.join(ROOT, 'mods', f'VCCC-MenuMusic-{name}')
         out = os.path.join(mod, BANK)
         os.makedirs(os.path.dirname(out), exist_ok=True)
-        subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'make_menu_bank.py'), VANILLA, wav, out, '--fade-in', str(FADE_IN)], check=True)
+        subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'make_menu_bank.py'), VANILLA, wav, out, '--fade-in', str(FADE_IN), '--gain', str(GAIN)], check=True)
         meta = os.path.join(mod, 'mod.json')
         if not os.path.exists(meta):
             json.dump({'order': 80, 'variantOf': 'SilentStartMenu', 'title': f'VCCC-MenuMusic-{name}',

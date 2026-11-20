@@ -45,6 +45,7 @@ def main():
     ap.add_argument('--rms', type=float, default=-15.0)
     ap.add_argument('--loops', type=int, default=2)
     ap.add_argument('--fade-in', type=float, default=0.0, help='seconds of fade-in at the very start (equal-power curve)')
+    ap.add_argument('--gain', type=float, default=1.0, help='extra level after the loudness match (0.5 = half, -6 dB)')
     a = ap.parse_args()
     v = open(a.vanilla, 'rb').read()
     if v[:4] != b'RIFF' or v[8:12] != b'FEV ' or v[SND_HDR:SND_HDR + 4] != b'SND ' or v[SND_HDR + 8 + FSB_PAD:SND_HDR + 12 + FSB_PAD] != b'FSB5':
@@ -58,6 +59,7 @@ def main():
     x *= 10 ** (a.rms / 20) / np.sqrt(np.mean(x ** 2))
     if np.max(np.abs(x)) > 0.98:
         x *= 0.98 / np.max(np.abs(x))
+    x *= a.gain
     x = np.tile(x, (a.loops, 1))
     if a.fade_in > 0:
         # only the very start of the sample: FMOD loops the whole thing, so it only fades in again
@@ -73,7 +75,7 @@ def main():
         out += b'\0'
     struct.pack_into('<I', out, 4, len(out) - 8)
     open(a.out, 'wb').write(out)
-    print(f'wrote {a.out}: {len(out):,} bytes, {x.shape[0] / 48000:.2f} s PCM16 stereo at {a.rms} dBFS RMS')
+    print(f'wrote {a.out}: {len(out):,} bytes, {x.shape[0] / 48000:.2f} s PCM16 stereo at {20 * np.log10(np.sqrt(np.mean(x ** 2))):.1f} dBFS RMS')
 
 
 if __name__ == '__main__':
