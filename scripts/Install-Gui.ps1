@@ -265,8 +265,8 @@ $xaml = @'
 '@
 
 $win = [Windows.Markup.XamlReader]::Parse($xaml)
-# never taller or wider than the screen it opens on (minus the taskbar): small or scaled screens used to push
-# the buttons off the bottom. The window resizes, and the list and the log share whatever room there is.
+# never taller or wider than the screen it opens on (minus the taskbar), or small or scaled screens push the
+# buttons off the bottom. The window resizes, and the list and the log share whatever room there is.
 $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
@@ -404,7 +404,7 @@ function Update-Buttons {
     $ui.BtnApply.IsEnabled = ($n -gt 0) -and -not $running -and -not $S.Child
     $ui.BtnFix.IsEnabled = ($broken -gt 0) -and -not $running -and -not $S.Child
     $ui.BtnRemoveAll.IsEnabled = -not $running -and -not $S.Child -and [bool]@($S.Data.mods | Where-Object { $_.state -ne 'available' }).Count
-    $ui.BtnTheme.Visibility = 'Collapsed'   # the theme is a choice in the loading screens row now
+    $ui.BtnTheme.Visibility = 'Collapsed'   # the theme gets picked in the loading screens row instead
     foreach ($e in $ui.Sections.Children) {
         if ($e.Tag -is [hashtable]) { $e.Tag.Label.Text = T 'gui_on_count' @($e.Tag.Groups | Where-Object { $S.Sel[$_] }).Count }
     }
