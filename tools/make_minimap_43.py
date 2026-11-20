@@ -781,8 +781,8 @@ ICON_FILES = ['MapIncludeHUDAnchoredItems', 'MapIncludeHudPlaygroundGames', 'Map
               'MapIncludeMainCampaign', 'MapIncludeMainGenericTags', 'MapIncludeMainRewardBoards', 'MapIncludeMiscActivations',
               'MapIncludeRoutes', 'MapIncludeTreasureHunt']     # not MapIncludeHudVehicles: the player arrows keep their own looks
 ROUTE_LINE = (6, 4)        # route line width (stock 13, and 7 on the expansion map): much less chunky
-ROUTE_COLOURS = {'color_group_route': 'r="216" g="220" b="225" a="128"',    # group route silver, 50% (stock green)
-                 'color_player_route': 'r="255" g="43" b="214" a="128"'}    # your route hot pink, 50% (stock red)
+ROUTE_COLOURS = {'color_group_route': 'r="155" g="77" b="255" a="128"',    # group route purple, 50% (stock green)
+                 'color_player_route': 'r="201" g="166" b="255" a="128"'}    # your route light purple, 50% (stock red)
 
 
 def _fade_icons(t):

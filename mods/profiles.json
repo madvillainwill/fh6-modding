@@ -4,7 +4,7 @@
   {
    "name": "best",
    "exact": true,
-   "summary": "Best to run, fine online: everything confirmed in game (Glass + chase menus, standard minimap, car arrow, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, Atmosphere Lite, no vignette, sunsets, splash). No DLLs, no untested extras.",
+   "summary": "Best to run: everything confirmed in game (Glass + chase menus, standard minimap, car arrow, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, Atmosphere Lite, no vignette, sunsets, splash, fast boot, car audio). No untested extras.",
    "mods": [
     "VCCC-DarkMode-GlassArt-Chase",
     "VCCC-Minimap",
@@ -19,7 +19,9 @@
     "AtmosphereMax-Lite",
     "NoVignette",
     "RosySunsets",
-    "VCCC-Splash"
+    "VCCC-Splash",
+    "FastStartup",
+    "Revolusound"
    ]
   },
   {
