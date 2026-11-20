@@ -91,7 +91,7 @@
                 <Grid.Style><Style TargetType="Grid"><Setter Property="Opacity" Value="1"/><Style.Triggers><DataTrigger Binding="{Binding DataContext.AreHeadlightsOn, ElementName=VCCC_Speedo}" Value="True"><Setter Property="Opacity" Value="0.7"/></DataTrigger></Style.Triggers></Style></Grid.Style> <!-- VCCC layout: night dim -->
 
                 <!-- HUD Controls -->
-                <local:HUDActivationControl x:Name="HUDStatusActivation" HUDData.Type="HUDStatusActivation" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,7,7,0"/>
+                <local:HUDActivationControl x:Name="HUDStatusActivation" HUDData.Type="HUDStatusActivation" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,58,7,0"/>
 
                 <!--Always On-->
                 <local:HUDRadioControl HUDData.Type="HUDStatusRadio" />

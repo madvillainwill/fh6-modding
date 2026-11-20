@@ -959,24 +959,27 @@ def link_flow(t):
     return t
 
 
-REGION_TOP = (70, 100)   # region pop-up under the GPS chip; drops a row when the route distance chip is up
+REGION_TOP = (70, 100)   # region chip under the GPS chip; drops a row when the route distance chip is up
 
 
 def region_under_gps(t):
-    """The game's region-entered name (and our NOW ENTERING strip) used to sit across the top of the map, right over
-    the GPS chips. Now it's one left-aligned chip in the navi stack, under the GPS chip (under the distance chip
-    while a route is set). Same fade and timing as the game's own pop-up."""
+    """The game's region name used to pop up across the top of the map, right over the GPS chips. Now it's a chip in
+    the navi stack under the GPS chip (under the distance chip while a route is set) that stays up for as long as the
+    game keeps the name filled in, and only shows once there is one. The pink edge flashes when you cross into a
+    new region (same timing as the game's pop-up). The game's own pop-up text is still there, just invisible: its
+    animation is what tells the game the pop-up has finished. If the game clears the name after the pop-up, the chip
+    simply goes away again, same as before."""
     t = _once(t, '''            <Style x:Key="VCCC_Style_RegionStrip" TargetType="{x:Type Grid}">
-                <Setter Property="Opacity" Value="0"/>
-                <Style.Triggers>
-''', f'''            <Style x:Key="VCCC_Style_RegionStrip" TargetType="{{x:Type Grid}}">
-                <Setter Property="Opacity" Value="0"/>
+''', f'''            <Style x:Key="VCCC_Style_RegionChip" TargetType="{{x:Type Grid}}">
                 <Setter Property="Margin" Value="14,{REGION_TOP[0]},0,0"/>
                 <Style.Triggers>
                     <DataTrigger Binding="{{Binding CanShowDestination}}" Value="True"> <!-- route set: under the distance chip -->
                         <Setter Property="Margin" Value="14,{REGION_TOP[1]},0,0"/>
                     </DataTrigger>
-''', 'region strip margin')
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="VCCC_Style_RegionStrip" TargetType="{{x:Type Grid}}">
+''', 'region chip style')
     old = '''                <!-- VCCC 39: NOW ENTERING strip behind the region name -->
                 <Grid Style="{StaticResource VCCC_Style_RegionStrip}" Grid.Column="0" Grid.Row="1" VerticalAlignment="Top" Height="58" Margin="6,34,6,0" IsHitTestVisible="False">
                     <local:FZMaterial Preset="{StaticResource VCCC_Preset_Square}" Color="#EB000000"/>
@@ -993,21 +996,26 @@ def region_under_gps(t):
                                    Grid.Column="0"
                                    Grid.Row="1"/>
 '''
-    new = '''                <!-- region pop-up: a chip in the navi stack, under the GPS chip -->
-                <Grid Style="{StaticResource VCCC_Style_RegionStrip}" Grid.Column="0" Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"
+    new = '''                <!-- region chip in the navi stack, under the GPS chip: up whenever the game has a region name, pink edge flash on a new region -->
+                <Grid Style="{StaticResource VCCC_Style_RegionChip}" Grid.Column="0" Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"
                       Visibility="{Binding IsMapVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
-                    <local:FZMaterial Preset="{StaticResource VCCC_Preset_Square}" Color="#EB000000" Margin="-7,-5,-7,-6"/>
-                    <local:FZMaterial Color="#FFFF2BD6" HorizontalAlignment="Left" Width="3" Margin="-7,-5,0,-6"/>
-                    <StackPanel HorizontalAlignment="Left">
-                        <local:FZTextBlock Text="NOW ENTERING" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.34" Color="#FFFF2BD6" HorizontalAlignment="Left"/>
-                        <local:FZTextBlock x:Name="RegionEnteredText"
-                                           Style="{StaticResource A_Style_FZTextBlock_RegionEntered}"
-                                           Effect="{StaticResource A_DropShadowEffect_StatusHud}"
-                                           HorizontalAlignment="Left"
-                                           TextAlignment="Left"
-                                           MaxWidth="300"
-                                           Margin="0,7,0,0"/>
-                    </StackPanel>
+                    <Grid Visibility="{Binding EnteredRegionName, Converter={StaticResource A_StringVisConverter}}">
+                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_Square}" Color="#EB000000" Margin="-7,-5,-7,-6"/>
+                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_StrokeSquare2}" Color="#59FFFFFF" Margin="-7,-5,-7,-6"/>
+                        <Grid Style="{StaticResource VCCC_Style_RegionStrip}" HorizontalAlignment="Left" Width="3" Margin="-7,-5,0,-6">
+                            <local:FZMaterial Color="#FFFF2BD6"/>
+                        </Grid>
+                        <StackPanel HorizontalAlignment="Left">
+                            <local:FZTextBlock Text="REGION" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.34" Color="#B3FFFFFF" HorizontalAlignment="Left"/>
+                            <local:FZTextBlock Text="{Binding EnteredRegionName}" FontFamily="Horizon_A" CapHeight="13" TrackingAdjust="0.08" Color="#FFFFFFFF"
+                                               Effect="{StaticResource A_DropShadowEffect_StatusHud}" HorizontalAlignment="Left" TextAlignment="Left"
+                                               TextWrapping="Wrap" MaxWidth="300" Margin="0,7,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <!-- the game's own pop-up text, kept but unseen: its animation tells the game the pop-up is done -->
+                    <Grid Opacity="0">
+                        <local:FZTextBlock x:Name="RegionEnteredText" Style="{StaticResource A_Style_FZTextBlock_RegionEntered}"/>
+                    </Grid>
                 </Grid>
 '''
     return _once(t, old, new, 'region chip')
