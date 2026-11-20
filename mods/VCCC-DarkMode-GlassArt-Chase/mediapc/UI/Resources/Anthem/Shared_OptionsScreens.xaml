@@ -416,7 +416,7 @@
     <DataTemplate DataType="{Type OptionsMenuHeaderOption}">
         <Grid>
             <FZMaterial x:Name="HeaderBackground"
-                Color="#CC000000"
+                Color="#99000000"
                 Preset="{FZMaterialPresetGlassRoundtangle CornerRadius=2, BlurAmount=Medium}" />
             <local:FZTextBlock x:Name="HeaderText"
                 Text="{Binding Title}"

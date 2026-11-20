@@ -3580,12 +3580,12 @@
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0" />
                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0" />
-                            <LinearDoubleKeyFrame KeyTime="0:0:00.10" Value="1" />
+                            <LinearDoubleKeyFrame KeyTime="0:0:00.06" Value="1" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="1" />
-                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.55" Value="1" />
-                            <LinearDoubleKeyFrame KeyTime="0:0:00.85" Value="0" />
+                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.32" Value="1" />
+                            <LinearDoubleKeyFrame KeyTime="0:0:00.54" Value="0" />
                         </DoubleAnimationUsingKeyFrames>
                     </UIStoryboard></BeginUIStoryboard>
                 </DataTrigger.EnterActions>
@@ -3605,13 +3605,13 @@
                     <BeginUIStoryboard x:Name="VCCC_Style_TileChaseRight_Run"><UIStoryboard>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)">
                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0" />
-                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.10" Value="0" />
-                            <LinearDoubleKeyFrame KeyTime="0:0:00.20" Value="1" />
+                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.06" Value="0" />
+                            <LinearDoubleKeyFrame KeyTime="0:0:00.12" Value="1" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="1" />
-                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.55" Value="1" />
-                            <LinearDoubleKeyFrame KeyTime="0:0:00.85" Value="0" />
+                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.32" Value="1" />
+                            <LinearDoubleKeyFrame KeyTime="0:0:00.54" Value="0" />
                         </DoubleAnimationUsingKeyFrames>
                     </UIStoryboard></BeginUIStoryboard>
                 </DataTrigger.EnterActions>
@@ -3631,13 +3631,13 @@
                     <BeginUIStoryboard x:Name="VCCC_Style_TileChaseBottom_Run"><UIStoryboard>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0" />
-                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.20" Value="0" />
-                            <LinearDoubleKeyFrame KeyTime="0:0:00.30" Value="1" />
+                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.12" Value="0" />
+                            <LinearDoubleKeyFrame KeyTime="0:0:00.18" Value="1" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="1" />
-                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.55" Value="1" />
-                            <LinearDoubleKeyFrame KeyTime="0:0:00.85" Value="0" />
+                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.32" Value="1" />
+                            <LinearDoubleKeyFrame KeyTime="0:0:00.54" Value="0" />
                         </DoubleAnimationUsingKeyFrames>
                     </UIStoryboard></BeginUIStoryboard>
                 </DataTrigger.EnterActions>
@@ -3657,13 +3657,13 @@
                     <BeginUIStoryboard x:Name="VCCC_Style_TileChaseLeft_Run"><UIStoryboard>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)">
                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0" />
-                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.30" Value="0" />
-                            <LinearDoubleKeyFrame KeyTime="0:0:00.40" Value="1" />
+                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.18" Value="0" />
+                            <LinearDoubleKeyFrame KeyTime="0:0:00.24" Value="1" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="1" />
-                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.55" Value="1" />
-                            <LinearDoubleKeyFrame KeyTime="0:0:00.85" Value="0" />
+                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.32" Value="1" />
+                            <LinearDoubleKeyFrame KeyTime="0:0:00.54" Value="0" />
                         </DoubleAnimationUsingKeyFrames>
                     </UIStoryboard></BeginUIStoryboard>
                 </DataTrigger.EnterActions>
@@ -3682,8 +3682,8 @@
                     <BeginUIStoryboard x:Name="VCCC_Style_TileChaseSettle_Run"><UIStoryboard>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                             <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0" />
-                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.55" Value="0" />
-                            <LinearDoubleKeyFrame KeyTime="0:0:00.85" Value="1" />
+                            <DiscreteDoubleKeyFrame KeyTime="0:0:00.32" Value="0" />
+                            <LinearDoubleKeyFrame KeyTime="0:0:00.54" Value="1" />
                         </DoubleAnimationUsingKeyFrames>
                     </UIStoryboard></BeginUIStoryboard>
                 </DataTrigger.EnterActions>
@@ -4435,13 +4435,14 @@
 
     <!-- VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile) -->
     <!-- VCCC-DarkMode-Glass: frosted dark glass instead of a flat black layer -->
+    <!-- VCCC-DarkMode-Glass: heavy black tint, the tile art faintly through it -->
     <Style x:Key="VCCC_Style_TileDim" TargetType="{Type FZMaterial}">
         <Setter Property="Preset" Value="{GlassRoundtangle CornerRadius=8, BlurAmount=Medium}" />
-        <Setter Property="Color" Value="#8C000000" />
+        <Setter Property="Color" Value="#A8000000" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=FZButton}, FallbackValue=False}" Value="True">
-                <Setter Property="Color" Value="#66000000" />
+                <Setter Property="Color" Value="#7A000000" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

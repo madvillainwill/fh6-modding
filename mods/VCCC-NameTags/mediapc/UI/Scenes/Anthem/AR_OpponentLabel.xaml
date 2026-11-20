@@ -482,11 +482,18 @@
                         </Grid>
                     </local:FZMaterial>
 
-                    <local:FZMaterial VerticalAlignment="Bottom"
-                                      Width="164"
-                                      Height="164"
-                                      Margin="0,0,0,-80"
-                                      ImageSource="/ForzaUI;component/Textures/Anthem/Icons/Spatial/Driverlabel/Arrow.png" />
+                    <local:FZMaterial VerticalAlignment="Bottom" Width="110" Height="110" Margin="0,0,0,-73.4"
+                                      ImageSource="/ForzaUI;component/Textures/Anthem/Icons/Spatial/Driverlabel/Arrow.png"> <!-- VCCC-NameTags: smaller, grey / purple -->
+                        <local:FZMaterial.Style>
+                            <Style TargetType="{x:Type local:FZMaterial}">
+                                <Setter Property="Color" Value="#FFC4C8CE"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsInConvoy}" Value="True"><Setter Property="Color" Value="#FFC9A6FF"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding IsFriend}" Value="True"><Setter Property="Color" Value="#FFC9A6FF"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </local:FZMaterial.Style>
+                    </local:FZMaterial>
                 </Grid>
 
             </Decorator>

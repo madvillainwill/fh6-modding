@@ -4303,13 +4303,14 @@
 
     <!-- VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile) -->
     <!-- VCCC-DarkMode-Glass: frosted dark glass instead of a flat black layer -->
+    <!-- VCCC-DarkMode-Glass: heavy black tint, the tile art faintly through it -->
     <Style x:Key="VCCC_Style_TileDim" TargetType="{Type FZMaterial}">
         <Setter Property="Preset" Value="{GlassRoundtangle CornerRadius=8, BlurAmount=Medium}" />
-        <Setter Property="Color" Value="#8C000000" />
+        <Setter Property="Color" Value="#A8000000" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=FZButton}, FallbackValue=False}" Value="True">
-                <Setter Property="Color" Value="#66000000" />
+                <Setter Property="Color" Value="#7A000000" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

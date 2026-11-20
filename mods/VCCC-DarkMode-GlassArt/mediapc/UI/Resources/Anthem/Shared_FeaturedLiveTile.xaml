@@ -130,13 +130,14 @@
 
     <!-- VCCC-DarkMode-Dim: dark layers and white text for the featured live tiles -->
     <!-- VCCC-DarkMode-Glass: frosted dark glass instead of a flat black layer -->
+    <!-- VCCC-DarkMode-Glass: heavy black tint, the tile art faintly through it -->
     <Style x:Key="VCCC_Style_FeaturedDim" TargetType="{Type FZMaterial}">
         <Setter Property="Preset" Value="{GlassRoundtangle CornerRadius=8, BlurAmount=Medium}" />
-        <Setter Property="Color" Value="#8C000000" />
+        <Setter Property="Color" Value="#A8000000" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=FZButton}, FallbackValue=False}" Value="True">
-                <Setter Property="Color" Value="#66000000" />
+                <Setter Property="Color" Value="#7A000000" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -151,13 +152,14 @@
     </Style>
     <!-- square, like the featured items' pictures and title strip -->
     <!-- VCCC-DarkMode-Glass: frosted dark glass instead of a flat black layer -->
+    <!-- VCCC-DarkMode-Glass: heavy black tint, the tile art faintly through it -->
     <Style x:Key="VCCC_Style_FeaturedItemDim" TargetType="{x:Type local:FZMaterial}">
         <Setter Property="Preset" Value="{GlassRoundtangle CornerRadius=0, BlurAmount=Medium}" />
-        <Setter Property="Color" Value="#8C000000" />
+        <Setter Property="Color" Value="#A8000000" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType={x:Type local:FZButton}}, FallbackValue=False}" Value="True">
-                <Setter Property="Color" Value="#66000000" />
+                <Setter Property="Color" Value="#7A000000" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

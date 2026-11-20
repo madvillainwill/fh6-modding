@@ -36,6 +36,9 @@ BOX_FILL = '#2E000000'  # box style: nearly clear dark fill
 BOX_EDGE = 4           # box style: black edge, label units (x0.64 on screen)
 OUTLINE = 2.5     # name outline thickness, label units (x0.64 on screen)
 ARROW_TIP = -60   # roughly where the stock pointer arrow's tip sits below the label grid (its 164-unit image spans -80..+84)
+ARROW_SIZE = 110  # the pointer arrow under each label (stock 164): smaller, tip kept on the same spot
+ARROW_GREY = '#FFC4C8CE'     # everyone else's arrow: light grey
+ARROW_FRIEND = '#FFC9A6FF'   # friends and convoy: light purple, the map's friend arrow colour
 
 
 def once(t, old, new, what):
@@ -207,6 +210,32 @@ def build(t, a):
     return t
 
 
+def arrow(t):
+    """The little pointer arrow under every label: smaller, light grey, light purple for friends and convoy."""
+    old = ('                    <local:FZMaterial VerticalAlignment="Bottom"\n'
+           '                                      Width="164"\n'
+           '                                      Height="164"\n'
+           '                                      Margin="0,0,0,-80"\n'
+           '                                      ImageSource="/ForzaUI;component/Textures/Anthem/Icons/Spatial/Driverlabel/Arrow.png" />\n')
+    if t.count(old) != 1:
+        raise SystemExit(f'pointer arrow: found {t.count(old)}')
+    m = round(ARROW_TIP - (ARROW_TIP + 80) * ARROW_SIZE / 164, 1)   # same tip height at the new size
+    I = ' ' * 20
+    new = (f'{I}<local:FZMaterial VerticalAlignment="Bottom" Width="{ARROW_SIZE}" Height="{ARROW_SIZE}" Margin="0,0,0,{m:g}"\n'
+           f'{I}                  ImageSource="/ForzaUI;component/Textures/Anthem/Icons/Spatial/Driverlabel/Arrow.png"> <!-- VCCC-NameTags: smaller, grey / purple -->\n'
+           f'{I}    <local:FZMaterial.Style>\n'
+           f'{I}        <Style TargetType="{{x:Type local:FZMaterial}}">\n'
+           f'{I}            <Setter Property="Color" Value="{ARROW_GREY}"/>\n'
+           f'{I}            <Style.Triggers>\n'
+           f'{I}                <DataTrigger Binding="{{Binding IsInConvoy}}" Value="True"><Setter Property="Color" Value="{ARROW_FRIEND}"/></DataTrigger>\n'
+           f'{I}                <DataTrigger Binding="{{Binding IsFriend}}" Value="True"><Setter Property="Color" Value="{ARROW_FRIEND}"/></DataTrigger>\n'
+           f'{I}            </Style.Triggers>\n'
+           f'{I}        </Style>\n'
+           f'{I}    </local:FZMaterial.Style>\n'
+           f'{I}</local:FZMaterial>\n')
+    return t.replace(old, new)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--opacity', type=float, default=0.7)   # 0.45 read grey, 0.9 too strong (user 2026-11-17)
@@ -221,7 +250,7 @@ def main():
     bom = raw.startswith(b'\xef\xbb\xbf')
     src = raw.decode('utf-8-sig')
     nl = '\r\n' if '\r\n' in src else '\n'
-    out = build(src.replace('\r\n', '\n'), a).replace('\n', nl)
+    out = arrow(build(src.replace('\r\n', '\n'), a)).replace('\n', nl)
     data = (b'\xef\xbb\xbf' if bom else b'') + out.encode('utf-8')
     try:
         xml.dom.minidom.parseString(data)

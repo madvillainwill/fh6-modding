@@ -38,7 +38,9 @@ SRC = os.path.join(ROOT, 'mods', 'VCCC-DarkMode-Glass', 'mediapc')
 UI = os.path.join('mediapc', 'UI')
 ART_OPACITY, ART_FOCUSED = 0.35, 0.5
 TILED_TINT, TILED_FOCUSED = 'BF', 'A6'      # flat tint for the code-built tiles
-CHASE_STEP = 0.1                             # seconds per edge
+CHASE_STEP = 0.06                            # seconds per edge (was 0.1: the user wanted it quicker)
+GLASS_TINT, GLASS_FOCUSED = 'A8', '7A'       # pause tile glass, 20% darker than Glass's 8C / 66
+MENU_SCALE = 0.75                            # menu rows / headers 25% more see-through than Glass
 LINE = 2                                     # chase line thickness
 LAYERS = {   # file -> layer styles whose picture goes on top of the glass
     os.path.join('Resources', 'Anthem', 'Global_KitParts.xaml'): ['VCCC_Style_TileDim'],
@@ -136,7 +138,7 @@ def chase_styles():
     """Four edge lines (each scales from 0 to full length in turn) and the border they settle into, all started when
     the tile gets keyboard focus and stopped when it loses it (DataTrigger in / StopStoryboard out, the construct the map's parked screen uses in game)."""
     focus = '{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType={Type ContentControl}}}'
-    s, fade_at, fade_end = CHASE_STEP, CHASE_STEP * 4 + 0.15, CHASE_STEP * 4 + 0.45
+    s, fade_at, fade_end = CHASE_STEP, CHASE_STEP * 4 + 0.08, CHASE_STEP * 4 + 0.3
 
     def kt(x):
         return f'0:0:{x:05.2f}'
@@ -238,6 +240,28 @@ def add_chase(dst, chase, settle):
     write(dst, rel, raw, t)
 
 
+def menus_lighter(dst):
+    """Text menus (settings, lists) MENU_SCALE more see-through: the row glass (#66 / the 40% and 20% glass keys used
+    by the row triggers) and the section headers (#CC). Only these two files, so the pause tiles keep their own levels."""
+    def scaled(alpha):
+        return '%02X' % round(int(alpha, 16) * MENU_SCALE)
+    rel = os.path.join('Resources', 'Anthem', 'Shared_TextMenus.xaml')
+    raw, t = read(dst, rel)
+    n = t.count('Color="#66000000" />')
+    t = t.replace('Color="#66000000" />', f'Color="#{scaled("66")}000000" />')
+    t = t.replace('Value="{StaticResource H_Color_Glass_Purple_40pc}"', f'Value="#{scaled("66")}000000"')
+    t = t.replace('Value="{StaticResource H_Color_Glass_Purple_20pc}"', f'Value="#{scaled("33")}000000"')
+    if n < 2:
+        raise SystemExit(f'menu rows: found {n}')
+    write(dst, rel, raw, t)
+    rel = os.path.join('Resources', 'Anthem', 'Shared_OptionsScreens.xaml')
+    raw, t = read(dst, rel)
+    if t.count('Color="#CC000000"') < 1:
+        raise SystemExit('options header not found')
+    t = t.replace('Color="#CC000000"', f'Color="#{scaled("CC")}000000"')
+    write(dst, rel, raw, t)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--chase', action='store_true', help='build VCCC-DarkMode-GlassArt-Chase: plus the border chase')
@@ -271,6 +295,15 @@ def main():
     rel = os.path.join('Resources', 'Anthem', 'Shared_TiledMenus.xaml')
     raw, t = read(dst, rel)
     t = glass.glass(t, 'VCCC_Style_TiledDim', TILED_TINT, TILED_FOCUSED, keep_preset=True)
+    write(dst, rel, raw, t)
+    # pause tile glass darker (only the colours: the glass preset stays)
+    for layer, home in STYLE_HOME.items():
+        raw, t = read(dst, home)
+        t = glass.glass(t, layer, GLASS_TINT, GLASS_FOCUSED, keep_preset=True)
+        write(dst, home, raw, t)
+    menus_lighter(dst)
+    rel = os.path.join('Resources', 'Anthem', 'Shared_TiledMenus.xaml')
+    raw, t = read(dst, rel)
     write(dst, rel, raw, t)
     if a.chase:
         add_chase(dst, a.chase_colour, a.settle_colour)

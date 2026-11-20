@@ -510,7 +510,7 @@
                     RoutedEventCommand.Action="{Binding ElementName=MouseLeftButtonUpCommand}"
                     Style="{StaticResource A_Style_FZMaterial_FlatPanel_Tile}"
                     Preset="{StaticResource H_GlassRoundtangle_2px}"
-                    Color="#66000000" />
+                    Color="#4C000000" />
                 <ContentPresenter
                     Focusable="{Binding Focusable, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
                     x:Name="Presenter"
@@ -558,7 +558,7 @@
                 <Setter
                     TargetName="BackgroundMaterial"
                     Property="Color"
-                    Value="{StaticResource H_Color_Glass_Purple_20pc}" />
+                    Value="#26000000" />
             </Trigger>
             <Trigger
                 Property="IsEnabled"
@@ -686,7 +686,7 @@
                     RoutedEventCommand.Action="{Binding ElementName=MouseLeftButtonUpCommand}"
                     Style="{StaticResource A_Style_FZMaterial_FlatPanel_Tile}"
                     Preset="{StaticResource H_GlassRoundtangle_2px}"
-                    Color="#66000000" />
+                    Color="#4C000000" />
                 <ContentPresenter Style="{StaticResource A_Style_ContentPresenter_TextMenu_Default}"
                     x:Name="Presenter"
                     PropertySetter.Value="{Binding IsKeyboardFocused, RelativeSource={RelativeSource Self}}"
@@ -723,7 +723,7 @@
                 <Setter
                     TargetName="BackgroundMaterial"
                     Property="Color"
-                    Value="{StaticResource H_Color_Glass_Purple_40pc}" />
+                    Value="#4C000000" />
             </Trigger>
             <Trigger
                 Property="IsEnabled"
@@ -735,7 +735,7 @@
                 <Setter
                     TargetName="BackgroundMaterial"
                     Property="Color"
-                    Value="{StaticResource H_Color_Glass_Purple_40pc}" />
+                    Value="#4C000000" />
             </Trigger>
             <Trigger
                 Property="IsKeyboardFocusWithin"

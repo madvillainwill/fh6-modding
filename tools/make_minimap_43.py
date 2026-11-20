@@ -823,6 +823,142 @@ def colours_fn(t):
     return t
 
 
+LINK_UP = 2            # LINK / CHAT row this much higher (BottomButtons margin 4 -> 6)
+CHASE_STEP = 0.06      # seconds per edge, same pace as the pause tiles
+LINK_FADE_AT = 0.26    # LINK holds while its chase runs, then fades as the options come in where it was
+
+
+def chase_styles(prefix, binding, line, settle=None):
+    """Four edge lines that draw round an element one after another (each scales 0 -> 1, like the boot bar), started
+    when `binding` goes True and stopped when it goes False; with `settle` (a preset key) a thin border fades in
+    after and stays."""
+    def kt(x):
+        return f'0:0:{x:05.2f}'
+    s = CHASE_STEP
+    fade_at, fade_end = s * 4 + 0.08, s * 4 + 0.3
+    edges = {'Top': ('VerticalAlignment', 'Top', 'Height', '0,0.5', 'X', 0), 'Right': ('HorizontalAlignment', 'Right', 'Width', '0.5,0', 'Y', 1),
+             'Bottom': ('VerticalAlignment', 'Bottom', 'Height', '1,0.5', 'X', 2), 'Left': ('HorizontalAlignment', 'Left', 'Width', '0.5,1', 'Y', 3)}
+    I = ' ' * 12
+    out = f'{I}<!-- VCCC 43: chase round {prefix} -->\n'
+    for name, (ap, av, dim, origin, axis, i) in edges.items():
+        key = f'VCCC_Style_{prefix}Chase{name}'
+        sc = '<ScaleTransform ScaleX="0" ScaleY="1"/>' if axis == 'X' else '<ScaleTransform ScaleX="1" ScaleY="0"/>'
+        fade = ('' if not settle else
+                f'{I}                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="1"/>'
+                f'<DiscreteDoubleKeyFrame KeyTime="{kt(fade_at)}" Value="1"/><LinearDoubleKeyFrame KeyTime="{kt(fade_end)}" Value="0"/></DoubleAnimationUsingKeyFrames>\n')
+        out += (f'{I}<Style x:Key="{key}" TargetType="{{x:Type local:FZMaterial}}">\n'
+                f'{I}    <Setter Property="Color" Value="#FFFFFFFF"/>\n'
+                f'{I}    <Setter Property="IsHitTestVisible" Value="False"/>\n'
+                f'{I}    <Setter Property="{ap}" Value="{av}"/>\n'
+                f'{I}    <Setter Property="{dim}" Value="{line}"/>\n'
+                f'{I}    <Setter Property="RenderTransformOrigin" Value="{origin}"/>\n'
+                f'{I}    <Setter Property="RenderTransform"><Setter.Value>{sc}</Setter.Value></Setter>\n'
+                f'{I}    <Style.Triggers>\n'
+                f'{I}        <DataTrigger Binding="{binding}" Value="True">\n'
+                f'{I}            <DataTrigger.EnterActions>\n'
+                f'{I}                <local:BeginUIStoryboard x:Name="{key}_Run">\n'
+                f'{I}                    <local:UIStoryboard>\n'
+                f'{I}                        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.Scale{axis})">'
+                f'<DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/><DiscreteDoubleKeyFrame KeyTime="{kt(s * i)}" Value="0"/>'
+                f'<LinearDoubleKeyFrame KeyTime="{kt(s * (i + 1))}" Value="1"/></DoubleAnimationUsingKeyFrames>\n'
+                + fade +
+                f'{I}                    </local:UIStoryboard>\n'
+                f'{I}                </local:BeginUIStoryboard>\n'
+                f'{I}            </DataTrigger.EnterActions>\n'
+                f'{I}            <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="{key}_Run"/></DataTrigger.ExitActions>\n'
+                f'{I}        </DataTrigger>\n'
+                f'{I}    </Style.Triggers>\n'
+                f'{I}</Style>\n')
+    if settle:
+        key = f'VCCC_Style_{prefix}ChaseSettle'
+        out += (f'{I}<Style x:Key="{key}" TargetType="{{x:Type local:FZMaterial}}">\n'
+                f'{I}    <Setter Property="Preset" Value="{{StaticResource {settle}}}"/>\n'
+                f'{I}    <Setter Property="Color" Value="#CCFFFFFF"/>\n'
+                f'{I}    <Setter Property="IsHitTestVisible" Value="False"/>\n'
+                f'{I}    <Setter Property="Opacity" Value="0"/>\n'
+                f'{I}    <Style.Triggers>\n'
+                f'{I}        <DataTrigger Binding="{binding}" Value="True">\n'
+                f'{I}            <DataTrigger.EnterActions>\n'
+                f'{I}                <local:BeginUIStoryboard x:Name="{key}_Run">\n'
+                f'{I}                    <local:UIStoryboard>\n'
+                f'{I}                        <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>'
+                f'<DiscreteDoubleKeyFrame KeyTime="{kt(fade_at)}" Value="0"/><LinearDoubleKeyFrame KeyTime="{kt(fade_end)}" Value="1"/></DoubleAnimationUsingKeyFrames>\n'
+                f'{I}                    </local:UIStoryboard>\n'
+                f'{I}                </local:BeginUIStoryboard>\n'
+                f'{I}            </DataTrigger.EnterActions>\n'
+                f'{I}            <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="{key}_Run"/></DataTrigger.ExitActions>\n'
+                f'{I}        </DataTrigger>\n'
+                f'{I}    </Style.Triggers>\n'
+                f'{I}</Style>\n')
+    return out
+
+
+def chase_overlay(prefix, indent, settle=False):
+    I = ' ' * indent
+    return (f'{I}<Grid IsHitTestVisible="False"> <!-- VCCC 43: chase -->\n'
+            + ''.join(f'{I}    <local:FZMaterial Style="{{StaticResource VCCC_Style_{prefix}Chase{n}}}"/>\n' for n in ('Top', 'Right', 'Bottom', 'Left'))
+            + (f'{I}    <local:FZMaterial Style="{{StaticResource VCCC_Style_{prefix}ChaseSettle}}"/>\n' if settle else '')
+            + f'{I}</Grid>\n')
+
+
+def link_flow(t):
+    """ForzaLink: pressing LINK runs a quick chase round the button, then the button fades and the options fade in
+    right where it was (they used to open above it). The highlighted option gets the same chase and settles into a
+    thin border. LINK / CHAT sit LINK_UP higher and lose the white line under them."""
+    # styles first (before the BottomButtons style, which is before the layout)
+    item_bind = '{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}'
+    styles = chase_styles('Link', '{Binding HasPage}', 2) + chase_styles('Item', item_bind, 3, settle='VCCC_Preset_StrokeSquare2')
+    t = _once(t, '            <Style x:Key="VCCC_Style_BottomButtons"', styles + '            <Style x:Key="VCCC_Style_BottomButtons"', 'chase styles')
+    # LINK holds for its chase, then fades in place (no slide); the options wait for it, then fade in
+    old_out = t[t.index('<local:UIStoryboard x:Key="VCCC_Storyboard_Buttons_Out">'):]
+    old_out = old_out[:old_out.index('</local:UIStoryboard>') + len('</local:UIStoryboard>')]
+    new_out = ('<local:UIStoryboard x:Key="VCCC_Storyboard_Buttons_Out"> <!-- VCCC 43: chase first, then fade where it is -->\n'
+               '                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity" Storyboard.TargetName="{x:Null}">\n'
+               '                    <DiscreteDoubleKeyFrame KeyTime="0:0:0.00" Value="1"/>\n'
+               f'                    <DiscreteDoubleKeyFrame KeyTime="0:0:{LINK_FADE_AT:.2f}" Value="1"/>\n'
+               f'                    <LinearDoubleKeyFrame KeyTime="0:0:{LINK_FADE_AT + 0.16:.2f}" Value="0"/>\n'
+               '                </DoubleAnimationUsingKeyFrames>\n'
+               '            </local:UIStoryboard>')
+    t = t.replace(old_out, new_out, 1)
+    old_in = ('<local:UIStoryboard x:Key="A_Storyboard_Options_FadeIn" DurationOverride="{StaticResource A_Duration_Options_FadeIn}">\n'
+              '                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity" Storyboard.TargetName="{x:Null}">\n'
+              '                    <EasingDoubleKeyFrame KeyTime="0:0:1.0" Value="1" EasingFunction="{local:ExponentialEasing EasingMode=EaseInOut}"/>\n')
+    new_in = ('<local:UIStoryboard x:Key="A_Storyboard_Options_FadeIn" DurationOverride="{StaticResource A_Duration_Options_FadeIn}"> <!-- VCCC 43: waits for LINK -->\n'
+              '                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity" Storyboard.TargetName="{x:Null}">\n'
+              '                    <DiscreteDoubleKeyFrame KeyTime="0:0:0.0" Value="0"/>\n'
+              '                    <DiscreteDoubleKeyFrame KeyTime="0:0:0.5" Value="0"/>\n'
+              '                    <EasingDoubleKeyFrame KeyTime="0:0:1.0" Value="1" EasingFunction="{local:ExponentialEasing EasingMode=EaseInOut}"/>\n')
+    t = _once(t, old_in, new_in, 'options fade-in')
+    # LINK / CHAT row 2 higher, no white line, chase on LINK
+    t = _once(t, 'HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,4" Grid.Row="0" Style="{StaticResource VCCC_Style_Bo',
+              f'HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,{4 + LINK_UP}" Grid.Row="0" Style="{{StaticResource VCCC_Style_Bo', 'link row up')
+    line = '<local:FZMaterial VerticalAlignment="Bottom" Height="2" Color="#FFFFFFFF"/> <!-- VCCC 43: tag line -->'
+    if t.count(line) != 2:
+        raise SystemExit(f'LINK / CHAT lines: found {t.count(line)}')
+    t = re.sub(r'\n[ \t]*' + re.escape(line), '', t)
+    a = t.index('<Grid x:Name="AnnaButton"')
+    k = t.index('<local:FZMaterial Preset="{StaticResource VCCC_Preset_StrokeSquare2}" Color="#FF000000" Margin="-2"/>', a)
+    k = t.index('\n', k) + 1
+    t = t[:k] + chase_overlay('Link', 32) + t[k:]
+    # options where LINK is: same bottom as the LINK row
+    t = _once(t, 'Grid.Row="0" Width="330" Height="216" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,49"',
+              f'Grid.Row="0" Width="330" Height="216" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,{4 + LINK_UP}"', 'options at LINK')
+    # chase on the highlighted option (inside the options list's item container)
+    o = t.index('<Grid x:Name="VCCC_Options"')
+    tpl = ('<ControlTemplate TargetType="{x:Type ListBoxItem}">\n'
+           '                                                    <ContentPresenter/>\n'
+           '                                                </ControlTemplate>')
+    j = t.index(tpl, o)
+    new_tpl = ('<ControlTemplate TargetType="{x:Type ListBoxItem}">\n'
+               '                                                    <Grid>\n'
+               '                                                        <ContentPresenter/>\n'
+               + chase_overlay('Item', 56, settle=True) +
+               '                                                    </Grid>\n'
+               '                                                </ControlTemplate>')
+    t = t[:j] + new_tpl + t[j + len(tpl):]
+    return t
+
+
 CHIP_ALPHA = 'EB'   # one see-through level for every small dark chip (they were E6, EB and F2)
 
 
@@ -871,7 +1007,7 @@ def main():
         os.makedirs(os.path.join(ROOT, 'mods', mod, 'mediapc'), exist_ok=True)
         zf = os.path.join(B, src)
         args = []
-        for entry, fn in [(m34.ENTRY, lambda t: unify(hud(t))), (m34.VEH, vehicles), (MAIN_VEH, main_vehicles), (m41.BRIO, m41.brio)] + map_edits(zf):
+        for entry, fn in [(m34.ENTRY, lambda t: unify(link_flow(hud(t)))), (m34.VEH, vehicles), (MAIN_VEH, main_vehicles), (m41.BRIO, m41.brio)] + map_edits(zf):
             p = os.path.join(W, dst + '__' + entry.split('/')[-1])
             open(p, 'wb').write(m34.rewrite(zf, entry, fn))
             args.append(f'{entry}={p}')
