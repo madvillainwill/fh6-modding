@@ -187,5 +187,8 @@
   "gui_failed": "Qualcosa è andato storto. Il registro qui sotto dice cosa.",
   "gui_nothing": "Niente da cambiare.",
   "gui_profile_loaded": "Profilo \"{0}\" caricato nella lista. Controlla, poi Applica.",
-  "gui_dll_note": "Contiene codice che gira nel gioco: solo offline / giocatore singolo."
+  "gui_dll_note": "Contiene codice che gira nel gioco: solo offline / giocatore singolo.",
+  "gui_screen": "Schermo",
+  "gui_screen_tip": "Il tuo schermo. Decide dove sta la tabella della telemetria (gli schermi ultrawide hanno spazio ai lati). Tieni la scala dell'HUD del gioco al 66%.",
+  "gui_screen_set": "Schermo impostato su {0}."
 }

@@ -187,5 +187,8 @@
   "gui_failed": "Un problème est survenu. Le journal ci-dessous dit lequel.",
   "gui_nothing": "Rien à changer.",
   "gui_profile_loaded": "Profil « {0} » chargé dans la liste. Vérifiez, puis Appliquer.",
-  "gui_dll_note": "Contient du code exécuté dans le jeu : hors ligne / solo uniquement."
+  "gui_dll_note": "Contient du code exécuté dans le jeu : hors ligne / solo uniquement.",
+  "gui_screen": "Écran",
+  "gui_screen_tip": "Ton écran. Il décide où se place le tableau de télémétrie (les écrans ultra-larges ont de la place sur les côtés). Garde l'échelle du HUD du jeu à 66 %.",
+  "gui_screen_set": "Écran réglé sur {0}."
 }

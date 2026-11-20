@@ -79,7 +79,7 @@ def xml_text(s):
 
 
 CARD_RIGHT = 12     # screen units (~1.48 px at 1600p): lined up with the badge's right edge
-CARD_BOTTOM = 128   # clear of the badge: it's ~166 px tall plus her ears, about 115 units at 1600p
+CARD_BOTTOM = 110   # right on top of her: the badge plus her ears reach ~108 units up at 1600p
 
 
 def now_playing(artist, title):
@@ -109,10 +109,11 @@ def now_playing(artist, title):
             f'{I}    </Grid.Style>\n'
             f'{I}    <local:FZMaterial Color="#B3000000"/>\n'
             f'{I}    <local:FZMaterial HorizontalAlignment="Right" Width="3" Color="#FFFFFFFF"/>\n'
-            f'{I}    <StackPanel Margin="22,12,18,14">\n'
-            f'{I}        <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#B3FFFFFF" HorizontalAlignment="Right"/>\n'
-            f'{I}        <local:FZTextBlock Text="{xml_text(title)}" FontFamily="Horizon_A" CapHeight="22" Color="#FFFFFFFF" HorizontalAlignment="Right" Margin="0,10,0,0"/>\n'
-            f'{I}        <local:FZTextBlock Text="{xml_text(artist)}" FontFamily="Horizon_A" CapHeight="13" TrackingAdjust="0.08" Color="#CCFFFFFF" HorizontalAlignment="Right" Margin="0,8,0,0"/>\n'
+            # one slim line: NOW PLAYING  Title  Artist
+            f'{I}    <StackPanel Orientation="Horizontal" Margin="16,9,16,9">\n'
+            f'{I}        <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.3" Color="#B3FFFFFF" VerticalAlignment="Center"/>\n'
+            f'{I}        <local:FZTextBlock Text="{xml_text(title)}" FontFamily="Horizon_A" CapHeight="15" Color="#FFFFFFFF" VerticalAlignment="Center" Margin="14,0,0,0"/>\n'
+            f'{I}        <local:FZTextBlock Text="{xml_text(artist)}" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.08" Color="#CCFFFFFF" VerticalAlignment="Center" Margin="12,0,0,0"/>\n'
             f'{I}    </StackPanel>\n'
             f'{I}</Grid>\n')
 

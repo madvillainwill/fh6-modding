@@ -332,7 +332,7 @@
                                Color="#B3FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom"
                                Margin="0,0,0,40" />
             <!-- vibecheck: now playing (the menu song), above the corner badge, slides in a second after the screen loads and stays -->
-            <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,128" IsHitTestVisible="False" Opacity="0">
+            <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,110" IsHitTestVisible="False" Opacity="0">
                 <Grid.RenderTransform><TranslateTransform X="30"/></Grid.RenderTransform>
                 <Grid.Style>
                     <Style TargetType="{x:Type Grid}">
@@ -358,10 +358,10 @@
                 </Grid.Style>
                 <local:FZMaterial Color="#B3000000"/>
                 <local:FZMaterial HorizontalAlignment="Right" Width="3" Color="#FFFFFFFF"/>
-                <StackPanel Margin="22,12,18,14">
-                    <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#B3FFFFFF" HorizontalAlignment="Right"/>
-                    <local:FZTextBlock Text="Endless Sea" FontFamily="Horizon_A" CapHeight="22" Color="#FFFFFFFF" HorizontalAlignment="Right" Margin="0,10,0,0"/>
-                    <local:FZTextBlock Text="Freddie Dredd" FontFamily="Horizon_A" CapHeight="13" TrackingAdjust="0.08" Color="#CCFFFFFF" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+                <StackPanel Orientation="Horizontal" Margin="16,9,16,9">
+                    <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.3" Color="#B3FFFFFF" VerticalAlignment="Center"/>
+                    <local:FZTextBlock Text="O Pana!" FontFamily="Horizon_A" CapHeight="15" Color="#FFFFFFFF" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                    <local:FZTextBlock Text="$uicideboy$" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.08" Color="#CCFFFFFF" VerticalAlignment="Center" Margin="12,0,0,0"/>
                 </StackPanel>
             </Grid>
         </Grid>

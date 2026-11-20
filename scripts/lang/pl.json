@@ -187,5 +187,8 @@
   "gui_failed": "Coś poszło nie tak. Dziennik poniżej mówi co.",
   "gui_nothing": "Nic do zmiany.",
   "gui_profile_loaded": "Profil „{0}” wczytany do listy. Sprawdź i kliknij Zastosuj.",
-  "gui_dll_note": "Zawiera kod działający w grze: tylko offline / gra jednoosobowa."
+  "gui_dll_note": "Zawiera kod działający w grze: tylko offline / gra jednoosobowa.",
+  "gui_screen": "Ekran",
+  "gui_screen_tip": "Twój ekran. Decyduje, gdzie stoi tabela telemetrii (ekrany ultrawide mają miejsce po bokach). Skalę HUD w grze zostaw na 66%.",
+  "gui_screen_set": "Ekran ustawiony na {0}."
 }

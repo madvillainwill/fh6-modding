@@ -187,5 +187,8 @@
   "gui_failed": "Algo deu errado. O registro abaixo diz o quê.",
   "gui_nothing": "Nada para mudar.",
   "gui_profile_loaded": "Perfil \"{0}\" carregado na lista. Confira e clique em Aplicar.",
-  "gui_dll_note": "Traz código que roda no jogo: só offline / um jogador."
+  "gui_dll_note": "Traz código que roda no jogo: só offline / um jogador.",
+  "gui_screen": "Tela",
+  "gui_screen_tip": "Sua tela. Define onde fica a tabela de telemetria (telas ultrawide têm espaço sobrando nas laterais). Mantenha a escala do HUD do jogo em 66%.",
+  "gui_screen_set": "Tela definida como {0}."
 }

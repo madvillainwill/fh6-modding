@@ -210,6 +210,8 @@ $xaml = @'
     </Grid.RowDefinitions>
     <DockPanel Grid.Row="0" Margin="0,0,0,12">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock x:Name="ScreenLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <ComboBox x:Name="Screen" Width="160" Margin="0,0,16,0"/>
         <Button x:Name="BtnRefresh" Margin="0,0,8,0"/>
         <Button x:Name="BtnText"/>
       </StackPanel>
@@ -267,11 +269,11 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_256.png'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
-$S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Expanded = $null; Controls = @() }
+$S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Expanded = $null; Controls = @(); ScreenLoading = $false; ScreenPick = $null }
 
 function T([string]$Key) {
     $s = $S.Text[$Key]
@@ -312,7 +314,7 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $timer.Start()
 }
 function Set-Busy([bool]$On, [string]$What) {
-    foreach ($b in 'BtnApply', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'BtnRefresh', 'Profiles') { $ui[$b].IsEnabled = -not $On }
+    foreach ($b in 'BtnApply', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen') { $ui[$b].IsEnabled = -not $On }
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On }
     if ($On) { $ui.Busy.Text = $What } else { $ui.Busy.Text = '' ; Update-Buttons }
 }
@@ -540,6 +542,20 @@ function Read-Json([string]$Path) {
 $ListFile = Join-Path $env:TEMP 'vibecheck_list.json'
 $PlanFile = Join-Path $env:TEMP 'vibecheck_plan.json'
 
+function Fill-Screens {
+    # the screen dropdown at the top: 21:9 vs 16:9 is all that changes (where the telemetry table sits)
+    $S.ScreenLoading = $true
+    $ui.ScreenLabel.Text = T 'gui_screen'
+    $ui.ScreenLabel.ToolTip = T 'gui_screen_tip'; $ui.Screen.ToolTip = T 'gui_screen_tip'
+    $ui.Screen.Items.Clear()
+    foreach ($scr in @($S.Data.screens)) {   # not $s: PowerShell names ignore case, $s IS $S
+        $it = New-Object Windows.Controls.ComboBoxItem
+        $it.Content = $scr + $(if ($scr -eq '3840x1600') { '  (21:9)' } else { '  (16:9)' }); $it.Tag = [string]$scr
+        [void]$ui.Screen.Items.Add($it)
+        if ($scr -eq $S.Data.screen) { $ui.Screen.SelectedItem = $it }
+    }
+    $S.ScreenLoading = $false
+}
 function Load-Data {
     Remove-Item -LiteralPath $ListFile -ErrorAction SilentlyContinue
     Start-Mode "-ListJson -JsonOut `"$ListFile`"" {
@@ -550,6 +566,7 @@ function Load-Data {
         foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
         $win.Title = 'ViBECHECK - ' + (T 'gui_title')
         $ui.Sub.Text = 'ViBELiNK v' + $S.Data.version + '   //   ' + (T 'gui_title')
+        Fill-Screens
         $ui.BtnRefresh.Content = T 'gui_refresh'
         $ui.BtnText.Content = T 'gui_advanced'
         $ui.BtnRemoveAll.Content = T 'gui_remove_all'
@@ -617,6 +634,12 @@ $ui.BtnRemoveAll.Add_Click({
     if ($ok -eq 'OK') { $ui.Log.Clear(); Start-Mode '-RemoveAll' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') }
 })
 $ui.BtnRefresh.Add_Click({ Load-Data })
+$ui.Screen.Add_SelectionChanged({
+    if ($S.ScreenLoading -or -not $ui.Screen.SelectedItem) { return }
+    $S.ScreenPick = [string]$ui.Screen.SelectedItem.Tag
+    if ($S.ScreenPick -eq [string]$S.Data.screen) { return }
+    Start-Mode "-SetScreen `"$($S.ScreenPick)`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
+})
 $ui.BtnText.Add_Click({ Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`"$Pass" })
 $ui.Profiles.Add_SelectionChanged({
     $p = $ui.Profiles.SelectedItem.Tag
@@ -642,6 +665,7 @@ if ($SelfTestPng) {
     if (-not $S.Data) { 'SELFTEST FAILED: no mod list'; $line = $null; while ($c.Lines.TryDequeue([ref]$line)) { $line }; return }
     foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
     $ui.Sub.Text = 'ViBELiNK v' + $S.Data.version + '   //   ' + (T 'gui_title')
+    Fill-Screens
     foreach ($b in @(@('BtnRefresh', 'gui_refresh'), @('BtnText', 'gui_advanced'), @('BtnRemoveAll', 'gui_remove_all'), @('BtnTheme', 'gui_theme'))) { $ui[$b[0]].Content = T $b[1] }
     $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
     $ui.BannerText.Text = T 'gui_game_running'

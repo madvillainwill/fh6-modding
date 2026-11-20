@@ -21,6 +21,7 @@ param(
     [switch]$RemoveAll,         # restore every installed mod (U)
     [switch]$NextTheme,         # next loading-screen theme (T)
     [string]$SetTheme,          # that loading-screen theme by name (the window's theme dropdown)
+    [string]$SetScreen,         # screen preset by name (the window's screen dropdown)
     [string]$JsonOut            # with -ListJson / -PlanJson: write the JSON to this file (UTF-8) instead of stdout
 )
 $ErrorActionPreference = 'Stop'
@@ -168,6 +169,9 @@ $English = @{
     gui_nothing          = 'Nothing to change.'
     gui_profile_loaded   = 'Profile "{0}" loaded into the list. Check it, then Apply.'
     gui_dll_note         = 'Ships code that runs in the game: offline / single player only.'
+    gui_screen           = 'Screen'
+    gui_screen_tip       = 'Your screen. It decides where the telemetry table sits (ultrawide screens have spare room at the sides). Keep the game''s HUD scale at 66%.'
+    gui_screen_set       = 'Screen set to {0}.'
 }
 $Text = $English.Clone()
 $ModText = @{}   # mod folder name -> translated summary, beats mod.json's English one
@@ -325,6 +329,7 @@ function Install-One($mod, [switch]$Yes) {
     }
     Update-LoadingTips $mod
     Update-NowPlaying $mod
+    Update-ScreenLayout $mod
     if (-not $Yes) {
         Show-Preview $mod
         if (-not (Confirm-YesNo (L 'ask_install' $mod.Title))) { Write-Host (L 'skipped'); return }
@@ -352,6 +357,7 @@ function Reinstall-One($mod, [switch]$Yes) {
     }
     Update-LoadingTips $mod
     Update-NowPlaying $mod
+    Update-ScreenLayout $mod
     if (-not $Yes) {
         Show-Preview $mod -Reinstall
         if (-not (Confirm-YesNo (L 'ask_reinstall' $mod.Title))) { Write-Host (L 'skipped'); return }
@@ -398,6 +404,7 @@ function Switch-One($from, $to, [switch]$Yes) {
     if ($blockers) { Show-Blockers $to $blockers; return }
     Update-LoadingTips $to
     Update-NowPlaying $to
+    Update-ScreenLayout $to
     try { Assert-ModDeployable $cfg $to.Path }
     catch { Write-Host (L 'switch_cant' $to.Title $_.Exception.Message) -ForegroundColor Yellow; Write-Host (L 'switch_kept' $from.Title) -ForegroundColor Yellow; return }
     Write-Host (L 'switch_explain' $from.Title $to.Title)
@@ -617,6 +624,28 @@ function Sync-NowPlaying {
     Update-NowPlaying $np
     $np = Get-ModList | Where-Object { $_.Name -eq $NowPlayingMod } | Select-Object -First 1
     if ($np -and $np.State -eq 'broken') { Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $np.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } } }
+}
+# Screen preset (the window's top dropdown). The HUD sizes itself by screen height, so only the screen's shape matters:
+# on 21:9 the telemetry page has empty room each side and the table reaches into it, on 16:9 there's none. Kept per PC
+# in <BackupRoot>\screen.json, not in Git. The value is the table's right margin on the telemetry page.
+$Screens = [ordered]@{ '3840x1600' = -414; '1080p' = -78; '1440p' = -78; '4K' = -78 }
+function Get-Screen {
+    $f = Join-Path $cfg.BackupRoot 'screen.json'
+    $s = ''
+    try { $s = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).screen } catch { }
+    if ($Screens.Contains($s)) { $s } else { '3840x1600' }
+}
+function Update-ScreenLayout($mod) {
+    if ($mod.Group -ne 'VCCC-DarkMode') { return }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
+    $f = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_Telemetry.xaml'
+    if (-not (Test-Path -LiteralPath $f)) { return }
+    $bytes = [IO.File]::ReadAllBytes($f)
+    $bom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
+    $t = [IO.File]::ReadAllText($f)
+    $pat = '(vibeLiNK telemetry: one table[^\r\n]*\r?\n\s*<Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,)-?\d+(,-?\d+" IsHitTestVisible="False">)'
+    $new = [regex]::Replace($t, $pat, ('${1}' + $Screens[(Get-Screen)] + '${2}'))
+    if ($new -ne $t) { [IO.File]::WriteAllText($f, $new, (New-Object Text.UTF8Encoding $bom)) }
 }
 function Update-LoadingTips($mod) {
     if ($mod.Name -ne 'VCCC-LoadingScreens') { return }
@@ -869,6 +898,8 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             lang     = [string]$Lang
             theme    = $theme
             themes   = @(try { Get-LoadingThemes | Where-Object Ready | ForEach-Object { $_.Name } } catch { })
+            screen   = Get-Screen
+            screens  = @($Screens.Keys)
             text     = $Text
             mods     = @($mods | ForEach-Object {
                 $cat = if ($_.Category) { $_.Category } elseif ($catOf.ContainsKey($_.Group)) { $catOf[$_.Group] } else { '' }
@@ -906,6 +937,19 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
     if ($RemoveAll) { Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -All @cfgArgs | ForEach-Object { "  $_" } }; exit 0 }
     if ($NextTheme) { Invoke-Safely { Step-LoadingTheme $mods }; exit 0 }
     if ($SetTheme) { Invoke-Safely { Step-LoadingTheme $mods $SetTheme }; exit 0 }
+    if ($SetScreen) {
+        if (-not $Screens.Contains($SetScreen)) { Write-Host "Unknown screen: $SetScreen"; exit 1 }
+        $f = Join-Path $cfg.BackupRoot 'screen.json'
+        [IO.File]::WriteAllText($f, ([ordered]@{ screen = $SetScreen } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { Update-ScreenLayout $m }
+        Write-Host (L 'gui_screen_set' $SetScreen)
+        # the installed theme picks it up right away when the game is closed (otherwise it shows as an update)
+        $theme = Get-ModList | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and $_.State -eq 'broken' -and -not $_.Retired } | Select-Object -First 1
+        if ($theme -and -not (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)) {
+            Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $theme.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } }
+        }
+        exit 0
+    }
 }
 
 try {

@@ -187,5 +187,8 @@
   "gui_failed": "Etwas ist schiefgelaufen. Das Protokoll unten sagt, was.",
   "gui_nothing": "Nichts zu ändern.",
   "gui_profile_loaded": "Profil \"{0}\" in die Liste geladen. Prüfen, dann Anwenden.",
-  "gui_dll_note": "Enthält Code, der im Spiel läuft: nur offline / Einzelspieler."
+  "gui_dll_note": "Enthält Code, der im Spiel läuft: nur offline / Einzelspieler.",
+  "gui_screen": "Bildschirm",
+  "gui_screen_tip": "Dein Bildschirm. Bestimmt, wo die Telemetrie-Tabelle sitzt (Ultrawide-Bildschirme haben seitlich Platz). Lass die HUD-Skalierung im Spiel auf 66 %.",
+  "gui_screen_set": "Bildschirm auf {0} gestellt."
 }
