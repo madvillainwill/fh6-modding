@@ -56,7 +56,7 @@ public class VibeChild {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ViBECHECK" Width="980" Height="760" WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize"
+        Title="ViBECHECK" Width="980" Height="760" MinWidth="720" MinHeight="520" WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
         Background="#0D0D11" Foreground="#E9EBEE" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
   <Window.Resources>
     <SolidColorBrush x:Key="Line" Color="#26FFFFFF"/>
@@ -204,9 +204,9 @@ $xaml = @'
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="Auto"/>
-      <RowDefinition Height="*"/>
+      <RowDefinition Height="3*" MinHeight="180"/>
       <RowDefinition Height="Auto"/>
-      <RowDefinition Height="96"/>
+      <RowDefinition Height="*" MinHeight="130"/>
     </Grid.RowDefinitions>
     <DockPanel Grid.Row="0" Margin="0,0,0,12">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -227,23 +227,28 @@ $xaml = @'
       <TextBlock x:Name="Busy" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Dim}" FontSize="15"/>
     </Grid>
     <DockPanel Grid.Row="3" Margin="0,10,0,10">
-      <Button x:Name="BtnApply" DockPanel.Dock="Right" Style="{StaticResource Primary}" MinWidth="170"/>
-      <StackPanel Orientation="Horizontal">
-        <ComboBox x:Name="Profiles" Width="210" Margin="0,0,8,0"/>
-        <Button x:Name="BtnFix" Margin="0,0,8,0"/>
-        <Button x:Name="BtnTheme" Margin="0,0,8,0"/>
-        <Button x:Name="BtnRemoveAll"/>
-      </StackPanel>
+      <Button x:Name="BtnApply" DockPanel.Dock="Right" Style="{StaticResource Primary}" MinWidth="170" VerticalAlignment="Top"/>
+      <WrapPanel Orientation="Horizontal">
+        <ComboBox x:Name="Profiles" Width="210" Margin="0,0,8,6"/>
+        <Button x:Name="BtnFix" Margin="0,0,8,6"/>
+        <Button x:Name="BtnTheme" Margin="0,0,8,6"/>
+        <Button x:Name="BtnRemoveAll" Margin="0,0,8,6"/>
+      </WrapPanel>
     </DockPanel>
     <Border Grid.Row="4" Background="#0A0A0D" BorderBrush="{StaticResource Line}" BorderThickness="1">
-      <TextBox x:Name="Log" Background="Transparent" Foreground="#AEB4BB" BorderThickness="0" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
-               VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" Padding="8,6"/>
+      <TextBox x:Name="Log" Background="Transparent" Foreground="#E9EBEE" BorderThickness="0" IsReadOnly="True" FontFamily="Consolas" FontSize="13"
+               VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled" Padding="10,8"/>
     </Border>
   </Grid>
 </Window>
 '@
 
 $win = [Windows.Markup.XamlReader]::Parse($xaml)
+# never taller or wider than the screen it opens on (minus the taskbar): small or scaled screens used to push
+# the buttons off the bottom. The window resizes, and the list and the log share whatever room there is.
+$work = [Windows.SystemParameters]::WorkArea
+$win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
+$win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
 foreach ($n in 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_256.png'
