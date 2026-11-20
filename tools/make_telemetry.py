@@ -77,6 +77,9 @@ def table(right, bottom, scale):
     lab = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" {edge}'
     head = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" {edge}'
     val = 'Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right"'
+    # the game's own rows put the value in Tag and show it through the template (TemplateBinding); a plain Text binding
+    # only refreshed when you flipped pages, so every value here goes through the same route
+    live = lambda b, box='': f'<ContentControl Tag="{{Binding {b}}}" Template="{{StaticResource VCCC_Template_TeleValue}}" {box}/>'
     l_box = f'HorizontalAlignment="Right" Width="{CELL}" Margin="0,0,{CELL + GAP},0"'
     r_box = f'HorizontalAlignment="Right" Width="{CELL}"'
     rule = f'{I}<local:FZMaterial Width="{WIDTH}" Height="1" Color="#33FFFFFF" Margin="0,5,0,5"/>\n'
@@ -92,8 +95,8 @@ def table(right, bottom, scale):
     def pair(name, left, rgt):
         return (f'{I}<Grid Width="{WIDTH}" Height="19">\n'
                 f'{I}    <local:FZTextBlock Text="{name}" {lab} HorizontalAlignment="Left" Margin="10,0,0,0"/>\n'
-                f'{I}    <local:FastTextBlock Text="{{Binding {left}}}" {val} {l_box}/>\n'
-                f'{I}    <local:FastTextBlock Text="{{Binding {rgt}}}" {val} {r_box}/>\n'
+                f'{I}    {live(left, l_box)}\n'
+                f'{I}    {live(rgt, r_box)}\n'
                 f'{I}</Grid>\n')
 
     def susp(name, left, rgt):
@@ -109,12 +112,17 @@ def table(right, bottom, scale):
     def single(name, b):
         return (f'{I}<Grid Width="{WIDTH}" Height="19">\n'
                 f'{I}    <local:FZTextBlock Text="{name}" {head} HorizontalAlignment="Left"/>\n'
-                f'{I}    <local:FastTextBlock Text="{{Binding {b}}}" {val} {r_box}/>\n'
+                f'{I}    {live(b, r_box)}\n'
                 f'{I}</Grid>\n')
 
     return (f'{S}<!-- {MARK}: one table on dark glass, right-hand side above the speedo (tools\\make_telemetry.py) -->\n'
             f'{S}<Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,{right},{bottom}" IsHitTestVisible="False">\n'
             f'{S}    <Grid.LayoutTransform><ScaleTransform ScaleX="{scale:g}" ScaleY="{scale:g}"/></Grid.LayoutTransform>\n'
+            f'{S}    <Grid.Resources>\n'
+            f'{S}        <ControlTemplate x:Key="VCCC_Template_TeleValue" TargetType="ContentControl">\n'
+            f'{S}            <local:FastTextBlock Text="{{TemplateBinding Tag}}" {val}/>\n'
+            f'{S}        </ControlTemplate>\n'
+            f'{S}    </Grid.Resources>\n'
             f'{S}    <local:FZMaterial Color="{GLASS}"/>\n'
             f'{S}    <StackPanel Margin="{PAD}">\n'
             f'{I}<local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.35" Color="#FFFFFFFF" HorizontalAlignment="Left" {edge}/>\n'
@@ -131,8 +139,8 @@ def table(right, bottom, scale):
             + (f'{I}<Grid Width="{WIDTH}" Height="19">\n'   # the car's speed and its unit, as the stock General page shows them
                f'{I}    <local:FZTextBlock Text="SPEED" {head} HorizontalAlignment="Left"/>\n'
                f'{I}    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">\n'
-               f'{I}        <local:FastTextBlock Text="{{Binding Speed}}" {val}/>\n'
-               f'{I}        <local:FastTextBlock Text="{{Binding SpeedUnit}}" {val} Margin="5,0,0,0"/>\n'
+               f'{I}        {live("Speed")}\n'
+               f'{I}        {live("SpeedUnit", 'Margin="5,0,0,0"')}\n'
                f'{I}    </StackPanel>\n'
                f'{I}</Grid>\n')
             + single('RPM', 'RPM')
