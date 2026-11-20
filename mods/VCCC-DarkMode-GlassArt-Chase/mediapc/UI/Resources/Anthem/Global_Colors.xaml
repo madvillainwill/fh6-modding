@@ -1,0 +1,403 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:ForzaUI">
+    <!-- Resource dictionary entries should be defined here. -->
+
+    <Color
+        x:Key="H_Color_Primary_Purple">#FF2B2F34</Color>
+    <Color
+        x:Key="H_Color_Primary_Pink">#FFD8DCE1</Color>
+    <Color
+        x:Key="H_Color_Primary_Yellow">#FFD8DCE1</Color>
+    <Color
+        x:Key="H_Color_Primary_Blue">#FF2B2F34</Color>
+    <Color
+        x:Key="H_Color_Primary_LightBlue">#FFD8DCE1</Color>
+    <Color
+        x:Key="H_Color_Primary_Green">#FFD8DCE1</Color>
+    <Color
+        x:Key="H_Color_Primary_White">#FFffffff</Color>
+    <Color 
+        x:Key="H_Color_Primary_Grey_18pc">#FF2E2E2E</Color>
+    <Color 
+        x:Key="H_Color_Primary_Grey_60pc">#FF999999</Color>
+    <Color 
+        x:Key="H_Color_Primary_Grey_70pc">#FFB3B3B3</Color>
+    <Color
+        x:Key="H_Color_Primary_Grey_80pc">#FFCECECE</Color>
+    <Color
+        x:Key="H_Color_Primary_Grey_90pc">#FFE5E5E5</Color>
+
+    <Color
+        x:Key="H_Color_Primary_Black">#FF000000</Color>
+    <Color
+        x:Key="H_Color_TabBar_Button">#66000000</Color>
+    <Color
+        x:Key="H_Color_TabBar_Button_Highlight_Inner">#B3000000</Color>
+        <ColorAlias
+        x:Key="H_Color_TabBar_Button_Highlight_Outer" 
+        Color="{StaticResource H_Color_Primary_Green}" />
+    <Color
+        x:Key="H_Color_Grey">#FF666666</Color>
+    <Color
+        x:Key="H_Color_TabBar_DisabledContent">#FF666666</Color>
+    <Color
+        x:Key="H_Color_TabBar_Divider">#FF666666</Color>
+    <Color
+        x:Key="H_Color_Secondary_Positive">#D8DCE1</Color>
+    <Color
+        x:Key="H_Color_Secondary_Negative">#FFF43156</Color>
+    <Color
+        x:Key="H_Color_Transparent_Purple">#00341735</Color>
+    <Color
+        x:Key="H_Color_Glass_Purple_20pc">#33000000</Color>
+    <Color
+        x:Key="H_Color_Glass_Black_30pc">#4D000000</Color>
+    <Color
+        x:Key="H_Color_Glass_Purple_40pc">#66000000</Color>
+    <Color
+        x:Key="H_Color_Glass_Purple_60pc">#99000000</Color>
+    <Color
+        x:Key="H_Color_Transparent_Yellow">#00ffde39</Color>
+    
+    <Color x:Key="A_Color_Transparent">#00000000</Color>
+    <Color x:Key="A_Color_White">#FFFEFEFE</Color>
+
+    <Color x:Key="A_Color_WhitePanel">#FFFFFFFF</Color>
+
+    <!-- Spectrum colours defined as in //woodstock_ui_art/PDLC_1/Screen_Concepts/Colour_Palette/Source_File/Colour_Palette.png -->
+    <Color x:Key="A_Color_HW_HotWheels_Blue">#FF1099D6</Color>
+    <Color x:Key="A_Color_HW_Light_Blue">#FF00ABEB</Color>
+    <Color x:Key="A_Color_HW_Medium_Blue">#FF0059AA</Color>
+    <Color x:Key="A_Color_HW_Dark_Blue">#FF102D53</Color>
+    <Color x:Key="A_Color_HW_Orange">#FFF36C24</Color>
+
+    <Color x:Key="A_Color_HW_Medium_Blue_6pc">#100059AA</Color>
+    <Color x:Key="A_Color_HW_Medium_Blue_45pc">#730059AA</Color>
+    <Color x:Key="A_Color_HW_Dark_Blue_40pc">#66102D53</Color>
+    <Color x:Key="A_Color_HW_Dark_Blue_60pc">#99102D53</Color>
+
+    <Color x:Key="A_Color_HW_CarClass_B">#FFFF632C</Color>
+    <Color x:Key="A_Color_HW_CarClass_A">#FFF43156</Color>
+    <Color x:Key="A_Color_HW_CarClass_S1">#FFB960E8</Color>
+    <Color x:Key="A_Color_HW_CarClass_S2">#FF165EDB</Color>
+    <Color x:Key="A_Color_HW_CarClass_X">#FF19D858</Color>
+
+    <Color x:Key="A_Color_HW_Tier_Select_Blue">#FF0B233D</Color>
+    <Color x:Key="A_Color_HW_Tier_Select_Blue_50pc">#800B233D</Color>
+    <Color x:Key="A_Color_HW_Tier_Select_Locked_White_60pc">#99F7F7F7</Color>
+    <Color x:Key="A_Color_HW_Tier_Select_Locked_White">#FFA6AAAE</Color>
+    <Color x:Key="A_Color_HW_Tier_Select_Locked_Blue_60pc">#990B233D</Color>
+
+    <Color x:Key="A_Color_Astra_LightGreen">#FF29EFB7</Color>
+    <Color x:Key="A_Color_Astra_Blue">#FF26274B</Color>
+    <Color x:Key="A_Color_Astra_Red">#FFF82D5D</Color>
+    <Color x:Key="A_Color_Astra_Orange">#FFFF6833</Color>
+    <Color x:Key="A_Color_Astra_Black">#FF000000</Color>
+    <Color x:Key="A_Color_Astra_Team_Alejandra">#FF0C99BA</Color>
+    <Color x:Key="A_Color_Astra_Team_Alex">#FFF29B1C</Color>
+    <Color x:Key="A_Color_Astra_Team_Rami">#FF913AD6</Color>
+
+    <Color x:Key="A_Color_Astra_Blue_30pc">#4D26274B</Color>
+    <!-- Options item colors -->
+    <ColorAlias 
+        x:Key="A_Color_OptionsItem_Disabled" 
+        Color="{StaticResource H_Color_Primary_White}" />
+    <ColorAlias 
+        x:Key="A_Color_OptionsItem_Focused" 
+        Color="{StaticResource H_Color_Primary_White}" />
+    <ColorAlias
+        x:Key="A_Color_OptionsItem_EnabledNotFocused"
+        Color="{StaticResource H_Color_Primary_White}" />
+
+    <!-- Screen Title Block Control Colors -->
+    <Color x:Key="A_Color_ScreenTitle_TextBacking">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_ScreenTitle_IconBackground">#FF4E545C</Color>
+
+    <!-- Tab Bar Colors -->
+
+    <!-- Infographics Colors -->
+    <Color x:Key="A_Color_Infographics_Background">#FF4E545C</Color>
+
+    <Color x:Key="A_Color_InactiveTitle_Background">#D0000000</Color>
+    <Color x:Key="A_Color_InactiveTitle_Text">#FFFFFFFF</Color>
+
+    <Color x:Key="A_Color_InactiveDescription_Background">#64202020</Color>
+
+    <Color x:Key="A_Color_Tile_Background">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_Tile_Background_Locked">#96969696</Color>
+
+    <Color x:Key="A_Color_Tile_FloatingIcon_Foreground">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_Tile_FloatingIcon_Background">#FF4E545C</Color>
+    <Color x:Key="A_Color_Tile_FloatingIcon_Foreground_Locked">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_Tile_FloatingIcon_Background_Locked">#FF969696</Color>
+
+    <Color x:Key="A_Color_Tile_FloatingIcon_Foreground_ExpansionTwo">#FF1A1A1A</Color>
+    <Color x:Key="A_Color_Tile_FloatingIcon_Background_ExpansionTwo">#FFFFEC00</Color>
+
+    <Color x:Key="A_Color_Tint_ScreenBackground">#40000000</Color>
+
+    <Color x:Key="A_Color_GlassPanel_Gold">#78382502</Color>
+
+    <Color x:Key="A_Color_Tile_Title_Alternate">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_Tile_Text_Alternate">#FFD8DCE1</Color>
+
+    <Color x:Key="A_Color_Tile_Title_ExpansionTwo">#FFE2000B</Color>
+    <Color x:Key="A_Color_Tile_Title_Alternate_ExpansionTwo">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_Tile_Text_Alternate_ExpansionTwo">#FFFFEC00</Color>
+    <Color x:Key="A_Color_Tile_Text_Alternate_Eliminator">#FFD8DCE1</Color>
+
+    <Color x:Key="A_Color_Tile_Text_NonInteractive">#FF808080</Color>
+    <Color x:Key="A_Color_Tile_Title_Locked">#FF969696</Color>
+    <Color x:Key="A_Color_Tile_Title_Locked_Alternate">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_Tile_Text_Locked">#FF969696</Color>
+    <Color x:Key="A_Color_Tile_Text_Locked_Alternate">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_Tile_Text_Icon_Locked">#9AFFFFFF</Color>
+    <Color x:Key="A_Color_Tile_BodyText">#FF606060</Color>
+
+
+    <Color x:Key="A_Color_TileSelected_Text">#FFFFFFFF</Color>
+
+    <Color x:Key="A_Color_TileEmpty_Background">#36FFFFFF</Color>
+
+
+    <Color x:Key="A_Color_TeamA_Text">#FFEF3F5D</Color>
+    <Color x:Key="A_Color_TeamB_Text">#FF47ABDD</Color>
+    <Color x:Key="A_Color_King_Text">#FFF4CD2A</Color>
+
+    <Color x:Key="A_Color_TeamA_Score_Background">#FFEF3F5D</Color>
+    <Color x:Key="A_Color_TeamB_Score_Background">#FF47ABDD</Color>
+    <Color x:Key="A_Color_TeamA_Score_TintColor">#CC490A0A</Color>
+    <Color x:Key="A_Color_TeamB_Score_TintColor">#CC083849</Color>
+
+    <Color x:Key="A_Color_List_TeamA_Background">#FFEA1F54</Color>
+    <Color x:Key="A_Color_List_TeamB_Background">#FF0091E2</Color>
+    <Color x:Key="A_Color_List_Infected_Background">#FF79AF4A</Color>
+    <Color x:Key="A_Color_List_Survivor_Background">#FFAC6DE8</Color>
+    <Color x:Key="A_Color_List_Contaminated_Background">#FFFF8500</Color>
+    <Color x:Key="A_Color_List_King_Background">#FFF4CD2A</Color>
+
+    <Color x:Key="A_Color_Bar_Text">#FF212121</Color>
+
+    <ColorAlias x:Key="A_Color_Header_Text" Color="{StaticResource H_Color_Primary_White}"/>
+
+    <Color x:Key="A_Color_InactiveHeader_Text">#FF777777</Color>
+    <Color x:Key="A_Color_GlossyBlack">#FF000000</Color>
+
+
+    <Color x:Key="A_Color_Background_Text">#33FFFFFF</Color>
+
+    <Color x:Key="A_Color_SubHeader_Text">#FFFFFFFF</Color>
+
+    <Color x:Key="A_Color_Body_Text">#FFFFFFFF</Color>
+
+    <ColorAlias x:Key="A_Color_HUD_Text_NoBackground"
+        Color="{StaticResource H_Color_Primary_White}"/>
+    <ColorAlias x:Key="A_Color_HUD_Text"
+        Color="{StaticResource H_Color_Primary_White}"/>
+
+    <Color x:Key="A_Color_DropShadow">#38000000</Color>
+
+    <Color x:Key="A_Color_Description_Background">#99323A41</Color>
+    <Color x:Key="A_Color_Description_Divider">#80272D33</Color>
+
+    <Color x:Key="A_Color_ThinDivider">#80CCCCCC</Color>
+
+    <Color x:Key="A_Color_LargePanel_Background">#E6000000</Color>
+
+    <Color
+        x:Key="A_Color_Stat_Positive">#82D81D</Color>
+
+    <Color x:Key="A_Color_Stat_Neutral">#FF969696</Color>
+    <ColorAlias
+        x:Key="A_Color_Stat_Neutral_Light"
+        Color="{StaticResource H_Color_Primary_White}" />
+    <Color
+        x:Key="A_Color_Stat_Negative">#EA1F54</Color>
+    <ColorAlias x:Key="A_Color_Network_CountdownText"
+        Color="{StaticResource H_Color_Primary_White}" />
+    <ColorAlias x:Key="A_Color_Network_CountdownTimeText"
+        Color="{StaticResource H_Color_Primary_Yellow}" />
+
+    <Color x:Key="A_Color_DeltaProgressBar_Background">#32202020</Color>
+    <ColorAlias x:Key="A_Color_DeltaProgressBar_Foreground"
+        Color="{StaticResource H_Color_Primary_White}"/>
+
+
+    <Color x:Key="A_Color_Ribbon_Item_Separator">#FF4C4C4C</Color>
+
+
+    <Color x:Key="A_Color_PostRace_ARUI_Content">#FFFEFFFF</Color>
+
+
+    <Color x:Key="A_Color_Debug_Default_Text">#FFFF00FF</Color>
+
+
+
+    <Color x:Key="A_Color_PopupBgGlass">#26000000</Color>
+    <Color x:Key="A_Color_ClearGlass">#00FFFFFF</Color>
+
+    
+
+    <Color x:Key="A_Color_Fans_Text">#FFD8DCE1</Color>
+
+
+    <!--Acrylic colors -->
+    <Color x:Key="A_Color_Acrylic_Tile_Background">#F5FFFFFF</Color>
+    <Color x:Key="A_Color_Acrylic_Tile_EmptyItem">#00323232</Color>
+    <Color x:Key="A_Color_Acrylic_TitlePanel">#20808080</Color>
+    <Color x:Key="A_Color_Acrylic_BodyPanel">#10808080</Color>
+    <Color x:Key="A_Color_Acrylic_BodyPanel_Alt">#4DFFFFFF</Color>
+    <Color x:Key="A_Color_Acrylic_BodyPanel_Image">#66FFFFFF</Color>
+
+    <Color x:Key="A_Color_Cutout_Filter">#40000000</Color>
+    
+    <Color x:Key="A_Color_Slider_Foreground_Deselected">#FF969696</Color>
+
+
+    <!-- Color Main -->
+    <Color x:Key="A_Color_Tile_Selected">#FF4E545C</Color>
+    <Color x:Key="A_Color_SmallTile_Icon">#FFD8DCE1</Color>
+    <Color x:Key="A_Color_SmallTile_Icon_ExpansionTwo">#FFE2000B</Color>
+    <Color x:Key="A_Color_SmallTile_Icon_Alternate">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_SmallTile_Icon_Locked">#80FFFFFF</Color>
+    <Color x:Key="A_Color_TileSelected_Background">#FF4E545C</Color>
+    <ColorAlias x:Key="A_Color_Spinner_ArrowPCBoxUnselected" Color="{StaticResource A_Color_OptionsItem_EnabledNotFocused}"/>
+    <ColorAlias x:Key="A_Color_Spinner_ArrowPCBoxSelected" Color="{StaticResource H_Color_Primary_White}"/>
+    <ColorAlias x:Key="A_Color_Spinner_ArrowUnselected" Color="{StaticResource H_Color_Primary_White}"/> <!-- vibecheck: white (was pink) -->
+    <ColorAlias x:Key="A_Color_Spinner_ArrowSelected" Color="{StaticResource H_Color_Primary_White}"/> <!-- vibecheck: white (was pink) -->
+    <ColorAlias x:Key="A_Color_Spinner_ArrowDisabled" Color="{StaticResource H_Color_Primary_Grey_70pc}"/>
+    <Color x:Key="A_Color_Slider_Selected">#FFFFFFFF</Color>
+
+    <Color x:Key="A_Color_Opaque_Highlight">#FF4E545C</Color>
+    <Color x:Key="A_Color_Acrylic_Highlight">#FF4E545C</Color>
+    <Color x:Key="A_Color_Acrylic_HighlightEdge">#FFA3AAB3</Color>
+    <Color x:Key="A_Color_Acrylic_Fans">#FFA3AAB3</Color>
+
+    <ColorAlias x:Key="A_Color_Skills_Combo_Background" Color="{StaticResource H_Color_Primary_Yellow}" />
+    <ColorAlias x:Key="A_Color_Skills_FastAndClean_Background" Color="{StaticResource H_Color_Primary_Yellow}" />
+    <ColorAlias x:Key="A_Color_Skills_Combo_Foreground" Color="{StaticResource H_Color_Primary_Black}" />
+    <ColorAlias x:Key="A_Color_Skills_FastAndClean_Foreground" Color="{StaticResource H_Color_Primary_Black}" />
+    <ColorAlias x:Key="A_Color_Skills_Link_Background" Color="{StaticResource H_Color_Primary_Green}" />
+    <ColorAlias x:Key="A_Color_Skills_Link_Foreground" Color="{StaticResource H_Color_Primary_Black}" />
+
+    <!-- Color Alt -->
+    <Color x:Key="A_Color_ScreenTitle_Background">#FFA3AAB3</Color>
+    <Color x:Key="A_Color_Tile_AlternateBackground">#FF4E545C</Color>
+    <Color x:Key="A_Color_Tile_LiveText">#FFD8DCE1</Color>
+    <Color x:Key="A_Color_HighlightText">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_HUD_AlternateText">#FFD8DCE1</Color>
+    <Color x:Key="A_Color_HUD_RadioAlternateText">#FFD8DCE1</Color>
+    <Color x:Key="A_Color_PostRace_ARUI_Title">#FFD8DCE1</Color>
+    <Color x:Key="A_Color_Bucketlist_Text">#FFD8DCE1</Color>
+    <Color x:Key="A_Color_Cutscene_Subtitle_Foreground">#FFD8DCE1</Color>
+    <Color x:Key="A_Color_DNF_Foreground">#FFD8DCE1</Color>
+    <Color x:Key="A_Color_Tombola_PrizeValue">#FFFFFFFF</Color>
+    <ColorAlias x:Key="A_Color_HUD_HighlightText"
+        Color="{StaticResource H_Color_Primary_Yellow}"/>
+
+    <Color x:Key="A_Color_Acrylic_PostRace">#FF4E545C</Color>
+    <Color x:Key="A_Color_Acrylic_PostRaceEdge">#FFA3AAB3</Color>
+
+    <Color x:Key="A_Color_Acrylic_HeaderPanel">#FF4E545C</Color>
+    <Color x:Key="A_Color_Acrylic_HeaderPanelEdge">#FFA3AAB3</Color>
+
+    <Color x:Key="A_Color_Options_DifficultyBonus">#FFFFFFFF</Color>
+
+    <Color x:Key="A_Color_UGC_Alternate_Text_Color">#FF404040</Color>
+    <!-- Colors Other -->
+    <Color x:Key="A_Color_UISelfShadow">#4D000000</Color>
+    <Color x:Key="A_Color_UISelfShadow_ForSubgraph">#66FFFFFF</Color> <!-- this is the inverse (A,1-R,1-G,1-B) of the A_Color_UISelfShadow-->
+
+    <Color x:Key="A_Color_TextMenu_Text_Highlighted">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_TextMenu_Text_Locked">#C0FFFFFF</Color>
+
+
+    <Color x:Key="A_Color_ButtonBar_Foreground">#FFFFFFFF</Color>
+
+    <ColorAlias x:Key="A_Color_Anna_Activated" Color="{StaticResource H_Color_Primary_LightBlue}"/>
+    <Color x:Key="A_Color_QuickChat_Activated">#FFD8DCE1</Color> <!-- vibecheckUI: purple (was green) -->
+    <Color x:Key="A_Color_QuickChat_Dynamic">#FFFFFFFF</Color> <!-- vibecheckUI: white (was pink) -->
+    <Color x:Key="A_Color_Interaction_Activated">#FF4E545C</Color>
+    <Color x:Key="A_Color_Communication_Disabled">#80A8A8A8</Color>
+    <ColorAlias x:Key="A_Color_AutoDrive_Active" Color="{StaticResource H_Color_Primary_LightBlue}"/>
+
+    <ColorAlias x:Key="A_Color_CarDetails_Text" Color="{StaticResource H_Color_Primary_Black}" />
+    <ColorAlias x:Key="A_Color_CarDetails_Icon_Background" Color="{StaticResource H_Color_Primary_Yellow}"/>
+    <ColorAlias x:Key="A_Color_HUD_SkillsText" Color="{StaticResource H_Color_Primary_Yellow}" />
+    
+    <Color x:Key="A_Color_AuctionHouse_CurrentBidPrice">#FF4F4F4F</Color>
+    <Color x:Key="A_Color_AuctionHouse_Expired">#FF969696</Color>
+    <Color x:Key="A_Color_AuctionHouse_ItemSeparator">#9CB4B4B4</Color>
+    <Color x:Key="A_Color_AuctionHouse_Status_WillSell">#FF3CC64F</Color>
+    <Color x:Key="A_Color_AuctionHouse_Status_Winning">#FFFFF200</Color>
+    <Color x:Key="A_Color_AuctionHouse_Status_Outbid">#FFFF0088</Color>
+    <Color x:Key="A_Color_AuctionHouse_Status_Lost">#FFE24040</Color>
+    <Color x:Key="A_Color_AuctionHouse_Status_DidntSell">#FFE24040</Color>
+    <Color x:Key="A_Color_AuctionHouse_Status_Sold">#FF3CC64F</Color>
+    <Color x:Key="A_Color_AuctionHouse_Status_Won">#FFCAFF02</Color>
+    <Color x:Key="A_Color_AuctionHouse_Status_Banned">#FFE24040</Color>
+    <Color x:Key="A_Color_AuctionHouse_StatusText">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_AuctionHouse_CarInGarageBackground">#FF4E545C</Color>
+    <Color x:Key="A_Color_AuctionHouse_DisabledBackgroundGlass">#38000000</Color>
+    <Color x:Key="A_Color_AuctionHouse_NoActionsText">#9C000000</Color>
+    <Color x:Key="A_Color_AuctionHouse_BidNow_Light">#D6D6D6</Color>
+    <Color x:Key="A_Color_AuctionHouse_BidNow_Dark">#4D000000</Color>
+    <Color x:Key="A_Color_AuctionHouse_HighPrice">#E84646</Color>
+
+    <Color x:Key="A_Color_AuctionHouse_Status_Text_Dark">#FF000000</Color>
+    <Color x:Key="A_Color_AuctionHouse_Status_Text_Light">#FFFFFFFF</Color>
+    <Color x:Key="A_Color_AuctionHouse_Sold">#FFEADE00</Color>
+    <Color x:Key="A_Color_AuctionHouse_NotSold">#FFE24040</Color>
+
+    <Color x:Key="A_Color_AuctionHouse_RemainingTime_Default_GradientA">#FFCAFF04</Color>
+    <Color x:Key="A_Color_AuctionHouse_RemainingTime_Default_GradientB">#00CAFF04</Color>
+
+    <Color x:Key="A_Color_AuctionHouse_RemainingTime_EndSoon_GradientA">#FFFFF201</Color>
+    <Color x:Key="A_Color_AuctionHouse_RemainingTime_EndSoon_GradientB">#00FFF201</Color>
+
+    <Color x:Key="VCCC_Color_TileChase">#FFFFFFFF</Color> <!-- VCCC GlassArt chase line -->
+    <Color x:Key="VCCC_Color_TileChaseSettle">#CCFFFFFF</Color> <!-- the border it settles into -->
+    <Color x:Key="A_Color_LoadingSpinner_Default">#FFD8DCE1</Color>
+    <Color x:Key="A_Color_LoadingSpinner_Dark">#FFD8DCE1</Color>
+
+    <ColorAlias x:Key="A_Color_NonRarity_Reward" Color="{StaticResource H_Color_Primary_Pink}" />
+
+    <Color x:Key="A_Color_SeasonEvent_IncompleteBackground">#FF4E545C</Color>
+
+    <Color x:Key="A_Color_Season_Autumn">#FFCC3333</Color>
+    <Color x:Key="A_Color_Season_Spring">#FFFFBBFF</Color>
+    <Color x:Key="A_Color_Season_Summer">#FFFFBC00</Color>
+    <Color x:Key="A_Color_Season_Winter">#FF2ACCFF</Color>
+
+    <Color x:Key="A_Color_Season_Summer_GradientA">#FF007BBF</Color>
+    <Color x:Key="A_Color_Season_Summer_GradientB">#FF2ACCFF</Color>
+    <Color x:Key="A_Color_Season_Autumn_GradientA">#FF4B3282</Color>
+    <Color x:Key="A_Color_Season_Autumn_GradientB">#FFA962D9</Color>
+    <Color x:Key="A_Color_Season_Winter_GradientA">#FFFFBC35</Color>
+    <Color x:Key="A_Color_Season_Winter_GradientB">#FFFFEC35</Color>
+    <Color x:Key="A_Color_Season_Spring_GradientA">#FFA2001F</Color>
+    <Color x:Key="A_Color_Season_Spring_GradientB">#FFEC4008</Color>
+
+    <Color x:Key="A_Color_ExpansionTwoInfographicsGradientA">#FFB5000B</Color>
+    <Color x:Key="A_Color_ExpansionTwoInfographicsGradientB">#FFE31C4D</Color>
+
+
+    <Color x:Key="A_Color_Accessibility">#FFD8DCE1</Color>
+    <Color x:Key="A_Color_CarCollectionDetailPanelFooterLocked">#FF969696</Color>
+
+    <Color x:Key="A_Color_CommunityGiftEventGradientA">#533FE3</Color>
+    <Color x:Key="A_Color_CommunityGiftEventGradientB">#0FABEF</Color>
+
+
+    <ColorAlias x:Key="A_Color_Campaign_Festival" Color="{StaticResource H_Color_Primary_Pink}"></ColorAlias>
+    <ColorAlias x:Key="A_Color_Campaign_Festival_Body" Color="{StaticResource H_Color_Primary_Black}"></ColorAlias>
+    <ColorAlias x:Key="A_Color_Campaign_Festival_Highlight" Color="{StaticResource H_Color_Primary_Green}"></ColorAlias>
+    <Color x:Key="A_Color_Campaign_Discover">#ff3b0d</Color>
+    <Color x:Key="A_Color_Campaign_Discover_Body">#2920a1</Color>
+
+    <Color x:Key="A_Color_HideSeek_Hider_CarSelect">#FFFF8022</Color>
+    <Color x:Key="A_Color_HideSeek_Seeker_CarSelect">#FFCF0095</Color>
+
+</ResourceDictionary>

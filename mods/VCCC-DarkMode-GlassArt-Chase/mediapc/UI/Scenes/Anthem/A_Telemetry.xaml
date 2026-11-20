@@ -1,0 +1,2410 @@
+<TelemetryScene DataContext="{Binding RelativeSource={RelativeSource Self}}"
+      Style="{StaticResource A_Style_Page_Generic}"
+      WindowHeight="{StaticResource A_Double_SceneHeight}"
+      WindowWidth="{StaticResource A_Double_SceneWidth}"
+      mc:Ignorable="d"
+      x:Class="ForzaUI.A_Telemetry"
+      x:Name="Page"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:ForzaUI_Controls="clr-namespace:ForzaUI.Controls"
+      xmlns:System="clr-namespace:System;assembly=mscorlib"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ed="http://schemas.microsoft.com/expression/2010/drawing"
+      xmlns:local="clr-namespace:ForzaUI"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      IsPC="{Binding IsPC, Source={StaticResource PART_UISceneContext}}">
+    <Page.Resources>
+        <DropShadowEffect x:Key="VCCC_Effect_TeleEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- vibeLiNK telemetry -->
+        <Style x:Key="VCCC_Style_TeleBar" TargetType="{x:Type ProgressBar}"> <!-- vibeLiNK telemetry: thin white bar, the stock bar's setup -->
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Minimum" Value="0"/>
+            <Setter Property="Maximum" Value="1"/>
+            <Setter Property="Width" Value="78"/>
+            <Setter Property="Height" Value="3"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type ProgressBar}"><Grid><Border Background="#33FFFFFF" x:Name="PART_Track"/><Border Background="#FFFFFFFF" HorizontalAlignment="Left" x:Name="PART_Indicator"/></Grid></ControlTemplate></Setter.Value></Setter>
+        </Style> <!-- /vibeLiNK telemetry -->
+        <local:LinearTransformConverter Scale="91"
+                                        x:Key="A_Converter_TelemetrySteering" />
+        <System:Double x:Key="A_Size_Panel">310</System:Double>
+      <System:Double x:Key="A_Size_Panel_Big">330</System:Double>
+      <System:Double x:Key="A_Size_Panel_Large">460</System:Double>
+        <Color x:Key="ColdTireColor">#FF91C9E8</Color>
+        <Color x:Key="TransparentColdTireColor">#0091C9E8</Color>
+        <Color x:Key="TransparentYellowTireColor">#00C0970C</Color>
+        <Color x:Key="YellowTireColor">#FFC0970C</Color>
+        <Color x:Key="RedTireColor">#FFC00C0C</Color>
+        <Color x:Key="A_Color_GreenDamage">Transparent</Color>
+        <Color x:Key="A_Color_YellowDamage">#FFC0970C</Color>
+        <Color x:Key="A_Color_OrangeDamage">#FFC0550C</Color>
+        <Color x:Key="A_Color_RedDamage">#FFC00C0C</Color>
+        <BitmapImage UriSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryDamage_AeroFront.png"
+                     x:Key="A_ImageSource_AeroFront" />
+        <BitmapImage UriSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryDamage_AeroRear.png"
+                     x:Key="A_ImageSource_AeroRear" />
+        <BitmapImage UriSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryDamage_Tire.png"
+                     x:Key="A_ImageSource_Tire" />
+        <BitmapImage UriSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryDamage_BrakeLeft.png"
+                     x:Key="A_ImageSource_BrakeLeft" />
+        <BitmapImage UriSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryDamage_BrakeRight.png"
+                     x:Key="A_ImageSource_BrakeRight" />
+        <BitmapImage UriSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryDamage_SuspensionLeft.png"
+                     x:Key="A_ImageSource_SuspensionLeft" />
+        <BitmapImage UriSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryDamage_SuspensionRight.png"
+                     x:Key="A_ImageSource_SuspensionRight" />
+        <BitmapImage UriSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryDamage_BodyLeft.png"
+                     x:Key="A_ImageSource_BodyLeft" />
+        <BitmapImage UriSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryDamage_BodyRight.png"
+                     x:Key="A_ImageSource_BodyRight" />
+        <Style TargetType="Border"
+               x:Key="A_Border_TelemetryHeatLeft">
+            <Setter Property="Background"
+                    Value="Red" />
+            <Setter Property="BorderThickness"
+                    Value="0" />
+            <Setter Property="BorderBrush"
+                    Value="White" />
+            <Setter Property="CornerRadius"
+                    Value="20, 0, 0, 20" />
+            <Setter Property="Width"
+                    Value="32" />
+            <Setter Property="Height"
+                    Value="172" />
+        </Style>
+        <Style BasedOn="{StaticResource A_Border_TelemetryHeatLeft}"
+               TargetType="Border"
+               x:Key="A_Border_TelemetryHeatMid">
+            <Setter Property="CornerRadius"
+                    Value="0, 0, 0, 0" />
+            <Setter Property="Width"
+                    Value="30" />
+        </Style>
+        <Style BasedOn="{StaticResource A_Border_TelemetryHeatLeft}"
+               TargetType="Border"
+               x:Key="A_Border_TelemetryHeatRight">
+            <Setter Property="CornerRadius"
+                    Value="0, 20, 20, 0" />
+        </Style>
+        <Style TargetType="local:FZMaterial"
+               x:Key="A_Material_DamageTint">
+            <Setter Property="Color"
+                    Value="{StaticResource A_Color_GreenDamage}" />
+            <Style.Triggers>
+                <Trigger Property="Tag">
+                    <Trigger.Value>
+                        <System:Int32>1</System:Int32>
+                    </Trigger.Value>
+                    <Setter Property="Color"
+                            Value="{StaticResource A_Color_YellowDamage}" />
+                </Trigger>
+                <Trigger Property="Tag">
+                    <Trigger.Value>
+                        <System:Int32>2</System:Int32>
+                    </Trigger.Value>
+                    <Setter Property="Color"
+                            Value="{StaticResource A_Color_OrangeDamage}" />
+                </Trigger>
+                <Trigger Property="Tag">
+                    <Trigger.Value>
+                        <System:Int32>3</System:Int32>
+                    </Trigger.Value>
+                    <Setter Property="Color"
+                            Value="{StaticResource A_Color_RedDamage}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="local:FZMaterial"
+               x:Key="A_Material_Divider">
+            <Setter Property="Height"
+                    Value="1.0" />
+            <Setter Property="Opacity"
+                    Value="0.7" />
+        </Style>
+        <Style TargetType="{x:Type local:FastTextBlock}"
+               x:Key="A_Style_TextBlock_TelemetryDefault">
+            <Setter Property="VerticalAlignment"
+                    Value="Center" />
+            <Setter Property="Color"
+                    Value="{StaticResource A_Color_HUD_Text}" />
+            <Setter Property="FontSize"
+                    Value="20" />
+            <Setter Property="Effect"
+                    Value="{StaticResource A_DropShadowEffect_DefaultHud}" />
+            <Setter Property="Margin"
+                    Value="0" />
+            <Setter Property="FontFamily"
+                    Value="Horizon_A" />
+        </Style>
+     
+        <Style BasedOn="{StaticResource A_Style_TextBlock_TelemetryDefault}"
+               TargetType="{x:Type local:FastTextBlock}"
+               x:Key="A_Style_Text_Small">
+            <Setter Property="FontSize"
+                    Value="28" />
+        </Style>
+        <Style BasedOn="{StaticResource A_Style_TextBlock_TelemetryDefault}"
+               TargetType="{x:Type local:FastTextBlock}"
+               x:Key="A_Style_Text_Regular">
+            <Setter Property="FontSize"
+                    Value="32" />
+        </Style>
+        
+        <Style BasedOn="{StaticResource A_Style_TextBlock_TelemetryDefault}"
+               TargetType="{x:Type local:FastTextBlock}"
+               x:Key="A_Style_Text_Large"> 
+            <Setter Property="FontSize"
+                    Value="28" />
+        </Style>
+        
+        <Style BasedOn="{StaticResource A_Style_TextBlock_TelemetryDefault}"
+               TargetType="{x:Type local:FastTextBlock}"
+               x:Key="A_Style_Text_Larger">
+            <Setter Property="FontSize"
+                    Value="58" />
+        </Style>
+      
+        <Style BasedOn="{StaticResource A_Style_TextBlock_TelemetryDefault}"
+               TargetType="{x:Type local:FastTextBlock}"
+               x:Key="A_Style_Text_Speed">
+            <Setter Property="FontSize"
+                    Value="70" />
+        </Style>
+      
+        <Style BasedOn="{StaticResource A_Style_TextBlock_TelemetryDefault}"
+               TargetType="{x:Type local:FastTextBlock}"
+               x:Key="A_Style_Text_ExtraLarge">
+            <Setter Property="FontSize"
+                    Value="113"/>
+        </Style>
+        <Style BasedOn="{StaticResource A_Style_TextBlock_TelemetryDefault}"
+               TargetType="{x:Type local:FastTextBlock}"
+               x:Key="A_Style_Text_Category_Tiny">
+               <Setter Property="FontSize"
+                    Value="18"/> 
+        </Style>
+        <Style BasedOn="{StaticResource A_Style_TextBlock_TelemetryDefault}"
+               TargetType="{x:Type local:FastTextBlock}"
+               x:Key="A_Style_Text_Category_Small">
+          <Setter Property="FontSize"
+                  Value="20"/>
+        </Style>
+      
+
+        <ControlTemplate TargetType="ContentControl"
+                         x:Key="A_ControlTemplate_CategoryTitle_Small">
+            <local:FZMaterial Color="{StaticResource H_Color_Glass_Purple_20pc}"
+                              Height="32"
+                              Preset="{GlassRoundtangle BlurAmount=Low, CornerRadius=1}" >
+              
+                <local:FastTextBlock Margin="12,10"
+                                     Style="{StaticResource A_Style_Text_Category_Tiny}"
+                                     Text="{TemplateBinding Content}"
+                                     VerticalAlignment="Center" />
+            </local:FZMaterial>
+        </ControlTemplate> 
+        <ControlTemplate TargetType="ContentControl"
+                         x:Key="A_ControlTemplate_CategoryTitle_Regular">
+            <local:FZMaterial Color="{StaticResource H_Color_Glass_Purple_20pc}"
+                              Height="32"
+                              Preset="{GlassRoundtangle BlurAmount=Low, CornerRadius=1}">
+                <local:FastTextBlock Margin="12, 10" 
+                                     Style="{StaticResource A_Style_Text_Category_Small}"
+                                     Text="{TemplateBinding Content}"
+                                     VerticalAlignment="Center"/>
+            </local:FZMaterial> 
+        </ControlTemplate>
+        
+        <ControlTemplate TargetType="ContentControl"
+                         x:Key="A_ControlTemplate_DataComponent_LeftAligned">
+            <StackPanel HorizontalAlignment="Left">
+                <ContentControl Content="{TemplateBinding Content}"
+                                HorizontalAlignment="Left"
+                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}" />
+                <local:FastTextBlock HorizontalAlignment="Left"
+                                     Margin="0,0,0,0"
+                                     Style="{StaticResource A_Style_Text_Regular}"
+                                     Text="{TemplateBinding Tag}" />
+            </StackPanel>
+        </ControlTemplate>
+        <ControlTemplate TargetType="ContentControl"
+                         x:Key="A_ControlTemplate_DataComponent_RightAligned">
+            <StackPanel HorizontalAlignment="Right">
+                <ContentControl Content="{TemplateBinding Content}"
+                                HorizontalAlignment="Right"
+                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}" />
+                <local:FastTextBlock HorizontalAlignment="Right"
+                                     Margin="0,0,0,0"
+                                     Style="{StaticResource A_Style_Text_Regular}"
+                                     Text="{TemplateBinding Tag}"
+                                     TextAlignment="Right" />
+            </StackPanel>
+        </ControlTemplate>
+
+        <ControlTemplate TargetType="ContentControl"
+                 x:Key="A_ControlTemplate_DataComponent_LeftAligned_Medium">
+            <StackPanel HorizontalAlignment="Left">
+                <ContentControl Content="{TemplateBinding Content}"
+                                HorizontalAlignment="Left"
+                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Small}" />
+                <local:FastTextBlock HorizontalAlignment="Left"
+                                     Margin="0,0,0,0"
+                                     Style="{StaticResource A_Style_Text_Large}"
+                                     Text="{TemplateBinding Tag}" />
+            </StackPanel>
+        </ControlTemplate>
+        <ControlTemplate TargetType="ContentControl"
+                         x:Key="A_ControlTemplate_DataComponent_RightAligned_Medium">
+            <StackPanel HorizontalAlignment="Right">
+                <ContentControl Content="{TemplateBinding Content}"
+                                HorizontalAlignment="Right"
+                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Small}" />
+                <local:FastTextBlock Margin="0,0,0,0"
+                                     Style="{StaticResource A_Style_Text_Large}"
+                                     HorizontalAlignment="Right"
+                                     TextAlignment="Right"
+                                     Text="{TemplateBinding Tag}" />
+            </StackPanel>
+        </ControlTemplate>
+        
+        <ControlTemplate TargetType="ContentControl"
+                         x:Key="A_ControlTemplate_DataComponent_LeftAligned_Large">
+            <StackPanel HorizontalAlignment="Left">
+                <ContentControl Content="{TemplateBinding Content}"
+                                HorizontalAlignment="Left"
+                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}" />
+                <local:FastTextBlock HorizontalAlignment="Left"
+                                     Margin="-4,0,0,0"
+                                     Style="{StaticResource A_Style_Text_Larger}"
+                                     Text="{TemplateBinding Tag}" />
+            </StackPanel>
+        </ControlTemplate>
+        <ControlTemplate TargetType="ContentControl"
+                         x:Key="A_ControlTemplate_DataComponent_RightAligned_Large">
+            <StackPanel HorizontalAlignment="Right">
+                <ContentControl Content="{TemplateBinding Content}"
+                                HorizontalAlignment="Right"
+                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}" />
+                <local:FastTextBlock Margin="-4,0,0,0"
+                                     Style="{StaticResource A_Style_Text_Larger}"
+                                     HorizontalAlignment="Right"
+                                     TextAlignment="Right"
+                                     Text="{TemplateBinding Tag}" />
+            </StackPanel>
+        </ControlTemplate>        
+        <ControlTemplate TargetType="ContentControl"
+                         x:Key="A_ControlTemplate_DataComponent_LeftAligned_ExtraLarge">
+            <StackPanel HorizontalAlignment="Left">
+                <ContentControl Content="{TemplateBinding Content}"
+                                HorizontalAlignment="Left"
+                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}" />
+                <local:FastTextBlock HorizontalAlignment="Left"
+                                     Margin="0,-30,4,0"
+                                     Style="{StaticResource A_Style_Text_ExtraLarge}"
+                                     Text="{TemplateBinding Tag}" />
+            </StackPanel>
+        </ControlTemplate>
+        <ControlTemplate TargetType="ContentControl"
+                         x:Key="A_ControlTemplate_DataComponent_Speed">
+            <StackPanel HorizontalAlignment="Right" >
+                <ContentControl Content="{local:Loc Telemetry.IDS_Speed}"
+                                HorizontalAlignment="Right"
+                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}" />
+                <StackPanel HorizontalAlignment="Right" Margin="0,-31,-15,0"
+                            Orientation="Horizontal">
+                    <local:FastTextBlock Style="{StaticResource A_Style_Text_ExtraLarge}"
+                                         Text="{Binding Speed}" />
+                    <Grid Margin="19, 41, 0, 0">
+                        <local:FastTextBlock Style="{StaticResource A_Style_Text_Speed}"
+                                             Text="{Binding SpeedUnit}"/>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </ControlTemplate>
+        <Style TargetType="{x:Type ProgressBar}"
+               x:Key="A_Style_ProgressBar_TelemetryLeft">
+            <Setter Property="Focusable"
+                    Value="False" />
+            <Setter Property="Width"
+                    Value="12" />
+            <Setter Property="Height"
+                    Value="143" />
+            <Setter Property="Minimum"
+                    Value="0" />
+            <Setter Property="Maximum"
+                    Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ProgressBar}">
+                        <Grid Height="{TemplateBinding Width}"
+                              Width="{TemplateBinding Height}">
+                            <Grid.LayoutTransform>
+                                <RotateTransform Angle="270" />
+                            </Grid.LayoutTransform>
+                            <Border Background="#ffffff"
+                                    x:Name="PART_Track" />
+                            <Border Background="#ff0088"
+                                    HorizontalAlignment="Left"
+                                    x:Name="PART_Indicator" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Storyboard x:Key="A_Storyboard_HiddenState">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PART_LayoutRoot"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GeneralPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FrictionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SuspensionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AccelerationPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="TiresPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeatPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DamagePanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_GeneralState">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GeneralPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FrictionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SuspensionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AccelerationPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="TiresPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeatPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DamagePanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_FrictionState">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GeneralPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FrictionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SuspensionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AccelerationPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="TiresPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeatPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DamagePanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_SuspensionState">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GeneralPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FrictionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SuspensionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AccelerationPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="TiresPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeatPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DamagePanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_AccelerationState">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GeneralPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FrictionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SuspensionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AccelerationPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="TiresPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeatPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DamagePanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_TiresState">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GeneralPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FrictionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SuspensionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AccelerationPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="TiresPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeatPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DamagePanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_HeatState">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GeneralPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FrictionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SuspensionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AccelerationPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="TiresPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeatPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DamagePanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_DamageState">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GeneralPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FrictionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SuspensionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AccelerationPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="TiresPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeatPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DamagePanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <!--TRAINSITION TIME!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!-->
+        <Storyboard x:Key="A_Storyboard_Transition_HiddenToGeneral">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GeneralPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_HiddenToFriction">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FrictionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_HiddenToSuspension">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SuspensionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_HiddenToAcceleration">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AccelerationPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_HiddenToTires">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="TiresPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_HiddenToHeat">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeatPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_HiddenToDamage">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DamagePanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Menu"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="BottomBar"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_GeneralToFriction">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="GeneralPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.2"
+                                           Storyboard.TargetName="FrictionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_FrictionToSuspension">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FrictionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.2"
+                                           Storyboard.TargetName="SuspensionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_SuspensionToAcceleration">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SuspensionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.2"
+                                           Storyboard.TargetName="AccelerationPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_AccelerationToTires">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AccelerationPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.2"
+                                           Storyboard.TargetName="TiresPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_TiresToHeat">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="TiresPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.2"
+                                           Storyboard.TargetName="HeatPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_HeatToDamage">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeatPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.2"
+                                           Storyboard.TargetName="DamagePanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <!--AND BACK THE OTHER WAY!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!-->
+        <Storyboard x:Key="A_Storyboard_Transition_DamageToHeat">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DamagePanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.2"
+                                           Storyboard.TargetName="HeatPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_HeatToTires">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeatPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.2"
+                                           Storyboard.TargetName="TiresPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_TiresToAcceleration">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="TiresPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.2"
+                                           Storyboard.TargetName="AccelerationPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_AccelerationToSuspension">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AccelerationPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.2"
+                                           Storyboard.TargetName="SuspensionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_SuspensionToFriction">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SuspensionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.2"
+                                           Storyboard.TargetName="FrictionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_Transition_FrictionToGeneral">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="FrictionPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="0" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.2"
+                                           Storyboard.TargetName="GeneralPanel"
+                                           Storyboard.TargetProperty="(UIElement.Opacity)">
+                <EasingDoubleKeyFrame KeyTime="0:0:0.2"
+                                      Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <!-- Storyboards for controlling color of the Hud Tire Heat Indicators -->
+        <!-- Front Left Tire -->
+        <Storyboard x:Key="A_Storyboard_TireHeatFLL">
+            <ColorAnimationUsingKeyFrames Storyboard.TargetName="LeftFrontTireLeft"
+                                          Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)">
+                <EasingColorKeyFrame KeyTime="0:0:0.000"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.485"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.514"
+                                     Value="{StaticResource TransparentColdTireColor}" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.515"
+                                       Value="Transparent" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.735"
+                                       Value="{StaticResource TransparentYellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.765"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.870"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:1.000"
+                                     Value="{StaticResource RedTireColor}" />
+            </ColorAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_TireHeatFLR">
+            <ColorAnimationUsingKeyFrames Storyboard.TargetName="LeftFrontTireRight"
+                                          Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)">
+                <EasingColorKeyFrame KeyTime="0:0:0.000"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.485"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.514"
+                                     Value="{StaticResource TransparentColdTireColor}" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.515"
+                                       Value="Transparent" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.735"
+                                       Value="{StaticResource TransparentYellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.765"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.870"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:1.000"
+                                     Value="{StaticResource RedTireColor}" />
+            </ColorAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_TireHeatFLM">
+            <ColorAnimationUsingKeyFrames Storyboard.TargetName="LeftFrontTireMid"
+                                          Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)">
+                <EasingColorKeyFrame KeyTime="0:0:0.000"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.485"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.514"
+                                     Value="{StaticResource TransparentColdTireColor}" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.515"
+                                       Value="Transparent" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.735"
+                                       Value="{StaticResource TransparentYellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.765"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.870"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:1.000"
+                                     Value="{StaticResource RedTireColor}" />
+            </ColorAnimationUsingKeyFrames>
+        </Storyboard>
+        <!-- Front Right Tire -->
+        <Storyboard x:Key="A_Storyboard_TireHeatFRL">
+            <ColorAnimationUsingKeyFrames Storyboard.TargetName="RightFrontTireLeft"
+                                          Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)">
+                <EasingColorKeyFrame KeyTime="0:0:0.000"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.485"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.514"
+                                     Value="{StaticResource TransparentColdTireColor}" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.515"
+                                       Value="Transparent" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.735"
+                                       Value="{StaticResource TransparentYellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.765"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.870"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:1.000"
+                                     Value="{StaticResource RedTireColor}" />
+            </ColorAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_TireHeatFRR">
+            <ColorAnimationUsingKeyFrames Storyboard.TargetName="RightFrontTireRight"
+                                          Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)">
+                <EasingColorKeyFrame KeyTime="0:0:0.000"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.485"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.514"
+                                     Value="{StaticResource TransparentColdTireColor}" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.515"
+                                       Value="Transparent" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.735"
+                                       Value="{StaticResource TransparentYellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.765"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.870"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:1.000"
+                                     Value="{StaticResource RedTireColor}" />
+            </ColorAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_TireHeatFRM">
+            <ColorAnimationUsingKeyFrames Storyboard.TargetName="RightFrontTireMid"
+                                          Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)">
+                <EasingColorKeyFrame KeyTime="0:0:0.000"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.485"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.514"
+                                     Value="{StaticResource TransparentColdTireColor}" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.515"
+                                       Value="Transparent" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.735"
+                                       Value="{StaticResource TransparentYellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.765"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.870"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:1.000"
+                                     Value="{StaticResource RedTireColor}" />
+            </ColorAnimationUsingKeyFrames>
+        </Storyboard>
+        <!-- Rear Left Tire -->
+        <Storyboard x:Key="A_Storyboard_TireHeatBLL">
+            <ColorAnimationUsingKeyFrames Storyboard.TargetName="LeftRearTireLeft"
+                                          Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)">
+                <EasingColorKeyFrame KeyTime="0:0:0.000"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.485"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.514"
+                                     Value="{StaticResource TransparentColdTireColor}" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.515"
+                                       Value="Transparent" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.735"
+                                       Value="{StaticResource TransparentYellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.765"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.870"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:1.000"
+                                     Value="{StaticResource RedTireColor}" />
+            </ColorAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_TireHeatBLR">
+            <ColorAnimationUsingKeyFrames Storyboard.TargetName="LeftRearTireRight"
+                                          Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)">
+                <EasingColorKeyFrame KeyTime="0:0:0.000"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.485"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.514"
+                                     Value="{StaticResource TransparentColdTireColor}" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.515"
+                                       Value="Transparent" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.735"
+                                       Value="{StaticResource TransparentYellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.765"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.870"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:1.000"
+                                     Value="{StaticResource RedTireColor}" />
+            </ColorAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_TireHeatBLM">
+            <ColorAnimationUsingKeyFrames Storyboard.TargetName="LeftRearTireMid"
+                                          Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)">
+                <EasingColorKeyFrame KeyTime="0:0:0.000"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.485"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.514"
+                                     Value="{StaticResource TransparentColdTireColor}" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.515"
+                                       Value="Transparent" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.735"
+                                       Value="{StaticResource TransparentYellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.765"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.870"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:1.000"
+                                     Value="{StaticResource RedTireColor}" />
+            </ColorAnimationUsingKeyFrames>
+        </Storyboard>
+        <!-- Rear Right Tire -->
+        <Storyboard x:Key="A_Storyboard_TireHeatBRL">
+            <ColorAnimationUsingKeyFrames Storyboard.TargetName="RightRearTireLeft"
+                                          Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)">
+                <EasingColorKeyFrame KeyTime="0:0:0.000"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.485"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.514"
+                                     Value="{StaticResource TransparentColdTireColor}" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.515"
+                                       Value="Transparent" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.735"
+                                       Value="{StaticResource TransparentYellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.765"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.870"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:1.000"
+                                     Value="{StaticResource RedTireColor}" />
+            </ColorAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_TireHeatBRR">
+            <ColorAnimationUsingKeyFrames Storyboard.TargetName="RightRearTireRight"
+                                          Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)">
+                <EasingColorKeyFrame KeyTime="0:0:0.000"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.485"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.514"
+                                     Value="{StaticResource TransparentColdTireColor}" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.515"
+                                       Value="Transparent" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.735"
+                                       Value="{StaticResource TransparentYellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.765"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.870"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:1.000"
+                                     Value="{StaticResource RedTireColor}" />
+            </ColorAnimationUsingKeyFrames>
+        </Storyboard>
+        <Storyboard x:Key="A_Storyboard_TireHeatBRM">
+            <ColorAnimationUsingKeyFrames Storyboard.TargetName="RightRearTireMid"
+                                          Storyboard.TargetProperty="(Background).(SolidColorBrush.Color)">
+                <EasingColorKeyFrame KeyTime="0:0:0.000"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.485"
+                                     Value="{StaticResource ColdTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.514"
+                                     Value="{StaticResource TransparentColdTireColor}" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.515"
+                                       Value="Transparent" />
+                <DiscreteColorKeyFrame KeyTime="0:0:0.735"
+                                       Value="{StaticResource TransparentYellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.765"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:0.870"
+                                     Value="{StaticResource YellowTireColor}" />
+                <EasingColorKeyFrame KeyTime="0:0:1.000"
+                                     Value="{StaticResource RedTireColor}" />
+            </ColorAnimationUsingKeyFrames>
+        </Storyboard>
+        <System:Double x:Key="A_Double_FrictionAlpha">1</System:Double>
+    </Page.Resources>
+
+    <local:UIPageTransitionManager.TransitionManager>
+        <local:UIPageTransitionManager Preset="{StaticResource A_UIPageTransitionManagerPreset_Hud}" />
+    </local:UIPageTransitionManager.TransitionManager>
+
+    <Grid DataContext="{Binding TelemData}"
+          x:Name="PART_LayoutRoot"
+          Style="{StaticResource A_Style_FrameworkElement_FadeOnlyTransition_0}">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="TelemetryStateGroup">
+                <VisualState Storyboard="{StaticResource A_Storyboard_HiddenState}"
+                             x:Name="PART_HiddenState" />
+                <VisualState Storyboard="{StaticResource A_Storyboard_GeneralState}"
+                             x:Name="PART_GeneralState" />
+                <VisualState Storyboard="{StaticResource A_Storyboard_FrictionState}"
+                             x:Name="PART_FrictionState" />
+                <VisualState Storyboard="{StaticResource A_Storyboard_SuspensionState}"
+                             x:Name="PART_SuspensionState" />
+                <VisualState Storyboard="{StaticResource A_Storyboard_AccelerationState}"
+                             x:Name="PART_AccelerationState" />
+                <VisualState Storyboard="{StaticResource A_Storyboard_TiresState}"
+                             x:Name="PART_TiresState" />
+                <VisualState Storyboard="{StaticResource A_Storyboard_HeatState}"
+                             x:Name="PART_HeatState" />
+                <VisualState Storyboard="{StaticResource A_Storyboard_DamageState}"
+                             x:Name="PART_DamageState" />
+                <VisualStateGroup.Transitions>
+                    <VisualTransition GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_HiddenToGeneral}"
+                                      To="PART_GeneralState" />
+                    <VisualTransition GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_HiddenToFriction}"
+                                      To="PART_FrictionState" />
+                    <VisualTransition GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_HiddenToSuspension}"
+                                      To="PART_SuspensionState" />
+                    <VisualTransition GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_HiddenToAcceleration}"
+                                      To="PART_AccelerationState" />
+                    <VisualTransition GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_HiddenToTires}"
+                                      To="PART_TiresState" />
+                    <VisualTransition GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_HiddenToHeat}"
+                                      To="PART_HeatState" />
+                    <VisualTransition GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_HiddenToDamage}"
+                                      To="PART_DamageState" />
+                    <VisualTransition From="PART_GeneralState"
+                                      GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_GeneralToFriction}"
+                                      To="PART_FrictionState" />
+                    <VisualTransition From="PART_FrictionState"
+                                      GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_FrictionToSuspension}"
+                                      To="PART_SuspensionState" />
+                    <VisualTransition From="PART_SuspensionState"
+                                      GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_SuspensionToAcceleration}"
+                                      To="PART_AccelerationState" />
+                    <VisualTransition From="PART_AccelerationState"
+                                      GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_AccelerationToTires}"
+                                      To="PART_TiresState" />
+                    <VisualTransition From="PART_TiresState"
+                                      GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_TiresToHeat}"
+                                      To="PART_HeatState" />
+                    <VisualTransition From="PART_HeatState"
+                                      GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_HeatToDamage}"
+                                      To="PART_DamageState" />
+                    <VisualTransition From="PART_FrictionState"
+                                      GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_FrictionToGeneral}"
+                                      To="PART_GeneralState" />
+                    <VisualTransition From="PART_SuspensionState"
+                                      GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_SuspensionToFriction}"
+                                      To="PART_FrictionState" />
+                    <VisualTransition From="PART_AccelerationState"
+                                      GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_AccelerationToSuspension}"
+                                      To="PART_SuspensionState" />
+                    <VisualTransition From="PART_TiresState"
+                                      GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_TiresToAcceleration}"
+                                      To="PART_AccelerationState" />
+                    <VisualTransition From="PART_HeatState"
+                                      GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_HeatToTires}"
+                                      To="PART_TiresState" />
+                    <VisualTransition From="PART_DamageState"
+                                      GeneratedDuration="0:0:0.2"
+                                      Storyboard="{StaticResource A_Storyboard_Transition_DamageToHeat}"
+                                      To="PART_HeatState" />
+                </VisualStateGroup.Transitions>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+        <ContentControl Opacity="0"
+                        Style="{StaticResource A_Style_ButtonBar}"
+                        x:Name="BottomBar">
+                <local:ControllerButtonPanel x:Name="PART_HelpPanel"
+                                             Style="{StaticResource A_Style_ControllerButtonPanel_Default}">
+                        <local:ControllerButtonControl Description="{local:Loc HelpButtons.IDS_Exit}" 
+                                                       SupportsControllerInput="True"
+                                                       Visibility="{Binding IsTelemetryToggleVisible, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Page}}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
+                                                       InputOverride="{local:Input Command=INPUTCMD_TELEMETRY_TOGGLE, Context=INPUTCONTEXT_TELEMETRY_UI}"/>
+                        <local:ControllerButtonControl Description="{local:Loc HelpButtons.IDS_Previous}"
+                                                       SupportsControllerInput="True"
+                                                       InputOverride="{local:Input Command=INPUTCMD_TELEMETRY_PREV, Context=INPUTCONTEXT_TELEMETRY_UI}" />
+                        <local:ControllerButtonControl Description="{local:Loc HelpButtons.IDS_Next}"
+                                                       SupportsControllerInput="True"
+                                                       InputOverride="{local:Input Command=INPUTCMD_TELEMETRY_NEXT, Context=INPUTCONTEXT_TELEMETRY_UI}" />
+                </local:ControllerButtonPanel>
+        </ContentControl>
+        <Decorator Style="{StaticResource A_Style_FrameworkElement_LayoutRoot}">
+            <Grid Margin="72,215,82,132">
+                <Grid Margin="0,0,0,15">
+                  <local:FZMaterial HorizontalAlignment="Left"
+                                  Color="#66000000"
+                                  Preset="{FZMaterialPresetGlassRoundtangle CornerRadius=25, BlurAmount=Medium}"
+                                  Style="{StaticResource A_Style_FZMaterial_FlatPanel_HeaderPill}"
+                                  Opacity="{Binding Opacity, ElementName=Menu}"
+                                  VerticalAlignment="Top"
+                                  Height="50"
+                                  Width="330">
+                    <local:SpinnerControl ItemsSource="{Binding MenuItems, ElementName=Page}"
+                                          SelectedIndex="{Binding MenuIndex, ElementName=Page, Mode=OneWay}"
+                                          Style="{StaticResource A_Style_SpinnerControl_Default}"
+                                          Margin="12,0"
+                                          x:Name="Menu"
+                                          Focusable="False">
+                        <SpinnerControl.Resources>
+                            <GridLength x:Key="A_GridLength_SpinnerWidth">306</GridLength>
+                            <Style x:Key="A_Style_FZTextBlock_SpinnerItem_Dynamic" TargetType="FZTextBlock"
+                                BasedOn="{StaticResource A_Style_FZTextBlock_SpinnerItem}">
+                                <Setter Property="Text" Value="{Binding SelectedItem.Title, RelativeSource={RelativeSource AncestorType=SpinnerControl}}"/>
+                            </Style>
+                        </SpinnerControl.Resources>
+                    </local:SpinnerControl>
+                    </local:FZMaterial>
+                </Grid>              
+                <Grid
+                      Opacity="0"
+                      x:Name="GeneralPanel">
+                    <!-- vibeLiNK telemetry: one table on dark glass, right-hand side above the speedo (tools\make_telemetry.py) -->
+                    <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-60,250" IsHitTestVisible="False">
+                        <local:FZMaterial Color="#8C000000"/>
+                        <StackPanel Margin="12">
+                            <local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.35" Color="#FFFFFFFF" HorizontalAlignment="Left" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
+                            <Grid Height="146" Width="224" HorizontalAlignment="Center" Margin="0,8,0,0" x:Name="Grid_SteeringIndicatorContainer">
+                                <Grid.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.LayoutTransform>
+                                <local:FZMaterial Height="146" Width="224" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringRange.png" Color="#59FFFFFF"/>
+                                <Grid Height="224" Width="224" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform><RotateTransform Angle="{Binding SteeringAngle, Converter={StaticResource A_Converter_TelemetrySteering}}"/></Grid.RenderTransform>
+                                    <local:FZMaterial Height="36" Width="63" HorizontalAlignment="Center" VerticalAlignment="Top" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringIndicator.png" Color="#FFFFFFFF"/>
+                                </Grid>
+                            </Grid>
+                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>
+                            <Grid Width="250" Height="22">
+                                <local:FZTextBlock Text="TYRES" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="L" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right" Margin="0,0,88,0"/>
+                                <local:FZTextBlock Text="R" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="FRONT" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <local:FastTextBlock Text="{Binding TireFrontLeft.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
+                                <local:FastTextBlock Text="{Binding TireFrontRight.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            </Grid>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="REAR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <local:FastTextBlock Text="{Binding TireRearLeft.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
+                                <local:FastTextBlock Text="{Binding TireRearRight.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            </Grid>
+                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>
+                            <Grid Width="250" Height="22">
+                                <local:FZTextBlock Text="SUSPENSION" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="L" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right" Margin="0,0,88,0"/>
+                                <local:FZTextBlock Text="R" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <Grid Width="250" Height="32">
+                                <local:FZTextBlock Text="FRONT" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <Grid HorizontalAlignment="Right" Width="78" Margin="0,0,88,0">
+                                    <local:FastTextBlock Text="{Binding SuspensionFrontLeft.PositionString}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" VerticalAlignment="Top"/>
+                                    <ProgressBar Style="{StaticResource VCCC_Style_TeleBar}" Value="{Binding SuspensionFrontLeft.Position}" VerticalAlignment="Bottom"/>
+                                </Grid>
+                                <Grid HorizontalAlignment="Right" Width="78">
+                                    <local:FastTextBlock Text="{Binding SuspensionFrontRight.PositionString}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" VerticalAlignment="Top"/>
+                                    <ProgressBar Style="{StaticResource VCCC_Style_TeleBar}" Value="{Binding SuspensionFrontRight.Position}" VerticalAlignment="Bottom"/>
+                                </Grid>
+                            </Grid>
+                            <Grid Width="250" Height="32">
+                                <local:FZTextBlock Text="REAR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <Grid HorizontalAlignment="Right" Width="78" Margin="0,0,88,0">
+                                    <local:FastTextBlock Text="{Binding SuspensionRearLeft.PositionString}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" VerticalAlignment="Top"/>
+                                    <ProgressBar Style="{StaticResource VCCC_Style_TeleBar}" Value="{Binding SuspensionRearLeft.Position}" VerticalAlignment="Bottom"/>
+                                </Grid>
+                                <Grid HorizontalAlignment="Right" Width="78">
+                                    <local:FastTextBlock Text="{Binding SuspensionRearRight.PositionString}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" VerticalAlignment="Top"/>
+                                    <ProgressBar Style="{StaticResource VCCC_Style_TeleBar}" Value="{Binding SuspensionRearRight.Position}" VerticalAlignment="Bottom"/>
+                                </Grid>
+                            </Grid>
+                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="GAS" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding AccelMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            </Grid>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding BrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            </Grid>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="CLUTCH" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding ClutchMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            </Grid>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="E-BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding HandBrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid> <!-- /vibeLiNK telemetry -->
+                </Grid>
+                <Grid Height="614"
+                      Opacity="0"
+                      x:Name="FrictionPanel">
+                    <Grid HorizontalAlignment="Left"
+                          Margin="0, 0, 0, 0"
+                          Width="{StaticResource A_Size_Panel_Large}">
+                        <StackPanel VerticalAlignment="Top">
+                            <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
+                            <Grid Margin="-5, 19, 0, 0">
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Peak}"
+                                                HorizontalAlignment="Left"
+                                                Tag="{Binding TireFrontLeft.Friction}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Large}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_FL}"
+                                                HorizontalAlignment="Right"
+                                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                                VerticalAlignment="Top" />
+                                <Grid HorizontalAlignment="Right"
+                                      Margin="64,52, 64, 0">
+                                    <local:FZMaterial Height="232"
+                                                      ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/Friction_Tire.png"
+                                                      Width="232" Margin="2,2,0,0"/>
+                                    <local:FrictionCircleRenderer Alpha="{StaticResource A_Double_FrictionAlpha}"
+                                                                  Height="232"
+                                                                  Width="232"
+                                                                  MapProfile="frictioncircle"
+                                                                  MapId="frictioncircle1"
+                                                                  x:Name="PART_TireFrictionFrontLeft" />
+                                </Grid>
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Bottom">
+                            <Grid Margin="0, 0, 0, -36">
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Peak}"
+                                                HorizontalAlignment="Left"
+                                                Tag="{Binding TireRearLeft.Friction}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Large}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_RL}"
+                                                HorizontalAlignment="Right"
+                                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                                VerticalAlignment="Top" />
+                                <Grid HorizontalAlignment="Right"
+                                      Margin="64, 64, 64, 0">
+                                    <local:FZMaterial Height="232"
+                                                      ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/Friction_Tire.png"
+                                                      Width="232" Margin="2,2,0,0"/>
+                                    <local:FrictionCircleRenderer Alpha="{StaticResource A_Double_FrictionAlpha}"
+                                                                  Height="232"
+                                                                  Width="232"
+                                                                  MapProfile="frictioncircle"
+                                                                  MapId="frictioncircle2"
+                                                                  x:Name="PART_TireFrictionRearLeft" />
+                                </Grid>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                    <Grid HorizontalAlignment="Right"
+                          Margin="24, 0, 0, 0"
+                          Width="{StaticResource A_Size_Panel_Large}">
+                        <StackPanel VerticalAlignment="Top">
+                            <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
+                            <Grid Margin="0, 19, 0, 0">
+                                <Grid HorizontalAlignment="Left"
+                                      Margin="64, 52, 64, 0">
+                                    <local:FZMaterial Height="232"
+                                                      ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/Friction_Tire.png"
+                                                      Width="232" Margin="2,2,0,0"/>
+                                    <local:FrictionCircleRenderer Alpha="{StaticResource A_Double_FrictionAlpha}"
+                                                                  Height="232"
+                                                                  Width="232"
+                                                                  MapProfile="frictioncircle"
+                                                                  MapId="frictioncircle3"
+                                                                  x:Name="PART_TireFrictionFrontRight" />
+                                </Grid>
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Peak}"
+                                                Tag="{Binding TireFrontRight.Friction}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Large}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_FR}"
+                                                HorizontalAlignment="Left"
+                                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                                VerticalAlignment="Top" />
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Bottom">
+                          <Grid Margin="0, 0, 0, -36">
+                            <Grid HorizontalAlignment="Left"
+                                      Margin="64, 64, 64, 0">
+                                    <local:FZMaterial Height="232"
+                                                      ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/Friction_Tire.png"
+                                                      Width="232" Margin="2,2,0,0"/>
+                                    <local:FrictionCircleRenderer Alpha="{StaticResource A_Double_FrictionAlpha}"
+                                                                  Height="232"
+                                                                  MapProfile="frictioncircle"
+                                                                  MapId="frictioncircle4"
+                                                                  x:Name="PART_TireFrictionRearRight" />
+                                </Grid>
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Peak}"
+                                                Tag="{Binding TireRearRight.Friction}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Large}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_RR}"
+                                                HorizontalAlignment="Left"
+                                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                                VerticalAlignment="Top" />
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+                <Grid Height="614"
+                      Opacity="0"
+                      x:Name="SuspensionPanel">
+                    <Grid HorizontalAlignment="Left"
+                          Width="{StaticResource A_Size_Panel_Big}">
+                        <StackPanel VerticalAlignment="Top">
+                            <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
+                            <Grid Margin="0, 24, 0, 0">
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Offset}"
+                                                HorizontalAlignment="Left"
+                                                Tag="{Binding SuspensionFrontLeft.PositionString}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Large}" />
+                                <StackPanel HorizontalAlignment="Right">
+                                    <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_FL}"
+                                                    HorizontalAlignment="Right"
+                                                    Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                                    VerticalAlignment="Top" />
+                                    <StackPanel HorizontalAlignment="Right"
+                                                Margin="0, 24, 0, 0"
+                                                Orientation="Horizontal">
+                                        <local:FZMaterial Height="140"
+                                                          ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetrySuspension_Left.png"
+                                                          Width="40"
+                                                          x:Name="Image_SuspensionFL" />
+                                        <ProgressBar Margin="32, 0, 0, 0"
+                                                     Style="{StaticResource A_Style_ProgressBar_TelemetryLeft}"
+                                                     Value="{Binding SuspensionFrontLeft.Position}"
+                                                     x:Name="ProgressBar_SuspensionFL" />
+                                        <Rectangle Fill="#92928e"
+                                                   Height="3"
+                                                   Margin="6, 0, 0, 0"
+                                                   VerticalAlignment="Center"
+                                                   Width="17" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                            <local:FZMaterial Margin="0, 24, 0, 0"
+                                              Style="{StaticResource A_Material_Divider}" />
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,-18">
+                            <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
+                            <Grid Margin="0, 24, 0, 0">
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Offset}"
+                                                HorizontalAlignment="Left"
+                                                Tag="{Binding SuspensionRearLeft.PositionString}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Large}" />
+                                <StackPanel HorizontalAlignment="Right">
+                                    <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_RL}"
+                                                    HorizontalAlignment="Right"
+                                                    Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                                    VerticalAlignment="Top" />
+                                    <StackPanel HorizontalAlignment="Right"
+                                                Margin="0, 24, 0, 0"
+                                                Orientation="Horizontal">
+                                        <local:FZMaterial Height="140"
+                                                          ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetrySuspension_Left.png"
+                                                          Width="40"
+                                                          x:Name="Image_SuspensionRL" />
+                                        <ProgressBar Margin="32, 0, 0, 0"
+                                                     Style="{StaticResource A_Style_ProgressBar_TelemetryLeft}"
+                                                     Value="{Binding SuspensionRearLeft.Position}"
+                                                     x:Name="ProgressBar_SuspensionRL" />
+                                        <Rectangle Fill="#92928e"
+                                                   Height="3"
+                                                   Margin="6, 0, 0, 0"
+                                                   VerticalAlignment="Center"
+                                                   Width="17" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                            <local:FZMaterial Margin="0, 24, 0, 0"
+                                              Style="{StaticResource A_Material_Divider}" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid HorizontalAlignment="Right"
+                          Width="{StaticResource A_Size_Panel}">
+                        <StackPanel VerticalAlignment="Top">
+                            <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
+                            <Grid Margin="0, 24, 0, 0">
+                                <StackPanel HorizontalAlignment="Left"
+                                            VerticalAlignment="Top">
+                                    <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_FR}"
+                                                    Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}" />
+                                    <StackPanel HorizontalAlignment="Left"
+                                                Margin="-12, 24, 0, 0"
+                                                Orientation="Horizontal">
+                                        <Rectangle Fill="#92928e"
+                                                   Height="3"
+                                                   VerticalAlignment="Center"
+                                                   Width="17" />
+                                        <ProgressBar Margin="6, 0, 0, 0"
+                                                     Style="{StaticResource A_Style_ProgressBar_TelemetryLeft}"
+                                                     Value="{Binding SuspensionFrontRight.Position}"
+                                                     x:Name="ProgressBar_SuspensionFR" />
+                                        <local:FZMaterial Height="140"
+                                                          ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetrySuspension_Right.png"
+                                                          Margin="32, 0, 0, 0"
+                                                          Width="40"
+                                                          x:Name="Image_SuspensionFR" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Offset}"
+                                                HorizontalAlignment="Right"
+                                                Tag="{Binding SuspensionFrontRight.PositionString}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Large}" />
+                            </Grid>
+                            <local:FZMaterial Margin="0, 24, 0, 0"
+                                              Style="{StaticResource A_Material_Divider}" />
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,-18">
+                            <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
+                            <Grid Margin="0, 24, 0, 0">
+                                <StackPanel HorizontalAlignment="Left"
+                                            VerticalAlignment="Top">
+                                    <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_RR}"
+                                                    Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}" />
+                                    <StackPanel HorizontalAlignment="Left"
+                                                Margin="-12, 24, 0, 0"
+                                                Orientation="Horizontal">
+                                        <Rectangle Fill="#92928e"
+                                                   Height="3"
+                                                   VerticalAlignment="Center"
+                                                   Width="17" />
+                                        <ProgressBar Margin="6, 0, 0, 0"
+                                                     Style="{StaticResource A_Style_ProgressBar_TelemetryLeft}"
+                                                     Value="{Binding SuspensionRearRight.Position}"
+                                                     x:Name="ProgressBar_SuspensionRR" />
+                                        <local:FZMaterial Height="140"
+                                                          ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetrySuspension_Right.png"
+                                                          Margin="32, 0, 0, 0"
+                                                          Width="40"
+                                                          x:Name="Image_SuspensionRR" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Offset}"
+                                                HorizontalAlignment="Right"
+                                                Tag="{Binding SuspensionRearRight.PositionString}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Large}" />
+                            </Grid>
+                            <local:FZMaterial Margin="0, 24, 0, 0"
+                                              Style="{StaticResource A_Material_Divider}" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+                <Grid Height="614"
+                      Opacity="0"
+                      x:Name="AccelerationPanel">
+                    <Grid Height="548"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Width="548"
+                          Margin="0,55,0,0">
+                        <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryAcceleration.png" Margin="2,2,0,0"/>
+                        <local:AccelGraphRenderer Alpha="{StaticResource A_Double_FrictionAlpha}"
+                                                  Height="548"
+                                                  Width="548"
+                                                  MapProfile="accelgraph"
+                                                  MapId="accelgraph"
+                                                  x:Name="PART_BodyAccelgraph" />
+                    </Grid>
+                    <ContentControl Content="{local:Loc Telemetry.IDS_Gs}"
+                                    HorizontalAlignment="Center"
+                                    Margin="675, 0, 0, 0"
+                                    Tag="{Binding GForce}"
+                                    Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned}"
+                                    VerticalAlignment="Center" />
+                </Grid>
+                <Grid Height="614"
+                      Opacity="0"
+                      x:Name="TiresPanel">
+                    <Grid HorizontalAlignment="Left"
+                          Width="{StaticResource A_Size_Panel_Large}">
+                        <StackPanel DataContext="{Binding TireFrontLeft}"
+                                    VerticalAlignment="Top">
+                            <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
+                            <Grid Margin="0, 24, 0, 0">
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Temp}"
+                                                Tag="{Binding Temperature}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_FL}"
+                                                HorizontalAlignment="Right"
+                                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                                VerticalAlignment="Top" />
+                            </Grid>
+                            <Grid Margin="0, 24, 0, 0">
+                                <local:FZMaterial Height="176"
+                                                  HorizontalAlignment="Right"
+                                                  ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryTires_Left.png"
+                                                  Margin="0, 0, 128, 0"
+                                                  Width="134" />
+                                <StackPanel>
+                                    <ContentControl Content="{local:Loc Telemetry.IDS_Pressure}"
+                                                    Tag="{Binding Pressure}"
+                                                    Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                                    <ContentControl Content="{local:Loc Telemetry.IDS_Wear}"
+                                                    Margin="0, 24, 0, 0"
+                                                    Tag="{Binding WearText}"
+                                                    Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                                </StackPanel>
+                                <StackPanel HorizontalAlignment="Right"
+                                            Margin="32, 0, 0, 0">
+                                    <ContentControl Content="{local:Loc Telemetry.IDS_Speed}"
+                                                    Tag="{Binding Speed}"
+                                                    Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                                    <ContentControl Content="{local:Loc Telemetry.IDS_Camber}"
+                                                    Margin="0, 24, 0, 0"
+                                                    Tag="{Binding Camber}"
+                                                    Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel DataContext="{Binding TireRearLeft}"
+                                    VerticalAlignment="Bottom"
+                                    Margin="0, 0, 0, -24">
+                            <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
+                            <Grid Margin="0, 24, 0, 0">
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Temp}"
+                                                Tag="{Binding Temperature}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_RL}"
+                                                HorizontalAlignment="Right"
+                                                Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                                VerticalAlignment="Top" />
+                            </Grid>
+                            <Grid Margin="0, 24, 0, 0">
+                                <local:FZMaterial Height="176"
+                                                  HorizontalAlignment="Right"
+                                                  ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryTires_Left.png"
+                                                  Margin="0, 0, 128, 0"
+                                                  Width="134" />
+                                <StackPanel>
+                                    <ContentControl Content="{local:Loc Telemetry.IDS_Pressure}"
+                                                    Tag="{Binding Pressure}"
+                                                    Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                                    <ContentControl Content="{local:Loc Telemetry.IDS_Wear}"
+                                                    Margin="0, 24, 0, 0"
+                                                    Tag="{Binding WearText}"
+                                                    Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                                </StackPanel>
+                                <StackPanel HorizontalAlignment="Right"
+                                            Margin="32, 0, 0, 0">
+                                    <ContentControl Content="{local:Loc Telemetry.IDS_Speed}"
+                                                    Tag="{Binding Speed}"
+                                                    Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                                    <ContentControl Content="{local:Loc Telemetry.IDS_Camber}"
+                                                    Margin="0, 24, 0, 0"
+                                                    Tag="{Binding Camber}"
+                                                    Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                                </StackPanel>
+                            </Grid>
+                            <local:FZMaterial Margin="0, 24, 0, 0"
+                                              Style="{StaticResource A_Material_Divider}" />
+                        </StackPanel>
+                    </Grid>
+                  <Grid HorizontalAlignment="Right"
+                        Width="{StaticResource A_Size_Panel_Large}"
+                         Margin="0, 0, -8, 0">
+                    <StackPanel DataContext="{Binding TireFrontRight}"
+                                VerticalAlignment="Top">
+                      <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
+                      <Grid Margin="0, 24, 0, 0">
+                        <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_FR}"
+                                        HorizontalAlignment="Left"
+                                        Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                        VerticalAlignment="Top" />
+                        <ContentControl Content="{local:Loc Telemetry.IDS_Temp}"
+                                        Tag="{Binding Temperature}"
+                                        Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                      </Grid>
+                      <Grid Margin="0, 24, 0, 0">
+                        <local:FZMaterial Height="176"
+                                          HorizontalAlignment="Left"
+                                          ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryTires_Right.png"
+                                          Margin="128, 0, 0, 0"
+                                          Width="134" />
+                        <StackPanel>
+                          <ContentControl Content="{local:Loc Telemetry.IDS_Speed}"
+                                          Tag="{Binding Speed}"
+                                          Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                          <ContentControl Content="{local:Loc Telemetry.IDS_Camber}"
+                                          Margin="0, 24, 0, 0"
+                                          Tag="{Binding Camber}"
+                                          Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                        </StackPanel>
+                        <StackPanel Margin="32, 0, 0, 0">
+                          <ContentControl Content="{local:Loc Telemetry.IDS_Pressure}"
+                                          Tag="{Binding Pressure}"
+                                          Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                          <ContentControl Content="{local:Loc Telemetry.IDS_Wear}"
+                                          Margin="0, 24, 0, 0"
+                                          Tag="{Binding WearText}"
+                                          Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                        </StackPanel>
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel DataContext="{Binding TireRearRight}"
+                                VerticalAlignment="Bottom"
+                                Margin="0, 0, 0, -24">
+                      <local:FZMaterial Style="{StaticResource A_Material_Divider}" />
+                      <Grid Margin="0, 24, 0, 0">
+                        <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_RR}"
+                                        HorizontalAlignment="Left"
+                                        Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                        VerticalAlignment="Top" />
+                        <ContentControl Content="{local:Loc Telemetry.IDS_Temp}"
+                                        Tag="{Binding Temperature}"
+                                        Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                      </Grid>
+                      <Grid Margin="0, 24, 0, 0">
+                        <local:FZMaterial Height="176"
+                                          HorizontalAlignment="Left"
+                                          ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryTires_Right.png"
+                                          Margin="128, 0, 0, 0"
+                                          Width="134" />
+                        <StackPanel>
+                          <ContentControl Content="{local:Loc Telemetry.IDS_Speed}"
+                                          Tag="{Binding Speed}"
+                                          Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                          <ContentControl Content="{local:Loc Telemetry.IDS_Camber}"
+                                          Margin="0, 24, 0, 0"
+                                          Tag="{Binding Camber}"
+                                          Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                        </StackPanel>
+                        <StackPanel Margin="32, 0, 0, 0">
+                          <ContentControl Content="{local:Loc Telemetry.IDS_Pressure}"
+                                          Tag="{Binding Pressure}"
+                                          Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                          <ContentControl Content="{local:Loc Telemetry.IDS_Wear}"
+                                          Margin="0, 24, 0, 0"
+                                          Tag="{Binding WearText}"
+                                          Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                        </StackPanel>
+                      </Grid>
+                      <local:FZMaterial Margin="0, 24, 0, 0"
+                                        Style="{StaticResource A_Material_Divider}" />
+                    </StackPanel>
+                  </Grid>
+                </Grid>
+                <Grid Height="614"
+                      Opacity="0"
+                      x:Name="HeatPanel">
+                    <Grid HorizontalAlignment="Left"
+                          Width="{StaticResource A_Size_Panel}">
+                        <Grid DataContext="{Binding TireFrontLeft}"
+                              VerticalAlignment="Top">
+                            <local:FZMaterial Style="{StaticResource A_Material_Divider}"
+                                              VerticalAlignment="Top" />
+                            <StackPanel HorizontalAlignment="Left"
+                                        Margin="0, 30, 0, 0"
+                                        VerticalAlignment="Top">
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Inner}"
+                                                Tag="{Binding TemperatureRight}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Middle}"
+                                                Margin="0, 24, 0, 0"
+                                                Tag="{Binding TemperatureMid}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Outer}"
+                                                Margin="0, 30, 0, 0"
+                                                Tag="{Binding TemperatureLeft}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                            </StackPanel>
+                            <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_FL}"
+                                            HorizontalAlignment="Right"
+                                            Margin="0, 30, 0, 0"
+                                            Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                            VerticalAlignment="Top" />
+                            <Grid Height="174"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Bottom"
+                                  Width="94"
+                                  Margin="0,0,0,20">
+                                <ForzaUI_Controls:StoryboardController SeekPct="{Binding HeatLeft}"
+                                                                       Target="{StaticResource A_Storyboard_TireHeatFLL}"
+                                                                       x:Name="TireHeatFLL_SBC" />
+                                <ForzaUI_Controls:StoryboardController SeekPct="{Binding HeatRight}"
+                                                                       Target="{StaticResource A_Storyboard_TireHeatFLR}"
+                                                                       x:Name="TireHeatFLR_SBC" />
+                                <ForzaUI_Controls:StoryboardController SeekPct="{Binding HeatMid}"
+                                                                       Target="{StaticResource A_Storyboard_TireHeatFLM}"
+                                                                       x:Name="TireHeatFLM_SBC" />
+                                <Border HorizontalAlignment="Left"
+                                        Style="{StaticResource A_Border_TelemetryHeatLeft}"
+                                        x:Name="LeftFrontTireLeft" />
+                                <Border Style="{StaticResource A_Border_TelemetryHeatMid}"
+                                        x:Name="LeftFrontTireMid" />
+                                <Border HorizontalAlignment="Right"
+                                        Style="{StaticResource A_Border_TelemetryHeatRight}"
+                                        x:Name="LeftFrontTireRight" />
+                                <local:FZMaterial Height="176"
+                                                  ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryHeat_Outline.png"
+                                                  Width="96" />
+                            </Grid>
+                        </Grid>
+                        <Grid DataContext="{Binding TireRearLeft}"
+                              Margin="0, 0, 0, 10 "
+                              VerticalAlignment="Bottom">
+                            <local:FZMaterial Style="{StaticResource A_Material_Divider}"
+                                              VerticalAlignment="Top" />
+                            <StackPanel HorizontalAlignment="Left"
+                                        Margin="0, 30, 0, 0"
+                                        VerticalAlignment="Top">
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Inner}"
+                                                Tag="{Binding TemperatureRight}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Middle}"
+                                                Margin="0, 24, 0, 0"
+                                                Tag="{Binding TemperatureMid}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Outer}"
+                                                Margin="0, 30, 0, 0"
+                                                Tag="{Binding TemperatureLeft}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_LeftAligned_Medium}" />
+                            </StackPanel>
+                            <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_RL}"
+                                            HorizontalAlignment="Right"
+                                            Margin="0, 30, 0, 0"
+                                            Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                            VerticalAlignment="Top" />
+                            <Grid Height="174"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Bottom"
+                                  Width="94"
+                                  x:Name="Canvas_HeatImageContainerRL">
+                                <ForzaUI_Controls:StoryboardController SeekPct="{Binding HeatLeft}"
+                                                                       Target="{StaticResource A_Storyboard_TireHeatBLL}"
+                                                                       x:Name="TireHeatRLL_SBC" />
+                                <ForzaUI_Controls:StoryboardController SeekPct="{Binding HeatRight}"
+                                                                       Target="{StaticResource A_Storyboard_TireHeatBLR}"
+                                                                       x:Name="TireHeatRLR_SBC" />
+                                <ForzaUI_Controls:StoryboardController SeekPct="{Binding HeatMid}"
+                                                                       Target="{StaticResource A_Storyboard_TireHeatBLM}"
+                                                                       x:Name="TireHeatRLM_SBC" />
+                                <Border HorizontalAlignment="Left"
+                                        Style="{StaticResource A_Border_TelemetryHeatLeft}"
+                                        x:Name="LeftRearTireLeft" />
+                                <Border Style="{StaticResource A_Border_TelemetryHeatMid}"
+                                        x:Name="LeftRearTireMid" />
+                                <Border HorizontalAlignment="Right"
+                                        Style="{StaticResource A_Border_TelemetryHeatRight}"
+                                        x:Name="LeftRearTireRight" />
+                                <local:FZMaterial Height="176"
+                                                  ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryHeat_Outline.png"
+                                                  Width="96" />
+                            </Grid>
+                        </Grid>
+                        <local:FZMaterial Style="{StaticResource A_Material_Divider}"
+                                          VerticalAlignment="Bottom"
+                                          Margin="0, 0, 0, -15"/>
+                    </Grid>
+                    <Grid HorizontalAlignment="Right"
+                          Width="{StaticResource A_Size_Panel}"
+                          Margin="0, 0, -13, 0">
+                        <Grid DataContext="{Binding TireFrontRight}"
+                              VerticalAlignment="Top">
+                            <local:FZMaterial Style="{StaticResource A_Material_Divider}"
+                                              VerticalAlignment="Top" />
+                            <StackPanel HorizontalAlignment="Right"
+                                        Margin="0, 30, 0, 0"
+                                        VerticalAlignment="Top">
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Inner}"
+                                                Tag="{Binding TemperatureLeft}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Middle}"
+                                                Margin="0, 24, 0, 0"
+                                                Tag="{Binding TemperatureMid}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Outer}"
+                                                Margin="0, 30, 0, 0"
+                                                Tag="{Binding TemperatureRight}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                            </StackPanel>
+                            <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_FR}"
+                                            HorizontalAlignment="Left"
+                                            Margin="0, 30, 0, 0"
+                                            Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                            VerticalAlignment="Top" />
+                            <Grid Height="174"
+                                  HorizontalAlignment="Left"
+                                  VerticalAlignment="Bottom"
+                                  Width="94"
+                                  Margin="0,0,0,20"
+                                  x:Name="Canvas_HeatImageContainerFR">
+                                <ForzaUI_Controls:StoryboardController SeekPct="{Binding HeatLeft}"
+                                                                       Target="{StaticResource A_Storyboard_TireHeatFRL}"
+                                                                       x:Name="TireHeatFRL_SBC" />
+                                <ForzaUI_Controls:StoryboardController SeekPct="{Binding HeatRight}"
+                                                                       Target="{StaticResource A_Storyboard_TireHeatFRR}"
+                                                                       x:Name="TireHeatFRR_SBC" />
+                                <ForzaUI_Controls:StoryboardController SeekPct="{Binding HeatMid}"
+                                                                       Target="{StaticResource A_Storyboard_TireHeatFRM}"
+                                                                       x:Name="TireHeatFRM_SBC" />
+                                <Border HorizontalAlignment="Left"
+                                        Style="{StaticResource A_Border_TelemetryHeatLeft}"
+                                        x:Name="RightFrontTireLeft" />
+                                <Border Style="{StaticResource A_Border_TelemetryHeatMid}"
+                                        x:Name="RightFrontTireMid" />
+                                <Border HorizontalAlignment="Right"
+                                        Style="{StaticResource A_Border_TelemetryHeatRight}"
+                                        x:Name="RightFrontTireRight" />
+                                <local:FZMaterial Height="176"
+                                                  ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryHeat_Outline.png"
+                                                  Width="96" />
+                            </Grid>
+                        </Grid>
+                        <Grid DataContext="{Binding TireRearRight}"
+                              Margin="0, 0, 0, 10"
+                              VerticalAlignment="Bottom">
+                            <local:FZMaterial Style="{StaticResource A_Material_Divider}"
+                                              VerticalAlignment="Top" />
+                            <StackPanel HorizontalAlignment="Right"
+                                        Margin="0, 30, 0, 0"
+                                        VerticalAlignment="Top">
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Inner}"
+                                                Tag="{Binding TemperatureLeft}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Middle}"
+                                                Margin="0, 24, 0, 0"
+                                                Tag="{Binding TemperatureMid}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                                <ContentControl Content="{local:Loc Telemetry.IDS_Outer}"
+                                                Margin="0, 30, 0, 0"
+                                                Tag="{Binding TemperatureRight}"
+                                                Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned_Medium}" />
+                            </StackPanel>
+                            <ContentControl Content="{local:Loc Telemetry.IDS_Wheel_RR}"
+                                            HorizontalAlignment="Left"
+                                            Margin="0, 30, 0, 0"
+                                            Template="{StaticResource A_ControlTemplate_CategoryTitle_Regular}"
+                                            VerticalAlignment="Top"/>
+                            <Grid Height="174"
+                                  HorizontalAlignment="Left"
+                                  VerticalAlignment="Bottom"
+                                  Width="94"
+                                  x:Name="Canvas_HeatImageContainerRR">
+                                <ForzaUI_Controls:StoryboardController SeekPct="{Binding HeatLeft}"
+                                                                       Target="{StaticResource A_Storyboard_TireHeatBRL}"
+                                                                       x:Name="TireHeatRRL_SBC" />
+                                <ForzaUI_Controls:StoryboardController SeekPct="{Binding HeatRight}"
+                                                                       Target="{StaticResource A_Storyboard_TireHeatBRR}"
+                                                                       x:Name="TireHeatRRR_SBC" />
+                                <ForzaUI_Controls:StoryboardController SeekPct="{Binding HeatMid}"
+                                                                       Target="{StaticResource A_Storyboard_TireHeatBRM}"
+                                                                       x:Name="TireHeatRRM_SBC" />
+                                <Border HorizontalAlignment="Left"
+                                        Style="{StaticResource A_Border_TelemetryHeatLeft}"
+                                        x:Name="RightRearTireLeft" />
+                                <Border Style="{StaticResource A_Border_TelemetryHeatMid}"
+                                        x:Name="RightRearTireMid" />
+                                <Border HorizontalAlignment="Right"
+                                        Style="{StaticResource A_Border_TelemetryHeatRight}"
+                                        x:Name="RightRearTireRight" />
+                                <local:FZMaterial Height="176"
+                                                  ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryHeat_Outline.png"
+                                                  Width="96"/>
+                            </Grid>
+                        </Grid>
+                        <local:FZMaterial Style="{StaticResource A_Material_Divider}"
+                                          VerticalAlignment="Bottom" 
+                                          Margin="0, 0, 0, -15"/>
+                    </Grid>
+                </Grid>
+                <Grid Height="614"
+                      Opacity="0"
+                      x:Name="DamagePanel">
+                    <Grid HorizontalAlignment="Left">
+                        <Canvas Height="584"
+                                Margin="64, 35, 0, 0"
+                                VerticalAlignment="Center"
+                                Width="400">
+                            <Canvas HorizontalAlignment="Right">
+                                <local:FastTextBlock Canvas.Right="4"
+                                                     Canvas.Top="60"
+                                                     HorizontalAlignment="Right"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding BrakeFrontLeft.Damage}"
+                                                     TextAlignment="Right" />
+                                <local:FastTextBlock Canvas.Right="4"
+                                                     Canvas.Top="117"
+                                                     HorizontalAlignment="Right"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding TireFrontLeft.WearText}"
+                                                     TextAlignment="Right" />
+                                <local:FastTextBlock Canvas.Right="4"
+                                                     Canvas.Top="193"
+                                                     HorizontalAlignment="Right"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding SuspensionFrontLeft.Damage}"
+                                                     TextAlignment="Right" />
+                                <local:FastTextBlock Canvas.Right="4"
+                                                     Canvas.Top="284"
+                                                     HorizontalAlignment="Right"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding BodyLeftDmg}"
+                                                     TextAlignment="Right" />
+                                <local:FastTextBlock Canvas.Right="4"
+                                                     Canvas.Top="357"
+                                                     HorizontalAlignment="Right"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding SuspensionRearLeft.Damage}"
+                                                     TextAlignment="Right" />
+                                <local:FastTextBlock Canvas.Right="4"
+                                                     Canvas.Top="426"
+                                                     HorizontalAlignment="Right"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding TireRearLeft.WearText}"
+                                                     TextAlignment="Right" />
+                                <local:FastTextBlock Canvas.Right="4"
+                                                     Canvas.Top="483"
+                                                     HorizontalAlignment="Right"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding BrakeRearLeft.Damage}"
+                                                     TextAlignment="Right" />
+                            </Canvas>
+                            <Canvas>
+                                <local:FZMaterial Canvas.Left="81"
+                                                  Canvas.Top="2"
+                                                  Height="72"
+                                                  ImageSource="{StaticResource A_ImageSource_AeroFront}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding ColorAeroFrontDmg}"
+                                                  Width="236" />
+                                <local:FZMaterial Canvas.Left="77"
+                                                  Canvas.Top="85"
+                                                  Height="96"
+                                                  ImageSource="{StaticResource A_ImageSource_Tire}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding TireFrontLeft.ColorWear}"
+                                                  Width="40" />
+                                <local:FZMaterial Canvas.Left="127"
+                                                  Canvas.Top="103"
+                                                  Height="60"
+                                                  ImageSource="{StaticResource A_ImageSource_BrakeLeft}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding BrakeFrontLeft.ColorDamage}"
+                                                  Width="16" />
+                                <local:FZMaterial Canvas.Left="153"
+                                                  Canvas.Top="118"
+                                                  Height="107"
+                                                  ImageSource="{StaticResource A_ImageSource_SuspensionLeft}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding SuspensionFrontLeft.ColorDamage}"
+                                                  Width="26" />
+                                <local:FZMaterial Canvas.Left="219"
+                                                  Canvas.Top="118"
+                                                  Height="107"
+                                                  ImageSource="{StaticResource A_ImageSource_SuspensionRight}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding SuspensionFrontRight.ColorDamage}"
+                                                  Width="26" />
+                                <local:FZMaterial Canvas.Left="256"
+                                                  Canvas.Top="103"
+                                                  Height="60"
+                                                  ImageSource="{StaticResource A_ImageSource_BrakeRight}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding BrakeFrontRight.ColorDamage}"
+                                                  Width="16" />
+                                <local:FZMaterial Canvas.Left="282"
+                                                  Canvas.Top="85"
+                                                  Height="96"
+                                                  ImageSource="{StaticResource A_ImageSource_Tire}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding TireFrontRight.ColorWear}"
+                                                  Width="40" />
+                                <local:FZMaterial Canvas.Left="47"
+                                                  Canvas.Top="191"
+                                                  Height="198"
+                                                  ImageSource="{StaticResource A_ImageSource_BodyLeft}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding ColorBodyLeftDmg}"
+                                                  Width="44" />
+                                <local:FZMaterial Canvas.Left="308"
+                                                  Canvas.Top="191"
+                                                  Height="198"
+                                                  ImageSource="{StaticResource A_ImageSource_BodyRight}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding ColorBodyRightDmg}"
+                                                  Width="44" />
+                                <local:FZMaterial Canvas.Left="81"
+                                                  Canvas.Top="508"
+                                                  Height="72"
+                                                  ImageSource="{StaticResource A_ImageSource_AeroRear}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding ColorAeroRearDmg}"
+                                                  Width="236" />
+                                <local:FZMaterial Canvas.Left="77"
+                                                  Canvas.Top="401"
+                                                  Height="96"
+                                                  ImageSource="{StaticResource A_ImageSource_Tire}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding TireRearLeft.ColorWear}"
+                                                  Width="40" />
+                                <local:FZMaterial Canvas.Left="127"
+                                                  Canvas.Top="419"
+                                                  Height="60"
+                                                  ImageSource="{StaticResource A_ImageSource_BrakeLeft}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding BrakeRearLeft.ColorDamage}"
+                                                  Width="16" />
+                                <local:FZMaterial Canvas.Left="153"
+                                                  Canvas.Top="351"
+                                                  Height="108"
+                                                  ImageSource="{StaticResource A_ImageSource_SuspensionLeft}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding SuspensionRearLeft.ColorDamage}"
+                                                  Width="28" />
+                                <local:FZMaterial Canvas.Left="219"
+                                                  Canvas.Top="351"
+                                                  Height="108"
+                                                  ImageSource="{StaticResource A_ImageSource_SuspensionRight}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding SuspensionRearRight.ColorDamage}"
+                                                  Width="28" />
+                                <local:FZMaterial Canvas.Left="256"
+                                                  Canvas.Top="419"
+                                                  Height="60"
+                                                  ImageSource="{StaticResource A_ImageSource_BrakeRight}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding BrakeRearRight.ColorDamage}"
+                                                  Width="16" />
+                                <local:FZMaterial Canvas.Left="282"
+                                                  Canvas.Top="401"
+                                                  Height="96"
+                                                  ImageSource="{StaticResource A_ImageSource_Tire}"
+                                                  Style="{StaticResource A_Material_DamageTint}"
+                                                  Tag="{Binding TireRearRight.ColorWear}"
+                                                  Width="40" />
+                            </Canvas>
+                            <Canvas>
+                                <local:FastTextBlock Canvas.Left="402"
+                                                     Canvas.Top="15"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding AeroFrontDmg}" />
+                                <local:FastTextBlock Canvas.Left="402"
+                                                     Canvas.Top="60"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding BrakeFrontRight.Damage}" />
+                                <local:FastTextBlock Canvas.Left="402"
+                                                     Canvas.Top="117"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding TireFrontRight.WearText}" />
+                                <local:FastTextBlock Canvas.Left="402"
+                                                     Canvas.Top="193"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding SuspensionFrontRight.Damage}" />
+                                <local:FastTextBlock Canvas.Left="402"
+                                                     Canvas.Top="283"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding BodyRightDmg}" />
+                                <local:FastTextBlock Canvas.Left="402"
+                                                     Canvas.Top="357"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding SuspensionRearRight.Damage}" />
+                                <local:FastTextBlock Canvas.Left="402"
+                                                     Canvas.Top="425"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding TireRearRight.WearText}" />
+                                <local:FastTextBlock Canvas.Left="402"
+                                                     Canvas.Top="484"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding BrakeRearRight.Damage}" />
+                                <local:FastTextBlock Canvas.Left="402"
+                                                     Canvas.Top="525"
+                                                     Style="{StaticResource A_Style_Text_Small}"
+                                                     Text="{Binding AeroRearDmg}" />
+                            </Canvas>
+                            <local:FZMaterial Height="584"
+                                              ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/TelemetryDamage_Outline.png"
+                                              Width="400" />
+                        </Canvas>
+                    </Grid>
+                    <Grid HorizontalAlignment="Right" Margin="0,-24,-14,0"  Height="660">
+                        
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <ContentControl Content="{local:Loc Telemetry.IDS_Steering}"
+                                            Grid.Row="0"
+                                            Tag="{Binding SteeringDmg}"
+                                            Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned}"
+                                            VerticalAlignment="Center" />
+                            <ContentControl Content="{local:Loc Telemetry.IDS_Engine}"
+                                            Grid.Row="1"
+                                            Tag="{Binding EngineDmg}"
+                                            Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned}"
+                                            VerticalAlignment="Center" />
+                            <ContentControl Content="{local:Loc Telemetry.IDS_Clutch}"
+                                            Grid.Row="2"
+                                            Tag="{Binding ClutchDmg}"
+                                            Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned}"
+                                            VerticalAlignment="Center" />
+                            <ContentControl Content="{local:Loc Telemetry.IDS_Transmission}"
+                                            Grid.Row="3"
+                                            Tag="{Binding TransmissionDmg}"
+                                            Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned}"
+                                            VerticalAlignment="Center" />
+                            <ContentControl Content="{local:Loc Telemetry.IDS_Driveline}"
+                                            Grid.Row="4"
+                                            Tag="{Binding DriveTrainDmg}"
+                                            Template="{StaticResource A_ControlTemplate_DataComponent_RightAligned}"
+                                            VerticalAlignment="Center" />
+                        </Grid>
+                </Grid>
+            </Grid>
+        </Decorator>
+    </Grid>
+</TelemetryScene>
