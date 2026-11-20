@@ -30,7 +30,7 @@ ENTRY = 'Scenes/Anthem/AR_OpponentLabel.xaml'
 OUT = os.path.join(ROOT, 'mods', 'VCCC-NameTags', 'mediapc', 'UI', 'Scenes', 'Anthem', 'AR_OpponentLabel.xaml')
 CONVOY = ''                     # name colour for convoy members ('' = off: tags stay monochrome, user 2026-11-17)
 CONVOY_STRANGER = '#FFA3AAB3'   # in your convoy but not a friend (only with CONVOY)
-STRANGER_OPACITY = 0.57         # non-friends' names fainter: 0.7 x 0.57 = ~40% (user 2026-11-17)
+STRANGER_OPACITY = 1.0          # non-friends' names as solid as friends' (0.57 = ~40% was too hard to read on stream, 2026-11-19)
 TRACK = 0.12           # letter spacing, like the LINK / vibeLiNK lettering (both Horizon A)
 BOX_FILL = '#2E000000'  # box style: nearly clear dark fill
 BOX_EDGE = 4           # box style: black edge, label units (x0.64 on screen)
@@ -169,7 +169,7 @@ def build(t, a):
     vind = ' ' * 40
     t = (t[:ve] + f'{vind}<Viewbox.Style>\n'
          f'{vind}    <Style TargetType="{{x:Type Viewbox}}">\n'
-         f'{vind}        <Setter Property="Opacity" Value="{STRANGER_OPACITY:g}"/> <!-- VCCC-NameTags: non-friends fainter -->\n'
+         f'{vind}        <Setter Property="Opacity" Value="{STRANGER_OPACITY:g}"/> <!-- VCCC-NameTags: non-friends (as solid as friends now) -->\n'
          f'{vind}        <Style.Triggers>\n'
          f'{vind}            <DataTrigger Binding="{{Binding IsFriend}}" Value="True">\n'
          f'{vind}                <Setter Property="Opacity" Value="1"/>\n'

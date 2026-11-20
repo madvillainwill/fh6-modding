@@ -537,7 +537,7 @@
                                     <Viewbox StretchDirection="DownOnly" MaxWidth="520" Visibility="{Binding HideSeekShowIconOnly, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"> <!-- VCCC-NameTags: long names shrink to fit -->
                                         <Viewbox.Style>
                                             <Style TargetType="{x:Type Viewbox}">
-                                                <Setter Property="Opacity" Value="0.57"/> <!-- VCCC-NameTags: non-friends fainter -->
+                                                <Setter Property="Opacity" Value="1"/> <!-- VCCC-NameTags: non-friends (as solid as friends now) -->
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsFriend}" Value="True">
                                                         <Setter Property="Opacity" Value="1"/>
