@@ -76,21 +76,21 @@ def table(right, bottom, scale):
     edge = 'Effect="{StaticResource VCCC_Effect_TeleEdge}"'
     lab = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" {edge}'
     head = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" {edge}'
-    val = 'Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right"'
+    val = 'Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right"'
     l_box = f'HorizontalAlignment="Right" Width="{CELL}" Margin="0,0,{CELL + GAP},0"'
     r_box = f'HorizontalAlignment="Right" Width="{CELL}"'
-    rule = f'{I}<local:FZMaterial Width="{WIDTH}" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>\n'
+    rule = f'{I}<local:FZMaterial Width="{WIDTH}" Height="1" Color="#33FFFFFF" Margin="0,5,0,5"/>\n'
 
     def section(name):
         # section name in white, then L / R over the two value columns
-        return (f'{I}<Grid Width="{WIDTH}" Height="22">\n'
+        return (f'{I}<Grid Width="{WIDTH}" Height="18">\n'
                 f'{I}    <local:FZTextBlock Text="{name}" {head} HorizontalAlignment="Left"/>\n'
                 f'{I}    <local:FZTextBlock Text="L" {lab} HorizontalAlignment="Right" Margin="0,0,{CELL + GAP},0"/>\n'
                 f'{I}    <local:FZTextBlock Text="R" {lab} HorizontalAlignment="Right"/>\n'
                 f'{I}</Grid>\n')
 
     def pair(name, left, rgt):
-        return (f'{I}<Grid Width="{WIDTH}" Height="24">\n'
+        return (f'{I}<Grid Width="{WIDTH}" Height="19">\n'
                 f'{I}    <local:FZTextBlock Text="{name}" {lab} HorizontalAlignment="Left" Margin="10,0,0,0"/>\n'
                 f'{I}    <local:FastTextBlock Text="{{Binding {left}}}" {val} {l_box}/>\n'
                 f'{I}    <local:FastTextBlock Text="{{Binding {rgt}}}" {val} {r_box}/>\n'
@@ -107,7 +107,7 @@ def table(right, bottom, scale):
                 f'{I}</Grid>\n')
 
     def single(name, b):
-        return (f'{I}<Grid Width="{WIDTH}" Height="24">\n'
+        return (f'{I}<Grid Width="{WIDTH}" Height="19">\n'
                 f'{I}    <local:FZTextBlock Text="{name}" {head} HorizontalAlignment="Left"/>\n'
                 f'{I}    <local:FastTextBlock Text="{{Binding {b}}}" {val} {r_box}/>\n'
                 f'{I}</Grid>\n')
@@ -128,21 +128,22 @@ def table(right, bottom, scale):
             f'{I}</Grid>\n'
             + rule
             + single('GEAR', 'Gear')
-            # the telemetry page only has wheel speeds; the front-left one reads as the car's speed (it doesn't spin up in a drift)
-            + (f'{I}<Grid Width="{WIDTH}" Height="24">\n'
+            + (f'{I}<Grid Width="{WIDTH}" Height="19">\n'   # the car's speed and its unit, as the stock General page shows them
                f'{I}    <local:FZTextBlock Text="SPEED" {head} HorizontalAlignment="Left"/>\n'
                f'{I}    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">\n'
-               f'{I}        <local:FastTextBlock Text="{{Binding TireFrontLeft.Speed}}" {val}/>\n'
-               f'{I}        <local:FastTextBlock Text="{{Binding TireFrontLeft.SpeedUnit}}" {val} Margin="6,0,0,0"/>\n'
+               f'{I}        <local:FastTextBlock Text="{{Binding Speed}}" {val}/>\n'
+               f'{I}        <local:FastTextBlock Text="{{Binding SpeedUnit}}" {val} Margin="5,0,0,0"/>\n'
                f'{I}    </StackPanel>\n'
                f'{I}</Grid>\n')
             + single('RPM', 'RPM')
+            + single('G-FORCE', 'GForce')
             + rule + section('TYRES')
-            + pair('FRONT', 'TireFrontLeft.Temperature', 'TireFrontRight.Temperature')
-            + pair('REAR', 'TireRearLeft.Temperature', 'TireRearRight.Temperature')
-            + rule + section('SUSPENSION')
-            + susp('FRONT', 'SuspensionFrontLeft', 'SuspensionFrontRight')
-            + susp('REAR', 'SuspensionRearLeft', 'SuspensionRearRight')
+            + pair('TEMP F', 'TireFrontLeft.Temperature', 'TireFrontRight.Temperature')
+            + pair('TEMP R', 'TireRearLeft.Temperature', 'TireRearRight.Temperature')
+            + pair('PRESS F', 'TireFrontLeft.Pressure', 'TireFrontRight.Pressure')
+            + pair('PRESS R', 'TireRearLeft.Pressure', 'TireRearRight.Pressure')
+            + pair('GRIP F', 'TireFrontLeft.Friction', 'TireFrontRight.Friction')
+            + pair('GRIP R', 'TireRearLeft.Friction', 'TireRearRight.Friction')
             + rule
             + single('GAS', 'AccelMeter') + single('BRAKE', 'BrakeMeter') + single('CLUTCH', 'ClutchMeter') + single('E-BRAKE', 'HandBrakeMeter')
             + f'{S}    </StackPanel>\n'

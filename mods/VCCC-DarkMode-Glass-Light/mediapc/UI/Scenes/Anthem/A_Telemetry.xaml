@@ -1427,82 +1427,78 @@
                                     <local:FZMaterial Height="36" Width="63" HorizontalAlignment="Center" VerticalAlignment="Top" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringIndicator.png" Color="#FFFFFFFF"/>
                                 </Grid>
                             </Grid>
-                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>
-                            <Grid Width="250" Height="24">
+                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,5,0,5"/>
+                            <Grid Width="250" Height="19">
                                 <local:FZTextBlock Text="GEAR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <local:FastTextBlock Text="{Binding Gear}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                                <local:FastTextBlock Text="{Binding Gear}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
-                            <Grid Width="250" Height="24">
+                            <Grid Width="250" Height="19">
                                 <local:FZTextBlock Text="SPEED" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <local:FastTextBlock Text="{Binding TireFrontLeft.Speed}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right"/>
-                                    <local:FastTextBlock Text="{Binding TireFrontLeft.SpeedUnit}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" Margin="6,0,0,0"/>
+                                    <local:FastTextBlock Text="{Binding Speed}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right"/>
+                                    <local:FastTextBlock Text="{Binding SpeedUnit}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" Margin="5,0,0,0"/>
                                 </StackPanel>
                             </Grid>
-                            <Grid Width="250" Height="24">
+                            <Grid Width="250" Height="19">
                                 <local:FZTextBlock Text="RPM" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <local:FastTextBlock Text="{Binding RPM}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                                <local:FastTextBlock Text="{Binding RPM}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
-                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>
-                            <Grid Width="250" Height="22">
+                            <Grid Width="250" Height="19">
+                                <local:FZTextBlock Text="G-FORCE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding GForce}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            </Grid>
+                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,5,0,5"/>
+                            <Grid Width="250" Height="18">
                                 <local:FZTextBlock Text="TYRES" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <local:FZTextBlock Text="L" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right" Margin="0,0,88,0"/>
                                 <local:FZTextBlock Text="R" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right"/>
                             </Grid>
-                            <Grid Width="250" Height="24">
-                                <local:FZTextBlock Text="FRONT" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
-                                <local:FastTextBlock Text="{Binding TireFrontLeft.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
-                                <local:FastTextBlock Text="{Binding TireFrontRight.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            <Grid Width="250" Height="19">
+                                <local:FZTextBlock Text="TEMP F" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <local:FastTextBlock Text="{Binding TireFrontLeft.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
+                                <local:FastTextBlock Text="{Binding TireFrontRight.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
-                            <Grid Width="250" Height="24">
-                                <local:FZTextBlock Text="REAR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
-                                <local:FastTextBlock Text="{Binding TireRearLeft.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
-                                <local:FastTextBlock Text="{Binding TireRearRight.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            <Grid Width="250" Height="19">
+                                <local:FZTextBlock Text="TEMP R" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <local:FastTextBlock Text="{Binding TireRearLeft.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
+                                <local:FastTextBlock Text="{Binding TireRearRight.Temperature}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
-                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>
-                            <Grid Width="250" Height="22">
-                                <local:FZTextBlock Text="SUSPENSION" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <local:FZTextBlock Text="L" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right" Margin="0,0,88,0"/>
-                                <local:FZTextBlock Text="R" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right"/>
+                            <Grid Width="250" Height="19">
+                                <local:FZTextBlock Text="PRESS F" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <local:FastTextBlock Text="{Binding TireFrontLeft.Pressure}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
+                                <local:FastTextBlock Text="{Binding TireFrontRight.Pressure}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
-                            <Grid Width="250" Height="32">
-                                <local:FZTextBlock Text="FRONT" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
-                                <Grid HorizontalAlignment="Right" Width="78" Margin="0,0,88,0">
-                                    <local:FastTextBlock Text="{Binding SuspensionFrontLeft.PositionString}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" VerticalAlignment="Top"/>
-                                    <ProgressBar Style="{StaticResource VCCC_Style_TeleBar}" Value="{Binding SuspensionFrontLeft.Position}" VerticalAlignment="Bottom"/>
-                                </Grid>
-                                <Grid HorizontalAlignment="Right" Width="78">
-                                    <local:FastTextBlock Text="{Binding SuspensionFrontRight.PositionString}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" VerticalAlignment="Top"/>
-                                    <ProgressBar Style="{StaticResource VCCC_Style_TeleBar}" Value="{Binding SuspensionFrontRight.Position}" VerticalAlignment="Bottom"/>
-                                </Grid>
+                            <Grid Width="250" Height="19">
+                                <local:FZTextBlock Text="PRESS R" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <local:FastTextBlock Text="{Binding TireRearLeft.Pressure}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
+                                <local:FastTextBlock Text="{Binding TireRearRight.Pressure}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
-                            <Grid Width="250" Height="32">
-                                <local:FZTextBlock Text="REAR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
-                                <Grid HorizontalAlignment="Right" Width="78" Margin="0,0,88,0">
-                                    <local:FastTextBlock Text="{Binding SuspensionRearLeft.PositionString}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" VerticalAlignment="Top"/>
-                                    <ProgressBar Style="{StaticResource VCCC_Style_TeleBar}" Value="{Binding SuspensionRearLeft.Position}" VerticalAlignment="Bottom"/>
-                                </Grid>
-                                <Grid HorizontalAlignment="Right" Width="78">
-                                    <local:FastTextBlock Text="{Binding SuspensionRearRight.PositionString}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78" VerticalAlignment="Top"/>
-                                    <ProgressBar Style="{StaticResource VCCC_Style_TeleBar}" Value="{Binding SuspensionRearRight.Position}" VerticalAlignment="Bottom"/>
-                                </Grid>
+                            <Grid Width="250" Height="19">
+                                <local:FZTextBlock Text="GRIP F" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <local:FastTextBlock Text="{Binding TireFrontLeft.Friction}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
+                                <local:FastTextBlock Text="{Binding TireFrontRight.Friction}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
-                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>
-                            <Grid Width="250" Height="24">
+                            <Grid Width="250" Height="19">
+                                <local:FZTextBlock Text="GRIP R" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                                <local:FastTextBlock Text="{Binding TireRearLeft.Friction}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
+                                <local:FastTextBlock Text="{Binding TireRearRight.Friction}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            </Grid>
+                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,5,0,5"/>
+                            <Grid Width="250" Height="19">
                                 <local:FZTextBlock Text="GAS" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <local:FastTextBlock Text="{Binding AccelMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                                <local:FastTextBlock Text="{Binding AccelMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
-                            <Grid Width="250" Height="24">
+                            <Grid Width="250" Height="19">
                                 <local:FZTextBlock Text="BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <local:FastTextBlock Text="{Binding BrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                                <local:FastTextBlock Text="{Binding BrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
-                            <Grid Width="250" Height="24">
+                            <Grid Width="250" Height="19">
                                 <local:FZTextBlock Text="CLUTCH" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <local:FastTextBlock Text="{Binding ClutchMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                                <local:FastTextBlock Text="{Binding ClutchMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
-                            <Grid Width="250" Height="24">
+                            <Grid Width="250" Height="19">
                                 <local:FZTextBlock Text="E-BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <local:FastTextBlock Text="{Binding HandBrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                                <local:FastTextBlock Text="{Binding HandBrakeMeter}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
                         </StackPanel>
                     </Grid> <!-- /vibeLiNK telemetry -->
