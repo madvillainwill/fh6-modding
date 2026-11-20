@@ -4,9 +4,9 @@
   {
    "name": "best",
    "exact": true,
-   "summary": "Best to run: everything confirmed in game (Glass + chase menus, standard minimap, car arrow, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, Atmosphere Lite, no vignette, sunsets, splash, fast boot, car audio). No untested extras.",
+   "summary": "The set that works: Silver menus (mouse works), the Tuesday-night minimap with the estate rule, Tuesday name tags, car arrow, skill feed, minimal speedo, loading screens, Now Playing, menu song, Atmosphere Lite, no vignette, sunsets, splash, fast boot, car audio.",
    "mods": [
-    "VCCC-DarkMode-GlassArt-Chase",
+    "VCCC-DarkMode-Silver",
     "VCCC-Minimap",
     "VCCC-CarArrow",
     "VCCC-NameTags",
