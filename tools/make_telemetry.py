@@ -28,7 +28,7 @@ as the game's, just thin and white.
 Edits VCCC-DarkMode's loose Scenes/Anthem/A_Telemetry.xaml in place (safe to rerun). Rebuild Dim / Silver / Glass /
 Tint / Neon after.
 
-python -I tools/make_telemetry.py [--right -60] [--bottom 250]
+python -I tools/make_telemetry.py [--right -390] [--bottom 120] [--scale 1.25]
 """
 import argparse
 import os
@@ -70,7 +70,7 @@ def close_of(t, start):
     raise SystemExit('unclosed Grid')
 
 
-def table(right, bottom):
+def table(right, bottom, scale):
     S = ' ' * 20
     I = S + ' ' * 8
     edge = 'Effect="{StaticResource VCCC_Effect_TeleEdge}"'
@@ -114,6 +114,7 @@ def table(right, bottom):
 
     return (f'{S}<!-- {MARK}: one table on dark glass, right-hand side above the speedo (tools\\make_telemetry.py) -->\n'
             f'{S}<Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,{right},{bottom}" IsHitTestVisible="False">\n'
+            f'{S}    <Grid.LayoutTransform><ScaleTransform ScaleX="{scale:g}" ScaleY="{scale:g}"/></Grid.LayoutTransform>\n'
             f'{S}    <local:FZMaterial Color="{GLASS}"/>\n'
             f'{S}    <StackPanel Margin="{PAD}">\n'
             f'{I}<local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.35" Color="#FFFFFFFF" HorizontalAlignment="Left" {edge}/>\n'
@@ -173,8 +174,13 @@ def quiet_page_one(t):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--right', type=int, default=-60, help='units in from the page edge (the page keeps 82 on the right)')
-    ap.add_argument('--bottom', type=int, default=250, help='units above the page bottom (the page keeps 132; the speedo is under it)')
+    # The telemetry page is a fixed 1920x1080 scene scaled to the screen height and centred, so on a 3840x1600
+    # screen it has a 336-unit empty band each side (the HUD itself runs full width). The table reaches out into
+    # that band to sit on the right edge above the speedo: -390 puts its right edge ~30 units from the screen edge
+    # at 3840x1600. On a 16:9 screen there's no band: use --right -60 there.
+    ap.add_argument('--right', type=int, default=-390, help='right margin from the page grid (the grid keeps 82; the 21:9 band adds 336)')
+    ap.add_argument('--bottom', type=int, default=120, help='units above the page grid bottom (the grid keeps 132; the speedo is under it)')
+    ap.add_argument('--scale', type=float, default=1.25, help='table size')
     a = ap.parse_args()
     raw = open(P, 'rb').read()
     bom = raw.startswith(b'\xef\xbb\xbf')
@@ -196,7 +202,7 @@ def main():
     head_end = t.index('>', k) + 1
     head = re.sub(r'\s*Height="614"', '', t[g:head_end])
     end = close_of(t, g)
-    t = t[:g] + head + '\n' + table(a.right, a.bottom) + ' ' * 16 + '</Grid>' + t[end:]
+    t = t[:g] + head + '\n' + table(a.right, a.bottom, a.scale) + ' ' * 16 + '</Grid>' + t[end:]
     t = quiet_page_one(t)
     if t.count('x:Name="Grid_SteeringIndicatorContainer"') != 1 or t.count('<!-- /' + MARK + ' -->') != 2:
         raise SystemExit('telemetry edit failed')
@@ -211,7 +217,7 @@ def main():
         else:
             raise SystemExit(f'output no longer parses: {e}')
     open(P, 'wb').write(data)
-    print(f'wrote {P}: table right {a.right}, bottom {a.bottom}')
+    print(f'wrote {P}: table right {a.right}, bottom {a.bottom}, scale {a.scale:g}')
 
 
 if __name__ == '__main__':
