@@ -69,7 +69,7 @@ def main():
     os.makedirs(W, exist_ok=True)
     zf = os.path.join(B, SRC)
     args = []
-    for entry, fn in [(m34.ENTRY, m43.hud), (m34.VEH, vehicles), (m43.MAIN_VEH, m43.main_vehicles), (m41.BRIO, m41.brio)] + m43.map_edits(zf):   # 42: stock undiscovered roads; 43: icons 50%, thin routes
+    for entry, fn in [(m34.ENTRY, m43.hud_full), (m34.VEH, vehicles), (m43.MAIN_VEH, m43.main_vehicles), (m41.BRIO, m41.brio)] + m43.map_edits(zf):   # 42: stock undiscovered roads; 43: icons 50%, thin routes
         p = os.path.join(W, entry.split('/')[-1])
         open(p, 'wb').write(m34.rewrite(zf, entry, fn))
         args.append(f'{entry}={p}')

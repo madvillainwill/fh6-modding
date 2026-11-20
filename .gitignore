@@ -15,6 +15,7 @@ __pycache__/
 
 # Big video payloads (GitHub rejects files over 100 MB); see each mod's README for the source
 mods/VCCC-StartScreenVideo/**/*.bk2
+mods/VCCC-StartScreenVideo-NowPlaying/**/*.bk2
 mods/VCCC-LoadingScreens/**/*.bk2
 
 # third-party payloads: keep README/mod.json and our generators in Git, not the authors' files

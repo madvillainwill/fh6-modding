@@ -584,9 +584,25 @@ function Get-MenuSongTitle {
     try { $title = [string](Get-Content -LiteralPath $meta -Raw -Encoding UTF8 | ConvertFrom-Json).title } catch { return '' }
     if ($title -like '* - *') { $title } else { '' }
 }
+function Sync-NowPlayingVideos($mod) {
+    # the card version replaces StartScreenVideo, so it has to bring the welcome video along (otherwise the stock
+    # start video comes back). Hard links when possible, so the 750 MB doesn't sit on disk twice.
+    $src = Join-Path (Join-Path $ModsPath 'VCCC-StartScreenVideo') 'mediapc\UI\videos'
+    if (-not (Test-Path -LiteralPath $src)) { return }
+    foreach ($f in Get-ChildItem -LiteralPath $src -Recurse -File -Filter *.bk2) {
+        $dst = Join-Path (Join-Path $mod.Path 'mediapc\UI\videos') $f.FullName.Substring($src.Length + 1)
+        $have = Get-Item -LiteralPath $dst -ErrorAction SilentlyContinue
+        if ($have -and $have.Length -eq $f.Length -and $have.LastWriteTimeUtc -eq $f.LastWriteTimeUtc) { continue }
+        New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
+        if ($have) { Remove-Item -LiteralPath $dst -Force }
+        try { New-Item -ItemType HardLink -Path $dst -Target $f.FullName -ErrorAction Stop | Out-Null }
+        catch { Copy-Item -LiteralPath $f.FullName -Destination $dst -Force }
+    }
+}
 function Update-NowPlaying($mod) {
     if ($mod.Name -ne $NowPlayingMod) { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
+    Sync-NowPlayingVideos $mod
     $python = Get-PythonPath
     if (-not $python) { return }
     $out = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_Splash.xaml'

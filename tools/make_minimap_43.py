@@ -959,6 +959,65 @@ def link_flow(t):
     return t
 
 
+REGION_TOP = (70, 100)   # region pop-up under the GPS chip; drops a row when the route distance chip is up
+
+
+def region_under_gps(t):
+    """The game's region-entered name (and our NOW ENTERING strip) used to sit across the top of the map, right over
+    the GPS chips. Now it's one left-aligned chip in the navi stack, under the GPS chip (under the distance chip
+    while a route is set). Same fade and timing as the game's own pop-up."""
+    t = _once(t, '''            <Style x:Key="VCCC_Style_RegionStrip" TargetType="{x:Type Grid}">
+                <Setter Property="Opacity" Value="0"/>
+                <Style.Triggers>
+''', f'''            <Style x:Key="VCCC_Style_RegionStrip" TargetType="{{x:Type Grid}}">
+                <Setter Property="Opacity" Value="0"/>
+                <Setter Property="Margin" Value="14,{REGION_TOP[0]},0,0"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{{Binding CanShowDestination}}" Value="True"> <!-- route set: under the distance chip -->
+                        <Setter Property="Margin" Value="14,{REGION_TOP[1]},0,0"/>
+                    </DataTrigger>
+''', 'region strip margin')
+    old = '''                <!-- VCCC 39: NOW ENTERING strip behind the region name -->
+                <Grid Style="{StaticResource VCCC_Style_RegionStrip}" Grid.Column="0" Grid.Row="1" VerticalAlignment="Top" Height="58" Margin="6,34,6,0" IsHitTestVisible="False">
+                    <local:FZMaterial Preset="{StaticResource VCCC_Preset_Square}" Color="#EB000000"/>
+                    <local:FZMaterial Color="#FFFF2BD6" HorizontalAlignment="Left" Width="3"/>
+                    <local:FZTextBlock Text="NOW ENTERING" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.34" Color="#FFFF2BD6" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0"/>
+                </Grid>
+                <!-- VCCC 28: region name over the top of the map (it used to sit above the map and shift it) -->
+                <local:FZTextBlock x:Name="RegionEnteredText"
+                                   Style="{StaticResource A_Style_FZTextBlock_RegionEntered}"
+                                   Visibility="{Binding IsMapVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
+                                   Effect="{StaticResource A_DropShadowEffect_StatusHud}"
+                                   VerticalAlignment="Top"
+                                   Margin="0,62,0,0"
+                                   Grid.Column="0"
+                                   Grid.Row="1"/>
+'''
+    new = '''                <!-- region pop-up: a chip in the navi stack, under the GPS chip -->
+                <Grid Style="{StaticResource VCCC_Style_RegionStrip}" Grid.Column="0" Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"
+                      Visibility="{Binding IsMapVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
+                    <local:FZMaterial Preset="{StaticResource VCCC_Preset_Square}" Color="#EB000000" Margin="-7,-5,-7,-6"/>
+                    <local:FZMaterial Color="#FFFF2BD6" HorizontalAlignment="Left" Width="3" Margin="-7,-5,0,-6"/>
+                    <StackPanel HorizontalAlignment="Left">
+                        <local:FZTextBlock Text="NOW ENTERING" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.34" Color="#FFFF2BD6" HorizontalAlignment="Left"/>
+                        <local:FZTextBlock x:Name="RegionEnteredText"
+                                           Style="{StaticResource A_Style_FZTextBlock_RegionEntered}"
+                                           Effect="{StaticResource A_DropShadowEffect_StatusHud}"
+                                           HorizontalAlignment="Left"
+                                           TextAlignment="Left"
+                                           MaxWidth="300"
+                                           Margin="0,7,0,0"/>
+                    </StackPanel>
+                </Grid>
+'''
+    return _once(t, old, new, 'region chip')
+
+
+def hud_full(t):
+    """Everything build 43 does to HUDAnnaControl (the CarSprite option uses it too)."""
+    return region_under_gps(unify(link_flow(hud(t))))
+
+
 CHIP_ALPHA = 'EB'   # one see-through level for every small dark chip (they were E6, EB and F2)
 
 
@@ -1007,7 +1066,7 @@ def main():
         os.makedirs(os.path.join(ROOT, 'mods', mod, 'mediapc'), exist_ok=True)
         zf = os.path.join(B, src)
         args = []
-        for entry, fn in [(m34.ENTRY, lambda t: unify(link_flow(hud(t)))), (m34.VEH, vehicles), (MAIN_VEH, main_vehicles), (m41.BRIO, m41.brio)] + map_edits(zf):
+        for entry, fn in [(m34.ENTRY, hud_full), (m34.VEH, vehicles), (MAIN_VEH, main_vehicles), (m41.BRIO, m41.brio)] + map_edits(zf):
             p = os.path.join(W, dst + '__' + entry.split('/')[-1])
             open(p, 'wb').write(m34.rewrite(zf, entry, fn))
             args.append(f'{entry}={p}')

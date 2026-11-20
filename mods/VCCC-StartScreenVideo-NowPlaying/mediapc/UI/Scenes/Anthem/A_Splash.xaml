@@ -360,8 +360,8 @@
                 <local:FZMaterial HorizontalAlignment="Left" Width="3" Color="#FFFFFFFF"/>
                 <StackPanel Margin="18,12,22,14">
                     <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#B3FFFFFF"/>
-                    <local:FZTextBlock Text="Dead Batteries" FontFamily="Horizon_A" CapHeight="22" Color="#FFFFFFFF" Margin="0,10,0,0"/>
-                    <local:FZTextBlock Text="$uicideboy$" FontFamily="Horizon_A" CapHeight="13" TrackingAdjust="0.08" Color="#CCFFFFFF" Margin="0,8,0,0"/>
+                    <local:FZTextBlock Text="Endless Sea" FontFamily="Horizon_A" CapHeight="22" Color="#FFFFFFFF" Margin="0,10,0,0"/>
+                    <local:FZTextBlock Text="Freddie Dredd" FontFamily="Horizon_A" CapHeight="13" TrackingAdjust="0.08" Color="#CCFFFFFF" Margin="0,8,0,0"/>
                 </StackPanel>
             </Grid>
         </Grid>
