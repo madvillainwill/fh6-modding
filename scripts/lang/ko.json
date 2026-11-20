@@ -194,5 +194,11 @@
   "gui_screen_set": "화면을 {0}(으)로 설정했습니다.",
   "gui_angle": "미니맵 각도",
   "gui_angle_tip": "미니맵 카메라가 도로를 보는 각도입니다. Vanilla는 게임 기본 기울기, Top down은 바로 위에서, 75와 50은 더 기울여 앞쪽 도로를 더 많이 보여 줍니다.",
-  "gui_angle_set": "미니맵 각도를 {0}(으)로 설정했습니다."
+  "gui_angle_set": "미니맵 각도를 {0}(으)로 설정했습니다.",
+  "gui_fx": "FX",
+  "gui_fx_tip": "HUD 애니메이션 효과: 미니맵, LINK 버튼, 스킬 점수, 속도계. Off는 모두 끕니다.",
+  "gui_fx_set": "FX를 {0}(으)로 설정했습니다.",
+  "gui_fx_level": "강도",
+  "gui_fx_level_tip": "HUD 효과의 세기. 거의 안 보이는 정도부터 최대까지.",
+  "gui_fx_level_set": "FX 강도를 {0}%로 설정했습니다."
 }

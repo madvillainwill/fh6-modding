@@ -194,5 +194,11 @@
   "gui_screen_set": "Ekran {0} olarak ayarlandı.",
   "gui_angle": "Mini harita açısı",
   "gui_angle_tip": "Mini harita kamerasının yola nasıl baktığı: Vanilla oyunun kendi eğimi, Top down tam yukarıdan bakar, 75 ve 50 öndeki yolu daha çok göstermek için daha fazla eğilir.",
-  "gui_angle_set": "Mini harita açısı {0} olarak ayarlandı."
+  "gui_angle_set": "Mini harita açısı {0} olarak ayarlandı.",
+  "gui_fx": "FX",
+  "gui_fx_tip": "HUD üzerinde hareketli efektler: mini harita, LINK düğmesi, beceri puanı, hız göstergesi. Off hepsini kapatır.",
+  "gui_fx_set": "FX {0} olarak ayarlandı.",
+  "gui_fx_level": "Yoğunluk",
+  "gui_fx_level_tip": "HUD efektlerinin gücü, zar zor görünürden tama kadar.",
+  "gui_fx_level_set": "FX yoğunluğu %{0} olarak ayarlandı."
 }

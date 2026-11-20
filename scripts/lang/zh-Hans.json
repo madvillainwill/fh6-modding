@@ -194,5 +194,11 @@
   "gui_screen_set": "屏幕已设为 {0}。",
   "gui_angle": "小地图角度",
   "gui_angle_tip": "小地图镜头看道路的角度：Vanilla 是游戏原本的倾斜，Top down 从正上方往下看，75 和 50 倾斜更多，能看到更多前方道路。",
-  "gui_angle_set": "小地图角度已设为 {0}。"
+  "gui_angle_set": "小地图角度已设为 {0}。",
+  "gui_fx": "FX",
+  "gui_fx_tip": "HUD 上的动画效果：小地图、LINK 按钮、技巧分数、速度表。Off 全部关闭。",
+  "gui_fx_set": "FX 已设为 {0}。",
+  "gui_fx_level": "强度",
+  "gui_fx_level_tip": "HUD 效果的强弱，从几乎看不见到最强。",
+  "gui_fx_level_set": "FX 强度已设为 {0}%。"
 }

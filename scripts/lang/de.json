@@ -194,5 +194,11 @@
   "gui_screen_set": "Bildschirm auf {0} gestellt.",
   "gui_angle": "Minimap-Winkel",
   "gui_angle_tip": "Wie die Minimap-Kamera auf die Straße schaut: Vanilla ist die Neigung des Spiels, Top down schaut senkrecht nach unten, 75 und 50 neigen stärker für mehr Straße voraus.",
-  "gui_angle_set": "Minimap-Winkel auf {0} gestellt."
+  "gui_angle_set": "Minimap-Winkel auf {0} gestellt.",
+  "gui_fx": "FX",
+  "gui_fx_tip": "Animierte Effekte im HUD: Minimap, LINK-Taste, Skill-Punkte, Tacho. Off schaltet alle ab.",
+  "gui_fx_set": "FX auf {0} gestellt.",
+  "gui_fx_level": "Stärke",
+  "gui_fx_level_tip": "Wie stark die HUD-Effekte sind, von kaum sichtbar bis voll.",
+  "gui_fx_level_set": "FX-Stärke auf {0} % gestellt."
 }

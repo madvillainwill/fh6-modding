@@ -194,5 +194,11 @@
   "gui_screen_set": "Écran réglé sur {0}.",
   "gui_angle": "Angle de la mini-carte",
   "gui_angle_tip": "Comment la caméra de la mini-carte regarde la route : Vanilla est l'inclinaison du jeu, Top down regarde droit vers le bas, 75 et 50 s'inclinent davantage pour voir plus de route devant.",
-  "gui_angle_set": "Angle de la mini-carte réglé sur {0}."
+  "gui_angle_set": "Angle de la mini-carte réglé sur {0}.",
+  "gui_fx": "FX",
+  "gui_fx_tip": "Effets animés dans le HUD : mini-carte, bouton LINK, score de figures, compteur. Off les coupe tous.",
+  "gui_fx_set": "FX réglé sur {0}.",
+  "gui_fx_level": "Intensité",
+  "gui_fx_level_tip": "L'intensité des effets du HUD, de presque rien au maximum.",
+  "gui_fx_level_set": "Intensité FX réglée sur {0} %."
 }

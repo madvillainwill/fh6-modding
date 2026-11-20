@@ -194,5 +194,11 @@
   "gui_screen_set": "Schermo impostato su {0}.",
   "gui_angle": "Angolo minimappa",
   "gui_angle_tip": "Come la telecamera della minimappa guarda la strada: Vanilla è l'inclinazione del gioco, Top down guarda dritto in basso, 75 e 50 si inclinano di più per vedere più strada davanti.",
-  "gui_angle_set": "Angolo minimappa impostato su {0}."
+  "gui_angle_set": "Angolo minimappa impostato su {0}.",
+  "gui_fx": "FX",
+  "gui_fx_tip": "Effetti animati nel HUD: minimappa, tasto LINK, punti abilità, tachimetro. Off li spegne tutti.",
+  "gui_fx_set": "FX impostato su {0}.",
+  "gui_fx_level": "Intensità",
+  "gui_fx_level_tip": "Quanto sono forti gli effetti del HUD, da appena visibili al massimo.",
+  "gui_fx_level_set": "Intensità FX impostata su {0}%."
 }

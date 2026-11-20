@@ -23,6 +23,8 @@ param(
     [string]$SetTheme,          # that loading-screen theme by name (the window's theme dropdown)
     [string]$SetScreen,         # screen preset by name (the window's screen dropdown)
     [string]$SetAngle,          # minimap camera angle by name (the window's angle dropdown)
+    [string]$SetFx,             # HUD effects pack by name (the window's FX dropdown)
+    [string]$SetFxIntensity,    # HUD effects strength 0-100 (the window's slider)
     [string]$JsonOut            # with -ListJson / -PlanJson: write the JSON to this file (UTF-8) instead of stdout
 )
 $ErrorActionPreference = 'Stop'
@@ -177,6 +179,12 @@ $English = @{
     gui_angle            = 'Minimap angle'
     gui_angle_tip        = 'How the minimap camera looks at the road: Vanilla is the game''s own tilt, Top down looks straight down, 75 and 50 tilt further for more road ahead.'
     gui_angle_set        = 'Minimap angle set to {0}.'
+    gui_fx               = 'FX'
+    gui_fx_tip           = 'Animated effects on the HUD: minimap, LINK button, skill score, speedo. Off turns them all off.'
+    gui_fx_set           = 'FX set to {0}.'
+    gui_fx_level         = 'Intensity'
+    gui_fx_level_tip     = 'How strong the HUD effects are, from barely there to full.'
+    gui_fx_level_set     = 'FX intensity set to {0}%.'
 }
 $Text = $English.Clone()
 $ModText = @{}   # mod folder name -> translated summary, beats mod.json's English one
@@ -337,6 +345,7 @@ function Install-One($mod, [switch]$Yes) {
     Update-NowPlaying $mod
     Update-ScreenLayout $mod
     Update-MinimapAngle $mod
+    Update-Fx $mod
     if (-not $Yes) {
         Show-Preview $mod
         if (-not (Confirm-YesNo (L 'ask_install' $mod.Title))) { Write-Host (L 'skipped'); return }
@@ -367,6 +376,7 @@ function Reinstall-One($mod, [switch]$Yes) {
     Update-NowPlaying $mod
     Update-ScreenLayout $mod
     Update-MinimapAngle $mod
+    Update-Fx $mod
     if (-not $Yes) {
         Show-Preview $mod -Reinstall
         if (-not (Confirm-YesNo (L 'ask_reinstall' $mod.Title))) { Write-Host (L 'skipped'); return }
@@ -437,6 +447,7 @@ function Switch-One($from, $to, [switch]$Yes) {
     Update-NowPlaying $to
     Update-ScreenLayout $to
     Update-MinimapAngle $to
+    Update-Fx $to
     try { Assert-ModDeployable $cfg $to.Path }
     catch { Write-Host (L 'switch_cant' $to.Title $_.Exception.Message) -ForegroundColor Yellow; Write-Host (L 'switch_kept' $from.Title) -ForegroundColor Yellow; return }
     Write-Host (L 'switch_explain' $from.Title $to.Title)
@@ -699,6 +710,29 @@ function Update-MinimapAngle($mod) {
     & $python -I (Join-Path $repoRoot 'tools\set_minimap_angle.py') $zip $Angles[(Get-Angle)] 2>&1 | Out-Null
     $ErrorActionPreference = $prev
 }
+# HUD effects (the window's FX dropdown and intensity slider): baked into the HUD mods right before they go in,
+# like the angle. Kept per PC in <BackupRoot>\fx.json. tools\set_fx.py does the baking; files without FX keys are left alone.
+$FxPacks = @('Off', 'Signal', 'Spark', 'Glint')
+$FxGroups = @('VCCC-Minimap', 'VCCC-SkillHUD', 'VCCC-Speedo', 'VCCC-DarkMode')
+function Get-Fx {
+    $f = Join-Path $cfg.BackupRoot 'fx.json'
+    $d = $null
+    try { $d = Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
+    $pack = if ($d -and $FxPacks -contains [string]$d.pack) { [string]$d.pack } else { 'Signal' }
+    $lvl = 70
+    if ($d -and $null -ne $d.intensity) { try { $lvl = [Math]::Max(0, [Math]::Min(100, [int]$d.intensity)) } catch { } }
+    [pscustomobject]@{ Pack = $pack; Intensity = $lvl }
+}
+function Update-Fx($mod) {
+    if ($FxGroups -notcontains $mod.Group) { return }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
+    $python = Get-PythonPath
+    if (-not $python) { return }
+    $fx = Get-Fx
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    & $python -I (Join-Path $repoRoot 'tools\set_fx.py') $mod.Path $fx.Pack $fx.Intensity 2>&1 | Out-Null
+    $ErrorActionPreference = $prev
+}
 function Update-LoadingTips($mod) {
     if ($mod.Name -ne 'VCCC-LoadingScreens') { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
@@ -924,7 +958,7 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 }
 
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
-if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetScreen) {
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetScreen -or $SetFx -or $SetFxIntensity) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $mods = @(Get-ModList)
     function Write-JsonResult([string]$Json) {
@@ -954,6 +988,9 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             screens  = @($Screens.Keys)
             angle    = Get-Angle
             angles   = @($Angles.Keys)
+            fx       = (Get-Fx).Pack
+            fxPacks  = @($FxPacks)
+            fxIntensity = (Get-Fx).Intensity
             text     = $Text
             mods     = @($mods | ForEach-Object {
                 $cat = if ($_.Category) { $_.Category } elseif ($catOf.ContainsKey($_.Group)) { $catOf[$_.Group] } else { '' }
@@ -991,6 +1028,29 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
     if ($RemoveAll) { Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -All @cfgArgs | ForEach-Object { "  $_" } }; exit 0 }
     if ($NextTheme) { Invoke-Safely { Step-LoadingTheme $mods }; exit 0 }
     if ($SetTheme) { Invoke-Safely { Step-LoadingTheme $mods $SetTheme }; exit 0 }
+    if ($SetFx -or $SetFxIntensity) {
+        $fx = Get-Fx
+        $pack = $fx.Pack; $lvl = $fx.Intensity
+        if ($SetFx) {
+            if ($FxPacks -notcontains $SetFx) { Write-Host "Unknown FX pack: $SetFx"; exit 1 }
+            $pack = $SetFx
+        }
+        if ($SetFxIntensity) {
+            $n = 0
+            if (-not [int]::TryParse($SetFxIntensity, [ref]$n)) { Write-Host "Bad FX intensity: $SetFxIntensity"; exit 1 }
+            $lvl = [Math]::Max(0, [Math]::Min(100, $n))
+        }
+        $f = Join-Path $cfg.BackupRoot 'fx.json'
+        [IO.File]::WriteAllText($f, ([ordered]@{ pack = $pack; intensity = $lvl } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        foreach ($m in $mods | Where-Object { $FxGroups -contains $_.Group -and -not $_.Retired }) { Update-Fx $m }
+        if ($SetFx) { Write-Host (L 'gui_fx_set' $pack) } else { Write-Host (L 'gui_fx_level_set' $lvl) }
+        if (-not (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)) {
+            foreach ($m in Get-ModList | Where-Object { $FxGroups -contains $_.Group -and $_.State -eq 'broken' -and -not $_.Retired }) {
+                Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $m.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } }
+            }
+        }
+        exit 0
+    }
     if ($SetAngle) {
         if (-not $Angles.Contains($SetAngle)) { Write-Host "Unknown angle: $SetAngle"; exit 1 }
         $f = Join-Path $cfg.BackupRoot 'angle.json'

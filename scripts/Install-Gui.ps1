@@ -243,6 +243,13 @@ $xaml = @'
           <Button x:Name="BtnFix" Margin="0,0,8,6"/>
           <Button x:Name="BtnTheme" Margin="0,0,8,6"/>
           <Button x:Name="BtnRemoveAll" Margin="0,0,8,6"/>
+          <StackPanel Orientation="Horizontal" Margin="8,0,8,6">
+            <TextBlock x:Name="FxLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox x:Name="Fx" Width="110" Margin="0,0,14,0"/>
+            <TextBlock x:Name="FxLevelLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <Slider x:Name="FxLevel" Width="120" Minimum="0" Maximum="100" TickFrequency="10" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBlock x:Name="FxLevelValue" Foreground="{StaticResource Dim}" VerticalAlignment="Center" MinWidth="36"/>
+          </StackPanel>
         </WrapPanel>
       </DockPanel>
     </Grid>
@@ -271,11 +278,11 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_256.png'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
-$S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Expanded = $null; Controls = @(); ScreenLoading = $false; ScreenPick = $null; AnglePick = $null }
+$S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Expanded = $null; Controls = @(); ScreenLoading = $false; ScreenPick = $null; AnglePick = $null; FxTimer = $null }
 
 function T([string]$Key) {
     $s = $S.Text[$Key]
@@ -316,7 +323,7 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $timer.Start()
 }
 function Set-Busy([bool]$On, [string]$What) {
-    foreach ($b in 'BtnApply', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen', 'Angle') { $ui[$b].IsEnabled = -not $On }
+    foreach ($b in 'BtnApply', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen', 'Angle', 'Fx', 'FxLevel') { $ui[$b].IsEnabled = -not $On }
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On }
     if ($On) { $ui.Busy.Text = $What } else { $ui.Busy.Text = '' ; Update-Buttons }
 }
@@ -566,6 +573,20 @@ function Fill-Screens {
         [void]$ui.Angle.Items.Add($it)
         if ($ang -eq $S.Data.angle) { $ui.Angle.SelectedItem = $it }
     }
+    # HUD effects: pack dropdown and intensity slider (same guard)
+    $ui.FxLabel.Text = T 'gui_fx'
+    $ui.FxLabel.ToolTip = T 'gui_fx_tip'; $ui.Fx.ToolTip = T 'gui_fx_tip'
+    $ui.Fx.Items.Clear()
+    foreach ($p in @($S.Data.fxPacks)) {
+        $it = New-Object Windows.Controls.ComboBoxItem
+        $it.Content = [string]$p; $it.Tag = [string]$p
+        [void]$ui.Fx.Items.Add($it)
+        if ($p -eq $S.Data.fx) { $ui.Fx.SelectedItem = $it }
+    }
+    $ui.FxLevelLabel.Text = T 'gui_fx_level'
+    $ui.FxLevelLabel.ToolTip = T 'gui_fx_level_tip'; $ui.FxLevel.ToolTip = T 'gui_fx_level_tip'
+    if ($null -ne $S.Data.fxIntensity) { $ui.FxLevel.Value = [double]$S.Data.fxIntensity }
+    $ui.FxLevelValue.Text = ('{0}%' -f [int]$ui.FxLevel.Value)
     $S.ScreenLoading = $false
 }
 function Load-Data {
@@ -646,6 +667,26 @@ $ui.BtnRemoveAll.Add_Click({
     if ($ok -eq 'OK') { $ui.Log.Clear(); Start-Mode '-RemoveAll' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') }
 })
 $ui.BtnRefresh.Add_Click({ Load-Data })
+$ui.Fx.Add_SelectionChanged({
+    if ($S.ScreenLoading -or -not $ui.Fx.SelectedItem) { return }
+    $p = [string]$ui.Fx.SelectedItem.Tag
+    if ($p -eq [string]$S.Data.fx) { return }
+    Start-Mode "-SetFx `"$p`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
+})
+# the slider applies once you let go of it (a short pause), not on every tick it passes
+$S.FxTimer = New-Object Windows.Threading.DispatcherTimer
+$S.FxTimer.Interval = [TimeSpan]::FromMilliseconds(700)
+$S.FxTimer.Add_Tick({
+    $S.FxTimer.Stop()
+    $v = [int]$ui.FxLevel.Value
+    if ($v -eq [int]$S.Data.fxIntensity) { return }
+    Start-Mode "-SetFxIntensity $v" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
+})
+$ui.FxLevel.Add_ValueChanged({
+    $ui.FxLevelValue.Text = ('{0}%' -f [int]$ui.FxLevel.Value)
+    if ($S.ScreenLoading) { return }
+    $S.FxTimer.Stop(); $S.FxTimer.Start()
+})
 $ui.Angle.Add_SelectionChanged({
     if ($S.ScreenLoading -or -not $ui.Angle.SelectedItem) { return }
     $S.AnglePick = [string]$ui.Angle.SelectedItem.Tag

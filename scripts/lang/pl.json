@@ -194,5 +194,11 @@
   "gui_screen_set": "Ekran ustawiony na {0}.",
   "gui_angle": "Kąt minimapy",
   "gui_angle_tip": "Jak kamera minimapy patrzy na drogę: Vanilla to nachylenie z gry, Top down patrzy prosto w dół, 75 i 50 pochylają się bardziej, by pokazać więcej drogi przed tobą.",
-  "gui_angle_set": "Kąt minimapy ustawiony na {0}."
+  "gui_angle_set": "Kąt minimapy ustawiony na {0}.",
+  "gui_fx": "FX",
+  "gui_fx_tip": "Animowane efekty w HUD: minimapa, przycisk LINK, punkty umiejętności, prędkościomierz. Off wyłącza wszystkie.",
+  "gui_fx_set": "FX ustawione na {0}.",
+  "gui_fx_level": "Intensywność",
+  "gui_fx_level_tip": "Jak mocne są efekty HUD, od ledwo widocznych do pełnych.",
+  "gui_fx_level_set": "Intensywność FX: {0}%."
 }

@@ -194,5 +194,11 @@
   "gui_screen_set": "Pantalla: {0}.",
   "gui_angle": "Ángulo del minimapa",
   "gui_angle_tip": "Cómo mira la cámara del minimapa a la carretera: Vanilla es la inclinación del juego, Top down mira recto hacia abajo, 75 y 50 se inclinan más para ver más carretera delante.",
-  "gui_angle_set": "Ángulo del minimapa: {0}."
+  "gui_angle_set": "Ángulo del minimapa: {0}.",
+  "gui_fx": "FX",
+  "gui_fx_tip": "Efectos animados en el HUD: minimapa, botón LINK, puntos de habilidad, velocímetro. Off los apaga todos.",
+  "gui_fx_set": "FX: {0}.",
+  "gui_fx_level": "Intensidad",
+  "gui_fx_level_tip": "Lo fuertes que son los efectos del HUD, de casi nada al máximo.",
+  "gui_fx_level_set": "Intensidad de FX: {0} %."
 }
