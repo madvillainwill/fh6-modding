@@ -56,6 +56,7 @@ AI_ARROW = 0.5         # drivatars: half the stock size (they drew about twice t
 FRIEND_COLOUR = 'r="210" g="120" b="255" a="255"'    # friends (in your convoy or not): bright purple
 CONVOY_COLOUR = 'r="138" g="43" b="226" a="255"'     # in your convoy but not a friend: violet
 OTHER_ARROW = 0.15     # everyone else: the small arrow
+ESTATE_PLAYERS = True  # draw other players in estates too (the 11-17 22:15 rule); False = the game's own list
 YOU_COLOUR = 'r="155" g="77" b="255" a="185"'      # you: see-through purple (the sprite keeps its black edge)
 OTHER_COLOUR = 'r="10" g="10" b="12" a="220"'      # everyone else: black, a touch more solid than the old 18,18,22 at 170
 YOU_SIZE = 0.6         # your arrow (and friends' arrows, 75% of it) smaller: user found it way too big
@@ -687,8 +688,21 @@ def vehicles(t):
                  '                </OrFilter>\n'
                  '            </Value>\n'
                  '        </Resource>') + t[j:]
-    # no extra estate rule: "any state that isn't a special mode" made players pop in and out in free roam too
-    # (11-17 and again 11-19); the stock list is what ran clean all Tuesday night
+    # other players in estates too: the stock list only draws a fixed set of game states and an estate isn't one of
+    # them. The 11-17 22:15 build with this rule is the one that shows people in estates (checked again 11-19); players
+    # can still blink during the game's own shard handoffs, which the stock pause map does too.
+    if ESTATE_PLAYERS:
+        s0 = t.index('<Group name="vehicle_player_remote_plain">')
+        s1 = t.index('</Group>', s0)
+        seg = t[s0:s1]
+        anchor = '                <Filter tag="game_state" value="multiplayer_building" />' + chr(10)
+        if seg.count(anchor) != 1:
+            raise SystemExit('remote players filter layout changed')
+        special = ['hide_seek', 'race_encounter', 'flag_rush', 'infected', 'king', 'team_flag_rush', 'team_infected', 'team_king', 'team_race']
+        seg = seg.replace(anchor, anchor + '                <!-- VCCC 43: any other state (estates...) that is not a special mode -->' + chr(10)
+                          + '                <AndFilter>' + chr(10) + ''.join(f'                    <NotFilter tag="game_state" value="{g}" />' + chr(10) for g in special)
+                          + '                </AndFilter>' + chr(10))
+        t = t[:s0] + seg + t[s1:]
     # drivatars (white AI arrows) about the route line's width like everyone else
     g0 = t.index('<Group name="vehicle_festival_ai_local">')
     g1 = t.index('</Group>', g0)
