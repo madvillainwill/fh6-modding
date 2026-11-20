@@ -5,7 +5,7 @@
                        flash hot pink and the needle tip goes pink.
 - VCCC-Speedo-Neon     neon nights: black disc, hot pink ring with a glow, white needle with a pink halo,
                        redline numbers pink. Shift point flashes the gear pink and the ring white.
-- VCCC-Speedo-Minimal  just the numbers: rev numbers, gear and speed, nothing else.
+- VCCC-Speedo-Minimal  just the numbers and the needle: rev numbers, a plain white needle, gear and speed, no dial.
 
 All three are locked still (the stock one wobbles with the car). The game's own arc and needle are drawn by its
 code and can't be recoloured, so the dial ones hide them and draw their own; the stock parts stay in the file
@@ -46,11 +46,11 @@ STYLES = {
         meta={'order': 45, 'variantOf': 'VCCC-Speedo', 'title': 'VCCC-Speedo-Neon',
               'summary': 'Neon nights speedo: black dial, hot pink ring and glow, white needle. Doesn\'t shake.'}),
     'VCCC-Speedo-Minimal': dict(
-        disc=None, ring=None, ring_glow=None, needle=False, halo=None,
+        disc=None, ring=None, ring_glow=None, needle=True, halo=None,
         num='#8CFFFFFF', num_lit='#FFFFFFFF', num_red='#FFA3AAB3', num_red_lit=f'#FF{PINK}',
         gear='#FFFFFFFF', flash=f'#FF{PINK}', ring_flash=None, unit='#B3FFFFFF',
         meta={'order': 45, 'variantOf': 'VCCC-Speedo', 'title': 'VCCC-Speedo-Minimal',
-              'summary': 'Just the numbers: rev numbers, gear and speed, no dial or needle. Doesn\'t shake.'}),
+              'summary': 'Just the numbers and the needle: rev numbers, white needle, gear and speed, no dial. Doesn\'t shake.'}),
 }
 
 SPEED_CAP = 44          # speed digits (the stock digit pictures are 60 x 93)
@@ -154,8 +154,8 @@ def gear(s):
 def needle(s):
     I = ' ' * 24
     return (f'{I}<Grid Margin="0,0,-144.5,0" Width="110" Height="180" HorizontalAlignment="Right" VerticalAlignment="Center"> <!-- vibeLiNK speedo: needle -->\n'
-            f'{I}    <local:FZMaterial Height="7" Margin="14,0,8,0" VerticalAlignment="Center" Color="{s["halo"]}"/>\n'
-            f'{I}    <local:FZMaterial Height="2.5" Margin="14,0,8,0" VerticalAlignment="Center" Color="#FFFFFFFF"/>\n'
+            + (f'{I}    <local:FZMaterial Height="7" Margin="14,0,8,0" VerticalAlignment="Center" Color="{s["halo"]}"/>\n' if s['halo'] else '')
+            + f'{I}    <local:FZMaterial Height="2.5" Margin="14,0,8,0" VerticalAlignment="Center" Color="#FFFFFFFF"/>\n'
             f'{I}    <Grid Style="{{StaticResource VCCC_Style_SpeedoTipFlash}}" Width="18" Margin="0,0,8,0" HorizontalAlignment="Right">'
             f'<local:FZMaterial Height="2.5" VerticalAlignment="Center" Color="#FF{PINK}"/></Grid>\n'
             f'{I}</Grid>\n')

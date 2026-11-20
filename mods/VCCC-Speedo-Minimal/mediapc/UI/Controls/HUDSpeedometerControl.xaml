@@ -1780,6 +1780,17 @@
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
+            <Style x:Key="VCCC_Style_SpeedoTipFlash" TargetType="{x:Type Grid}">
+                <Setter Property="Opacity" Value="0"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsShiftLightOn}" Value="True">
+                        <DataTrigger.EnterActions>
+                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoTipFlash_Run"><local:UIStoryboard RepeatBehavior="Forever"><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.10" Value="0.25"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.20" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
+                        </DataTrigger.EnterActions>
+                        <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="VCCC_Style_SpeedoTipFlash_Run"/></DataTrigger.ExitActions>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
             <ControlTemplate x:Key="A_ControlTemplate_AnalogSpeedometer">
                 <Grid Width="{StaticResource A_Double_Speedo_Analog_Width}"
                     Height="{StaticResource A_Double_Speedo_Analog_Height}" 
@@ -1863,20 +1874,14 @@
                         <Grid Style="{StaticResource VCCC_Style_SpeedoGearFlash}"><local:FZTextBlock Text="{Binding Gear, Converter={StaticResource VCCC_Converter_GearText}, FallbackValue=N}" FontFamily="Horizon_A" CapHeight="36" HorizontalAlignment="Center" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Color="#FFFF2BD6"/></Grid>
                     </Grid>
 
-                    <Decorator x:Name="Needle" Visibility="Collapsed" Width="0" Height="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Decorator x:Name="Needle" Width="0" Height="0" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Decorator.RenderTransform>
                             <RotateTransform Angle="{Binding NeedleAngle}" />
                         </Decorator.RenderTransform>
-                        <local:FZMaterial Margin="0,0,-144.5,0"
-                            Width="110"
-                            Height="180"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            RenderTransformOrigin="1,0">
-                            <local:FZMaterial.Preset>
-                                <local:FZMaterialPresetAnalogNeedle BlurAmount="{Binding NeedleBlur}"/>
-                            </local:FZMaterial.Preset>
-                        </local:FZMaterial>
+                        <Grid Margin="0,0,-144.5,0" Width="110" Height="180" HorizontalAlignment="Right" VerticalAlignment="Center"> <!-- vibeLiNK speedo: needle -->
+                            <local:FZMaterial Height="2.5" Margin="14,0,8,0" VerticalAlignment="Center" Color="#FFFFFFFF"/>
+                            <Grid Style="{StaticResource VCCC_Style_SpeedoTipFlash}" Width="18" Margin="0,0,8,0" HorizontalAlignment="Right"><local:FZMaterial Height="2.5" VerticalAlignment="Center" Color="#FFFF2BD6"/></Grid>
+                        </Grid>
                     </Decorator>
                     <local:FZMaterial x:Name="SpeedUnits" Visibility="Collapsed" Style="{StaticResource A_Style_FZMaterial_Analog_SpeedUnits}"
                             Margin="0,0,0,104"
