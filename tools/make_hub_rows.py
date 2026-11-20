@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(ROOT, 'gps'))
 from make_gps_tiles import find_game  # noqa: E402
 
 UI = os.path.join(ROOT, 'mods', 'VCCC-DarkMode', 'mediapc', 'UI')
-# page -> (rows, list height in UI units). Stock: 2 rows in 664. Designs / vinyls (user 2026-11-19): 5 rows in a
+# page -> (rows, list height in UI units). Stock: 2 rows in 664. Designs / vinyls get 5 rows in a
 # taller 820 list (the page centres it, so it grows both ways); photos stay at 3.
 FILES = {'Scenes/Anthem/A_LoadSaveLivery.xaml': (5, 820), 'Scenes/Anthem/A_LoadSavePhoto.xaml': (3, 664)}
 MARK = 'VCCC rows:'

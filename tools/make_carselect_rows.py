@@ -6,7 +6,7 @@ template (also used by the garage display) stays untouched. Rebuild DarkMode-Dim
 
 python -I tools/make_carselect_rows.py [--scale 0.92] [--rows 4]
   --rows sets the list's own height to rows x slot height (the stock 759 only fits 759 / slot rows), so bigger
-  tiles still get 4 rows. 0.92 x 4 rows fills the free space down to the button hints at 21:9 (user, 2026-11-17).
+  tiles still get 4 rows. 0.92 x 4 rows fills the free space down to the button hints at 21:9.
   0 = stock height (then 0.75 = 4 rows, 0.6 = 5 rows).
 """
 import argparse

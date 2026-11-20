@@ -48,7 +48,7 @@ def main():
                 lines[i] = s
                 changed += 1
         t = '\n'.join(lines)
-        # no god rays, no lens flares at all (the user's call, 2026-11-16)
+        # no god rays, no lens flares at all. I'm driving, not shooting a music video
         t, n1 = re.subn(r'(<lightRays>\s*<color [^>]*/>\s*<params [^>]*?)enabled="1"', r'\1enabled="0"', t)
         t, n2 = re.subn(r'(<(?:Cockpit)?LensFlareIntensity value=")[0-9.]+(")', r'\g<1>0.000000\2', t)
         if n2 != 2 or n1 > 1 or 'enabled="1"' in t[t.find('<lightRays>'):t.find('</lightRays>')]:

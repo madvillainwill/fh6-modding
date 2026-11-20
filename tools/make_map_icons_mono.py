@@ -1,4 +1,4 @@
-"""VCCC-MapIcons-Mono: every map icon in greyscale (user 2026-11-19: monochrome map icons).
+"""VCCC-MapIcons-Mono: every map icon in greyscale.
 
 The map's icons are BC7 textures (swatchbin format 6) in media\\UI\\Textures\\(hires\\)data_bound\\Horizon_Map.zip,
 under icons/MapIcons/. Each one is rewritten block by block with bc7.grey_block(), which greys the endpoint colours
@@ -7,8 +7,8 @@ ship loose, overriding the zip entries one by one (the same way VCCC-CarArrow ov
 
 ForteMapIconSheet.swatchbin is left out: VCCC-CarArrow ships that file (its own arrow cell spliced in) and greys
 the rest of the sheet itself, so install CarArrow too for the main sheet. SeeItDriveIt/CarPackCar.swatchbin is
-left out too: VCCC-Minimap-CarSprite owns it (its car sprite), and two mods can't ship the same file. The payload is generated (~96 MB) and not
-kept in Git; rerun after a game update.
+left out too: VCCC-Minimap-CarSprite owns it (its car sprite), and two mods can't ship the same file. The payload is
+built locally (~96 MB) and not kept in Git; rerun after a game update.
 
 python -I tools/make_map_icons_mono.py
 """

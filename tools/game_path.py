@@ -1,5 +1,5 @@
 """Where the game lives, for every tool: fh6.config.psd1's GamePath, or found the same way the scripts find it
-(gps/make_gps_tiles.find_game). FH6_GAME in the environment wins. Nothing has E:\\XBOX typed in anymore.
+(gps/make_gps_tiles.find_game). FH6_GAME in the environment wins. That way nothing has my E:\\XBOX typed into it.
 
     import game_path
     game_path.content()              # ...\\Forza Horizon 6\\Content

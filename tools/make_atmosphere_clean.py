@@ -1,12 +1,12 @@
 """Atmosphere, cleaned up: bloom off, and the extra fog layers back to stock. Run after tools/make_atmosphere_calm.py.
 
 For both VCCC-Atmosphere (mods\\AtmosphereMax) and VCCC-Atmosphere-Lite, in tracks\\DefaultTrackSettings.xml:
-- Bloom off (the user wants no bloom at all): bloomEnable / cockpitBloomEnable 0, bloomScale / cockpitBloomScale 0,
+- Bloom off (I want no bloom at all): bloomEnable / cockpitBloomEnable 0, bloomScale / cockpitBloomScale 0,
   bloomPersist / cockpitBloomPersist 0, bloomWeights 0. The same seven lines the original "Bloom Off" add-on changed.
   RosySunsets' TimeOfDay still carries a time-of-day bloom curve; with the track bloom switched off it has nothing
   to scale.
 - Fog: the seven extra fog layers (Settings1-7) and the patchy fog (64 identical patches stacked at the map origin)
-  go back to the game's own blocks, which have them switched off. They are the prime suspect for a hard horizontal
+  go back to the game's own blocks, which have them switched off. They're my prime suspect for the hard horizontal
   edge halfway down the screen. The main fog layer (Settings0: denser near/far/height fog) keeps the mod's look.
 
 python -I tools/make_atmosphere_clean.py ["E:\\XBOX\\Forza Horizon 6\\Content"]

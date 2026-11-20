@@ -26,7 +26,7 @@ from make_gps_tiles import find_game  # noqa: E402
 ENTRY = 'icons/MapIcons/SeeItDriveIt/CarPackCar.swatchbin'
 TARGETS = [('media/UI/Textures/data_bound/Horizon_Map.zip', 'mediapc/UI/Textures/data_bound/Horizon_Map/' + ENTRY),
            ('media/UI/Textures/hires/data_bound/Horizon_Map.zip', 'mediapc/UI/Textures/hires/data_bound/Horizon_Map/' + ENTRY)]
-STRIPE = (78, 84, 92)      # steel (was hot pink; no permanent pink on the HUD)
+STRIPE = (78, 84, 92)      # steel: no permanent pink on the HUD
 TAIL = (58, 62, 68)
 
 

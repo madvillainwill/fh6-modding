@@ -22,7 +22,7 @@ MOVES = [((1.06, 1.15), (-0.6, 0.4)), ((1.16, 1.06), (0.5, -0.5)), ((1.06, 1.14)
 
 THEMES = {
     # slot -> (name, groups); slots are the game's six loading videos. W/R refs are the first-wave
-    # folders, C refs club captures (re-picked 2026-11-16: every shot a clear car shot)
+    # folders, C refs club captures (every shot a clear car shot)
     'pgc3600_loading_1': ('snowline', [      # the blue Hakosuka in the snow, snowy lots and runs, then after dark
         ['W:0'], ['C:c0073', 'C:c0082', 'C:c0081'], ['C:c0059', 'C:c0060'], ['C:c0028', 'C:c0027'], ['C:c0235'],
         ['C:c0020', 'C:c0017'], ['W:45', 'W:46'], ['C:c0862'], ['C:c0661', 'C:c0664', 'C:c0662'],

@@ -1,10 +1,10 @@
-"""Rebase VCCC-DarkMode's loose XAML onto the current game. tools/rebase_loose.py got
-10 clean merges and 3 conflicts out of it on 2026-11-15; this does the same merge and
-settles those 3 with one hand-written rule each. It writes straight over
+"""Rebase VCCC-DarkMode's loose XAML onto the current game. tools/rebase_loose.py gets
+10 clean merges and 3 conflicts out of it; this does the same merge and settles those 3
+with one hand-written rule each. It writes straight over
 mods/VCCC-DarkMode/mediapc/UI/..., so rebuild VCCC-DarkMode-Dim afterwards
 (tools/make_darkmode_dim.ps1).
 
-  clean merges  DarkMode's edits plus the game's 11-03/11-05 changes (git merge-file)
+  clean merges  DarkMode's edits plus whatever the game changed since (git merge-file)
   conflicts     settled by the RESOLVE rules below; any conflict without a rule stops the run
   base          old stock copies from the VCCC minimap UI.zip (build 13, pre-Drift-Attack),
                 except the 4 files VCCC edited itself, where current stock is the base

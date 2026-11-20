@@ -13,14 +13,11 @@ Shared_LoadingScreens.xaml and belongs to tools/make_loadinglogo_xaml.ps1 -Spinn
 Safe to rerun: a list that was already moved gets put back first, so you never end up
 with two.
 
-Layout for minimap build 30 (442x1200): column 2 (x 473) bottom up = skill box 40..300, banner 330, player list 640.
-Build 29's layout was (340x720, LINK menu above the map again): column 1, bottom up =
-map (7..727), LINK row + the LINK menu's slot (..947), location banner (960, ~300 tall), player
-list (1275 up). Column 2 (x 371) = the skill feed box (40..300). The whole left column is ~1640
-units tall with a long list, so it fits the user's 66% HUD (screen = 1636 units) but not 100%
-(1080). Build 28's defaults were list 540, banner 371/290, skill 371/410.
+The defaults are tuned for my ~66% HUD scale (the screen is ~1636 units tall there, 1080 at
+100%): player list on the left just above LINK, location banner and notifications top-right,
+skill feed and info feed top-left, speedo a bit bigger, and the whole HUD dimmed at night.
 
-python -I tools/make_hud_layout.py [--bottom 540] [--left -4] [--spinner '#FFFF2BD6']
+python -I tools/make_hud_layout.py [--bottom 864] [--left 7] [--spinner '#FFFF2BD6']
 """
 import argparse
 import os
@@ -101,14 +98,15 @@ def main():
                   '                </local:HUDMiniLeaderboardControl>'))
         t = once(t, old, new, 'A_Hud player list')
         # the location banner ("Yashiki House / OWNED / Enter House"): stock 25,740 up the left edge;
-        # now the top-right corner, as far from that corner as the map block is from its own (user 2026-11-17)
+        # I put it top-right, same gap from that corner as the map block has from its own
         act = (f'<local:HUDActivationControl x:Name="HUDStatusActivation" HUDData.Type="HUDStatusActivation" HorizontalAlignment="Right" '
                f'VerticalAlignment="Top" Margin="0,{a.act_top},{a.act_corner},0"/>')
         t, n = re.subn(r'<local:HUDActivationControl x:Name="HUDStatusActivation" [^\n]*?/>', lambda m: act, t)
         if n != 1:
             raise SystemExit(f'activation banner: found {n}')
-        # the skill feed: a fixed-height box anchored at the bottom, so it keeps its place next to
-        # the map at any HUD scale (a top margin drifts away from the bottom block as the scale drops)
+        # the skill feed: top-left by default. --skill-top -1 gives a fixed-height box anchored at the
+        # bottom instead, which keeps its place next to the map at any HUD scale (a top margin drifts
+        # away from the bottom block as the scale drops)
         if a.skill_top is not None:   # top-left kill-feed style, smaller
             grid = (f'<Grid x:Name="HUDSkill" HorizontalAlignment="Left" VerticalAlignment="Top" Height="{a.skill_height}" '
                     f'Margin="{a.skill_left},{a.skill_top},0,0" RenderTransformOrigin="0,0"> <!-- {MARK} skill feed box, top-left feed -->'
@@ -120,7 +118,7 @@ def main():
                        lambda m: grid, t, flags=re.S)
         if n != 1:
             raise SystemExit(f'skill grid: found {n}')
-        # every notification (announcements, minor and major) top-right, stacked, smaller (user 2026-11-17)
+        # every notification (announcements, minor and major) top-right, stacked, smaller
         for ctl, typ, top, tag in (('HUDAnnouncementControl', 'HUDStatusAnnouncement', a.announce_top, 'announcements'),
                                    ('HUDMinorNotificationControl', 'HUDStatusMinorNotification', a.minor_top, 'minor notifications'),
                                    ('HUDMajorNotificationControl', 'HUDStatusMajorNotification', a.major_top, 'major notifications')):
@@ -151,7 +149,7 @@ def main():
                      '<DataTrigger Binding="{Binding DataContext.AreHeadlightsOn, ElementName=VCCC_Speedo}" Value="True">'
                      f'<Setter Property="Opacity" Value="{a.night:g}"/></DataTrigger></Style.Triggers></Style></Grid.Style> <!-- VCCC layout: night dim -->',
                      'safe frame')
-        # the spinning skill token / multiplier above the score sat over the skill feed: hidden (user 2026-11-17)
+        # the spinning skill token / multiplier above the score sat right on top of the skill feed: hidden
         tok = '<local:HUDSkillTokenControl HUDData.Type="HUDStatusSkillToken" Visibility="Collapsed"/> <!-- VCCC layout: skill token hidden -->'
         t, n = re.subn(r'<local:HUDSkillTokenControl HUDData\.Type="HUDStatusSkillToken"[^>]*/>(?: <!-- VCCC layout: skill token hidden -->)?', lambda m: tok, t)
         if n != 1:
@@ -161,7 +159,7 @@ def main():
         anna = ('<local:HUDAnnaControl HUDData.Type="HUDStatusAnna" local:BindingProxy.A="{Binding DataContext.SpeedLessOrEqualOne, '
                 'ElementName=VCCC_Speedo}"/> '
                 '<!-- VCCC layout: map knows when the car is stopped -->')
-        # (a car-change hook via B / C = the speedo's rev list / redline was removed 2026-11-17: in estates the boot kept replaying)
+        # no car-change hook (B / C = the speedo's rev list / redline): in estates it kept replaying the boot screen
         t, n = re.subn(r'<local:HUDAnnaControl HUDData\.Type="HUDStatusAnna"[^>]*/>(?: <!-- VCCC layout: map knows when the car is stopped(?: / changed)? -->)?',
                        lambda m: anna, t)
         if n != 1:
@@ -217,7 +215,7 @@ def main():
         res = '    <UserControl.Resources>' + NL + '        <ResourceDictionary>' + NL
         head = once(head, res, res + f'            <System:Double x:Key="A_Double_HUDMiniLeaderboard_RowHeight">{a.row_height:g}</System:Double>'
                     ' <!-- VCCC layout: row height -->' + NL, 'leaderboard row height')
-        # wider rows so the header bar and the car icons span the map block's width (user 2026-11-17: line them up);
+        # row width so the header bar and the car icons line up with the map block;
         # every row / text width moves by the same amount from its stock value
         d = a.list_width - 350
         for key, stock in (('RowWidth', 350), ('ConvoyRowWidth', 350), ('Score_RowWidth', 388), ('Time_RowWidth', 400),

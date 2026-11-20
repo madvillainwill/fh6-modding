@@ -1,6 +1,6 @@
 r"""Build VCCC-MonoMenus: a loose Shared_TiledMenus.xaml that draws the tiled menus
-(pause menu, car menus, ...) in greyscale. The mod is retired now; it was one of the
-greyscale mods installed around the 2026-11-15 Options crashes.
+(pause menu, car menus, ...) in greyscale. Retired: it was one of the greyscale mods
+in when Options started crashing, so it went on the bench.
 
 The trick is borrowed from the game, which greys out locked tiles by handing them a copy
 of their material preset with Saturation="0". So: make that kind of copy of every preset

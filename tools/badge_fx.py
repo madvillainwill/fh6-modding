@@ -3,7 +3,7 @@ from make_badge.py --layers, adds particles and a flickering sign, and lets
 ffmpeg lay the result over the 4K master.
 
 Layers, back to front:
-  0. aura         soft pink glow hugging her silhouette, breathing (new in v4)
+  0. aura         soft pink glow hugging her silhouette, breathing
   1. neon embers  pink/cyan sparks drifting up off the plaque, behind her
   2. badge base   mascot + plaque + outline, static
   3. neon sign    the "vibecheck" sign, stuttering now and then like a real tube
@@ -32,7 +32,7 @@ SLOW = 2                            # keep equal to SLOW in render_welcome.py; l
 TOTAL = BASE * SLOW                 # particle and flicker rates per second stay put whatever SLOW is
 MARGIN_R, MARGIN_B = 10, 4          # badge inset from the corner, same as the static overlay in encode_welcome.ps1
 # The animated layer sits flush in the bottom-right corner and has to reach both frame edges.
-# The old 330x360 box stopped short and sliced glints off with a hard line mid-picture.
+# Any smaller and it slices glints off with a hard line mid-picture.
 LAYER_W, LAYER_H = 340, 364
 
 PINK = np.array([255, 40, 150], np.float32) / 255
@@ -40,12 +40,12 @@ HOT = np.array([255, 120, 200], np.float32) / 255
 CYAN = np.array([60, 232, 255], np.float32) / 255
 WHITE = np.array([255, 250, 255], np.float32) / 255
 
-# v4, the "more intense" pass. v3 values are in the comments for when someone says it's too much.
-N_EMBERS, N_GLINTS = 30, 30           # 14, 16
-EMBER_ALPHA, EMBER_R = 1.0, (2.4, 2.6)  # 0.85, (1.8, 1.6): radius = a + b * seed
-EMBER_RISE = (80, 170)                # (60, 120): rise = a + b * seed
-GLINT_SIZE = (7.0, 8.0)               # (5.0, 5.0)
-AURA_SIGMA, AURA_LO, AURA_HI = 7.0, 0.30, 0.80   # new in v4: glow round her, opacity breathes LO..HI
+# turned up a notch. The calmer values are in the comments for when someone says it's too much.
+N_EMBERS, N_GLINTS = 30, 30           # calmer: 14, 16
+EMBER_ALPHA, EMBER_R = 1.0, (2.4, 2.6)  # calmer: 0.85, (1.8, 1.6). radius = a + b * seed
+EMBER_RISE = (80, 170)                # calmer: (60, 120). rise = a + b * seed
+GLINT_SIZE = (7.0, 8.0)               # calmer: (5.0, 5.0)
+AURA_SIGMA, AURA_LO, AURA_HI = 7.0, 0.30, 0.80   # glow round her, opacity breathes LO..HI
 AURA_CYCLES = 55 * SLOW // 2          # whole number per loop -> ~0.5 Hz at any SLOW
 
 

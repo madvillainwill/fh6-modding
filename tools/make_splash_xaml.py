@@ -3,8 +3,8 @@
 The Continue / Options list already sits bottom-left... of the game's 16:9 scene
 box, which on a 21:9 screen floats a quarter of the way in and right over the
 video. This lifts the list out of that box so it hugs the real screen corner,
-and prints the club website small at the bottom centre (--website '' for none; in the
-bottom-right it sat on top of the video's neon badge).
+and prints the club website small at the bottom centre (--website '' for none;
+bottom-right would put it on top of the video's neon badge).
 
 Built from the VCCC-Minimap UI.zip copy (that one already has the full-window
 video), so rebuild after a minimap rebuild.

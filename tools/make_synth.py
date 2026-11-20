@@ -1,4 +1,4 @@
-"""vibecheck menu theme: an original synth-trance loop, generated from scratch.
+"""vibecheck menu theme: an original synth-trance loop, built from scratch.
 
 No samples, no borrowed melodies: every sound is synthesized here (supersaw pads,
 a plucky arp, rolling offbeat bass, a soft four-on-the-floor kick, hats, claps,

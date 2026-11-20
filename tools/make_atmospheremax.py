@@ -91,8 +91,8 @@ EXPECT_VALUES = {
 EXPECT_TIRE_VALUES = 153      # value transfers in TireEffectsDefinitions after the structural edits
 EXPECT_BLOOM_VALUES = 10      # BloomOff's delta against Core (7 lines)
 
-# SHA256 of the stock files the build was verified against: 2026-11-15, game build 555550.
-# GlobalCarAttributes is the copy the game rewrote on 2026-11-14; every non-rain line in it
+# SHA256 of the stock files the build was verified against (game build 555550).
+# GlobalCarAttributes is the copy the game rewrote itself; every non-rain line in it still
 # matches AM's base.
 STOCK_SHA256 = {
     r'Tracks\DefaultTrackSettings.xml': '4A3E06295B6A93326C496FF48B87E21CC842BC774CF50C9C8895FE58D4556356',
@@ -443,7 +443,7 @@ def rebase_skyzones(stock, am, log):
 
 
 def rebase_tire_effects(stock, am, log):
-    """Stock changed on 11-05, after AM was built, so a line-for-line rebase won't line up.
+    """Stock changed after AM was built, so a line-for-line rebase won't line up.
     Instead, redo AM's structural edits by anchor on the current file, then align it with AM's
     file by skeleton and copy AM's values across. Kept from stock on purpose, because AM's older
     base didn't have them yet: Surface_Sand_Master_Thick on Astra_Sand_Deformable_White, and the

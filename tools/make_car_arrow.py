@@ -1,6 +1,6 @@
-"""VCCC-CarArrow: the minimap/pause-map player arrow, redrawn. Default: a thin dart, white at the tip fading to
-dark silver at the tail, thin black outline (--shape dart). Friends' arrows use the same sprite. --shape arrow is the
-earlier wide white arrow; --shape car the top-down car.
+"""VCCC-CarArrow: the minimap/pause-map player arrow, redrawn. Default: a shaded 3D chevron (--shape chevron3d)
+that the game tints per player group; everyone's arrow uses the same sprite. The other shapes: chevron (flat),
+dart, arrow (wide and white) and car (top-down).
 
 The arrow is atlas slot (5,0) of the map icon sheet (MapIncludeSharedResources:
 atlas_4x4 = 8x4 slots, whatever the name says; mapincludeatlaslocations:
@@ -10,15 +10,15 @@ cell's 4x4 blocks get re-encoded (tools/bc7.py, mode 5 or 6, whichever lands clo
 and every other block stays byte-identical. No round trip of the whole sheet
 through a lossy encoder.
 
-Same colour scheme as the stock arrow: white body (the game tints it with the arrow
-colour, black in VCCC-Minimap), black outline, black wheels, and see-through
-windows so it still reads as a car when tinted black. The nose points up, which is
+The car shape keeps the stock arrow's colour scheme: white body (the game tints it with
+the arrow colour), black outline, black wheels, and see-through windows so it still
+reads as a car when tinted black. The nose points up, which is
 the car's heading; TransformIconOrientation does the turning.
 
 --preview DIR writes car_<size>.png there (needs ffmpeg): the re-encoded cell decoded
 again and tinted white, black and neon pink over a map-ish green.
 
-python -I tools/make_car_arrow.py [--shape chevron|dart|arrow|car] [--preview work/cararrow]
+python -I tools/make_car_arrow.py [--shape chevron3d|chevron|dart|arrow|car] [--preview work/cararrow]
 """
 import os
 import struct
@@ -43,7 +43,7 @@ SHEETS = [  # (stock zip, mod output path relative to the mod folder, cell size)
      r'mediapc\UI\Textures\hires\data_bound\Horizon_Map\icons\MapIcons\ForteMapIconSheet.swatchbin', 256),
 ]
 SLOT = (5, 0)
-MOD = os.path.join(ROOT, 'mods', 'VCCC-Minimap')   # ships with the minimap now, so every arrow always looks the same
+MOD = os.path.join(ROOT, 'mods', 'VCCC-Minimap')   # ships with the minimap, so the arrow always matches the map it's on
 SS = 4   # supersampling per axis, then box-filtered down: cheap antialiasing for the shapes
 
 
@@ -106,7 +106,7 @@ def draw_arrow(size):
 
 def draw_chevron(size):
     """A thin ^ chevron, nose up: two slim strokes meeting in a sharp point, white at the tip fading to silver at the
-    arm ends, hairline black edge. Crisp like the convoy snake line (user, 2026-11-17)."""
+    arm ends, hairline black edge. Crisp like the convoy snake line."""
     n = size * SS
     y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
     tip, tail = 0.08, 0.86
@@ -148,7 +148,7 @@ def draw_chevron3d(size):
 
 def draw_dart(size):
     """A thin dart, nose up: white at the tip fading to dark silver at the tail, thin black outline.
-    Easy to read heading at a glance (user, 2026-11-17). The game multiplies it by the tint, so a white tint
+    Easy to read heading at a glance. The game multiplies it by the tint, so a white tint
     keeps the fade (friends) and the see-through black tint (you) stays dark."""
     n = size * SS
     y, x = (np.mgrid[0:n, 0:n] + 0.5) / n

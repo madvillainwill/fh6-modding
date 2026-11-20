@@ -1,4 +1,4 @@
-"""VIBECHECK logo with a few rising sparks in the corner of four menus (user 2026-11-19): car select, tuning,
+"""VIBECHECK logo with a few rising sparks in the corner of four menus: car select, tuning,
 Creative Hub (A_UserContentShowroom) and the pause menu. VCCC-DarkMode loose XAML, safe to rerun.
 
 A small stacked, slanted VIBECHECK / CAR CLUB mark (white, see-through), a thin hot-pink underline as the one bit

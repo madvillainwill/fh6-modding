@@ -3,7 +3,7 @@
 Dim / Silver lay a plain black layer over the bright tile art (pause menu: world map, convoy, festival pass,
 featured live tiles, sync & exit; garage / upgrade tile screens). Here that layer becomes the same frosted glass
 DarkMode's text tiles use (GlassRoundtangle, medium blur, black tint), a little darker, so every tile on the pause
-screen reads as one family of dark glass. Square tiles get square glass. Selected tile: slightly lighter, as before.
+screen reads as one family of dark glass. Square tiles get square glass. The selected tile is a touch lighter.
 Pause screen backdrop: the paused world stays sharp (no blur) under a flat dark tint (--backdrop), instead of the
 stock blurred / masked layer, so you see your car; the glass tiles blur that darker picture.
 Same files and colours as Silver otherwise (monochrome).
@@ -94,7 +94,7 @@ def main():
     ap.add_argument('--tinted', action='store_true', help='build VCCC-DarkMode-Tint instead: the tile art stays, under a heavy black tint (D0 / B3), same pause backdrop')
     a = ap.parse_args()
     global DST
-    # each mode has its own levels; --tint / --tint-focused override them (they used to be ignored with --tinted)
+    # each mode has its own levels; --tint / --tint-focused override them, --tinted included
     if a.light:
         DST = DST + '-Light'
         tint, focused, a.backdrop = '66', '4D', '59'

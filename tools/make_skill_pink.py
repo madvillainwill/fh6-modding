@@ -25,7 +25,7 @@ EDITS = [
 ]
 
 
-# corny cheers under the banked score (user 2026-11-17): small white, one at a time, cycling all the time behind the
+# corny cheers under the banked score: small white, one at a time, cycling all the time behind the
 # hidden score panel, so whichever is up when a chain banks shows with it
 LINES = ['(nice!)', '(keep it up!)', "(go get 'em tiger!)", '(clean!)', "(chef's kiss)", '(sending it!)',
          '(tandem royalty)', '(certified smooth)', '(mom would be proud)', "(that's the vibe)"]

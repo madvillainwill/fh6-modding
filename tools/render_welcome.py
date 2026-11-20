@@ -27,7 +27,7 @@ import numpy as np
 W, H = 3840, 1600
 FPS_NUM, FPS_DEN = 60000, 1001
 BASE_SECONDS = 54.687967             # the game's own start-screen video length
-SLOW = 2.0                           # v3: half speed. v2 ran at 1.0 and felt rushed; shots, fades and moves all take 2x now
+SLOW = 2.0                           # half speed: 1.0 felt rushed, so shots, fades and moves all take 2x
 TOTAL_SECONDS = BASE_SECONDS * SLOW
 MIN_ZOOM = 1.05                      # crops >= 38 px off the top, which is where the FPS counter sits in the screenshots
 

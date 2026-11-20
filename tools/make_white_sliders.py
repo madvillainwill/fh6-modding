@@ -2,8 +2,8 @@
 
 Edits VCCC-DarkMode's loose copies (they're the ones the game loads):
 - Shared_OptionsScreens.xaml: slider fill white with a thin dark outline behind it; the
-  thumb becomes a white knob in a black ring (was pink ring), sitting on its soft shadow.
-- Global_Colors.xaml: the On/Off spinner arrows tint white (was pink).
+  thumb becomes a white knob in a black ring (stock: pink ring), sitting on its soft shadow.
+- Global_Colors.xaml: the On/Off spinner arrows tint white (stock: pink).
 Safe to rerun: does nothing once the pink is gone. Rebuild DarkMode-Dim afterwards
 (tools/make_darkmode_dim.ps1).
 
