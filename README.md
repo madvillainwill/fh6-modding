@@ -51,7 +51,7 @@ Picking one version of a mod (`2B`, preview first):
 - Car audio overhaul, pinker sunsets, no vignette, a faster boot.
 - **vibecheckGPS:** a clean HD GPS map on a second screen, tablet, phone or SimHub dash, drawn from the game's own map art.
 
-Forza Horizon 6 on PC (Xbox app / Game Pass). Every install backs up what it replaces, so stock is always one key away.
+Forza Horizon 6 on PC (Xbox app / Game Pass). Every file in a release gets checked against the game's own originals before it ships (zip layout, textures, videos, sound banks, menu files), so a broken file never reaches your game, and every install backs up what it replaces, so stock is always one key away.
 
 ## Install
 1. Launch FH6 once to the start screen, then quit.
@@ -75,7 +75,7 @@ In the window: the dot by each mod says installed (white), update ready (blue) o
 | `1C!, 2A!, 5!` | several at once; a list never removes anything |
 | `A` / `A!` | install everything except the options (`!` skips the questions) |
 | `F` / `F!` | put back whatever a game update or repair undid, or pull in mods I've updated |
-| `P` | profiles: *everything*, *online* (no DLL mods), *performance* (Lite atmosphere), *known-good*, *vanilla*, *silver* (the whole pack in monochrome) |
+| `P` | profiles: *best* (the setup I run), *everything*, *online* (no DLL mods), *performance* (Lite atmosphere), *known-good*, *vanilla* |
 | `K` / `K!` | straight back to the last setup I know is solid |
 | `T` | next loading-screen theme |
 | `U` | remove everything, originals back |
@@ -178,6 +178,7 @@ The creators whose mods some of this grew out of are listed at the top, with lin
 - `Install-Mods.cmd` → `scripts\Install-Gui.ps1`: the installer window; `scripts\Mod-Menu.ps1` does the work underneath and is the text menu
 - `scripts\`: deploy, restore, snapshot, compare, check
 - `tools\`: generators for every mod, the zip repacker, video and music pipelines, the checkers (resources, duplicate keys, zip layout, comment-only diffs), crash capture
+- `tools\validate.py`: checks every changed mod and installer file against the game's own before it goes anywhere (`--all` for the lot); runs before every commit
 - `gps\`: vibecheckGPS, the browser map (`Start-GPS.cmd`, the server, the page, the tile builder)
 - `mods\<Name>\`: each mod, laid out like the game's `Content` folder
 - `builds\`: every minimap build, with hashes
