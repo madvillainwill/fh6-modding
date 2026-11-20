@@ -132,8 +132,8 @@ def build(t, a):
             copies.append(shadow.replace('Margin="7,7,0,0"', f'Margin="{dx:g},{dy:g},{-dx:g},{-dy:g}"')
                                 .replace('Color="{StaticResource A_Color_DropShadow}"', 'Color="#FF000000"'))
         sep = '\n' + ind + '        '
-        if a.style == 'box':
-            # version 2: no outline on the letters; the box behind the name carries the black edge
+        if a.style in ('box', 'plain'):
+            # box: the box behind the name carries the black edge; plain: just white letters, nothing round them
             inner = inner[:shadow_s] + '<!-- VCCC-NameTags: no text outline (box style) -->' + inner[shadow_e:]
         else:
             inner = (inner[:shadow_s] + '<!-- VCCC-NameTags: black outline (8 offset copies) -->' + sep
@@ -210,6 +210,32 @@ def build(t, a):
     return t
 
 
+GROUP_POINTER = '#FF8A2BE2'   # friends and convoy: violet, the group colour on the map
+
+
+def arrow_tint(t):
+    """Plain style: the game's own pointer arrow (size and colour), violet for friends and convoy."""
+    old = ('                    <local:FZMaterial VerticalAlignment="Bottom"\n'
+           '                                      Width="164"\n'
+           '                                      Height="164"\n'
+           '                                      Margin="0,0,0,-80"\n'
+           '                                      ImageSource="/ForzaUI;component/Textures/Anthem/Icons/Spatial/Driverlabel/Arrow.png" />\n')
+    if t.count(old) != 1:
+        raise SystemExit(f'pointer arrow: found {t.count(old)}')
+    I = ' ' * 20
+    new = (old[:-4] + '> <!-- VCCC-NameTags: violet for friends and convoy -->\n'
+           f'{I}    <local:FZMaterial.Style>\n'
+           f'{I}        <Style TargetType="{{x:Type local:FZMaterial}}">\n'
+           f'{I}            <Style.Triggers>\n'
+           f'{I}                <DataTrigger Binding="{{Binding IsInConvoy}}" Value="True"><Setter Property="Color" Value="{GROUP_POINTER}"/></DataTrigger>\n'
+           f'{I}                <DataTrigger Binding="{{Binding IsFriend}}" Value="True"><Setter Property="Color" Value="{GROUP_POINTER}"/></DataTrigger>\n'
+           f'{I}            </Style.Triggers>\n'
+           f'{I}        </Style>\n'
+           f'{I}    </local:FZMaterial.Style>\n'
+           f'{I}</local:FZMaterial>\n')
+    return t.replace(old, new)
+
+
 def arrow(t):
     """The pointer arrow under every label (all a far-away player shows): small, see-through black, pastel purple for friends and convoy."""
     old = ('                    <local:FZMaterial VerticalAlignment="Bottom"\n'
@@ -238,19 +264,22 @@ def arrow(t):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--opacity', type=float, default=0.7)   # 0.45 read grey, 0.9 too strong (user 2026-11-17)
-    ap.add_argument('--scale', type=float, default=0.64)
+    ap.add_argument('--opacity', type=float, default=1.0)   # 0.45 read grey, 0.9 too strong (user 2026-11-17)
+    ap.add_argument('--scale', type=float, default=0.8)
     ap.add_argument('--lift', type=int, default=-90, help='float the tag up (negative = down, closer to the car roof; 0 = stock height)')
     ap.add_argument('--line', default='', help="leader line colour when lifted ('' = none)")
     ap.add_argument('--fit', type=int, default=520, help='max name width in label units; longer names shrink (0 = off)')
-    ap.add_argument('--style', choices=('text', 'box'), default='text',
+    ap.add_argument('--style', choices=('plain', 'text', 'box'), default='plain',
                     help='text = no bar, white name with a black outline (VCCC-NameTags); box = nearly clear box with a black edge (VCCC-NameTags-Box)')
     a = ap.parse_args()
     raw = zipfile.ZipFile(STOCK).read(ENTRY)
     bom = raw.startswith(b'\xef\xbb\xbf')
     src = raw.decode('utf-8-sig')
     nl = '\r\n' if '\r\n' in src else '\n'
-    out = arrow(build(src.replace('\r\n', '\n'), a)).replace('\n', nl)
+    out = build(src.replace('\r\n', '\n'), a)
+    # plain keeps the game's own pointer (the small see-through one vanished on stream), just violet for the group
+    out = arrow_tint(out) if a.style == 'plain' else arrow(out)
+    out = out.replace('\n', nl)
     data = (b'\xef\xbb\xbf' if bom else b'') + out.encode('utf-8')
     try:
         xml.dom.minidom.parseString(data)
@@ -261,7 +290,7 @@ def main():
             print(f'(stock copy is not strict XML either: {e})')
         else:
             raise SystemExit(f'output no longer parses: {e}')
-    out_path = OUT if a.style == 'text' else OUT.replace(os.sep + 'VCCC-NameTags' + os.sep, os.sep + 'VCCC-NameTags-Box' + os.sep)
+    out_path = OUT if a.style in ('plain', 'text') else OUT.replace(os.sep + 'VCCC-NameTags' + os.sep, os.sep + 'VCCC-NameTags-Box' + os.sep)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     open(out_path, 'wb').write(data)
     if a.style == 'box':
