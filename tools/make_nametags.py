@@ -7,8 +7,9 @@ Name only in free roam: the level/prestige boxes, the right-hand box and the bad
 hide while CarLabelSessionMode is Freeroam. Races and playground games keep them,
 since there they can show positions and teams.
 
-Floated up by --lift units, with a thin neon-pink leader line from the stock pointer
-arrow down to where it used to point (the car), ending in a small dot.
+Moved by --lift units (the default sits it down on the roof). With --line it also
+gets a thin leader line from the stock pointer arrow down to the car, ending in a
+small dot.
 
 Built from the game's own copy in UI.zip, so a rerun after an update picks up
 whatever changed. No other mod ships this file.
@@ -28,9 +29,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STOCK = game_path.media('UI.zip')
 ENTRY = 'Scenes/Anthem/AR_OpponentLabel.xaml'
 OUT = os.path.join(ROOT, 'mods', 'VCCC-NameTags', 'mediapc', 'UI', 'Scenes', 'Anthem', 'AR_OpponentLabel.xaml')
-CONVOY = ''                     # name colour for convoy members ('' = off: tags stay monochrome, user 2026-11-17)
+CONVOY = ''                     # name colour for convoy members ('' = off: tags stay monochrome)
 CONVOY_STRANGER = '#FFA3AAB3'   # in your convoy but not a friend (only with CONVOY)
-STRANGER_OPACITY = 1.0          # non-friends' names as solid as friends' (0.57 = ~40% was too hard to read on stream, 2026-11-19)
+STRANGER_OPACITY = 1.0          # non-friends' names as solid as friends' (fainter ones were too hard to read on stream)
 TRACK = 0.12           # letter spacing, like the LINK / vibeLiNK lettering (both Horizon A)
 BOX_FILL = '#2E000000'  # box style: nearly clear dark fill
 BOX_EDGE = 4           # box style: black edge, label units (x0.64 on screen)
@@ -160,7 +161,7 @@ def build(t, a):
              f'\n{ind2}<local:FZMaterial Preset="{{Roundtangle CornerRadius=0}}" Color="{BOX_FILL}" />'
              f'\n{ind2}<local:FZMaterial Preset="{{RoundtangleStroke CornerRadius=0, Thickness={BOX_EDGE:g}}}" Color="#E6000000" />' + t[k:])
     # name colour by relation (the label data has IsInConvoy / IsFriend, as the stock convoy icon uses):
-    # everyone white; in your convoy light purple; in your convoy but not a friend silver (user 2026-11-17).
+    # everyone white; with CONVOY set, convoy members in that colour and convoy non-friends in CONVOY_STRANGER.
     # Moved into a Style so the triggers can win (a local Color would beat them).
     # non-friends fainter: an Opacity style on the name's Viewbox (name + its outline)
     vb = '<Viewbox StretchDirection="DownOnly" MaxWidth="'
@@ -264,7 +265,7 @@ def arrow(t):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--opacity', type=float, default=1.0)   # 0.45 read grey, 0.9 too strong (user 2026-11-17)
+    ap.add_argument('--opacity', type=float, default=1.0)   # on top of the game's own fade; 0.45 read grey
     ap.add_argument('--scale', type=float, default=0.8)
     ap.add_argument('--lift', type=int, default=-90, help='float the tag up (negative = down, closer to the car roof; 0 = stock height)')
     ap.add_argument('--line', default='', help="leader line colour when lifted ('' = none)")
