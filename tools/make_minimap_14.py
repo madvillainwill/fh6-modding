@@ -9,7 +9,7 @@ a few of the old ones had theirs out of order.
 
 Chase border: a thin neon-pink comet laps the map edge clockwise every 4.2 s, a
 head plus two fading tail segments. Always on at 55%, full brightness while
-ForzaLink or quick chat is open. (Build 16 swaps it for a glow.)
+ForzaLink or quick chat is open.
 
 python -I tools/make_minimap_14.py
 """

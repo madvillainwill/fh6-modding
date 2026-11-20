@@ -1,14 +1,14 @@
 """Minimap build 20 from build 19, all four variants: the corner map survives pausing.
 
 Pausing emptied the corner map: the other cars vanished and so did the map art. Two
-things from recent builds don't cope with the paused map:
-- The art layers (12+) used the level-3 tiles that load on demand, the same ones the
-  pause screen's big map streams in. They can drop out while you're paused. Build 20
-  points both HUD art layers at background_textures_3, the always-loaded copy of the
-  same tiles (64 BC1 tiles, ~32 MB of video memory). Same detail, never empty.
+things don't cope with the paused map:
+- The art layers used the level-3 tiles that load on demand, the same ones the pause
+  screen's big map streams in, so they can drop out while you're paused. This points
+  both HUD art layers at background_textures_3, the always-loaded copy of the same
+  tiles (64 BC1 tiles, ~32 MB of video memory). Same detail, never empty.
 - Build 19's distance fade on other cars is measured from the minimap camera, and a
-  paused map hides them all. The fade is gone; cars stay put while paused and pop off
-  at the game's own cut-off again, like build 18.
+  paused map hides them all. The fade goes; cars stay put while paused and pop off at
+  the game's own cut-off again.
 Everything else (frame, dot sizes, glow, speed zoom, art fading in at speed) is as in 19.
 
 python -I tools/make_minimap_20.py

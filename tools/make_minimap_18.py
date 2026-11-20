@@ -1,7 +1,7 @@
 """Minimap build 18 from build 17, all four variants.
 
-Frame: a crisp 3-unit black border outside the map (was 1). The pink ForzaLink glow
-from 16 stays inside it.
+Frame: a crisp 3-unit black border outside the map instead of the 1-unit one. The
+pink ForzaLink glow from 16 stays inside it.
 
 Map art: an always-on faint art layer under the vector roads (ColourPrimary alpha
 --faint), with the full-strength layer still fading in at speed as in 17. If the
@@ -30,7 +30,7 @@ JOBS = [('UI_17_hybrid.zip', 'UI_18_border.zip'),
 ANNA = 'Controls/HUDAnnaControl.xaml'
 VEH = 'MapProfiles/MapIncludes/MapIncludeHudVehicles.xml'
 BRIO = 'MapProfiles/MapProfileBrioHud.xml'
-MY_ICON = 13.2               # your arrow since build 13
+MY_ICON = 13.2               # your arrow, as the base build has it
 OTHERS, FRIENDS = round(5.5 * 1.25, 3), round(MY_ICON * 0.75, 2)
 
 

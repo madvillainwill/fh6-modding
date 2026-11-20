@@ -1,16 +1,15 @@
-"""Minimap build 40 (option VCCC-Minimap-CarSprite): now on build 43 (42 + closer zoom, distance top-left, chip boot line) plus a GTA-style car sprite for you at close zoom.
+"""Minimap build 40 (option VCCC-Minimap-CarSprite): build 43 plus a GTA-style car sprite for you at close zoom.
 
-- Your arrow stays exactly as in 39 and always shows (so you can't vanish); the sprite (tools/make_car_sprite.py:
+- Your arrow stays as it is and always shows (so you can't vanish); the sprite (tools/make_car_sprite.py:
   top-down, cel-shaded, monochrome with a pink stripe) is drawn on top of it while the map is zoomed in, i.e. at
   lower speeds. When speed zoom pulls the camera out it fades away and the arrow is left.
-- Camera range: speed zoom runs 700 (slow) -> 1000 (fast, ~100 mph); the sprite shows up to ~860 and is gone by
-  ~900 (about 70 mph). VisibleRange numbers follow the pattern build 17 confirmed for min_* (hidden edge, then
-  full edge); the max_* side is the same idea mirrored, so if it reads the other way round the sprite only fades
-  differently; the arrow is unaffected.
-- The sprite image replaces the game's small car-pack advert icon (see make_car_sprite.py), shipped loose in the
-  same mod folder. Option of VCCC-Minimap, so the standard map stays one key away.
+- Sprite range (RANGE): fully there up to camera distance 300, gone by 330. VisibleRange numbers follow the pattern
+  build 17 confirmed for min_* (hidden edge, then full edge); the max_* side is the same idea mirrored, so if Forza
+  reads it the other way round the sprite just fades differently; the arrow doesn't care.
+- The sprite image takes over the game's little car-pack advert icon (nobody will miss it, see make_car_sprite.py),
+  shipped loose in the same mod folder. It's an option of VCCC-Minimap, so the standard map stays one key away.
 
-python -I tools/make_minimap_40.py   (needs builds/minimap/UI_36base_wide*.zip; then make_car_sprite.py)
+python -I tools/make_minimap_40.py   (needs builds/minimap/UI_43base_small.zip; then make_car_sprite.py)
 """
 import os
 import shutil
@@ -32,12 +31,12 @@ W = os.path.join(ROOT, 'work', 'minimap-edit', 'b40')
 SRC, DST = 'UI_43base_small.zip', 'UI_40_carsprite.zip'
 MOD = os.path.join(ROOT, 'mods', 'VCCC-Minimap-CarSprite')
 S12 = ' ' * 12
-SPRITE = 0.55 * m43.COMP # vs the stock 4x4 icon size (build 43 camera: no compensation)
-RANGE = (300, 330)       # fully shown up to 300, gone by 330 (build 43 camera: 260 slow -> 520 fast)
+SPRITE = 0.55 * m43.COMP # vs the stock 4x4 icon size, times build 43's player icon multiplier
+RANGE = (300, 330)       # camera distance: fully shown up to 300, gone by 330, so only while zoomed in
 
 
 def vehicles(t):
-    t = m43.vehicles(t)   # 42: friends white; 43: no white rim on other players
+    t = m43.vehicles(t)   # build 43's player icons first, sprite on top
     res = (f'        <Resource key="vccc_car_sprite_range" min_distance="0" min_fade_distance="0" max_distance="{RANGE[1]}" max_fade_distance="{RANGE[0]}" />'
            ' <!-- VCCC 40: car sprite only at close zoom -->\n')
     sprite = (f'        <Symbolizer type="icon" sort_order="601" > <!-- VCCC 40: GTA-style car sprite over your arrow at close zoom -->\n'
@@ -69,7 +68,7 @@ def main():
     os.makedirs(W, exist_ok=True)
     zf = os.path.join(B, SRC)
     args = []
-    for entry, fn in [(m34.ENTRY, m43.hud_full), (m34.VEH, vehicles), (m43.MAIN_VEH, m43.main_vehicles), (m41.BRIO, m41.brio)] + m43.map_edits(zf):   # 42: stock undiscovered roads; 43: icons 50%, thin routes
+    for entry, fn in [(m34.ENTRY, m43.hud_full), (m34.VEH, vehicles), (m43.MAIN_VEH, m43.main_vehicles), (m41.BRIO, m41.brio)] + m43.map_edits(zf):   # plus 43's map edits (stock undiscovered roads, icons 50%, thin routes)
         p = os.path.join(W, entry.split('/')[-1])
         open(p, 'wb').write(m34.rewrite(zf, entry, fn))
         args.append(f'{entry}={p}')

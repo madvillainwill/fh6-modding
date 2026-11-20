@@ -1,10 +1,10 @@
 """Minimap build 36: build 35 (working) a bit bigger, smaller dots, ForzaLink inside the map like a GPS notification.
 
-- Map 480x760 (35: 442x720).
+- Map 480x760.
 - The LINK / CHAT options and chat history open over the top of the map (like a GPS notification) instead of in a
   216-unit slot above it, so the map can grow and the convoy list sits right above the LINK row.
-- GPS SIGNAL FOUND chip moves to the top-right (it covered the waypoint distance countdown).
-- Dots: your arrow 0.35x stock (35: 0.5), friends / convoy hot pink 0.4x the stock remote dot (35: 0.75), others 0.25x.
+- GPS SIGNAL FOUND chip moves to the top-right (top-left it covered the waypoint distance countdown).
+- Dots: your arrow 0.35x stock, friends / convoy hot pink 0.4x the stock remote dot, others 0.25x.
 - Base: tools/make_minimap_31.py --height 760 --width 480 --tag 36base_wide (build 33's recipe).
 
 python -I tools/make_minimap_31.py --height 760 --width 480 --tag 36base_wide && python -I tools/make_minimap_36.py

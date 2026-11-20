@@ -1,10 +1,10 @@
 """Minimap build 26 from build 25 (base + north-up): no speed zoom, one fixed close view.
 
-The speed zoom (builds 11-25) pulled the map out with speed and could stay out, and with
-the map zoomed out other players dropped off it. Build 26 removes it: the speed band moves
-to 999-1000 m/s (never reached) and the far distance equals the near one, so the map holds
-the close standing-still view at any speed. The map art used to wait for the zoom-out
-(build 17's VisibleRange); with no zoom-out it's simply always on.
+The speed zoom pulled the map out with speed and sometimes liked it out there so much it
+stayed, and with the map zoomed out other players dropped off it. So it goes: the speed
+band moves to 999-1000 m/s (never reached) and the far distance equals the near
+one, so the map holds the close standing-still view at any speed. The map art waited for
+the zoom-out (build 17's VisibleRange); with no zoom-out it's simply always on.
 
 python -I tools/make_minimap_26.py
 """

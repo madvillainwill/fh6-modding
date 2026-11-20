@@ -1,19 +1,18 @@
 """Minimap build 30: build 29 rebuilt at a new size, see-through, with the north marker kept inside the map.
 
-- Map 442x860 (29: 340x720): 30% wider and taller, leaving the top-left skills / convoy area clear at a ~66% HUD.
+- Map 442x560: 30% wider, with room above it for the ForzaLink menu and the player / convoy list at a ~66% HUD.
 - Camera looks straight down (elevation 89, stock 60) through a narrow lens (FOV 30, stock 55) from further back
   (distance 1360), so the map reads flat and sharp like the vibecheckGPS web map instead of tilted and smeared.
+  The zoom limit scales with the distance, so the map art is barely stretched.
 - The map itself is 30% see-through (Opacity 0.7); frame, flash, neon chase and GPS tag stay solid.
-- The "N" marker ran round the stock map's ellipse (263 x 83 units) and ended up outside the tall map;
-  it now runs just inside our edges.
-- Zoomed out like the vibecheckGPS web map: camera distance 184 -> 700 (near the stock 500-700), so the map art is
-  barely stretched and looks sharp; zoom limit scaled to match. Event icons stay hidden (their HUD range pushed out).
-  roads_only() (art hidden) is kept for a roads-only look but not used. VCCC-MapHD stays retired.
+- The "N" marker ran round the stock map's ellipse (263 x 83 units) and ended up outside our map;
+  it runs just inside our edges instead.
+- Event icons stay hidden: their HUD range gets pushed out of reach of the further-back camera.
+  roads_only() (art hidden) is there for a roads-only look but not used.
 - ForzaLink / chat options: square boxes with a monochrome gradient (no curved mask), thin grey outline.
-- Everything else as build 29 (the neon chase is recomputed for the new size). The location banner and
-  player list move to the column right of the map (tools/make_hud_layout.py defaults).
+- Everything else as build 29 (the neon chase is recomputed for the new size).
 
-python -I tools/make_minimap_30.py [--width 442 --height 1200 --opacity 0.7 --distance 700]
+python -I tools/make_minimap_30.py [--width 442 --height 560 --opacity 0.7 --distance 1360]
 """
 import argparse
 import os
@@ -87,7 +86,7 @@ SHARED = 'MapProfiles/MapIncludes/MapIncludeSharedResources.xml'
 
 
 def keep_icons_hidden(t):
-    """The HUD shows event / activity icons once the camera is past 330-360; the user keeps them off the minimap,
+    """The HUD shows event / activity icons once the camera is past 330-360. I want them off the minimap,
     so push that out of reach now the map sits further back."""
     old = '<Resource key="static_icon_visible_range" min_distance="330" min_fade_distance="360" max_distance="0" max_fade_distance="0" />'
     if t.count(old) != 1:

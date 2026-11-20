@@ -1,8 +1,8 @@
 """Minimap build 25 from build 24 (base + north-up): your own car icon in white.
 
-Since build 08 the local-player icon was tinted 50% black, so on dark ground (or with the
-art on) it read as a smudge. White fill like everyone else; the car icon's black outline
-stays black (the icon sheet keeps black as black).
+The local-player icon was tinted 50% black, so on dark ground (or with the art on) it
+read as a smudge. White fill like everyone else; the car icon's black outline stays black
+(the icon sheet keeps black as black).
 
 python -I tools/make_minimap_25.py
 """

@@ -1,8 +1,8 @@
 """Minimap build 21 from build 20, all four variants: narrower and taller.
 
 Only the two size resources change; the LINK row, the options panel, the frame and the
-glow all follow A_Double_Map_Width / A_Double_Map_Height. Build 13 showed tall maps run
-fine (614); the old 380 limit came from the masks VCCC replaced long ago.
+glow all follow A_Double_Map_Width / A_Double_Map_Height. Tall maps run fine (build 13
+went to 614); the old 380 crash limit came from the masks VCCC replaced long ago.
 
 python -I tools/make_minimap_21.py [--width 470] [--height 720]
 """

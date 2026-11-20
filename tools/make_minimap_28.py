@@ -1,16 +1,16 @@
 """Minimap build 28 from build 27 (base + north-up): a compact block that fits at any HUD scale, with pops of colour.
 
 Layout (HUD units; at 100% HUD the screen is 1080 tall, at 66% about 1636):
-- Map 340x480 (27: 470x720). Block = 7 margin + 480 map + 4 + 37 LINK/CHAT row = 528 up from the bottom.
-- The LINK / CHAT options and chat history used to sit above the map in a 216-unit box that
-  took up room even when closed, so everything above the map had to start ~950 up (more than
-  the whole screen at 100% HUD). They now open in a second column right of the map, bottom-aligned.
-- The region name ("Tokyo", ...) used to sit above the map and push it around; it now shows over the top of the map.
+- Map 340x480. Block = 7 margin + 480 map + 4 + 37 LINK/CHAT row = 528 up from the bottom.
+- The LINK / CHAT options and chat history sat above the map in a 216-unit box that took up room
+  even when closed, so everything above the map had to start ~950 up (more than the whole screen
+  at 100% HUD). They open in a second column right of the map instead, bottom-aligned.
+- The region name ("Tokyo", ...) sat above the map and pushed it around; it shows over the top of the map instead.
 
 Colour pops (sharp, no blur, then straight back to black):
 - A hot-pink wash + pink frame flashes over the map when LINK or CHAT opens, on entering a region
   and when a destination is set, then fades back to the black frame in under a second.
-- The LINK / CHAT outline lights up hot pink while active (was the game's blue / purple).
+- The LINK / CHAT outline lights up hot pink while active instead of the game's blue / purple.
 
 python -I tools/make_minimap_28.py [--width 340 --height 480]
 """

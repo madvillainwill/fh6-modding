@@ -7,7 +7,7 @@ minimap camera distance, so at low speed you get crisp roads only and the art
 fades in as the speed zoom pulls the camera out.
 
 That distance is on the same scale as A_Double_MiniMap_MinDistance/MaxDistance in
-HUDAnnaControl (262.5 slow ... 328 fast since build 11), which is why the defaults
+HUDAnnaControl (262.5 slow ... 328 fast), which is why the defaults
 sit between the two: art starts at 295 and is full by 322.
 
 python -I tools/make_minimap_17.py [--from 295] [--full 322]

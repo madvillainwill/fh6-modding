@@ -1,6 +1,6 @@
 """Minimap build 35: build 34's GPS look on a taller map, with new dot sizes and hot-pink friends.
 
-- Map 442x720 (34: 560): taller, still clear of the ForzaLink menu slot, LINK row, convoy list
+- Map 442x720: taller, still clear of the ForzaLink menu slot, LINK row, convoy list
   (make_hud_layout.py --bottom 960) and the top-left skills area at a 66% HUD.
 - You: arrow at half size, see-through black.
 - Friends / convoy: hot pink (the accent colour), 75% of your arrow's size, thin white rim.

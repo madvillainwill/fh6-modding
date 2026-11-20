@@ -1,6 +1,6 @@
 """Minimap build 27 from build 26 (base + north-up): sleek, thin black lines, no glow.
 
-- Map frame: 2-unit black line (was 3).
+- Map frame: a 2-unit black line instead of 3.
 - ForzaLink edge glow (build 16's four pink strokes) removed, and the game's own colour wash
   over the map while LINK / CHAT is open is hidden. The LINK / CHAT button outline still lights up.
 - LINK / CHAT buttons: the faint white inner outline is gone (it read as a second border next to

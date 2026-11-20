@@ -1,11 +1,11 @@
 """VCCC-Minimap-Hidden: the minimap block with the map itself invisible, for a vibecheckGPS overlay on top.
 
-Built from the current minimap build (default builds/minimap/UI_30_wide.zip). The map, its frame / flash / neon
-chase, the GPS tag and the region name get Opacity 0 but keep their space, so the LINK / CHAT row and menu stay
-exactly where they are and the empty 442x860-unit hole is where a SimHub Dash Studio overlay showing
+Built from the current minimap build (default builds/minimap/UI_43_zoom.zip). The map with everything drawn on it,
+the GPS tag and the region name get Opacity 0 but keep their space, so the LINK / CHAT row and menu stay exactly
+where they are and the empty map-sized hole is where a SimHub Dash Studio overlay showing
 http://127.0.0.1:8787/?bare=1 goes. (The map's own open-bounce only animates scale, so Opacity 0 sticks.)
 
-python -I tools/make_minimap_hidden.py [--src UI_30_wide.zip]
+python -I tools/make_minimap_hidden.py [--src UI_43_zoom.zip]
 """
 import argparse
 import os

@@ -1,10 +1,10 @@
 """Minimap build 15: build 14 rebased onto the CURRENT game files.
 
-The VCCC UI.zip was cut from a pre-Drift-Attack UI.zip and shipped whole, so every
+VCCC's UI.zip was cut from a pre-Drift-Attack UI.zip and shipped whole, so every
 other file in it was an old copy. With it installed, the Drift Attack rivals HUD
 (chevrons, clipping-zone multiplier), the new evolving-world roads on the maps and
-the rest of the 11-03/11-05 changes were simply missing. tools/classify_zip_diff.py
-sorted the 52 differing entries, and this keeps only our real edits:
+the rest of that update just weren't there. tools/classify_zip_diff.py sorted the
+52 differing entries, and this keeps only our real edits:
 
   KEEP   our whole copy (stock didn't change these, or we rewrote them):
          HUDAnnaControl, MapIncludeHudVehicles, Shared_LoadingScreens, Loading.xaml,

@@ -3,7 +3,7 @@
 HUDAnnaControl.xaml changes plus colour-only edits to the stock player icons (camera and filters as build 33):
 - Dots: you see-through black; friends / convoy black, everyone else light grey, both with a thin white rim.
 - "GPS SIGNAL FOUND" status chip top-left of the map: blinking dot, wide caps, four signal bars.
-- North marker: a black square chip with a thin white outline and a white N (was the game's round icon).
+- North marker: a black square chip with a thin white outline and a white N instead of the game's round icon.
 - Sharp white corner brackets on the map frame, like a viewfinder.
 - Monochrome everywhere: GPS tag chip and underline white, the glitch split silver, sparks white.
 - Region name moved down a little so it clears the status chip.
@@ -124,7 +124,7 @@ S12 = ' ' * 12
 def vehicles(t):
     """Stock player icons, colours only: you = see-through black, friends / convoy = black dot,
     everyone else = light grey, both with a thin white rim (a slightly bigger white dot underneath).
-    No filters or groups changed (those made players drop out before)."""
+    No filters or groups touched (messing with those is what made players drop out)."""
     res = ('        <!-- VCCC 34: dot colours -->\n'
            '        <Resource Key="vccc_col_friend" r="12" g="12" b="14" a="255" />\n'
            '        <Resource Key="vccc_col_other" r="205" g="208" b="213" a="255" />\n'

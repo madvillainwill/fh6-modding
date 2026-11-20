@@ -1,15 +1,15 @@
-"""Minimap build 32 (was 31): player icons back to the STOCK MapIncludeHudVehicles.xml, because vanilla shows
-every player reliably and our 212 lines of icon edits dropped far ones. Build 31: build 30 with reliable player dots, the vibecheckGPS overlay's colours, and a bit further out.
+"""Minimap build 33 (the script kept its 31 name) and the base for 35 / 36 via --tag: build 30's map with the
+game's own player icons and camera.
 
-- Players: one extra catch-all icon group draws every human-driven car that isn't you (normal, remote, other shard,
-  other universe) in any state except hide & seek / eliminator / infected-style modes, where hiding is the game.
-  The stock groups only drew players in a list of known states, so dots popped in and out as states flickered.
-- Colours like the overlay: monochrome accents (activation flash, neon chase and the active LINK / CHAT outline go
-  silver-white); the pink stays only on the GPS tag.
+- Players: the STOCK MapIncludeHudVehicles.xml, untouched. Vanilla shows every player reliably; my 212 lines of icon
+  edits dropped far ones. (vehicles31() / CATCH_ALL is the catch-all group I tried first; kept, not used.)
+- Camera: stock lens and tilt (FOV 55, elevation 60) at distance 700. The stock icons scale with camera distance,
+  so further out they got huge.
+- Colours like the vibecheckGPS overlay: monochrome accents (activation flash, neon chase and the active LINK / CHAT
+  outline go silver-white); the pink stays only on the GPS tag.
 - The map stays up when the game switches it off (estates).
-- Camera distance 1360 -> 1800 (a bit further out, so the map art is sharper).
 
-python -I tools/make_minimap_31.py
+python -I tools/make_minimap_31.py [--width 442 --height 560 --distance 700 --tag 33_stockcam]
 """
 import argparse
 import os

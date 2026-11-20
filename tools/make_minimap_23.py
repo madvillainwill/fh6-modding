@@ -4,7 +4,7 @@
   The art fade-in (build 17) is on the same scale, so it moves with it (295/322 -> 207/225).
 - Your arrow 13.2 -> 18; friends/convoy 9.9 -> 13.5 (still 75% of yours); everyone else
   6.875 -> 9.5. Black borders grow with them.
-- Friends/convoy go white like everyone else (was purple), and so does the game's
+- Friends/convoy go from purple to white like everyone else, and so does the game's
   fallback colour (stock blue), so no player shows up purple, brown or blue.
 
 python -I tools/make_minimap_23.py

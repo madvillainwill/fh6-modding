@@ -1,9 +1,8 @@
 """Minimap build 29 from build 27 (base + north-up), keeping what build 28 added except its layout move.
 
-- Map 340x720 (28: 340x480, 50% taller).
-- The LINK / CHAT options and chat history are back above the map in the left column (where 27 had
-  them; 28 opened them right of the map). The location banner goes back to the left column too
-  (tools/make_hud_layout.py).
+- Map 340x720.
+- The LINK / CHAT options and chat history stay above the map in the left column, as in 27. The
+  location banner sits in the left column too (tools/make_hud_layout.py).
 - Kept from 28: the hot-pink pop over the map on activation, the hot-pink LINK / CHAT outline while
   active, the region name over the top of the map.
 - Neon chase: while the ForzaLink menu is open, a hot-pink comet (white-hot head, fading tail, flat
