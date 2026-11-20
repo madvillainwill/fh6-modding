@@ -36,9 +36,9 @@ BOX_FILL = '#2E000000'  # box style: nearly clear dark fill
 BOX_EDGE = 4           # box style: black edge, label units (x0.64 on screen)
 OUTLINE = 2.5     # name outline thickness, label units (x0.64 on screen)
 ARROW_TIP = -60   # roughly where the stock pointer arrow's tip sits below the label grid (its 164-unit image spans -80..+84)
-ARROW_SIZE = 110  # the pointer arrow under each label (stock 164): smaller, tip kept on the same spot
-ARROW_GREY = '#FFC4C8CE'     # everyone else's arrow: light grey
-ARROW_FRIEND = '#FFC9A6FF'   # friends and convoy: light purple, the map's friend arrow colour
+ARROW_SIZE = 72   # the pointer arrow (stock 164; it's also what far-away players shrink to): small, tip kept on the same spot
+ARROW_GREY = '#99000000'     # everyone else: see-through black, so the far-off crowd doesn't shout
+ARROW_FRIEND = '#FFC9A6FF'   # friends and convoy: pastel purple, the map's friend arrow colour, so they stand out
 
 
 def once(t, old, new, what):
@@ -211,7 +211,7 @@ def build(t, a):
 
 
 def arrow(t):
-    """The little pointer arrow under every label: smaller, light grey, light purple for friends and convoy."""
+    """The pointer arrow under every label (all a far-away player shows): small, see-through black, pastel purple for friends and convoy."""
     old = ('                    <local:FZMaterial VerticalAlignment="Bottom"\n'
            '                                      Width="164"\n'
            '                                      Height="164"\n'
@@ -222,7 +222,7 @@ def arrow(t):
     m = round(ARROW_TIP - (ARROW_TIP + 80) * ARROW_SIZE / 164, 1)   # same tip height at the new size
     I = ' ' * 20
     new = (f'{I}<local:FZMaterial VerticalAlignment="Bottom" Width="{ARROW_SIZE}" Height="{ARROW_SIZE}" Margin="0,0,0,{m:g}"\n'
-           f'{I}                  ImageSource="/ForzaUI;component/Textures/Anthem/Icons/Spatial/Driverlabel/Arrow.png"> <!-- VCCC-NameTags: smaller, grey / purple -->\n'
+           f'{I}                  ImageSource="/ForzaUI;component/Textures/Anthem/Icons/Spatial/Driverlabel/Arrow.png"> <!-- VCCC-NameTags: small, see-through black / pastel purple -->\n'
            f'{I}    <local:FZMaterial.Style>\n'
            f'{I}        <Style TargetType="{{x:Type local:FZMaterial}}">\n'
            f'{I}            <Setter Property="Color" Value="{ARROW_GREY}"/>\n'

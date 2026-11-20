@@ -39,9 +39,21 @@ def build(t, a):
     if t.count(LIST) != 1 or t.count(LAYOUT_END) != 1:
         raise SystemExit('A_Splash.xaml layout changed: menu list / layout end not found')
     t = t.replace('\n' + LIST, '\n')
-    moved = LIST.replace('Margin="50,82"', f'Margin="{a.margin},0,0,{a.margin}"').replace('                <local:CommonListBox', '            <local:CommonListBox', 1)
+    bottom = a.margin if a.list_bottom is None else a.list_bottom
+    moved = LIST.replace('Margin="50,82"', f'Margin="{a.margin:g},0,0,{bottom:g}"').replace('                <local:CommonListBox', '            <local:CommonListBox', 1)
     moved = '\n'.join(('    ' + l[4:]) if l.startswith('        ') and not l.startswith('            <local:') else l for l in moved.split('\n'))
-    extra = (f'            <!-- vibecheck: Continue / Options out of the 16:9 scene box, into the real bottom-left corner -->\n' + moved)
+    note = ''
+    if a.list_scale != 1:
+        # smaller and down on the bottom edge, so the Settings page (it opens on top of this one) clears it
+        pct = round(a.list_scale * 100)
+        note = f' ({pct}%, on the bottom edge)'
+        moved = moved.replace('\n                                     SelectedIndex="{Binding SelectedIndex, Mode=OneWayToSource}"/>\n',
+                              '\n                                     RenderTransformOrigin="0,1"\n'
+                              '                                     SelectedIndex="{Binding SelectedIndex, Mode=OneWayToSource}">\n'
+                              "                <!-- vibecheck: a bit smaller and down on the bottom edge, so Settings' left column (it opens on top of this page) clears it -->\n"
+                              f'                <local:CommonListBox.RenderTransform><ScaleTransform ScaleX="{a.list_scale:g}" ScaleY="{a.list_scale:g}"/></local:CommonListBox.RenderTransform>\n'
+                              '            </local:CommonListBox>\n')
+    extra = (f'            <!-- vibecheck: Continue / Options out of the 16:9 scene box, into the real bottom-left corner{note} -->\n' + moved)
     if a.website:
         extra += (f'            <!-- vibecheck: club website, small, bottom centre, clear of the video corner badge -->\n'
                   f'            <local:FZTextBlock Text="{a.website}" FontFamily="Horizon_D" CapHeight="13" TrackingAdjust="0.08"\n'
@@ -54,6 +66,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--margin', type=float, default=40, help='screen units from the corner (1 unit ~ 1.48 px at 1600p)')
     ap.add_argument('--website', default='www.vibecheckcarclub.net', help="shown bottom centre ('' = none); plain text, no & < > \"")
+    ap.add_argument('--list-scale', type=float, default=0.85, help='Continue / Options list size (1 = stock)')
+    ap.add_argument('--list-bottom', type=float, default=10, help='list distance from the bottom edge (default: --margin)')
     a = ap.parse_args()
     if any(c in a.website for c in '&<>"'):
         raise SystemExit('website text can\'t contain & < > "')
