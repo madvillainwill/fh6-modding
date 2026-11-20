@@ -3,7 +3,7 @@
 Loading screens that are actually worth staring at: full-window looping videos cut from the club's own screenshots, a small tips box, and the club site. **T** in the installer picks which theme plays.
 
 ## The themes
-Eleven of them, each about 110 s, seamless loop, the vibecheck mascot in the corner. Every shot is a car shot: no empty scenery, no tiny or far-off cars, no straight-down hood shots, no blurry or menu frames (all eleven storyboards re-picked to that rule on 2026-11-16; the videos are still the earlier renders until `toolsender_theme.ps1` runs again). The game only has six loading videos, so some themes share a slot: when you pick one whose slot holds another, the installer swaps the files in.
+Eleven of them, each about 110 s, seamless loop, the vibecheck mascot in the corner. Every shot is a car shot: no empty scenery, no tiny or far-off cars, no straight-down hood shots, no blurry or menu frames (the storyboards all follow that rule now; the videos catch up the next time `tools\render_theme.ps1` runs). The game only has six loading videos, so some themes share a slot: when you pick one whose slot holds another, the installer swaps the files in.
 
 | Theme | Slot | What's in it |
 |---|---|---|
@@ -38,4 +38,4 @@ Use `Install-Mods.cmd`, or:
 .\scripts\Deploy-Mod.ps1 -ModPath .\mods\VCCC-LoadingScreens
 .\scripts\Restore-Vanilla.ps1 -ModName VCCC-LoadingScreens
 ```
-Contains no code. Untested in game: the second-wave themes and the slot swapping.
+Contains no code. Still untested in game: the newer themes and the slot swapping.

@@ -6,4 +6,4 @@ The atmosphere overhaul's look without its biggest FPS costs. Option for Atmosph
 - **Back to stock (the FPS hogs):** grass shells and fade distance (AM: 36 shells out to 320 m, stock 16 to 100 m), cubemap updates (AM: 12 faces per frame, stock 6), in-game shadow range (95 -> 85 m), distant-tree animation and AO fade distances.
 - **Built by:** `tools\make_atmospheremax_lite.py` from the finished `mods\AtmosphereMax` (rebuild AtmosphereMax first after a game update). Stock values come from the vanilla backup when AtmosphereMax is installed.
 - **Credit:** see Credits in the main README.
-- **Contains no code.** Visual only. Untested in game (2026-11-15).
+- **Contains no code.** Visual only. Untested in game.

@@ -9,4 +9,4 @@ Player name tags above cars, toned down so they stop blocking the road.
 - **Down on the roof:** pulled 90 units lower than stock (`--lift -90`), no leader line (`--lift`, `--line` bring them back). Long gamertags shrink to fit the width of a ~10-letter name (`--fit 520`).
 - **Can't do:** shrink with distance. The game doesn't give the tag a distance value (only its own fade).
 - **Installs to:** `mediapc\UI\Scenes\Anthem\AR_OpponentLabel.xaml` (loose). Built by `tools\make_nametags.py` from the current game's copy; rebuild after a game update.
-- **Contains no code.** Cosmetic, fine online. Untested in game (2026-11-15): the leader line's end point is estimated from the pointer arrow's size, so it may need a nudge.
+- **Contains no code.** Cosmetic, fine online. The leader line (off by default) has its end point guessed from the pointer arrow's size, so it may need a nudge.

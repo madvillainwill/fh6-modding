@@ -78,9 +78,9 @@ In the window: the dot by each mod says installed (white), update ready (blue) o
 | `P` | profiles: *everything*, *online* (no DLL mods), *performance* (Lite atmosphere), *known-good*, *vanilla*, *silver* (the whole pack in monochrome) |
 | `K` / `K!` | straight back to the last setup I know is solid |
 | `T` | next loading-screen theme |
+| `U` | remove everything, originals back |
 
 </details>
-| `U` | remove everything, originals back |
 
 ## The mods
 Same order as the menu. Mods with versions show them underneath as A, B, C; pick one with e.g. `2B`.
@@ -94,15 +94,13 @@ Same order as the menu. Mods with versions show them underneath as A, B, C; pick
 </details>
 
 <details>
-<summary><b>2 · vibecheckGPS minimap</b> (Standard · CarSprite · Classic · Hidden · NorthUp · Silver)</summary>
+<summary><b>2 · vibecheckGPS minimap</b> (Standard · Classic · NorthUp · Silver)</summary>
 
 - **Standard:** the GPS-style minimap described above, plus a NOW ENTERING strip on region changes, a ROUTE SET chip, and undiscovered roads in hot pink (minimap and pause map).
-- **CarSprite** (try-it): the same, plus a GTA-style top-down car for you at lower speeds; your arrow when speed zoom pulls out.
-- **Classic:** build 35, the last one confirmed in game: the one-key fallback.
-- **Hidden:** the map itself invisible (LINK row stays), for the vibecheckGPS overlay in SimHub.
+- **Classic:** the older build 35 I know works in game: the one-key fallback.
 - **NorthUp:** same map, north always up.
 - **Silver:** same map with a silver tag.
-- Plus **VCCC-CarArrow** (your arrow as a sharp white arrow) and opt-in **VCCC-MapHD** (experimental sharper map art, built locally).
+- Plus opt-in **VCCC-MapHD** (experimental sharper map art, built locally). Your arrow ships inside the minimap now, so the old CarArrow mod is retired.
 </details>
 
 <details>
@@ -164,7 +162,7 @@ Every minimap build is kept in `builds\` with its hash, and every one of them re
 A satnav-style map of FH6 in any browser, fed by the game's built-in Data Out telemetry: the game's own map art upscaled 2x, turning with your car, black frame, pink trail. Works on a second screen, a tablet or phone on your Wi-Fi, or as a SimHub dash / overlay, and it's fine online (it only reads the game's telemetry). Build the map once with `python -I gps\make_gps_tiles.py`, turn on Data Out in the game (127.0.0.1, port 8787), double-click `gps\Start-GPS.cmd`. Everything else is in [`gps\README.md`](gps/README.md). Inspired by TagForce's FH5 GPS maps for SimHub.
 
 ## If it crashes
-- **Check Gaming Services before blaming the mods.** On my machine it crashed 37 times in three days, always at the same spot, and FH6 went down right after it more than once. Update it from Microsoft Store → Library → Get updates. Keeping the Xbox app open seems to help in the meantime. Details in [`notes/known-good.md`](notes/known-good.md).
+- **Check Gaming Services before blaming the mods.** On my machine it crashed 37 times in three days, always at the same spot, and FH6 went down right after it more than once. Not the mods' fault, for once. Update it from Microsoft Store → Library → Get updates. Keeping the Xbox app open seems to help in the meantime. Details in [`notes/known-good.md`](notes/known-good.md).
 - `scripts\Test-ModSetup.ps1` checks, read-only, that every installed file is exactly what was deployed.
 - `Capture-Crash.cmd` records a session with Process Monitor and writes a report. **Offline only:** online, the game shuts itself down while Procmon is running.
 - `tools\watch_game.ps1` is the online-safe version: it just collects Windows' crash logs after a session.

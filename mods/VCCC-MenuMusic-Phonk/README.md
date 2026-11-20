@@ -10,4 +10,4 @@ Our own music on the start menu (the Continue / Options screen), in the game's r
   `python -I tools\make_menu_bank.py <vanilla GLB_RadioPressStart.assets.bank> <that wav> mods\VCCC-MenuMusic-Phonk\media\audio\fmodbanks\GLB_RadioPressStart.assets.bank`
   (the vanilla bank is in `backups\vanilla\media\audio\fmodbanks\` once SilentStartMenu has been installed).
 - A game repair or update puts the original bank back; press F in the menu.
-- **Contains no code.** Untested in game (2026-11-15).
+- **Contains no code.** Untested in game.

@@ -40,7 +40,7 @@ In turn-with-the-car mode the map follows where the car is **going**, not where 
 Your last zoom, season and toggles are remembered per browser.
 
 ## On a tablet or phone
-Start it with `--lan` (`Start-GPS.cmd --lan`). The window lists the address to open, like `http://192.168.x.x:8787/`. The first time, Windows asks whether Python may use the network: allow **Private networks** only. That's your call; nothing here changes firewall settings by itself.
+Start it with `--lan` (`Start-GPS.cmd --lan`). The window lists the address to open, like `http://192.168.x.x:8787/`. The first time, Windows asks whether Python may use the network: allow **Private networks** only. Nothing here touches your firewall settings by itself.
 
 With `--lan`, anyone on your network can open the map and watch where you're driving, live. Use it on your home network only. `--lan` opens just the page; the game's telemetry port stays on 127.0.0.1 unless you also add `--udp-bind 0.0.0.0` (then any device on the network can send it positions too).
 
@@ -81,7 +81,7 @@ A round overlay: `http://127.0.0.1:8787/?bare=1&shape=circle&zoom=6`.
   - point the game at the PC's own LAN address instead and start with `--udp-bind 0.0.0.0`;
   - or, from an admin command prompt, allow the game to reach localhost:
     `CheckNetIsolation LoopbackExempt -a -n=Microsoft.ForteBaseGame_8wekyb3d8bbwe`
-    (undo with `-d` instead of `-a`). That's a Windows setting, so it's your decision; nothing here runs it.
+    (undo with `-d` instead of `-a`). It's a Windows setting, so nothing here runs it for you.
 - `[... packets of N bytes ignored]` in the window means something else is sending to that port (FH6 Data Out is always 324 bytes).
 - Another program already on 8787? The server says so and stops. Use `--port` / `--http-port` (and match the port in the game).
 - A `--forward` name that can't be found stops the server at start; use the IP address instead.

@@ -1,4 +1,4 @@
-# Mod ideas (2026-11-16)
+# Mod ideas
 
 Rated honestly: **doable** = file/XAML changes with known-working techniques; **check first** = needs one cheap look at what data the game gives that screen before building; **no** = would need a code mod (DLL) or data the game doesn't expose, so not worth trying.
 

@@ -3,7 +3,7 @@
 Warmer, pinker sunrises and sunsets. Also shifts daytime cloud and fog colours, brightens the sun, and makes light rays pink-magenta at all times of day.
 
 - **Credit:** see Credits in the main README.
-- **Source:** the original release (see Credits), downloaded 2026-11-14; the untouched originals are kept under `work\`.
+- **Source:** the original release (see Credits); the untouched originals are kept under `work\`.
 - **Contains no code.** Six data files, all added to the `mediapc\` override folder. No game files are replaced.
 
 | File (under `mediapc\`) | Overrides | Change |
@@ -15,8 +15,8 @@ Warmer, pinker sunrises and sunsets. Also shifts daytime cloud and fog colours, 
 | `TimeOfDay\TimeOfDayB.xml` | `media\TimeOfDay\TimeOfDayB.xml` | 979 of 9,189 values |
 | `TimeOfDay\TimeOfDay.xml` | `media\TimeOfDay\TimeOfDay.xml` | `lightraysColour` 0.9/0.7/0.0 → 1.0/0.05/0.45 |
 
-## Compatibility (checked 2026-11-14)
-- The XMLs have the same structure as the game's 2026-08-24 files: same elements, keyframe counts and key times. Only colour and intensity values differ.
+## Compatibility
+- When I checked, the XMLs had the same structure as the game's own files: same elements, keyframe counts and key times. Only colour and intensity values differ.
 - The mod's XMLs use LF line endings with blank lines between elements (the originals use CRLF). The game's own `TimeOfDay.xml` already starts with a blank line and repeats `bloomWeights3`, and the mod keeps both.
 - Changes cluster around 07:00 and 19:00, but roughly 15% of midday keyframes change by more than 25% (cloud colours, `FogSunScatterColour`, `SunColorMult`, capped at 1.45).
 - No overlap with the other mods or with the current `mediapc\` contents.
