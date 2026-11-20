@@ -81,7 +81,7 @@
   "n_undone": "{0} file riportati all'originale da una riparazione o un aggiornamento del gioco",
   "legend_number": "numero = installa / rimuovi / reinstalla quella mod;  1B = opzione B della mod 1",
   "legend_all": "A = installa tutto ciò che manca (senza opzioni)    A! = uguale, senza domande    U = rimuovi tutto    Q = esci",
-  "legend_profiles": "P = profili (everything / online / performance / known-good / vanilla / silver)    K = torna a known-good",
+  "legend_profiles": "P = profili (best / everything / online / performance / known-good / vanilla)    K = torna a known-good",
   "legend_theme": "T = tema di caricamento successivo (ora: {0})",
   "legend_fix": "F = reinstalla/aggiorna le {0} che ne hanno bisogno    F! = uguale, senza domande",
   "prompt_choice": "Scelta",

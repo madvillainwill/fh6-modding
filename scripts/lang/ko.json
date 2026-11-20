@@ -81,7 +81,7 @@
   "n_undone": "게임 복구나 업데이트로 파일 {0}개가 되돌려짐",
   "legend_number": "번호 = 모드 설치 / 제거 / 재설치;  1B = 모드 1의 옵션 B",
   "legend_all": "A = 미설치 모드 전부 설치 (옵션 제외)    A! = 같음, 확인 없이    U = 전부 제거    Q = 종료",
-  "legend_profiles": "P = 프로필 (everything / online / performance / known-good / vanilla / silver)    K = known-good로 복귀",
+  "legend_profiles": "P = 프로필 (best / everything / online / performance / known-good / vanilla)    K = known-good로 복귀",
   "legend_theme": "T = 다음 로딩 테마 (현재: {0})",
   "legend_fix": "F = 필요한 {0}개 재설치/업데이트    F! = 같음, 확인 없이",
   "prompt_choice": "선택",

@@ -128,7 +128,7 @@ $English = @{
     multi_already        = '{0} is already installed.'
     multi_same_group     = '{0} skipped: another version of it is earlier in your list.'
     legend_all           = 'A = install all not-installed (skips options)    A! = same, no questions    U = remove all    Q = quit'
-    legend_profiles      = 'P = profiles (everything / online / performance / known-good / vanilla / silver)    K = back to known-good'
+    legend_profiles      = 'P = profiles (best / everything / online / performance / known-good / vanilla)    K = back to known-good'
     legend_theme         = 'T = next loading theme (now: {0})'
     legend_fix           = 'F = reinstall/update the {0} that need it    F! = same, no questions'
     prompt_choice        = 'Choice'
