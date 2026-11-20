@@ -667,5 +667,19 @@ if ($SelfTestPng) {
     "rendered $SelfTestPng"
     return
 }
+# set things up while playing, quit, hit Apply: the window notices the game closing (or starting) by itself, so Apply
+# comes back without a refresh and the picks you made stay put
+$gameWatch = New-Object Windows.Threading.DispatcherTimer
+$gameWatch.Interval = [TimeSpan]::FromSeconds(2)
+$gameWatch.Add_Tick({
+    if (-not $S.Data -or $S.Child) { return }
+    $now = [bool](Get-Process -Name 'forzahorizon6' -ErrorAction SilentlyContinue)
+    if ($now -ne [bool]$S.Data.running) {
+        $S.Data.running = $now
+        $ui.Banner.Visibility = if ($now) { 'Visible' } else { 'Collapsed' }
+        Update-Buttons
+    }
+})
+$gameWatch.Start()
 $win.Add_ContentRendered({ Load-Data })
 [void]$win.ShowDialog()
