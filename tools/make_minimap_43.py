@@ -687,7 +687,20 @@ def vehicles(t):
                  '                </OrFilter>\n'
                  '            </Value>\n'
                  '        </Resource>') + t[j:]
-    # (estates: build 22's extra state branch was tried again 2026-11-17 and made players pop in and out: stock list kept)
+    # other players in estates too: the stock list only draws a fixed set of game states and an estate isn't one of
+    # them, so this adds "any state that isn't a special mode". The popping seen with it on 11-17 hit your own arrow as
+    # well, which this filter can't touch, so that was the estate's own camera, not this.
+    s0 = t.index('<Group name="vehicle_player_remote_plain">')
+    s1 = t.index('</Group>', s0)
+    seg = t[s0:s1]
+    anchor = '                <Filter tag="game_state" value="multiplayer_building" />' + chr(10)
+    if seg.count(anchor) != 1:
+        raise SystemExit('remote players filter layout changed')
+    special = ['hide_seek', 'race_encounter', 'flag_rush', 'infected', 'king', 'team_flag_rush', 'team_infected', 'team_king', 'team_race']
+    seg = seg.replace(anchor, anchor + '                <!-- VCCC 43: any other state (estates...) that is not a special mode -->' + chr(10)
+                      + '                <AndFilter>' + chr(10) + ''.join(f'                    <NotFilter tag="game_state" value="{g}" />' + chr(10) for g in special)
+                      + '                </AndFilter>' + chr(10))
+    t = t[:s0] + seg + t[s1:]
     # drivatars (white AI arrows) about the route line's width like everyone else
     g0 = t.index('<Group name="vehicle_festival_ai_local">')
     g1 = t.index('</Group>', g0)
