@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Builds mods\VCCC-LoadingLogo\mediapc\UI\Resources\Anthem\Shared_LoadingScreens.xaml from the copy
   inside VCCC-Minimap's UI.zip (the VCCC version: 300x300 logo spinner, black glow hidden) and

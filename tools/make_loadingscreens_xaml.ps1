@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Builds mods\VCCC-LoadingScreens\mediapc\UI\Scenes\Anthem\Loading.xaml from the copy inside
   VCCC-Minimap's UI.zip (which already carries the VCCC loading edits: full-window video, logo
