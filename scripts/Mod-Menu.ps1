@@ -924,7 +924,7 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 }
 
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
-if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme) {
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetScreen) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $mods = @(Get-ModList)
     function Write-JsonResult([string]$Json) {
