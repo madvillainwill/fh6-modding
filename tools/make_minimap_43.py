@@ -1,15 +1,15 @@
-"""Minimap build 43: the navi screen. Build 42, reshaped, closer, with a top-left status stack and edged text.
+"""Minimap build 43: the ViBELiNK navi screen, built on build 42's pieces.
 
-- Map 510 x 800 (36-42: 480 x 760; first 43: 540 x 760). Base: python -I tools/make_minimap_31.py --height 800
-  --width 460 --tag 43base_small (was 510 x 800). The projection cap scales with the width.
-- Zoom: 520 at anything up to 75 mph (the close view for tandems), out to 760 by ~125 mph. Icon sizes compensated.
+- Map WIDTH x MAP_H (460 x 660), from the base zip BASE_CMD makes. The projection cap scales with the width.
+- Zoom: DIST / SPEED below (right now one fixed close view, speed zoom off); player icons scaled by COMP.
 - Top-left navi stack, all in the same Horizon_A caps on black glass, glass 7 in from the map edge:
   ViBELiNKv<VERSION> tag -> GPS chip (boot line VIBEPLAY FIRMWARE V1.3 -> BLUETOOTH ACTIVE -> GPS SIGNAL FOUND) ->
-  LINK / CHAT buttons (moved in from their row above the map, chip size, black) -> route distance chip or the
-  LINK / CHAT option list (60%, narrow dark-glass rows).
+  route distance chip -> region chip.
+- LINK / CHAT in their own row above the map; LINK runs a chase, then the options fade in where it was. The last
+  few chat cards sit just over LINK.
 - White text gets a thin black edge (tight black drop shadow; the game's outline effect only exists in debug screens).
-- Players: friends light purple arrows, convoy members who aren't friends silver, everyone else small near-black arrows; you a see-through purple arrow.
-  Traffic can't be shown: the game doesn't send civilian traffic to the map (TRAFFIC group kept off).
+- Players: friends bright purple, convoy members who aren't friends violet, everyone else small black arrows; you a
+  see-through purple arrow. Traffic can't be shown: the game doesn't send civilian traffic to the map (TRAFFIC off).
 - Brand from the repo VERSION file; bump it with every installer update and rebuild.
 
 python -I tools/make_minimap_43.py   (needs builds/minimap/UI_43base_short*.zip); then make_minimap_40.py (CarSprite),
@@ -38,37 +38,36 @@ W = os.path.join(ROOT, 'work', 'minimap-edit', 'b43')
 JOBS = [('UI_43base_short.zip', 'UI_43_zoom.zip', 'VCCC-Minimap'),
         ('UI_43basen_short_northup.zip', 'UI_43n_zoom_northup.zip', 'VCCC-Minimap-NorthUp')]
 BASE_CMD = 'python -I tools/make_minimap_31.py --height 660 --width 460 --tag 43base_short'
-MAP_H = 660             # map height (720 before LINK moved back above the map)
+MAP_H = 660             # map height (LINK sits in its own row above the map)
 HIST_LEFT = 10         # chat messages: the cards' backing reaches 10 left of the text, so it starts on the map's edge
 HIST_ROWS = 4          # chat messages: a thin set of 4 (28 units each) over the LINK button
 HIST_SCALE = 1.0
 HIST_WIDTH = 440
 HIST_GAP = 14          # LINK / CHAT option list: gap right of the map
-WIDTH = 460            # map width (36-42: 480; 43: 540 x 760, then 510 x 800); height 720
+WIDTH = 460            # map width; the height is MAP_H
 STACK_LEFT = 14        # navi stack text inset; chip glass sits 7 in from the map edge, like the map from the screen
 LINK_TOP = 66          # LINK / CHAT chip row, under the GPS chip
 LINK_SCALE = 1.0      # LINK / CHAT buttons, full size in their row above the map
 LINK_WIDTH = 340       # unscaled row width (CHAT 170 + LINK); ~204 on screen
 ELEVATION = 60         # camera tilt, stock (45 looked zoomed out: it shows far more ground ahead)
-YOU_GROW = 1.05        # you a little bigger than friends (1.3 read huge next to the route line, user 2026-11-17)
+YOU_GROW = 1.05        # you a little bigger than friends (1.3 looked huge next to the route line)
 FRIEND_GROW = 1.25     # friends 25% bigger
 AI_ARROW = 0.5         # drivatars: half the stock size (they drew about twice the route line's width)
 FRIEND_COLOUR = 'r="210" g="120" b="255" a="255"'    # friends (in your convoy or not): bright purple
 CONVOY_COLOUR = 'r="138" g="43" b="226" a="255"'     # in your convoy but not a friend: violet
 OTHER_ARROW = 0.15     # everyone else: the small arrow
-ESTATE_PLAYERS = True  # draw other players in estates too (the 11-17 22:15 rule); False = the game's own list
+ESTATE_PLAYERS = True  # draw other players in estates too; False = the game's own list
 YOU_COLOUR = 'r="155" g="77" b="255" a="185"'      # you: see-through purple (the sprite keeps its black edge)
-OTHER_COLOUR = 'r="10" g="10" b="12" a="220"'      # everyone else: black, a touch more solid than the old 18,18,22 at 170
-YOU_SIZE = 0.6         # your arrow (and friends' arrows, 75% of it) smaller: user found it way too big
-GLASS = '#D8000000'    # map glass 10% more see-through than 41's #F0 (user 2026-11-17)
-OTHER_DOT = 0.19       # other players' grey dot vs the stock dot (was 0.25)
-TRAFFIC = False        # traffic dots: the game doesn't send civilian traffic to the map (tested 2026-11-17)
-DIST = (260, 260)    # fixed close view: the speed zoom went out and stayed out in game (2026-11-17), so it is off
-MAP_OPACITY = 0.52    # the whole map 48% see-through (was 0.4 = 60%; 20% less see-through, 2026-11-19). No centre-to-edge fade: no opacity masks
-#    # closer (user 2026-11-17: 700 still looked far out; the 75 mph zoom never kicked in at drift speeds)
+OTHER_COLOUR = 'r="10" g="10" b="12" a="220"'      # everyone else: black, fairly solid so they read on the map art
+YOU_SIZE = 0.6         # your arrow (and friends' arrows, 75% of it): stock size was way too big
+GLASS = '#D8000000'    # map glass, a touch see-through
+OTHER_DOT = 0.19       # other players' grey dot vs the stock dot
+TRAFFIC = False        # traffic dots: off, the game doesn't send civilian traffic to the map (tried it in game)
+DIST = (260, 260)    # fixed close view (700 looked far out); in game the speed zoom went out and never came back, so it's off
+MAP_OPACITY = 0.52    # the whole map 48% see-through. No centre-to-edge fade: no opacity masks
 SPEED = (999, 1000)   # speed zoom off (same as build 26, which ran fine)
-COMP = 1.1           # player icon size multiplier (700/260 made them huge: icons do not shrink with a closer camera, seen in game 2026-11-17)
-BOOT_END = 4.40       # the boot screen is gone by then (38: 2.40; 43: +2 s for the club logo screen)
+COMP = 1.1           # player icon size multiplier (700/260 made them huge: icons don't shrink with a closer camera)
+BOOT_END = 4.40       # the boot screen is gone by then (2 s longer than 38's, for the club logo screen)
 LINES = [('VCCC_Style_ChipFirmware', 'VIBEPLAY FIRMWARE V1.3'), ('VCCC_Style_ChipBluetooth', 'BLUETOOTH ACTIVE'),
          ('VCCC_Style_ChipGps', 'GPS SIGNAL FOUND')]
 STEP = 1.15           # seconds each boot line stays up
@@ -137,11 +136,11 @@ def chip_styles():
 
 
 # SIGNAL RECALIBRATING: only while the car stands still (speedo's SpeedLessOrEqualOne, handed over by make_hud_layout).
-# First screen 7 s after stopping (user: 5-10), then gaps of 1-10 s, shuffled (seeded) so they feel random; the
+# First screen RECAL_FIRST s after stopping, then RECAL_GAPS s apart, shuffled (seeded) so they feel random; the
 # schedule repeats after RECAL_SCREENS screens. Driving off stops it at once.
-RECAL_FIRST = 17.0     # 7, then 10 s later (user 2026-11-17: cleaner)
+RECAL_FIRST = 17.0     # sooner than this felt twitchy
 RECAL_SCREENS = 16
-RECAL_GAPS = (11.0, 20.0)   # 1-10, then +10 s (user 2026-11-17)
+RECAL_GAPS = (11.0, 20.0)
 RECAL_LEN = 2.6
 RECAL_SEGS = 10
 _rng = random.Random(4343)
@@ -244,7 +243,7 @@ BUNNY = 40             # boot spinner size, UI units
 BUNNY_SPIN = 1.6       # seconds per turn
 CLUB_UP = 120          # club logo this far above centre
 BOOT_DOWN = 95         # boot text this far below centre
-BOOT_BG = '#8C000000'        # boot screen backing: see-through (was solid)
+BOOT_BG = '#8C000000'        # boot screen backing: see-through, so the map shows as it loads in
 BOOT_CLUB_BG = '#B3000000'   # club logo screen backing, over the boot text
 CLUB_AT = 2.25         # the VIBECHECK / CAR / CLUB screen, after SIGNAL FOUND, until the boot screen fades (3.85 -> 4.40)
 
@@ -254,7 +253,7 @@ def key_of(seg):
 
 
 def north_on_compass(t):
-    """The north marker leaves the map's edge and orbits the compass ring instead (user 2026-11-17): the map is
+    """The north marker leaves the map's edge and orbits the compass ring instead: the map is
     car-heading-up, so the game's NorthAngle already swings round as the car turns; same angle, a circle the size of
     the radar ring, centred where make_radar puts the ring (map block 7,7 from the screen corner; ring RING_LEFT /
     RING_BOTTOM, 186 x SCALE across). The radar can't read the angle itself (it lives on the map's camera), so the
@@ -336,7 +335,7 @@ def car_change_boot(t):
 
 def effects(t):
     """Boot screen 2 s longer with a stacked club logo screen, a stronger ForzaLink chase, and embers off the map's corners."""
-    # boot screen: hold to 3.85, fade by 4.40 (was 1.85 / 2.40)
+    # boot screen: hold to 3.85 and fade by 4.40, instead of 38's 1.85 / 2.40
     t = _in_style(t, 'VCCC_Style_BootScreen', '<DiscreteDoubleKeyFrame KeyTime="0:0:1.85" Value="1"/>', '<DiscreteDoubleKeyFrame KeyTime="0:0:3.85" Value="1"/>')
     t = _in_style(t, 'VCCC_Style_BootScreen', '<LinearDoubleKeyFrame KeyTime="0:0:2.40" Value="0"/>', '<LinearDoubleKeyFrame KeyTime="0:0:4.40" Value="0"/>')
     club_style = m38.boot_style('VCCC_Style_BootClub', 'Grid', [(0, 0, 'Discrete'), (CLUB_AT, 1, 'Discrete'), (CLUB_AT + 0.06, 0.3, 'Discrete'),
@@ -360,13 +359,13 @@ def effects(t):
             f'{I}</Grid>\n')
     line_start = t.rindex('\n', 0, close) + 1
     t = t[:line_start] + club + t[line_start:]
-    # boot screen see-through so the map shows as it loads in (user 2026-11-17)
+    # boot screen see-through so the map shows as it loads in
     bg = '<local:FZMaterial Preset="{StaticResource VCCC_Preset_Square}" Color="#FF050508"/>'
     if t.count(bg, b, b + 600) != 1:
         raise SystemExit('boot backing not found')
     k = t.index(bg, b)
     t = t[:k] + bg.replace('#FF050508', BOOT_BG) + t[k + len(bg):]
-    # the see-through club screen showed the boot text through it: club logo up, boot text down (user 2026-11-17)
+    # the see-through club screen showed the boot text through it: club logo up, boot text down
     st = '<StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">'
     k = t.index(st, b)
     if k > _close(t, b, 'Grid'):
@@ -445,7 +444,7 @@ def hud(t):
                   '<Setter Property="CapHeight" Value="12"/>\n                <Setter Property="TrackingAdjust" Value="0.18"/>')
     t = _in_style(t, 'A_Style_FZTextBlock_Destination', '<Setter Property="FontFamily" Value="Horizon_A_tf"/>',
                   '<Setter Property="FontFamily" Value="Horizon_A"/>\n                <Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}"/>')
-    # the game's dark cut-out behind the old centred distance: the chip has its own glass now
+    # the game's dark cut-out behind the stock centred distance: off, the chip has its own glass
     t = _in_style(t, 'A_Style_FZMaterial_MiniMapDestinationCutout', '<Setter Property="Height" Value="150"/>',
                   '<Setter Property="Height" Value="150"/>\n                <Setter Property="Visibility" Value="Collapsed"/> <!-- VCCC 43: the distance chip has its own glass -->')
     # GPS chip: firmware -> bluetooth -> GPS SIGNAL FOUND
@@ -482,7 +481,7 @@ def hud(t):
         if k != 1:
             raise SystemExit(f'GPS chip ({margin}): found {k}')
 
-    # LINK / CHAT options: smaller, tucked under the GPS chip, rows as the same dark-glass chips (was a grey gradient)
+    # LINK / CHAT options: smaller, rows as the same dark-glass chips
     t = _once(t, 'GradientColorA="#E65A5E66" GradientColorB="#E6141418"/> <!-- VCCC 30: ForzaLink options, square, monochrome gradient -->',
               'GradientColorA="#E6050508" GradientColorB="#E6050508"/> <!-- VCCC 43: options as dark-glass chips -->', 'option rows')
     t = _once(t, 'GradientColorA="#F2D8DCE1" GradientColorB="#F24E545C"/> <!-- VCCC 30: selected option, lighter -->',
@@ -499,7 +498,7 @@ def hud(t):
     t, k = re.subn(r'(A_Double_MiniMap_MaxiumProjectionSize">)(\d+)(<)', lambda m: f'{m.group(1)}{round(int(m.group(2)) * WIDTH / 480)}{m.group(3)}', t)
     if k != 1:
         raise SystemExit('projection size not found')
-    # top-left stack: ViBELiNK tag, GPS chip, LINK / CHAT chip, then the distance chip or the LINK / CHAT options
+    # top-left stack: the ViBELiNK tag on top, the chips stack up under it
     t = _once(t, '                      HorizontalAlignment="Left"\n                      VerticalAlignment="Bottom"\n                      Margin="8,0,0,5">',
               '                      HorizontalAlignment="Left"\n                      VerticalAlignment="Top"\n'
               f'                      Margin="{STACK_LEFT},10,0,0"> <!-- VCCC 43: top of the navi stack -->', 'label')
@@ -533,16 +532,15 @@ def hud(t):
     opts = t[o:oe]
     t = t[:o] + t[oe:]
     opts = opts.replace('Grid.Column="0" Grid.Row="1"', 'Grid.Row="0"', 1)   # outer row 0: above the LINK button, under the convoy list
-    opts = opts.replace(f'VerticalAlignment="Top" Margin="{OPTIONS_LEFT},{OPTIONS_TOP},0,0"', f'VerticalAlignment="Bottom" Margin="0,0,0,{LINK_ROW_H}"', 1)   # under the convoy list, just over LINK (user 2026-11-17: right of the map was lala land)
+    opts = opts.replace(f'VerticalAlignment="Top" Margin="{OPTIONS_LEFT},{OPTIONS_TOP},0,0"', f'VerticalAlignment="Bottom" Margin="0,0,0,{LINK_ROW_H}"', 1)   # under the convoy list, just over LINK (right of the map was lala land)
     opts = opts.replace('RenderTransformOrigin="0,0"> <!-- VCCC 43:', 'RenderTransformOrigin="0,1"> <!-- VCCC 43:', 1)
     if 'Grid.Row="0"' not in opts or f'0,0,0,{LINK_ROW_H}' not in opts:
         raise SystemExit('options attributes not found')
     s = t.index('            <Decorator x:Name="BottomButtons"')
     i = _close(t, s, 'Decorator')
     t = t[:i] + '\n            <!-- VCCC 43: LINK / CHAT options open above the buttons, outside the map -->\n' + opts.rstrip('\n') + t[i:]
-    # chat messages (history cards): out of the option box (which sits over the convoy list) to the right of the map,
-    # into the map's top-left under the GPS chip, growing downward, at LINK size (user 2026-11-17: they overlapped the
-    # convoy list; right of the map read as floating). Pushed below the distance chip while a route is set.
+    # chat messages (history cards): out of the option box into their own thin box just over LINK, under the convoy
+    # list (right of the map they looked like they were floating in space).
     o = t.index('<Grid x:Name="VCCC_Options"')
     oe = _close(t, o, 'Grid')
     h = t.index('<StackPanel x:Name="HistoryItems"', o)
@@ -577,7 +575,7 @@ def hud(t):
     c = t.index('>', c) + 1
     t = (t[:c] + '\n                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_StrokeSquare2}" Color="#FFFF2BD6" Margin="5" '
          'Effect="{StaticResource VCCC_Effect_PinkGlow}"/> <!-- VCCC 43: frame glow while ForzaLink is open -->' + t[c:])
-    # chat cards in the LINK lettering (user 2026-11-17): Horizon_A for name and message, LINK's cap height, wide tracking,
+    # chat cards in the LINK lettering: Horizon_A for name and message, LINK's cap height, wide tracking,
     # the black edge (mixed case stays: the game's text has no all-caps switch)
     t = _once(t, '<System:Double x:Key="A_Double_HistoryItem_CapHeight">17</System:Double>',
               '<System:Double x:Key="A_Double_HistoryItem_CapHeight">14</System:Double> <!-- VCCC 43: LINK size -->', 'chat cap height')
@@ -617,7 +615,7 @@ OTHER_RIM = '<Resource key="vccc_other_rim">' + chr(10) + '            <DefaultV
 
 def vehicles(t):
     """42's player icons, minus the white rim under everyone else's grey dot: the dot sprite's own thin black
-    outline is the only border left (user, 2026-11-17)."""
+    outline is the only border left."""
     t = m42.vehicles(t)
     # the green link-skill star (and its flash) over a player you're linked with: off
     t = _once(t, '<Resource Key="colour_player_remote_link_skill_on" r="255" g="255" b="255" a="255" />',
@@ -631,10 +629,10 @@ def vehicles(t):
     t = t[:i] + seg.replace('<Value resource_key="vccc_col_white">', '<Value resource_key="vccc_col_none"> <!-- VCCC 43: no rim on friends -->') + t[j:]
     t = _once(t, OTHER_RIM, OTHER_RIM.replace('vccc_col_white', 'vccc_col_none') + ' <!-- VCCC 43: no white rim on other players -->',
               'other rim')
-    # traffic as tiny black dots: the game tags open-world AI cars is_in_world_car and stock hides them on purpose
-    # (vehicle_festival_ai_local has NotFilter is_in_world_car). This group draws exactly those, under the players.
-    # Whether that covers civilian traffic or only roaming drivatars only shows in game; if nothing is sent, nothing draws.
-    # you: see-through purple (was see-through black)
+    # traffic as tiny black dots: the game tags open-world NPC cars is_in_world_car and stock hides them on purpose
+    # (vehicle_festival_ai_local has NotFilter is_in_world_car). The TRAFFIC group draws exactly those, under the
+    # players, but in game nothing ever came through for civilian traffic, so it stays off.
+    # you: see-through purple
     i = t.index('<Group name="vehicle_player_local_plain">')
     j = t.index('</Group>', i)
     g = t[i:j]
@@ -662,7 +660,7 @@ def vehicles(t):
     if t.count(grey) != 1:
         raise SystemExit('grey colour resource not found')
     t = t.replace(grey, f'<Resource Key="vccc_col_grey" {OTHER_COLOUR} /> <!-- VCCC 43: everyone else black -->')
-    # friends light purple, convoy members who aren't friends silver (user 2026-11-17); everyone else stays near-black
+    # friends bright purple, convoy members who aren't friends violet (the "silver" key name stuck); everyone else black
     old = '<Resource Key="vccc_col_pink" r="255" g="255" b="255" a="255" />'
     if t.count(old) != 1:
         raise SystemExit('friend colour resource not found')
@@ -689,8 +687,8 @@ def vehicles(t):
                  '            </Value>\n'
                  '        </Resource>') + t[j:]
     # other players in estates too: the stock list only draws a fixed set of game states and an estate isn't one of
-    # them. The 11-17 22:15 build with this rule is the one that shows people in estates (checked again 11-19); players
-    # can still blink during the game's own shard handoffs, which the stock pause map does too.
+    # them. This rule is what made people show up in estates (checked in game more than once); players can still
+    # blink during the game's own shard handoffs, which the stock pause map does too.
     if ESTATE_PLAYERS:
         s0 = t.index('<Group name="vehicle_player_remote_plain">')
         s1 = t.index('</Group>', s0)
@@ -703,7 +701,7 @@ def vehicles(t):
                           + '                <AndFilter>' + chr(10) + ''.join(f'                    <NotFilter tag="game_state" value="{g}" />' + chr(10) for g in special)
                           + '                </AndFilter>' + chr(10))
         t = t[:s0] + seg + t[s1:]
-    # drivatars (white AI arrows) about the route line's width like everyone else
+    # drivatars (the white arrows) about the route line's width like everyone else
     g0 = t.index('<Group name="vehicle_festival_ai_local">')
     g1 = t.index('</Group>', g0)
     seg = t[g0:g1]
@@ -788,7 +786,7 @@ def main_vehicles(t):
     return t[:i] + g + t[j:]
 
 
-# ---- map icons at half opacity, thinner see-through routes (user 2026-11-19) ----
+# ---- map icons at half opacity, thinner see-through routes ----
 # These include files are shared by the HUD and the pause / world map, so both change.
 ICON_ALPHA = 0.5
 ICON_FILES = ['MapIncludeHUDAnchoredItems', 'MapIncludeHudPlaygroundGames', 'MapIncludeMainAmbientGameplay', 'MapIncludeMainBucketList',
@@ -925,7 +923,7 @@ def chase_overlay(prefix, indent, settle=False):
 
 def link_flow(t):
     """ForzaLink: pressing LINK runs a quick chase round the button, then the button fades and the options fade in
-    right where it was (they used to open above it). The highlighted option gets the same chase and settles into a
+    right where it was. The highlighted option gets the same chase and settles into a
     thin border. LINK / CHAT sit LINK_UP higher and lose the white line under them."""
     # styles first (before the BottomButtons style, which is before the layout)
     item_bind = '{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}'
@@ -985,12 +983,12 @@ REGION_TOP = (70, 100)   # region chip under the GPS chip; drops a row when the 
 
 
 def region_under_gps(t):
-    """The game's region name used to pop up across the top of the map, right over the GPS chips. Now it's a chip in
+    """The game pops the region name up across the top of the map, right over the GPS chips. This makes it a chip in
     the navi stack under the GPS chip (under the distance chip while a route is set) that stays up for as long as the
     game keeps the name filled in, and only shows once there is one. The pink edge flashes when you cross into a
     new region (same timing as the game's pop-up). The game's own pop-up text is still there, just invisible: its
     animation is what tells the game the pop-up has finished. If the game clears the name after the pop-up, the chip
-    simply goes away again, same as before."""
+    simply goes away again."""
     t = _once(t, '''            <Style x:Key="VCCC_Style_RegionStrip" TargetType="{x:Type Grid}">
 ''', f'''            <Style x:Key="VCCC_Style_RegionChip" TargetType="{{x:Type Grid}}">
                 <Setter Property="Margin" Value="14,{REGION_TOP[0]},0,0"/>
