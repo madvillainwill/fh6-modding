@@ -176,7 +176,7 @@
   "gui_apply_n": "{0} Änderungen anwenden",
   "gui_fix": "Nach Spiel-Update reparieren ({0})",
   "gui_remove_all": "Alle entfernen",
-  "gui_theme": "Nächstes Ladethema",
+  "gui_theme": "Ladethema",
   "gui_advanced": "Textmenü",
   "gui_refresh": "Aktualisieren",
   "gui_log": "Protokoll",

@@ -176,7 +176,7 @@
   "gui_apply_n": "Aplicar {0} cambios",
   "gui_fix": "Reparar tras actualizar el juego ({0})",
   "gui_remove_all": "Quitar todo",
-  "gui_theme": "Siguiente tema de carga",
+  "gui_theme": "Tema de carga",
   "gui_advanced": "Menú de texto",
   "gui_refresh": "Actualizar",
   "gui_log": "Registro",

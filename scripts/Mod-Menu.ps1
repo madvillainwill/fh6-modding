@@ -20,6 +20,7 @@ param(
     [switch]$Fix,               # reinstall everything a repair / update undid (F)
     [switch]$RemoveAll,         # restore every installed mod (U)
     [switch]$NextTheme,         # next loading-screen theme (T)
+    [string]$SetTheme,          # that loading-screen theme by name (the window's theme dropdown)
     [string]$JsonOut            # with -ListJson / -PlanJson: write the JSON to this file (UTF-8) instead of stdout
 )
 $ErrorActionPreference = 'Stop'
@@ -155,7 +156,7 @@ $English = @{
     gui_apply_n          = 'Apply {0} changes'
     gui_fix              = 'Fix after game update ({0})'
     gui_remove_all       = 'Remove all'
-    gui_theme            = 'Next loading theme'
+    gui_theme            = 'Loading theme'
     gui_advanced         = 'Text menu'
     gui_refresh          = 'Refresh'
     gui_log              = 'Log'
@@ -288,6 +289,8 @@ function Get-ModList {
             UpdateOnly  = $(if ($health) { [bool]$health.UpdateOnly } else { $false })
             Description = $desc
             Hint        = $hint
+            # the window's dropdown label for a base mod (mod.json "optionLabel", e.g. 'Silent'); default 'Standard'
+            OptionLabel = $(if ($j -and $j.optionLabel) { [string]$j.optionLabel } else { '' })
             # judged on what actually gets deployed, hidden files skipped exactly as Deploy-Mod skips them
             HasDll      = [bool](Get-ModFiles $_.FullName | Where-Object { $_.Extension -in '.dll', '.asi', '.exe' })
         }
@@ -604,15 +607,22 @@ function Get-LoadingThemeNow {
     $t = Get-LoadingThemes | Where-Object $pick | Select-Object -First 1
     if ($t) { $t } else { [pscustomobject]@{ Name = $slot; Slot = $slot } }
 }
-function Step-LoadingTheme($mods) {
+function Step-LoadingTheme($mods, [string]$Target) {
     $modDir = Join-Path $ModsPath 'VCCC-LoadingScreens'
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { Write-Host (L 'theme_repo_only') -ForegroundColor Yellow; return }
     if (-not (Test-Path -LiteralPath $modDir)) { Write-Host (L 'theme_no_mod') -ForegroundColor Yellow; return }
     $themes = @(Get-LoadingThemes | Where-Object Ready)
     if (-not $themes) { Write-Host (L 'theme_none') -ForegroundColor Yellow; return }
     $now = Get-LoadingThemeNow
-    $i = [array]::IndexOf(@($themes | ForEach-Object Name), $now.Name)
-    $next = $themes[($i + 1) % $themes.Count]
+    if ($Target) {
+        # a theme picked by name (the window's dropdown); already the one in use = nothing to do
+        $next = $themes | Where-Object Name -eq $Target | Select-Object -First 1
+        if (-not $next) { Write-Host (L 'theme_none') -ForegroundColor Yellow; return }
+        if ($now -and $now.Name -eq $next.Name) { Write-Host (L 'theme_now' $next.Name $next.Slot) -ForegroundColor Magenta; return }
+    } else {
+        $i = [array]::IndexOf(@($themes | ForEach-Object Name), $now.Name)
+        $next = $themes[($i + 1) % $themes.Count]
+    }
     $metaPath = Join-Path $modDir 'mod.json'
     if (-not $next.Staged) {
         # its slot holds another theme: hard-link this one's videos in (instant), redeploy below
@@ -780,7 +790,7 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 }
 
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
-if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme) {
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $mods = @(Get-ModList)
     function Write-JsonResult([string]$Json) {
@@ -805,6 +815,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             running  = [bool](Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)
             lang     = [string]$Lang
             theme    = $theme
+            themes   = @(try { Get-LoadingThemes | Where-Object Ready | ForEach-Object { $_.Name } } catch { })
             text     = $Text
             mods     = @($mods | ForEach-Object {
                 $cat = if ($_.Category) { $_.Category } elseif ($catOf.ContainsKey($_.Group)) { $catOf[$_.Group] } else { '' }
@@ -812,6 +823,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
                     name = $_.Name; title = $_.Title; group = $_.Group; variantOf = $_.VariantOf; order = $_.Order; category = $cat
                     state = $_.State; updateOnly = $_.UpdateOnly; experimental = $_.Experimental; optIn = $_.OptIn; retired = $_.Retired
                     hasDll = $_.HasDll; description = [string]$_.Description; hint = [string]$_.Hint; problems = @($_.Problems).Count
+                    optionLabel = [string]$_.OptionLabel
                 }
             })
             profiles = @(Get-Profiles | ForEach-Object {
@@ -840,6 +852,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
     }
     if ($RemoveAll) { Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -All @cfgArgs | ForEach-Object { "  $_" } }; exit 0 }
     if ($NextTheme) { Invoke-Safely { Step-LoadingTheme $mods }; exit 0 }
+    if ($SetTheme) { Invoke-Safely { Step-LoadingTheme $mods $SetTheme }; exit 0 }
 }
 
 try {

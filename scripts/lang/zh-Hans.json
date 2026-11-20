@@ -176,7 +176,7 @@
   "gui_apply_n": "应用 {0} 项更改",
   "gui_fix": "游戏更新后修复 ({0})",
   "gui_remove_all": "全部移除",
-  "gui_theme": "下一个加载主题",
+  "gui_theme": "加载主题",
   "gui_advanced": "文字菜单",
   "gui_refresh": "刷新",
   "gui_log": "日志",

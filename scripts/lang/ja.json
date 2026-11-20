@@ -176,7 +176,7 @@
   "gui_apply_n": "{0} 件の変更を適用",
   "gui_fix": "ゲーム更新後の修復 ({0})",
   "gui_remove_all": "すべて削除",
-  "gui_theme": "次のロードテーマ",
+  "gui_theme": "ロード画面のテーマ",
   "gui_advanced": "テキストメニュー",
   "gui_refresh": "再読み込み",
   "gui_log": "ログ",

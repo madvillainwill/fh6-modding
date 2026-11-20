@@ -176,7 +176,7 @@
   "gui_apply_n": "Appliquer {0} changements",
   "gui_fix": "Réparer après une mise à jour ({0})",
   "gui_remove_all": "Tout retirer",
-  "gui_theme": "Thème de chargement suivant",
+  "gui_theme": "Thème de chargement",
   "gui_advanced": "Menu texte",
   "gui_refresh": "Actualiser",
   "gui_log": "Journal",

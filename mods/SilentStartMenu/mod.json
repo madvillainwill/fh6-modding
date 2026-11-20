@@ -1,1 +1,1 @@
-{"order":80,"title":"VCCC-QuietStart","summary":"Mutes the start-screen music.","category":"sound"}
+{"order":80,"title":"VCCC-MenuMusic","summary":"Mutes the start-screen music.","category":"sound","optionLabel":"Silent"}

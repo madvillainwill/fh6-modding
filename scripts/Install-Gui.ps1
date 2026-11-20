@@ -319,16 +319,26 @@ function Get-Groups {
 }
 function Get-Installed($members) { @($members | Where-Object { $_.state -ne 'available' })[0] }
 function Get-Nice([string]$s) {
-    # 'VCCC-CarArrow' -> 'Car Arrow', 'MapIcons-Mono' -> 'Map Icons Mono': the folder-style names read like labels
+    # 'VCCC-CarArrow' -> 'Car Arrow', 'MapIcons-Mono' -> 'Map Icons Mono': the folder-style names read like labels.
+    # A title with spaces is already a label ("Freddie Dredd - Endless Sea") and stays as it is.
+    if ($s.Contains(' ')) { return $s.Trim() }
     $s = $s -replace '^VCCC-', ''
     $s = $s -creplace '([a-z])([A-Z])', '$1 $2'
     $s = $s -creplace '([A-Z]+)([A-Z][a-z])', '$1 $2'
     ($s -replace '-', ' ').Trim()
 }
 function Get-ShortTitle($m, $base) {
-    if ($base -and $m.name -eq $base.name) { return (T 'gui_standard') }
+    if ($base -and $m.name -eq $base.name) { if ($m.optionLabel) { return $m.optionLabel } return (T 'gui_standard') }
     if ($base -and $m.title.StartsWith($base.title + '-')) { return (Get-Nice $m.title.Substring($base.title.Length + 1)) }
     Get-Nice $m.title
+}
+function Get-ThemeName([string]$name) {
+    # 'club-colors' -> 'Club Colors'
+    (($name -split '-') | ForEach-Object { if ($_) { $_.Substring(0, 1).ToUpper() + $_.Substring(1) } }) -join ' '
+}
+function Test-ThemeChange {
+    # a different loading theme picked while the loading screens stay (or get) installed
+    [bool]($S.Sel['VCCC-LoadingScreens'] -and $S.Theme -and $S.Theme -ne $S.Data.theme)
 }
 function Get-Tip($m) {
     $t = $m.description
@@ -344,6 +354,7 @@ function Count-Changes {
         $have = if ($inst) { $inst.name } else { $null }
         if ($want -ne $have) { $n++ }
     }
+    if (Test-ThemeChange) { $n++ }
     $n
 }
 function Update-Buttons {
@@ -356,7 +367,7 @@ function Update-Buttons {
     $ui.BtnApply.IsEnabled = ($n -gt 0) -and -not $running -and -not $S.Child
     $ui.BtnFix.IsEnabled = ($broken -gt 0) -and -not $running -and -not $S.Child
     $ui.BtnRemoveAll.IsEnabled = -not $running -and -not $S.Child -and [bool]@($S.Data.mods | Where-Object { $_.state -ne 'available' }).Count
-    $ui.BtnTheme.Visibility = if (@($S.Data.mods | Where-Object { $_.name -eq 'VCCC-LoadingScreens' }).Count) { 'Visible' } else { 'Collapsed' }
+    $ui.BtnTheme.Visibility = 'Collapsed'   # the theme is a choice in the loading screens row now
     foreach ($e in $ui.Sections.Children) {
         if ($e.Tag -is [hashtable]) { $e.Tag.Label.Text = T 'gui_on_count' @($e.Tag.Groups | Where-Object { $S.Sel[$_] }).Count }
     }
@@ -419,7 +430,28 @@ function Build-List {
             [Windows.Controls.Grid]::SetColumn($name, 1); [Windows.Controls.Grid]::SetColumn($tags, 2)
             [void]$row.Children.Add($dot); [void]$row.Children.Add($name); [void]$row.Children.Add($tags)
             $key = $g.Key
-            if ($members.Count -gt 1) {
+            if ($key -eq 'VCCC-LoadingScreens' -and @($S.Data.themes).Count) {
+                $cb = New-Object Windows.Controls.ComboBox
+                $cb.Width = 240
+                $off = New-Object Windows.Controls.ComboBoxItem
+                $off.Content = T 'gui_off'; $off.Tag = $null
+                [void]$cb.Items.Add($off)
+                foreach ($th in @($S.Data.themes)) {
+                    $it = New-Object Windows.Controls.ComboBoxItem
+                    $it.Content = Get-ThemeName $th; $it.Tag = [string]$th; $it.ToolTip = (T 'gui_theme') + "`n" + (Get-Tip $base)
+                    [void]$cb.Items.Add($it)
+                }
+                $cb.SelectedIndex = 0
+                if ($S.Sel[$key]) { for ($i = 1; $i -lt $cb.Items.Count; $i++) { if ($cb.Items[$i].Tag -eq $S.Theme) { $cb.SelectedIndex = $i } } }
+                $cb.Tag = $key
+                $cb.Add_SelectionChanged({
+                    param($sender)
+                    $th = $sender.SelectedItem.Tag
+                    if ($th) { $S.Sel[$sender.Tag] = 'VCCC-LoadingScreens'; $S.Theme = $th } else { $S.Sel[$sender.Tag] = $null }
+                    Update-Buttons
+                })
+                $ctl = $cb
+            } elseif ($members.Count -gt 1) {
                 $cb = New-Object Windows.Controls.ComboBox
                 $cb.Width = 240
                 $off = New-Object Windows.Controls.ComboBoxItem
@@ -490,6 +522,7 @@ function Load-Data {
         $ui.BannerText.Text = T 'gui_game_running'
         $S.Sel = @{}
         foreach ($g in (Get-Groups).GetEnumerator()) { $i = Get-Installed $g.Value; $S.Sel[$g.Key] = if ($i) { $i.name } else { $null } }
+        $S.Theme = [string]$S.Data.theme
         $ui.Profiles.Items.Clear()
         $ph = New-Object Windows.Controls.ComboBoxItem
         $ph.Content = T 'gui_profile'; $ph.Tag = $null
@@ -512,10 +545,16 @@ function Write-Selection {
     $f
 }
 
+# The callbacks below run later, from the timer, after this click handler has returned, so anything they need
+# lives in $S (script scope) or in a script-level function, never in a local of the handler.
+function Start-ApplySelection {
+    Start-Mode "-ApplySelection `"$($S.SelFile)`"" { param($c, $o) Add-Log ''; Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working')
+}
 $ui.BtnApply.Add_Click({
-    $f = Write-Selection
+    $S.SelFile = Write-Selection
+    $S.ApplyTheme = if (Test-ThemeChange) { $S.Theme } else { $null }
     Remove-Item -LiteralPath $PlanFile -ErrorAction SilentlyContinue
-    Start-Mode "-PlanJson `"$f`" -JsonOut `"$PlanFile`"" {
+    Start-Mode "-PlanJson `"$($S.SelFile)`" -JsonOut `"$PlanFile`"" {
         param($code, $out)
         try { $plan = Read-Json $PlanFile; if (-not $plan) { throw 'no plan' } } catch { Add-Log ($out -join "`n"); return }
         $lines = @()
@@ -523,11 +562,14 @@ $ui.BtnApply.Add_Click({
         foreach ($w in $plan.switch) { $lines += '~  ' + (T 'plan_switch') + '  ' + $w.from + '  ->  ' + $w.to }
         foreach ($i in $plan.install) { $lines += '+  ' + (T 'plan_install') + '  ' + $i.title + $(if ($i.dll) { '   (' + (T 'gui_offline') + ')' } else { '' }) }
         foreach ($r in $plan.reinstall) { $lines += '*  ' + (T 'plan_reinstall') + '  ' + $r }
+        if ($S.ApplyTheme) { $lines += '~  ' + (T 'gui_theme') + ': ' + (Get-ThemeName $S.ApplyTheme) }
         if (-not $lines) { Add-Log (T 'gui_nothing'); return }
         $ok = [Windows.MessageBox]::Show($win, ($lines -join "`n"), (T 'gui_confirm_title'), 'OKCancel', 'Question')
         if ($ok -ne 'OK') { return }
         $ui.Log.Clear()
-        Start-Mode "-ApplySelection `"$f`"" { param($c, $o) Add-Log ''; Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working')
+        # the theme first: it rewrites the loading screens' file (and swaps it in if they're installed), then the rest
+        if ($S.ApplyTheme) { Start-Mode "-SetTheme `"$($S.ApplyTheme)`"" { param($c, $o) Start-ApplySelection } -BusyText (T 'gui_working') }
+        else { Start-ApplySelection }
     } -Capture -BusyText (T 'gui_checking')
 })
 $ui.BtnFix.Add_Click({ $ui.Log.Clear(); Start-Mode '-Fix' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') })
@@ -566,6 +608,7 @@ if ($SelfTestPng) {
     $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
     $ui.BannerText.Text = T 'gui_game_running'
     foreach ($g in (Get-Groups).GetEnumerator()) { $i = Get-Installed $g.Value; $S.Sel[$g.Key] = if ($i) { $i.name } else { $null } }
+    $S.Theme = [string]$S.Data.theme
     $ph = New-Object Windows.Controls.ComboBoxItem; $ph.Content = T 'gui_profile'; [void]$ui.Profiles.Items.Add($ph); $ui.Profiles.SelectedIndex = 0
     $ui.Busy.Text = ''
     Build-List
