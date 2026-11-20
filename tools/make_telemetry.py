@@ -191,7 +191,7 @@ def main():
     # that band to sit on the right edge above the speedo: -414 puts its right edge ~4 units (6 px) from the screen
     # edge at 3840x1600, the same gap the map keeps on the left. On a 16:9 screen there's no band: use --right -78.
     ap.add_argument('--right', type=int, default=-414, help='right margin from the page grid (the grid keeps 82; the 21:9 band adds 336)')
-    ap.add_argument('--bottom', type=int, default=120, help='units above the page grid bottom (the grid keeps 132; the speedo is under it)')
+    ap.add_argument('--bottom', type=int, default=-90, help='units above the page grid bottom (the grid keeps 132, so -90 = ~42 above the screen edge; the HUD is hidden while telemetry is open)')
     ap.add_argument('--scale', type=float, default=1.5625, help='table size (1.25 + 25%%, 2026-11-19)')
     a = ap.parse_args()
     raw = open(P, 'rb').read()
