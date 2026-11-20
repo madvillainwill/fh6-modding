@@ -37,7 +37,7 @@ FAIL, WARN, INFO = 'fail', 'warn', 'info'
 # tools/make_loadingscreens_xaml.ps1) and the JSON type each one has to be.
 MOD_KEYS = {
     'order': 'int', 'variantOf': 'str', 'optIn': 'bool', 'experimental': 'bool', 'retired': 'bool',
-    'title': 'str', 'summary': 'str', 'hint': 'str', 'category': 'str', 'optionLabel': 'str',
+    'title': 'str', 'summary': 'str', 'hint': 'str', 'category': 'str', 'optionLabel': 'str', 'details': 'str',
     'packageSplash': 'bool', 'ownZipLoader': 'bool', 'theme': 'str', 'slots': 'object',
 }
 LOADING_MOD = 'VCCC-LoadingScreens'

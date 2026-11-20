@@ -203,5 +203,6 @@
   "gui_fx_level_set": "Intensità FX impostata su {0}%.",
   "gui_event": "Punteggio evento",
   "gui_event_tip": "Dove sta il riquadro del punteggio per drift libero, acrobazie PR e zone: al suo posto nel gioco, proprio sotto l'auto, o piccolo in alto a sinistra con gli altri punteggi.",
-  "gui_event_set": "Punteggio evento: {0}."
+  "gui_event_set": "Punteggio evento: {0}.",
+  "gui_hud_options": "Opzioni HUD"
 }

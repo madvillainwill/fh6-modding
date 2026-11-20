@@ -204,7 +204,7 @@ $xaml = @'
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="Auto"/>
-      <RowDefinition Height="3*" MinHeight="200"/>
+      <RowDefinition Height="5*" MinHeight="200"/>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="*" MinHeight="70"/>
     </Grid.RowDefinitions>
@@ -243,17 +243,6 @@ $xaml = @'
           <Button x:Name="BtnFix" Margin="0,0,8,6"/>
           <Button x:Name="BtnTheme" Margin="0,0,8,6"/>
           <Button x:Name="BtnRemoveAll" Margin="0,0,8,6"/>
-          <StackPanel Orientation="Horizontal" Margin="8,0,8,6">
-            <TextBlock x:Name="FxLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-            <ComboBox x:Name="Fx" Width="110" Margin="0,0,14,0"/>
-            <TextBlock x:Name="FxLevelLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-            <Slider x:Name="FxLevel" Width="120" Minimum="0" Maximum="100" TickFrequency="10" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,0,6,0"/>
-            <TextBlock x:Name="FxLevelValue" Foreground="{StaticResource Dim}" VerticalAlignment="Center" MinWidth="36"/>
-          </StackPanel>
-          <StackPanel Orientation="Horizontal" Margin="8,0,8,6">
-            <TextBlock x:Name="EventLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-            <ComboBox x:Name="EventScore" Width="190"/>
-          </StackPanel>
         </WrapPanel>
       </DockPanel>
     </Grid>
@@ -267,6 +256,24 @@ $xaml = @'
         </ControlTemplate>
       </GridSplitter.Template>
     </GridSplitter>
+    <ContentControl x:Name="HudHolder" Grid.Row="0" Visibility="Collapsed">
+      <Border x:Name="HudOptions" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,6,0,2" Padding="22,8,0,0">
+        <WrapPanel>
+          <TextBlock x:Name="HudOptionsLabel" Foreground="#E9EBEE" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,6"/>
+            <StackPanel Orientation="Horizontal" Margin="8,0,8,6">
+              <TextBlock x:Name="FxLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <ComboBox x:Name="Fx" Width="110" Margin="0,0,14,0"/>
+              <TextBlock x:Name="FxLevelLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <Slider x:Name="FxLevel" Width="120" Minimum="0" Maximum="100" TickFrequency="10" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,0,6,0"/>
+              <TextBlock x:Name="FxLevelValue" Foreground="{StaticResource Dim}" VerticalAlignment="Center" MinWidth="36"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="8,0,8,6">
+              <TextBlock x:Name="EventLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <ComboBox x:Name="EventScore" Width="190"/>
+            </StackPanel>
+        </WrapPanel>
+      </Border>
+    </ContentControl>
     <Border Grid.Row="4" Background="#0A0A0D" BorderBrush="{StaticResource Line}" BorderThickness="1">
       <TextBox x:Name="Log" Background="Transparent" Foreground="#E9EBEE" BorderThickness="0" IsReadOnly="True" FontFamily="Consolas" FontSize="13"
                VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled" Padding="10,8"/>
@@ -282,7 +289,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_256.png'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
@@ -391,7 +398,7 @@ function Test-ThemeChange {
 function Get-Tip($m) {
     $t = $m.description
     if ($m.hint) { $t += "`n> " + $m.hint }
-    if ($m.hasDll) { $t += "`n" + (T 'gui_dll_note') }
+    if ($m.details) { $t += "`n`n" + $m.details }
     $t
 }
 function Count-Changes {
@@ -472,7 +479,7 @@ function Build-List {
             $name.ToolTip = Get-Tip $base
             $tags = New-Object Windows.Controls.StackPanel
             $tags.Orientation = 'Horizontal'; $tags.Margin = '0,0,12,0'
-            if (@($members | Where-Object hasDll).Count) { [void]$tags.Children.Add((New-Pill (T 'gui_offline') '#FFB020')) }
+            if ($members.Count -eq 1 -and $base.retired) { [void]$tags.Children.Add((New-Pill (T 'tag_retired') '#8C939C')) }
             if ($members.Count -eq 1 -and $base.experimental) { [void]$tags.Children.Add((New-Pill (T 'gui_experimental') '#FF2BD6')) }
             if ($inst -and $inst.state -eq 'broken') { [void]$tags.Children.Add((New-Pill (Get-StateText $inst) (Get-StateColour $inst))) }
             [Windows.Controls.Grid]::SetColumn($name, 1); [Windows.Controls.Grid]::SetColumn($tags, 2)
@@ -536,6 +543,13 @@ function Build-List {
             if ($cb) { $S.Controls += $cb }
             [void]$body.Children.Add($row)
         }
+        if ($cat -eq 'map') {
+            # the HUD settings live with the HUD mods; move the strip here (it keeps its handlers)
+            $ui.HudHolder.Content = $null
+            $p = $ui.HudOptions.Parent
+            if ($p -is [Windows.Controls.Panel]) { [void]$p.Children.Remove($ui.HudOptions) }
+            [void]$body.Children.Add($ui.HudOptions)
+        }
         $exp.Content = $body
         # header summary: how many of this section are on, and which version where there's a choice
         $catGroups = @($mine | ForEach-Object { $_.Key })
@@ -577,6 +591,7 @@ function Fill-Screens {
         [void]$ui.Angle.Items.Add($it)
         if ($ang -eq $S.Data.angle) { $ui.Angle.SelectedItem = $it }
     }
+    $ui.HudOptionsLabel.Text = T 'gui_hud_options'
     # HUD effects: pack dropdown and intensity slider (same guard)
     $ui.FxLabel.Text = T 'gui_fx'
     $ui.FxLabel.ToolTip = T 'gui_fx_tip'; $ui.Fx.ToolTip = T 'gui_fx_tip'
@@ -663,7 +678,7 @@ $ui.BtnApply.Add_Click({
         $lines = @()
         foreach ($r in $plan.remove) { $lines += '-  ' + (T 'plan_remove') + '  ' + $r }
         foreach ($w in $plan.switch) { $lines += '~  ' + (T 'plan_switch') + '  ' + $w.from + '  ->  ' + $w.to }
-        foreach ($i in $plan.install) { $lines += '+  ' + (T 'plan_install') + '  ' + $i.title + $(if ($i.dll) { '   (' + (T 'gui_offline') + ')' } else { '' }) }
+        foreach ($i in $plan.install) { $lines += '+  ' + (T 'plan_install') + '  ' + $i.title }
         foreach ($r in $plan.reinstall) { $lines += '*  ' + (T 'plan_reinstall') + '  ' + $r }
         if ($S.ApplyTheme) { $lines += '~  ' + (T 'gui_theme') + ': ' + (Get-ThemeName $S.ApplyTheme) }
         if (-not $lines) { Add-Log (T 'gui_nothing'); return }

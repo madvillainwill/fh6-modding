@@ -203,5 +203,6 @@
   "gui_fx_level_set": "FX yoğunluğu %{0} olarak ayarlandı.",
   "gui_event": "Etkinlik puanı",
   "gui_event_tip": "Serbest drift, PR akrobasileri ve bölgelerin puan kutusunun yeri: oyundaki yeri, aracının hemen altı, ya da diğer puanlarla birlikte sol üstte küçük.",
-  "gui_event_set": "Etkinlik puanı: {0}."
+  "gui_event_set": "Etkinlik puanı: {0}.",
+  "gui_hud_options": "HUD seçenekleri"
 }

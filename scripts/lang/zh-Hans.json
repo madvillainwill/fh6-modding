@@ -203,5 +203,6 @@
   "gui_fx_level_set": "FX 强度已设为 {0}%。",
   "gui_event": "活动分数",
   "gui_event_tip": "自由漂移、PR 特技和区域的分数框位置：游戏原本的位置（车下方），或缩小放在左上角与其他分数一起。",
-  "gui_event_set": "活动分数：{0}。"
+  "gui_event_set": "活动分数：{0}。",
+  "gui_hud_options": "HUD 选项"
 }

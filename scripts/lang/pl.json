@@ -203,5 +203,6 @@
   "gui_fx_level_set": "Intensywność FX: {0}%.",
   "gui_event": "Wynik wydarzenia",
   "gui_event_tip": "Gdzie jest ramka wyniku wolnego driftu, akrobacji PR i stref: na swoim miejscu tuż pod autem albo mała w lewym górnym rogu przy innych wynikach.",
-  "gui_event_set": "Wynik wydarzenia: {0}."
+  "gui_event_set": "Wynik wydarzenia: {0}.",
+  "gui_hud_options": "Opcje HUD"
 }

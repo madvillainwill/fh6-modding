@@ -1,1 +1,1 @@
-{"order":30,"title":"VCCC-CarAudio","ownZipLoader":true,"summary":"Car audio overhaul: engines, turbos, BOVs, backfires. Offline only (ships a DLL loader).","category":"sound"}
+{"order":30,"title":"VCCC-CarAudio","ownZipLoader":true,"summary":"Car audio overhaul: engines, turbos, BOVs, backfires. Offline only (ships a DLL loader).","category":"sound","details":"Third-party car audio pack by the RevoluSound Team: new engine, turbo, blow-off and backfire sounds for a lot of cars. It brings its own small loader DLL that mounts its sound archives."}

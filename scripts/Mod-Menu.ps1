@@ -189,6 +189,7 @@ $English = @{
     gui_event            = 'Event score'
     gui_event_tip        = 'Where the score box for open drift, PR stunts and zones sits: the game''s spot right under your car, or small in the top-left column with the other scores.'
     gui_event_set        = 'Event score set to {0}.'
+    gui_hud_options      = 'HUD options'
 }
 $Text = $English.Clone()
 $ModText = @{}   # mod folder name -> translated summary, beats mod.json's English one
@@ -310,6 +311,8 @@ function Get-ModList {
             UpdateOnly  = $(if ($health) { [bool]$health.UpdateOnly } else { $false })
             Description = $desc
             Hint        = $hint
+            # longer hover text for the window (mod.json "details"); English for now
+            Details     = $(if ($j -and $j.details) { [string]$j.details } else { '' })
             # the window's dropdown label for a base mod (mod.json "optionLabel", e.g. 'Silent'); default 'Standard'
             OptionLabel = $(if ($j -and $j.optionLabel) { [string]$j.optionLabel } else { '' })
             # judged on what actually gets deployed, hidden files skipped exactly as Deploy-Mod skips them
@@ -341,10 +344,6 @@ function Install-One($mod, [switch]$Yes) {
     $blockers = @(Get-Blockers $mod '')
     if ($blockers) { $blockers = @(Resolve-RetiredBlockers $mod $blockers '' -Yes:$Yes) }
     if ($blockers) { Show-Blockers $mod $blockers; return }
-    if ($mod.HasDll) {
-        Write-Host (L 'dll_warn') -ForegroundColor Yellow
-        Write-Host (L 'dll_offline') -ForegroundColor Yellow
-    }
     Update-LoadingTips $mod
     Update-NowPlaying $mod
     Update-ScreenLayout $mod
@@ -556,7 +555,7 @@ function Show-Plan($plan) {
     # verbs padded to the longest one, so the names line up in any language
     foreach ($m in $plan.Remove) { Write-Host ('  - ' + (Format-Pad (L 'plan_remove') $planWidth) + $m.Title) -ForegroundColor Yellow }
     foreach ($s in $plan.Switch) { Write-Host ('  ~ ' + (Format-Pad (L 'plan_switch') $planWidth) + "$($s.From.Title) -> $($s.To.Title)") -ForegroundColor Cyan }
-    foreach ($m in $plan.Install) { Write-Host ('  + ' + (Format-Pad (L 'plan_install') $planWidth) + $m.Title + $(if ($m.HasDll) { '   (' + (L 'plan_dll') + ')' } else { '' })) -ForegroundColor Green }
+    foreach ($m in $plan.Install) { Write-Host ('  + ' + (Format-Pad (L 'plan_install') $planWidth) + $m.Title) -ForegroundColor Green }
     foreach ($m in $plan.Reinstall) { Write-Host ('  * ' + (Format-Pad (L 'plan_reinstall') $planWidth) + $m.Title) -ForegroundColor Cyan }
     foreach ($n in $plan.Unknown) { Write-Host ('  ? ' + (L 'plan_unknown' $n)) -ForegroundColor DarkYellow }
 }
@@ -1025,7 +1024,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
                 [ordered]@{
                     name = $_.Name; title = $_.Title; group = $_.Group; variantOf = $_.VariantOf; order = $_.Order; category = $cat
                     state = $_.State; updateOnly = $_.UpdateOnly; experimental = $_.Experimental; optIn = $_.OptIn; retired = $_.Retired
-                    hasDll = $_.HasDll; description = [string]$_.Description; hint = [string]$_.Hint; problems = @($_.Problems).Count
+                    hasDll = $_.HasDll; description = [string]$_.Description; hint = [string]$_.Hint; details = [string]$_.Details; problems = @($_.Problems).Count
                     optionLabel = [string]$_.OptionLabel
                 }
             })

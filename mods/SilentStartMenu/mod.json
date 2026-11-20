@@ -1,1 +1,1 @@
-{"order":80,"title":"VCCC-MenuMusic","summary":"Mutes the start-screen music.","category":"sound","optionLabel":"Silent"}
+{"order":80,"title":"VCCC-MenuMusic","summary":"Mutes the start-screen music.","category":"sound","optionLabel":"Silent","details":"Silences the start-screen music. The versions swap in a song instead."}

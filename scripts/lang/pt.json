@@ -203,5 +203,6 @@
   "gui_fx_level_set": "Intensidade de FX definida como {0}%.",
   "gui_event": "Pontos de evento",
   "gui_event_tip": "Onde fica a caixa de pontos de drift livre, acrobacias PR e zonas: no lugar do jogo, logo abaixo do carro, ou pequena no canto superior esquerdo com os outros pontos.",
-  "gui_event_set": "Pontos de evento: {0}."
+  "gui_event_set": "Pontos de evento: {0}.",
+  "gui_hud_options": "Opções do HUD"
 }
