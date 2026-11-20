@@ -1415,7 +1415,7 @@
                       x:Name="GeneralPanel">
                     <!-- vibeLiNK telemetry: one table on dark glass, right-hand side above the speedo (tools\make_telemetry.py) -->
                     <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-414,120" IsHitTestVisible="False">
-                        <Grid.LayoutTransform><ScaleTransform ScaleX="1.25" ScaleY="1.25"/></Grid.LayoutTransform>
+                        <Grid.LayoutTransform><ScaleTransform ScaleX="1.5625" ScaleY="1.5625"/></Grid.LayoutTransform>
                         <local:FZMaterial Color="#8C000000"/>
                         <StackPanel Margin="12">
                             <local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.35" Color="#FFFFFFFF" HorizontalAlignment="Left" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
@@ -1426,6 +1426,22 @@
                                     <Grid.RenderTransform><RotateTransform Angle="{Binding SteeringAngle, Converter={StaticResource A_Converter_TelemetrySteering}}"/></Grid.RenderTransform>
                                     <local:FZMaterial Height="36" Width="63" HorizontalAlignment="Center" VerticalAlignment="Top" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringIndicator.png" Color="#FFFFFFFF"/>
                                 </Grid>
+                            </Grid>
+                            <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="GEAR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding Gear}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
+                            </Grid>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="SPEED" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <local:FastTextBlock Text="{Binding TireFrontLeft.Speed}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right"/>
+                                    <local:FastTextBlock Text="{Binding TireFrontLeft.SpeedUnit}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" Margin="6,0,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Width="250" Height="24">
+                                <local:FZTextBlock Text="RPM" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FastTextBlock Text="{Binding RPM}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="20" TextAlignment="Right" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
                             <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,7,0,7"/>
                             <Grid Width="250" Height="22">
