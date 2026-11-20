@@ -214,7 +214,7 @@ def main():
     if t.count('    <Page.Resources>\n') != 1:
         raise SystemExit('Page.Resources not found')
     t = t.replace('    <Page.Resources>\n', '    <Page.Resources>\n' + RESOURCES, 1)
-    # the General panel: full height of the page (was a centred 614-tall box), my table instead of its two columns
+    # the General panel: full height of the page (stock: a centred 614-tall box), my table instead of its two columns
     k = t.index('x:Name="GeneralPanel"')
     g = t.rindex('<Grid', 0, k)
     head_end = t.index('>', k) + 1
