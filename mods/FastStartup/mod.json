@@ -1,1 +1,1 @@
-{"order":70,"title":"VCCC-FastBoot","summary":"Skips the black-screen wait on the intro videos.","category":"startup","details":"Skips the black-screen waits during the intro videos at launch, so you reach the start screen sooner. Ships a small DLL next to the game (TigerHix's fastboot)."}
+{"order":70,"title":"VCCC-FastBoot","summary":"Skips the black-screen wait on the intro videos.","category":"startup","details":"Skips the black-screen waits during the intro videos at launch, so you reach the start screen sooner (TigerHix's fastboot)."}

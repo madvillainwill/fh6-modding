@@ -75,7 +75,7 @@ In the window: the dot by each mod says installed (white), update ready (blue) o
 | `1C!, 2A!, 5!` | several at once; a list never removes anything |
 | `A` / `A!` | install everything except the options (`!` skips the questions) |
 | `F` / `F!` | put back whatever a game update or repair undid, or pull in mods I've updated |
-| `P` | profiles: *best* (the setup I run), *everything*, *online* (no DLL mods), *performance* (Lite atmosphere), *known-good*, *vanilla* |
+| `P` | profiles: *best* (the setup I run), *everything*, *performance* (Lite atmosphere), *known-good*, *vanilla* |
 | `K` / `K!` | straight back to the last setup I know is solid |
 | `T` | next loading-screen theme |
 | `U` | remove everything, originals back |

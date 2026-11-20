@@ -25,30 +25,17 @@
   },
   {
    "name": "everything",
-   "summary": "Every regular mod, DLL ones included. Offline only (two of them ship code).",
+   "summary": "Every regular mod.",
    "mods": [
     "*"
-   ]
-  },
-  {
-   "name": "online",
-   "summary": "Everything that's fine online: all the visual/UI/audio file mods, no code DLLs.",
-   "mods": [
-    "*"
-   ],
-   "except": [
-    "@dll"
    ]
   },
   {
    "name": "performance",
-   "summary": "Online set with the Lite atmosphere option instead of the full one (keeps the look, drops the FPS hogs).",
+   "summary": "Everything, with the Lite atmosphere instead of the full one (keeps the look, drops the FPS hogs).",
    "mods": [
     "*",
     "AtmosphereMax-Lite"
-   ],
-   "except": [
-    "@dll"
    ]
   },
   {
