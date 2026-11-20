@@ -101,9 +101,9 @@
     "VCCC-LoadingScreens": "用俱乐部自己的素材制作的十一个主题加载视频，外加提示；在安装器窗口中选择主题（文字菜单中按 T）。",
     "VCCC-MenuMusic-Phonk": "开始菜单播放 vibecheck 漂移 Phonk（原创；按“继续”时由游戏将其淡出）。",
     "VCCC-MenuMusic-Trance": "开始菜单播放 vibecheck 合成器 Trance 主题（原创；按“继续”时淡出）。",
-    "VCCC-Minimap": "深色玻璃上的 ViBELiNK 小地图：固定近距离缩放，你是紫色，好友淡紫色，车队银色，其他人是半透明的小黑箭头；聊天卡片在地图内，LINK 在上方。",
+    "VCCC-Minimap": "暗色玻璃上的 ViBELiNK GPS 小地图：近距离缩放，你是白色，好友和你的车队是紫色，车队中的陌生人是琥珀色，其他人是小黑箭头；聊天显示在地图内。",
     "VCCC-Minimap-NorthUp": "同款小地图，北方固定朝上。",
-    "VCCC-NameTags": "车辆正上方更低调的名牌：更小、半透明、白色名字加黑边、无底条；远处指示箭头更小（好友和车队为淡紫色）。",
+    "VCCC-NameTags": "车辆上方只有简洁的白色名字，没有条或框；远处玩家显示小指针，好友和你的车队为紫色。",
     "VCCC-SkillHUD": "技能连击移到左侧列，信息流风格：位置固定，交叉淡入淡出。",
     "VCCC-StartScreenVideo": "开始界面播放 vibecheck 欢迎视频，“继续”/“选项”收在角落。",
     "VCCC-DarkMode-Silver": "全部单色：黑色玻璃上的银色点缀、调暗的图块、灰色的稀有度和等级条；车辆显示 4 行。",
@@ -144,11 +144,10 @@
   "pick_option": "{0}：选哪个？{1}（X = 移除，回车 = 取消）",
   "hints": {
     "VCCC-DarkMode-Dim": "磁贴还是太亮？试试 Silver 或 Glass。",
-    "VCCC-DarkMode-Silver": "想让暂停界面变成深色玻璃？试试 Glass。",
+    "VCCC-DarkMode-Silver": "想让暂停界面变成暗色玻璃？试试 Glass + chase。",
     "VCCC-DarkMode-Glass": "太暗？试试 Glass-Light。暂停界面全黑？换回 Silver。",
     "VCCC-DarkMode-Glass-Light": "还是太暗？Silver 保留游戏原本的暂停背景。",
-    "AtmosphereMax": "帧数下降？试试 Atmosphere-Lite。",
-    "VCCC-Minimap": "地图出问题？Classic 是旧版 build 35。"
+    "AtmosphereMax": "帧数下降？试试 Atmosphere-Lite。"
   },
   "tier_experimental": "实验性（尚未在游戏中确认）",
   "tag_experimental": "实验性",
@@ -199,5 +198,8 @@
   "gui_event": "活动分数",
   "gui_event_tip": "自由漂移、PR 特技和区域的分数框位置：游戏原本的位置（车下方），或缩小放在左上角与其他分数一起。",
   "gui_event_set": "活动分数：{0}。",
-  "gui_hud_options": "HUD 选项"
+  "gui_hud_options": "HUD 选项",
+  "gui_previews": "预览",
+  "gui_previews_tip": "悬停时显示模组截图（如果有）。点击名称查看大图。",
+  "gui_preview_click": "点击名称查看大图。"
 }

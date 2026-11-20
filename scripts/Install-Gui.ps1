@@ -15,7 +15,8 @@ param(
     [string]$ConfigPath,
     [string]$ModsPath,
     [string]$SelfTestPng,      # render the window with live data to this PNG and exit (no clicks, no installs)
-    [string]$ExpandSection     # with -SelfTestPng: open this section (menus / map / look / sound / startup)
+    [string]$ExpandSection,    # with -SelfTestPng: open this section (menus / map / look / sound / startup)
+    [string]$TipFor            # with -SelfTestPng: render that mod's hover tip instead of the window (previews on)
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
@@ -243,6 +244,10 @@ $xaml = @'
           <Button x:Name="BtnFix" Margin="0,0,8,6"/>
           <Button x:Name="BtnTheme" Margin="0,0,8,6"/>
           <Button x:Name="BtnRemoveAll" Margin="0,0,8,6"/>
+          <StackPanel Orientation="Horizontal" Margin="8,0,8,6">
+            <TextBlock x:Name="PreviewLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <CheckBox x:Name="PreviewToggle" Style="{StaticResource Switch}" VerticalAlignment="Center"/>
+          </StackPanel>
         </WrapPanel>
       </DockPanel>
     </Grid>
@@ -289,11 +294,12 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_256.png'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
-$S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Expanded = $null; Controls = @(); ScreenLoading = $false; ScreenPick = $null; AnglePick = $null; FxTimer = $null }
+$S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Expanded = $null; Controls = @(); ScreenLoading = $false; ScreenPick = $null; AnglePick = $null; FxTimer = $null; Previews = $false }
+try { $S.Previews = [bool](Get-Content -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'backups\ui.json') -Raw | ConvertFrom-Json).previews } catch { }
 
 function T([string]$Key) {
     $s = $S.Text[$Key]
@@ -401,6 +407,64 @@ function Get-Tip($m) {
     if ($m.details) { $t += "`n`n" + $m.details }
     $t
 }
+# ---- preview pictures: previews\<mod folder>.png (or .jpg), shown in the hover tip when the switch is on ----
+# The pictures stay out of Git for now (previews\ is ignored). A version without its own picture uses its base's.
+$PreviewDir = Join-Path $Root 'previews'
+$UiPrefs = Join-Path $Root 'backups\ui.json'
+function Get-PreviewPath($m, $base) {
+    $names = @($m.name)
+    if ($base -and $base.name -ne $m.name) { $names += $base.name }
+    foreach ($n in $names) {
+        foreach ($ext in '.png', '.jpg') {
+            $p = Join-Path $PreviewDir ($n + $ext)
+            if (Test-Path -LiteralPath $p) { return $p }
+        }
+    }
+    $null
+}
+function New-Bitmap([string]$Path, [int]$Width) {
+    $bi = New-Object Windows.Media.Imaging.BitmapImage
+    $bi.BeginInit(); $bi.UriSource = New-Object Uri $Path; $bi.CacheOption = 'OnLoad'
+    if ($Width) { $bi.DecodePixelWidth = $Width }   # small decode for the tip; the viewer loads it full size
+    $bi.EndInit()
+    $bi
+}
+function New-Tip($m, $base, [string]$Prefix) {
+    # plain text, or with the switch on and a picture there: the picture above the text
+    $text = Get-Tip $m
+    if ($Prefix) { $text = $Prefix + "`n" + $text }
+    $img = if ($S.Previews) { Get-PreviewPath $m $base } else { $null }
+    if (-not $img) { return $text }
+    $sp = New-Object Windows.Controls.StackPanel
+    $sp.MaxWidth = 440
+    $im = New-Object Windows.Controls.Image
+    try { $im.Source = New-Bitmap $img 440 } catch { return $text }
+    $im.Width = 440; $im.Stretch = 'Uniform'; $im.Margin = '0,0,0,8'
+    [void]$sp.Children.Add($im)
+    $tb = New-Object Windows.Controls.TextBlock
+    $tb.Text = $text + "`n`n" + (T 'gui_preview_click'); $tb.TextWrapping = 'Wrap'
+    [void]$sp.Children.Add($tb)
+    $sp
+}
+function Set-Tip($Element, $m, $base, [string]$Prefix) {
+    $Element.ToolTip = New-Tip $m $base $Prefix
+    [Windows.Controls.ToolTipService]::SetShowDuration($Element, 60000)   # long enough to look at a picture
+}
+function Show-PreviewWindow([string]$Path) {
+    # the big view: dark window over the installer, picture fitted to it; click or Esc closes it
+    $w = New-Object Windows.Window
+    $w.WindowStyle = 'None'; $w.ResizeMode = 'NoResize'; $w.ShowInTaskbar = $false
+    $w.Background = Brush '#F2050508'; $w.Owner = $win; $w.WindowStartupLocation = 'CenterOwner'
+    $wa = [Windows.SystemParameters]::WorkArea
+    $w.Width = [Math]::Round($wa.Width * 0.85); $w.Height = [Math]::Round($wa.Height * 0.85)
+    $im = New-Object Windows.Controls.Image
+    try { $im.Source = New-Bitmap $Path 0 } catch { return }
+    $im.Stretch = 'Uniform'; $im.Margin = '14'
+    $w.Content = $im
+    $w.Add_MouseLeftButtonUp({ param($sender) $sender.Close() })
+    $w.Add_KeyDown({ param($sender, $e) if ($e.Key -eq 'Escape') { $sender.Close() } })
+    [void]$w.ShowDialog()
+}
 function Count-Changes {
     $n = 0
     foreach ($g in (Get-Groups).GetEnumerator()) {
@@ -476,7 +540,13 @@ function Build-List {
             $dot.Fill = Brush (Get-StateColour $inst)
             $dot.ToolTip = Get-StateText $inst
             $name = New-Text (Get-Nice $base.title) '#E9EBEE' 13 'SemiBold'
-            $name.ToolTip = Get-Tip $base
+            Set-Tip $name $base $base ''
+            # with a picture: click the name for the big view
+            $pv = if ($S.Previews) { Get-PreviewPath $base $base } else { $null }
+            if ($pv) {
+                $name.Cursor = 'Hand'; $name.Tag = $pv
+                $name.Add_MouseLeftButtonUp({ param($sender) if ($sender.Tag) { Show-PreviewWindow ([string]$sender.Tag) } })
+            }
             $tags = New-Object Windows.Controls.StackPanel
             $tags.Orientation = 'Horizontal'; $tags.Margin = '0,0,12,0'
             if ($members.Count -eq 1 -and $base.retired) { [void]$tags.Children.Add((New-Pill (T 'tag_retired') '#8C939C')) }
@@ -499,7 +569,7 @@ function Build-List {
                 if ($themes) {
                     foreach ($th in @($S.Data.themes)) {
                         $it = New-Object Windows.Controls.ComboBoxItem
-                        $it.Content = Get-ThemeName $th; $it.Tag = [string]$th; $it.ToolTip = (T 'gui_theme') + "`n" + (Get-Tip $base)
+                        $it.Content = Get-ThemeName $th; $it.Tag = [string]$th; Set-Tip $it $base $base (T 'gui_theme')
                         [void]$cb.Items.Add($it)
                     }
                 } else {
@@ -509,7 +579,7 @@ function Build-List {
                         $label = Get-ShortTitle $m $base
                         if ($m.experimental) { $label += '  (' + (T 'gui_experimental') + ')' }
                         if ($m.retired) { $label += '  (' + (T 'tag_retired') + ')' }
-                        $it.Content = $label; $it.Tag = $m.name; $it.ToolTip = Get-Tip $m
+                        $it.Content = $label; $it.Tag = $m.name; Set-Tip $it $m $base ''
                         [void]$cb.Items.Add($it)
                     }
                 }
@@ -592,6 +662,9 @@ function Fill-Screens {
         if ($ang -eq $S.Data.angle) { $ui.Angle.SelectedItem = $it }
     }
     $ui.HudOptionsLabel.Text = T 'gui_hud_options'
+    $ui.PreviewLabel.Text = T 'gui_previews'
+    $ui.PreviewLabel.ToolTip = T 'gui_previews_tip'; $ui.PreviewToggle.ToolTip = T 'gui_previews_tip'
+    $ui.PreviewToggle.IsChecked = [bool]$S.Previews
     # HUD effects: pack dropdown and intensity slider (same guard)
     $ui.FxLabel.Text = T 'gui_fx'
     $ui.FxLabel.ToolTip = T 'gui_fx_tip'; $ui.Fx.ToolTip = T 'gui_fx_tip'
@@ -697,6 +770,14 @@ $ui.BtnRemoveAll.Add_Click({
     if ($ok -eq 'OK') { $ui.Log.Clear(); Start-Mode '-RemoveAll' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') }
 })
 $ui.BtnRefresh.Add_Click({ Load-Data })
+$ui.PreviewToggle.Add_Click({
+    $S.Previews = [bool]$ui.PreviewToggle.IsChecked
+    try {
+        New-Item -ItemType Directory -Force (Split-Path $UiPrefs) | Out-Null
+        [IO.File]::WriteAllText($UiPrefs, (@{ previews = $S.Previews } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+    } catch { }
+    Build-List   # the tips are built with the rows
+})
 $ui.EventScore.Add_SelectionChanged({
     if ($S.ScreenLoading -or -not $ui.EventScore.SelectedItem) { return }
     $e = [string]$ui.EventScore.SelectedItem.Tag
@@ -771,6 +852,19 @@ if ($SelfTestPng) {
     $ui.Busy.Text = ''
     Build-List
     if ($ExpandSection) { foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq (T "gui_cat_$ExpandSection").ToUpper()) { $e.IsExpanded = $true } } }
+    if ($TipFor) {
+        $S.Previews = $true
+        $m = @($S.Data.mods | Where-Object name -eq $TipFor)[0]
+        $b = if ($m.variantOf) { @($S.Data.mods | Where-Object name -eq $m.variantOf)[0] } else { $m }
+        $tip = New-Object Windows.Controls.Border   # a ToolTip can't sit in a window, so draw its content on a tip-like card
+        $tip.Background = Brush '#F0202024'; $tip.BorderBrush = Brush '#40FFFFFF'; $tip.BorderThickness = '1'; $tip.Padding = '10'
+        $c = New-Tip $m $b ''
+        if ($c -is [string]) { $tb = New-Text $c '#E9EBEE' 12; $tb.TextWrapping = 'Wrap'; $tb.MaxWidth = 440; $c = $tb }
+        else { foreach ($x in $c.Children) { if ($x -is [Windows.Controls.TextBlock]) { $x.Foreground = Brush '#E9EBEE' } } }
+        $tip.Child = $c
+        $win.Content = $tip
+        $win.SizeToContent = 'WidthAndHeight'
+    }
     $win.Left = -10000; $win.ShowInTaskbar = $false; $win.Show()
     $win.UpdateLayout()
     [Windows.Threading.Dispatcher]::CurrentDispatcher.Invoke([Action] {}, [Windows.Threading.DispatcherPriority]::ApplicationIdle)

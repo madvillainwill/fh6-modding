@@ -101,9 +101,9 @@
     "VCCC-LoadingScreens": "Jedenaście tematycznych filmów ładowania z ujęć klubu, do tego porady; motyw wybierasz w oknie instalatora (T w menu tekstowym).",
     "VCCC-MenuMusic-Phonk": "Drift phonk vibecheck w menu startowym (autorski; gra płynnie go wycisza po wybraniu Kontynuuj).",
     "VCCC-MenuMusic-Trance": "Motyw synth-trance vibecheck w menu startowym (autorski; cichnie po wybraniu Kontynuuj).",
-    "VCCC-Minimap": "Minimapa ViBELiNK na ciemnym szkle: stały bliski zoom, ty na fioletowo, znajomi pastelowy fiolet, konwój srebrny, reszta małe półprzezroczyste czarne strzałki; czat w mapie, LINK nad nią.",
+    "VCCC-Minimap": "Minimapa GPS ViBELiNK na ciemnym szkle: bliski zoom, ty na biało, znajomi i twój konwój na fioletowo, obcy z konwoju na bursztynowo, reszta to małe czarne strzałki; czat w mapie.",
     "VCCC-Minimap-NorthUp": "Ta sama minimapa z północą zawsze u góry.",
-    "VCCC-NameTags": "Spokojniejsze plakietki tuż nad autami: mniejsze, półprzezroczyste, biała nazwa z czarną obwódką, bez paska; dalekie wskaźniki małe (pastelowy fiolet dla znajomych i konwoju).",
+    "VCCC-NameTags": "Proste białe nazwy nad autami, bez pasków i ramek; dalecy gracze mają małe wskaźniki, fioletowe dla znajomych i twojego konwoju.",
     "VCCC-SkillHUD": "Łańcuch umiejętności po lewej, w stylu feedu: stoi w miejscu i zmienia się płynnie.",
     "VCCC-StartScreenVideo": "Film powitalny vibecheck na ekranie startowym, Kontynuuj/Opcje schowane w rogu.",
     "VCCC-DarkMode-Silver": "Wszystko monochromatyczne: srebrne akcenty na czarnym szkle, przyciemnione kafelki, szare paski rzadkości i klasy; 4 rzędy aut.",
@@ -144,11 +144,10 @@
   "pick_option": "{0}: który? {1} (X = usuń, Enter = anuluj)",
   "hints": {
     "VCCC-DarkMode-Dim": "Kafelki wciąż za jasne? Spróbuj Silver albo Glass.",
-    "VCCC-DarkMode-Silver": "Ekran pauzy jako ciemne szkło? Spróbuj Glass.",
+    "VCCC-DarkMode-Silver": "Chcesz ekran pauzy z ciemnego szkła? Spróbuj Glass + chase.",
     "VCCC-DarkMode-Glass": "Za ciemno? Spróbuj Glass-Light. Czarny ekran pauzy? Wróć do Silver.",
     "VCCC-DarkMode-Glass-Light": "Wciąż za ciemno? Silver zostawia oryginalne tło pauzy.",
-    "AtmosphereMax": "Spadek FPS? Spróbuj Atmosphere-Lite.",
-    "VCCC-Minimap": "Mapa wariuje? Classic to starsza wersja (build 35)."
+    "AtmosphereMax": "Spadek FPS? Spróbuj Atmosphere-Lite."
   },
   "tier_experimental": "eksperymentalne (jeszcze niesprawdzone w grze)",
   "tag_experimental": "eksperymentalne",
@@ -199,5 +198,8 @@
   "gui_event": "Wynik wydarzenia",
   "gui_event_tip": "Gdzie jest ramka wyniku wolnego driftu, akrobacji PR i stref: na swoim miejscu tuż pod autem albo mała w lewym górnym rogu przy innych wynikach.",
   "gui_event_set": "Wynik wydarzenia: {0}.",
-  "gui_hud_options": "Opcje HUD"
+  "gui_hud_options": "Opcje HUD",
+  "gui_previews": "Podglądy",
+  "gui_previews_tip": "Pokazuj zrzut ekranu moda po najechaniu (jeśli jest). Kliknij nazwę, by powiększyć.",
+  "gui_preview_click": "Kliknij nazwę, by powiększyć."
 }

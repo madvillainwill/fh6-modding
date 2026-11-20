@@ -101,9 +101,9 @@
     "VCCC-LoadingScreens": "Elf Ladevideos mit Themen aus den eigenen Aufnahmen des Clubs, dazu Tipps; das Thema wählst du im Installer-Fenster (T im Textmenü).",
     "VCCC-MenuMusic-Phonk": "vibecheck Drift-Phonk im Startmenü (Eigenproduktion; das Spiel blendet ihn bei Weiter aus).",
     "VCCC-MenuMusic-Trance": "vibecheck Synth-Trance-Theme im Startmenü (Eigenproduktion; blendet bei Weiter aus).",
-    "VCCC-Minimap": "ViBELiNK-Minimap auf dunklem Glas: fester naher Zoom, du in Lila, Freunde in Pastelllila, Konvoi silbern, alle anderen kleine durchsichtige schwarze Pfeile; Chatkarten in der Karte, LINK darüber.",
+    "VCCC-Minimap": "ViBELiNK-GPS-Minimap auf dunklem Glas: naher Zoom, du in Weiß, Freunde und dein Konvoi in Violett, fremde Konvoi-Fahrer in Bernstein, alle anderen kleine schwarze Pfeile; Chat in der Karte.",
     "VCCC-Minimap-NorthUp": "Dieselbe Minimap, Norden fest oben.",
-    "VCCC-NameTags": "Dezentere Namensschilder knapp über den Autos: kleiner, durchsichtig, weißer Name mit schwarzem Rand, kein Balken; ferne Zeiger klein (Pastelllila für Freunde und Konvoi).",
+    "VCCC-NameTags": "Schlichte weiße Namen über den Autos, keine Balken oder Kästen; weit entfernte Spieler bekommen kleine Zeiger, violett für Freunde und deinen Konvoi.",
     "VCCC-SkillHUD": "Die Skill-Kette sitzt links im Feed-Stil: bleibt an einer Stelle und blendet über.",
     "VCCC-StartScreenVideo": "vibecheck-Willkommensvideo im Startbildschirm, Weiter/Optionen in die Ecke gerückt.",
     "VCCC-DarkMode-Silver": "Alles monochrom: silberne Akzente auf schwarzem Glas, gedimmte Kacheln, graue Seltenheits- und Klassenbalken; 4 Reihen Autos.",
@@ -144,11 +144,10 @@
   "pick_option": "{0}: welche? {1} (X = entfernen, Enter = abbrechen)",
   "hints": {
     "VCCC-DarkMode-Dim": "Kacheln noch zu hell? Probier Silver oder Glass.",
-    "VCCC-DarkMode-Silver": "Pausenbildschirm als dunkles Glas? Probier Glass.",
+    "VCCC-DarkMode-Silver": "Pausenmenü lieber als dunkles Glas? Probier Glass + chase.",
     "VCCC-DarkMode-Glass": "Zu dunkel? Probier Glass-Light. Pausenbildschirm schwarz? Zurück zu Silver.",
     "VCCC-DarkMode-Glass-Light": "Immer noch zu dunkel? Silver behält den Pausenhintergrund des Spiels.",
-    "AtmosphereMax": "FPS-Einbruch? Probier Atmosphere-Lite.",
-    "VCCC-Minimap": "Karte spinnt? Classic ist der ältere Build 35."
+    "AtmosphereMax": "FPS-Einbruch? Probier Atmosphere-Lite."
   },
   "tier_experimental": "experimentell (im Spiel noch nicht bestätigt)",
   "tag_experimental": "experimentell",
@@ -199,5 +198,8 @@
   "gui_event": "Event-Punkte",
   "gui_event_tip": "Wo die Punktebox für Open Drift, PR-Stunts und Zonen sitzt: an der Spielstelle direkt unter deinem Auto oder klein links oben bei den anderen Punkten.",
   "gui_event_set": "Event-Punkte: {0}.",
-  "gui_hud_options": "HUD-Optionen"
+  "gui_hud_options": "HUD-Optionen",
+  "gui_previews": "Vorschau",
+  "gui_previews_tip": "Beim Drüberfahren ein Bild der Mod zeigen (wo es eins gibt). Klick auf den Namen zeigt es groß.",
+  "gui_preview_click": "Klick auf den Namen für ein großes Bild."
 }

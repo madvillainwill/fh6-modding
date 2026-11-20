@@ -101,9 +101,9 @@
     "VCCC-LoadingScreens": "Onze vidéos de chargement à thème tirées des images du club, plus des astuces ; choisis le thème dans la fenêtre de l'installateur (T dans le menu texte).",
     "VCCC-MenuMusic-Phonk": "Drift phonk vibecheck sur le menu titre (original ; le jeu le coupe en fondu quand tu fais Continuer).",
     "VCCC-MenuMusic-Trance": "Thème synth-trance vibecheck sur le menu titre (original ; s'estompe sur Continuer).",
-    "VCCC-Minimap": "Mini-carte ViBELiNK sur verre sombre : zoom rapproché fixe, toi en violet, amis en violet pastel, convoi argenté, les autres en petites flèches noires translucides ; chat dans la carte, LINK au-dessus.",
+    "VCCC-Minimap": "Mini-carte GPS ViBELiNK sur verre sombre : zoom rapproché, toi en blanc, amis et ton convoi en violet, inconnus du convoi en ambre, les autres en petites flèches noires ; chat dans la carte.",
     "VCCC-Minimap-NorthUp": "La même minicarte avec le nord fixé en haut.",
-    "VCCC-NameTags": "Étiquettes de nom plus discrètes juste au-dessus des voitures : plus petites, translucides, nom blanc à contour noir, sans barre ; pointeurs lointains petits (violet pastel pour amis et convoi).",
+    "VCCC-NameTags": "Des noms blancs tout simples au-dessus des voitures, sans barre ni cadre ; les joueurs éloignés ont de petits pointeurs, violets pour les amis et ton convoi.",
     "VCCC-SkillHUD": "La chaîne de figures passe à gauche, façon fil d'actu : elle reste en place et fond d'une entrée à l'autre.",
     "VCCC-StartScreenVideo": "Vidéo de bienvenue vibecheck sur l'écran titre, Continuer/Options rangés dans le coin.",
     "VCCC-DarkMode-Silver": "Tout en monochrome : accents argent sur verre noir, tuiles atténuées, barres de rareté et de classe grises ; 4 rangées de voitures.",
@@ -144,11 +144,10 @@
   "pick_option": "{0} : lequel ? {1} (X = retirer, Entrée = annuler)",
   "hints": {
     "VCCC-DarkMode-Dim": "Tuiles encore trop lumineuses ? Essayez Silver ou Glass.",
-    "VCCC-DarkMode-Silver": "Envie d'un écran de pause en verre sombre ? Essayez Glass.",
+    "VCCC-DarkMode-Silver": "Tu veux l'écran de pause en verre sombre ? Essaie Glass + chase.",
     "VCCC-DarkMode-Glass": "Trop sombre ? Essayez Glass-Light. Écran de pause noir ? Revenez à Silver.",
     "VCCC-DarkMode-Glass-Light": "Toujours trop sombre ? Silver garde le fond de pause du jeu.",
-    "AtmosphereMax": "Chute de FPS ? Essayez Atmosphere-Lite.",
-    "VCCC-Minimap": "La carte déraille ? Classic est l'ancienne version (build 35)."
+    "AtmosphereMax": "Chute de FPS ? Essayez Atmosphere-Lite."
   },
   "tier_experimental": "expérimental (pas encore vérifié en jeu)",
   "tag_experimental": "expérimental",
@@ -199,5 +198,8 @@
   "gui_event": "Score d'événement",
   "gui_event_tip": "Où se place le cadre de score du drift libre, des cascades PR et des zones : à sa place dans le jeu, juste sous ta voiture, ou en petit en haut à gauche avec les autres scores.",
   "gui_event_set": "Score d'événement : {0}.",
-  "gui_hud_options": "Options du HUD"
+  "gui_hud_options": "Options du HUD",
+  "gui_previews": "Aperçus",
+  "gui_previews_tip": "Affiche une capture de chaque mod au survol (s'il y en a une). Clique sur le nom pour l'agrandir.",
+  "gui_preview_click": "Clique sur le nom pour l'agrandir."
 }

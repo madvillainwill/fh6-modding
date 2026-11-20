@@ -101,9 +101,9 @@
     "VCCC-LoadingScreens": "Kulübün kendi çekimlerinden on bir temalı yükleme videosu ve ipuçları; temayı yükleyici penceresinden seç (metin menüsünde T).",
     "VCCC-MenuMusic-Phonk": "Başlangıç menüsünde vibecheck drift phonk (özgün; Devam'a basınca oyun onu yavaşça kısıp kapatır).",
     "VCCC-MenuMusic-Trance": "Başlangıç menüsünde vibecheck synth-trance teması (özgün; Devam'da kısılır).",
-    "VCCC-Minimap": "Koyu cam üzerinde ViBELiNK mini haritası: sabit yakın zum, sen mor, arkadaşlar pastel mor, konvoy gümüş, diğer herkes küçük yarı saydam siyah oklar; sohbet kartları haritanın içinde, LINK üstünde.",
+    "VCCC-Minimap": "Koyu cam üzerinde ViBELiNK GPS mini harita: yakın zum, sen beyaz, arkadaşların ve konvoyun mor, konvoydaki yabancılar kehribar, diğerleri küçük siyah oklar; sohbet haritanın içinde.",
     "VCCC-Minimap-NorthUp": "Aynı mini harita, kuzey hep yukarıda.",
-    "VCCC-NameTags": "Arabaların hemen üstünde daha sakin isim etiketleri: daha küçük, yarı saydam, siyah kenarlı beyaz isim, çubuk yok; uzaktaki işaretçiler küçük (arkadaşlar ve konvoy için pastel mor).",
+    "VCCC-NameTags": "Araçların üzerinde sade beyaz isimler, çubuk ya da kutu yok; uzaktaki oyunculara küçük işaretler, arkadaşlar ve konvoyun için mor.",
     "VCCC-SkillHUD": "Beceri zinciri sola, akış tarzında: yerinde durur ve yumuşak geçişle değişir.",
     "VCCC-StartScreenVideo": "Başlangıç ekranında vibecheck karşılama videosu, Devam/Seçenekler köşeye alınmış.",
     "VCCC-DarkMode-Silver": "Her şey tek renk: siyah cam üzerinde gümüş vurgular, kısık kutular, gri nadirlik ve sınıf çubukları; 4 sıra araba.",
@@ -144,11 +144,10 @@
   "pick_option": "{0}: hangisi? {1} (X = kaldır, Enter = iptal)",
   "hints": {
     "VCCC-DarkMode-Dim": "Kutucuklar hâlâ çok mu parlak? Silver veya Glass'ı deneyin.",
-    "VCCC-DarkMode-Silver": "Duraklatma ekranı koyu cam olsun mu? Glass'ı deneyin.",
+    "VCCC-DarkMode-Silver": "Duraklatma ekranı koyu cam olsun mu? Glass + chase'i dene.",
     "VCCC-DarkMode-Glass": "Çok mu karanlık? Glass-Light'ı deneyin. Duraklatma ekranı siyah mı? Silver'a dönün.",
     "VCCC-DarkMode-Glass-Light": "Hâlâ çok mu karanlık? Silver oyunun kendi duraklatma arka planını korur.",
-    "AtmosphereMax": "FPS mi düştü? Atmosphere-Lite'ı deneyin.",
-    "VCCC-Minimap": "Harita sorun mu çıkarıyor? Classic eski sürüm (build 35)."
+    "AtmosphereMax": "FPS mi düştü? Atmosphere-Lite'ı deneyin."
   },
   "tier_experimental": "deneysel (oyunda henüz doğrulanmadı)",
   "tag_experimental": "deneysel",
@@ -199,5 +198,8 @@
   "gui_event": "Etkinlik puanı",
   "gui_event_tip": "Serbest drift, PR akrobasileri ve bölgelerin puan kutusunun yeri: oyundaki yeri, aracının hemen altı, ya da diğer puanlarla birlikte sol üstte küçük.",
   "gui_event_set": "Etkinlik puanı: {0}.",
-  "gui_hud_options": "HUD seçenekleri"
+  "gui_hud_options": "HUD seçenekleri",
+  "gui_previews": "Önizlemeler",
+  "gui_previews_tip": "Üzerine gelince modun ekran görüntüsünü göster (varsa). Büyütmek için adına tıkla.",
+  "gui_preview_click": "Büyük görmek için adına tıkla."
 }

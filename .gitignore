@@ -46,3 +46,5 @@ mods/VCCC-MapHD/**/*.swatchbin
 /tools/launcher/*.png
 mods/VCCC-MapIcons-Mono/mediapc/
 mods/VCCC-MenuMusic-*/media/
+# mod preview screenshots for the installer tooltips: local until the repo goes public
+previews/

@@ -185,6 +185,9 @@ $English = @{
     gui_event_tip        = 'Where the score box for open drift, PR stunts and zones sits: the game''s spot right under your car, or small in the top-left column with the other scores.'
     gui_event_set        = 'Event score set to {0}.'
     gui_hud_options      = 'HUD options'
+    gui_previews         = 'Previews'
+    gui_previews_tip     = 'Show a screenshot of each mod when you hover it (where there is one). Click the mod''s name for a big view.'
+    gui_preview_click    = 'Click the name for a bigger picture.'
 }
 $Text = $English.Clone()
 $ModText = @{}   # mod folder name -> translated summary, beats mod.json's English one

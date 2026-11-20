@@ -101,9 +101,9 @@
     "VCCC-LoadingScreens": "クラブ自身の映像から作った11種類のテーマ別ロード動画とヒント。テーマはインストーラーのウィンドウで選択（テキストメニューではT）。",
     "VCCC-MenuMusic-Phonk": "スタートメニューに vibecheck のドリフトフォンク（オリジナル曲。「続ける」を押すとゲーム側でフェードアウト）。",
     "VCCC-MenuMusic-Trance": "スタートメニューに vibecheck のシンセトランス（オリジナル曲。「続ける」でフェードアウト）。",
-    "VCCC-Minimap": "ダークガラスのViBELiNKミニマップ：近距離ズーム固定、自分は紫、フレンドはパステルパープル、コンボイはシルバー、他のプレイヤーは小さな半透明の黒い矢印。チャットはマップ内、LINKはその上。",
+    "VCCC-Minimap": "ダークガラスの ViBELiNK GPS ミニマップ：近めのズーム、自分は白、フレンドとコンボイは紫、コンボイの他人は琥珀色、その他は小さな黒い矢印。チャットはマップ内に表示。",
     "VCCC-Minimap-NorthUp": "同じミニマップで北を常に上に固定。",
-    "VCCC-NameTags": "車のすぐ上に控えめなネームタグ：小さめ、半透明、黒縁の白い名前、バーなし。遠くのポインターは小さく（フレンドとコンボイはパステルパープル）。",
+    "VCCC-NameTags": "車の上にシンプルな白い名前だけ、バーや枠なし。遠くのプレイヤーには小さな矢印（フレンドとコンボイは紫）。",
     "VCCC-SkillHUD": "スキルチェーンを左の列にフィード風で表示。位置は固定でクロスフェード。",
     "VCCC-StartScreenVideo": "スタート画面に vibecheck のウェルカム動画。「続ける」「オプション」は隅に配置。",
     "VCCC-DarkMode-Silver": "すべてモノクロ：黒いガラスに銀のアクセント、暗めのタイル、レア度とクラスのバーもグレー。車は4列表示。",
@@ -144,11 +144,10 @@
   "pick_option": "{0}：どれにしますか？ {1}（X = 削除、Enter = キャンセル）",
   "hints": {
     "VCCC-DarkMode-Dim": "タイルがまだ明るすぎる？ Silver か Glass を試してください。",
-    "VCCC-DarkMode-Silver": "ポーズ画面をダークガラスにしたい？ Glass を試してください。",
+    "VCCC-DarkMode-Silver": "ポーズ画面をダークガラスにしたい？ Glass + chase を試して。",
     "VCCC-DarkMode-Glass": "暗すぎる？ Glass-Light を。ポーズ画面が真っ黒なら Silver に戻してください。",
     "VCCC-DarkMode-Glass-Light": "まだ暗すぎる？ Silver はゲーム本来のポーズ背景のままです。",
-    "AtmosphereMax": "FPS が落ちる？ Atmosphere-Lite を試してください。",
-    "VCCC-Minimap": "マップの調子が悪い？ Classicは以前のビルド35です。"
+    "AtmosphereMax": "FPS が落ちる？ Atmosphere-Lite を試してください。"
   },
   "tier_experimental": "実験的（ゲーム内で未確認）",
   "tag_experimental": "実験的",
@@ -199,5 +198,8 @@
   "gui_event": "イベントスコア",
   "gui_event_tip": "オープンドリフト、PRスタント、ゾーンのスコア表示の位置。ゲーム本来の車のすぐ下か、左上の他のスコアと一緒に小さく。",
   "gui_event_set": "イベントスコア: {0}。",
-  "gui_hud_options": "HUD オプション"
+  "gui_hud_options": "HUD オプション",
+  "gui_previews": "プレビュー",
+  "gui_previews_tip": "マウスを重ねるとMODのスクリーンショットを表示（ある場合）。名前をクリックで拡大。",
+  "gui_preview_click": "名前をクリックすると大きく表示します。"
 }
