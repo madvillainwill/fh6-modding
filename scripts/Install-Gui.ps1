@@ -579,7 +579,8 @@ function Fill-Screens {
     $ui.Fx.Items.Clear()
     foreach ($p in @($S.Data.fxPacks)) {
         $it = New-Object Windows.Controls.ComboBoxItem
-        $it.Content = [string]$p; $it.Tag = [string]$p
+        # Signal and Glint haven't been seen in game yet
+        $it.Content = [string]$p + $(if ($p -in 'Signal', 'Glint') { '  (' + (T 'gui_experimental') + ')' } else { '' }); $it.Tag = [string]$p
         [void]$ui.Fx.Items.Add($it)
         if ($p -eq $S.Data.fx) { $ui.Fx.SelectedItem = $it }
     }

@@ -718,8 +718,9 @@ function Get-Fx {
     $f = Join-Path $cfg.BackupRoot 'fx.json'
     $d = $null
     try { $d = Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
-    $pack = if ($d -and $FxPacks -contains [string]$d.pack) { [string]$d.pack } else { 'Signal' }
-    $lvl = 70
+    # defaults = the look the HUD already had (the sparks, full strength), so nothing changes until you pick
+    $pack = if ($d -and $FxPacks -contains [string]$d.pack) { [string]$d.pack } else { 'Spark' }
+    $lvl = 100
     if ($d -and $null -ne $d.intensity) { try { $lvl = [Math]::Max(0, [Math]::Min(100, [int]$d.intensity)) } catch { } }
     [pscustomobject]@{ Pack = $pack; Intensity = $lvl }
 }

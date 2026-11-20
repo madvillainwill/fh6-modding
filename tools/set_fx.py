@@ -2,8 +2,8 @@
 
 The HUD effects all read two kinds of resources, so one pick reaches every file by plain text replacement:
     <System:Double x:Key="VCCC_FX_Intensity">0.7</System:Double>          how strong (0 to 1)
-    <Visibility x:Key="VCCC_FX_Signal">Visible</Visibility>              one per pack: the picked one Visible,
-                                                                        the rest (and all of them on Off) Collapsed
+    <System:Double x:Key="VCCC_FX_Signal">1</System:Double>              one per pack, used as an Opacity: the
+                                                                        picked one 1, the rest (all of them on Off) 0
 Loose XAML gets edited in place; a mediapc UI.zip gets the changed entries swapped with fzip_repack (same layout,
 every other byte untouched). Files without those keys are left alone, so running it on any mod is safe.
 
@@ -11,6 +11,7 @@ python -I tools/set_fx.py <mod folder> <pack|Off> <intensity 0-100>
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,12 +19,12 @@ import zipfile
 
 PACKS = ('Signal', 'Spark', 'Glint')
 INTENSITY = re.compile(r'(<System:Double x:Key="VCCC_FX_Intensity">)[^<]*(</System:Double>)')
-PACK = re.compile(r'(<Visibility x:Key="VCCC_FX_(' + '|'.join(PACKS) + r')">)[^<]*(</Visibility>)')
+PACK = re.compile(r'(<System:Double x:Key="VCCC_FX_(' + '|'.join(PACKS) + r')">)[^<]*(</System:Double>)')
 
 
 def bake(text, pack, level):
     t = INTENSITY.sub(lambda m: m.group(1) + f'{level:g}' + m.group(2), text)
-    return PACK.sub(lambda m: m.group(1) + ('Visible' if m.group(2) == pack else 'Collapsed') + m.group(3), t)
+    return PACK.sub(lambda m: m.group(1) + ('1' if m.group(2) == pack else '0') + m.group(3), t)
 
 
 def edit(raw, pack, level):
@@ -73,7 +74,7 @@ def main():
                     r = subprocess.run([sys.executable, '-I', tool, p, out] + swaps, capture_output=True, text=True)
                     if r.returncode:
                         raise SystemExit('repack failed:\n' + r.stdout + r.stderr)
-                    os.replace(out, p)
+                    shutil.move(out, p)   # temp is often on C: and the repo on D:, so not os.replace
                     changed += len(swaps)
     print(f'FX {pack} at {level:g}: {changed} file(s) changed in {folder}')
 

@@ -7,6 +7,7 @@ python -I tools/set_minimap_angle.py mods/VCCC-Minimap/mediapc/UI.zip 89
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -37,7 +38,7 @@ def main():
     r = subprocess.run([sys.executable, '-I', tool, zpath, out, f'{ENTRY}={xaml}'], capture_output=True, text=True)
     if r.returncode:
         raise SystemExit('repack failed:\n' + r.stdout + r.stderr)
-    os.replace(out, zpath)
+    shutil.move(out, zpath)   # temp is often on C: and the repo on D:, so not os.replace
     print(f'minimap angle {now[0]:g} -> {angle:g}')
 
 
