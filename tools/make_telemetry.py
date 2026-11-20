@@ -150,8 +150,6 @@ def table(right, bottom, scale):
             + pair('TEMP R', 'TireRearLeft.Temperature', 'TireRearRight.Temperature')
             + pair('PRESS F', 'TireFrontLeft.Pressure', 'TireFrontRight.Pressure')
             + pair('PRESS R', 'TireRearLeft.Pressure', 'TireRearRight.Pressure')
-            + pair('GRIP F', 'TireFrontLeft.Friction', 'TireFrontRight.Friction')
-            + pair('GRIP R', 'TireRearLeft.Friction', 'TireRearRight.Friction')
             + rule
             + single('GAS', 'AccelMeter') + single('BRAKE', 'BrakeMeter') + single('CLUTCH', 'ClutchMeter') + single('E-BRAKE', 'HandBrakeMeter')
             + f'{S}    </StackPanel>\n'

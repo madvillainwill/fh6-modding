@@ -1478,16 +1478,6 @@
                                 <ContentControl Tag="{Binding TireRearLeft.Pressure}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
                                 <ContentControl Tag="{Binding TireRearRight.Pressure}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
-                            <Grid Width="250" Height="19">
-                                <local:FZTextBlock Text="GRIP F" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
-                                <ContentControl Tag="{Binding TireFrontLeft.Friction}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
-                                <ContentControl Tag="{Binding TireFrontRight.Friction}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78"/>
-                            </Grid>
-                            <Grid Width="250" Height="19">
-                                <local:FZTextBlock Text="GRIP R" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
-                                <ContentControl Tag="{Binding TireRearLeft.Friction}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78" Margin="0,0,88,0"/>
-                                <ContentControl Tag="{Binding TireRearRight.Friction}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78"/>
-                            </Grid>
                             <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,5,0,5"/>
                             <Grid Width="250" Height="19">
                                 <local:FZTextBlock Text="GAS" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
