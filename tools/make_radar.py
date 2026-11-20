@@ -43,7 +43,12 @@ MARK = 'VCCC radar'
 # bottom-left corner. Measured earlier with left anchoring: the game draws the radar ~342 units left of its dock and a
 # few units up (both x scale), so the dock sits 342 x SCALE to the right of where the ring should land.
 RING_LEFT, RING_BOTTOM = 21, 23   # where the ring should land: 10 inside the map frame (map block at 7, 7)
-SCALE = 0.9    # ring 186 x 0.9 = ~167 units
+SCALE = 1.08   # ring 186 x 1.08 = ~201 units (0.9 + 20%, 2026-11-19)
+FADE = 0.8     # panel 20% more see-through than it was (disc 8C, ring B3, ticks D9 / 73)
+
+
+def _a(alpha, rgb='FFFFFF'):
+    return f'#{round(alpha * FADE):02X}{rgb}'
 RIGHT = round(RING_LEFT + 342 * SCALE)    # (kept the name: apply()/Silver pass it on) left dock margin
 BOTTOM = round(RING_BOTTOM - 10 * SCALE)
 
@@ -74,16 +79,16 @@ def panel():
     S = ' ' * 40
     ticks = ''.join(f'{S}    <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="{k * 30}"/></Grid.RenderTransform>'
                     f'<local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="{2 if k % 3 == 0 else 1.5}" '
-                    f'Height="{11 if k % 3 == 0 else 6}" Margin="0,4,0,0" Color="{"#D9FFFFFF" if k % 3 == 0 else "#73FFFFFF"}"/></Grid>\n'
+                    f'Height="{11 if k % 3 == 0 else 6}" Margin="0,4,0,0" Color="{_a(0xD9) if k % 3 == 0 else _a(0x73)}"/></Grid>\n'
                     for k in range(12))
     line = lambda col, ang: (f'{S}        <local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="80" Margin="0,13,0,0" '
                              f'Color="{col}" RenderTransformOrigin="0.5,1">'
                              f'<local:FZMaterial.RenderTransform><RotateTransform Angle="{ang}"/></local:FZMaterial.RenderTransform></local:FZMaterial>\n')
     return (f'{S}<!-- {MARK}: compass in the navi screen (user 2026-11-17): dark glass disc, bezel ticks, ring; no sweep (user 2026-11-17) (tools\\make_radar.py) -->\n'
             f'{S}<Grid x:Name="VCCC_RadarPanel" Width="{{StaticResource A_Radar_Size}}" Height="{{StaticResource A_Radar_Size}}" IsHitTestVisible="False">\n'
-            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarDisc}}" Color="#8C000000"/>\n'
+            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarDisc}}" Color="{_a(0x8C, "000000")}"/>\n'
             f'{ticks}'
-            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarRing}}" Color="#B3FFFFFF"/> <!-- {MARK}: the circle: a car inside it is in range -->\n'
+            f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_RadarRing}}" Color="{_a(0xB3)}"/> <!-- {MARK}: the circle: a car inside it is in range -->\n'
             f'{S}</Grid>\n')
 
 

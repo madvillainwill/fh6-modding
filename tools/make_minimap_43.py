@@ -63,7 +63,7 @@ GLASS = '#D8000000'    # map glass 10% more see-through than 41's #F0 (user 2026
 OTHER_DOT = 0.19       # other players' grey dot vs the stock dot (was 0.25)
 TRAFFIC = False        # traffic dots: the game doesn't send civilian traffic to the map (tested 2026-11-17)
 DIST = (260, 260)    # fixed close view: the speed zoom went out and stayed out in game (2026-11-17), so it is off
-MAP_OPACITY = 0.4     # the whole map 60% see-through (a centre-to-edge fade isn't possible: no opacity masks)
+MAP_OPACITY = 0.52    # the whole map 48% see-through (was 0.4 = 60%; 20% less see-through, 2026-11-19). No centre-to-edge fade: no opacity masks
 #    # closer (user 2026-11-17: 700 still looked far out; the 75 mph zoom never kicked in at drift speeds)
 SPEED = (999, 1000)   # speed zoom off (same as build 26, which ran fine)
 COMP = 1.1           # player icon size multiplier (700/260 made them huge: icons do not shrink with a closer camera, seen in game 2026-11-17)

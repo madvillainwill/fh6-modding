@@ -1,1 +1,1 @@
-{"order":40,"variantOf":"VCCC-Minimap","title":"VCCC-Minimap-Yesterday","category":"map","summary":"The minimap exactly as it was on 11-17 at 22:15, the build that showed other players in estates. Fallback while the current one gets sorted."}
+{"order":40,"variantOf":"VCCC-Minimap","title":"VCCC-Minimap-Yesterday","category":"map","summary":"Retired: an old build that made other players pop in and out or vanish. Use the standard minimap (or Classic in estates).","retired":true}

@@ -68,7 +68,7 @@
 
         <!-- VCCC radar --> <!-- RightBottom docks the radar as a compass in the minimap's bottom-left (tools\make_radar.py) -->
         <Thickness x:Key="VCCC_Thickness_Zero">0</Thickness>
-        <Thickness x:Key="VCCC_Thickness_RadarDock">329,0,0,14</Thickness>
+        <Thickness x:Key="VCCC_Thickness_RadarDock">390,0,0,12</Thickness>
         <local:MappingConverter x:Key="VCCC_Converter_RadarPosition_to_Margin" Default="{StaticResource VCCC_Thickness_Zero}">
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{StaticResource VCCC_Thickness_RadarDock}"/>
         </local:MappingConverter> <!-- /VCCC radar -->
@@ -122,7 +122,7 @@
                       VerticalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_VerticalAlignment}}"
                       Margin="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Margin}}"
                       RenderTransformOrigin="0,1">
-                    <Grid.RenderTransform><ScaleTransform ScaleX="0.9" ScaleY="0.9"/></Grid.RenderTransform> <!-- VCCC radar scale -->
+                    <Grid.RenderTransform><ScaleTransform ScaleX="1.08" ScaleY="1.08"/></Grid.RenderTransform> <!-- VCCC radar scale -->
                     <local:HUDProximityBlindspotControl HUDData.Type="HUDStatusProximityBlindspot"/>
                     <local:HUDProximityRadarControl HUDData.Type="HUDStatusProximityRadar"/>
                 </Grid>
