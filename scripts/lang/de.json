@@ -200,5 +200,8 @@
   "gui_fx_set": "FX auf {0} gestellt.",
   "gui_fx_level": "Stärke",
   "gui_fx_level_tip": "Wie stark die HUD-Effekte sind, von kaum sichtbar bis voll.",
-  "gui_fx_level_set": "FX-Stärke auf {0} % gestellt."
+  "gui_fx_level_set": "FX-Stärke auf {0} % gestellt.",
+  "gui_event": "Event-Punkte",
+  "gui_event_tip": "Wo die Punktebox für Open Drift, PR-Stunts und Zonen sitzt: an der Spielstelle direkt unter deinem Auto oder klein links oben bei den anderen Punkten.",
+  "gui_event_set": "Event-Punkte: {0}."
 }

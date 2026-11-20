@@ -250,6 +250,10 @@ $xaml = @'
             <Slider x:Name="FxLevel" Width="120" Minimum="0" Maximum="100" TickFrequency="10" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,0,6,0"/>
             <TextBlock x:Name="FxLevelValue" Foreground="{StaticResource Dim}" VerticalAlignment="Center" MinWidth="36"/>
           </StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="8,0,8,6">
+            <TextBlock x:Name="EventLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox x:Name="EventScore" Width="190"/>
+          </StackPanel>
         </WrapPanel>
       </DockPanel>
     </Grid>
@@ -278,7 +282,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_256.png'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
@@ -323,7 +327,7 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $timer.Start()
 }
 function Set-Busy([bool]$On, [string]$What) {
-    foreach ($b in 'BtnApply', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen', 'Angle', 'Fx', 'FxLevel') { $ui[$b].IsEnabled = -not $On }
+    foreach ($b in 'BtnApply', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen', 'Angle', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On }
     if ($On) { $ui.Busy.Text = $What } else { $ui.Busy.Text = '' ; Update-Buttons }
 }
@@ -588,6 +592,16 @@ function Fill-Screens {
     $ui.FxLevelLabel.ToolTip = T 'gui_fx_level_tip'; $ui.FxLevel.ToolTip = T 'gui_fx_level_tip'
     if ($null -ne $S.Data.fxIntensity) { $ui.FxLevel.Value = [double]$S.Data.fxIntensity }
     $ui.FxLevelValue.Text = ('{0}%' -f [int]$ui.FxLevel.Value)
+    # event score spot (same guard)
+    $ui.EventLabel.Text = T 'gui_event'
+    $ui.EventLabel.ToolTip = T 'gui_event_tip'; $ui.EventScore.ToolTip = T 'gui_event_tip'
+    $ui.EventScore.Items.Clear()
+    foreach ($e in @($S.Data.eventScores)) {
+        $it = New-Object Windows.Controls.ComboBoxItem
+        $it.Content = [string]$e + $(if ($e -ne 'Game default') { '  (' + (T 'gui_experimental') + ')' } else { '' }); $it.Tag = [string]$e
+        [void]$ui.EventScore.Items.Add($it)
+        if ($e -eq $S.Data.eventScore) { $ui.EventScore.SelectedItem = $it }
+    }
     $S.ScreenLoading = $false
 }
 function Load-Data {
@@ -668,6 +682,12 @@ $ui.BtnRemoveAll.Add_Click({
     if ($ok -eq 'OK') { $ui.Log.Clear(); Start-Mode '-RemoveAll' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') }
 })
 $ui.BtnRefresh.Add_Click({ Load-Data })
+$ui.EventScore.Add_SelectionChanged({
+    if ($S.ScreenLoading -or -not $ui.EventScore.SelectedItem) { return }
+    $e = [string]$ui.EventScore.SelectedItem.Tag
+    if ($e -eq [string]$S.Data.eventScore) { return }
+    Start-Mode "-SetEventScore `"$e`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
+})
 $ui.Fx.Add_SelectionChanged({
     if ($S.ScreenLoading -or -not $ui.Fx.SelectedItem) { return }
     $p = [string]$ui.Fx.SelectedItem.Tag

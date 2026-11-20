@@ -200,5 +200,8 @@
   "gui_fx_set": "FX를 {0}(으)로 설정했습니다.",
   "gui_fx_level": "강도",
   "gui_fx_level_tip": "HUD 효과의 세기. 거의 안 보이는 정도부터 최대까지.",
-  "gui_fx_level_set": "FX 강도를 {0}%로 설정했습니다."
+  "gui_fx_level_set": "FX 강도를 {0}%로 설정했습니다.",
+  "gui_event": "이벤트 점수",
+  "gui_event_tip": "오픈 드리프트, PR 스턴트, 존 점수 상자의 위치: 차량 바로 아래 게임 기본 위치, 또는 다른 점수와 함께 왼쪽 위에 작게.",
+  "gui_event_set": "이벤트 점수: {0}."
 }

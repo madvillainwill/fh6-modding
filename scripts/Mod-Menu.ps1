@@ -25,6 +25,7 @@ param(
     [string]$SetAngle,          # minimap camera angle by name (the window's angle dropdown)
     [string]$SetFx,             # HUD effects pack by name (the window's FX dropdown)
     [string]$SetFxIntensity,    # HUD effects strength 0-100 (the window's slider)
+    [string]$SetEventScore,     # where the event score box sits, by name (the window's dropdown)
     [string]$JsonOut            # with -ListJson / -PlanJson: write the JSON to this file (UTF-8) instead of stdout
 )
 $ErrorActionPreference = 'Stop'
@@ -185,6 +186,9 @@ $English = @{
     gui_fx_level         = 'Intensity'
     gui_fx_level_tip     = 'How strong the HUD effects are, from barely there to full.'
     gui_fx_level_set     = 'FX intensity set to {0}%.'
+    gui_event            = 'Event score'
+    gui_event_tip        = 'Where the score box for open drift, PR stunts and zones sits: the game''s spot right under your car, or small in the top-left column with the other scores.'
+    gui_event_set        = 'Event score set to {0}.'
 }
 $Text = $English.Clone()
 $ModText = @{}   # mod folder name -> translated summary, beats mod.json's English one
@@ -346,6 +350,7 @@ function Install-One($mod, [switch]$Yes) {
     Update-ScreenLayout $mod
     Update-MinimapAngle $mod
     Update-Fx $mod
+    Update-EventScore $mod
     if (-not $Yes) {
         Show-Preview $mod
         if (-not (Confirm-YesNo (L 'ask_install' $mod.Title))) { Write-Host (L 'skipped'); return }
@@ -377,6 +382,7 @@ function Reinstall-One($mod, [switch]$Yes) {
     Update-ScreenLayout $mod
     Update-MinimapAngle $mod
     Update-Fx $mod
+    Update-EventScore $mod
     if (-not $Yes) {
         Show-Preview $mod -Reinstall
         if (-not (Confirm-YesNo (L 'ask_reinstall' $mod.Title))) { Write-Host (L 'skipped'); return }
@@ -448,6 +454,7 @@ function Switch-One($from, $to, [switch]$Yes) {
     Update-ScreenLayout $to
     Update-MinimapAngle $to
     Update-Fx $to
+    Update-EventScore $to
     try { Assert-ModDeployable $cfg $to.Path }
     catch { Write-Host (L 'switch_cant' $to.Title $_.Exception.Message) -ForegroundColor Yellow; Write-Host (L 'switch_kept' $from.Title) -ForegroundColor Yellow; return }
     Write-Host (L 'switch_explain' $from.Title $to.Title)
@@ -734,6 +741,24 @@ function Update-Fx($mod) {
     & $python -I (Join-Path $repoRoot 'tools\set_fx.py') $mod.Path $fx.Pack $fx.Intensity 2>&1 | Out-Null
     $ErrorActionPreference = $prev
 }
+# Event score box (open drift, PR stunts, zones): the game's spot or the top-left column. Baked into DarkMode's
+# A_Hud at install by tools\set_event_score.py; kept per PC in <BackupRoot>\eventscore.json.
+$EventScores = [ordered]@{ 'Game default' = 'game'; 'Top left' = 'topleft' }
+function Get-EventScore {
+    $f = Join-Path $cfg.BackupRoot 'eventscore.json'
+    $e = ''
+    try { $e = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).eventScore } catch { }
+    if ($EventScores.Contains($e)) { $e } else { 'Game default' }
+}
+function Update-EventScore($mod) {
+    if ($mod.Group -ne 'VCCC-DarkMode') { return }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
+    $python = Get-PythonPath
+    if (-not $python) { return }
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    & $python -I (Join-Path $repoRoot 'tools\set_event_score.py') $mod.Path $EventScores[(Get-EventScore)] 2>&1 | Out-Null
+    $ErrorActionPreference = $prev
+}
 function Update-LoadingTips($mod) {
     if ($mod.Name -ne 'VCCC-LoadingScreens') { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
@@ -959,7 +984,7 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 }
 
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
-if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetScreen -or $SetFx -or $SetFxIntensity) {
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $mods = @(Get-ModList)
     function Write-JsonResult([string]$Json) {
@@ -992,6 +1017,8 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             fx       = (Get-Fx).Pack
             fxPacks  = @($FxPacks)
             fxIntensity = (Get-Fx).Intensity
+            eventScore = Get-EventScore
+            eventScores = @($EventScores.Keys)
             text     = $Text
             mods     = @($mods | ForEach-Object {
                 $cat = if ($_.Category) { $_.Category } elseif ($catOf.ContainsKey($_.Group)) { $catOf[$_.Group] } else { '' }
@@ -1029,6 +1056,19 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
     if ($RemoveAll) { Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -All @cfgArgs | ForEach-Object { "  $_" } }; exit 0 }
     if ($NextTheme) { Invoke-Safely { Step-LoadingTheme $mods }; exit 0 }
     if ($SetTheme) { Invoke-Safely { Step-LoadingTheme $mods $SetTheme }; exit 0 }
+    if ($SetEventScore) {
+        if (-not $EventScores.Contains($SetEventScore)) { Write-Host "Unknown event score spot: $SetEventScore"; exit 1 }
+        $f = Join-Path $cfg.BackupRoot 'eventscore.json'
+        [IO.File]::WriteAllText($f, ([ordered]@{ eventScore = $SetEventScore } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { Update-EventScore $m }
+        Write-Host (L 'gui_event_set' $SetEventScore)
+        if (-not (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)) {
+            foreach ($m in Get-ModList | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and $_.State -eq 'broken' -and -not $_.Retired }) {
+                Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $m.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } }
+            }
+        }
+        exit 0
+    }
     if ($SetFx -or $SetFxIntensity) {
         $fx = Get-Fx
         $pack = $fx.Pack; $lvl = $fx.Intensity

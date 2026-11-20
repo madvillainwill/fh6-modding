@@ -200,5 +200,8 @@
   "gui_fx_set": "FX réglé sur {0}.",
   "gui_fx_level": "Intensité",
   "gui_fx_level_tip": "L'intensité des effets du HUD, de presque rien au maximum.",
-  "gui_fx_level_set": "Intensité FX réglée sur {0} %."
+  "gui_fx_level_set": "Intensité FX réglée sur {0} %.",
+  "gui_event": "Score d'événement",
+  "gui_event_tip": "Où se place le cadre de score du drift libre, des cascades PR et des zones : à sa place dans le jeu, juste sous ta voiture, ou en petit en haut à gauche avec les autres scores.",
+  "gui_event_set": "Score d'événement : {0}."
 }
