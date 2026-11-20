@@ -212,6 +212,8 @@ $xaml = @'
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
         <TextBlock x:Name="ScreenLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
         <ComboBox x:Name="Screen" Width="160" Margin="0,0,16,0"/>
+        <TextBlock x:Name="AngleLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <ComboBox x:Name="Angle" Width="140" Margin="0,0,16,0"/>
         <Button x:Name="BtnRefresh" Margin="0,0,8,0"/>
         <Button x:Name="BtnText"/>
       </StackPanel>
@@ -269,11 +271,11 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_256.png'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
-$S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Expanded = $null; Controls = @(); ScreenLoading = $false; ScreenPick = $null }
+$S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Expanded = $null; Controls = @(); ScreenLoading = $false; ScreenPick = $null; AnglePick = $null }
 
 function T([string]$Key) {
     $s = $S.Text[$Key]
@@ -314,7 +316,7 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $timer.Start()
 }
 function Set-Busy([bool]$On, [string]$What) {
-    foreach ($b in 'BtnApply', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen') { $ui[$b].IsEnabled = -not $On }
+    foreach ($b in 'BtnApply', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen', 'Angle') { $ui[$b].IsEnabled = -not $On }
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On }
     if ($On) { $ui.Busy.Text = $What } else { $ui.Busy.Text = '' ; Update-Buttons }
 }
@@ -554,6 +556,16 @@ function Fill-Screens {
         [void]$ui.Screen.Items.Add($it)
         if ($scr -eq $S.Data.screen) { $ui.Screen.SelectedItem = $it }
     }
+    # the angle dropdown next to it (same guard: filling the list mustn't count as a pick)
+    $ui.AngleLabel.Text = T 'gui_angle'
+    $ui.AngleLabel.ToolTip = T 'gui_angle_tip'; $ui.Angle.ToolTip = T 'gui_angle_tip'
+    $ui.Angle.Items.Clear()
+    foreach ($ang in @($S.Data.angles)) {
+        $it = New-Object Windows.Controls.ComboBoxItem
+        $it.Content = $(if ($ang -match '^\d+$') { $ang + [char]0x00B0 } else { $ang }); $it.Tag = [string]$ang
+        [void]$ui.Angle.Items.Add($it)
+        if ($ang -eq $S.Data.angle) { $ui.Angle.SelectedItem = $it }
+    }
     $S.ScreenLoading = $false
 }
 function Load-Data {
@@ -634,6 +646,12 @@ $ui.BtnRemoveAll.Add_Click({
     if ($ok -eq 'OK') { $ui.Log.Clear(); Start-Mode '-RemoveAll' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') }
 })
 $ui.BtnRefresh.Add_Click({ Load-Data })
+$ui.Angle.Add_SelectionChanged({
+    if ($S.ScreenLoading -or -not $ui.Angle.SelectedItem) { return }
+    $S.AnglePick = [string]$ui.Angle.SelectedItem.Tag
+    if ($S.AnglePick -eq [string]$S.Data.angle) { return }
+    Start-Mode "-SetAngle `"$($S.AnglePick)`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
+})
 $ui.Screen.Add_SelectionChanged({
     if ($S.ScreenLoading -or -not $ui.Screen.SelectedItem) { return }
     $S.ScreenPick = [string]$ui.Screen.SelectedItem.Tag

@@ -190,5 +190,8 @@
   "gui_dll_note": "Zawiera kod działający w grze: tylko offline / gra jednoosobowa.",
   "gui_screen": "Ekran",
   "gui_screen_tip": "Twój ekran. Decyduje, gdzie stoi tabela telemetrii (ekrany ultrawide mają miejsce po bokach). Skalę HUD w grze zostaw na 66%.",
-  "gui_screen_set": "Ekran ustawiony na {0}."
+  "gui_screen_set": "Ekran ustawiony na {0}.",
+  "gui_angle": "Kąt minimapy",
+  "gui_angle_tip": "Jak kamera minimapy patrzy na drogę: Vanilla to nachylenie z gry, Top down patrzy prosto w dół, 75 i 50 pochylają się bardziej, by pokazać więcej drogi przed tobą.",
+  "gui_angle_set": "Kąt minimapy ustawiony na {0}."
 }

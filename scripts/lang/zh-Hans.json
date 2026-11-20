@@ -190,5 +190,8 @@
   "gui_dll_note": "包含在游戏内运行的代码：仅限离线 / 单人。",
   "gui_screen": "屏幕",
   "gui_screen_tip": "你的屏幕。决定遥测表格的位置（超宽屏两侧有空余空间）。游戏内 HUD 缩放请保持 66%。",
-  "gui_screen_set": "屏幕已设为 {0}。"
+  "gui_screen_set": "屏幕已设为 {0}。",
+  "gui_angle": "小地图角度",
+  "gui_angle_tip": "小地图镜头看道路的角度：Vanilla 是游戏原本的倾斜，Top down 从正上方往下看，75 和 50 倾斜更多，能看到更多前方道路。",
+  "gui_angle_set": "小地图角度已设为 {0}。"
 }

@@ -190,5 +190,8 @@
   "gui_dll_note": "Lleva código que se ejecuta en el juego: solo offline / un jugador.",
   "gui_screen": "Pantalla",
   "gui_screen_tip": "Tu pantalla. Decide dónde va la tabla de telemetría (las pantallas ultrapanorámicas tienen espacio a los lados). Deja la escala del HUD del juego en 66 %.",
-  "gui_screen_set": "Pantalla: {0}."
+  "gui_screen_set": "Pantalla: {0}.",
+  "gui_angle": "Ángulo del minimapa",
+  "gui_angle_tip": "Cómo mira la cámara del minimapa a la carretera: Vanilla es la inclinación del juego, Top down mira recto hacia abajo, 75 y 50 se inclinan más para ver más carretera delante.",
+  "gui_angle_set": "Ángulo del minimapa: {0}."
 }

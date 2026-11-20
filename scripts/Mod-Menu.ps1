@@ -22,6 +22,7 @@ param(
     [switch]$NextTheme,         # next loading-screen theme (T)
     [string]$SetTheme,          # that loading-screen theme by name (the window's theme dropdown)
     [string]$SetScreen,         # screen preset by name (the window's screen dropdown)
+    [string]$SetAngle,          # minimap camera angle by name (the window's angle dropdown)
     [string]$JsonOut            # with -ListJson / -PlanJson: write the JSON to this file (UTF-8) instead of stdout
 )
 $ErrorActionPreference = 'Stop'
@@ -172,6 +173,9 @@ $English = @{
     gui_screen           = 'Screen'
     gui_screen_tip       = 'Your screen. It decides where the telemetry table sits (ultrawide screens have spare room at the sides). Keep the game''s HUD scale at 66%.'
     gui_screen_set       = 'Screen set to {0}.'
+    gui_angle            = 'Minimap angle'
+    gui_angle_tip        = 'How the minimap camera looks at the road: Vanilla is the game''s own tilt, Top down looks straight down, 75 and 50 tilt further for more road ahead.'
+    gui_angle_set        = 'Minimap angle set to {0}.'
 }
 $Text = $English.Clone()
 $ModText = @{}   # mod folder name -> translated summary, beats mod.json's English one
@@ -330,6 +334,7 @@ function Install-One($mod, [switch]$Yes) {
     Update-LoadingTips $mod
     Update-NowPlaying $mod
     Update-ScreenLayout $mod
+    Update-MinimapAngle $mod
     if (-not $Yes) {
         Show-Preview $mod
         if (-not (Confirm-YesNo (L 'ask_install' $mod.Title))) { Write-Host (L 'skipped'); return }
@@ -358,6 +363,7 @@ function Reinstall-One($mod, [switch]$Yes) {
     Update-LoadingTips $mod
     Update-NowPlaying $mod
     Update-ScreenLayout $mod
+    Update-MinimapAngle $mod
     if (-not $Yes) {
         Show-Preview $mod -Reinstall
         if (-not (Confirm-YesNo (L 'ask_reinstall' $mod.Title))) { Write-Host (L 'skipped'); return }
@@ -405,6 +411,7 @@ function Switch-One($from, $to, [switch]$Yes) {
     Update-LoadingTips $to
     Update-NowPlaying $to
     Update-ScreenLayout $to
+    Update-MinimapAngle $to
     try { Assert-ModDeployable $cfg $to.Path }
     catch { Write-Host (L 'switch_cant' $to.Title $_.Exception.Message) -ForegroundColor Yellow; Write-Host (L 'switch_kept' $from.Title) -ForegroundColor Yellow; return }
     Write-Host (L 'switch_explain' $from.Title $to.Title)
@@ -646,6 +653,26 @@ function Update-ScreenLayout($mod) {
     $pat = '(vibeLiNK telemetry: one table[^\r\n]*\r?\n\s*<Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,)-?\d+(,-?\d+" IsHitTestVisible="False">)'
     $new = [regex]::Replace($t, $pat, ('${1}' + $Screens[(Get-Screen)] + '${2}'))
     if ($new -ne $t) { [IO.File]::WriteAllText($f, $new, (New-Object Text.UTF8Encoding $bom)) }
+}
+# Minimap angle (the window's second dropdown): baked into the minimap's UI.zip right before it goes in.
+# Kept per PC in <BackupRoot>\angle.json. The value is the camera elevation in degrees.
+$Angles = [ordered]@{ 'Vanilla' = 60; 'Top down' = 89; '75' = 75; '50' = 50 }
+function Get-Angle {
+    $f = Join-Path $cfg.BackupRoot 'angle.json'
+    $a = ''
+    try { $a = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).angle } catch { }
+    if ($Angles.Contains($a)) { $a } else { '75' }
+}
+function Update-MinimapAngle($mod) {
+    if ($mod.Name -ne 'VCCC-Minimap') { return }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
+    $zip = Join-Path $mod.Path 'mediapc\UI.zip'
+    if (-not (Test-Path -LiteralPath $zip)) { return }
+    $python = Get-PythonPath
+    if (-not $python) { return }
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    & $python -I (Join-Path $repoRoot 'tools\set_minimap_angle.py') $zip $Angles[(Get-Angle)] 2>&1 | Out-Null
+    $ErrorActionPreference = $prev
 }
 function Update-LoadingTips($mod) {
     if ($mod.Name -ne 'VCCC-LoadingScreens') { return }
@@ -900,6 +927,8 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             themes   = @(try { Get-LoadingThemes | Where-Object Ready | ForEach-Object { $_.Name } } catch { })
             screen   = Get-Screen
             screens  = @($Screens.Keys)
+            angle    = Get-Angle
+            angles   = @($Angles.Keys)
             text     = $Text
             mods     = @($mods | ForEach-Object {
                 $cat = if ($_.Category) { $_.Category } elseif ($catOf.ContainsKey($_.Group)) { $catOf[$_.Group] } else { '' }
@@ -937,6 +966,19 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
     if ($RemoveAll) { Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -All @cfgArgs | ForEach-Object { "  $_" } }; exit 0 }
     if ($NextTheme) { Invoke-Safely { Step-LoadingTheme $mods }; exit 0 }
     if ($SetTheme) { Invoke-Safely { Step-LoadingTheme $mods $SetTheme }; exit 0 }
+    if ($SetAngle) {
+        if (-not $Angles.Contains($SetAngle)) { Write-Host "Unknown angle: $SetAngle"; exit 1 }
+        $f = Join-Path $cfg.BackupRoot 'angle.json'
+        [IO.File]::WriteAllText($f, ([ordered]@{ angle = $SetAngle } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        $mm = $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' } | Select-Object -First 1
+        if ($mm) { Update-MinimapAngle $mm }
+        Write-Host (L 'gui_angle_set' $SetAngle)
+        $mm = Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' } | Select-Object -First 1
+        if ($mm -and -not (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)) {
+            Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $mm.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } }
+        }
+        exit 0
+    }
     if ($SetScreen) {
         if (-not $Screens.Contains($SetScreen)) { Write-Host "Unknown screen: $SetScreen"; exit 1 }
         $f = Join-Path $cfg.BackupRoot 'screen.json'

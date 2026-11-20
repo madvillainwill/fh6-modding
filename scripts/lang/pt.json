@@ -190,5 +190,8 @@
   "gui_dll_note": "Traz código que roda no jogo: só offline / um jogador.",
   "gui_screen": "Tela",
   "gui_screen_tip": "Sua tela. Define onde fica a tabela de telemetria (telas ultrawide têm espaço sobrando nas laterais). Mantenha a escala do HUD do jogo em 66%.",
-  "gui_screen_set": "Tela definida como {0}."
+  "gui_screen_set": "Tela definida como {0}.",
+  "gui_angle": "Ângulo do minimapa",
+  "gui_angle_tip": "Como a câmera do minimapa olha para a estrada: Vanilla é a inclinação do jogo, Top down olha direto para baixo, 75 e 50 inclinam mais para mostrar mais estrada à frente.",
+  "gui_angle_set": "Ângulo do minimapa definido como {0}."
 }

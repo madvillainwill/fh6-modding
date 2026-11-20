@@ -190,5 +190,8 @@
   "gui_dll_note": "Contiene codice che gira nel gioco: solo offline / giocatore singolo.",
   "gui_screen": "Schermo",
   "gui_screen_tip": "Il tuo schermo. Decide dove sta la tabella della telemetria (gli schermi ultrawide hanno spazio ai lati). Tieni la scala dell'HUD del gioco al 66%.",
-  "gui_screen_set": "Schermo impostato su {0}."
+  "gui_screen_set": "Schermo impostato su {0}.",
+  "gui_angle": "Angolo minimappa",
+  "gui_angle_tip": "Come la telecamera della minimappa guarda la strada: Vanilla è l'inclinazione del gioco, Top down guarda dritto in basso, 75 e 50 si inclinano di più per vedere più strada davanti.",
+  "gui_angle_set": "Angolo minimappa impostato su {0}."
 }
