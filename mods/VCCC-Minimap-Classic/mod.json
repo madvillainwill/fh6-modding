@@ -1,1 +1,1 @@
-{"order":20,"variantOf":"VCCC-Minimap","summary":"Build 35, the older minimap from before the ViBELiNK look: the fallback if the current build misbehaves."}
+{"order": 20, "variantOf": "VCCC-Minimap", "summary": "Build 35, the older minimap from before the ViBELiNK look: the fallback if the current build misbehaves.", "retired": true}
