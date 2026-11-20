@@ -53,11 +53,11 @@ ELEVATION = 60         # camera tilt, stock (45 looked zoomed out: it shows far 
 YOU_GROW = 1.05        # you a little bigger than friends (1.3 read huge next to the route line, user 2026-11-17)
 FRIEND_GROW = 1.25     # friends 25% bigger
 AI_ARROW = 0.5         # drivatars: half the stock size (they drew about twice the route line's width)
-FRIEND_COLOUR = 'r="201" g="166" b="255" a="255"'    # friends (and friends in your convoy): light purple
-CONVOY_COLOUR = 'r="163" g="170" b="179" a="255"'    # in your convoy but not a friend: silver
-OTHER_ARROW = 0.18     # everyone else: arrows a bit under friends' size (0.15 was too hard to spot)
+FRIEND_COLOUR = 'r="210" g="120" b="255" a="255"'    # friends (in your convoy or not): bright purple
+CONVOY_COLOUR = 'r="138" g="43" b="226" a="255"'     # in your convoy but not a friend: violet
+OTHER_ARROW = 0.15     # everyone else: the small arrow
 YOU_COLOUR = 'r="155" g="77" b="255" a="185"'      # you: see-through purple (the sprite keeps its black edge)
-OTHER_COLOUR = 'r="155" g="77" b="255" a="255"'    # everyone else: the purple gradient arrow (your arrow's purple, solid); near-black and grey were near invisible
+OTHER_COLOUR = 'r="10" g="10" b="12" a="220"'      # everyone else: black, a touch more solid than the old 18,18,22 at 170
 YOU_SIZE = 0.6         # your arrow (and friends' arrows, 75% of it) smaller: user found it way too big
 GLASS = '#D8000000'    # map glass 10% more see-through than 41's #F0 (user 2026-11-17)
 OTHER_DOT = 0.19       # other players' grey dot vs the stock dot (was 0.25)
@@ -660,13 +660,13 @@ def vehicles(t):
     grey = '<Resource Key="vccc_col_grey" r="205" g="208" b="213" a="255" />'
     if t.count(grey) != 1:
         raise SystemExit('grey colour resource not found')
-    t = t.replace(grey, f'<Resource Key="vccc_col_grey" {OTHER_COLOUR} /> <!-- VCCC 43: everyone else purple -->')
+    t = t.replace(grey, f'<Resource Key="vccc_col_grey" {OTHER_COLOUR} /> <!-- VCCC 43: everyone else black -->')
     # friends light purple, convoy members who aren't friends silver (user 2026-11-17); everyone else stays near-black
     old = '<Resource Key="vccc_col_pink" r="255" g="255" b="255" a="255" />'
     if t.count(old) != 1:
         raise SystemExit('friend colour resource not found')
-    t = t.replace(old, f'<Resource Key="vccc_col_pink" {FRIEND_COLOUR} /> <!-- VCCC 43: friends light purple -->\n'
-                       f'        <Resource Key="vccc_col_silver" {CONVOY_COLOUR} /> <!-- VCCC 43: convoy, not a friend: silver -->')
+    t = t.replace(old, f'<Resource Key="vccc_col_pink" {FRIEND_COLOUR} /> <!-- VCCC 43: friends bright purple -->\n'
+                       f'        <Resource Key="vccc_col_silver" {CONVOY_COLOUR} /> <!-- VCCC 43: convoy, not a friend: violet -->')
     i = t.index('<Resource key="vccc_friend_fill">')
     j = t.index('</Resource>', i) + len('</Resource>')
     t = t[:i] + ('<Resource key="vccc_friend_fill">\n'
@@ -781,8 +781,8 @@ ICON_FILES = ['MapIncludeHUDAnchoredItems', 'MapIncludeHudPlaygroundGames', 'Map
               'MapIncludeMainCampaign', 'MapIncludeMainGenericTags', 'MapIncludeMainRewardBoards', 'MapIncludeMiscActivations',
               'MapIncludeRoutes', 'MapIncludeTreasureHunt']     # not MapIncludeHudVehicles: the player arrows keep their own looks
 ROUTE_LINE = (6, 4)        # route line width (stock 13, and 7 on the expansion map): much less chunky
-ROUTE_COLOURS = {'color_group_route': 'r="155" g="77" b="255" a="128"',    # group route purple, 50% (stock green)
-                 'color_player_route': 'r="201" g="166" b="255" a="128"'}    # your route light purple, 50% (stock red)
+ROUTE_COLOURS = {'color_group_route': 'r="210" g="120" b="255" a="128"',    # group route = the friend / convoy bright purple, 50% (stock green)
+                 'color_player_route': 'r="155" g="77" b="255" a="128"'}    # your route = your arrow's purple, 50% (stock red)
 
 
 def _fade_icons(t):
@@ -810,6 +810,13 @@ def icons_fn(name):
                 if t.count(old) != 1:
                     raise SystemExit(f'routes: {old}')
                 t = t.replace(old, new)
+        if name == 'MapIncludeHUDAnchoredItems':
+            # the arrow clamped to the map edge for convoy / friends in another session: lime -> the friend purple
+            for tag in ('ColourPrimary', 'ColourSecondary'):
+                old = f'<{tag} r="202" g="255" b="2" a="127.5" />'
+                if t.count(old) != 1:
+                    raise SystemExit(f'off-screen player arrow {tag}: found {t.count(old)}')
+                t = t.replace(old, f'<{tag} {FRIEND_COLOUR} /> <!-- VCCC 43: friend purple (was lime) -->')
         if not n:
             raise SystemExit(f'{name}: no icons found')
         return t
