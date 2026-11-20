@@ -204,9 +204,9 @@ $xaml = @'
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="Auto"/>
-      <RowDefinition Height="3*" MinHeight="180"/>
+      <RowDefinition Height="3*" MinHeight="200"/>
       <RowDefinition Height="Auto"/>
-      <RowDefinition Height="*" MinHeight="130"/>
+      <RowDefinition Height="*" MinHeight="70"/>
     </Grid.RowDefinitions>
     <DockPanel Grid.Row="0" Margin="0,0,0,12">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -222,19 +222,36 @@ $xaml = @'
     <Border x:Name="Banner" Grid.Row="1" Background="#33FF2A2A" BorderBrush="#99FF2A2A" BorderThickness="1" Padding="12,8" Margin="0,0,0,10" Visibility="Collapsed">
       <TextBlock x:Name="BannerText" TextWrapping="Wrap"/>
     </Border>
+    <!-- the list and the buttons share the top; drag the bar under the buttons to give the log more or less room -->
     <Grid Grid.Row="2">
-      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Sections"/></ScrollViewer>
-      <TextBlock x:Name="Busy" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Dim}" FontSize="15"/>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <Grid Grid.Row="0">
+        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Sections"/></ScrollViewer>
+        <TextBlock x:Name="Busy" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Dim}" FontSize="15"/>
+      </Grid>
+      <DockPanel Grid.Row="1" Margin="0,10,0,4">
+        <Button x:Name="BtnApply" DockPanel.Dock="Right" Style="{StaticResource Primary}" MinWidth="170" VerticalAlignment="Top"/>
+        <WrapPanel Orientation="Horizontal">
+          <ComboBox x:Name="Profiles" Width="210" Margin="0,0,8,6"/>
+          <Button x:Name="BtnFix" Margin="0,0,8,6"/>
+          <Button x:Name="BtnTheme" Margin="0,0,8,6"/>
+          <Button x:Name="BtnRemoveAll" Margin="0,0,8,6"/>
+        </WrapPanel>
+      </DockPanel>
     </Grid>
-    <DockPanel Grid.Row="3" Margin="0,10,0,10">
-      <Button x:Name="BtnApply" DockPanel.Dock="Right" Style="{StaticResource Primary}" MinWidth="170" VerticalAlignment="Top"/>
-      <WrapPanel Orientation="Horizontal">
-        <ComboBox x:Name="Profiles" Width="210" Margin="0,0,8,6"/>
-        <Button x:Name="BtnFix" Margin="0,0,8,6"/>
-        <Button x:Name="BtnTheme" Margin="0,0,8,6"/>
-        <Button x:Name="BtnRemoveAll" Margin="0,0,8,6"/>
-      </WrapPanel>
-    </DockPanel>
+    <GridSplitter Grid.Row="3" Height="10" HorizontalAlignment="Stretch" VerticalAlignment="Center" ResizeBehavior="PreviousAndNext"
+                  ResizeDirection="Rows" Background="Transparent" Cursor="SizeNS" ToolTip="Drag to resize the log" Focusable="False">
+      <GridSplitter.Template>
+        <ControlTemplate TargetType="GridSplitter">
+          <Border Background="Transparent">
+            <Border Width="48" Height="3" CornerRadius="1.5" Background="#40FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </GridSplitter.Template>
+    </GridSplitter>
     <Border Grid.Row="4" Background="#0A0A0D" BorderBrush="{StaticResource Line}" BorderThickness="1">
       <TextBox x:Name="Log" Background="Transparent" Foreground="#E9EBEE" BorderThickness="0" IsReadOnly="True" FontFamily="Consolas" FontSize="13"
                VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled" Padding="10,8"/>
@@ -332,6 +349,21 @@ function Get-ShortTitle($m, $base) {
     if ($base -and $m.title.StartsWith($base.title + '-')) { return (Get-Nice $m.title.Substring($base.title.Length + 1)) }
     Get-Nice $m.title
 }
+function Set-RowSelection([string]$Key, [bool]$Themes, [string]$Base) {
+    # switch on (or a new pick while on): install the picked version, or for the loading screens the picked theme
+    if ($Themes) { $S.Sel[$Key] = 'VCCC-LoadingScreens'; if ($S.Pick[$Key]) { $S.Theme = $S.Pick[$Key] } }
+    else { $S.Sel[$Key] = if ($S.Pick[$Key]) { $S.Pick[$Key] } elseif ($Base) { $Base } else { $Key } }
+}
+function Reset-Picks {
+    # what each dropdown shows: the installed version, else the base; the loading screens: the current theme
+    $S.Pick = @{}
+    foreach ($g in (Get-Groups).GetEnumerator()) {
+        $i = Get-Installed $g.Value
+        $base = @($g.Value | Where-Object { $_.name -eq $g.Key })[0]
+        $S.Pick[$g.Key] = if ($i) { $i.name } elseif ($base) { $base.name } else { $g.Value[0].name }
+    }
+    if ($S.Data.theme) { $S.Pick['VCCC-LoadingScreens'] = [string]$S.Data.theme }
+}
 function Get-ThemeName([string]$name) {
     # 'club-colors' -> 'Club Colors'
     (($name -split '-') | ForEach-Object { if ($_) { $_.Substring(0, 1).ToUpper() + $_.Substring(1) } }) -join ' '
@@ -409,7 +441,7 @@ function Build-List {
             $ordered = @($base) + @($members | Where-Object { $_.name -ne $base.name })
             $row = New-Object Windows.Controls.Grid
             $row.Margin = '0,2,0,2'; $row.Height = 30
-            foreach ($w in 22, 0, 0, 240) {
+            foreach ($w in 22, 0, 0, 290) {
                 $cd = New-Object Windows.Controls.ColumnDefinition
                 $cd.Width = if ($w -eq 0) { [Windows.GridLength]::Auto } else { New-Object Windows.GridLength $w }
                 [void]$row.ColumnDefinitions.Add($cd)
@@ -430,58 +462,62 @@ function Build-List {
             [Windows.Controls.Grid]::SetColumn($name, 1); [Windows.Controls.Grid]::SetColumn($tags, 2)
             [void]$row.Children.Add($dot); [void]$row.Children.Add($name); [void]$row.Children.Add($tags)
             $key = $g.Key
-            if ($key -eq 'VCCC-LoadingScreens' -and @($S.Data.themes).Count) {
+            # every row gets the same on/off switch; rows with versions (or loading themes) get a dropdown of those
+            # next to it. The dropdown only says which version, never "off", and it remembers the pick while off.
+            $sw = New-Object Windows.Controls.CheckBox
+            $sw.Style = $win.FindResource('Switch')
+            $sw.HorizontalAlignment = 'Right'; $sw.VerticalAlignment = 'Center'
+            $sw.IsChecked = [bool]$S.Sel[$key]
+            $cb = $null
+            $themes = ($key -eq 'VCCC-LoadingScreens' -and @($S.Data.themes).Count)
+            if ($themes -or $members.Count -gt 1) {
                 $cb = New-Object Windows.Controls.ComboBox
-                $cb.Width = 240
-                $off = New-Object Windows.Controls.ComboBoxItem
-                $off.Content = T 'gui_off'; $off.Tag = $null
-                [void]$cb.Items.Add($off)
-                foreach ($th in @($S.Data.themes)) {
-                    $it = New-Object Windows.Controls.ComboBoxItem
-                    $it.Content = Get-ThemeName $th; $it.Tag = [string]$th; $it.ToolTip = (T 'gui_theme') + "`n" + (Get-Tip $base)
-                    [void]$cb.Items.Add($it)
+                $cb.Width = 210; $cb.Margin = '0,0,12,0'; $cb.VerticalAlignment = 'Center'
+                if ($themes) {
+                    foreach ($th in @($S.Data.themes)) {
+                        $it = New-Object Windows.Controls.ComboBoxItem
+                        $it.Content = Get-ThemeName $th; $it.Tag = [string]$th; $it.ToolTip = (T 'gui_theme') + "`n" + (Get-Tip $base)
+                        [void]$cb.Items.Add($it)
+                    }
+                } else {
+                    foreach ($m in $ordered) {
+                        if ($m.retired -and $m.state -eq 'available') { continue }
+                        $it = New-Object Windows.Controls.ComboBoxItem
+                        $label = Get-ShortTitle $m $base
+                        if ($m.experimental) { $label += '  (' + (T 'gui_experimental') + ')' }
+                        if ($m.retired) { $label += '  (' + (T 'tag_retired') + ')' }
+                        $it.Content = $label; $it.Tag = $m.name; $it.ToolTip = Get-Tip $m
+                        [void]$cb.Items.Add($it)
+                    }
                 }
                 $cb.SelectedIndex = 0
-                if ($S.Sel[$key]) { for ($i = 1; $i -lt $cb.Items.Count; $i++) { if ($cb.Items[$i].Tag -eq $S.Theme) { $cb.SelectedIndex = $i } } }
-                $cb.Tag = $key
+                for ($i = 0; $i -lt $cb.Items.Count; $i++) { if ($cb.Items[$i].Tag -eq $S.Pick[$key]) { $cb.SelectedIndex = $i } }
+                $cb.IsEnabled = [bool]$sw.IsChecked
+                $cb.Tag = @{ Key = $key; Switch = $sw; Themes = [bool]$themes }
                 $cb.Add_SelectionChanged({
                     param($sender)
-                    $th = $sender.SelectedItem.Tag
-                    if ($th) { $S.Sel[$sender.Tag] = 'VCCC-LoadingScreens'; $S.Theme = $th } else { $S.Sel[$sender.Tag] = $null }
+                    $k = $sender.Tag.Key
+                    $S.Pick[$k] = $sender.SelectedItem.Tag
+                    if ($sender.Tag.Switch.IsChecked) { Set-RowSelection $k $sender.Tag.Themes }
                     Update-Buttons
                 })
-                $ctl = $cb
-            } elseif ($members.Count -gt 1) {
-                $cb = New-Object Windows.Controls.ComboBox
-                $cb.Width = 240
-                $off = New-Object Windows.Controls.ComboBoxItem
-                $off.Content = T 'gui_off'; $off.Tag = $null
-                [void]$cb.Items.Add($off)
-                foreach ($m in $ordered) {
-                    $it = New-Object Windows.Controls.ComboBoxItem
-                    $label = Get-ShortTitle $m $base
-                    if ($m.experimental) { $label += '  (' + (T 'gui_experimental') + ')' }
-                    if ($m.retired) { $label += '  (' + (T 'tag_retired') + ')' }
-                    $it.Content = $label; $it.Tag = $m.name; $it.ToolTip = Get-Tip $m
-                    [void]$cb.Items.Add($it)
-                }
-                $cb.SelectedIndex = 0
-                for ($i = 1; $i -lt $cb.Items.Count; $i++) { if ($cb.Items[$i].Tag -eq $S.Sel[$key]) { $cb.SelectedIndex = $i } }
-                $cb.Tag = $key
-                $cb.Add_SelectionChanged({ param($sender) $S.Sel[$sender.Tag] = $sender.SelectedItem.Tag; Update-Buttons })
-                $ctl = $cb
-            } else {
-                $sw = New-Object Windows.Controls.CheckBox
-                $sw.Style = $win.FindResource('Switch')
-                $sw.HorizontalAlignment = 'Right'
-                $sw.IsChecked = [bool]$S.Sel[$key]
-                $sw.Tag = @($key, $base.name)
-                $sw.Add_Click({ param($sender) $S.Sel[$sender.Tag[0]] = $(if ($sender.IsChecked) { $sender.Tag[1] } else { $null }); Update-Buttons })
-                $ctl = $sw
             }
+            $sw.Tag = @{ Key = $key; Combo = $cb; Themes = [bool]$themes; Base = $base.name }
+            $sw.Add_Click({
+                param($sender)
+                $k = $sender.Tag.Key
+                if ($sender.IsChecked) { Set-RowSelection $k $sender.Tag.Themes $sender.Tag.Base } else { $S.Sel[$k] = $null }
+                if ($sender.Tag.Combo) { $sender.Tag.Combo.IsEnabled = [bool]$sender.IsChecked }
+                Update-Buttons
+            })
+            $ctl = New-Object Windows.Controls.StackPanel
+            $ctl.Orientation = 'Horizontal'; $ctl.HorizontalAlignment = 'Right'
+            if ($cb) { [void]$ctl.Children.Add($cb) }
+            [void]$ctl.Children.Add($sw)
             [Windows.Controls.Grid]::SetColumn($ctl, 3)
             [void]$row.Children.Add($ctl)
-            $S.Controls += $ctl
+            $S.Controls += $sw
+            if ($cb) { $S.Controls += $cb }
             [void]$body.Children.Add($row)
         }
         $exp.Content = $body
@@ -523,6 +559,7 @@ function Load-Data {
         $S.Sel = @{}
         foreach ($g in (Get-Groups).GetEnumerator()) { $i = Get-Installed $g.Value; $S.Sel[$g.Key] = if ($i) { $i.name } else { $null } }
         $S.Theme = [string]$S.Data.theme
+        Reset-Picks
         $ui.Profiles.Items.Clear()
         $ph = New-Object Windows.Controls.ComboBoxItem
         $ph.Content = T 'gui_profile'; $ph.Tag = $null
@@ -609,6 +646,7 @@ if ($SelfTestPng) {
     $ui.BannerText.Text = T 'gui_game_running'
     foreach ($g in (Get-Groups).GetEnumerator()) { $i = Get-Installed $g.Value; $S.Sel[$g.Key] = if ($i) { $i.name } else { $null } }
     $S.Theme = [string]$S.Data.theme
+    Reset-Picks
     $ph = New-Object Windows.Controls.ComboBoxItem; $ph.Content = T 'gui_profile'; [void]$ui.Profiles.Items.Add($ph); $ui.Profiles.SelectedIndex = 0
     $ui.Busy.Text = ''
     Build-List
