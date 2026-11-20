@@ -191,7 +191,7 @@
     <DataTemplate x:Key="H_Template_FeaturedImageTile">
         <Grid>
             <FZMaterial Style="{StaticResource VCCC_Style_FeaturedDim}" />
-            <Grid Style="{StaticResource VCCC_Style_Art_FeaturedDim}"> <!-- VCCC GlassArt: picture over the glass -->
+            <Grid Style="{StaticResource VCCC_Style_Art_FeaturedDim}" IsHitTestVisible="False"> <!-- VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile) -->
                 <FZMaterial Style="{StaticResource H_Style_Tile_Background}" />
                 <FZMaterial Style="{StaticResource A_Style_ImageTile_LockBackground}" />
             </Grid>
@@ -232,7 +232,7 @@
         <Grid x:Name="Root"
             Style="{StaticResource A_Style_FrameworkElement_LiveTileItemRoot}">
             <local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
-            <Grid Style="{StaticResource VCCC_Style_Art_FeaturedItemDim}"> <!-- VCCC GlassArt: picture over the glass -->
+            <Grid Style="{StaticResource VCCC_Style_Art_FeaturedItemDim}" IsHitTestVisible="False"> <!-- VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile) -->
                 <local:FZMaterial ImageSourceNoPreload="/ForzaUI;component/Textures/Anthem/TileBackgrounds/MyDesignsGrid.png"
                     Stretch="Uniform"
                     StretchDirection="DownOnly"
@@ -272,7 +272,7 @@
         <Grid x:Name="Root"
             Style="{StaticResource A_Style_FrameworkElement_LiveTileItemRoot}">
             <local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
-            <Grid Style="{StaticResource VCCC_Style_Art_FeaturedItemDim}"> <!-- VCCC GlassArt: picture over the glass -->
+            <Grid Style="{StaticResource VCCC_Style_Art_FeaturedItemDim}" IsHitTestVisible="False"> <!-- VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile) -->
                 <Decorator ClipToBounds="True">
                     <local:FZMaterial ImageSource="{Binding ImageSource}" 
                         Stretch="UniformToFill"
@@ -317,7 +317,7 @@
             Style="{StaticResource A_Style_FrameworkElement_LiveTileItemRoot}">
             <Grid ClipToBounds="True">
                 <local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
-                <Grid Style="{StaticResource VCCC_Style_Art_FeaturedItemDim}"> <!-- VCCC GlassArt: picture over the glass -->
+                <Grid Style="{StaticResource VCCC_Style_Art_FeaturedItemDim}" IsHitTestVisible="False"> <!-- VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile) -->
                     <local:FZMaterial x:Name="GamerPicMaterial"
                         Style="{StaticResource A_Style_FZMaterial_LockableImageTileBackground_NoCorners}"
                         ImageSource="{Binding UserProfile, Converter={StaticResource A_GamerPicConverter}, ConverterParameter={StaticResource A_Size_JoinFriendGamerPicSizeParams}}"
@@ -353,7 +353,7 @@
         <Grid x:Name="Root"
             Style="{StaticResource A_Style_FrameworkElement_LiveTileItemRoot}">
             <local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
-            <Grid Style="{StaticResource VCCC_Style_Art_FeaturedItemDim}"> <!-- VCCC GlassArt: picture over the glass -->
+            <Grid Style="{StaticResource VCCC_Style_Art_FeaturedItemDim}" IsHitTestVisible="False"> <!-- VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile) -->
                 <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetRoundtangle_FeaturedAuctionBackground}"/>
                 <local:FZMaterial x:Name="CarImageMaterial"
                                   ImageSource="{Binding CarImageSource}" 

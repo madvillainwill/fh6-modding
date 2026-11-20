@@ -123,7 +123,7 @@ def flip(t, layer, key):
         ind = m.group(1)
         body = ''.join(ind + '    ' + line[len(ind):] + '\n' if line.strip() else '\n' for line in art.strip('\n').split('\n'))
         new = (f'\n{m.group(0).rstrip(chr(10))}\n'
-               f'{ind}<Grid Style="{{StaticResource {key}}}"> <!-- VCCC GlassArt: picture over the glass -->\n'
+               f'{ind}<Grid Style="{{StaticResource {key}}}" IsHitTestVisible="False"> <!-- VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile) -->\n'
                f'{body}'
                f'{ind}</Grid>\n')
         t = t[:start] + new + t[m.end():]

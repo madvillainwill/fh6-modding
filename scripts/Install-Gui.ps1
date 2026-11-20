@@ -346,6 +346,7 @@ function Get-Nice([string]$s) {
 }
 function Get-ShortTitle($m, $base) {
     if ($base -and $m.name -eq $base.name) { if ($m.optionLabel) { return $m.optionLabel } return (T 'gui_standard') }
+    if ($m.optionLabel) { return $m.optionLabel }   # a version with its own label ("Glass + chase")
     if ($base -and $m.title.StartsWith($base.title + '-')) { return (Get-Nice $m.title.Substring($base.title.Length + 1)) }
     Get-Nice $m.title
 }

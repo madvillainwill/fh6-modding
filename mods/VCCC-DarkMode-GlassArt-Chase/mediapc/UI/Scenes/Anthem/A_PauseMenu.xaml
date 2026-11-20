@@ -76,7 +76,7 @@
             <DataTemplate x:Key="H_Template_WorldMapTile">
                 <Grid>
                     <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
-                    <Grid Style="{StaticResource VCCC_Style_Art_TileDim}"> <!-- VCCC GlassArt: picture over the glass -->
+                    <Grid Style="{StaticResource VCCC_Style_Art_TileDim}" IsHitTestVisible="False"> <!-- VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile) -->
                         <FZMaterial x:Name="MapCaptureMaterial">
                             <FZMaterial.Style>
                                 <Style TargetType="FZMaterial">
@@ -208,7 +208,7 @@
             <DataTemplate x:Key="H_Template_SocialTile">
                 <Grid>
                     <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
-                    <Grid Style="{StaticResource VCCC_Style_Art_TileDim}"> <!-- VCCC GlassArt: picture over the glass -->
+                    <Grid Style="{StaticResource VCCC_Style_Art_TileDim}" IsHitTestVisible="False"> <!-- VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile) -->
                         <FZMaterial Style="{StaticResource A_Style_SocialTile_Background}" />
                     </Grid>
                     <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
@@ -283,7 +283,7 @@
             <DataTemplate x:Key="H_Template_FestivalPassTile">
                 <Grid>
                     <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
-                    <Grid Style="{StaticResource VCCC_Style_Art_TileDim}"> <!-- VCCC GlassArt: picture over the glass -->
+                    <Grid Style="{StaticResource VCCC_Style_Art_TileDim}" IsHitTestVisible="False"> <!-- VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile) -->
                         <FZMaterial Style="{StaticResource H_Style_Tile_Background}" />
                         <FZMaterial Style="{StaticResource A_Style_ImageTile_LockBackground}" />
                     </Grid>
@@ -334,7 +334,7 @@
            <DataTemplate x:Key="H_Template_SyncAndExitTile">
                 <Grid>
                     <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
-                    <Grid Style="{StaticResource VCCC_Style_Art_TileDim}"> <!-- VCCC GlassArt: picture over the glass -->
+                    <Grid Style="{StaticResource VCCC_Style_Art_TileDim}" IsHitTestVisible="False"> <!-- VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile) -->
                         <FZMaterial
                             Style="{StaticResource H_Style_Tile_Background}" />
                     </Grid>
