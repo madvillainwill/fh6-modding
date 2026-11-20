@@ -717,7 +717,7 @@ function Get-LoadingSlots {
 }
 function Get-LoadingThemes {
     # Ready = rendered (work\themes\<name>\out) or already sitting in its slot. Sorted by slot,
-    # the slot's original theme before the second-wave one.
+    # the slot's original theme before the extra one sharing it.
     $dir = Join-Path $repoRoot 'tools\storyboards'
     $slots = Get-LoadingSlots
     $list = @(Get-ChildItem -LiteralPath $dir -Filter *.json -ErrorAction SilentlyContinue | ForEach-Object {
