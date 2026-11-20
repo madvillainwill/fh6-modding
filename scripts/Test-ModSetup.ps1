@@ -103,7 +103,8 @@ foreach ($x in $replaced) { if (-not (Test-Path -LiteralPath (Join-Path $vanilla
 Write-Host "  $($replaced.Count) replaced file(s) checked"
 
 Head '4. Loose XAML/XML in the game''s mediapc'
-$xmls = @(Get-ChildItem -LiteralPath $mp -Recurse -File -Include *.xaml, *.xml -ErrorAction SilentlyContinue)
+# not -Include: Windows PowerShell 5.1 ignores it with -LiteralPath and hands back every file (GBs of zips and videos)
+$xmls = @(Get-ChildItem -LiteralPath $mp -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.xaml', '.xml' })
 $okX = @($xmls | Where-Object { Test-XmlFile $_.FullName }).Count
 Write-Host "  $okX of $($xmls.Count) parse"
 
@@ -149,7 +150,7 @@ else {
 
 Head '8. Mod folders (installed or not)'
 foreach ($m in Get-ChildItem (Join-Path $root 'mods') -Directory) {
-    $mx = @(Get-ChildItem -LiteralPath $m.FullName -Recurse -File -Include *.xaml, *.xml)
+    $mx = @(Get-ChildItem -LiteralPath $m.FullName -Recurse -File | Where-Object { $_.Extension -in '.xaml', '.xml' })
     $okM = @($mx | Where-Object { Test-XmlFile $_.FullName }).Count
     if ($mx) { Write-Host ("  {0}: {1} of {2} XAML/XML parse" -f $m.Name, $okM, $mx.Count) }
     if (Test-OwnZipLoader $m.FullName) { Write-Host ("  {0}: zips mounted by its own loader, not layout-checked" -f $m.Name) } else { Test-Zips @(Get-ChildItem -LiteralPath $m.FullName -Recurse -File -Filter *.zip) }
