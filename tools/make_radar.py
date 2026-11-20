@@ -1,24 +1,21 @@
-"""Proximity radar: docked beside the minimap and restyled to match the GPS. Its own loose files in VCCC-DarkMode.
+"""Proximity radar as a compass in the minimap's bottom-left, restyled to match the GPS. Its own loose files in VCCC-DarkMode.
 
-- Position: the game's "Proximity Radar Position" setting RightBottom (the default) now means "left column, beside the
-  bottom of the map" (A_Hud.xaml: RightBottom -> Left + a margin). The other settings (centre left/right/top/bottom,
-  right top) behave as stock, so the game menu still offers an out.
-  The game also offsets the radar by code (LocationX/Y on the radar items). For RightBottom that offset is relative to
-  the corner it is aligned to, so if the radar lands a bit off, change --left / --bottom; nothing else depends on it.
-- Look (Controls/HUDProximityBlindspotControl.xaml): the round grey disc becomes a square of dark glass with the
-  GPS's sharp white corner brackets, faint range rings and a crosshair, and a small skewed RADAR chip like the GPS tag.
-  The panel is always drawn while the game shows the radar (no fade with RadarBackgroundOpacity).
+- Position: the game's "Proximity Radar Position" setting RightBottom (the default) docks the radar left-anchored inside
+  the minimap's bottom-left corner (A_Hud.xaml: RightBottom -> Left + a margin). The other settings (centre
+  left/right/top/bottom, right top) behave as stock, so the game menu still offers an out.
+  The game also offsets the radar by code (LocationX/Y on the radar items), relative to the corner it's aligned to,
+  so if the radar lands a bit off, change --right / --bottom; nothing else depends on it.
+- Look (Controls/HUDProximityBlindspotControl.xaml): a dark glass disc with bezel ticks and a ring (a car inside the
+  ring is in range), no sweep. The panel is always drawn while the game shows the radar (no fade with
+  RadarBackgroundOpacity). The minimap puts its orbiting N just outside the ring (make_minimap_43 reads RING_* here).
 - Colours (Global_Theme_Default.xaml), monochrome: you and friends white, opponents silver, traffic steel grey. The
   blindspot zones warn white when a car is close and red when it's really close. Per-car colour by distance isn't
   possible: radar cars only carry a position, and the UI's converters can't do arithmetic.
-- Measured in game (2026-11-17, twice): for RightBottom the game shifts the radar ~347 units left and ~7 up. Dock
-  930 / 107 puts it right of the map, left edge lined up with the house banner text (~583), top just under the banner
-  (~300; the banner's bottom is at 330). 696 / 7 was inside the map's bottom-right corner.
 
 Run after tools/make_hud_layout.py (both edit A_Hud.xaml), before tools/make_darkmode_dim.ps1 and
 tools/make_darkmode_silver.py and make_darkmode_neon.py call apply() again on their own copies. Safe to rerun.
 
-python -I tools/make_radar.py [--left 1051] [--bottom 40]   (dock = wanted spot + 1.35 x the game's offset)
+python -I tools/make_radar.py [--right N] [--bottom N]   (the defaults land the ring at RING_LEFT / RING_BOTTOM)
 """
 import argparse
 import os
@@ -35,16 +32,12 @@ DARKMODE = os.path.join(ROOT, 'mods', 'VCCC-DarkMode')
 BLIND = 'Controls/HUDProximityBlindspotControl.xaml'
 PINK = 'FF2BD6'
 MARK = 'VCCC radar'
-# Dock above the speedo (1.5x, bottom right; tools/make_hud_layout.py --speedo-scale). Measured: the game draws the
-# RightBottom radar ~347 units left of its grid and ~12 up, both times SCALE; scaled from the grid's bottom-right corner
-# the radar's right edge lands 587 left of the grid's right edge. Speedo 288 x 1.5 = 432 wide / tall, centre 221 from
-# the right edge -> radar right edge 64 from the edge: margin -523. Bottom: speedo top ~427 + 10 gap - 20 -> 417.
-# Compass in the navi screen (user 2026-11-17): RightBottom now docks the radar LEFT-anchored inside the minimap's
-# bottom-left corner. Measured earlier with left anchoring: the game draws the radar ~342 units left of its dock and a
-# few units up (both x scale), so the dock sits 342 x SCALE to the right of where the ring should land.
+# Compass in the navi screen: RightBottom docks the radar LEFT-anchored inside the minimap's bottom-left corner.
+# Measured with left anchoring: the game draws the radar ~342 units left of its dock and a few units up (both x
+# scale), so the dock sits 342 x SCALE to the right of where the ring should land. Thanks, Forza.
 RING_LEFT, RING_BOTTOM = 21, 23   # where the ring should land: 10 inside the map frame (map block at 7, 7)
-SCALE = 1.08   # ring 186 x 1.08 = ~201 units (0.9 + 20%, 2026-11-19)
-FADE = 0.8     # panel 20% more see-through than it was (disc 8C, ring B3, ticks D9 / 73)
+SCALE = 1.08   # ring 186 x 1.08 = ~201 units
+FADE = 0.8     # the whole panel a bit see-through (disc 8C, ring B3, ticks D9 / 73 before the fade)
 
 
 def _a(alpha, rgb='FFFFFF'):
@@ -59,7 +52,7 @@ THEME = {
     'A_Color_RadarCarType_Opponent': 'FFA3AAB3',
     'A_Color_RadarCarType_Traffic': 'FF5A6068',
     'A_Color_RadarCarCloseness_Close': 'B3FFFFFF',          # close: soft white
-    'A_Color_RadarCarCloseness_ReallyClose': 'FFFF2A2A',    # really close: red (user, 2026-11-17)
+    'A_Color_RadarCarCloseness_ReallyClose': 'FFFF2A2A',    # really close: red
 }
 
 
