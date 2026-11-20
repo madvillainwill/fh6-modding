@@ -57,7 +57,7 @@ FRIEND_COLOUR = 'r="201" g="166" b="255" a="255"'    # friends (and friends in y
 CONVOY_COLOUR = 'r="163" g="170" b="179" a="255"'    # in your convoy but not a friend: silver
 OTHER_ARROW = 0.15     # everyone else: small arrows (were grey dots), smaller than friends
 YOU_COLOUR = 'r="155" g="77" b="255" a="185"'      # you: see-through purple (the sprite keeps its black edge)
-OTHER_COLOUR = 'r="18" g="18" b="22" a="170"'      # everyone else: see-through, almost black
+OTHER_COLOUR = 'r="205" g="208" b="213" a="220"'   # everyone else: light grey, so they show on a dark or zoomed-out map (estates); near-black vanished there
 YOU_SIZE = 0.6         # your arrow (and friends' arrows, 75% of it) smaller: user found it way too big
 GLASS = '#D8000000'    # map glass 10% more see-through than 41's #F0 (user 2026-11-17)
 OTHER_DOT = 0.19       # other players' grey dot vs the stock dot (was 0.25)
@@ -660,7 +660,7 @@ def vehicles(t):
     grey = '<Resource Key="vccc_col_grey" r="205" g="208" b="213" a="255" />'
     if t.count(grey) != 1:
         raise SystemExit('grey colour resource not found')
-    t = t.replace(grey, f'<Resource Key="vccc_col_grey" {OTHER_COLOUR} /> <!-- VCCC 43: everyone else almost black -->')
+    t = t.replace(grey, f'<Resource Key="vccc_col_grey" {OTHER_COLOUR} /> <!-- VCCC 43: everyone else light grey -->')
     # friends light purple, convoy members who aren't friends silver (user 2026-11-17); everyone else stays near-black
     old = '<Resource Key="vccc_col_pink" r="255" g="255" b="255" a="255" />'
     if t.count(old) != 1:
