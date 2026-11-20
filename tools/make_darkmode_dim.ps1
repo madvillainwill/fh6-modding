@@ -9,9 +9,8 @@
   own title) stay hidden.
 
   The layer is a plain coloured roundtangle, the same kind of material as DarkMode's
-  glass tiles. No Saturation or any other effect on texture-less materials: the first
-  DarkMode-Mono did exactly that and Options crashed while it was installed. Once was
-  enough.
+  glass tiles. No Saturation or any other effect on texture-less materials: an early
+  DarkMode-Mono tried exactly that and Options crashed. Lesson learned.
 
   -Dim / -DimFocused set the layer's black opacity (0-255), normally and on the selected
   tile. The selected tile only gets a little lighter, so its white text stays readable

@@ -3,8 +3,7 @@
   Minimap build 10, cut from build 09 (builds\minimap\UI_09_steady.zip and
   UI_09n_steady_northup.zip):
     - map 25% taller and 10% narrower: 680x410 -> 612x512. The "s" fallback (612x410)
-      keeps the old height, because heights above 380 crashed the old build. 410 has
-      been fine; 512 is new ground.
+      keeps 410 in case 512 is too tall (an earlier build crashed above 380).
     - your arrow at half size (TransformScale 33 -> 16.5)
     - other players white, friends/convoy purple, both with a black border. The dots are
       single-colour atlas icons with no outline of their own, so the border is a slightly

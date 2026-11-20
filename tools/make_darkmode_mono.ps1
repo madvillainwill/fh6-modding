@@ -9,8 +9,8 @@
   (H_Style_Tile_Background and friends) and A_PauseMenu.xaml, and DarkMode already
   overrides both, so this has to be a DarkMode variant.
 
-  This is v2 (textured tiles only) and it's untested in game; the mod is retired.
-  If you bring it back, rerun this whenever VCCC-DarkMode changes:
+  Untested in game and the mod is retired. If you bring it back, rerun this whenever
+  VCCC-DarkMode changes:
     powershell -File tools\make_darkmode_mono.ps1
 #>
 $ErrorActionPreference = 'Stop'
@@ -33,10 +33,10 @@ $kit = 'mediapc\UI\Resources\Anthem\Global_KitParts.xaml'
 $t = Read-GameText (Join-Path $src $kit)
 # Only the materials that actually show a picture: the tile background (tile art and the
 # hazard-stripe fallback; tile videos bind to its Saturation too) and the locked-tile art.
-# v1 also greyed the texture-less ones (carousel tile, H_Style_Tile_Background_NoTexture,
-# H_Template_TileishButton, the plain list button the game's code uses), and the game crashed
-# opening Options from the start screen (2026-11-15). The game itself only ever desaturates
-# textured materials, so v2 sticks to those.
+# Greying the texture-less ones too (carousel tile, H_Style_Tile_Background_NoTexture,
+# H_Template_TileishButton, the plain list button the game's code uses) crashes the game
+# opening Options from the start screen. The game itself only ever desaturates textured
+# materials, so we stick to those.
 foreach ($key in 'H_Style_Tile_Background', 'A_Style_ImageTile_LockBackground') {
     $t = Edit-Regex $t ('(?s)(x:Key="' + $key + '"(?:(?!x:Key=).)*?\{Roundtangle CornerRadius=8)\}') '$1, Saturation=0}'
 }

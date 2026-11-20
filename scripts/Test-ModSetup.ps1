@@ -127,9 +127,8 @@ $stray = @(Get-ChildItem -LiteralPath $mp -Recurse -File -ErrorAction SilentlyCo
 if ($stray) {
     $stray | Group-Object { Split-Path (Get-RelativePath $game $_.FullName) -Parent } | ForEach-Object { Warn ("{0}: {1} file(s) not from any install record" -f $_.Name, $_.Count) }
 } else { Write-Host '  none' }
-# Two strays nobody has claimed: media\mediapc (a copy of mediapc one folder too deep, appeared
-# 2026-11-14) and mediapc.rar (an older, bigger mediapc backup from September). Flagged, never
-# deleted, until whoever made them speaks up.
+# Two strays I never made: media\mediapc (a copy of mediapc one folder too deep) and mediapc.rar
+# (an older, bigger mediapc backup). Flagged, never deleted, until whoever made them owns up.
 foreach ($odd in 'media\mediapc', 'mediapc.rar') { if (Test-Path -LiteralPath (Join-Path $game $odd)) { Warn "$odd exists (not from Deploy-Mod; see the vibecheck notes)" } }
 
 Head '7b. Files outside mediapc the game doesn''t ship and no mod owns'

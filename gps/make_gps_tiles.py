@@ -5,7 +5,7 @@
 What it does, per season (Autumn, Spring, Summer, Winter):
   1. Decodes level 3 of media/ui/textures/data_bound/Map_Brio_<Season>.zip: 8 x 8 entries '3-<row>-<col>.swatchbin',
      each a 1024^2 BC1 texture (140-byte 'burG' header), row 0 = north edge. 8192^2 texels for the whole map.
-  2. Upscales it 2x the way the minimap study picked (work/mapart/compare.py recipe "b"): a light denoise to hide BC1
+  2. Upscales it 2x with the recipe I picked when comparing map art (work/mapart/compare.py, "b"): a light denoise to hide BC1
      block noise, lanczos, then an unsharp mask on brightness only. Each 1024 tile is filtered with a 32-texel margin
      taken from its neighbours, so there are no seams. The 2x is edge-aligned (corners map to corners), so the world
      formula below holds at every level.

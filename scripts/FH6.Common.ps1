@@ -356,7 +356,7 @@ function Get-PackageFiles {
     # Anything else in the game folder isn't the game's: an old hand install, a log, a mod leftover.
     # That's how FastStartup's version.dll once got "backed up" as an original and came straight
     # back on every uninstall. $null when there's no layout we can read (a Steam install, the dummy
-    # test folders): then every file that's already there counts as the game's, like before.
+    # test folders): then every file that's already there counts as the game's.
     param($Config)
     if ($script:PackageFilesFor -ne $Config.GamePath) {
         $script:PackageFilesFor = $Config.GamePath
