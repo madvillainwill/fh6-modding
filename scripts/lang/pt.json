@@ -75,6 +75,7 @@
   "tag_retired": "descontinuado",
   "retired_hint": "não é mais oferecido: escolha para removê-lo (originais restaurados)",
   "retired_hint_variant": "não é mais oferecido: escolha para removê-lo (originais restaurados); ou escolha {0} ou outra versão dele para trocar",
+  "retired_steps_aside": "{0} foi descontinuado e {1} agora traz os arquivos dele, então {0} sai primeiro (originais restaurados).",
   "alt_hint": "alternativa a {0} (instalado): escolha para trocar",
   "n_updated": "{0} arquivo(s) alterado(s) no mod desde que você o instalou",
   "n_undone": "{0} arquivo(s) revertido(s) por um reparo ou atualização do jogo",

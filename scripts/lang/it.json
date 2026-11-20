@@ -75,6 +75,7 @@
   "tag_retired": "ritirata",
   "retired_hint": "non più offerta: sceglila per rimuoverla (originali ripristinati)",
   "retired_hint_variant": "non più offerta: sceglila per rimuoverla (originali ripristinati); oppure scegli {0} o un'altra sua versione per cambiare",
+  "retired_steps_aside": "{0} è ritirata e ora {1} include i suoi file, quindi {0} viene rimossa prima (originali ripristinati).",
   "alt_hint": "alternativa a {0} (installata): sceglila per cambiare",
   "n_updated": "{0} file cambiati nella mod da quando l'hai installata",
   "n_undone": "{0} file riportati all'originale da una riparazione o un aggiornamento del gioco",

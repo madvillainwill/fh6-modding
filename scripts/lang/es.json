@@ -75,6 +75,7 @@
   "tag_retired": "retirado",
   "retired_hint": "ya no se ofrece: elígelo para quitarlo (se restauran los originales)",
   "retired_hint_variant": "ya no se ofrece: elígelo para quitarlo (se restauran los originales); o elige {0} u otra versión suya para cambiar",
+  "retired_steps_aside": "{0} está retirado y {1} ya trae sus archivos, así que primero se quita {0} (se restauran los originales).",
   "alt_hint": "alternativa a {0} (instalado): elígelo para cambiar",
   "n_updated": "{0} archivo(s) cambiado(s) en el mod desde que lo instalaste",
   "n_undone": "{0} archivo(s) revertido(s) por una reparación o actualización del juego",

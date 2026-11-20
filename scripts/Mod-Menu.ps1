@@ -117,6 +117,7 @@ $English = @{
     tag_retired          = 'retired'
     retired_hint         = 'no longer offered: pick it to remove it (originals restored)'
     retired_hint_variant = 'no longer offered: pick it to remove it (originals restored); or pick {0} or another version of it to switch'
+    retired_steps_aside  = '{0} is retired and {1} now ships its files, so {0} comes off first (originals restored).'
     alt_hint             = 'alternative to {0} (installed): pick it to switch'
     n_updated            = '{0} file(s) changed in the mod since you installed it'
     n_undone             = '{0} file(s) undone by a game repair or update'
@@ -326,6 +327,7 @@ function Install-One($mod, [switch]$Yes) {
     Write-Host ''
     Write-Host (L 'hdr_install' $mod.Title) -ForegroundColor Cyan
     $blockers = @(Get-Blockers $mod '')
+    if ($blockers) { $blockers = @(Resolve-RetiredBlockers $mod $blockers '' -Yes:$Yes) }
     if ($blockers) { Show-Blockers $mod $blockers; return }
     if ($mod.HasDll) {
         Write-Host (L 'dll_warn') -ForegroundColor Yellow
@@ -347,6 +349,7 @@ function Reinstall-One($mod, [switch]$Yes) {
     Write-Host ''
     # a new build can add a file another installed mod owns; say so plainly, the menu never uses -Force
     $blockers = @(Get-Blockers $mod '')
+    if ($blockers) { $blockers = @(Resolve-RetiredBlockers $mod $blockers '' -Yes:$Yes) }
     if ($blockers) { Write-Host (L 'hdr_reinstall' $mod.Title) -ForegroundColor Cyan; Show-Blockers $mod $blockers; return }
     if ($mod.UpdateOnly) {
         Write-Host (L 'hdr_update' $mod.Title) -ForegroundColor Cyan
@@ -399,6 +402,27 @@ function Show-Blockers($mod, $blockers) {
     else { Write-Host (L 'blockers_fix' ($owners -join ', ')) -ForegroundColor Yellow }
 }
 
+function Test-Retired([string]$Name) {
+    $meta = Join-Path (Join-Path $ModsPath $Name) 'mod.json'
+    if (-not (Test-Path -LiteralPath $meta)) { return $false }
+    try { [bool](Get-Content -LiteralPath $meta -Raw | ConvertFrom-Json).retired } catch { $false }
+}
+
+function Resolve-RetiredBlockers($mod, $blockers, [string]$ignore, [switch]$Yes) {
+    # A retired mod still sitting on files the new build ships (Car Arrow's arrow went into the
+    # Minimap) just steps aside, it's out of the installer anyway. Only when everything in the way
+    # is retired: a live mod in the way is a real conflict and nothing gets touched.
+    $owners = @($blockers | Select-Object -ExpandProperty Owner | Sort-Object -Unique)
+    if (-not $owners.Count -or @($owners | Where-Object { -not (Test-Retired $_) }).Count) { return $blockers }
+    foreach ($o in $owners) {
+        Write-Host (L 'retired_steps_aside' (Get-Title $o) $mod.Title) -ForegroundColor Cyan
+        if (-not $Yes -and -not (Confirm-YesNo (L 'ask_remove' (Get-Title $o)))) { Write-Host (L 'skipped'); return $blockers }
+        # Write-Host, not output: anything this function outputs counts as a leftover blocker
+        & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $o @cfgArgs | ForEach-Object { Write-Host "  $_" }
+    }
+    @(Get-Blockers $mod $ignore)
+}
+
 function Switch-One($from, $to, [switch]$Yes) {
     Write-Host ''
     Write-Host (L 'hdr_switch' $from.Title $to.Title) -ForegroundColor Cyan
@@ -407,6 +431,7 @@ function Switch-One($from, $to, [switch]$Yes) {
     # leaves you with neither version. Overlaps with other installed mods first, then the rest
     # (nothing to deploy, Xbox package files, zips without the game's layout).
     $blockers = @(Get-Blockers $to $from.Name)
+    if ($blockers) { $blockers = @(Resolve-RetiredBlockers $to $blockers $from.Name -Yes:$Yes) }
     if ($blockers) { Show-Blockers $to $blockers; return }
     Update-LoadingTips $to
     Update-NowPlaying $to

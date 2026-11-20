@@ -75,6 +75,7 @@
   "tag_retired": "wycofany",
   "retired_hint": "już nieoferowany: wybierz, żeby go usunąć (oryginały wrócą)",
   "retired_hint_variant": "już nieoferowany: wybierz, żeby go usunąć (oryginały wrócą); albo wybierz {0} lub inną jego wersję, żeby przełączyć",
+  "retired_steps_aside": "{0} jest wycofany, a {1} ma teraz jego pliki, więc najpierw usuwam {0} (oryginały wrócą).",
   "alt_hint": "alternatywa dla {0} (zainstalowany): wybierz, żeby przełączyć",
   "n_updated": "plików zmienionych w modzie od instalacji: {0}",
   "n_undone": "plików cofniętych przez naprawę lub aktualizację gry: {0}",

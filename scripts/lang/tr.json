@@ -75,6 +75,7 @@
   "tag_retired": "kullanımdan kalktı",
   "retired_hint": "artık sunulmuyor: kaldırmak için seç (orijinaller geri gelir)",
   "retired_hint_variant": "artık sunulmuyor: kaldırmak için seç (orijinaller geri gelir); ya da geçmek için {0} veya başka bir sürümünü seç",
+  "retired_steps_aside": "{0} kullanımdan kalktı ve dosyaları artık {1} içinde geliyor, bu yüzden önce {0} kaldırılıyor (orijinaller geri gelir).",
   "alt_hint": "{0} alternatifi (kurulu olan): geçmek için seç",
   "n_updated": "kurduğundan beri modda {0} dosya değişti",
   "n_undone": "oyun onarımı ya da güncellemesi {0} dosyayı geri aldı",

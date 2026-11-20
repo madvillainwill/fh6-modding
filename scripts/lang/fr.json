@@ -75,6 +75,7 @@
   "tag_retired": "abandonné",
   "retired_hint": "plus proposé : choisis-le pour le retirer (originaux restaurés)",
   "retired_hint_variant": "plus proposé : choisis-le pour le retirer (originaux restaurés) ; ou choisis {0} ou une autre de ses versions pour basculer",
+  "retired_steps_aside": "{0} est abandonné et {1} contient maintenant ses fichiers, donc {0} est retiré d'abord (originaux restaurés).",
   "alt_hint": "alternative à {0} (installé) : choisis-le pour basculer",
   "n_updated": "{0} fichier(s) modifié(s) dans le mod depuis ton installation",
   "n_undone": "{0} fichier(s) remis à l'état d'origine par une réparation ou une mise à jour du jeu",

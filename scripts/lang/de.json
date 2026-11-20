@@ -75,6 +75,7 @@
   "tag_retired": "ausgemustert",
   "retired_hint": "nicht mehr im Angebot: wählen, um sie zu entfernen (Originale zurück)",
   "retired_hint_variant": "nicht mehr im Angebot: wählen, um sie zu entfernen (Originale zurück); oder {0} bzw. eine andere Version davon wählen, um zu wechseln",
+  "retired_steps_aside": "{0} ist ausgemustert und {1} bringt jetzt dessen Dateien mit, darum kommt {0} zuerst runter (Originale zurück).",
   "alt_hint": "Alternative zu {0} (installiert): wählen, um zu wechseln",
   "n_updated": "{0} Datei(en) in der Mod geändert, seit du sie installiert hast",
   "n_undone": "{0} Datei(en) von einer Reparatur oder einem Update des Spiels zurückgesetzt",
