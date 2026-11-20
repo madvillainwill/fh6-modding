@@ -55,9 +55,9 @@ FRIEND_GROW = 1.25     # friends 25% bigger
 AI_ARROW = 0.5         # drivatars: half the stock size (they drew about twice the route line's width)
 FRIEND_COLOUR = 'r="201" g="166" b="255" a="255"'    # friends (and friends in your convoy): light purple
 CONVOY_COLOUR = 'r="163" g="170" b="179" a="255"'    # in your convoy but not a friend: silver
-OTHER_ARROW = 0.15     # everyone else: small arrows (were grey dots), smaller than friends
+OTHER_ARROW = 0.18     # everyone else: arrows a bit under friends' size (0.15 was too hard to spot)
 YOU_COLOUR = 'r="155" g="77" b="255" a="185"'      # you: see-through purple (the sprite keeps its black edge)
-OTHER_COLOUR = 'r="205" g="208" b="213" a="220"'   # everyone else: light grey, so they show on a dark or zoomed-out map (estates); near-black vanished there
+OTHER_COLOUR = 'r="155" g="77" b="255" a="255"'    # everyone else: the purple gradient arrow (your arrow's purple, solid); near-black and grey were near invisible
 YOU_SIZE = 0.6         # your arrow (and friends' arrows, 75% of it) smaller: user found it way too big
 GLASS = '#D8000000'    # map glass 10% more see-through than 41's #F0 (user 2026-11-17)
 OTHER_DOT = 0.19       # other players' grey dot vs the stock dot (was 0.25)
@@ -660,7 +660,7 @@ def vehicles(t):
     grey = '<Resource Key="vccc_col_grey" r="205" g="208" b="213" a="255" />'
     if t.count(grey) != 1:
         raise SystemExit('grey colour resource not found')
-    t = t.replace(grey, f'<Resource Key="vccc_col_grey" {OTHER_COLOUR} /> <!-- VCCC 43: everyone else light grey -->')
+    t = t.replace(grey, f'<Resource Key="vccc_col_grey" {OTHER_COLOUR} /> <!-- VCCC 43: everyone else purple -->')
     # friends light purple, convoy members who aren't friends silver (user 2026-11-17); everyone else stays near-black
     old = '<Resource Key="vccc_col_pink" r="255" g="255" b="255" a="255" />'
     if t.count(old) != 1:
@@ -687,20 +687,8 @@ def vehicles(t):
                  '                </OrFilter>\n'
                  '            </Value>\n'
                  '        </Resource>') + t[j:]
-    # other players in estates too: the stock list only draws a fixed set of game states and an estate isn't one of
-    # them, so this adds "any state that isn't a special mode". The popping seen with it on 11-17 hit your own arrow as
-    # well, which this filter can't touch, so that was the estate's own camera, not this.
-    s0 = t.index('<Group name="vehicle_player_remote_plain">')
-    s1 = t.index('</Group>', s0)
-    seg = t[s0:s1]
-    anchor = '                <Filter tag="game_state" value="multiplayer_building" />' + chr(10)
-    if seg.count(anchor) != 1:
-        raise SystemExit('remote players filter layout changed')
-    special = ['hide_seek', 'race_encounter', 'flag_rush', 'infected', 'king', 'team_flag_rush', 'team_infected', 'team_king', 'team_race']
-    seg = seg.replace(anchor, anchor + '                <!-- VCCC 43: any other state (estates...) that is not a special mode -->' + chr(10)
-                      + '                <AndFilter>' + chr(10) + ''.join(f'                    <NotFilter tag="game_state" value="{g}" />' + chr(10) for g in special)
-                      + '                </AndFilter>' + chr(10))
-    t = t[:s0] + seg + t[s1:]
+    # no extra estate rule: "any state that isn't a special mode" made players pop in and out in free roam too
+    # (11-17 and again 11-19); the stock list is what ran clean all Tuesday night
     # drivatars (white AI arrows) about the route line's width like everyone else
     g0 = t.index('<Group name="vehicle_festival_ai_local">')
     g1 = t.index('</Group>', g0)
