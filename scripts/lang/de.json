@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "Elf Ladevideos mit Themen aus den eigenen Aufnahmen des Clubs, dazu Tipps; das Thema wählst du im Installer-Fenster (T im Textmenü).",
     "VCCC-MenuMusic-Phonk": "vibecheck Drift-Phonk im Startmenü (Eigenproduktion; das Spiel blendet ihn bei Weiter aus).",
     "VCCC-MenuMusic-Trance": "vibecheck Synth-Trance-Theme im Startmenü (Eigenproduktion; blendet bei Weiter aus).",
-    "VCCC-Minimap": "ViBELiNK-GPS-Minimap auf dunklem Glas: naher Zoom, du in Weiß, Freunde in Hellviolett, fremde Konvoi-Fahrer in Silber, alle anderen kleine schwarze Pfeile; Chat in der Karte.",
+    "VCCC-Minimap": "ViBELiNK-GPS-Minimap auf dunklem Glas: naher Zoom, du in Weiß, Freunde in Hellviolett, fremde Konvoi-Fahrer in Silber, alle anderen kleine graue Pfeile; Chat in der Karte.",
     "VCCC-Minimap-NorthUp": "Dieselbe Minimap, Norden fest oben.",
     "VCCC-NameTags": "Schlichte weiße Namen über den Autos, keine Balken oder Kästen; weit entfernte Spieler bekommen kleine Zeiger, violett für Freunde und deinen Konvoi.",
     "VCCC-SkillHUD": "Die Skill-Kette sitzt links im Feed-Stil: bleibt an einer Stelle und blendet über.",
@@ -205,5 +205,8 @@
   "gui_preview_click": "Klick auf den Namen für ein großes Bild.",
   "gui_success": "ERFOLG!",
   "gui_check_log": "LOG PRÜFEN",
-  "gui_launch": "Schließ dieses Fenster und starte Forza!"
+  "gui_launch": "Schließ dieses Fenster und starte Forza!",
+  "bake_failed": "{0} konnte nicht angewendet werden: {1}",
+  "python_missing": "Python wurde nicht gefunden, daher wurde {0} nicht angewendet.",
+  "set_pending": "Gespeichert. Forza läuft, also kommt es rein, wenn du das Spiel schließt und Fix drückst."
 }

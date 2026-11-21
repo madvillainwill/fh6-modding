@@ -62,6 +62,11 @@ def anim(prop, frames):
 
 def extras(t):
     if MARK in t:
+        # already patched: the cheers/sparks are baked in, so new LINES or SPARKS only land on a fresh stock copy
+        stale = [x for x in LINES if 'Text="' + x.replace("'", '&apos;') + '"' not in t]
+        if stale or t.count('VCCC_Style_ScoreSpark') < len(SPARKS):
+            print('warning: cheers/sparks are already in this file and differ from LINES/SPARKS; they were NOT updated '
+                  '(start from the stock HUDSkillControl.xaml to change them)')
         return t, 0
     period = len(LINES) * LINE_SECS
     styles = f'            {MARK}\n'

@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "Kulübün kendi çekimlerinden on bir temalı yükleme videosu ve ipuçları; temayı yükleyici penceresinden seç (metin menüsünde T).",
     "VCCC-MenuMusic-Phonk": "Başlangıç menüsünde vibecheck drift phonk (özgün; Devam'a basınca oyun onu yavaşça kısıp kapatır).",
     "VCCC-MenuMusic-Trance": "Başlangıç menüsünde vibecheck synth-trance teması (özgün; Devam'da kısılır).",
-    "VCCC-Minimap": "Koyu cam üzerinde ViBELiNK GPS mini harita: yakın zum, sen beyaz, arkadaşların açık mor, konvoydaki yabancılar gümüş, diğerleri küçük siyah oklar; sohbet haritanın içinde.",
+    "VCCC-Minimap": "Koyu cam üzerinde ViBELiNK GPS mini harita: yakın zum, sen beyaz, arkadaşların açık mor, konvoydaki yabancılar gümüş, diğerleri küçük gri oklar; sohbet haritanın içinde.",
     "VCCC-Minimap-NorthUp": "Aynı mini harita, kuzey hep yukarıda.",
     "VCCC-NameTags": "Araçların üzerinde sade beyaz isimler, çubuk ya da kutu yok; uzaktaki oyunculara küçük işaretler, arkadaşlar ve konvoyun için mor.",
     "VCCC-SkillHUD": "Beceri zinciri sola, akış tarzında: yerinde durur ve yumuşak geçişle değişir.",
@@ -205,5 +205,8 @@
   "gui_preview_click": "Büyük görmek için adına tıkla.",
   "gui_success": "BAŞARILI!",
   "gui_check_log": "GÜNLÜĞE BAK",
-  "gui_launch": "Bu pencereyi kapat ve Forza'yı başlat!"
+  "gui_launch": "Bu pencereyi kapat ve Forza'yı başlat!",
+  "bake_failed": "{0} uygulanamadı: {1}",
+  "python_missing": "Python bulunamadı, bu yüzden {0} uygulanmadı.",
+  "set_pending": "Kaydedildi. Forza açık; oyunu kapatıp Fix'e basınca uygulanacak."
 }

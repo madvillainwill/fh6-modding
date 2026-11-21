@@ -236,28 +236,23 @@
             <Setter Property="Width" Value="70"/>
             <Setter Property="Height" Value="70"/>
             <Setter Property="Margin" Value="0,-35"/>
-            <Setter Property="Visibility" Value="Collapsed"/>
+            <Setter Property="Visibility" Value="Collapsed"/> <!-- text-only banner: the header icon never shows -->
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsNetworkIssue}" Value="True">
                     <Setter Property="ImageSource" Value="/ForzaUI;component/Textures/Anthem/Icons/NotificationPopup/Notification_Alert.png" />
-                    <Setter Property="Visibility" Value="Visible"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsSyncIssue}" Value="True">
                     <Setter Property="ImageSource" Value="/ForzaUI;component/Textures/Anthem/Icons/NotificationPopup/Sync.png" />
-                    <Setter Property="Visibility" Value="Visible"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsSyncing}" Value="True">
                     <Setter Property="ImageSource" Value="/ForzaUI;component/Textures/Anthem/Icons/NotificationPopup/Sync.png" />
-                    <Setter Property="Visibility" Value="Visible"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsConvoy}" Value="True">
                     <Setter Property="ImageSource" Value="/ForzaUI;component/Textures/Anthem/Icons/NotificationPopup/Convoy.png" />
                     <Setter Property="Margin" Value="5,-44,0,-26"/>
-                    <Setter Property="Visibility" Value="Visible"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsSeasonal}" Value="True">
                     <Setter Property="ImageSource" Value="{Binding Season, Converter={StaticResource A_MappingConverter_FZMaterial_Icon_SeasonEnumToNotificationIcon}}" />
-                    <Setter Property="Visibility" Value="Visible"/>
                 </DataTrigger>
                 <MultiDataTrigger>
                     <MultiDataTrigger.Conditions>

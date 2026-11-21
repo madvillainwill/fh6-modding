@@ -79,6 +79,8 @@ def main():
         a.skill_top = None
 
     def hud(t):
+        if 'x:Name="VCCC_EventScore"' in t:   # the installer's 'Top left' event score is baked in: undo it first
+            raise SystemExit('event score is baked in (top left): run  python -I tools/set_event_score.py <mod folder> game  first, then reinstall to bake it again')
         if MARK in t:
             t = re.sub(r'\n[ \t]*<!-- VCCC layout: player list.*?-->\n[ \t]*<local:HUDMiniLeaderboardControl [^\n]*?(?:/>|>.*?</local:HUDMiniLeaderboardControl>)', '', t, flags=re.S)
             t = t.replace('                <StackPanel>\n                    <local:HUDEliminatorCarGradeControl HUDData.Type="HUDStatusEliminatorCarGrade" />\n                </StackPanel>',
@@ -130,6 +132,17 @@ def main():
                            lambda m, el=el: el, t, flags=re.S)
             if n != 1:
                 raise SystemExit(f'{tag}: found {n}')
+        # the minor one sits in the stock bottom StackPanel, where a top margin is just empty space above it: lift it out
+        # to sit next to the major one (the empty Grid it leaves keeps the event-score anchor)
+        mm = re.search(r'\n[ \t]*(<local:HUDMinorNotificationControl HUDData\.Type="HUDStatusMinorNotification".*?</local:HUDMinorNotificationControl> <!-- VCCC layout: minor notifications top-right -->)', t, re.S)
+        mj_pat = r'<local:HUDMajorNotificationControl HUDData\.Type="HUDStatusMajorNotification".*?</local:HUDMajorNotificationControl> <!-- VCCC layout: major notifications top-right -->'
+        mj = re.search(mj_pat, t, re.S)
+        if mm and mj and mm.start() > mj.end():
+            el = mm.group(1)
+            t = t[:mm.start()] + t[mm.end():]
+            mj = re.search(mj_pat, t, re.S)
+            line = t.rindex('\n', 0, mj.start()) + 1
+            t = t[:mj.end()] + '\n' + t[line:mj.start()] + el + t[mj.end():]
         # speedometer bigger, scaled from its bottom-right corner so it stays in the corner
         sp = ('<local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" x:Name="VCCC_Speedo" VerticalAlignment="Bottom" HorizontalAlignment="Right" '
               f'Margin="0,0,{a.speedo_in},0" '

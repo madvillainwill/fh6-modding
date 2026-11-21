@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "Jedenaście tematycznych filmów ładowania z ujęć klubu, do tego porady; motyw wybierasz w oknie instalatora (T w menu tekstowym).",
     "VCCC-MenuMusic-Phonk": "Drift phonk vibecheck w menu startowym (autorski; gra płynnie go wycisza po wybraniu Kontynuuj).",
     "VCCC-MenuMusic-Trance": "Motyw synth-trance vibecheck w menu startowym (autorski; cichnie po wybraniu Kontynuuj).",
-    "VCCC-Minimap": "Minimapa GPS ViBELiNK na ciemnym szkle: bliski zoom, ty na biało, znajomi na jasnofioletowo, obcy z konwoju na srebrno, reszta to małe czarne strzałki; czat w mapie.",
+    "VCCC-Minimap": "Minimapa GPS ViBELiNK na ciemnym szkle: bliski zoom, ty na biało, znajomi na jasnofioletowo, obcy z konwoju na srebrno, reszta to małe szare strzałki; czat w mapie.",
     "VCCC-Minimap-NorthUp": "Ta sama minimapa z północą zawsze u góry.",
     "VCCC-NameTags": "Proste białe nazwy nad autami, bez pasków i ramek; dalecy gracze mają małe wskaźniki, fioletowe dla znajomych i twojego konwoju.",
     "VCCC-SkillHUD": "Łańcuch umiejętności po lewej, w stylu feedu: stoi w miejscu i zmienia się płynnie.",
@@ -205,5 +205,8 @@
   "gui_preview_click": "Kliknij nazwę, by powiększyć.",
   "gui_success": "SUKCES!",
   "gui_check_log": "SPRAWDŹ LOG",
-  "gui_launch": "Zamknij to okno i odpal Forzę!"
+  "gui_launch": "Zamknij to okno i odpal Forzę!",
+  "bake_failed": "Nie udało się zastosować {0}: {1}",
+  "python_missing": "Nie znaleziono Pythona, więc {0} nie zostało zastosowane.",
+  "set_pending": "Zapisano. Forza działa, więc zmiana wejdzie, gdy zamkniesz grę i wciśniesz Fix."
 }

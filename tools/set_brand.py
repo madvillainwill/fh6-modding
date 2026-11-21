@@ -4,7 +4,10 @@ The tag reads "v<VERSION> (build <n>)" in small upright terminal-style caps with
 screen reads "ViBELiNK v<VERSION>". <n> is the repo's commit count + 1 (the commit this lands in), or --build N.
 The first run turns the old three-layer glitch version text into the terminal tag; later runs just update the text.
 
-python -I tools/set_brand.py [zip] [--build N]
+Refuses a zip that still carries a per-PC minimap angle bake (the installer's pick, e.g. Google 50 + faint art), so
+that never gets committed: put it back with set_minimap_angle.py <zip> 75 first, or pass --any-angle.
+
+python -I tools/set_brand.py [zip] [--build N] [--any-angle]
 """
 import os
 import re
@@ -66,7 +69,19 @@ def main():
         i = args.index('--build')
         build = int(args[i + 1])
         del args[i:i + 2]
+    any_angle = '--any-angle' in args
+    args = [a for a in args if a != '--any-angle']
     zpath = args[0] if args else os.path.join(ROOT, 'mods', 'VCCC-Minimap', 'mediapc', 'UI.zip')
+    if not any_angle:
+        zf = zipfile.ZipFile(zpath)
+        h = zf.read(HUD).decode('utf-8-sig')
+        prof = zf.read('MapProfiles/MapProfileBrioHud.xml').decode('utf-8-sig')
+        zf.close()
+        elev = re.findall(r'x:Key="A_Double_MiniMap_M(?:in|ax)Elevation">([0-9.]+)<', h)
+        art = re.findall(r'sort_order="1"><Texture resource_key="background_textures_3"/><ColourPrimary r="\d+" g="\d+" b="\d+" a="(\d+)"', prof)
+        if set(elev) != {'75'} or set(art) - {'255'}:
+            raise SystemExit(f'{zpath} has a per-PC angle baked in (elevation {elev}, map art alpha {art}); '
+                             'run set_minimap_angle.py <zip> 75 first, or pass --any-angle')
     ver = open(os.path.join(ROOT, 'VERSION')).read().strip()
     if build is None:
         build = int(subprocess.run(['git', '-C', ROOT, 'rev-list', '--count', 'HEAD'], capture_output=True, text=True).stdout.strip()) + 1

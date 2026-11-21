@@ -20,6 +20,11 @@ SLOT_TOP, SCALE, FEED_DROP = 232, 0.6, 50   # under the skill block; the feed mo
 
 def to_topleft(t, nl):
     if MARK in t:
+        # already baked: make sure the feed still sits under the box (a layout rebuild can move it back)
+        tag = re.search(r'<Grid x:Name="VCCC_EventScore"[^>]*Tag="feed (\d+),(\d+)"', t)
+        if tag:
+            x, y = int(tag.group(1)), int(tag.group(2))
+            t = re.sub(r'(<local:HUDInfoFeedControl HUDData\.Type="HUDStatusInfoFeed"[^>]*?Margin=")\d+,\d+,0,0(")', rf'\g<1>{x},{y + FEED_DROP},0,0\g<2>', t, count=1)
         return t
     m = re.search(r'([ \t]*)' + re.escape(LINES[0]) + re.escape(nl) + r'[ \t]*' + re.escape(LINES[1])
                   + re.escape(nl) + r'[ \t]*' + re.escape(LINES[2]) + re.escape(nl), t)

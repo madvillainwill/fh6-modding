@@ -83,6 +83,9 @@ $English = @{
     plan_unknown         = '{0} isn''t in mods\ (skipped)'
     plan_nothing         = 'Already set up like this. Nothing to do.'
     close_game_first     = 'Close Forza Horizon 6 first. Nothing was changed.'
+    bake_failed          = 'Couldn''t apply {0}: {1}'
+    python_missing       = 'Python wasn''t found, so {0} wasn''t applied.'
+    set_pending          = 'Saved. Forza is running, so it goes in when you close the game and press Fix.'
     profile_done         = 'Profile {0} is in place.'
     profile_left         = 'Not everything went through; still to do:'
     no_profiles          = 'No profiles (mods\profiles.json).'
@@ -345,12 +348,7 @@ function Install-One($mod, [switch]$Yes) {
     $blockers = @(Get-Blockers $mod '')
     if ($blockers) { $blockers = @(Resolve-RetiredBlockers $mod $blockers '' -Yes:$Yes) }
     if ($blockers) { Show-Blockers $mod $blockers; return }
-    Update-LoadingTips $mod
-    Update-NowPlaying $mod
-    Update-ScreenLayout $mod
-    Update-MinimapAngle $mod
-    Update-Fx $mod
-    Update-EventScore $mod
+    Update-AllBakes $mod
     if (-not $Yes) {
         Show-Preview $mod
         if (-not (Confirm-YesNo (L 'ask_install' $mod.Title))) { Write-Host (L 'skipped'); return }
@@ -377,12 +375,7 @@ function Reinstall-One($mod, [switch]$Yes) {
         foreach ($p in $mod.Problems) { Write-Host ('  ' + (Format-Pad (Get-IssueText $p.Issue) $issueWidth) + ' ' + $p.RelPath) -ForegroundColor Yellow }
         Write-Host (L 'reinstall_note')
     }
-    Update-LoadingTips $mod
-    Update-NowPlaying $mod
-    Update-ScreenLayout $mod
-    Update-MinimapAngle $mod
-    Update-Fx $mod
-    Update-EventScore $mod
+    Update-AllBakes $mod
     if (-not $Yes) {
         Show-Preview $mod -Reinstall
         if (-not (Confirm-YesNo (L 'ask_reinstall' $mod.Title))) { Write-Host (L 'skipped'); return }
@@ -409,6 +402,7 @@ function Get-Blockers($mod, [string]$ignore) {
 }
 
 function Show-Blockers($mod, $blockers) {
+    $script:Trouble = $true
     $owners = @($blockers | Select-Object -ExpandProperty Owner | Sort-Object -Unique | ForEach-Object { Get-Title $_ })
     Write-Host (L 'blockers_head' $mod.Title ($owners -join ', ')) -ForegroundColor Yellow
     foreach ($b in $blockers) { Write-Host ("  {0}  ({1})" -f $b.RelPath, (Get-Title $b.Owner)) -ForegroundColor Yellow }
@@ -449,19 +443,14 @@ function Switch-One($from, $to, [switch]$Yes) {
     $blockers = @(Get-Blockers $to $from.Name)
     if ($blockers) { $blockers = @(Resolve-RetiredBlockers $to $blockers $from.Name -Yes:$Yes) }
     if ($blockers) { Show-Blockers $to $blockers; return }
-    Update-LoadingTips $to
-    Update-NowPlaying $to
-    Update-ScreenLayout $to
-    Update-MinimapAngle $to
-    Update-Fx $to
-    Update-EventScore $to
+    Update-AllBakes $to
     try { Assert-ModDeployable $cfg $to.Path }
-    catch { Write-Host (L 'switch_cant' $to.Title $_.Exception.Message) -ForegroundColor Yellow; Write-Host (L 'switch_kept' $from.Title) -ForegroundColor Yellow; return }
+    catch { $script:Trouble = $true; Write-Host (L 'switch_cant' $to.Title $_.Exception.Message) -ForegroundColor Yellow; Write-Host (L 'switch_kept' $from.Title) -ForegroundColor Yellow; return }
     Write-Host (L 'switch_explain' $from.Title $to.Title)
     if (-not $Yes -and -not (Confirm-YesNo (L 'ask_switch' $to.Title))) { Write-Host (L 'skipped'); return }
     & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $from.Name @cfgArgs | ForEach-Object { "  $_" }
     if (Test-Path -LiteralPath (Join-Path (Get-InstallRecordDir $cfg) "$($from.Name).json")) {
-        Write-Host (L 'switch_not_removed' $from.Title $to.Title) -ForegroundColor Yellow
+        $script:Trouble = $true; Write-Host (L 'switch_not_removed' $from.Title $to.Title) -ForegroundColor Yellow
         return
     }
     # Deploy-Mod's up-front checks all passed above, so a failure here means someone started the
@@ -471,7 +460,7 @@ function Switch-One($from, $to, [switch]$Yes) {
         & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $to.Path @cfgArgs | ForEach-Object { "  $_" }
         if ($to.Group -eq 'SilentStartMenu') { Sync-NowPlaying }
     } catch {
-        Write-Host (L 'switch_failed' $to.Title $_.Exception.Message) -ForegroundColor Red
+        $script:Trouble = $true; Write-Host (L 'switch_failed' $to.Title $_.Exception.Message) -ForegroundColor Red
         Write-Host (L 'switch_recover' $from.Title $to.Title) -ForegroundColor Yellow
     }
 }
@@ -568,7 +557,7 @@ function Invoke-Profile($prof, $mods, [switch]$Yes) {
     $plan = Get-ProfilePlan $prof $mods
     if (Test-PlanEmpty $plan) { Show-Plan $plan; Write-Host ('  ' + (L 'plan_nothing')) -ForegroundColor Green; return }
     Show-Plan $plan
-    if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { Write-Host (L 'close_game_first') -ForegroundColor Yellow; return }
+    if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { $script:Trouble = $true; Write-Host (L 'close_game_first') -ForegroundColor Yellow; return }
     if (-not $Yes -and -not (Confirm-YesNo (L 'ask_profile' $prof.name))) { Write-Host (L 'skipped'); return }
     # One pass can leave something blocked by a step that only ran after it (a switch needing a
     # file a later update frees), so go again while each pass still gets somewhere. Max 3 passes.
@@ -589,7 +578,7 @@ function Invoke-Profile($prof, $mods, [switch]$Yes) {
     Sync-NowPlaying
     $left = Get-ProfilePlan $prof @(Get-ModList)
     if (Test-PlanEmpty $left) { Write-Host ''; Write-Host (L 'profile_done' $prof.name) -ForegroundColor Green }
-    else { Write-Host ''; Write-Host (L 'profile_left') -ForegroundColor Yellow; Show-Plan $left }
+    else { $script:Trouble = $true; Write-Host ''; Write-Host (L 'profile_left') -ForegroundColor Yellow; Show-Plan $left }
 }
 
 function Select-Profile($mods, [string]$Pick) {
@@ -656,16 +645,32 @@ function Sync-NowPlayingVideos($mod) {
         catch { Copy-Item -LiteralPath $f.FullName -Destination $dst -Force }
     }
 }
+# Runs one of the bake tools; a missing Python or a failed bake is reported and counts as trouble (CHECK THE LOG).
+function Invoke-PyBake([string]$What, [object[]]$ArgList) {
+    $python = Get-PythonPath
+    if (-not $python) { $script:Trouble = $true; Write-Host (L 'python_missing' $What) -ForegroundColor Yellow; return $false }
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    $o = @(& $python -I @ArgList 2>&1)
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = $prev
+    if ($code) { $script:Trouble = $true; Write-Host (L 'bake_failed' $What ((@($o | ForEach-Object { "$_" }) | Select-Object -Last 3) -join ' ')) -ForegroundColor Yellow; return $false }
+    $true
+}
+# Every per-PC setting baked in before a mod goes in (install, reinstall, switch, and the window's setting changes).
+function Update-AllBakes($mod) {
+    Update-LoadingTips $mod
+    Update-NowPlaying $mod
+    Update-ScreenLayout $mod
+    Update-MinimapAngle $mod
+    Update-Fx $mod
+    Update-EventScore $mod
+}
 function Update-NowPlaying($mod) {
     if ($mod.Name -ne $NowPlayingMod) { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
     Sync-NowPlayingVideos $mod
-    $python = Get-PythonPath
-    if (-not $python) { return }
     $out = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_Splash.xaml'
-    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-    & $python -I (Join-Path $repoRoot 'tools\make_splash_xaml.py') --now-playing (Get-MenuSongTitle) --out $out 2>&1 | Out-Null
-    $ErrorActionPreference = $prev
+    [void](Invoke-PyBake 'the Now Playing card' @((Join-Path $repoRoot 'tools\make_splash_xaml.py'), '--now-playing', (Get-MenuSongTitle), '--out', $out))
 }
 function Sync-NowPlaying {
     # after the menu song changed: the installed card follows it
@@ -723,13 +728,10 @@ function Update-MinimapAngle($mod) {
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
     $zip = Join-Path $mod.Path 'mediapc\UI.zip'
     if (-not (Test-Path -LiteralPath $zip)) { return }
-    $python = Get-PythonPath
-    if (-not $python) { return }
-    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     $pick = Get-Angle
-    $extra = @(); if ($RoadsOnly -contains $pick) { $extra = @('--roads') }
-    & $python -I (Join-Path $repoRoot 'tools\set_minimap_angle.py') $zip $Angles[$pick] @extra 2>&1 | Out-Null
-    $ErrorActionPreference = $prev
+    $a = @((Join-Path $repoRoot 'tools\set_minimap_angle.py'), $zip, $Angles[$pick])
+    if ($RoadsOnly -contains $pick) { $a += '--roads' }
+    [void](Invoke-PyBake 'the minimap angle' $a)
 }
 # HUD effects (the window's FX dropdown and intensity slider): baked into the HUD mods right before they go in,
 # like the angle. Kept per PC in <BackupRoot>\fx.json. tools\set_fx.py does the baking; files without FX keys are left alone.
@@ -748,12 +750,8 @@ function Get-Fx {
 function Update-Fx($mod) {
     if ($FxGroups -notcontains $mod.Group) { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
-    $python = Get-PythonPath
-    if (-not $python) { return }
     $fx = Get-Fx
-    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-    & $python -I (Join-Path $repoRoot 'tools\set_fx.py') $mod.Path $fx.Pack $fx.Intensity 2>&1 | Out-Null
-    $ErrorActionPreference = $prev
+    [void](Invoke-PyBake 'the HUD effects' @((Join-Path $repoRoot 'tools\set_fx.py'), $mod.Path, $fx.Pack, $fx.Intensity))
 }
 # Event score box (open drift, PR stunts, zones): the game's spot or the top-left column. Baked into DarkMode's
 # A_Hud at install by tools\set_event_score.py; kept per PC in <BackupRoot>\eventscore.json.
@@ -767,11 +765,7 @@ function Get-EventScore {
 function Update-EventScore($mod) {
     if ($mod.Group -ne 'VCCC-DarkMode') { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
-    $python = Get-PythonPath
-    if (-not $python) { return }
-    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-    & $python -I (Join-Path $repoRoot 'tools\set_event_score.py') $mod.Path $EventScores[(Get-EventScore)] 2>&1 | Out-Null
-    $ErrorActionPreference = $prev
+    [void](Invoke-PyBake 'the event score spot' @((Join-Path $repoRoot 'tools\set_event_score.py'), $mod.Path, $EventScores[(Get-EventScore)]))
 }
 function Update-LoadingTips($mod) {
     if ($mod.Name -ne 'VCCC-LoadingScreens') { return }
@@ -817,15 +811,15 @@ function Get-LoadingThemeNow {
 }
 function Step-LoadingTheme($mods, [string]$Target) {
     $modDir = Join-Path $ModsPath 'VCCC-LoadingScreens'
-    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { Write-Host (L 'theme_repo_only') -ForegroundColor Yellow; return }
-    if (-not (Test-Path -LiteralPath $modDir)) { Write-Host (L 'theme_no_mod') -ForegroundColor Yellow; return }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { $script:Trouble = $true; Write-Host (L 'theme_repo_only') -ForegroundColor Yellow; return }
+    if (-not (Test-Path -LiteralPath $modDir)) { $script:Trouble = $true; Write-Host (L 'theme_no_mod') -ForegroundColor Yellow; return }
     $themes = @(Get-LoadingThemes | Where-Object Ready)
-    if (-not $themes) { Write-Host (L 'theme_none') -ForegroundColor Yellow; return }
+    if (-not $themes) { $script:Trouble = $true; Write-Host (L 'theme_none') -ForegroundColor Yellow; return }
     $now = Get-LoadingThemeNow
     if ($Target) {
         # a theme picked by name (the window's dropdown); already the one in use = nothing to do
         $next = $themes | Where-Object Name -eq $Target | Select-Object -First 1
-        if (-not $next) { Write-Host (L 'theme_none') -ForegroundColor Yellow; return }
+        if (-not $next) { $script:Trouble = $true; Write-Host (L 'theme_none') -ForegroundColor Yellow; return }
         if ($now -and $now.Name -eq $next.Name) { Write-Host (L 'theme_now' $next.Name $next.Slot) -ForegroundColor Magenta; return }
     } else {
         $i = [array]::IndexOf(@($themes | ForEach-Object Name), $now.Name)
@@ -836,7 +830,7 @@ function Step-LoadingTheme($mods, [string]$Target) {
         # its slot holds another theme: hard-link this one's videos in (instant), redeploy below
         Write-Host (L 'theme_swap' $next.Name $next.Slot) -ForegroundColor DarkGray
         & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repoRoot 'tools\stage_theme.ps1') -Name $next.Name | Out-Null
-        if ($LASTEXITCODE) { Write-Host (L 'theme_swap_failed' $next.Name) -ForegroundColor Yellow; return }
+        if ($LASTEXITCODE) { $script:Trouble = $true; Write-Host (L 'theme_swap_failed' $next.Name) -ForegroundColor Yellow; return }
     }
     # read after the swap: stage_theme updated "slots", and that stays true even if the XAML step fails
     $before = [IO.File]::ReadAllText($metaPath)
@@ -844,15 +838,23 @@ function Step-LoadingTheme($mods, [string]$Target) {
     $j | Add-Member -NotePropertyName theme -NotePropertyValue $next.Slot -Force
     [IO.File]::WriteAllText($metaPath, (($j | ConvertTo-Json -Compress -Depth 4) -replace '\\u0027', "'"), [Text.UTF8Encoding]::new($false))
     # no new XAML, no new theme: put mod.json back so the two never disagree
-    if (-not (Update-LoadingXaml)) { [IO.File]::WriteAllText($metaPath, $before, [Text.UTF8Encoding]::new($false)); return }
+    if (-not (Update-LoadingXaml)) { $script:Trouble = $true; [IO.File]::WriteAllText($metaPath, $before, [Text.UTF8Encoding]::new($false)); return }
     Write-Host (L 'theme_now' $next.Name $next.Slot) -ForegroundColor Magenta
     $mod = $mods | Where-Object Name -eq 'VCCC-LoadingScreens' | Select-Object -First 1
     if ($mod -and $mod.State -ne 'available') {
-        if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { Write-Host (L 'theme_game_running') -ForegroundColor Yellow; return }
-        & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $modDir -Reinstall @cfgArgs | ForEach-Object { "  $_" }
+        if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { $script:Trouble = $true; Write-Host (L 'theme_game_running') -ForegroundColor Yellow; return }
+        Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $modDir -Reinstall @cfgArgs | ForEach-Object { "  $_" } }
     }
 }
 
+# The window's setting changes: mods now out of date go back in with every per-PC setting baked, or, while
+# Forza runs, wait for Fix (said plainly, and the window shows CHECK THE LOG instead of SUCCESS).
+function Reinstall-Pending($pending) {
+    $pending = @($pending)
+    if (-not $pending) { return }
+    if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { $script:Trouble = $true; Write-Host (L 'set_pending') -ForegroundColor Yellow; return }
+    foreach ($m in $pending) { Invoke-Safely { Update-AllBakes $m; & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $m.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } } }
+}
 function Invoke-Safely([scriptblock]$Action) {
     try { & $Action }
     catch { $script:Trouble = $true; Write-Host ''; Write-Host (L 'stopped' $_.Exception.Message) -ForegroundColor Red }
@@ -1078,11 +1080,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         [IO.File]::WriteAllText($f, ([ordered]@{ eventScore = $SetEventScore } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
         foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { Update-EventScore $m }
         Write-Host (L 'gui_event_set' $SetEventScore)
-        if (-not (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)) {
-            foreach ($m in Get-ModList | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and $_.State -eq 'broken' -and -not $_.Retired }) {
-                Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $m.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } }
-            }
-        }
+        Reinstall-Pending (Get-ModList | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
     if ($SetFx -or $SetFxIntensity) {
@@ -1101,24 +1099,25 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         [IO.File]::WriteAllText($f, ([ordered]@{ pack = $pack; intensity = $lvl } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
         foreach ($m in $mods | Where-Object { $FxGroups -contains $_.Group -and -not $_.Retired }) { Update-Fx $m }
         if ($SetFx) { Write-Host (L 'gui_fx_set' $pack) } else { Write-Host (L 'gui_fx_level_set' $lvl) }
-        if (-not (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)) {
-            foreach ($m in Get-ModList | Where-Object { $FxGroups -contains $_.Group -and $_.State -eq 'broken' -and -not $_.Retired }) {
-                Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $m.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } }
-            }
-        }
+        Reinstall-Pending (Get-ModList | Where-Object { $FxGroups -contains $_.Group -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
     if ($SetAngle) {
         if (-not $Angles.Contains($SetAngle)) { Write-Host "Unknown angle: $SetAngle"; exit 1 }
         $f = Join-Path $cfg.BackupRoot 'angle.json'
+        $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
         [IO.File]::WriteAllText($f, ([ordered]@{ angle = $SetAngle } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
         $mm = $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' } | Select-Object -First 1
+        $was = $script:Trouble; $script:Trouble = $false
         if ($mm) { Update-MinimapAngle $mm }
-        Write-Host (L 'gui_angle_set' $SetAngle)
-        $mm = Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' } | Select-Object -First 1
-        if ($mm -and -not (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)) {
-            Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $mm.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } }
+        if ($script:Trouble) {
+            # the bake didn't go in: keep the old pick so the window never shows an angle the map doesn't have
+            if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
+            Exit-Job
         }
+        $script:Trouble = $was
+        Write-Host (L 'gui_angle_set' $SetAngle)
+        Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
         Exit-Job
     }
     if ($SetScreen) {
@@ -1128,10 +1127,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         foreach ($m in $mods | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and -not $_.Retired }) { Update-ScreenLayout $m }
         Write-Host (L 'gui_screen_set' $SetScreen)
         # the installed theme and minimap pick it up right away when the game is closed (otherwise they show as an update)
-        $hit = @(Get-ModList | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and $_.State -eq 'broken' -and -not $_.Retired })
-        if ($hit -and -not (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)) {
-            foreach ($h in $hit) { Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $h.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } } }
-        }
+        Reinstall-Pending (Get-ModList | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
 }

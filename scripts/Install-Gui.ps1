@@ -438,7 +438,8 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
 }
 function Set-Busy([bool]$On, [string]$What) {
     foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen', 'Angle', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
-    foreach ($c in $S.Controls) { $c.IsEnabled = -not $On }
+    # a row's version dropdown only wakes up again when its switch is on
+    foreach ($c in $S.Controls) { $c.IsEnabled = -not $On -and -not ($c.Tag -is [hashtable] -and $c.Tag.Switch -and -not $c.Tag.Switch.IsChecked) }
     if ($On) { $ui.Busy.Text = $What } else { $ui.Busy.Text = '' ; Update-Buttons }
 }
 
@@ -902,7 +903,8 @@ $ui.BtnApply.Add_Click({
         if ($ok -ne 'OK') { return }
         $ui.Log.Clear()
         # the theme first: it rewrites the loading screens' file (and swaps it in if they're installed), then the rest
-        if ($S.ApplyTheme) { Start-Mode "-SetTheme `"$($S.ApplyTheme)`"" { param($c, $o) Start-ApplySelection } -BusyText (T 'gui_working') }
+        # a theme that didn't go in stops there with the red card (the log says why), so nothing half-applies
+        if ($S.ApplyTheme) { Start-Mode "-SetTheme `"$($S.ApplyTheme)`"" { param($c, $o) if ($c -ne 0) { Add-Log ''; Add-Log (T 'gui_done'); Show-Toast $false ''; Load-Data } else { Start-ApplySelection } } -BusyText (T 'gui_working') }
         else { Start-ApplySelection }
     } -Capture -BusyText (T 'gui_checking')
 })

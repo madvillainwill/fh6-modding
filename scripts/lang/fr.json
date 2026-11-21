@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "Onze vidéos de chargement à thème tirées des images du club, plus des astuces ; choisis le thème dans la fenêtre de l'installateur (T dans le menu texte).",
     "VCCC-MenuMusic-Phonk": "Drift phonk vibecheck sur le menu titre (original ; le jeu le coupe en fondu quand tu fais Continuer).",
     "VCCC-MenuMusic-Trance": "Thème synth-trance vibecheck sur le menu titre (original ; s'estompe sur Continuer).",
-    "VCCC-Minimap": "Mini-carte GPS ViBELiNK sur verre sombre : zoom rapproché, toi en blanc, amis en violet clair, inconnus du convoi en argent, les autres en petites flèches noires ; chat dans la carte.",
+    "VCCC-Minimap": "Mini-carte GPS ViBELiNK sur verre sombre : zoom rapproché, toi en blanc, amis en violet clair, inconnus du convoi en argent, les autres en petites flèches grises ; chat dans la carte.",
     "VCCC-Minimap-NorthUp": "La même minicarte avec le nord fixé en haut.",
     "VCCC-NameTags": "Des noms blancs tout simples au-dessus des voitures, sans barre ni cadre ; les joueurs éloignés ont de petits pointeurs, violets pour les amis et ton convoi.",
     "VCCC-SkillHUD": "La chaîne de figures passe à gauche, façon fil d'actu : elle reste en place et fond d'une entrée à l'autre.",
@@ -205,5 +205,8 @@
   "gui_preview_click": "Clique sur le nom pour l'agrandir.",
   "gui_success": "RÉUSSI !",
   "gui_check_log": "VOIR LE JOURNAL",
-  "gui_launch": "Ferme cette fenêtre et lance Forza !"
+  "gui_launch": "Ferme cette fenêtre et lance Forza !",
+  "bake_failed": "Impossible d'appliquer {0} : {1}",
+  "python_missing": "Python introuvable, donc {0} n'a pas été appliqué.",
+  "set_pending": "Enregistré. Forza est lancé, ce sera appliqué quand tu fermeras le jeu et appuieras sur Fix."
 }
