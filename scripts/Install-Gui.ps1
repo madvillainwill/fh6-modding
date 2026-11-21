@@ -216,7 +216,7 @@ $xaml = @'
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
       <DockPanel Grid.Row="0">
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <StackPanel x:Name="HeadButtons" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Hidden">
           <Button x:Name="BtnRefresh" Margin="0,0,8,0"/>
           <Button x:Name="BtnText"/>
         </StackPanel>
@@ -262,7 +262,7 @@ $xaml = @'
           <TextBlock x:Name="Sub" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="18,0,0,0"/>
         </StackPanel>
       </DockPanel>
-      <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0">
+      <StackPanel x:Name="SettingsRow" Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0" Visibility="Hidden">
         <TextBlock x:Name="ScreenLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
         <ComboBox x:Name="Screen" Width="160" Margin="0,0,24,0"/>
         <TextBlock x:Name="AngleLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -369,17 +369,35 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'LaunchHint', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastShine', 'TitleRow', 'SiteRow') { $ui[$n] = $win.FindName($n) }
-# the site line under the title: letters sit centred in equal slots, so stretch the row a touch past both ends until
-# the first and last letters land flush with the title's edges
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'LaunchHint', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
+# real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
+# (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
+function Get-Ink($tb) {
+    $tf = New-Object Windows.Media.Typeface $tb.FontFamily, $tb.FontStyle, $tb.FontWeight, $tb.FontStretch
+    $ft = New-Object Windows.Media.FormattedText $tb.Text, ([Globalization.CultureInfo]::InvariantCulture), ([Windows.FlowDirection]::LeftToRight), $tf, $tb.FontSize, ([Windows.Media.Brushes]::White)
+    $geo = $ft.BuildGeometry((New-Object Windows.Point 0, 0))
+    $all = $geo.Bounds
+    $band = New-Object Windows.Media.RectangleGeometry (New-Object Windows.Rect $all.Left, ($all.Bottom - 2), $all.Width, 2)
+    $foot = [Windows.Media.Geometry]::Combine($geo, $band, [Windows.Media.GeometryCombineMode]::Intersect, $null).Bounds
+    @{ Advance = $ft.WidthIncludingTrailingWhitespace; Ink = $all; Foot = $foot }
+}
+# header: the title's feet start on the same edge as everything below it, and the site line runs exactly from the
+# first slash's foot to the last one's (letters sit centred in equal slots, so solve slot width + offset for that)
 $ui.TitleRow.Add_SizeChanged({
-    $kids = $ui.SiteRow.Children; $n = $kids.Count
-    if ($n -lt 2) { return }
-    $w1 = $kids[0].DesiredSize.Width; $wn = $kids[$n - 1].DesiredSize.Width
-    $g = ($ui.TitleRow.ActualWidth - ($w1 + $wn) / 2) / (1 - 1 / $n)
-    $c = $g / $n
-    $ui.SiteRow.Width = $g
-    $ui.SiteRow.Margin = New-Object Windows.Thickness (-($c - $w1) / 2), -1, 0, 0
+    $tk = $ui.TitleRow.Children; $sk = $ui.SiteRow.Children; $n = $sk.Count
+    if ($n -lt 2 -or $tk.Count -lt 1) { return }
+    try {
+        $first = $tk[0]; $last = $tk[$tk.Count - 1]
+        $o = New-Object Windows.Point 0, 0
+        $fa = Get-Ink $first; $la = Get-Ink $last
+        $shift = -($first.TranslatePoint($o, $ui.TitleRow).X + $fa.Foot.Left)
+        $ui.TitleRow.Margin = New-Object Windows.Thickness $shift, 0, 0, 0
+        $x1 = $shift + $last.TranslatePoint($o, $ui.TitleRow).X + $la.Foot.Right
+        $a = Get-Ink $sk[0]; $z = Get-Ink $sk[$n - 1]
+        $c = ($x1 - ($a.Advance - $z.Advance) / 2 - $z.Ink.Right + $a.Ink.Left) / ($n - 1)
+        $ui.SiteRow.Width = $c * $n
+        $ui.SiteRow.Margin = New-Object Windows.Thickness (-($c - $a.Advance) / 2 - $a.Ink.Left), -1, 0, 0
+    } catch { }
 })
 $icon = Join-Path $Root 'tools\launcher\vibecheck.ico'   # tracked (the 256 px png is a local build output)
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
@@ -789,6 +807,7 @@ function Fill-Screens {
     # the screen dropdown at the top: 21:9 vs 16:9 is all that changes (where the telemetry table sits)
     $S.ScreenLoading = $true
     $ui.ScreenLabel.Text = T 'gui_screen'
+    $ui.SettingsRow.Visibility = 'Visible'   # hidden until the labels have text, or the empty boxes sit off the edge
     $ui.ScreenLabel.ToolTip = T 'gui_screen_tip'; $ui.Screen.ToolTip = T 'gui_screen_tip'
     $ui.Screen.Items.Clear()
     foreach ($scr in @($S.Data.screens)) {   # not $s: PowerShell names ignore case, $s IS $S
@@ -843,7 +862,11 @@ function Load-Data {
     Start-Mode "-ListJson -JsonOut `"$ListFile`"" {
         param($code, $out)
         try { $S.Data = Read-Json $ListFile; if (-not $S.Data) { throw 'no list' } }
-        catch { Add-Log ($out -join "`n"); $ui.Busy.Text = 'Could not read the mod list (see the log).'; return }
+        catch {
+            Add-Log ($out -join "`n"); $ui.Busy.Text = 'Could not read the mod list (see the log).'
+            $ui.BtnRefresh.Content = 'Refresh'; $ui.BtnText.Content = 'Text menu'; $ui.HeadButtons.Visibility = 'Visible'
+            return
+        }
         $S.Text = @{}
         foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
         $win.Title = 'ViBECHECK - ' + (T 'gui_title')
@@ -851,6 +874,7 @@ function Load-Data {
         Fill-Screens
         $ui.BtnRefresh.Content = T 'gui_refresh'
         $ui.BtnText.Content = T 'gui_advanced'
+        $ui.HeadButtons.Visibility = 'Visible'
         $ui.BtnRemoveAll.Content = T 'gui_remove_all'
         $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
         $ui.BannerText.Text = T 'gui_game_running'
@@ -987,6 +1011,7 @@ if ($SelfTestPng) {
     $ui.Sub.Text = 'ViBELiNK v' + $S.Data.version + '   //   ' + (T 'gui_title')
     Fill-Screens
     foreach ($b in @(@('BtnRefresh', 'gui_refresh'), @('BtnText', 'gui_advanced'), @('BtnRemoveAll', 'gui_remove_all'))) { $ui[$b[0]].Content = T $b[1] }
+    $ui.HeadButtons.Visibility = 'Visible'
     $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
     $ui.BannerText.Text = T 'gui_game_running'
     foreach ($g in (Get-Groups).GetEnumerator()) { $i = Get-Installed $g.Value; $S.Sel[$g.Key] = if ($i) { $i.name } else { $null } }
