@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "Jedenaście tematycznych filmów ładowania z ujęć klubu, do tego porady; motyw wybierasz w oknie instalatora (T w menu tekstowym).",
     "VCCC-MenuMusic-Phonk": "Drift phonk vibecheck w menu startowym (autorski; gra płynnie go wycisza po wybraniu Kontynuuj).",
     "VCCC-MenuMusic-Trance": "Motyw synth-trance vibecheck w menu startowym (autorski; cichnie po wybraniu Kontynuuj).",
-    "VCCC-Minimap": "Minimapa GPS ViBELiNK na ciemnym szkle: bliski zoom, ty na biało, znajomi na jasnofioletowo, obcy z konwoju na srebrno, reszta to małe szare strzałki; czat w mapie.",
+    "VCCC-Minimap": "Minimapa GPS ViBELiNK na ciemnym szkle: bliski zoom, ty na bursztynowo, twój konwój na fioletowo, znajomi na jasnofioletowo, reszta to małe szare strzałki; czat w mapie.",
     "VCCC-Minimap-NorthUp": "Ta sama minimapa z północą zawsze u góry.",
     "VCCC-NameTags": "Proste białe nazwy nad autami, bez pasków i ramek; dalecy gracze mają małe wskaźniki, fioletowe dla znajomych i twojego konwoju.",
     "VCCC-SkillHUD": "Łańcuch umiejętności po lewej, w stylu feedu: stoi w miejscu i zmienia się płynnie.",
@@ -116,7 +116,7 @@
     "VCCC-Minimap-Classic": "Build 35, starsza minimapa sprzed wyglądu ViBELiNK: wyjście awaryjne, gdyby obecna wersja sprawiała problemy.",
     "VCCC-Minimap-CarSprite": "Wersja testowa: zwykła minimapa z autem widzianym z góry w stylu GTA na twojej strzałce.",
     "VCCC-QuickMenus": "Szybsze menu: przejścia menu trwają ok. 40% oryginalnego czasu (nic nie wyzerowane).",
-    "VCCC-DarkMode-Glass": "Silver, a ekran pauzy z ciemnego matowego szkła: szklane kafelki nad ostrym, przyciemnionym autem.",
+    "VCCC-DarkMode-Glass": "Black Ice, a ekran pauzy z ciemnego matowego szkła: szklane kafelki nad ostrym, przyciemnionym autem.",
     "VCCC-DarkMode-Glass-Light": "Glass, jaśniej: lżejszy odcień kafelków i tła pauzy.",
     "VCCC-Speedo": "Czysty monochromatyczny prędkościomierz: szklana tarcza, biała wskazówka, napisy LINK; stała srebrna poświata w punkcie zmiany biegu. Nie trzęsie się.",
     "VCCC-MenuMusic-DeadBat": "$uicideboy$ - Dead Batteries w menu startowym; gra wycisza utwór, gdy wciśniesz Kontynuuj.",
@@ -127,7 +127,8 @@
     "VCCC-DarkMode-GlassArt": "To samo szkło co Glass + chase, bez światła biegnącego wokół kafelka (do testu myszy).",
     "VCCC-Speedo-Minimal": "Tylko liczby i wskazówka: obroty, biała wskazówka, bieg i prędkość, bez tarczy. Nie trzęsie się.",
     "VCCC-Speedo-Neon": "Neonowy prędkościomierz: czarna tarcza, różowy pierścień z poświatą, biała wskazówka. Nie trzęsie się.",
-    "VCCC-StartScreenVideo-NowPlaying": "Wideo powitalne plus karta Now Playing w lewym górnym rogu: wykonawca i tytuł utworu z menu, sekundę po załadowaniu, aż do Kontynuuj."
+    "VCCC-StartScreenVideo-NowPlaying": "Wideo powitalne plus karta Now Playing w lewym górnym rogu: wykonawca i tytuł utworu z menu, sekundę po załadowaniu, aż do Kontynuuj.",
+    "VCCC-MapIcons-Mono": "Przydymione ikony mapy: wszystkie ikony wydarzeń, salonów i znajdziek w skali szarości na obu mapach, żeby trasa i gracze się wyróżniali. Pasuje do ciemnoszarego odcienia ikon minimapy."
   },
   "tip_label": "PORADA ViBECHECK",
   "tips": [
@@ -153,15 +154,14 @@
   "menu_using": "używa {0}",
   "pick_option": "{0}: który? {1} (X = usuń, Enter = anuluj)",
   "hints": {
-    "VCCC-DarkMode-Dim": "Kafelki wciąż za jasne? Spróbuj Silver albo Glass.",
+    "VCCC-DarkMode-Dim": "Kafelki wciąż za jasne? Spróbuj Black Ice albo Glass.",
     "VCCC-DarkMode-Silver": "Chcesz ekran pauzy z ciemnego szkła? Spróbuj Glass + chase.",
-    "VCCC-DarkMode-Glass": "Za ciemno? Spróbuj Glass-Light. Czarny ekran pauzy? Wróć do Silver.",
-    "VCCC-DarkMode-Glass-Light": "Wciąż za ciemno? Silver zostawia oryginalne tło pauzy.",
+    "VCCC-DarkMode-Glass": "Za ciemno? Spróbuj Glass-Light. Czarny ekran pauzy? Wróć do Black Ice.",
+    "VCCC-DarkMode-Glass-Light": "Wciąż za ciemno? Black Ice zostawia oryginalne tło pauzy.",
     "AtmosphereMax": "Spadek FPS? Spróbuj Atmosphere-Lite."
   },
   "tier_experimental": "eksperymentalne (jeszcze niesprawdzone w grze)",
   "tag_experimental": "eksperymentalne",
-  "gui_title": "instalator modów vibecheck",
   "gui_checking": "Sprawdzam mody...",
   "gui_cat_menus": "Menu",
   "gui_cat_map": "Mapa i HUD",
@@ -220,7 +220,7 @@
   "gui_preview_click": "Kliknij nazwę, by powiększyć.",
   "gui_success": "SUKCES!",
   "gui_check_log": "SPRAWDŹ LOG",
-  "gui_launch": "Zamknij to okno i odpal Forzę!",
+  "gui_click_close": "Kliknij gdziekolwiek, aby zamknąć.",
   "bake_failed": "Nie udało się zastosować {0}: {1}",
   "python_missing": "Nie znaleziono Pythona, więc {0} nie zostało zastosowane.",
   "set_pending": "Zapisano. Forza działa, więc zmiana wejdzie, gdy zamkniesz grę i wciśniesz Fix."

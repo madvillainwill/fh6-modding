@@ -93,6 +93,20 @@
                 <!-- HUD Controls -->
                 <local:HUDActivationControl x:Name="HUDStatusActivation" HUDData.Type="HUDStatusActivation" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,58,7,0"/>
 
+                <!-- car chip top-right, same 7 inset as the map. Header is the quick-chat title row (car name, PI,
+                     class); if the game only fills it with the menu open, this just stays empty -->
+                <Grid x:Name="VCCC_CarChip" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,7,7,0" Height="26" IsHitTestVisible="False"
+                      DataContext="{Binding DataContext.Header, ElementName=VCCC_Anna}"
+                      Visibility="{Binding Converter={StaticResource A_FZBooleanToVisibilityConverter_UseHidden}}">
+                    <Grid.Style><Style TargetType="Grid"><Setter Property="Opacity" Value="0.85"/><Style.Triggers><DataTrigger Binding="{Binding DataContext.IsMapVisible, ElementName=VCCC_Anna}" Value="False"><Setter Property="Opacity" Value="0"/></DataTrigger></Style.Triggers></Style></Grid.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <Control Style="{StaticResource A_Style_Control_CarClassBadge_Small}" local:BindingProxy.A="{Binding CarPI}" local:BindingProxy.B="{Binding CarClass}" Height="26" VerticalAlignment="Center"/>
+                        <local:FZTextBlock Text="{Binding CarShortName}" FontFamily="Horizon_A" CapHeight="14" TrackingAdjust="0.12" Color="#FFFFFFFF" VerticalAlignment="Center" Margin="8,0,0,0">
+                            <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
+                        </local:FZTextBlock>
+                    </StackPanel>
+                </Grid>
+
                 <!--Always On-->
                 <local:HUDRadioControl HUDData.Type="HUDStatusRadio" />
 
@@ -106,7 +120,7 @@
 
 
                 <Grid x:Name="HUDAnnaAndSpeedometerAndConvertibleAndLoadingSpinner">
-                    <local:HUDAnnaControl HUDData.Type="HUDStatusAnna" local:BindingProxy.A="{Binding DataContext.SpeedLessOrEqualOne, ElementName=VCCC_Speedo}" local:BindingProxy.B="{Binding DataContext.RPMGaugeNumbers, ElementName=VCCC_Speedo}" local:BindingProxy.C="{Binding DataContext.GaugeRedlineAmount, ElementName=VCCC_Speedo}"/> <!-- VCCC layout: map knows when the car is stopped / changed -->
+                    <local:HUDAnnaControl HUDData.Type="HUDStatusAnna" local:BindingProxy.A="{Binding DataContext.SpeedLessOrEqualOne, ElementName=VCCC_Speedo}" local:BindingProxy.B="{Binding DataContext.RPMGaugeNumbers, ElementName=VCCC_Speedo}" local:BindingProxy.C="{Binding DataContext.GaugeRedlineAmount, ElementName=VCCC_Speedo}" x:Name="VCCC_Anna"/> <!-- VCCC layout: map knows when the car is stopped / changed -->
                     <StackPanel x:Name="HUDSpeedometerAndHUDStatusConvertible" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
                         <!-- pivot should be right aligned so that we can specify the correct right margin without having to think about the width-->
                         <StackPanel x:Name="ConvertibleAndLoadingSpinner" Orientation="Vertical" VerticalAlignment="Bottom" HorizontalAlignment="Right">

@@ -58,7 +58,7 @@ public class VibeChild {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ViBECHECK" Width="980" Height="760" MinWidth="720" MinHeight="520" WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
+        Title="VML" Width="980" Height="760" MinWidth="720" MinHeight="520" WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
         Background="#0D0D11" Foreground="#E9EBEE" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
   <Window.Resources>
     <SolidColorBrush x:Key="Line" Color="#26FFFFFF"/>
@@ -338,15 +338,14 @@ $xaml = @'
     </ContentControl>
     <Border Grid.Row="4" Background="#0A0A0D" BorderBrush="{StaticResource Line}" BorderThickness="1">
       <DockPanel>
-        <!-- after a job goes through: the nudge to go play (teal, the one colour that isn't pink here) -->
-        <TextBlock x:Name="LaunchHint" DockPanel.Dock="Bottom" Foreground="#00D1C1" FontFamily="Consolas" FontSize="14" FontWeight="Bold"
-                   Margin="12,0,12,8" Visibility="Collapsed"/>
         <TextBox x:Name="Log" Background="Transparent" Foreground="#E9EBEE" BorderThickness="0" IsReadOnly="True" FontFamily="Consolas" FontSize="13"
                  VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled" Padding="10,8"/>
       </DockPanel>
     </Border>
-    <!-- the "it's done" card: pops over the log when a job finishes (Show-Toast) -->
-    <Grid x:Name="Toast" Grid.Row="4" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" RenderTransformOrigin="0.5,0.5">
+    <!-- the "it's done" card: pops up in the middle of the window when a job finishes (Show-Toast); on success the
+         window dims behind it until the click that closes it -->
+    <Border x:Name="DoneShade" Grid.RowSpan="5" Margin="-22,-18,-22,-16" Background="#B3000000" Opacity="0" IsHitTestVisible="False"/>
+    <Grid x:Name="Toast" Grid.RowSpan="5" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" RenderTransformOrigin="0.5,0.5">
       <Grid.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
       <Canvas x:Name="ToastSparks" HorizontalAlignment="Center" VerticalAlignment="Center" Width="0" Height="0"/>
       <Border x:Name="ToastCard" Background="#F2000000" BorderBrush="#FF2BD6" BorderThickness="2" CornerRadius="4" Padding="34,10,34,12">
@@ -355,6 +354,7 @@ $xaml = @'
           <StackPanel HorizontalAlignment="Center">
             <TextBlock x:Name="ToastText" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
             <TextBlock x:Name="ToastSub" Foreground="#B3FFFFFF" FontSize="12" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420"/>
+            <TextBlock x:Name="ToastHint" Foreground="#FFFFFF" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,8,0,0" Visibility="Collapsed"/>
           </StackPanel>
           <Rectangle x:Name="ToastShine" Width="46" HorizontalAlignment="Left" Margin="-60,-20,0,-20" RenderTransformOrigin="0.5,0.5">
             <Rectangle.Fill>
@@ -382,7 +382,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Arrows', 'ArrowsLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'LaunchHint', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Arrows', 'ArrowsLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
 # real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
 # (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
 function Get-Ink($tb) {
@@ -443,26 +443,25 @@ $timer.Add_Tick({
         $timer.Stop()
         $S.Child = $null
         $done = $S.OnDone; $out = $S.Out
-        $cel = $S.Celebrate; $jl = $S.JobLines
+        $cel = $S.Celebrate; $jl = $S.JobLines; $close = $S.CloseOnSuccess
         $S.OnDone = $null; $S.Out = $null; $S.JobLines = $null
         Set-Busy $false
         if ($done) { & $done $c.Code $out }
         if ($cel) {
             # the job's own one-line summary when it has one ("Minimap angle set to Top down."), else nothing
             $sub = @($jl | Where-Object { $_ -and $_ -notmatch '^\s' -and $_ -ne (T 'gui_done') }) | Select-Object -Last 1
-            Show-Toast ($c.Code -eq 0) $(if ($c.Code -eq 0) { [string]$sub } else { '' })
-            if ($c.Code -eq 0) { $ui.LaunchHint.Text = T 'gui_launch'; $ui.LaunchHint.Visibility = 'Visible' }
+            Show-Toast ($c.Code -eq 0) $(if ($c.Code -eq 0) { [string]$sub } else { '' }) -Close:([bool]$close)
         }
     }
 })
-function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [string]$BusyText) {
+function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [string]$BusyText, [switch]$CloseOnSuccess) {
     if ($S.Child) { return }
     $S.OnDone = $OnDone
+    $S.CloseOnSuccess = [bool]$CloseOnSuccess   # only the jobs that end a session (apply, fix, remove all) close the window
     $S.Out = if ($Capture) { New-Object System.Collections.ArrayList } else { $null }
     # data reads stay quiet; SetTheme hands straight on to the apply, which gets the card
     $S.Celebrate = -not $Capture -and $ModeArgs -notmatch '^-(ListJson|PlanJson|SetTheme)\b'
     $S.JobLines = if ($S.Celebrate) { New-Object System.Collections.ArrayList } else { $null }
-    if ($S.Celebrate) { $ui.LaunchHint.Visibility = 'Collapsed' }
     Set-Busy $true $BusyText
     $S.Child = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" $ModeArgs$Pass"
     $timer.Start()
@@ -483,11 +482,20 @@ function New-Anim([double[]]$Values, [double[]]$Times) {
     }
     $a
 }
-function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze) {
+# the one title line: "ViBECHECK MOD LOADER v4.8 (build 368)"; the build is the repo's commit count (none outside Git)
+function Get-AppTitle {
+    $t = 'ViBECHECK MOD LOADER v' + $S.Data.version
+    if ($S.Data.build) { $t += ' (build ' + $S.Data.build + ')' }
+    $t
+}
+function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze, [switch]$Close) {
     $accent = if ($Ok) { '#FF2BD6' } else { '#FF2A2A' }
     $ui.ToastText.Text = if ($Ok) { T 'gui_success' } else { T 'gui_check_log' }
     $ui.ToastSub.Text = $Sub
     $ui.ToastSub.Visibility = if ($Sub) { 'Visible' } else { 'Collapsed' }
+    $ui.ToastHint.Text = T 'gui_click_close'
+    $stay = $Ok -and $Close   # a setting change just fades, so the next click doesn't close the window
+    $ui.ToastHint.Visibility = if ($stay) { 'Visible' } else { 'Collapsed' }
     $ui.ToastCard.BorderBrush = Brush $accent
     $ui.ToastCard.Effect.Color = [Windows.Media.ColorConverter]::ConvertFromString($accent)
     $ui.ToastSparks.Children.Clear()
@@ -495,8 +503,14 @@ function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze) {
     $shine = $ui.ToastShine.RenderTransform.Children[1]
     if ($Freeze) {   # self-test: the card at full size with the sparks part way out
         $ui.Toast.Opacity = 1
+        if ($stay) { $ui.DoneShade.Opacity = 1 }
     } else {
-        $ui.Toast.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @(0, 1, 1, 0) @(0, 0.12, 2.6, 3.1)))
+        # after an apply / fix / remove all, success stays up and the next click anywhere closes the window (so it's
+        # gone before Forza starts); Esc keeps it open. Setting changes and CHECK THE LOG fade so you can carry on.
+        $S.DoneClose = $stay
+        $fade = if ($stay) { New-Anim @(0, 1) @(0, 0.12) } else { New-Anim @(0, 1, 1, 0) @(0, 0.12, 2.6, 3.1) }
+        $ui.Toast.BeginAnimation([Windows.UIElement]::OpacityProperty, $fade)
+        if ($stay) { $ui.DoneShade.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @(0, 1) @(0, 0.2))) }
         $pop = New-Anim @(0.6, 1.08, 1) @(0, 0.18, 0.32)
         $scale.BeginAnimation([Windows.Media.ScaleTransform]::ScaleXProperty, $pop)
         $scale.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty, $pop)
@@ -522,6 +536,16 @@ function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze) {
         $d.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @(0, 1, 1, 0) @(0, 0.1, 0.5, 1.2)))
     }
 }
+
+$win.Add_PreviewMouseDown({ param($sender, $e) if ($S.DoneClose) { $e.Handled = $true; $win.Close() } })
+$win.Add_PreviewKeyDown({
+    param($sender, $e)
+    if ($S.DoneClose -and $e.Key -eq 'Escape') {
+        $S.DoneClose = $false; $e.Handled = $true
+        $ui.Toast.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @($ui.Toast.Opacity, 0) @(0, 0.3)))
+        $ui.DoneShade.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @($ui.DoneShade.Opacity, 0) @(0, 0.3)))
+    }
+})
 
 # ---- the list ----
 function Get-StateColour($m) {
@@ -902,8 +926,7 @@ function Load-Data {
         }
         $S.Text = @{}
         foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
-        $win.Title = 'ViBECHECK - ' + (T 'gui_title')
-        $ui.Sub.Text = 'ViBELiNK v' + $S.Data.version + '   //   ' + (T 'gui_title')
+        $ui.Sub.Text = Get-AppTitle
         Fill-Screens
         $ui.BtnRefresh.Content = T 'gui_refresh'
         $ui.BtnText.Content = T 'gui_advanced'
@@ -940,7 +963,7 @@ function Write-Selection {
 # The callbacks below run later, from the timer, after this click handler has returned, so anything they need
 # lives in $S (script scope) or in a script-level function, never in a local of the handler.
 function Start-ApplySelection {
-    Start-Mode "-ApplySelection `"$($S.SelFile)`"" { param($c, $o) Add-Log ''; Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working')
+    Start-Mode "-ApplySelection `"$($S.SelFile)`"" { param($c, $o) Add-Log ''; Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') -CloseOnSuccess
 }
 $ui.BtnApply.Add_Click({
     $S.SelFile = Write-Selection
@@ -965,10 +988,10 @@ $ui.BtnApply.Add_Click({
         else { Start-ApplySelection }
     } -Capture -BusyText (T 'gui_checking')
 })
-$ui.BtnFix.Add_Click({ $ui.Log.Clear(); Start-Mode '-Fix' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') })
+$ui.BtnFix.Add_Click({ $ui.Log.Clear(); Start-Mode '-Fix' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') -CloseOnSuccess })
 $ui.BtnRemoveAll.Add_Click({
     $ok = [Windows.MessageBox]::Show($win, (T 'ask_remove_all'), (T 'gui_remove_all'), 'OKCancel', 'Warning')
-    if ($ok -eq 'OK') { $ui.Log.Clear(); Start-Mode '-RemoveAll' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') }
+    if ($ok -eq 'OK') { $ui.Log.Clear(); Start-Mode '-RemoveAll' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') -CloseOnSuccess }
 })
 $ui.BtnRefresh.Add_Click({ Load-Data })
 $ui.PreviewToggle.Add_Click({
@@ -1053,7 +1076,7 @@ if ($SelfTestPng) {
     $S.Data = Read-Json $ListFile
     if (-not $S.Data) { 'SELFTEST FAILED: no mod list'; $line = $null; while ($c.Lines.TryDequeue([ref]$line)) { $line }; return }
     foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
-    $ui.Sub.Text = 'ViBELiNK v' + $S.Data.version + '   //   ' + (T 'gui_title')
+    $ui.Sub.Text = Get-AppTitle
     Fill-Screens
     foreach ($b in @(@('BtnRefresh', 'gui_refresh'), @('BtnText', 'gui_advanced'), @('BtnRemoveAll', 'gui_remove_all'))) { $ui[$b[0]].Content = T $b[1] }
     $ui.HeadButtons.Visibility = 'Visible'
@@ -1066,8 +1089,8 @@ if ($SelfTestPng) {
     $ui.Busy.Text = ''
     Build-List
     if ($ExpandSection) { foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq (T "gui_cat_$ExpandSection").ToUpper()) { $e.IsExpanded = $true } } }
-    if ($ToastTest -like 'ok*') { $ui.LaunchHint.Text = T 'gui_launch'; $ui.LaunchHint.Visibility = 'Visible'; $ui.Log.Text = "  Reinstalled 'VCCC-DarkMode-Silver' (1 of 95 files written).`r`nDone." }
-    if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze:($ToastTest -notlike '*anim') }   # 'okanim' / 'failanim': run the real animations
+    if ($ToastTest -like 'ok*') { $ui.Log.Text = "  Reinstalled 'VCCC-DarkMode-Silver' (1 of 95 files written).`r`nDone." }
+    if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze:($ToastTest -notlike '*anim') -Close }   # 'okanim' / 'failanim': run the real animations
     if ($TipFor) {
         $S.Previews = $true
         $m = @($S.Data.mods | Where-Object name -eq $TipFor)[0]

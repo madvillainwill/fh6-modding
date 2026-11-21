@@ -1,4 +1,4 @@
-// VIBECHECK.exe: double-click launcher for the mod installer window (scripts\Install-Gui.ps1), same as Install-Mods.cmd.
+// VML.exe (ViBECHECK Mod Loader): double-click launcher for the mod installer window (scripts\Install-Gui.ps1), same as Install-Mods.cmd.
 // No console of its own: starts Windows PowerShell hidden, in STA mode for WPF; ExecutionPolicy Bypass is for this one run only.
 // The text menu (scripts\Mod-Menu.ps1) is one click away inside the window.
 using System;
@@ -15,7 +15,7 @@ class Launcher
         string gui = Path.Combine(root, "scripts", "Install-Gui.ps1");
         if (!File.Exists(gui))
         {
-            MessageBox.Show(@"Can't find scripts\Install-Gui.ps1 next to VIBECHECK.exe. Keep the exe in the mod pack folder.", "VIBECHECK");
+            MessageBox.Show(@"Can't find scripts\Install-Gui.ps1 next to VML.exe. Keep the exe in the mod pack folder.", "VML");
             return 1;
         }
         var psi = new ProcessStartInfo("powershell.exe",

@@ -364,6 +364,16 @@ paths: `MapProfiles/<file>` for the two profiles, `MapProfiles/MapIncludes/<file
 
 (`map-roads.md` 12 lists the same 10 files.)
 
+**On top of the table (staged, untested in game): `tools/make_map_v49.py`.** It touches 21 map files, and line numbers above have shifted.
+- Convoy violet 128,125,207: `color_group_route`, the `vccc_col_violet` key (replaces `vccc_col_silver`), `vccc_friend_fill` (convoy or convoy race opponent = violet; friend and neither = light purple; the two Values never overlap), `vccc_other_fill` (also none for convoy race opponents), the pause/world map players through the `vccc_pm_tint` switch (MainVehicles), and the edge arrows through the `vccc_edge_tint` switch (SharedResources base group, grey default).
+- You in amber 255,176,0 on both maps (HUD `vehicle_player_local_plain`; MainVehicles `main_foreground` + `offscreen_arrow`); the pause/world arrow gets an extra `TransformScale value="0.5"`. `color_player_route` and `_end_point` are amber too.
+- Sizes: players, the pause cursor and the hotspot read the new `vccc_full_size_1x1/2x2/4x4` keys (stock values per group: 14.5/28/54 base, 25/45/75 pause, 12/22/40 hud). The shared icon sizes are x0.5 in the base and pause groups (with star / tick / shadow / milestone offsets) and x0.75 in the hud group (the 2x2 key is now 7.425).
+- Icon tints: 260 icon symbolizers in 15 event/activity includes now get `ColourPrimary/Secondary resource_key="vccc_ic_tint"`. The 3 literal colours become `vccc_ic_<r>_<g>_<b>_<a>`. These keys are defined twice: in the base group (alpha x0.75; used by the world and pause maps) and in the hud group (alpha x0.5). Untinted and white icons get 170,170,176, and coloured ones get x2/3. Icons whose colour is already a resource (9 sites, 14 template uses) are left alone.
+
+**Then `tools/make_maybes_v49.py` (staged, untested in game).**
+- Edge arrows: `TransformViewClamp` 0.8 -> 0.92 and `TransformViewClip` 0.85 -> 0.97 in all 8 groups of `MapIncludeHUDAnchoredItems.xml`. `A_Style_FZMaterial_MiniMapAnchoredItems` (HUDAnnaControl) now always sets `ViewportExtentTop/Bottom` to 1 / -1. Stock used 0.55 / -0.55 while ForzaLink, quick chat or a route distance was up.
+- Car chip in the four live theme `A_Hud.xaml` files: `VCCC_CarChip` sits Right/Top at 0,7,7,0, 26 tall. It shows the class badge (`A_Style_Control_CarClassBadge_Small`) and `CarShortName`, bound through `DataContext.Header` of the map instance, which is now named `x:Name="VCCC_Anna"`. It drops to Opacity 0 whenever `IsMapVisible` is False.
+
 ---
 
 ## 6. HUD layout: loose files in the themes

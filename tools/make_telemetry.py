@@ -24,10 +24,10 @@ The pedal values are the game's finished text (strings, not numbers), so they st
 real 0-1 number (the stock suspension page draws its bars from it), so that one gets bars, same progress-bar setup
 as the game's, just thin and white.
 
-Edits VCCC-DarkMode's loose Scenes/Anthem/A_Telemetry.xaml in place (safe to rerun). Rebuild Dim / Silver / Glass /
-Tint / Neon after.
+Edits VCCC-DarkMode's loose Scenes/Anthem/A_Telemetry.xaml in place (safe to rerun). --themes does the same edit
+on the other live theme folders (they all ship the same A_Telemetry), so nothing has to be rebuilt after.
 
-python -I tools/make_telemetry.py [--right -414] [--bottom 120] [--scale 1.25]
+python -I tools/make_telemetry.py [--right -75] [--bottom -113] [--scale 1.5625] [--themes]
 """
 import argparse
 import os
@@ -35,7 +35,9 @@ import re
 import xml.dom.minidom
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-P = os.path.join(ROOT, 'mods', 'VCCC-DarkMode', 'mediapc', 'UI', 'Scenes', 'Anthem', 'A_Telemetry.xaml')
+REL = os.path.join('mediapc', 'UI', 'Scenes', 'Anthem', 'A_Telemetry.xaml')
+P = os.path.join(ROOT, 'mods', 'VCCC-DarkMode', REL)
+THEMES = ['VCCC-DarkMode-Silver', 'VCCC-DarkMode-GlassArt', 'VCCC-DarkMode-GlassArt-Chase']   # the live ones
 MARK = 'vibeLiNK telemetry'
 WIDTH = 250            # table width inside the glass
 PAD = 12               # glass padding
@@ -115,10 +117,12 @@ def table(right, bottom, scale, shift_x, shift_y):
                 f'{I}</Grid>\n')
 
     return (f'{S}<!-- {MARK}: one table on dark glass, right-hand side above the speedo (tools\\make_telemetry.py) -->\n'
-            f'{S}<Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,{right},{bottom}" IsHitTestVisible="False">\n'
-            f'{S}    <Grid.LayoutTransform><ScaleTransform ScaleX="{scale:g}" ScaleY="{scale:g}"/></Grid.LayoutTransform>\n'
-            # the page won't let a margin push the table out of its 16:9 box, so a render shift does the last bit
+            f'{S}<Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,{right:g},{bottom:g}" IsHitTestVisible="False">\n'
+            # the margins park the table in the page box's corner; this shift carries it out to the real screen
+            # corner (the installer bakes it per screen). It's on a wrapper with no scale, so it's plain units.
             f'{S}    <Grid.RenderTransform><TranslateTransform X="{shift_x:g}" Y="{shift_y:g}"/></Grid.RenderTransform> <!-- {MARK}: shift -->\n'
+            f'{S}<Grid>\n'
+            f'{S}    <Grid.LayoutTransform><ScaleTransform ScaleX="{scale:g}" ScaleY="{scale:g}"/></Grid.LayoutTransform>\n'
             f'{S}    <Grid.Resources>\n'
             f'{S}        <ControlTemplate x:Key="VCCC_Template_TeleValue" TargetType="ContentControl">\n'
             f'{S}            <local:FastTextBlock Text="{{TemplateBinding Tag}}" {val}/>\n'
@@ -151,6 +155,7 @@ def table(right, bottom, scale, shift_x, shift_y):
             + rule
             + single('GAS', 'AccelMeter') + single('BRAKE', 'BrakeMeter') + single('CLUTCH', 'ClutchMeter') + single('E-BRAKE', 'HandBrakeMeter')
             + f'{S}    </StackPanel>\n'
+            f'{S}</Grid>\n'
             f'{S}</Grid> <!-- /{MARK} -->\n')
 
 
@@ -190,18 +195,23 @@ def quiet_page_one(t):
 
 def main():
     ap = argparse.ArgumentParser()
-    # The telemetry page is a fixed 1920x1080 scene scaled to the screen height and centred, so on a 3840x1600
-    # screen it has a 336-unit empty band each side (the HUD itself runs full width). The table reaches out into
-    # that band to sit on the right edge above the speedo: -414 puts its right edge ~4 units (6 px) from the screen
-    # edge at 3840x1600, the same gap the map keeps on the left. On a 16:9 screen there's no band: use --right -78.
-    ap.add_argument('--right', type=int, default=-414, help='right margin from the page grid (the grid keeps 82; the 21:9 band adds 336)')
-    ap.add_argument('--bottom', type=int, default=-90, help='units above the page grid bottom (the grid keeps 132, so -90 = ~42 above the screen edge; the HUD is hidden while telemetry is open)')
-    ap.add_argument('--scale', type=float, default=1.5625, help='table size (1.25 + 25%%, 2026-11-19)')
-    # measured in game at 3840x1600: the margins above stop at the page's 16:9 box, leaving the table ~444 page units
-    # in from the right edge and ~214 up. These shift it out to mirror the map (~17 in, ~9 up). 16:9 screens: --shift-x 90
-    ap.add_argument('--shift-x', type=float, default=427, help='render shift right, page units (the installer bakes this per screen)')
-    ap.add_argument('--shift-y', type=float, default=205, help='render shift down, page units')
+    # The telemetry page is a 1920x1080 box in the middle of the screen, scaled like everything else by the UI
+    # scale (66% here). The margins below put the table's corner 7 in / 19 up from the box's bottom-right corner
+    # (the stock grid keeps 82 / 132), the same gaps the minimap keeps from its corner. The render shift then moves
+    # it across the empty band between the box and the screen edge, so it lands in the real corner. Bands at UI
+    # scale 66%: 3840x1600 = 1003.6 / 278.2 (the default here), 16:9 = 494.5 / 278.2. Mod-Menu's $Screens bakes them.
+    ap.add_argument('--right', type=float, default=-75, help='right margin inside the page grid (grid keeps 82: -75 = 7 from the box edge)')
+    ap.add_argument('--bottom', type=float, default=-113, help='bottom margin inside the page grid (grid keeps 132: -113 = 19 from the box edge)')
+    ap.add_argument('--scale', type=float, default=1.5625, help='table size')
+    ap.add_argument('--shift-x', type=float, default=1003.6, help='render shift right = side band in units (installer bakes it per screen)')
+    ap.add_argument('--shift-y', type=float, default=278.2, help='render shift down = bottom band in units')
+    ap.add_argument('--themes', action='store_true', help='also edit the other live theme folders in place')
     a = ap.parse_args()
+    for path in [P] + ([os.path.join(ROOT, 'mods', m, REL) for m in THEMES] if a.themes else []):
+        build(path, a)
+
+
+def build(P, a):
     raw = open(P, 'rb').read()
     bom = raw.startswith(b'\xef\xbb\xbf')
     t = raw.decode('utf-8-sig')
@@ -237,7 +247,7 @@ def main():
         else:
             raise SystemExit(f'output no longer parses: {e}')
     open(P, 'wb').write(data)
-    print(f'wrote {P}: table right {a.right}, bottom {a.bottom}, scale {a.scale:g}')
+    print(f'wrote {P}: table right {a.right:g}, bottom {a.bottom:g}, scale {a.scale:g}, shift {a.shift_x:g},{a.shift_y:g}')
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-# Builds VIBECHECK.exe (repo root) from Launcher.cs with Windows' own C# compiler. The icon is the bunny from
+# Builds VML.exe (repo root) from Launcher.cs with Windows' own C# compiler. The icon is the bunny from
 # tools/make_installer_icon.py (run that first if vibecheck.ico is missing); this script no longer draws one.
 # The exe is local only (gitignored). powershell -File tools\launcher\build.ps1
 $ErrorActionPreference = 'Stop'
@@ -8,6 +8,6 @@ $ico = Join-Path $here 'vibecheck.ico'
 if (-not (Test-Path -LiteralPath $ico)) { & python -I (Join-Path (Split-Path $here -Parent) 'make_installer_icon.py') }
 $png = Join-Path $here 'vibecheck_256.png'
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-& $csc /nologo /target:winexe /reference:System.Windows.Forms.dll /optimize+ "/win32icon:$ico" "/out:$(Join-Path $root 'VIBECHECK.exe')" (Join-Path $here 'Launcher.cs')
+& $csc /nologo /target:winexe /reference:System.Windows.Forms.dll /optimize+ "/win32icon:$ico" "/out:$(Join-Path $root 'VML.exe')" (Join-Path $here 'Launcher.cs')
 if ($LASTEXITCODE) { throw "csc failed ($LASTEXITCODE)" }
-"Built $(Join-Path $root 'VIBECHECK.exe')"
+"Built $(Join-Path $root 'VML.exe')"

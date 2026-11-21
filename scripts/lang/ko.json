@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "클럽이 직접 찍은 영상으로 만든 11가지 테마 로딩 영상과 팁. 테마는 설치 프로그램 창에서 선택(텍스트 메뉴에서는 T).",
     "VCCC-MenuMusic-Phonk": "시작 메뉴에 vibecheck 드리프트 폰크 (오리지널; 계속하기를 누르면 게임이 음악을 페이드아웃).",
     "VCCC-MenuMusic-Trance": "시작 메뉴에 vibecheck 신스 트랜스 테마 (오리지널; 계속하기에서 페이드아웃).",
-    "VCCC-Minimap": "어두운 유리 위의 ViBELiNK GPS 미니맵: 가까운 줌, 나는 흰색, 친구는 연보라색, 컨보이의 낯선 사람은 은색, 나머지는 작은 회색 화살표; 채팅은 지도 안에.",
+    "VCCC-Minimap": "어두운 유리 위의 ViBELiNK GPS 미니맵: 가까운 줌, 나는 호박색, 내 컨보이는 보라색, 친구는 연보라색, 나머지는 작은 회색 화살표; 채팅은 지도 안에.",
     "VCCC-Minimap-NorthUp": "같은 미니맵, 북쪽이 항상 위.",
     "VCCC-NameTags": "차 위에 단순한 흰색 이름, 막대나 상자 없음; 멀리 있는 플레이어는 작은 포인터, 친구와 내 컨보이는 보라색.",
     "VCCC-SkillHUD": "스킬 체인이 왼쪽 열에 피드처럼 표시됩니다. 제자리에서 크로스페이드.",
@@ -116,7 +116,7 @@
     "VCCC-Minimap-Classic": "빌드 35, ViBELiNK 스타일 이전의 미니맵. 현재 빌드에 문제가 있을 때의 대안입니다.",
     "VCCC-Minimap-CarSprite": "체험판: 기본 미니맵에 GTA 스타일의 위에서 본 차량을 내 화살표 위에 표시.",
     "VCCC-QuickMenus": "빠릿한 메뉴: 메뉴 전환이 원래 시간의 약 40%로 진행 (0으로 줄인 것은 없음).",
-    "VCCC-DarkMode-Glass": "Silver 에 일시정지 화면을 어두운 반투명 유리로: 선명하고 어둡게 처리된 차 위에 유리 타일.",
+    "VCCC-DarkMode-Glass": "Black Ice 에 일시정지 화면을 어두운 반투명 유리로: 선명하고 어둡게 처리된 차 위에 유리 타일.",
     "VCCC-DarkMode-Glass-Light": "Glass 의 밝은 버전: 타일과 일시정지 배경의 색조를 옅게.",
     "VCCC-Speedo": "깔끔한 흑백 속도계: 유리 다이얼, 흰 바늘, LINK 글꼴; 변속 시점에 은은한 은색 빛. 흔들리지 않음.",
     "VCCC-MenuMusic-DeadBat": "시작 메뉴에서 $uicideboy$ - Dead Batteries. 계속하기를 누르면 게임이 소리를 줄입니다.",
@@ -127,7 +127,8 @@
     "VCCC-DarkMode-GlassArt": "Glass + chase와 같은 유리, 타일 둘레를 도는 빛만 없음 (마우스 테스트용).",
     "VCCC-Speedo-Minimal": "숫자와 바늘만: 회전수, 흰 바늘, 기어와 속도, 다이얼 없음. 흔들리지 않음.",
     "VCCC-Speedo-Neon": "네온 나이트 속도계: 검은 다이얼, 빛나는 핫핑크 링, 흰 바늘. 흔들리지 않음.",
-    "VCCC-StartScreenVideo-NowPlaying": "환영 영상과 왼쪽 위 Now Playing 카드: 메뉴 곡의 아티스트와 제목, 화면이 뜨고 1초 뒤 나타나 계속하기까지 유지."
+    "VCCC-StartScreenVideo-NowPlaying": "환영 영상과 왼쪽 위 Now Playing 카드: 메뉴 곡의 아티스트와 제목, 화면이 뜨고 1초 뒤 나타나 계속하기까지 유지.",
+    "VCCC-MapIcons-Mono": "스모키 지도 아이콘: 이벤트, 딜러, 수집품 아이콘을 두 지도 모두 흑백으로 바꿔 경로와 플레이어가 돋보입니다. 미니맵의 짙은 회색 아이콘 색과 잘 어울립니다."
   },
   "tip_label": "ViBECHECK 팁",
   "tips": [
@@ -153,15 +154,14 @@
   "menu_using": "사용 중 {0}",
   "pick_option": "{0}: 어느 것? {1} (X = 제거, Enter = 취소)",
   "hints": {
-    "VCCC-DarkMode-Dim": "타일이 아직 너무 밝나요? Silver 나 Glass 를 써 보세요.",
+    "VCCC-DarkMode-Dim": "타일이 아직 너무 밝나요? Black Ice 나 Glass 를 써 보세요.",
     "VCCC-DarkMode-Silver": "일시 정지 화면을 어두운 유리로? Glass + chase를 써 보세요.",
-    "VCCC-DarkMode-Glass": "너무 어둡나요? Glass-Light 를 써 보세요. 일시정지 화면이 검으면 Silver 로 돌아가세요.",
-    "VCCC-DarkMode-Glass-Light": "아직도 어둡나요? Silver 는 게임 원래의 일시정지 배경을 유지합니다.",
+    "VCCC-DarkMode-Glass": "너무 어둡나요? Glass-Light 를 써 보세요. 일시정지 화면이 검으면 Black Ice 로 돌아가세요.",
+    "VCCC-DarkMode-Glass-Light": "아직도 어둡나요? Black Ice 는 게임 원래의 일시정지 배경을 유지합니다.",
     "AtmosphereMax": "FPS 가 떨어지나요? Atmosphere-Lite 를 써 보세요."
   },
   "tier_experimental": "실험적 (게임에서 아직 확인 안 됨)",
   "tag_experimental": "실험적",
-  "gui_title": "vibecheck 모드 설치기",
   "gui_checking": "모드 확인 중...",
   "gui_cat_menus": "메뉴",
   "gui_cat_map": "지도 및 HUD",
@@ -220,7 +220,7 @@
   "gui_preview_click": "이름을 클릭하면 크게 볼 수 있습니다.",
   "gui_success": "성공!",
   "gui_check_log": "로그 확인",
-  "gui_launch": "이 창을 닫고 Forza를 실행하세요!",
+  "gui_click_close": "아무 곳이나 클릭하면 닫힙니다.",
   "bake_failed": "{0}을(를) 적용하지 못했습니다: {1}",
   "python_missing": "Python을 찾지 못해 {0}이(가) 적용되지 않았습니다.",
   "set_pending": "저장했습니다. Forza가 실행 중이라 게임을 닫고 Fix를 누르면 적용됩니다."

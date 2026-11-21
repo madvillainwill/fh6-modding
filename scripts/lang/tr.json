@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "Kulübün kendi çekimlerinden on bir temalı yükleme videosu ve ipuçları; temayı yükleyici penceresinden seç (metin menüsünde T).",
     "VCCC-MenuMusic-Phonk": "Başlangıç menüsünde vibecheck drift phonk (özgün; Devam'a basınca oyun onu yavaşça kısıp kapatır).",
     "VCCC-MenuMusic-Trance": "Başlangıç menüsünde vibecheck synth-trance teması (özgün; Devam'da kısılır).",
-    "VCCC-Minimap": "Koyu cam üzerinde ViBELiNK GPS mini harita: yakın zum, sen beyaz, arkadaşların açık mor, konvoydaki yabancılar gümüş, diğerleri küçük gri oklar; sohbet haritanın içinde.",
+    "VCCC-Minimap": "Koyu cam üzerinde ViBELiNK GPS mini harita: yakın zum, sen kehribar, konvoyun mor, arkadaşların açık mor, diğerleri küçük gri oklar; sohbet haritanın içinde.",
     "VCCC-Minimap-NorthUp": "Aynı mini harita, kuzey hep yukarıda.",
     "VCCC-NameTags": "Araçların üzerinde sade beyaz isimler, çubuk ya da kutu yok; uzaktaki oyunculara küçük işaretler, arkadaşlar ve konvoyun için mor.",
     "VCCC-SkillHUD": "Beceri zinciri sola, akış tarzında: yerinde durur ve yumuşak geçişle değişir.",
@@ -116,7 +116,7 @@
     "VCCC-Minimap-Classic": "Build 35, ViBELiNK görünümünden önceki eski mini harita: mevcut sürüm sorun çıkarırsa yedek.",
     "VCCC-Minimap-CarSprite": "Deneme sürümü: okunun üzerinde GTA tarzı yukarıdan görünen bir araba olan standart mini harita.",
     "VCCC-QuickMenus": "Daha çevik menüler: menü geçişleri orijinal sürenin yaklaşık %40'ı kadar (hiçbiri sıfır değil).",
-    "VCCC-DarkMode-Glass": "Silver, duraklatma ekranı buzlu koyu camda: net ve karartılmış arabanızın üzerinde cam kutucuklar.",
+    "VCCC-DarkMode-Glass": "Black Ice, duraklatma ekranı buzlu koyu camda: net ve karartılmış arabanızın üzerinde cam kutucuklar.",
     "VCCC-DarkMode-Glass-Light": "Glass, daha açık: kutucuklarda ve duraklatma arka planında daha hafif ton.",
     "VCCC-Speedo": "Sade tek renk hız göstergesi: cam kadran, beyaz ibre, LINK yazısı; vites noktasında sabit gümüş bir parıltı. Titremez.",
     "VCCC-MenuMusic-DeadBat": "Başlangıç menüsünde $uicideboy$ - Dead Batteries; Devam tuşuna basınca oyun sesi kısar.",
@@ -127,7 +127,8 @@
     "VCCC-DarkMode-GlassArt": "Glass + chase ile aynı cam, kutucuğun etrafında dönen ışık olmadan (fareyi denemek için).",
     "VCCC-Speedo-Minimal": "Sadece sayılar ve ibre: devir sayıları, beyaz ibre, vites ve hız, kadran yok. Titremez.",
     "VCCC-Speedo-Neon": "Neon gece göstergesi: siyah kadran, parlayan pembe halka, beyaz ibre. Titremez.",
-    "VCCC-StartScreenVideo-NowPlaying": "Karşılama videosu ve sol üstte Now Playing kartı: menü şarkının sanatçısı ve adı, ekran yüklendikten bir saniye sonra gelir, Devam tuşuna kadar kalır."
+    "VCCC-StartScreenVideo-NowPlaying": "Karşılama videosu ve sol üstte Now Playing kartı: menü şarkının sanatçısı ve adı, ekran yüklendikten bir saniye sonra gelir, Devam tuşuna kadar kalır.",
+    "VCCC-MapIcons-Mono": "Dumanlı harita simgeleri: tüm etkinlik, bayi ve koleksiyon simgeleri iki haritada da gri tonlamalı, böylece rotan ve oyuncular öne çıkar. Mini haritanın koyu gri simge rengiyle uyumlu."
   },
   "tip_label": "ViBECHECK İPUCU",
   "tips": [
@@ -153,15 +154,14 @@
   "menu_using": "kullanılan {0}",
   "pick_option": "{0}: hangisi? {1} (X = kaldır, Enter = iptal)",
   "hints": {
-    "VCCC-DarkMode-Dim": "Kutucuklar hâlâ çok mu parlak? Silver veya Glass'ı deneyin.",
+    "VCCC-DarkMode-Dim": "Kutucuklar hâlâ çok mu parlak? Black Ice veya Glass'ı deneyin.",
     "VCCC-DarkMode-Silver": "Duraklatma ekranı koyu cam olsun mu? Glass + chase'i dene.",
-    "VCCC-DarkMode-Glass": "Çok mu karanlık? Glass-Light'ı deneyin. Duraklatma ekranı siyah mı? Silver'a dönün.",
-    "VCCC-DarkMode-Glass-Light": "Hâlâ çok mu karanlık? Silver oyunun kendi duraklatma arka planını korur.",
+    "VCCC-DarkMode-Glass": "Çok mu karanlık? Glass-Light'ı deneyin. Duraklatma ekranı siyah mı? Black Ice'a dönün.",
+    "VCCC-DarkMode-Glass-Light": "Hâlâ çok mu karanlık? Black Ice oyunun kendi duraklatma arka planını korur.",
     "AtmosphereMax": "FPS mi düştü? Atmosphere-Lite'ı deneyin."
   },
   "tier_experimental": "deneysel (oyunda henüz doğrulanmadı)",
   "tag_experimental": "deneysel",
-  "gui_title": "vibecheck mod yükleyici",
   "gui_checking": "Modların kontrol ediliyor...",
   "gui_cat_menus": "Menüler",
   "gui_cat_map": "Harita ve HUD",
@@ -220,7 +220,7 @@
   "gui_preview_click": "Büyük görmek için adına tıkla.",
   "gui_success": "BAŞARILI!",
   "gui_check_log": "GÜNLÜĞE BAK",
-  "gui_launch": "Bu pencereyi kapat ve Forza'yı başlat!",
+  "gui_click_close": "Kapatmak için herhangi bir yere tıkla.",
   "bake_failed": "{0} uygulanamadı: {1}",
   "python_missing": "Python bulunamadı, bu yüzden {0} uygulanmadı.",
   "set_pending": "Kaydedildi. Forza açık; oyunu kapatıp Fix'e basınca uygulanacak."

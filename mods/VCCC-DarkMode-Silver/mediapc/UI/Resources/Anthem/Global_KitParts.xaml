@@ -4304,11 +4304,11 @@
     <!-- VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile) -->
     <Style x:Key="VCCC_Style_TileDim" TargetType="{Type FZMaterial}">
         <Setter Property="Preset" Value="{Roundtangle CornerRadius=8}" />
-        <Setter Property="Color" Value="#73000000" />
+        <Setter Property="Color" Value="#80000000" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=FZButton}, FallbackValue=False}" Value="True">
-                <Setter Property="Color" Value="#59000000" />
+                <Setter Property="Color" Value="#80000000" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

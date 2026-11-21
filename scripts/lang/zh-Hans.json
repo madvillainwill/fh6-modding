@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "用俱乐部自己的素材制作的十一个主题加载视频，外加提示；在安装器窗口中选择主题（文字菜单中按 T）。",
     "VCCC-MenuMusic-Phonk": "开始菜单播放 vibecheck 漂移 Phonk（原创；按“继续”时由游戏将其淡出）。",
     "VCCC-MenuMusic-Trance": "开始菜单播放 vibecheck 合成器 Trance 主题（原创；按“继续”时淡出）。",
-    "VCCC-Minimap": "暗色玻璃上的 ViBELiNK GPS 小地图：近距离缩放，你是白色，好友是浅紫色，车队中的陌生人是银色，其他人是小灰箭头；聊天显示在地图内。",
+    "VCCC-Minimap": "暗色玻璃上的 ViBELiNK GPS 小地图：近距离缩放，你是琥珀色，你的车队是紫色，好友是浅紫色，其他人是小灰箭头；聊天显示在地图内。",
     "VCCC-Minimap-NorthUp": "同款小地图，北方固定朝上。",
     "VCCC-NameTags": "车辆上方只有简洁的白色名字，没有条或框；远处玩家显示小指针，好友和你的车队为紫色。",
     "VCCC-SkillHUD": "技能连击移到左侧列，信息流风格：位置固定，交叉淡入淡出。",
@@ -116,7 +116,7 @@
     "VCCC-Minimap-Classic": "Build 35，ViBELiNK 风格之前的旧版小地图：当前版本出问题时的备选。",
     "VCCC-Minimap-CarSprite": "试用版：标准小地图，在你的箭头上叠加 GTA 风格的俯视车辆。",
     "VCCC-QuickMenus": "更利落的菜单：菜单过渡约为原时长的 40%（没有缩到零）。",
-    "VCCC-DarkMode-Glass": "Silver 加上磨砂深色玻璃暂停界面：玻璃磁贴盖在清晰、变暗的车辆画面上。",
+    "VCCC-DarkMode-Glass": "Black Ice 加上磨砂深色玻璃暂停界面：玻璃磁贴盖在清晰、变暗的车辆画面上。",
     "VCCC-DarkMode-Glass-Light": "Glass 的浅色版：磁贴和暂停背景的色调更淡。",
     "VCCC-Speedo": "简洁的单色速度表：玻璃表盘、白色指针、LINK 字体；换挡点亮起稳定的银色光。不会抖动。",
     "VCCC-MenuMusic-DeadBat": "开始菜单播放 $uicideboy$ - Dead Batteries；按“继续”时游戏会淡出。",
@@ -127,7 +127,8 @@
     "VCCC-DarkMode-GlassArt": "和 Glass + chase 一样的玻璃，但磁贴周围没有流光（用来测试鼠标）。",
     "VCCC-Speedo-Minimal": "只有数字和指针：转速数字、白色指针、挡位和车速，没有表盘。不会抖动。",
     "VCCC-Speedo-Neon": "霓虹夜色速度表：黑色表盘、发光的亮粉色圆环、白色指针。不会抖动。",
-    "VCCC-StartScreenVideo-NowPlaying": "欢迎视频，左上角加一张 Now Playing 卡片：菜单歌曲的歌手和歌名，画面加载一秒后出现，一直到按“继续”。"
+    "VCCC-StartScreenVideo-NowPlaying": "欢迎视频，左上角加一张 Now Playing 卡片：菜单歌曲的歌手和歌名，画面加载一秒后出现，一直到按“继续”。",
+    "VCCC-MapIcons-Mono": "烟灰色地图图标：两张地图上所有赛事、经销商和收藏品图标都变成灰度，让你的路线和玩家更显眼。可与小地图的深灰图标色调搭配。"
   },
   "tip_label": "ViBECHECK 提示",
   "tips": [
@@ -153,15 +154,14 @@
   "menu_using": "使用中 {0}",
   "pick_option": "{0}：选哪个？{1}（X = 移除，回车 = 取消）",
   "hints": {
-    "VCCC-DarkMode-Dim": "磁贴还是太亮？试试 Silver 或 Glass。",
+    "VCCC-DarkMode-Dim": "磁贴还是太亮？试试 Black Ice 或 Glass。",
     "VCCC-DarkMode-Silver": "想让暂停界面变成暗色玻璃？试试 Glass + chase。",
-    "VCCC-DarkMode-Glass": "太暗？试试 Glass-Light。暂停界面全黑？换回 Silver。",
-    "VCCC-DarkMode-Glass-Light": "还是太暗？Silver 保留游戏原本的暂停背景。",
+    "VCCC-DarkMode-Glass": "太暗？试试 Glass-Light。暂停界面全黑？换回 Black Ice。",
+    "VCCC-DarkMode-Glass-Light": "还是太暗？Black Ice 保留游戏原本的暂停背景。",
     "AtmosphereMax": "帧数下降？试试 Atmosphere-Lite。"
   },
   "tier_experimental": "实验性（尚未在游戏中确认）",
   "tag_experimental": "实验性",
-  "gui_title": "vibecheck 模组安装器",
   "gui_checking": "正在检查你的模组...",
   "gui_cat_menus": "菜单",
   "gui_cat_map": "地图与 HUD",
@@ -220,7 +220,7 @@
   "gui_preview_click": "点击名称查看大图。",
   "gui_success": "成功！",
   "gui_check_log": "查看日志",
-  "gui_launch": "关闭此窗口，启动 Forza！",
+  "gui_click_close": "点击任意位置关闭。",
   "bake_failed": "无法应用{0}：{1}",
   "python_missing": "找不到 Python，所以{0}没有应用。",
   "set_pending": "已保存。Forza 正在运行，关闭游戏并按 Fix 后生效。"

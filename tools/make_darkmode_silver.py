@@ -9,10 +9,15 @@ white sliders), with the palette recoloured in Global_Colors.xaml:
 - colours that mean something stay: car classes, team colours, stat up/down, auction
   status, seasons, the expansion and partner branding.
 Plain colour swaps only, no Saturation or other effects (that's what crashed Options once).
+Picture tiles (pause menu, garage, Store, the code-built ones) sit under one flat black layer, the same 50% whether
+the tile is picked or not; Dim's layers were 45% / 35%, which still read as full colour on the pause screen. It's a
+plain fixed colour on a layer that's in the tile from the start (no animation) and lets the mouse through.
 Rerun after tools/make_darkmode_dim.ps1.
 
-python -I tools/make_darkmode_silver.py
+python -I tools/make_darkmode_silver.py [--tile-tint 80]
+python -I tools/make_darkmode_silver.py --tiles-only   (just the tile layers, in the Silver folder as it is)
 """
+import argparse
 import json
 import os
 import re
@@ -98,7 +103,40 @@ def tiles_mono():
     _rw('Global_KitParts.xaml', kit)
 
 
+TILE_LAYERS = {   # file -> the dark layer styles over picture tiles (each: a colour + a lighter one when picked)
+    'Global_KitParts.xaml': ['VCCC_Style_TileDim'],
+    'Shared_FeaturedLiveTile.xaml': ['VCCC_Style_FeaturedDim', 'VCCC_Style_FeaturedItemDim'],
+    'Shared_TiledMenus.xaml': ['VCCC_Style_TiledDim'],
+}
+
+
+def tiles_tint(alpha):
+    """Every tile layer to one flat #<alpha>000000, picked or not. Keeps both colour setters (Glass rewrites them)."""
+    for rel, keys in TILE_LAYERS.items():
+        def fix(t, keys=keys):
+            for key in keys:
+                m = re.search(r'<Style x:Key="' + key + r'".*?</Style>', t, re.S)
+                if not m:
+                    raise SystemExit(f'{key} not found')
+                b, n = re.subn(r'(<Setter Property="Color" Value=")#[0-9A-Fa-f]{8}(" />)', r'\g<1>#' + alpha + r'000000\g<2>', m.group(0))
+                if n != 2:
+                    raise SystemExit(f'{key}: {n} colours')
+                t = t[:m.start()] + b + t[m.end():]
+            return t
+        _rw(rel, fix)
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--tile-tint', default='80', help='black layer over picture tiles, hex alpha (80 = 50%%)')
+    ap.add_argument('--tiles-only', action='store_true', help='only set the tile layers, in place')
+    a = ap.parse_args()
+    if not re.fullmatch(r'[0-9A-Fa-f]{2}', a.tile_tint):
+        raise SystemExit('--tile-tint: two hex digits')
+    if a.tiles_only:
+        tiles_tint(a.tile_tint.upper())
+        print(f'{DST}: tile layers #{a.tile_tint.upper()}000000')
+        return
     keep = {'README.md', 'mod.json'}
     if os.path.isdir(DST):
         for n in os.listdir(DST):
@@ -116,6 +154,7 @@ def main():
     xml.dom.minidom.parseString(data)
     open(p, 'wb').write(data)
     tiles_mono()
+    tiles_tint(a.tile_tint.upper())
     make_radar.apply(DST)   # radar on top of the Silver copy of A_Hud (its colours are the same in every theme)
     meta = os.path.join(DST, 'mod.json')
     if not os.path.exists(meta):

@@ -830,15 +830,16 @@
               VerticalAlignment="Stretch"
               Height="Auto"
               Width="Auto">
-            <!-- vibeLiNK toast: beside the minimap, level with its top, smaller (tools\make_convoy_toast.py) -->
-            <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Top"
-                                             Margin="277,1531,0,0"
-                                             RenderTransformOrigin="0,0"
-                                             Style="{StaticResource A_Style_FrameworkElement_NotificationPopupControl}">
-                <local:NotificationPopupControl.RenderTransform><ScaleTransform ScaleX="0.5" ScaleY="0.5"/></local:NotificationPopupControl.RenderTransform>
-            </local:NotificationPopupControl>
+            <!-- vibeLiNK toast: mirrors the compass ring in the minimap's bottom-right corner (tools\make_convoy_toast.py) -->
+            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="446" Margin="0,0,0,22.5">
+                <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Bottom"
+                                                MaxWidth="500"
+                                                Style="{StaticResource A_Style_FrameworkElement_NotificationPopupControl}">
+                    <local:NotificationPopupControl.LayoutTransform><ScaleTransform ScaleX="0.5" ScaleY="0.5"/></local:NotificationPopupControl.LayoutTransform>
+                </local:NotificationPopupControl>
+            </Grid>
             <local:HUD321Control HUDData.Type="HUDStatus321"
                                  Margin="0,300,0,0"
                                  VerticalAlignment="Top"
@@ -958,14 +959,17 @@
                                VerticalAlignment="Bottom"
                                Text="{Binding Subtitles.Subtitle}" />
 
-            <local:FZTextBlock 
+            <!-- vibeLiNK fps: bottom-right on the map's baseline, left of the speedo (tools\make_convoy_toast.py) -->
+            <local:FZTextBlock
                 Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
-                Text="{Binding VideoStats.FPS}" 
+                Text="{Binding VideoStats.FPS}"
                 Style="{StaticResource A_Style_Text_Dialogue}"
-                Margin="5"
-                VerticalAlignment="Top" 
+                Margin="0,0,443,19"
+                VerticalAlignment="Bottom"
                 HorizontalAlignment="Right"
-                FontFamily="Horizon_D_tf" />
+                FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.24" Color="#FFFFFFFF" Opacity="0.6">
+                <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
+            </local:FZTextBlock>
         </Grid>
         <DockPanel x:Name="FlightingWatermark" Opacity="0.2" Visibility="{Binding ShowWatermark, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
             <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_WatermarkBuildInfo}" DockPanel.Dock="Bottom" />

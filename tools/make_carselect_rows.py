@@ -2,12 +2,18 @@
 
 The stock carousel fits Height / ItemHeight rows (759 / 252 = 3). This shrinks the slots and wraps the stock tile
 template in a Decorator with a LayoutTransform scale, so the tile's own fixed sizes scale with it and the shared
-template (also used by the garage display) stays untouched. Rebuild DarkMode-Dim and -Silver afterwards.
+template (also used by the garage display) stays untouched. The scale is the same both ways, so the car photo keeps
+its shape (wide 332 x 252 tiles, no stretching). Rebuild DarkMode-Dim and -Silver afterwards, or use --themes to edit
+the live theme folders in place (they all ship the same A_CarSelect).
 
-python -I tools/make_carselect_rows.py [--scale 0.92] [--rows 4]
+python -I tools/make_carselect_rows.py [--scale 0.98] [--rows 4] [--themes]
   --rows sets the list's own height to rows x slot height (the stock 759 only fits 759 / slot rows), so bigger
-  tiles still get 4 rows. 0.92 x 4 rows fills the free space down to the button hints at 21:9.
-  0 = stock height (then 0.75 = 4 rows, 0.6 = 5 rows).
+  tiles still get 4 rows. 0 = stock height (then 0.75 = 4 rows, 0.6 = 5 rows).
+
+How big is too big (page box units, UI scale 66%, where the box has a 278-unit band above and below it): the list
+starts at 252 (frame 96 + title 50 + make tabs 98 + 8), the button hints start 96 above the screen bottom
+(51 margin + 45 tall) = 1262. The picked tile grows 1.2x from its middle, so the bottom row reaches 10% of a tile
+past its slot. 0.98 = 247-unit rows, list bottom 1240, picked tile 1256, 6 clear of the hints. 1.0+ starts to touch them.
 """
 import argparse
 import os
@@ -15,16 +21,24 @@ import re
 import xml.dom.minidom
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-P = os.path.join(ROOT, 'mods', 'VCCC-DarkMode', 'mediapc', 'UI', 'Scenes', 'Anthem', 'A_CarSelect.xaml')
+REL = os.path.join('mediapc', 'UI', 'Scenes', 'Anthem', 'A_CarSelect.xaml')
+P = os.path.join(ROOT, 'mods', 'VCCC-DarkMode', REL)
+THEMES = ['VCCC-DarkMode-Silver', 'VCCC-DarkMode-GlassArt', 'VCCC-DarkMode-GlassArt-Chase']   # the live ones
 MARK = 'VCCC rows:'
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--scale', type=float, default=0.92)
+    ap.add_argument('--scale', type=float, default=0.98)
     ap.add_argument('--rows', type=int, default=4, help='rows on screen; sets the list height (0 = stock height)')
     ap.add_argument('--tab-width', type=int, default=190, help='make tab width (stock 261; 0 = stock)')
+    ap.add_argument('--themes', action='store_true', help='also edit the live theme folders in place')
     a = ap.parse_args()
+    for path in [P] + ([os.path.join(ROOT, 'mods', m, REL) for m in THEMES] if a.themes else []):
+        build(path, a)
+
+
+def build(P, a):
     raw = open(P, 'rb').read()
     bom = raw.startswith(b'\xef\xbb\xbf')
     t = raw.decode('utf-8-sig')

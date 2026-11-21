@@ -142,7 +142,6 @@ $English = @{
     no_known_good        = 'No "known-good" profile in mods\profiles.json.'
     unknown_choice       = 'Unknown choice.'
     # window installer (scripts\Install-Gui.ps1)
-    gui_title            = 'vibecheck mod installer'
     gui_checking         = 'Checking your mods...'
     gui_cat_menus        = 'Menus'
     gui_cat_map          = 'Map & HUD'
@@ -173,7 +172,7 @@ $English = @{
     gui_done             = 'Done.'
     gui_success          = 'SUCCESS!'
     gui_check_log        = 'CHECK THE LOG'
-    gui_launch           = 'Close this window and launch Forza!'
+    gui_click_close      = 'Click anywhere to close.'
     gui_failed           = 'Something went wrong. The log below says what.'
     gui_nothing          = 'Nothing to change.'
     gui_profile_loaded   = 'Profile "{0}" loaded into the list. Check it, then Apply.'
@@ -225,6 +224,16 @@ if ($Lang -ne 'en') {
     try { $prevOutputEncoding = [Console]::OutputEncoding; [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { $prevOutputEncoding = $null }
 }
 
+# build number = the repo's commit count, same as the minimap tag; blank without Git (a downloaded zip)
+function Get-Build {
+    $root = Split-Path $PSScriptRoot -Parent
+    if (-not (Test-Path -LiteralPath (Join-Path $root '.git'))) { return '' }
+    try {
+        $n = "$(& git -C $root rev-list --count HEAD 2>$null)".Trim()
+        if ($n -match '^\d+$') { return $n }
+    } catch { }
+    ''
+}
 function L([string]$Key) {
     $s = $Text[$Key]
     if ($null -eq $s) { return $Key }
@@ -669,6 +678,7 @@ function Update-AllBakes($mod) {
     Update-LoadingTips $mod
     Update-NowPlaying $mod
     Update-ScreenLayout $mod
+    Update-MenuLogo $mod
     [void](Update-MinimapAngle $mod)
     Update-Fx $mod
     Update-EventScore $mod
@@ -688,14 +698,15 @@ function Sync-NowPlaying {
     $np = Get-ModList | Where-Object { $_.Name -eq $NowPlayingMod } | Select-Object -First 1
     if ($np -and $np.State -eq 'broken') { Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $np.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } } }
 }
-# Screen preset (the window's top dropdown). The HUD sizes itself by screen height, so only the screen's shape matters:
-# on 21:9 the telemetry page has empty room each side and the table reaches into it, on 16:9 there's none. Kept per PC
-# in <BackupRoot>\screen.json, not in Git. The value is how far the table gets shifted right (the page won't let a
-# margin push it out of its 16:9 box, so it's a render shift; 427 = measured at 3840x1600).
-$Screens = [ordered]@{ '3840x1600' = 427; '1080p' = 90; '1440p' = 90; '4K' = 90 }
-# The pop-up banner (convoy joins, invites) in the minimap's bottom-right corner: left,top on its full-screen page, whose units are
-# ~1 px on a 3840-wide screen (tools\make_convoy_toast.py). 16:9 is worked out, not seen in game.
-$ToastPos = [ordered]@{ '3840x1600' = '277,1531'; '1080p' = '403,2058'; '1440p' = '403,2058'; '4K' = '403,2058' }
+# Screen preset (the window's top dropdown). The HUD sizes itself by screen height, so only the screen's shape matters.
+# Menu pages (telemetry) sit in a 1920x1080 box in the middle, and at UI scale 66% there's an empty band round it on
+# every screen: the table is parked in the box's bottom-right corner and shifted across that band (side, bottom; units)
+# so it lands in the real corner. Kept per PC in <BackupRoot>\screen.json, not in Git.
+$Screens = [ordered]@{ '3840x1600' = '1003.6,278.2'; '1080p' = '494.5,278.2'; '1440p' = '494.5,278.2'; '4K' = '494.5,278.2' }
+# The pop-up banner (convoy joins, invites) in the minimap's bottom-right corner, mirroring the compass ring: its right edge
+# from the screen left, and its bottom, in HUD units (tools\make_convoy_toast.py). That page stretches like the HUD and the map
+# is anchored bottom-left, so every screen gets the same spot; kept per screen so a measured nudge can go in.
+$ToastPos = [ordered]@{ '3840x1600' = '446,22.5'; '1080p' = '446,22.5'; '1440p' = '446,22.5'; '4K' = '446,22.5' }
 function Get-Screen {
     $f = Join-Path $cfg.BackupRoot 'screen.json'
     $s = ''
@@ -705,12 +716,14 @@ function Get-Screen {
 function Update-ScreenLayout($mod) {
     if ($mod.Group -eq 'VCCC-DarkMode') {
         $f = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_Telemetry.xaml'
-        $pat = '(<TranslateTransform X=")-?[\d.]+(" Y="-?[\d.]+"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->)'
-        $val = $Screens[(Get-Screen)]
+        $pat = '(<TranslateTransform X=")-?[\d.]+" Y="-?[\d.]+("/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->)'
+        $xy = $Screens[(Get-Screen)] -split ','
+        $val = $xy[0] + '" Y="' + $xy[1]
     } elseif ($mod.Name -eq 'VCCC-Minimap') {
         $f = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_NotificationLayer.xaml'
-        $pat = '(<!-- vibeLiNK toast:[^\r\n]*\r?\n(?:[^\r\n]*\r?\n){3}\s*Margin=")-?[\d.]+,-?[\d.]+(,)'
-        $val = $ToastPos[(Get-Screen)]
+        $pat = '(<!-- vibeLiNK toast:[^\r\n]*\r?\n\s*<Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" )Width="[\d.]+" Margin="0,0,0,[\d.]+"(>)'
+        $xy = $ToastPos[(Get-Screen)] -split ','
+        $val = 'Width="' + $xy[0] + '" Margin="0,0,0,' + $xy[1] + '"'
     } else { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
     if (-not (Test-Path -LiteralPath $f)) { return }
@@ -719,6 +732,26 @@ function Update-ScreenLayout($mod) {
     $t = [IO.File]::ReadAllText($f)
     $new = [regex]::Replace($t, $pat, ('${1}' + $val + '${2}'))
     if ($new -ne $t) { [IO.File]::WriteAllText($f, $new, (New-Object Text.UTF8Encoding $bom)) }
+}
+# The menu logo (car select, tuning, Creative Hub, pause): its small line reads the loader's version and build, stamped
+# into the theme right before it goes in (tools\make_menu_logos.py writes the line; no Git = no build number).
+$MenuLogoPages = @('A_CarSelect', 'A_TuningOptions', 'A_UserContentShowroom', 'A_PauseMenu')
+function Update-MenuLogo($mod) {
+    if ($mod.Group -ne 'VCCC-DarkMode') { return }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
+    $verFile = Join-Path $repoRoot 'VERSION'
+    $ver = if (Test-Path -LiteralPath $verFile) { "$(Get-Content -LiteralPath $verFile -TotalCount 1)".Trim() } else { '' }
+    $bld = Get-Build
+    $text = $(if ($ver -match '^[\w.]+$') { 'v' + $ver } else { '' }) + $(if ($bld) { " (build $bld)" })
+    foreach ($page in $MenuLogoPages) {
+        $f = Join-Path $mod.Path "mediapc\UI\Scenes\Anthem\$page.xaml"
+        if (-not (Test-Path -LiteralPath $f)) { continue }
+        $bytes = [IO.File]::ReadAllBytes($f)
+        $bom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
+        $t = [IO.File]::ReadAllText($f)
+        $new = [regex]::Replace($t, '(<local:FZTextBlock Text=")[^"]*("[^\r\n]*<!-- vibecheck logo: version -->)', ('${1}' + $text.Trim() + '${2}'))
+        if ($new -ne $t) { [IO.File]::WriteAllText($f, $new, (New-Object Text.UTF8Encoding $bom)) }
+    }
 }
 # Minimap angle (the window's second dropdown): baked into the minimap's UI.zip right before it goes in.
 # Kept per PC in <BackupRoot>\angle.json. The value is the camera elevation in degrees. Google = 50 with the map
@@ -1052,6 +1085,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         try { $lt = Get-LoadingThemeNow; if ($lt) { $theme = $lt.Name } } catch { }
         $out = [ordered]@{
             version  = $ver
+            build    = (Get-Build)
             gamePath = [string]$cfg.GamePath
             running  = [bool](Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)
             lang     = [string]$Lang
@@ -1209,7 +1243,8 @@ while ($true) {
     Write-Banner
     $verFile = Join-Path (Split-Path $PSScriptRoot -Parent) 'VERSION'
     $ver = if (Test-Path -LiteralPath $verFile) { (Get-Content -LiteralPath $verFile -TotalCount 1).Trim() } else { '?' }
-    Write-Host ('   ' + (L 'tagline') + '  //  ViBELiNK v' + $ver) -ForegroundColor DarkGray
+    $bld = Get-Build
+    Write-Host ('   ' + (L 'tagline') + '  //  ViBECHECK MOD LOADER v' + $ver + $(if ($bld) { " (build $bld)" })) -ForegroundColor DarkGray
     Write-Host ('   ' + (L 'game_path' $cfg.GamePath)) -ForegroundColor DarkGray
     if ($running) { Write-Host (L 'game_running') -ForegroundColor Yellow }
     Write-Host ''

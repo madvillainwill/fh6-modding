@@ -1,6 +1,6 @@
 """Installer icon: our own bunny head (the boot-spinner bunny) as a hot pink silhouette, one ear folded over and a
 star for the left eye. Writes tools/launcher/vibecheck_256.png (the window icon) and tools/launcher/vibecheck.ico
-(16-256 px, PNG entries; VIBECHECK.exe takes it when tools/launcher/build.ps1 runs).
+(16-256 px, PNG entries; VML.exe takes it when tools/launcher/build.ps1 runs).
 
 python -I tools/make_installer_icon.py [--preview DIR]
 """

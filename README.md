@@ -56,7 +56,7 @@ Forza Horizon 6 on PC (Xbox app / Game Pass). Every file in a release gets check
 ## Install
 1. Launch FH6 once to the start screen, then quit.
 2. **Code → Download ZIP**, unzip anywhere.
-3. Double-click `Install-Mods.cmd` (or `VIBECHECK.exe` if you built the launcher). If Windows says it protected your PC: **More info → Run anyway**.
+3. Double-click `Install-Mods.cmd` (or `VML.exe` if you built the launcher). If Windows says it protected your PC: **More info → Run anyway**.
 4. Open a section, set what you want (a dropdown where a mod comes in versions, a switch where it doesn't), then **Apply**. It shows the plan and asks once. The game has to be closed.
 
 It finds the game by itself and shows the folder at the top. If it picks the wrong one, put your path in `GamePath` in `fh6.config.psd1`.
@@ -86,11 +86,11 @@ In the window: the dot by each mod says installed (white), update ready (blue) o
 Same order as the menu. Mods with versions show them underneath as A, B, C; pick one with e.g. `2B`.
 
 <details>
-<summary><b>1 · Menus</b>: dark glass (A DarkMode · B Dim · C Silver)</summary>
+<summary><b>1 · Menus</b>: dark glass (A DarkMode · B Dim · C Black Ice)</summary>
 
 - **A DarkMode:** dark glass theme across the menus; player list moved left, spinners in neon pink; 4 rows of cars in car select, 3 rows in the Creative Hub designs and photos.
 - **B Dim:** the same, plus darker picture tiles.
-- **C Silver:** monochrome everything: silver accents on black glass, dim tiles, grey rarity and class bars on car tiles.
+- **C Black Ice:** monochrome everything: silver accents on black glass, dim tiles, grey rarity and class bars on car tiles.
 </details>
 
 <details>

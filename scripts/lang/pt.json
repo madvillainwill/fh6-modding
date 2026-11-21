@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "Onze vídeos de carregamento temáticos com imagens do próprio clube, mais dicas; escolha o tema na janela do instalador (T no menu de texto).",
     "VCCC-MenuMusic-Phonk": "Drift phonk vibecheck no menu inicial (original; o jogo abaixa o som até sumir quando você aperta Continuar).",
     "VCCC-MenuMusic-Trance": "Tema synth-trance vibecheck no menu inicial (original; some ao Continuar).",
-    "VCCC-Minimap": "Minimapa GPS ViBELiNK em vidro escuro: zoom próximo, você em branco, amigos em lilás, estranhos do comboio em prata, o resto setas cinza pequenas; chat dentro do mapa.",
+    "VCCC-Minimap": "Minimapa GPS ViBELiNK em vidro escuro: zoom próximo, você em âmbar, seu comboio em violeta, amigos em lilás, o resto setas cinza pequenas; chat dentro do mapa.",
     "VCCC-Minimap-NorthUp": "O mesmo minimapa com o norte travado no topo.",
     "VCCC-NameTags": "Nomes brancos simples sobre os carros, sem barras nem caixas; jogadores distantes ganham pequenos indicadores, violeta para amigos e seu comboio.",
     "VCCC-SkillHUD": "A cadeia de habilidades vai para a coluna esquerda, estilo feed: fica parada e troca com fade.",
@@ -116,7 +116,7 @@
     "VCCC-Minimap-Classic": "Build 35, o minimapa anterior ao visual ViBELiNK: a alternativa se a versão atual der problemas.",
     "VCCC-Minimap-CarSprite": "Versão de teste: o minimapa padrão com um carro visto de cima no estilo GTA sobre a sua seta.",
     "VCCC-QuickMenus": "Menus mais ágeis: as transições de menu levam cerca de 40% do tempo original (nada zerado).",
-    "VCCC-DarkMode-Glass": "Silver, com a tela de pausa em vidro escuro fosco: blocos de vidro sobre o seu carro nítido e escurecido.",
+    "VCCC-DarkMode-Glass": "Black Ice, com a tela de pausa em vidro escuro fosco: blocos de vidro sobre o seu carro nítido e escurecido.",
     "VCCC-DarkMode-Glass-Light": "Glass, mais claro: tom mais leve nos blocos e no fundo de pausa.",
     "VCCC-Speedo": "Velocímetro monocromático e limpo: mostrador de vidro, ponteiro branco, letras LINK; um brilho prateado fixo no ponto de troca. Não treme.",
     "VCCC-MenuMusic-DeadBat": "$uicideboy$ - Dead Batteries no menu inicial; o jogo baixa o som quando você aperta Continuar.",
@@ -127,7 +127,8 @@
     "VCCC-DarkMode-GlassArt": "O mesmo vidro do Glass + chase, sem a luz correndo em volta do bloco (para testar o mouse).",
     "VCCC-Speedo-Minimal": "Só os números e o ponteiro: giros, ponteiro branco, marcha e velocidade, sem mostrador. Não treme.",
     "VCCC-Speedo-Neon": "Velocímetro neon: mostrador preto, anel rosa choque com brilho, ponteiro branco. Não treme.",
-    "VCCC-StartScreenVideo-NowPlaying": "O vídeo de boas-vindas mais um cartão Now Playing no canto superior esquerdo: artista e título da música do menu, um segundo depois de carregar, até Continuar."
+    "VCCC-StartScreenVideo-NowPlaying": "O vídeo de boas-vindas mais um cartão Now Playing no canto superior esquerdo: artista e título da música do menu, um segundo depois de carregar, até Continuar.",
+    "VCCC-MapIcons-Mono": "Ícones esfumados: todos os ícones de eventos, concessionárias e colecionáveis em tons de cinza nos dois mapas, para sua rota e os jogadores se destacarem. Combina com o tom cinza-escuro dos ícones do minimapa."
   },
   "tip_label": "DICA ViBECHECK",
   "tips": [
@@ -153,15 +154,14 @@
   "menu_using": "usando {0}",
   "pick_option": "{0}: qual? {1} (X = remover, Enter = cancelar)",
   "hints": {
-    "VCCC-DarkMode-Dim": "Blocos ainda claros demais? Experimente Silver ou Glass.",
+    "VCCC-DarkMode-Dim": "Blocos ainda claros demais? Experimente Black Ice ou Glass.",
     "VCCC-DarkMode-Silver": "Quer a tela de pausa em vidro escuro? Experimente Glass + chase.",
-    "VCCC-DarkMode-Glass": "Escuro demais? Experimente Glass-Light. Pausa toda preta? Volte para Silver.",
-    "VCCC-DarkMode-Glass-Light": "Ainda escuro demais? Silver mantém o fundo de pausa do jogo.",
+    "VCCC-DarkMode-Glass": "Escuro demais? Experimente Glass-Light. Pausa toda preta? Volte para Black Ice.",
+    "VCCC-DarkMode-Glass-Light": "Ainda escuro demais? Black Ice mantém o fundo de pausa do jogo.",
     "AtmosphereMax": "FPS caiu? Experimente Atmosphere-Lite."
   },
   "tier_experimental": "experimental (ainda não confirmado no jogo)",
   "tag_experimental": "experimental",
-  "gui_title": "instalador de mods vibecheck",
   "gui_checking": "Verificando seus mods...",
   "gui_cat_menus": "Menus",
   "gui_cat_map": "Mapa e HUD",
@@ -220,7 +220,7 @@
   "gui_preview_click": "Clique no nome para ver em tamanho maior.",
   "gui_success": "SUCESSO!",
   "gui_check_log": "VEJA O REGISTRO",
-  "gui_launch": "Feche esta janela e abra o Forza!",
+  "gui_click_close": "Clique em qualquer lugar para fechar.",
   "bake_failed": "Não foi possível aplicar {0}: {1}",
   "python_missing": "Python não encontrado, então {0} não foi aplicado.",
   "set_pending": "Salvo. O Forza está aberto, então entra quando você fechar o jogo e apertar Fix."

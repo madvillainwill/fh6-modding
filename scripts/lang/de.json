@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "Elf Ladevideos mit Themen aus den eigenen Aufnahmen des Clubs, dazu Tipps; das Thema wählst du im Installer-Fenster (T im Textmenü).",
     "VCCC-MenuMusic-Phonk": "vibecheck Drift-Phonk im Startmenü (Eigenproduktion; das Spiel blendet ihn bei Weiter aus).",
     "VCCC-MenuMusic-Trance": "vibecheck Synth-Trance-Theme im Startmenü (Eigenproduktion; blendet bei Weiter aus).",
-    "VCCC-Minimap": "ViBELiNK-GPS-Minimap auf dunklem Glas: naher Zoom, du in Weiß, Freunde in Hellviolett, fremde Konvoi-Fahrer in Silber, alle anderen kleine graue Pfeile; Chat in der Karte.",
+    "VCCC-Minimap": "ViBELiNK-GPS-Minimap auf dunklem Glas: naher Zoom, du in Bernstein, dein Konvoi in Violett, Freunde in Hellviolett, alle anderen kleine graue Pfeile; Chat in der Karte.",
     "VCCC-Minimap-NorthUp": "Dieselbe Minimap, Norden fest oben.",
     "VCCC-NameTags": "Schlichte weiße Namen über den Autos, keine Balken oder Kästen; weit entfernte Spieler bekommen kleine Zeiger, violett für Freunde und deinen Konvoi.",
     "VCCC-SkillHUD": "Die Skill-Kette sitzt links im Feed-Stil: bleibt an einer Stelle und blendet über.",
@@ -116,7 +116,7 @@
     "VCCC-Minimap-Classic": "Build 35, die ältere Minimap aus der Zeit vor dem ViBELiNK-Look: der Rückfall, falls der aktuelle Build Probleme macht.",
     "VCCC-Minimap-CarSprite": "Testversion: die normale Minimap mit einem GTA-artigen Auto von oben über deinem Pfeil.",
     "VCCC-QuickMenus": "Flottere Menüs: die Menü-Übergänge laufen in etwa 40 % der Originalzeit (nichts auf null gekürzt).",
-    "VCCC-DarkMode-Glass": "Silver, dazu der Pausenbildschirm in dunklem Milchglas: Glaskacheln über deinem scharfen, abgedunkelten Auto.",
+    "VCCC-DarkMode-Glass": "Black Ice, dazu der Pausenbildschirm in dunklem Milchglas: Glaskacheln über deinem scharfen, abgedunkelten Auto.",
     "VCCC-DarkMode-Glass-Light": "Glass, heller: dünnere Tönung auf den Kacheln und im Pausenhintergrund.",
     "VCCC-Speedo": "Schlichter monochromer Tacho: Glasscheibe, weiße Nadel, LINK-Schrift; ein ruhiges silbernes Leuchten am Schaltpunkt. Wackelt nicht.",
     "VCCC-MenuMusic-DeadBat": "$uicideboy$ - Dead Batteries im Startmenü; das Spiel blendet es aus, wenn du auf Weiter drückst.",
@@ -127,7 +127,8 @@
     "VCCC-DarkMode-GlassArt": "Dasselbe Glas wie Glass + Chase, ohne das umlaufende Licht an der Kachel (zum Testen der Maus).",
     "VCCC-Speedo-Minimal": "Nur Zahlen und Nadel: Drehzahlzahlen, weiße Nadel, Gang und Tempo, kein Ziffernblatt. Wackelt nicht.",
     "VCCC-Speedo-Neon": "Neon-Nacht-Tacho: schwarzes Ziffernblatt, pinker Ring mit Glühen, weiße Nadel. Wackelt nicht.",
-    "VCCC-StartScreenVideo-NowPlaying": "Das Begrüßungsvideo plus eine Now-Playing-Karte oben links: Künstler und Titel deines Menüsongs, eine Sekunde nach dem Laden, bis Weiter."
+    "VCCC-StartScreenVideo-NowPlaying": "Das Begrüßungsvideo plus eine Now-Playing-Karte oben links: Künstler und Titel deines Menüsongs, eine Sekunde nach dem Laden, bis Weiter.",
+    "VCCC-MapIcons-Mono": "Rauchige Kartensymbole: alle Event-, Händler- und Sammel-Symbole in Graustufen auf beiden Karten, damit deine Route und die Spieler herausstechen. Passt zur dunkelgrauen Symbolfarbe der Minimap."
   },
   "tip_label": "ViBECHECK-TIPP",
   "tips": [
@@ -153,15 +154,14 @@
   "menu_using": "nutzt {0}",
   "pick_option": "{0}: welche? {1} (X = entfernen, Enter = abbrechen)",
   "hints": {
-    "VCCC-DarkMode-Dim": "Kacheln noch zu hell? Probier Silver oder Glass.",
+    "VCCC-DarkMode-Dim": "Kacheln noch zu hell? Probier Black Ice oder Glass.",
     "VCCC-DarkMode-Silver": "Pausenmenü lieber als dunkles Glas? Probier Glass + chase.",
-    "VCCC-DarkMode-Glass": "Zu dunkel? Probier Glass-Light. Pausenbildschirm schwarz? Zurück zu Silver.",
-    "VCCC-DarkMode-Glass-Light": "Immer noch zu dunkel? Silver behält den Pausenhintergrund des Spiels.",
+    "VCCC-DarkMode-Glass": "Zu dunkel? Probier Glass-Light. Pausenbildschirm schwarz? Zurück zu Black Ice.",
+    "VCCC-DarkMode-Glass-Light": "Immer noch zu dunkel? Black Ice behält den Pausenhintergrund des Spiels.",
     "AtmosphereMax": "FPS-Einbruch? Probier Atmosphere-Lite."
   },
   "tier_experimental": "experimentell (im Spiel noch nicht bestätigt)",
   "tag_experimental": "experimentell",
-  "gui_title": "vibecheck Mod-Installer",
   "gui_checking": "Mods werden geprüft...",
   "gui_cat_menus": "Menüs",
   "gui_cat_map": "Karte & HUD",
@@ -220,7 +220,7 @@
   "gui_preview_click": "Klick auf den Namen für ein großes Bild.",
   "gui_success": "ERFOLG!",
   "gui_check_log": "LOG PRÜFEN",
-  "gui_launch": "Schließ dieses Fenster und starte Forza!",
+  "gui_click_close": "Klick irgendwo, um zu schließen.",
   "bake_failed": "{0} konnte nicht angewendet werden: {1}",
   "python_missing": "Python wurde nicht gefunden, daher wurde {0} nicht angewendet.",
   "set_pending": "Gespeichert. Forza läuft, also kommt es rein, wenn du das Spiel schließt und Fix drückst."
