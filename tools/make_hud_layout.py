@@ -157,9 +157,10 @@ def main():
         # the map's SIGNAL RECALIBRATING screen only runs while the car stands still: hand it the speedo's
         # SpeedLessOrEqualOne flag (the map's own data has no speed); read in HUDAnnaControl via BindingProxy.A
         anna = ('<local:HUDAnnaControl HUDData.Type="HUDStatusAnna" local:BindingProxy.A="{Binding DataContext.SpeedLessOrEqualOne, '
-                'ElementName=VCCC_Speedo}"/> '
-                '<!-- VCCC layout: map knows when the car is stopped -->')
-        # no car-change hook (B / C = the speedo's rev list / redline): in estates it kept replaying the boot screen
+                'ElementName=VCCC_Speedo}" local:BindingProxy.B="{Binding DataContext.RPMGaugeNumbers, ElementName=VCCC_Speedo}" '
+                'local:BindingProxy.C="{Binding DataContext.GaugeRedlineAmount, ElementName=VCCC_Speedo}"/> '
+                '<!-- VCCC layout: map knows when the car is stopped / changed -->')
+        # B / C = the speedo's rev list / redline: a new car changes them, and the map replays its boot screen
         t, n = re.subn(r'<local:HUDAnnaControl HUDData\.Type="HUDStatusAnna"[^>]*/>(?: <!-- VCCC layout: map knows when the car is stopped(?: / changed)? -->)?',
                        lambda m: anna, t)
         if n != 1:
