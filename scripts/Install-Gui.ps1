@@ -209,21 +209,29 @@ $xaml = @'
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="*" MinHeight="70"/>
     </Grid.RowDefinitions>
-    <DockPanel Grid.Row="0" Margin="0,0,0,12">
-      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+    <Grid Grid.Row="0" Margin="0,0,0,12">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <DockPanel Grid.Row="0">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="BtnRefresh" Margin="0,0,8,0"/>
+          <Button x:Name="BtnText"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="VIBECHECK" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF"/>
+          <Border Width="3" Height="22" Background="#FF2BD6" Margin="12,0,12,6" VerticalAlignment="Bottom"/>
+          <TextBlock x:Name="Sub" Foreground="{StaticResource Dim}" VerticalAlignment="Bottom" Margin="0,0,0,7"/>
+        </StackPanel>
+      </DockPanel>
+      <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0">
         <TextBlock x:Name="ScreenLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-        <ComboBox x:Name="Screen" Width="160" Margin="0,0,16,0"/>
+        <ComboBox x:Name="Screen" Width="160" Margin="0,0,24,0"/>
         <TextBlock x:Name="AngleLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-        <ComboBox x:Name="Angle" Width="140" Margin="0,0,16,0"/>
-        <Button x:Name="BtnRefresh" Margin="0,0,8,0"/>
-        <Button x:Name="BtnText"/>
+        <ComboBox x:Name="Angle" Width="140"/>
       </StackPanel>
-      <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
-        <TextBlock Text="VIBECHECK" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF"/>
-        <Border Width="3" Height="22" Background="#FF2BD6" Margin="12,0,12,6" VerticalAlignment="Bottom"/>
-        <TextBlock x:Name="Sub" Foreground="{StaticResource Dim}" VerticalAlignment="Bottom" Margin="0,0,0,7"/>
-      </StackPanel>
-    </DockPanel>
+    </Grid>
     <Border x:Name="Banner" Grid.Row="1" Background="#33FF2A2A" BorderBrush="#99FF2A2A" BorderThickness="1" Padding="12,8" Margin="0,0,0,10" Visibility="Collapsed">
       <TextBlock x:Name="BannerText" TextWrapping="Wrap"/>
     </Border>
@@ -242,7 +250,6 @@ $xaml = @'
         <WrapPanel Orientation="Horizontal">
           <ComboBox x:Name="Profiles" Width="210" Margin="0,0,8,6"/>
           <Button x:Name="BtnFix" Margin="0,0,8,6"/>
-          <Button x:Name="BtnTheme" Margin="0,0,8,6"/>
           <Button x:Name="BtnRemoveAll" Margin="0,0,8,6"/>
           <StackPanel Orientation="Horizontal" Margin="8,0,8,6">
             <TextBlock x:Name="PreviewLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -294,7 +301,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_256.png'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
@@ -340,7 +347,7 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $timer.Start()
 }
 function Set-Busy([bool]$On, [string]$What) {
-    foreach ($b in 'BtnApply', 'BtnFix', 'BtnTheme', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen', 'Angle', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
+    foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen', 'Angle', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On }
     if ($On) { $ui.Busy.Text = $What } else { $ui.Busy.Text = '' ; Update-Buttons }
 }
@@ -486,7 +493,6 @@ function Update-Buttons {
     $ui.BtnApply.IsEnabled = ($n -gt 0) -and -not $running -and -not $S.Child
     $ui.BtnFix.IsEnabled = ($broken -gt 0) -and -not $running -and -not $S.Child
     $ui.BtnRemoveAll.IsEnabled = -not $running -and -not $S.Child -and [bool]@($S.Data.mods | Where-Object { $_.state -ne 'available' }).Count
-    $ui.BtnTheme.Visibility = 'Collapsed'   # the theme gets picked in the loading screens row instead
     foreach ($e in $ui.Sections.Children) {
         if ($e.Tag -is [hashtable]) { $e.Tag.Label.Text = T 'gui_on_count' @($e.Tag.Groups | Where-Object { $S.Sel[$_] }).Count }
     }
@@ -706,8 +712,6 @@ function Load-Data {
         $ui.BtnRefresh.Content = T 'gui_refresh'
         $ui.BtnText.Content = T 'gui_advanced'
         $ui.BtnRemoveAll.Content = T 'gui_remove_all'
-        $ui.BtnTheme.Content = T 'gui_theme'
-        if ($S.Data.theme) { $ui.BtnTheme.ToolTip = $S.Data.theme }
         $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
         $ui.BannerText.Text = T 'gui_game_running'
         $S.Sel = @{}
@@ -764,7 +768,6 @@ $ui.BtnApply.Add_Click({
     } -Capture -BusyText (T 'gui_checking')
 })
 $ui.BtnFix.Add_Click({ $ui.Log.Clear(); Start-Mode '-Fix' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') })
-$ui.BtnTheme.Add_Click({ Start-Mode '-NextTheme' { param($c, $o) Load-Data } -BusyText (T 'gui_working') })
 $ui.BtnRemoveAll.Add_Click({
     $ok = [Windows.MessageBox]::Show($win, (T 'ask_remove_all'), (T 'gui_remove_all'), 'OKCancel', 'Warning')
     if ($ok -eq 'OK') { $ui.Log.Clear(); Start-Mode '-RemoveAll' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') }
@@ -842,7 +845,7 @@ if ($SelfTestPng) {
     foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
     $ui.Sub.Text = 'ViBELiNK v' + $S.Data.version + '   //   ' + (T 'gui_title')
     Fill-Screens
-    foreach ($b in @(@('BtnRefresh', 'gui_refresh'), @('BtnText', 'gui_advanced'), @('BtnRemoveAll', 'gui_remove_all'), @('BtnTheme', 'gui_theme'))) { $ui[$b[0]].Content = T $b[1] }
+    foreach ($b in @(@('BtnRefresh', 'gui_refresh'), @('BtnText', 'gui_advanced'), @('BtnRemoveAll', 'gui_remove_all'))) { $ui[$b[0]].Content = T $b[1] }
     $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
     $ui.BannerText.Text = T 'gui_game_running'
     foreach ($g in (Get-Groups).GetEnumerator()) { $i = Get-Installed $g.Value; $S.Sel[$g.Key] = if ($i) { $i.name } else { $null } }
