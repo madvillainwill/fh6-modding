@@ -1,0 +1,456 @@
+file	line	key	type	value	refs_in_file
+Controls/HUDActivationControl.xaml	14	A_Color_ActivationPreNameText	Color	#FF00FFEF	2
+Controls/HUDActivationControl.xaml	15	A_Color_ActivationNameText	Color	#FFFFFFFF	3
+Controls/HUDAnnaControl.xaml	19	A_Double_StatusContainer_Height	Double	37	2
+Controls/HUDAnnaControl.xaml	20	A_Double_StatusContainer_Height_Cutout	Double	42	1
+Controls/HUDAnnaControl.xaml	21	A_Double_StatusContainer_MaxWidth	Double	200	3
+Controls/HUDAnnaControl.xaml	22	A_Double_Map_Width	Double	300	4
+Controls/HUDAnnaControl.xaml	23	A_Double_Map_Height	Double	300	7
+Controls/HUDAnnaControl.xaml	24	A_Double_HistoryItem_CapHeight	Double	17	3
+Controls/HUDAnnaControl.xaml	26	PART_A_Double_HistoryItem_Height	Double	28	3
+Controls/HUDAnnaControl.xaml	27	PART_A_Double_HistoryItem_Radius	Double	154	0
+Controls/HUDAnnaControl.xaml	28	PART_A_Double_History_BottomOffset	Double	14	1
+Controls/HUDAnnaControl.xaml	30	A_Double_QuickChatIconSize	Double	38	3
+Controls/HUDAnnaControl.xaml	32	A_Color_HUDAnnaControl_NewDQCOption	Color	#33FF0088	1
+Controls/HUDAnnaControl.xaml	34	A_Color_HUDAnnaControl_SystemMessage_Gamertag	Color	#FFFFFFFF	1
+Controls/HUDAnnaControl.xaml	36	A_Color_HUDAnnaControl_Locked	Color	#FF828282	3
+Controls/HUDAnnaControl.xaml	107	A_Color_Minimap_Background	Color	#26FFFFFF	2
+Controls/HUDAnnaControl.xaml	108	A_Color_Minimap_Glow	Color	#FFFFFFFF	3
+Controls/HUDAnnaControl.xaml	109	A_Color_Minimap_Glow_FadeOut	Color	#80FFFFFF	1
+Controls/HUDAnnaControl.xaml	110	A_Color_Communication_SelectedText	ColorAlias	Color={StaticResource H_Color_Primary_Black}	1
+Controls/HUDAnnaControl.xaml	111	A_Color_Communication_SelectedDynamicText	ColorAlias	Color={StaticResource H_Color_Primary_White}	1
+Controls/HUDAnnaControl.xaml	112	A_Color_Status_Text	Color	#E6FFFFFF	3
+Controls/HUDAnnaControl.xaml	113	A_Color_Status_Text_Faded	Color	#80A6A8AB	6
+Controls/HUDAnnaControl.xaml	114	A_Color_Destination_Text	Color	#F7FFFFFF	1
+Controls/HUDAnnaControl.xaml	116	A_Duration_Destination_FadeIn	Duration	0:0:1.0	4
+Controls/HUDAnnaControl.xaml	117	A_Duration_Destination_FadeOut	Duration	0:0:1.0	4
+Controls/HUDAnnaControl.xaml	118	A_Duration_MiniMap_GlowReveal	Duration	0:0:0.75	2
+Controls/HUDAnnaControl.xaml	119	A_Duration_MiniMap_GlowHide	Duration	0:0:1.0	2
+Controls/HUDAnnaControl.xaml	120	A_Duration_Options_FadeIn	Duration	0:0:0.5	2
+Controls/HUDAnnaControl.xaml	121	A_Duration_Options_Selected	Duration	0:0:0.25	3
+Controls/HUDAnnaControl.xaml	122	A_Duration_ChatNotification_AppearAndBlink	Duration	0:0:5	1
+Controls/HUDAnnaControl.xaml	352	A_KeyTime_ReginEntered_Start	KeyTime	0:0:0	2
+Controls/HUDAnnaControl.xaml	353	A_KeyTime_RegionEntered_FadeIn	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_ReginEntered_Start} Offset=0:0:0.200	2
+Controls/HUDAnnaControl.xaml	356	A_KeyTime_RegionEntered_Hold	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_RegionEntered_FadeIn} Offset=0:0:2.5	2
+Controls/HUDAnnaControl.xaml	359	A_KeyTime_RegionEntered_FadeOut	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_RegionEntered_Hold} Offset=0:0:0.200	2
+Controls/HUDAnnaControl.xaml	653	A_DropShadowEffect_StatusHud	DropShadowEffect	Color={StaticResource A_Color_DropShadow} BlurRadius=0 ShadowDepth=2.0	1
+Controls/HUDAnnaControl.xaml	1415	A_Double_MiniMap_MinSpeed	Double	2.0	2
+Controls/HUDAnnaControl.xaml	1416	A_Double_MiniMap_MaxSpeed	Double	50.0	2
+Controls/HUDAnnaControl.xaml	1417	A_Double_MiniMap_MinDistance	Double	500.0	2
+Controls/HUDAnnaControl.xaml	1418	A_Double_MiniMap_MaxDistance	Double	700.0	2
+Controls/HUDAnnaControl.xaml	1419	A_Double_MiniMap_MinFOV	Double	55.0	2
+Controls/HUDAnnaControl.xaml	1420	A_Double_MiniMap_MaxFOV	Double	55.0	2
+Controls/HUDAnnaControl.xaml	1421	A_Double_MiniMap_MinElevation	Double	60.0	2
+Controls/HUDAnnaControl.xaml	1422	A_Double_MiniMap_MaxElevation	Double	60.0	2
+Controls/HUDAnnaControl.xaml	1423	A_Double_MiniMap_PositionInViewportY	Double	-0.3	2
+Controls/HUDAnnaControl.xaml	1424	A_Double_MiniMap_PositionInViewportX	Double	0.0	2
+Controls/HUDAnnaControl.xaml	1425	A_Double_MiniMap_MaxiumProjectionSize	Double	2400	2
+Controls/HUDAnnouncementControl.xaml	20	A_MainTitleText_TrackingAdjust_Start	Double	0.25	1
+Controls/HUDAnnouncementControl.xaml	21	A_MainTitleText_TrackingAdjust_End	Double	0.14	2
+Controls/HUDChallengeControl.xaml	18	A_Double_HUDChallenge_RowHeight	Double	32	4
+Controls/HUDChallengeControl.xaml	51	A_Thickness_BucketList_TextMargin	Thickness	0,0,0,0	4
+Controls/HUDChallengeControl.xaml	53	A_Thickness_BucketList_ItemMargin_TimeRemaining	Thickness	0,0,0,8	1
+Controls/HUDChallengeControl.xaml	54	A_Thickness_BucketList_ItemMargin	Thickness	0,4,0,4	1
+Controls/HUDChallengeControl.xaml	171	A_Double_HudChallenge_PillWidth	Double	312	1
+Controls/HUDChallengeControl.xaml	172	A_Double_HudChallengeWithLogo_PillWidth	Double	416	3
+Controls/HUDChallengeControl.xaml	243	A_Color_HUD_DamageBar_Background	Color	#73000000	1
+Controls/HUDConvertibleControl.xaml	68	A_Color_State_Inactive	Color	#80A6A8AB	5
+Controls/HUDConvertibleControl.xaml	69	A_Color_State_Active	Color	#FF45F0F4	4
+Controls/HUDDriveToEventControl.xaml	16	PART_A_Duration_Warning	Duration	0:0:30.0	0
+Controls/HUDEliminatorProgressControl.xaml	16	A_Thickness_UnitsTextMargin	Thickness	15,-0.5,0,0	0
+Controls/HUDEliminatorProgressControl.xaml	73	A_Int32_Zero	Int32	0	1
+Controls/HUDEliminatorProgressControl.xaml	79	A_Int32_Hundred	Int32	100	1
+Controls/HUDEliminatorProgressControl.xaml	80	A_Int32_Ninty	Int32	90	1
+Controls/HUDEliminatorProgressControl.xaml	81	A_Int32_SeventyFive	Int32	75	1
+Controls/HUDEliminatorProgressControl.xaml	82	A_Int32_Fifty	Int32	50	1
+Controls/HUDEliminatorProgressControl.xaml	83	A_Int32_TwentyFive	Int32	25	1
+Controls/HUDEliminatorProgressControl.xaml	84	A_Int32_Ten	Int32	10	1
+Controls/HUDEliminatorProgressControl.xaml	85	A_Int32_Five	Int32	5	1
+Controls/HUDEliminatorProgressControl.xaml	134	A_Color_HUD_DamageBar_Background	Color	#73000000	1
+Controls/HUDEliminatorUpgradeChoiceControl.xaml	127	A_Double_RibbonLength	Double	320	7
+Controls/HUDHideSeekCompassControl.xaml	15	A_RadialBar_Background_Color	Color	#FF1E1E1E	1
+Controls/HUDHideSeekCompassControl.xaml	23	H_CornerRadius_All_6px	CornerRadius	6,6,6,6	1
+Controls/HUDHideSeekCompassControl.xaml	57	A_Double_Minus360	Double	-360	1
+Controls/HUDHideSeekCompassControl.xaml	58	A_Double_Two	Double	2	1
+Controls/HUDHideSeekCompassControl.xaml	69	A_KeyTime_Fill_Start	KeyTime	0:0:0	3
+Controls/HUDHideSeekCompassControl.xaml	70	A_KeyTime_Fill_End	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Fill_Start} Offset=0:0:0.45	3
+Controls/HUDHideSeekCompassControl.xaml	73	A_KeyTime_Pulse_Start	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Fill_End}	6
+Controls/HUDHideSeekCompassControl.xaml	75	A_KeyTime_Pulse_Opacity_Start	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Pulse_Start} Offset=0:0:0.20	1
+Controls/HUDHideSeekCompassControl.xaml	78	A_KeyTime_Pulse_End	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Pulse_Start} Offset=0:0:0.50	5
+Controls/HUDHideSeekCompassControl.xaml	185	A_KeyTime_Flashing_Start	KeyTime	0:0:0	2
+Controls/HUDHideSeekCompassControl.xaml	186	A_KeyTime_Flashing_MidPoint	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Flashing_Start} Offset=0:0:0.200	3
+Controls/HUDHideSeekCompassControl.xaml	189	A_KeyTime_Flashing_End	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Flashing_MidPoint} Offset=0:0:0.600	1
+Controls/HUDHideSeekCompassControl.xaml	339	A_Double_AngleDifferenceDoubleLineSub	Double	3.5	1
+Controls/HUDHideSeekCompassControl.xaml	340	A_Double_HeightDoubleLineSub	Double	136.5	1
+Controls/HUDHideSeekCompassControl.xaml	341	A_Double_MinusSeventyTwo	Double	-72	2
+Controls/HUDHideSeekProgressControl.xaml	46	A_KeyTime_Flash_Start	KeyTime	0:0:0	7
+Controls/HUDHideSeekProgressControl.xaml	47	A_KeyTime_Flash_MidPoint	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Flash_Start} Offset=0:0:0.200	5
+Controls/HUDHideSeekProgressControl.xaml	50	A_KeyTime_Flash_End	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Flash_MidPoint} Offset=0:0:0.600	5
+Controls/HUDMajorNotificationControl.xaml	16	A_HUDMajorNotifcation_MaxWidth	Double	1000	3
+Controls/HUDMajorNotificationControl.xaml	17	A_HUDMajorNotifcation_LargeText_CapHeight	Double	170	2
+Controls/HUDMajorNotificationControl.xaml	154	A_DropShadowEffect_DefaultHud	DropShadowEffect	Color={StaticResource A_Color_HUDDropShadow} BlurRadius=0 ShadowDepth=3	2
+Controls/HUDMiniLeaderboardControl.xaml	17	A_Thickness_TemplateSelectionTitleMargin	Thickness	0,0,0,8	10
+Controls/HUDMiniLeaderboardControl.xaml	18	A_Thickness_LeaderboardItemMargin	Thickness	0,0,0,4	14
+Controls/HUDMiniLeaderboardControl.xaml	22	A_Double_MiniLeaderboard_IconSize	Double	36	12
+Controls/HUDMiniLeaderboardControl.xaml	23	A_Double_MiniLeaderboard_RowWidth	Double	350	1
+Controls/HUDMiniLeaderboardControl.xaml	24	A_Double_MiniLeaderboard_ConvoyRowWidth	Double	350	0
+Controls/HUDMiniLeaderboardControl.xaml	25	A_Double_MiniLeaderboard_Score_RowWidth	Double	388	1
+Controls/HUDMiniLeaderboardControl.xaml	26	A_Double_MiniLeaderboard_Time_RowWidth	Double	400	1
+Controls/HUDMiniLeaderboardControl.xaml	28	A_Double_MiniLeaderboard_ScoreWidth	Double	68	2
+Controls/HUDMiniLeaderboardControl.xaml	29	A_Double_MiniLeaderboard_TimeWidth	Double	70	2
+Controls/HUDMiniLeaderboardControl.xaml	30	A_Double_MiniLeaderboard_SplitTimeWidth	Double	116	2
+Controls/HUDMiniLeaderboardControl.xaml	31	A_Double_MiniLeaderboard_TextWidth	Double	272	4
+Controls/HUDMiniLeaderboardControl.xaml	32	A_Double_MiniLeaderboard_TextWidth_WithScore	Double	240	6
+Controls/HUDMiniLeaderboardControl.xaml	33	A_Double_MiniLeaderboard_TextWidth_WithTime	Double	224	3
+Controls/HUDMinorNotificationControl.xaml	27	A_Double_HUDMinorNotification_BigTextSize	Double	34	2
+Controls/HUDMinorNotificationControl.xaml	98	A_Color_MinorNotification_Pink	Color	#ED206F	5
+Controls/HUDMinorNotificationControl.xaml	99	A_Color_MinorNotification_DiscoverablePurple	Color	#6449D6	11
+Controls/HUDMinorNotificationControl.xaml	100	A_Color_MinorNotification_TeamA	Color	#FFF75757	1
+Controls/HUDMinorNotificationControl.xaml	101	A_Color_MinorNotification_TeamB	Color	#FF4CBDE5	1
+Controls/HUDMinorNotificationControl.xaml	103	A_Color_MinorNotification_RaceOff_FirstTeam	Color	#FF0090D5	2
+Controls/HUDMinorNotificationControl.xaml	104	A_Color_MinorNotification_RaceOff_SecondTeam	Color	#FFFF7110	1
+Controls/HUDMinorNotificationControl.xaml	106	A_Color_MinorNotification_Barnfind	ColorAlias	Color={StaticResource A_Color_MinorNotification_DiscoverablePurple}	3
+Controls/HUDMinorNotificationControl.xaml	107	A_Color_MinorNotification_Discovery	ColorAlias	Color={StaticResource A_Color_MinorNotification_DiscoverablePurple}	4
+Controls/HUDMinorNotificationControl.xaml	108	A_Color_MinorNotification_BucketList	Color	#FFB000	1
+Controls/HUDMinorNotificationControl.xaml	109	A_Color_MinorNotification_Ambient	Color	#E21E56	2
+Controls/HUDMinorNotificationControl.xaml	110	A_Color_MinorNotification_DirtyLap	ColorAlias	Color={StaticResource H_Color_Primary_Yellow}	1
+Controls/HUDMinorNotificationControl.xaml	111	A_Color_MinorNotification_StreetRace	Color	#B52DAE	1
+Controls/HUDMinorNotificationControl.xaml	112	A_Color_MinorNotification_BeautySpot	ColorAlias	Color={StaticResource A_Color_MinorNotification_DiscoverablePurple}	1
+Controls/HUDMinorNotificationControl.xaml	113	A_Color_MinorNotification_Area	ColorAlias	Color={StaticResource A_Color_MinorNotification_DiscoverablePurple}	1
+Controls/HUDMinorNotificationControl.xaml	114	A_Color_MinorNotification_PlayerHouse	Color	#2C5EDD	1
+Controls/HUDMinorNotificationControl.xaml	115	A_Color_MinorNotification_TreasureHunt	ColorAlias	Color={StaticResource A_Color_MinorNotification_DiscoverablePurple}	1
+Controls/HUDMinorNotificationControl.xaml	116	A_Color_MinorNotification_PauseBlocked	ColorAlias	Color={StaticResource H_Color_Primary_Yellow}	1
+Controls/HUDMinorNotificationControl.xaml	117	A_Color_MinorNotification_EnergyCell	ColorAlias	Color={StaticResource A_Color_MinorNotification_DiscoverablePurple}	1
+Controls/HUDMinorNotificationControl.xaml	118	A_Color_MinorNotification_AlienTree	ColorAlias	Color={StaticResource A_Color_MinorNotification_DiscoverablePurple}	1
+Controls/HUDMinorNotificationControl.xaml	119	A_Color_MinorNotification_CollectableEverywhere	ColorAlias	Color={StaticResource A_Color_MinorNotification_DiscoverablePurple}	1
+Controls/HUDMinorNotificationControl.xaml	121	A_Color_MinorNotification_Achievement	ColorAlias	Color={StaticResource A_Color_MinorNotification_Pink}	1
+Controls/HUDMinorNotificationControl.xaml	122	A_Color_MinorNotification_DrivatarPayout	ColorAlias	Color={StaticResource A_Color_MinorNotification_Pink}	1
+Controls/HUDMinorNotificationControl.xaml	123	A_Color_MinorNotification_Forzathon	ColorAlias	Color={StaticResource A_Color_MinorNotification_Pink}	1
+Controls/HUDMinorNotificationControl.xaml	124	A_Color_MinorNotification_Route	ColorAlias	Color={StaticResource A_Color_MinorNotification_DiscoverablePurple}	1
+Controls/HUDMinorNotificationControl.xaml	125	A_Color_MinorNotification_TrackChallenge	ColorAlias	Color={StaticResource A_Color_MinorNotification_Pink}	1
+Controls/HUDMinorNotificationControl.xaml	126	A_Color_MinorNotification_FestivalChallenge	Color	#FF6214	1
+Controls/HUDMinorNotificationControl.xaml	127	A_Color_MinorNotification_ChampionSeries	Color	#1A4AB5	1
+Controls/HUDMinorNotificationControl.xaml	128	A_Color_MinorNotification_CarCollection	ColorAlias	Color={StaticResource A_Color_MinorNotification_Pink}	1
+Controls/HUDMinorNotificationControl.xaml	129	A_Color_MinorNotification_Photo	Color	#FF0088	1
+Controls/HUDMinorNotificationControl.xaml	130	A_Color_MinorNotification_Influence	ColorAlias	Color={StaticResource A_Color_MinorNotification_DiscoverablePurple}	1
+Controls/HUDMinorNotificationControl.xaml	433	A_KeyTime_MinorNotification_SwapMid	KeyTime	0:0:0.133	4
+Controls/HUDMinorNotificationControl.xaml	434	A_KeyTime_MinorNotification_SwapEnd	KeyTime	0:0:0.266	0
+Controls/HUDMinorNotificationControl.xaml	435	A_KeyTime_MinorNotification_SwapFlashStart	KeyTime	0:0:0.266	2
+Controls/HUDMinorNotificationControl.xaml	436	A_KeyTime_MinorNotification_SwapFlashEnd	KeyTime	0:0:0.783	6
+Controls/HUDMinorNotificationControl.xaml	441	A_Double_MinorNotificationPanelMaxWidthPositive	Double	192	1
+Controls/HUDMinorNotificationControl.xaml	442	A_Double_MinorNotificationPanelMaxWidthNegative	Double	-192	2
+Controls/HUDMinorNotificationControl.xaml	662	A_KeyTime_NotificationShowAnimation	KeyTime	0:0:0.133	2
+Controls/HUDMinorNotificationControl.xaml	663	A_Duration_NotificationShowAnimation	Duration	0:0:0.133	2
+Controls/HUDMinorNotificationControl.xaml	664	A_KeyTime_NotificationHideAnimation	KeyTime	0:0:0.133	2
+Controls/HUDMinorNotificationControl.xaml	665	A_Duration_NotificationHideAnimation	Duration	0:0:0.133	2
+Controls/HUDProximityBlindspotControl.xaml	13	A_Color_Radar_Background_Light	Color	#4DFFFFFF	1
+Controls/HUDProximityBlindspotControl.xaml	14	A_Color_Radar_Background_Dark	Color	#4D000000	1
+Controls/HUDProximityBlindspotControl.xaml	15	A_Color_Radar_Markings_Light	Color	#33000000	1
+Controls/HUDProximityBlindspotControl.xaml	16	A_Color_Radar_Markings_Dark	Color	#33FFFFFF	1
+Controls/HUDProximityBlindspotControl.xaml	17	A_Radar_Size	Double	186	8
+Controls/HUDProximityBlindspotControl.xaml	18	A_Radar_CornerRadius	CornerRadius	93	0
+Controls/HUDProximityBlindspotControl.xaml	19	A_Radar_Thickness	Thickness	2	0
+Controls/HUDRaceFinishCountdownControl.xaml	15	PART_A_Duration_Warning	Duration	0:0:5.0	0
+Controls/HUDRaceProgressControl.xaml	15	A_Thickness_UnitsTextMargin	Thickness	14,-0.5,0,0	1
+Controls/HUDRaceProgressControl.xaml	81	A_Color_SplitGate_GoodSplit	Color	#335CBC00	1
+Controls/HUDRaceProgressControl.xaml	82	A_Color_SplitGate_BadSplit	Color	#33FF1D25	0
+Controls/HUDRaceVersusControl.xaml	15	A_KeyTime_Shown_To_Hidden_Time	KeyTime	0:0:0.24	2
+Controls/HUDRaceVersusControl.xaml	37	A_Double_VSSheen_Start	Double	-0.75	2
+Controls/HUDRaceVersusControl.xaml	38	A_Double_VSSheen_End	Double	1.75	1
+Controls/HUDRaceVersusControl.xaml	39	A_Double_VSSheen_InnerRadius	Double	0.035	2
+Controls/HUDRaceVersusControl.xaml	40	A_Double_VSSheen_OuterRadius	Double	0.150	2
+Controls/HUDRaceVersusControl.xaml	42	A_Duration_VSSheen	TimeSpan	0:0:1.2	1
+Controls/HUDRaceVersusControl.xaml	43	A_KeyTime_VSSheen_Start	KeyTime	0:0:0.24	2
+Controls/HUDRaceVersusControl.xaml	44	A_KeyTime_VSSheen_End	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_VSSheen_Start} Offset={StaticResource A_Duration_VSSheen}	1
+Controls/HUDRaceVersusControl.xaml	59	A_Double_SlashSheen_Start	Double	1.75	3
+Controls/HUDRaceVersusControl.xaml	60	A_Double_SlashSheen_End	Double	-0.75	2
+Controls/HUDRaceVersusControl.xaml	61	A_Double_SlashSheen_InnerRadius	Double	0.035	2
+Controls/HUDRaceVersusControl.xaml	62	A_Double_SlashSheen_OuterRadius	Double	0.150	2
+Controls/HUDRaceVersusControl.xaml	64	A_Duration_SlashSheen	TimeSpan	0:0:0.92	1
+Controls/HUDRaceVersusControl.xaml	65	A_KeyTime_SlashSheen_Start	KeyTime	0:0:0.28	3
+Controls/HUDRaceVersusControl.xaml	66	A_KeyTime_SlashSheen_End	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_SlashSheen_Start} Offset={StaticResource A_Duration_SlashSheen}	2
+Controls/HUDRaceVersusControl.xaml	192	A_Dynamic_Thickness_GamertagSpace	Thickness	-100,10,40,0	1
+Controls/HUDRaceVersusControl.xaml	193	A_Dynamic_Thickness_CarName	Thickness	0,-4,0,0	1
+Controls/HUDRaceVersusControl.xaml	194	A_Dynamic_Thickness_CarNameDockPanel	Thickness	0,0,0,-15	1
+Controls/HUDRaceVersusControl.xaml	195	A_Dynamic_Thickness_Ribbon	Thickness	260,0,0,30	1
+Controls/HUDRaceVersusControl.xaml	210	A_Dynamic_Thickness_GamertagSpace	Thickness	44,-10,-100,0	1
+Controls/HUDRaceVersusControl.xaml	211	A_Dynamic_Thickness_CarName	Thickness	0,0,0,-4	1
+Controls/HUDRaceVersusControl.xaml	212	A_Dynamic_Thickness_CarNameDockPanel	Thickness	0,0,0,-5	1
+Controls/HUDRaceVersusControl.xaml	213	A_Dynamic_Thickness_Ribbon	Thickness	0,30,260,0	1
+Controls/HUDRadioControl.xaml	17	A_Color_HUD_Radio_ErrorTitle	Color	#FF00FFEA	1
+Controls/HUDRadioControl.xaml	18	A_Color_HUD_Radio_ErrorMessage	Color	#FFFFFFFF	1
+Controls/HUDRadioControl.xaml	80	A_Double_SkillSong_DefaultScale	Double	1.0	10
+Controls/HUDRadioControl.xaml	81	A_Double_SkillSong_PulseScale	Double	1.1	4
+Controls/HUDRewardRevealsControl.xaml	17	PART_A_TimeSpan_ProgressBar_NoLevelUp	TimeSpan	0:0:1.0	0
+Controls/HUDRewardRevealsControl.xaml	18	PART_A_TimeSpan_ProgressBar_StartLevelUp	TimeSpan	0:0:1.0	0
+Controls/HUDRewardRevealsControl.xaml	19	PART_A_TimeSpan_ProgressBar_MidLevelUp	TimeSpan	0:0:0.75	0
+Controls/HUDRewardRevealsControl.xaml	20	PART_A_TimeSpan_ProgressBar_EndLevelUp	TimeSpan	0:0:1.0	0
+Controls/HUDRewardRevealsControl.xaml	21	PART_A_TimeSpan_ProgressBar_Blocked	TimeSpan	0:0:1.0	0
+Controls/HUDRewardRevealsControl.xaml	29	PART_A_TimeSpan_TotalTicker	TimeSpan	0:0:1.0	0
+Controls/HUDRewardRevealsControl.xaml	32	A_Double_RewardReveals_Width	Double	416	4
+Controls/HUDRewardRevealsControl.xaml	36	A_Thickness_RevealsBodyMargin	Thickness	0,8,0,0	6
+Controls/HUDRewardRevealsControl.xaml	38	A_Color_ProgressBar_Background	Color	#FF4D4D4D	1
+Controls/HUDRewardRevealsControl.xaml	40	A_KeyTime_Show_Header_Start	KeyTime	0:0:0.0	6
+Controls/HUDRewardRevealsControl.xaml	41	A_TimeSpan_Show_Header_Duration	TimeSpan	0:0:0.15	1
+Controls/HUDRewardRevealsControl.xaml	42	A_KeyTime_Show_Header_End	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Show_Header_Start} Offset={StaticResource A_TimeSpan_Show_Header_Duration}	8
+Controls/HUDRewardRevealsControl.xaml	46	A_KeyTime_Winnings_Hide_Start	KeyTime	0:0:0.0	2
+Controls/HUDRewardRevealsControl.xaml	47	A_TimeSpan_Winnings_Hide_Duration	TimeSpan	0:0:0.1	2
+Controls/HUDRewardRevealsControl.xaml	48	A_KeyTime_Winnings_Hide_End	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Winnings_Hide_Start} Offset={StaticResource A_TimeSpan_Winnings_Hide_Duration}	0
+Controls/HUDRewardRevealsControl.xaml	52	A_KeyTime_Big_Badge_Show_Start	KeyTime	0:0:0.0	0
+Controls/HUDRewardRevealsControl.xaml	53	A_TimeSpan_Big_Badge_Show_Duration	TimeSpan	0:0:0.2	0
+Controls/HUDRewardRevealsControl.xaml	54	A_KeyTime_Big_Badge_Show_End	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Winnings_Hide_Start} Offset={StaticResource A_TimeSpan_Winnings_Hide_Duration}	2
+Controls/HUDRewardRevealsControl.xaml	58	A_TimeSpan_Big_Badge_Sheen_Duration	TimeSpan	0:0:0.2	1
+Controls/HUDRewardRevealsControl.xaml	59	A_KeyTime_Big_Badge_Sheen_End	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Big_Badge_Show_End} Offset={StaticResource A_TimeSpan_Big_Badge_Sheen_Duration}	2
+Controls/HUDRewardRevealsControl.xaml	63	A_KeyTime_Small_Badge_Sheen_Start	KeyTime	0:0:0.0	2
+Controls/HUDRewardRevealsControl.xaml	64	A_TimeSpan_Small_Badge_Sheen_Duration	TimeSpan	0:0:0.2	1
+Controls/HUDRewardRevealsControl.xaml	65	A_KeyTime_Small_Badge_Sheen_End	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Small_Badge_Sheen_Start} Offset={StaticResource A_TimeSpan_Small_Badge_Sheen_Duration}	3
+Controls/HUDRewardRevealsControl.xaml	68	A_KeyTime_Small_Badge_Sheen_Update	KeyTime	0:0:0.2	0
+Controls/HUDRewardRevealsControl.xaml	69	A_KeyTime_Small_Badge_Update	KeyTime	0:0:0.2	2
+Controls/HUDRewardRevealsControl.xaml	71	SheenMotionStart	Double	-0.075	3
+Controls/HUDRewardRevealsControl.xaml	72	SheenMotionStop	Double	1.075	2
+Controls/HUDRewardRevealsControl.xaml	73	SheenRadius	Double	0.25	2
+Controls/HUDRewardRevealsControl.xaml	95	A_TimeSpan_Hide_Header_Delay	TimeSpan	0:0:1.0	1
+Controls/HUDRewardRevealsControl.xaml	97	A_KeyTime_Hide_Header_Start	OffsetKeyTime	KeyTime=0:0:0.0 Offset={StaticResource A_TimeSpan_Hide_Header_Delay}	1
+Controls/HUDRewardRevealsControl.xaml	100	A_Duration_Hide_Header	Duration		8
+Controls/HUDRewardRevealsControl.xaml	101	A_TimeSpan_Hide_Header	TimeSpan	0:0:0.15	1
+Controls/HUDRewardRevealsControl.xaml	102	A_KeyTime_Hide_Header_End	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Hide_Header_Start} Offset={StaticResource A_TimeSpan_Hide_Header}	13
+Controls/HUDRewardRevealsControl.xaml	283	A_KeyTime_Winnings_Show_Start	KeyTime	0:0:0.0	8
+Controls/HUDRewardRevealsControl.xaml	284	A_TimeSpan_Winnings_Show_Duration	TimeSpan	0:0:0.25	1
+Controls/HUDRewardRevealsControl.xaml	285	A_KeyTime_Winnings_Show_End	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Winnings_Show_Start} Offset={StaticResource A_TimeSpan_Winnings_Show_Duration}	11
+Controls/HUDRewardRevealsControl.xaml	288	A_TimeSpan_Winnings_NextEntry_Delay_Short	TimeSpan	0:0:0.25	1
+Controls/HUDRewardRevealsControl.xaml	289	A_TimeSpan_Winnings_NextEntry_Delay_Long	TimeSpan	0:0:0.5	1
+Controls/HUDRewardRevealsControl.xaml	290	A_KeyTime_Winnings_NextEntry_Short	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Winnings_Show_End} Offset={StaticResource A_TimeSpan_Winnings_NextEntry_Delay_Short}	1
+Controls/HUDRewardRevealsControl.xaml	293	A_KeyTime_Winnings_NextEntry_Long	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Winnings_Show_End} Offset={StaticResource A_TimeSpan_Winnings_NextEntry_Delay_Long}	1
+Controls/HUDRewardRevealsControl.xaml	297	A_TimeSpan_Winnings_NextPage_Delay_Short	TimeSpan	0:0:0.5	1
+Controls/HUDRewardRevealsControl.xaml	298	A_TimeSpan_Winnings_NextPage_Delay_Long	TimeSpan	0:0:1.0	1
+Controls/HUDRewardRevealsControl.xaml	299	A_KeyTime_Winnings_NextPage_Short	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Winnings_Show_End} Offset={StaticResource A_TimeSpan_Winnings_NextPage_Delay_Short}	1
+Controls/HUDRewardRevealsControl.xaml	302	A_KeyTime_Winnings_NextPage_Long	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Winnings_Show_End} Offset={StaticResource A_TimeSpan_Winnings_NextPage_Delay_Long}	1
+Controls/HUDRewardRevealsControl.xaml	541	A_Double_WinningsPerSlotHeight	Double	34	2
+Controls/HUDRewardRevealsControl.xaml	542	A_Double_WinningsPerSlotHeightWithMargin	Double	38	1
+Controls/HUDRivalsEverywhereControl.xaml	28	A_Thickness_ContentsMargin_MedalEarned	Thickness	0,0	2
+Controls/HUDRivalsEverywhereControl.xaml	29	A_Thickness_RivalsComparisonScoreMargin	Thickness	10,0,0,0	2
+Controls/HUDRivalsEverywhereControl.xaml	31	A_Double_FlipInDegreesStart	Double	90	2
+Controls/HUDRivalsEverywhereControl.xaml	32	A_Double_FlipInDegreesEnd	Double	0	2
+Controls/HUDRivalsEverywhereControl.xaml	34	A_Double_FlipOutDegreesStart	Double	0	2
+Controls/HUDRivalsEverywhereControl.xaml	35	A_Double_FlipOutDegreesEnd	Double	-76	2
+Controls/HUDRivalsEverywhereControl.xaml	37	A_Double_SwapDegreesStart	Double	0	2
+Controls/HUDRivalsEverywhereControl.xaml	38	A_Double_SwapDegreesMidOut	Double	-90	2
+Controls/HUDRivalsEverywhereControl.xaml	39	A_Double_SwapDegreesMidIn	Double	90	2
+Controls/HUDRivalsEverywhereControl.xaml	40	A_Double_SwapDegreesEnd	Double	0	2
+Controls/HUDRivalsEverywhereControl.xaml	42	A_Double_ContentsSlideDistancePositive	Double	76	2
+Controls/HUDRivalsEverywhereControl.xaml	43	A_Double_ContentsSlideDistanceNegative	Double	-76	3
+Controls/HUDRivalsEverywhereControl.xaml	45	A_Double_RivalsComparisonOffsetPositive	Double	13	5
+Controls/HUDRivalsEverywhereControl.xaml	46	A_Double_RivalsComparisonOffsetNegative	Double	-13	5
+Controls/HUDRivalsEverywhereControl.xaml	48	A_Double_AmbientChallengeContentsWidth	Double	320	2
+Controls/HUDRivalsEverywhereControl.xaml	49	A_Double_DangerSignContentsWidth	Double	320	1
+Controls/HUDRivalsEverywhereControl.xaml	50	A_Double_HeadToHeadContentsWidth	Double	320	1
+Controls/HUDRivalsEverywhereControl.xaml	51	A_Double_MedalsContentsWidth	Double	320	4
+Controls/HUDRivalsEverywhereControl.xaml	53	A_Double_RivalsComparisonContentsMinWidth	Double	320	2
+Controls/HUDRivalsEverywhereControl.xaml	54	A_Double_RivalsComparisonPanelMaxWidthPositive	Double	392	5
+Controls/HUDRivalsEverywhereControl.xaml	55	A_Double_RivalsComparisonPanelMaxWidthNegative	Double	-392	6
+Controls/HUDRivalsEverywhereControl.xaml	57	A_Double_DriftAttackContentsMinWidth	Double	400	2
+Controls/HUDRivalsEverywhereControl.xaml	58	A_Double_DriftAttackContentsMinWidth_Text	Double	320	1
+Controls/HUDRivalsEverywhereControl.xaml	60	A_Double_NewMedalAwarded_InitialStarScale	Double	0.0	10
+Controls/HUDRivalsEverywhereControl.xaml	62	A_Thickness_HUDRivalsEverywhere_ContentsMargin	Thickness	10,14	11
+Controls/HUDRivalsEverywhereControl.xaml	71	A_Duration_TransitionSlide	Duration	0:0:0.27	3
+Controls/HUDRivalsEverywhereControl.xaml	72	A_Duration_TransitionFlip	Duration	0:0:0.133	54
+Controls/HUDRivalsEverywhereControl.xaml	73	A_Duration_TransitionSwap	Duration	0:0:0.266	54
+Controls/HUDRivalsEverywhereControl.xaml	74	A_Duration_TransitionBoom	Duration	0:0:0.266	2
+Controls/HUDRivalsEverywhereControl.xaml	76	A_KeyTime_TitleIn	KeyTime	0:0:0.133	0
+Controls/HUDRivalsEverywhereControl.xaml	77	A_KeyTime_TitleOut	KeyTime	0:0:0.133	0
+Controls/HUDRivalsEverywhereControl.xaml	79	A_KeyTime_MinorNotification_FlipIn	KeyTime	0:0:0.133	2
+Controls/HUDRivalsEverywhereControl.xaml	80	A_KeyTime_MinorNotification_FadeIn	KeyTime	0:0:0.1	2
+Controls/HUDRivalsEverywhereControl.xaml	82	A_KeyTime_MinorNotification_FlipOut	KeyTime	0:0:0.133	3
+Controls/HUDRivalsEverywhereControl.xaml	83	A_KeyTime_MinorNotification_SwapMid	KeyTime	0:0:0.133	29
+Controls/HUDRivalsEverywhereControl.xaml	84	A_KeyTime_MinorNotification_SwapEnd	KeyTime	0:0:0.266	8
+Controls/HUDRivalsEverywhereControl.xaml	85	A_KeyTime_MinorNotification_SwapFlashEnd	KeyTime	0:0:0.583	4
+Controls/HUDRivalsEverywhereControl.xaml	86	A_KeyTime_MinorNotification_Slide	KeyTime	0:0:0.3	5
+Controls/HUDRivalsEverywhereControl.xaml	88	A_KeyTime_ScoreScreenComplete	KeyTime	0:0:1.50	1
+Controls/HUDRivalsEverywhereControl.xaml	89	A_KeyTime_NewPersonalBestComplete	KeyTime	0:0:2.65	1
+Controls/HUDRivalsEverywhereControl.xaml	90	A_KeyTime_FailedComplete	KeyTime	0:0:1.50	1
+Controls/HUDRivalsEverywhereControl.xaml	91	A_KeyTime_RivalComparisonComplete	KeyTime	0:0:2.75	2
+Controls/HUDRivalsEverywhereControl.xaml	92	A_KeyTime_RivalComparisonBeatComplete	KeyTime	0:0:3.3	1
+Controls/HUDRivalsEverywhereControl.xaml	93	A_KeyTime_MedalEarnedComplete	KeyTime	0:0:1.6	1
+Controls/HUDRivalsEverywhereControl.xaml	94	A_KeyTime_TargetToNextMedalComplete	KeyTime	0:0:1.6	1
+Controls/HUDRivalsEverywhereControl.xaml	95	A_KeyTime_ComparisonComplete	KeyTime	0:0:1.50	1
+Controls/HUDRivalsEverywhereControl.xaml	96	A_KeyTime_SplitComplete	KeyTime	0:0:1.50	2
+Controls/HUDRivalsEverywhereControl.xaml	97	A_KeyTime_SplitDragMeetsHoldComplete	KeyTime	0:0:1.0	1
+Controls/HUDRivalsEverywhereControl.xaml	98	A_KeyTime_FinalScoreScreenComplete	KeyTime	0:0:1.50	1
+Controls/HUDRivalsEverywhereControl.xaml	99	A_KeyTime_NewMedalEarnedStar1Audio	KeyTime	0:0:0.0	2
+Controls/HUDRivalsEverywhereControl.xaml	100	A_KeyTime_NewMedalEarnedStar2Audio	KeyTime	0:0:0.4	2
+Controls/HUDRivalsEverywhereControl.xaml	101	A_KeyTime_NewMedalEarnedStar3Audio	KeyTime	0:0:0.7	1
+Controls/HUDRivalsEverywhereControl.xaml	102	A_KeyTime_NewMedalEarnedStar1Complete	KeyTime	0:0:1.76	2
+Controls/HUDRivalsEverywhereControl.xaml	103	A_KeyTime_NewMedalEarnedStar2Complete	KeyTime	0:0:2.15	2
+Controls/HUDRivalsEverywhereControl.xaml	104	A_KeyTime_NewMedalEarnedStar3Complete	KeyTime	0:0:4.30	1
+Controls/HUDRivalsEverywhereControl.xaml	105	A_KeyTime_NewSeasonalMedalEarnedComplete	KeyTime	0:0:2.15	1
+Controls/HUDRivalsEverywhereControl.xaml	106	A_KeyTime_MedalShown	KeyTime	0:0:0.50	3
+Controls/HUDRivalsEverywhereControl.xaml	110	A_KeyTime_ProgressBarValueChangeEnd_Hold	KeyTime	0:0:1.54	0
+Controls/HUDRivalsEverywhereControl.xaml	624	A_Double_Opacity_StarUnearned	Double	0.4	3
+Controls/HUDRivalsEverywhereControl.xaml	1363	A_KeyTime_RecentBestBoom_BoomPeak	KeyTime	0:0:0.233	3
+Controls/HUDRivalsEverywhereControl.xaml	1364	A_KeyTime_RecentBestBoom_BoomEnd	KeyTime	0:0:0.433	1
+Controls/HUDSkillControl.xaml	130	A_Double_ChainMultiplierNum_ScalePulse	Double	1.4	2
+Controls/HUDSkillControl.xaml	132	A_Double_Opacity_ChainMultiplierGlow	Double	1	1
+Controls/HUDSkillControl.xaml	133	A_Double_Opacity_SkillPanelGlow	Double	1	4
+Controls/HUDSkillControl.xaml	134	A_Double_Opacity_FinalScoreGlow	Double	1.0	1
+Controls/HUDSkillControl.xaml	145	A_KeyTime_BankFlash_Duration	KeyTime	0:0:1.1	6
+Controls/HUDSkillControl.xaml	146	A_Duration_FallDuration	Duration	0:0:0.8	2
+Controls/HUDSkillControl.xaml	147	A_Double_BankFlash_Scale	Double	8	4
+Controls/HUDSkillControl.xaml	148	A_Double_CancelFallDistance	Double	150	2
+Controls/HUDSkillControl.xaml	149	A_Double_SkillsPanel_NegativeYOffset	Double	-64	4
+Controls/HUDSkillControl.xaml	150	A_Double_SkillsPanel_PositiveYOffset	Double	64	18
+Controls/HUDSkillControl.xaml	152	PART_A_Duration_SkillNew	Duration	0:0:2.9	0
+Controls/HUDSkillControl.xaml	153	PART_A_Duration_Counting	Duration	0:0:1.0	0
+Controls/HUDSkillSongControl.xaml	20	A_Double_SkillSong_DefaultScale	Double	1.0	10
+Controls/HUDSkillSongControl.xaml	21	A_Double_SkillSong_PulseScale	Double	1.06	4
+Controls/HUDSkillTokenControl.xaml	21	PART_A_Duration_TokenBar	Duration	0:0:2.0	0
+Controls/HUDSpeedometerControl.xaml	16	A_Double_Speedo_Analog_Width	Double	288	2
+Controls/HUDSpeedometerControl.xaml	17	A_Double_Speedo_Analog_Height	Double	288	2
+Controls/HUDSpeedometerControl.xaml	18	A_Double_Speedo_Digital_Width	Double	302	3
+Controls/HUDSpeedometerControl.xaml	19	A_Double_Speedo_Digital_Height	Double	24	1
+Controls/HUDSpeedometerControl.xaml	20	A_Double_Speedo_Electric_Width	Double	345	4
+Controls/HUDSpeedometerControl.xaml	21	A_Double_Speedo_Electric_Height	Double	320	2
+Controls/HUDSpeedometerControl.xaml	23	A_Double_Speed_Analog_Height	Double	93	1
+Controls/HUDSpeedometerControl.xaml	24	A_Double_Speed_Analog_Width	Double	60	1
+Controls/HUDSpeedometerControl.xaml	25	A_Thickness_Speed_Analog_Margin	Thickness	-4,0,0,0	1
+Controls/HUDSpeedometerControl.xaml	27	A_Margin_Speedo_Analog_Assists_Spacing	Margin	0,-5.5	0
+Controls/HUDSpeedometerControl.xaml	29	A_Double_Speed_Digital_Height	Double	106	1
+Controls/HUDSpeedometerControl.xaml	30	A_Double_Speed_Digital_Width	Double	70	1
+Controls/HUDSpeedometerControl.xaml	31	A_Thickness_Speed_Digital_Margin	Thickness	-10,0,0,0	1
+Controls/HUDSpeedometerControl.xaml	33	A_Double_Speed_Electric_Height	Double	93	1
+Controls/HUDSpeedometerControl.xaml	34	A_Double_Speed_Electric_Width	Double	60	1
+Controls/HUDSpeedometerControl.xaml	35	A_Thickness_Speed_Electric_Margin	Thickness	-9.5,0,0,0	1
+Controls/HUDSpeedometerControl.xaml	37	A_Color_Faded_HUDInfo_Analog	Color	#80FFFFFF	1
+Controls/HUDSpeedometerControl.xaml	38	A_Color_Faded_HUDInfo_Digital	Color	#4DFFFFFF	2
+Controls/HUDSpeedometerControl.xaml	39	A_Color_HUDInfo	Color	#FFFFFFFF	16
+Controls/HUDSpeedometerControl.xaml	40	A_Color_Faded_HUDSpeedDigit_Analog	Color	#29FFFFFF	2
+Controls/HUDSpeedometerControl.xaml	41	A_Color_Faded_HUDSpeedDigit_Digital	Color	#4DFFFFFF	1
+Controls/HUDSpeedometerControl.xaml	42	A_Color_HUDSpeedDigit_Digital	Color	#CCFFFFFF	1
+Controls/HUDSpeedometerControl.xaml	44	A_Color_GaugeNumber	Color	#66FFFFFF	2
+Controls/HUDSpeedometerControl.xaml	45	A_Color_GaugeNumber_Lit	Color	#66FFFFFF	1
+Controls/HUDSpeedometerControl.xaml	46	A_Color_GaugeNumber_Redline	Color	#FFFF0088	1
+Controls/HUDSpeedometerControl.xaml	47	A_Color_GaugeNumber_LitRedline	Color	#CDFF0088	1
+Controls/HUDSpeedometerControl.xaml	1213	A_Double_Digital_SpeedUnitsAndAssists_SkewAngle	Double	-11	2
+Controls/HUDSpeedometerControl.xaml	1689	A_Double_Electric_RegenPowerBarWidth	Double	204	2
+Controls/HUDSpeedometerControl.xaml	1690	A_Double_ElectricDigital_RegenPowerBarWidth	Double	215	6
+Controls/HUDSpeedometerControl.xaml	1691	A_Double_ElectricDigitalMultiGear_RegenPowerBarWidth	Double	234	5
+Controls/HUDSpeedometerControl.xaml	1692	A_Thickness_RegenPowerBarDigitalMargins	Thickness	24,0,6,7	2
+Controls/HUDSpeedometerControl.xaml	1693	A_Thickness_RegenPowerBarDigitalMargins_MultiGear	Thickness	24,0,-13,7	5
+Controls/HUDStagedAmbientEventControl.xaml	20	H_Color_Chevron_Disabled	Color	#33FFFFFF	1
+Controls/HUDStagedAmbientEventControl.xaml	21	H_Color_Chevron_Enabled_Chase	Color	#FF36BBCC	2
+Controls/HUDStagedAmbientEventControl.xaml	22	H_Color_Chevron_Disabled_Stroke	Color	#00FFFFFF	0
+Controls/HUDStagedAmbientEventControl.xaml	23	H_Color_Chevron_Enabled_Stroke	Color	#80FFFFFF	1
+Controls/HUDStagedAmbientEventControl.xaml	25	A_KeyTime_ChevronEarn	OffsetKeyTime	KeyTime=0:0:0.10 Offset=0:0:0	3
+Controls/HUDStagedAmbientEventControl.xaml	157	A_TimeSpan_Flash_Bar_FadeInDuration	TimeSpan	0:0:0.13	1
+Controls/HUDStagedAmbientEventControl.xaml	158	A_TimeSpan_Flash_Bar_HoldDuration	TimeSpan	0:0:2.00	1
+Controls/HUDStagedAmbientEventControl.xaml	159	A_TimeSpan_Flash_Bar_FadeOutDuration_Half	TimeSpan	0:0:0.12	2
+Controls/HUDStagedAmbientEventControl.xaml	161	A_TimeSpan_Flash_Bar_FadeInStart	KeyTime	0:0:0.0	4
+Controls/HUDStagedAmbientEventControl.xaml	162	A_KeyTime_MinorNotification_SwapMid	KeyTime	0:0:0.133	0
+Controls/HUDStagedAmbientEventControl.xaml	163	A_KeyTime_MinorNotification_SwapFlashEnd	KeyTime	0:0:0.583	0
+Controls/HUDStagedAmbientEventControl.xaml	165	A_TimeSpan_Flash_Bar_FadeInEnd	OffsetKeyTime	KeyTime={StaticResource A_TimeSpan_Flash_Bar_FadeInStart} Offset={StaticResource A_TimeSpan_Flash_Bar_FadeInDuration}	4
+Controls/HUDStagedAmbientEventControl.xaml	168	A_TimeSpan_Flash_Bar_FadeHold	OffsetKeyTime	KeyTime={StaticResource A_TimeSpan_Flash_Bar_FadeInEnd} Offset={StaticResource A_TimeSpan_Flash_Bar_HoldDuration}	4
+Controls/HUDStagedAmbientEventControl.xaml	171	A_TimeSpan_Flash_Bar_FadeOutStart	OffsetKeyTime	KeyTime={StaticResource A_TimeSpan_Flash_Bar_FadeHold} Offset=0:0:0.0	4
+Controls/HUDStagedAmbientEventControl.xaml	174	A_TimeSpan_Flash_Bar_FadeOutMid	OffsetKeyTime	KeyTime={StaticResource A_TimeSpan_Flash_Bar_FadeOutStart} Offset={StaticResource A_TimeSpan_Flash_Bar_FadeOutDuration_Half}	4
+Controls/HUDStagedAmbientEventControl.xaml	177	A_TimeSpan_Flash_Bar_FadeOutEnd	OffsetKeyTime	KeyTime={StaticResource A_TimeSpan_Flash_Bar_FadeOutMid} Offset={StaticResource A_TimeSpan_Flash_Bar_FadeOutDuration_Half}	3
+Controls/HUDStuntPartyProgressControl.xaml	17	A_Double_MinorNotification_ContentsWidth	Double	320	4
+Controls/HUDStuntPartyProgressControl.xaml	138	A_TimeSpan_Flash_Bar_FadeInDuration	TimeSpan	0:0:0.033	1
+Controls/HUDStuntPartyProgressControl.xaml	139	A_TimeSpan_Flash_HardEdge_FadeInDuration	TimeSpan	0:0:0.1	1
+Controls/HUDStuntPartyProgressControl.xaml	140	A_TimeSpan_Flash_SoftEdge_FadeInDuration	TimeSpan	0:0:0.15	1
+Controls/HUDStuntPartyProgressControl.xaml	142	A_TimeSpan_Flash_Bar_MaxOpacityDuration	TimeSpan	0:0:0.0	1
+Controls/HUDStuntPartyProgressControl.xaml	143	A_TimeSpan_Flash_HardEdge_MaxOpacityDuration	TimeSpan	0:0:0.0	1
+Controls/HUDStuntPartyProgressControl.xaml	144	A_TimeSpan_Flash_SoftEdge_MaxOpacityDuration	TimeSpan	0:0:0.0	1
+Controls/HUDStuntPartyProgressControl.xaml	146	A_TimeSpan_Flash_Bar_FadeOutDuration	TimeSpan	0:0:1.0	1
+Controls/HUDStuntPartyProgressControl.xaml	147	A_TimeSpan_Flash_HardEdge_FadeOutDuration	TimeSpan	0:0:0.4	1
+Controls/HUDStuntPartyProgressControl.xaml	148	A_TimeSpan_Flash_SoftEdge_FadeOutDuration	TimeSpan	0:0:0.35	1
+Controls/HUDStuntPartyProgressControl.xaml	150	A_KeyTime_HardEdge_FadeInStart	KeyTime	0:0:0.0	2
+Controls/HUDStuntPartyProgressControl.xaml	151	A_KeyTime_HardEdge_FadeInEnd	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_HardEdge_FadeInStart} Offset={StaticResource A_TimeSpan_Flash_HardEdge_FadeInDuration}	4
+Controls/HUDStuntPartyProgressControl.xaml	154	A_KeyTime_HardEdge_FadeOutStart	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_HardEdge_FadeInEnd} Offset={StaticResource A_TimeSpan_Flash_HardEdge_MaxOpacityDuration}	3
+Controls/HUDStuntPartyProgressControl.xaml	157	A_KeyTime_HardEdge_FadeOutEnd	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_HardEdge_FadeOutStart} Offset={StaticResource A_TimeSpan_Flash_HardEdge_FadeOutDuration}	2
+Controls/HUDStuntPartyProgressControl.xaml	162	A_KeyTime_Bar_FadeInStart	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_HardEdge_FadeInEnd} Offset=0:0:0.0	2
+Controls/HUDStuntPartyProgressControl.xaml	165	A_KeyTime_Bar_FadeInEnd	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Bar_FadeInStart} Offset={StaticResource A_TimeSpan_Flash_Bar_FadeInDuration}	2
+Controls/HUDStuntPartyProgressControl.xaml	168	A_KeyTime_Bar_FadeOutStart	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Bar_FadeInEnd} Offset={StaticResource A_TimeSpan_Flash_Bar_MaxOpacityDuration}	2
+Controls/HUDStuntPartyProgressControl.xaml	171	A_KeyTime_Bar_FadeOutEnd	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_Bar_FadeOutStart} Offset={StaticResource A_TimeSpan_Flash_Bar_FadeOutDuration}	1
+Controls/HUDStuntPartyProgressControl.xaml	176	A_KeyTime_SoftEdge_FadeInStart	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_HardEdge_FadeInEnd} Offset=0:0:0.0	3
+Controls/HUDStuntPartyProgressControl.xaml	179	A_KeyTime_SoftEdge_FadeInEnd	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_SoftEdge_FadeInStart} Offset={StaticResource A_TimeSpan_Flash_SoftEdge_FadeInDuration}	2
+Controls/HUDStuntPartyProgressControl.xaml	182	A_KeyTime_SoftEdge_FadeOutStart	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_SoftEdge_FadeInEnd} Offset={StaticResource A_TimeSpan_Flash_SoftEdge_MaxOpacityDuration}	2
+Controls/HUDStuntPartyProgressControl.xaml	185	A_KeyTime_SoftEdge_FadeOutEnd	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_SoftEdge_FadeOutStart} Offset={StaticResource A_TimeSpan_Flash_SoftEdge_FadeOutDuration}	2
+Controls/HUDStuntPartyProgressControl.xaml	294	A_TimeSpan_ProgressBar_ValueChangeDuration	TimeSpan	0:0:1.0	4
+Controls/HUDStuntPartyProgressControl.xaml	296	A_KeyTime_ProgressBar_Background_ValueChangeStart	KeyTime	0:0:0.0	2
+Controls/HUDStuntPartyProgressControl.xaml	297	A_KeyTime_ProgressBar_Foreground_ValueChangeStart	KeyTime	0:0:0.0	2
+Controls/HUDStuntPartyProgressControl.xaml	299	A_KeyTime_ProgressBar_Background_ValueChangeEnd	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_ProgressBar_Background_ValueChangeStart} Offset={StaticResource A_TimeSpan_ProgressBar_ValueChangeDuration}	2
+Controls/HUDStuntPartyProgressControl.xaml	302	A_KeyTime_ProgressBar_Foreground_ValueChangeEnd	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_ProgressBar_Foreground_ValueChangeStart} Offset={StaticResource A_TimeSpan_ProgressBar_ValueChangeDuration}	1
+Controls/HUDStuntPartyProgressControl.xaml	306	A_KeyTime_ProgressBar_Background_PlayerContribution_ValueChangeStart	KeyTime	0:0:0.0	2
+Controls/HUDStuntPartyProgressControl.xaml	307	A_TimeSpan_ProgressBar_Background_PlayerContribution_ValueChangeDelay	TimeSpan	0:0:1.3	1
+Controls/HUDStuntPartyProgressControl.xaml	309	A_KeyTime_ProgressBar_Background_PlayerContribution_ValueChangeEnd	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_ProgressBar_Background_PlayerContribution_ValueChangeStart} Offset={StaticResource A_TimeSpan_ProgressBar_ValueChangeDuration}	6
+Controls/HUDStuntPartyProgressControl.xaml	313	A_KeyTime_ProgressBar_Foreground_PlayerContribution_ValueChangeStart	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_ProgressBar_Background_PlayerContribution_ValueChangeEnd} Offset={StaticResource A_TimeSpan_ProgressBar_Background_PlayerContribution_ValueChangeDelay}	2
+Controls/HUDStuntPartyProgressControl.xaml	316	A_KeyTime_ProgressBar_Foreground_PlayerContribution_ValueChangeEnd	OffsetKeyTime	KeyTime={StaticResource A_KeyTime_ProgressBar_Foreground_PlayerContribution_ValueChangeStart} Offset={StaticResource A_TimeSpan_ProgressBar_ValueChangeDuration}	2
+Controls/HUDStuntPartyProgressControl.xaml	431	A_KeyTime_NotificationShowAnimation	KeyTime	0:0:0.133	1
+Controls/HUDStuntPartyProgressControl.xaml	432	A_Duration_NotificationShowAnimation	Duration	0:0:0.133	1
+Controls/HUDStuntPartyProgressControl.xaml	433	A_KeyTime_NotificationHideAnimation	KeyTime	0:0:0.133	2
+Controls/HUDStuntPartyProgressControl.xaml	434	A_Duration_NotificationHideAnimation	Duration	0:0:0.133	2
+Controls/HUDTestDriveTimeLeftControl.xaml	53	A_Double_Control_Width	Double	300	2
+Controls/HUDWarningToastControl.xaml	20	H_Color_WarningCategory	Color	#FFFCEC2B	1
+Controls/NotificationPopupControl.xaml	14	A_Double_NotificationPopup_MinHeight	Double	96	1
+Controls/NotificationPopupControl.xaml	15	A_Double_NotificationPopup_MinWidth	Double	380	1
+Controls/NotificationPopupControl.xaml	16	A_Double_NotificationPopup_ContentMinHeight	Double	74	1
+Controls/NotificationPopupControl.xaml	17	A_Double_NotificationPopup_MaxWidth	Double	760	1
+Controls/NotificationPopupControl.xaml	18	A_Double_NotificationPopup_MaxWidthWithSideIcon	Double	856	1
+Controls/NotificationPopupControl.xaml	20	A_Double_NotificationPopup_Unsupported_AutoDrive_Msg_MaxWidth	Double	600	2
+Controls/NotificationPopupControl.xaml	22	A_Size_Notification_GamerPicSizeParams	Size	208,208	1
+Controls/NotificationPopupControl.xaml	46	A_Double_LoadingSpinner_DotRadius_Dynamic	Double	0.3	0
+Controls/NotificationPopupControl.xaml	47	A_Double_LoadingSpinner_OrbitRadius_Dynamic	Double	0.7	0
+Controls/NotificationPopupControl.xaml	109	A_Double_NotificationPopup_TitleTextSize_Default	Double	16	1
+Controls/NotificationPopupControl.xaml	110	A_Double_NotificationPopup_TitleTextSize_Large	Double	16	5
+Controls/NotificationPopupControl.xaml	590	A_KeyTime_NotificationShowAnimation	KeyTime	0:0:0.45	1
+Controls/NotificationPopupControl.xaml	591	A_KeyTime_NotificationHideAnimation	KeyTime	0:0:0.20	2
+Scenes/Anthem/AR_Activation.xaml	18	A_Color_ActivationPreNameText	Color	#FF00FFEF	1
+Scenes/Anthem/AR_Activation.xaml	19	A_Color_ActivationNameText	Color	#FFFFFFFF	2
+Scenes/Anthem/AR_Checkpoint.xaml	14	A_Color_SplitGate	Color	#FF009FE3	1
+Scenes/Anthem/AR_Checkpoint.xaml	15	A_Color_TrailBlazerCheckPointColor	Color	#FFE50C0C	1
+Scenes/Anthem/AR_FlagRush.xaml	15	A_SmallCornerRadius_Outer_All_Bar	CornerRadius	4	1
+Scenes/Anthem/AR_FlagRush.xaml	20	A_SmallCornerRadius_Outer_All_Round	CornerRadius	10	1
+Scenes/Anthem/AR_HideSeekPickupActivation.xaml	16	A_Color_ActivationPreNameText	Color	#FF00FFEF	1
+Scenes/Anthem/AR_HideSeekPickupActivation.xaml	17	A_Color_ActivationNameText	Color	#FFFFFFFF	2
+Scenes/Anthem/AR_HideSeekPickupActivation.xaml	159	A_SmallCornerRadius_Outer_All_Bar	CornerRadius	4	1
+Scenes/Anthem/AR_HideSeekPickupActivation.xaml	187	A_GridLength_SpatialLineSpacing	GridLength	12	0
+Scenes/Anthem/AR_HideSeekPickupActivation.xaml	188	A_GridLength_SpatialLineSpacing_CHS	GridLength	34	0
+Scenes/Anthem/AR_HideSeekPickupActivation.xaml	189	A_GridLength_SpatialLineSpacing_CHT	GridLength	34	0
+Scenes/Anthem/AR_HideSeekPickupActivation.xaml	190	A_GridLength_SpatialLineSpacing_JP	GridLength	34	0
+Scenes/Anthem/AR_HideSeekPickupActivation.xaml	191	A_GridLength_SpatialLineSpacing_KO	GridLength	34	0
+Scenes/Anthem/AR_HideSeekPickupActivation.xaml	193	A_Double_DiamondSize	Double	50	4
+Scenes/Anthem/AR_LootActivation.xaml	16	A_Color_ActivationPreNameText	Color	#FF00FFEF	1
+Scenes/Anthem/AR_LootActivation.xaml	17	A_Color_ActivationNameText	Color	#FFFFFFFF	2
+Scenes/Anthem/AR_LootActivation.xaml	153	A_SmallCornerRadius_Outer_All_Bar	CornerRadius	4	1
+Scenes/Anthem/AR_LootActivation.xaml	182	A_Double_DiamondSize	Double	50	4
+Scenes/Anthem/AR_RaceEncounterActivation.xaml	79	A_Effect_ActivationTextDropShadow	DropShadowEffect	Color={StaticResource A_Color_DropShadow} BlurRadius=0 ShadowDepth=4	1
+Scenes/Anthem/A_NotificationLayer.xaml	14	A_Double_SignLanguageVideoSize_Small	Double	400	1
+Scenes/Anthem/A_NotificationLayer.xaml	15	A_Double_SignLanguageVideoSize_Medium	Double	500	2
+Scenes/Anthem/A_NotificationLayer.xaml	16	A_Double_SignLanguageVideoSize_Large	Double	600	1
+Scenes/Anthem/A_NotificationLayer.xaml	25	A_Double_SignLanguageVideoBackground_Width_Small	Double	428	1
+Scenes/Anthem/A_NotificationLayer.xaml	26	A_Double_SignLanguageVideoBackground_Width_Medium	Double	528	2
+Scenes/Anthem/A_NotificationLayer.xaml	27	A_Double_SignLanguageVideoBackground_Width_Large	Double	628	1
+Scenes/Anthem/A_NotificationLayer.xaml	29	A_Double_SignLanguageVideoBackground_Height_Small	Double	430	1
+Scenes/Anthem/A_NotificationLayer.xaml	30	A_Double_SignLanguageVideoBackground_Height_Medium	Double	530	2
+Scenes/Anthem/A_NotificationLayer.xaml	31	A_Double_SignLanguageVideoBackground_Height_Large	Double	630	1
+Scenes/Anthem/A_NotificationLayer.xaml	46	A_Color_SignLanguageBackground_Transparent	Color	#00000000	2
+Scenes/Anthem/A_NotificationLayer.xaml	47	A_Color_SignLanguageBackground_Grey	Color	#FF6C6C6C	1
+Scenes/Anthem/A_NotificationLayer.xaml	48	A_Color_SignLanguageBackground_Blue	Color	#FF0075A8	1
+Scenes/Anthem/A_NotificationLayer.xaml	49	A_Color_SignLanguageBackground_GreyBlue	Color	#FF414C5C	1
+Scenes/Anthem/A_NotificationLayer.xaml	50	A_Color_SignLanguageBackground_Black	Color	#FF000000	1
+Scenes/Anthem/A_NotificationLayer.xaml	115	A_KeyTime_SignLanguageElement_FadeInDuration	KeyTime	0:0:1.0	1
+Scenes/Anthem/A_NotificationLayer.xaml	116	A_KeyTime_SignLanguageElement_FadeOutDuration	KeyTime	0:0:1.0	1
+Scenes/Anthem/A_NotificationLayer.xaml	117	A_KeyTime_SignLanguageElement_AfterFadeOut	KeyTime	0:0:1.1	2
+Scenes/Anthem/A_NotificationLayer.xaml	584	H_CornerRadius_PleaseWait_Left	CornerRadius	17,0,0,17	1
+Scenes/Anthem/A_Telemetry.xaml	20	A_Size_Panel	Double	310	4
+Scenes/Anthem/A_Telemetry.xaml	21	A_Size_Panel_Big	Double	330	2
+Scenes/Anthem/A_Telemetry.xaml	22	A_Size_Panel_Large	Double	460	4
+Scenes/Anthem/A_Telemetry.xaml	23	ColdTireColor	Color	#FF91C9E8	24
+Scenes/Anthem/A_Telemetry.xaml	24	TransparentColdTireColor	Color	#0091C9E8	12
+Scenes/Anthem/A_Telemetry.xaml	25	TransparentYellowTireColor	Color	#00C0970C	12
+Scenes/Anthem/A_Telemetry.xaml	26	YellowTireColor	Color	#FFC0970C	24
+Scenes/Anthem/A_Telemetry.xaml	27	RedTireColor	Color	#FFC00C0C	12
+Scenes/Anthem/A_Telemetry.xaml	28	A_Color_GreenDamage	Color	Transparent	1
+Scenes/Anthem/A_Telemetry.xaml	29	A_Color_YellowDamage	Color	#FFC0970C	1
+Scenes/Anthem/A_Telemetry.xaml	30	A_Color_OrangeDamage	Color	#FFC0550C	1
+Scenes/Anthem/A_Telemetry.xaml	31	A_Color_RedDamage	Color	#FFC00C0C	1
+Scenes/Anthem/A_Telemetry.xaml	1259	A_Double_FrictionAlpha	Double	1	5
+Scenes/Anthem/A_Telemetry.xaml	1393	A_GridLength_SpinnerWidth	GridLength	306	0

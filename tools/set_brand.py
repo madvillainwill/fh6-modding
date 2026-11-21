@@ -5,7 +5,8 @@ screen reads "ViBELiNK v<VERSION>". <n> is the repo's commit count + 1 (the comm
 The first run turns the old three-layer glitch version text into the terminal tag; later runs just update the text.
 
 Refuses a zip that still carries a per-PC minimap angle bake (the installer's pick, e.g. Google 50 + faint art), so
-that never gets committed: put it back with set_minimap_angle.py <zip> 75 first, or pass --any-angle.
+that never gets committed: put it back with set_minimap_angle.py <zip> 75 first, or pass --any-angle. Same for the
+road width pick (set_minimap_roads.py <zip> Stock).
 
 python -I tools/set_brand.py [zip] [--build N] [--any-angle]
 """
@@ -82,6 +83,10 @@ def main():
         if set(elev) != {'75'} or set(art) - {'255'}:
             raise SystemExit(f'{zpath} has a per-PC angle baked in (elevation {elev}, map art alpha {art}); '
                              'run set_minimap_angle.py <zip> 75 first, or pass --any-angle')
+        r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'set_minimap_roads.py'), zpath, '--show'], capture_output=True, text=True)
+        if r.returncode or not r.stdout.startswith('road width: Stock'):
+            raise SystemExit(f'{zpath} has a per-PC road width baked in ({r.stdout.splitlines()[0] if r.stdout else r.stderr.strip()}); '
+                             'run set_minimap_roads.py <zip> Stock first, or pass --any-angle')
     ver = open(os.path.join(ROOT, 'VERSION')).read().strip()
     if build is None:
         build = int(subprocess.run(['git', '-C', ROOT, 'rev-list', '--count', 'HEAD'], capture_output=True, text=True).stdout.strip()) + 1

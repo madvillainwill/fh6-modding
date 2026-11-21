@@ -23,6 +23,7 @@ param(
     [string]$SetTheme,          # that loading-screen theme by name (the window's theme dropdown)
     [string]$SetScreen,         # screen preset by name (the window's screen dropdown)
     [string]$SetAngle,          # minimap camera angle by name (the window's angle dropdown)
+    [string]$SetRoads,          # minimap road width by name (the window's road dropdown)
     [string]$SetFx,             # HUD effects pack by name (the window's FX dropdown)
     [string]$SetFxIntensity,    # HUD effects strength 0-100 (the window's slider)
     [string]$SetEventScore,     # where the event score box sits, by name (the window's dropdown)
@@ -181,6 +182,9 @@ $English = @{
     gui_angle            = 'Minimap angle'
     gui_angle_tip        = 'How the minimap camera looks at the road: Vanilla is the game''s own tilt, Top down looks straight down, 75 and 50 tilt further for more road ahead. Google is 50 with the roads up front and the map picture faint underneath.'
     gui_angle_set        = 'Minimap angle set to {0}.'
+    gui_roads            = 'Road width'
+    gui_roads_tip        = 'How wide the roads are drawn on the minimap. The game draws them in metres, so up close they look fat next to your arrow. Stock is the game''s width, Balanced is half, Thin is Google-style thin crisp roads.'
+    gui_roads_set        = 'Road width set to {0}.'
     gui_fx               = 'FX'
     gui_fx_tip           = 'Animated effects on the HUD: minimap, LINK button, skill score, speedo. Off turns them all off.'
     gui_fx_set           = 'FX set to {0}.'
@@ -717,6 +721,14 @@ function Update-ScreenLayout($mod) {
 # picture faint under the game's crisp roads.
 $Angles = [ordered]@{ 'Vanilla' = 60; 'Top down' = 89; '75' = 75; '50' = 50; 'Google' = 50 }
 $RoadsOnly = @('Google')
+# Road width (next to the angle): tools\set_minimap_roads.py scales the HUD map's road lines; kept in <BackupRoot>\roads.json.
+$RoadWidths = @('Stock', 'Balanced', 'Thin')
+function Get-Roads {
+    $f = Join-Path $cfg.BackupRoot 'roads.json'
+    $r = ''
+    try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).roads } catch { }
+    if ($RoadWidths -contains $r) { $r } else { 'Stock' }
+}
 function Get-Angle {
     $f = Join-Path $cfg.BackupRoot 'angle.json'
     $a = ''
@@ -732,6 +744,7 @@ function Update-MinimapAngle($mod) {
     $a = @((Join-Path $repoRoot 'tools\set_minimap_angle.py'), $zip, $Angles[$pick])
     if ($RoadsOnly -contains $pick) { $a += '--roads' }
     [void](Invoke-PyBake 'the minimap angle' $a)
+    [void](Invoke-PyBake 'the minimap road width' @((Join-Path $repoRoot 'tools\set_minimap_roads.py'), $zip, (Get-Roads)))
 }
 # HUD effects (the window's FX dropdown and intensity slider): baked into the HUD mods right before they go in,
 # like the angle. Kept per PC in <BackupRoot>\fx.json. tools\set_fx.py does the baking; files without FX keys are left alone.
@@ -1002,7 +1015,7 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 }
 
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
-if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore) {
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $mods = @(Get-ModList)
     function Write-JsonResult([string]$Json) {
@@ -1032,6 +1045,8 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             screens  = @($Screens.Keys)
             angle    = Get-Angle
             angles   = @($Angles.Keys)
+            roads    = Get-Roads
+            roadWidths = @($RoadWidths)
             fx       = (Get-Fx).Pack
             fxPacks  = @($FxPacks)
             fxIntensity = (Get-Fx).Intensity
@@ -1117,6 +1132,24 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         }
         $script:Trouble = $was
         Write-Host (L 'gui_angle_set' $SetAngle)
+        Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
+        Exit-Job
+    }
+    if ($SetRoads) {
+        if ($RoadWidths -notcontains $SetRoads) { Write-Host "Unknown road width: $SetRoads"; exit 1 }
+        $f = Join-Path $cfg.BackupRoot 'roads.json'
+        $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
+        [IO.File]::WriteAllText($f, ([ordered]@{ roads = $SetRoads } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        $mm = $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' } | Select-Object -First 1
+        $was = $script:Trouble; $script:Trouble = $false
+        if ($mm) { Update-MinimapAngle $mm }
+        if ($script:Trouble) {
+            # same as the angle: a bake that didn't go in keeps the old pick
+            if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
+            Exit-Job
+        }
+        $script:Trouble = $was
+        Write-Host (L 'gui_roads_set' $SetRoads)
         Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
         Exit-Job
     }
