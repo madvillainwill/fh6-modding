@@ -674,8 +674,9 @@ function Sync-NowPlaying {
 }
 # Screen preset (the window's top dropdown). The HUD sizes itself by screen height, so only the screen's shape matters:
 # on 21:9 the telemetry page has empty room each side and the table reaches into it, on 16:9 there's none. Kept per PC
-# in <BackupRoot>\screen.json, not in Git. The value is the table's right margin on the telemetry page.
-$Screens = [ordered]@{ '3840x1600' = -414; '1080p' = -78; '1440p' = -78; '4K' = -78 }
+# in <BackupRoot>\screen.json, not in Git. The value is how far the table gets shifted right (the page won't let a
+# margin push it out of its 16:9 box, so it's a render shift; 427 = measured at 3840x1600).
+$Screens = [ordered]@{ '3840x1600' = 427; '1080p' = 90; '1440p' = 90; '4K' = 90 }
 function Get-Screen {
     $f = Join-Path $cfg.BackupRoot 'screen.json'
     $s = ''
@@ -690,7 +691,7 @@ function Update-ScreenLayout($mod) {
     $bytes = [IO.File]::ReadAllBytes($f)
     $bom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
     $t = [IO.File]::ReadAllText($f)
-    $pat = '(vibeLiNK telemetry: one table[^\r\n]*\r?\n\s*<Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,)-?\d+(,-?\d+" IsHitTestVisible="False">)'
+    $pat = '(<TranslateTransform X=")-?[\d.]+(" Y="-?[\d.]+"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->)'
     $new = [regex]::Replace($t, $pat, ('${1}' + $Screens[(Get-Screen)] + '${2}'))
     if ($new -ne $t) { [IO.File]::WriteAllText($f, $new, (New-Object Text.UTF8Encoding $bom)) }
 }

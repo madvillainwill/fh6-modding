@@ -59,7 +59,7 @@ def main():
     ap.add_argument('--skill-bottom', type=int, default=40, help='skill feed box: units above the screen bottom (the second column is otherwise empty)')
     ap.add_argument('--skill-height', type=int, default=260, help='skill feed box height; the skill controls sit at its top (tools/make_skill_left.py --left 0 --top 6)')
     ap.add_argument('--night', type=float, default=0.7, help='whole HUD opacity while the headlights are on (night); 1 = off')
-    ap.add_argument('--list-scale', type=float, default=0.9, help='player / convoy list size (1 = stock; 0.95, then 0.9 to sit under LINK and the map tag in size)')
+    ap.add_argument('--list-scale', type=float, default=1.2, help='player / convoy list size (1 = stock; was 0.9, too small for the empty space above the map)')
     ap.add_argument('--row-height', type=float, default=30, help='convoy list row height (stock 36)')
     ap.add_argument('--feed-left', type=int, default=7, help='info feed (joined the convoy etc.): units from the left')
     ap.add_argument('--feed-top', type=int, default=250, help='info feed: units from the top (under the skill feed, which ends ~231)')

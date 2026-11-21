@@ -38,9 +38,9 @@ SRC = os.path.join(ROOT, 'mods', 'VCCC-DarkMode-Glass', 'mediapc')
 UI = os.path.join('mediapc', 'UI')
 ART_OPACITY, ART_FOCUSED = 0.35, 0.5
 TILED_TINT, TILED_FOCUSED = 'BF', 'A6'      # flat tint for the code-built tiles
-CHASE_STEP = 0.06                            # seconds per edge (0.1 felt sluggish)
-GLASS_TINT, GLASS_FOCUSED = 'A8', '7A'       # pause tile glass, 20% darker than Glass's 8C / 66
-MENU_SCALE = 0.75                            # menu rows / headers 25% more see-through than Glass
+CHASE_STEP = 0.03                            # seconds per edge (0.1 felt sluggish, 0.06 still lagged)
+GLASS_TINT, GLASS_FOCUSED = 'D0', 'A8'       # pause tile glass, a good bit darker than Glass's 8C / 66
+MENU_SCALE = 1.4                             # menu rows / headers 40% darker than Glass (0.75 read too bright)
 LINE = 2                                     # chase line thickness
 LAYERS = {   # file -> layer styles whose picture goes on top of the glass
     os.path.join('Resources', 'Anthem', 'Global_KitParts.xaml'): ['VCCC_Style_TileDim'],
@@ -241,10 +241,10 @@ def add_chase(dst, chase, settle):
 
 
 def menus_lighter(dst):
-    """Text menus (settings, lists) MENU_SCALE more see-through: the row glass (#66 / the 40% and 20% glass keys used
+    """Text menus (settings, lists) scaled by MENU_SCALE: the row glass (#66 / the 40% and 20% glass keys used
     by the row triggers) and the section headers (#CC). Only these two files, so the pause tiles keep their own levels."""
     def scaled(alpha):
-        return '%02X' % round(int(alpha, 16) * MENU_SCALE)
+        return '%02X' % min(0xF2, round(int(alpha, 16) * MENU_SCALE))   # never quite solid
     rel = os.path.join('Resources', 'Anthem', 'Shared_TextMenus.xaml')
     raw, t = read(dst, rel)
     n = t.count('Color="#66000000" />')

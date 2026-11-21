@@ -36,7 +36,7 @@ MARK = 'VCCC radar'
 # Measured with left anchoring: the game draws the radar ~342 units left of its dock and a few units up (both x
 # scale), so the dock sits 342 x SCALE to the right of where the ring should land. Thanks, Forza.
 RING_LEFT, RING_BOTTOM = 21, 23   # where the ring should land: 10 inside the map frame (map block at 7, 7)
-SCALE = 1.08   # ring 186 x 1.08 = ~201 units
+SCALE = 0.864  # ring 186 x 0.864 = ~161 units (a fifth smaller so it clears your arrow)
 FADE = 0.8     # the whole panel a bit see-through (disc 8C, ring B3, ticks D9 / 73 before the fade)
 
 

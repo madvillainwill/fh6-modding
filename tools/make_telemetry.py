@@ -2,9 +2,8 @@
 
     TELEMETRY
     [steering: the game's range arc + pointer, white]
-    TYRES          L       R
-      FRONT       85°     86°
-      REAR        90°     91°
+    GEAR / SPEED / RPM / G-FORCE
+    POWER / TORQUE / BOOST
     SUSPENSION     L       R
       FRONT      text    text     (+ a thin travel bar under each)
       REAR       text    text
@@ -70,7 +69,7 @@ def close_of(t, start):
     raise SystemExit('unclosed Grid')
 
 
-def table(right, bottom, scale):
+def table(right, bottom, scale, shift_x, shift_y):
     S = ' ' * 20
     I = S + ' ' * 8
     edge = 'Effect="{StaticResource VCCC_Effect_TeleEdge}"'
@@ -118,6 +117,8 @@ def table(right, bottom, scale):
     return (f'{S}<!-- {MARK}: one table on dark glass, right-hand side above the speedo (tools\\make_telemetry.py) -->\n'
             f'{S}<Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,{right},{bottom}" IsHitTestVisible="False">\n'
             f'{S}    <Grid.LayoutTransform><ScaleTransform ScaleX="{scale:g}" ScaleY="{scale:g}"/></Grid.LayoutTransform>\n'
+            # the page won't let a margin push the table out of its 16:9 box, so a render shift does the last bit
+            f'{S}    <Grid.RenderTransform><TranslateTransform X="{shift_x:g}" Y="{shift_y:g}"/></Grid.RenderTransform> <!-- {MARK}: shift -->\n'
             f'{S}    <Grid.Resources>\n'
             f'{S}        <ControlTemplate x:Key="VCCC_Template_TeleValue" TargetType="ContentControl">\n'
             f'{S}            <local:FastTextBlock Text="{{TemplateBinding Tag}}" {val}/>\n'
@@ -145,11 +146,8 @@ def table(right, bottom, scale):
                f'{I}</Grid>\n')
             + single('RPM', 'RPM')
             + single('G-FORCE', 'GForce')
-            + rule + section('TYRES')
-            + pair('TEMP F', 'TireFrontLeft.Temperature', 'TireFrontRight.Temperature')
-            + pair('TEMP R', 'TireRearLeft.Temperature', 'TireRearRight.Temperature')
-            + pair('PRESS F', 'TireFrontLeft.Pressure', 'TireFrontRight.Pressure')
-            + pair('PRESS R', 'TireRearLeft.Pressure', 'TireRearRight.Pressure')
+            # tyre temps / pressures barely move outside a race, so the engine readouts from the stock page instead
+            + rule + single('POWER', 'EnginePower') + single('TORQUE', 'EngineTorque') + single('BOOST', 'Boost')
             + rule
             + single('GAS', 'AccelMeter') + single('BRAKE', 'BrakeMeter') + single('CLUTCH', 'ClutchMeter') + single('E-BRAKE', 'HandBrakeMeter')
             + f'{S}    </StackPanel>\n'
@@ -199,6 +197,10 @@ def main():
     ap.add_argument('--right', type=int, default=-414, help='right margin from the page grid (the grid keeps 82; the 21:9 band adds 336)')
     ap.add_argument('--bottom', type=int, default=-90, help='units above the page grid bottom (the grid keeps 132, so -90 = ~42 above the screen edge; the HUD is hidden while telemetry is open)')
     ap.add_argument('--scale', type=float, default=1.5625, help='table size (1.25 + 25%%, 2026-11-19)')
+    # measured in game at 3840x1600: the margins above stop at the page's 16:9 box, leaving the table ~444 page units
+    # in from the right edge and ~214 up. These shift it out to mirror the map (~17 in, ~9 up). 16:9 screens: --shift-x 90
+    ap.add_argument('--shift-x', type=float, default=427, help='render shift right, page units (the installer bakes this per screen)')
+    ap.add_argument('--shift-y', type=float, default=205, help='render shift down, page units')
     a = ap.parse_args()
     raw = open(P, 'rb').read()
     bom = raw.startswith(b'\xef\xbb\xbf')
@@ -220,7 +222,7 @@ def main():
     head_end = t.index('>', k) + 1
     head = re.sub(r'\s*Height="614"', '', t[g:head_end])
     end = close_of(t, g)
-    t = t[:g] + head + '\n' + table(a.right, a.bottom, a.scale) + ' ' * 16 + '</Grid>' + t[end:]
+    t = t[:g] + head + '\n' + table(a.right, a.bottom, a.scale, a.shift_x, a.shift_y) + ' ' * 16 + '</Grid>' + t[end:]
     t = quiet_page_one(t)
     if t.count('x:Name="Grid_SteeringIndicatorContainer"') != 1 or t.count('<!-- /' + MARK + ' -->') != 2:
         raise SystemExit('telemetry edit failed')
