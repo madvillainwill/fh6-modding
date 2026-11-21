@@ -79,7 +79,7 @@ def xml_text(s):
 
 
 CARD_RIGHT = 12     # screen units (~1.48 px at 1600p): lined up with the badge's right edge
-CARD_BOTTOM = 110   # right on top of her: the badge plus her ears reach ~108 units up at 1600p
+CARD_BOTTOM = 172   # clear above her ears (the badge plus ears reach ~155 units up), the sparkles drift around it
 
 
 def now_playing(artist, title):

@@ -332,7 +332,7 @@
                                Color="#B3FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom"
                                Margin="0,0,0,40" />
             <!-- vibecheck: now playing (the menu song), above the corner badge, slides in a second after the screen loads and stays -->
-            <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,110" IsHitTestVisible="False" Opacity="0">
+            <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,172" IsHitTestVisible="False" Opacity="0">
                 <Grid.RenderTransform><TranslateTransform X="30"/></Grid.RenderTransform>
                 <Grid.Style>
                     <Style TargetType="{x:Type Grid}">
