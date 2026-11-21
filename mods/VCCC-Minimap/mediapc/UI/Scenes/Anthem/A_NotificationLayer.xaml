@@ -834,7 +834,7 @@
             <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
                                             HorizontalAlignment="Left"
                                             VerticalAlignment="Top"
-                                             Margin="223,1543,0,0"
+                                             Margin="277,1531,0,0"
                                              RenderTransformOrigin="0,0"
                                              Style="{StaticResource A_Style_FrameworkElement_NotificationPopupControl}">
                 <local:NotificationPopupControl.RenderTransform><ScaleTransform ScaleX="0.5" ScaleY="0.5"/></local:NotificationPopupControl.RenderTransform>

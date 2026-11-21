@@ -682,7 +682,7 @@ function Sync-NowPlaying {
 $Screens = [ordered]@{ '3840x1600' = 427; '1080p' = 90; '1440p' = 90; '4K' = 90 }
 # The pop-up banner (convoy joins, invites) in the minimap's bottom-right corner: left,top on its full-screen page, whose units are
 # ~1 px on a 3840-wide screen (tools\make_convoy_toast.py). 16:9 is worked out, not seen in game.
-$ToastPos = [ordered]@{ '3840x1600' = '223,1543'; '1080p' = '349,2074'; '1440p' = '349,2074'; '4K' = '349,2074' }
+$ToastPos = [ordered]@{ '3840x1600' = '277,1531'; '1080p' = '403,2058'; '1440p' = '403,2058'; '4K' = '403,2058' }
 function Get-Screen {
     $f = Join-Path $cfg.BackupRoot 'screen.json'
     $s = ''

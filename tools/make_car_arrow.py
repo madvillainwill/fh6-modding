@@ -137,7 +137,7 @@ def draw_chevron3d(size):
     a[edge] = 1.0                                                         # body + hairline edge (black)
     body = chev < 0
     left = x < 0.5
-    lit, shade = 255.0, 150.0
+    lit, shade = 255.0, 215.0   # shaded side ~85% (was 150 = ~60%): reads white, keeps a hint of depth
     t = np.clip((y - 0.10) / 0.76, 0, 1)                                  # a touch darker toward the tail
     rgb[body & left] = (lit - 25 * t[body & left])[:, None]
     rgb[body & ~left] = (shade - 25 * t[body & ~left])[:, None]

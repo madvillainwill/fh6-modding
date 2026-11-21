@@ -5,9 +5,10 @@ It lives in Scenes/Anthem/A_NotificationLayer.xaml, a page of its own (not the H
 screen (its root stretches), and its units come out at ~1 px each on a 3840-wide screen: the stock banner's
 Margin 0,43 sat 42 px down, and my first try at top 635 landed ~650 px down (over the convoy list, not beside the
 map). So the spot is in screen pixels / (width / 3840):
-    3840x1600: banner ~253 x 57 px at 50%, its right edge 10 px inside the map (~466), bottom 10 px up (~1583);
-               the 488,935 try landed ~10 px left / 17 px higher than aimed, so that's added back  ->  223, 1543
-    16:9 (any size, 66% HUD scale): 349, 2074   (worked out the same way, not seen in game)
+    3840x1600: text-only banner (the themes drop the profile picture) ~199 x 57 px at 50%, right edge 10 px inside
+               the map (~466), bottom 10 px above the map bottom (map block now 19 up: ~1571); the 488,935 try
+               landed ~10 px left / 17 px higher than aimed, so that's added back  ->  277, 1531
+    16:9 (any size, 66% HUD scale): 403, 2058   (worked out the same way, not seen in game)
 The installer bakes the pair per screen (Mod-Menu $ToastPos).
 
 Every pop-up uses this spot, invites with a button prompt included. Only alignment, margin and a shrink change.
@@ -48,8 +49,8 @@ def new(left, top, scale):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--left', type=float, default=223, help='page units from the screen left (223 at 3840x1600, 349 on 16:9)')
-    ap.add_argument('--top', type=float, default=1543, help='page units from the top (1543 at 3840x1600, 2074 on 16:9)')
+    ap.add_argument('--left', type=float, default=277, help='page units from the screen left (277 at 3840x1600, 403 on 16:9)')
+    ap.add_argument('--top', type=float, default=1531, help='page units from the top (1531 at 3840x1600, 2058 on 16:9)')
     ap.add_argument('--scale', type=float, default=0.5)
     a = ap.parse_args()
     raw = zipfile.ZipFile(os.path.join(MOD, 'mediapc', 'UI.zip')).read(ENTRY)

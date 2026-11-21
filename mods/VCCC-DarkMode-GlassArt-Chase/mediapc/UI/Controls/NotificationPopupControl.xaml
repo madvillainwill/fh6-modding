@@ -116,7 +116,8 @@
         </MappingConverter>
 
         <Style x:Key="A_Style_FZTextBlock_Notification_Base" TargetType="{x:Type local:FZTextBlock}">
-            <Setter Property="FontFamily" Value="Horizon_A_tf"/>
+            <Setter Property="FontFamily" Value="Horizon_A"/> <!-- LINK lettering (all the banner's fonts are Horizon A now) -->
+            <Setter Property="TrackingAdjust" Value="0.24"/>
             <Setter Property="CapHeight" Value="{StaticResource A_Double_NotificationPopup_TitleTextSize_Default}" />
             <Setter Property="LineAdjust" Value="{Binding LangStr, Source={StaticResource PART_UISceneContext}, Converter={StaticResource A_LangStrToNotificationTextLineAdjust}}"/>
             <Setter Property="Color" Value="{StaticResource H_Color_Primary_White}"/>
@@ -146,7 +147,7 @@
         </Style>
 
         <Style x:Key="A_Style_FZTextBlock_Notification_GAMERTAG_SMALL" TargetType="{x:Type local:FZTextBlock}" BasedOn="{StaticResource A_Style_FZTextBlock_Notification_Base}">
-            <Setter Property="FontFamily" Value="Horizon_B_tf"/>
+            <Setter Property="FontFamily" Value="Horizon_A"/>
         </Style>
 
         <Style x:Key="A_Style_FZRun_AutoDrive_Unsupported_HIGHLIGHT" TargetType="{x:Type local:FZRun}">
@@ -160,7 +161,7 @@
         <Style x:Key="A_Style_FZTextBlock_Notification_AutoDrive_Warning" TargetType="{x:Type local:FZTextBlock}">
             <Setter Property="Color" Value="{StaticResource H_Color_Primary_White}"/>
             <Setter Property="Effect" Value="{StaticResource A_DropShadowEffect_DefaultHud}"/>
-            <Setter Property="FontFamily" Value="Horizon_B_tf"/>
+            <Setter Property="FontFamily" Value="Horizon_A"/>
             <Setter Property="CapHeight" Value="14"/>
             <Setter Property="MarkupConverter" Value="{StaticResource A_MappingConverter_AutoDrive_Unsupported_Msg}"/>
             <Setter Property="Stretch" Value="None"/>
@@ -358,8 +359,8 @@
                         <Condition Binding="{Binding UserProfile, Converter={StaticResource H_TrueIfNotNull}}" Value="True"/>
                         <Condition Binding="{Binding ShowGamerpic}" Value="True"/>
                     </MultiDataTrigger.Conditions>
-                    <Setter Property="ImageSource" Value="{Binding UserProfile, Converter={StaticResource A_GamerPicConverter}, ConverterParameter={StaticResource A_Size_Notification_GamerPicSizeParams}}" />
-                    <Setter Property="Visibility" Value="{Binding Downloaded, RelativeSource={RelativeSource Self}, Converter={StaticResource A_FZBooleanToVisibilityConverter_UseHidden}}" />
+                    <Setter Property="ImageSource" Value="{Binding UserProfile, Converter={StaticResource A_GamerPicConverter}, ConverterParameter={StaticResource A_Size_Notification_GamerPicSizeParams}}" />
+                    <!-- no profile picture: text only -->
                 </MultiDataTrigger>
             </Style.Triggers>
         </Style>
@@ -384,14 +385,14 @@
                TargetType="local:FZRun">
             <Setter Property="Color" Value="{StaticResource A_Color_Notification_HighlightText}"/>
             <Setter Property="CapHeight" Value="{StaticResource A_Double_NotificationPopup_TitleTextSize_Large}"/>
-            <Setter Property="FontFamily" Value="Horizon_A_tf"/>
+            <Setter Property="FontFamily" Value="Horizon_A"/>
         </Style>
 
         <Style x:Key="A_Style_NotificationMarkup_HIGHLIGHT"
                TargetType="local:FZRun">
             <Setter Property="Color" Value="{StaticResource A_Color_Notification_HighlightText}"/>
             <Setter Property="CapHeight" Value="{StaticResource A_Double_NotificationPopup_TitleTextSize_Large}"/>
-            <Setter Property="FontFamily" Value="Horizon_A_tf"/>
+            <Setter Property="FontFamily" Value="Horizon_A"/>
         </Style>
 
         <Style x:Key="A_Style_NotificationMarkup_HIGHLIGHT_SMALL"
@@ -401,7 +402,7 @@
 
         <Style x:Key="A_Style_NotificationMarkup_BOLD"
                TargetType="local:FZRun">
-            <Setter Property="FontFamily" Value="Horizon_A_tf"/>
+            <Setter Property="FontFamily" Value="Horizon_A"/>
         </Style>
 
         <Style x:Key="A_Style_NotificationMarkup_TM" TargetType="{x:Type Control}">
@@ -411,7 +412,7 @@
                     <ControlTemplate>
                         <local:FZTextBlock Text="{local:Loc InGame.IDS_Trademark}"
                                            TextAlignment="Center"
-                                           FontFamily="Horizon_A_tf"
+                                           FontFamily="Horizon_A"
                                            CapHeight="10"
                                            Margin="0,0,0,12"
                                            HorizontalAlignment="Stretch"
@@ -559,7 +560,7 @@
         </Style>
 
         <Style x:Key="A_Style_FZTextBlock_Notification_TopText" TargetType="{x:Type local:FZTextBlock}" BasedOn="{StaticResource A_Style_FZTextBlock_Notification_Base}">
-            <Setter Property="FontFamily" Value="Horizon_B_tf"/>
+            <Setter Property="FontFamily" Value="Horizon_A"/>
         </Style>
 
         <KeyTime x:Key="A_KeyTime_NotificationShowAnimation">0:0:0.45</KeyTime>

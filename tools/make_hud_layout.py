@@ -17,7 +17,7 @@ The defaults are tuned for my ~66% HUD scale (the screen is ~1636 units tall the
 100%): player list on the left just above LINK, location banner and notifications top-right,
 skill feed and info feed top-left, speedo a bit bigger, and the whole HUD dimmed at night.
 
-python -I tools/make_hud_layout.py [--bottom 795] [--left 7] [--spinner '#FFFF2BD6']
+python -I tools/make_hud_layout.py [--bottom 807] [--left 7] [--spinner '#FFFF2BD6']
 """
 import argparse
 import os
@@ -48,7 +48,7 @@ def once(t, old, new, what):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--bottom', type=int, default=795, help='HUD units above the screen bottom: map top ~667 (LINK and its options live inside the map now), chat cards up to 6 + 112 over it, so 795 keeps ~10 clear')
+    ap.add_argument('--bottom', type=int, default=807, help='HUD units above the screen bottom: map top ~679 (LINK and its options live inside the map now), chat cards up to 6 + 112 over it, so 795 keeps ~10 clear')
     ap.add_argument('--left', type=int, default=7, help='convoy list left edge, units (7 = the header bar lines up with the minimap frame)')
     ap.add_argument('--list-width', type=float, default=290, help='convoy row width before --list-scale (stock 350; narrower so the icons sit near the names, user 2026-11-17)')
     ap.add_argument('--act-corner', type=int, default=7, help='location banner: top-right, units from the top and right edges (the map block sits 7 from its corner)')
