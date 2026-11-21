@@ -381,7 +381,7 @@ $ui.TitleRow.Add_SizeChanged({
     $ui.SiteRow.Width = $g
     $ui.SiteRow.Margin = New-Object Windows.Thickness (-($c - $w1) / 2), -1, 0, 0
 })
-$icon = Join-Path $Root 'tools\launcher\vibecheck_256.png'
+$icon = Join-Path $Root 'tools\launcher\vibecheck.ico'   # tracked (the 256 px png is a local build output)
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
 $S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Celebrate = $false; JobLines = $null; Expanded = $null; Controls = @(); ScreenLoading = $false; ScreenPick = $null; AnglePick = $null; FxTimer = $null; Previews = $false }
