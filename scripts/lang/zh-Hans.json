@@ -188,7 +188,7 @@
   "gui_screen_tip": "你的屏幕。决定遥测表格的位置（超宽屏两侧有空余空间）。游戏内 HUD 缩放请保持 66%。",
   "gui_screen_set": "屏幕已设为 {0}。",
   "gui_angle": "小地图角度",
-  "gui_angle_tip": "小地图镜头看道路的角度：Vanilla 是游戏原本的倾斜，Top down 从正上方往下看，75 和 50 倾斜更多，能看到更多前方道路。",
+  "gui_angle_tip": "小地图镜头看道路的角度：Vanilla 是游戏原本的倾斜，Top down 从正上方往下看，75 和 50 倾斜更多，能看到更多前方道路。 Google 为 50 度，在暗色地图上只显示道路，没有地图图片。",
   "gui_angle_set": "小地图角度已设为 {0}。",
   "gui_fx": "FX",
   "gui_fx_tip": "HUD 上的动画效果：小地图、LINK 按钮、技巧分数、速度表。Off 全部关闭。",

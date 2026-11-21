@@ -188,7 +188,7 @@
   "gui_screen_tip": "Ton écran. Il décide où se place le tableau de télémétrie (les écrans ultra-larges ont de la place sur les côtés). Garde l'échelle du HUD du jeu à 66 %.",
   "gui_screen_set": "Écran réglé sur {0}.",
   "gui_angle": "Angle de la mini-carte",
-  "gui_angle_tip": "Comment la caméra de la mini-carte regarde la route : Vanilla est l'inclinaison du jeu, Top down regarde droit vers le bas, 75 et 50 s'inclinent davantage pour voir plus de route devant.",
+  "gui_angle_tip": "Comment la caméra de la mini-carte regarde la route : Vanilla est l'inclinaison du jeu, Top down regarde droit vers le bas, 75 et 50 s'inclinent davantage pour voir plus de route devant. Google, c'est 50 avec seulement les routes sur une carte sombre, sans image de carte.",
   "gui_angle_set": "Angle de la mini-carte réglé sur {0}.",
   "gui_fx": "FX",
   "gui_fx_tip": "Effets animés dans le HUD : mini-carte, bouton LINK, score de figures, compteur. Off les coupe tous.",

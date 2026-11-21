@@ -188,7 +188,7 @@
   "gui_screen_tip": "Il tuo schermo. Decide dove sta la tabella della telemetria (gli schermi ultrawide hanno spazio ai lati). Tieni la scala dell'HUD del gioco al 66%.",
   "gui_screen_set": "Schermo impostato su {0}.",
   "gui_angle": "Angolo minimappa",
-  "gui_angle_tip": "Come la telecamera della minimappa guarda la strada: Vanilla è l'inclinazione del gioco, Top down guarda dritto in basso, 75 e 50 si inclinano di più per vedere più strada davanti.",
+  "gui_angle_tip": "Come la telecamera della minimappa guarda la strada: Vanilla è l'inclinazione del gioco, Top down guarda dritto in basso, 75 e 50 si inclinano di più per vedere più strada davanti. Google è 50 con solo le strade su una mappa scura, senza immagine della mappa.",
   "gui_angle_set": "Angolo minimappa impostato su {0}.",
   "gui_fx": "FX",
   "gui_fx_tip": "Effetti animati nel HUD: minimappa, tasto LINK, punti abilità, tachimetro. Off li spegne tutti.",

@@ -175,7 +175,7 @@ $English = @{
     gui_screen_tip       = 'Your screen. It decides where the telemetry table sits (ultrawide screens have spare room at the sides). Keep the game''s HUD scale at 66%.'
     gui_screen_set       = 'Screen set to {0}.'
     gui_angle            = 'Minimap angle'
-    gui_angle_tip        = 'How the minimap camera looks at the road: Vanilla is the game''s own tilt, Top down looks straight down, 75 and 50 tilt further for more road ahead.'
+    gui_angle_tip        = 'How the minimap camera looks at the road: Vanilla is the game''s own tilt, Top down looks straight down, 75 and 50 tilt further for more road ahead. Google is 50 with just the roads on a dark map, no map picture.'
     gui_angle_set        = 'Minimap angle set to {0}.'
     gui_fx               = 'FX'
     gui_fx_tip           = 'Animated effects on the HUD: minimap, LINK button, skill score, speedo. Off turns them all off.'
@@ -707,8 +707,10 @@ function Update-ScreenLayout($mod) {
     if ($new -ne $t) { [IO.File]::WriteAllText($f, $new, (New-Object Text.UTF8Encoding $bom)) }
 }
 # Minimap angle (the window's second dropdown): baked into the minimap's UI.zip right before it goes in.
-# Kept per PC in <BackupRoot>\angle.json. The value is the camera elevation in degrees.
-$Angles = [ordered]@{ 'Vanilla' = 60; 'Top down' = 89; '75' = 75; '50' = 50 }
+# Kept per PC in <BackupRoot>\angle.json. The value is the camera elevation in degrees. Google = 50 with the map
+# picture hidden, so only the game's crisp roads show on the dark map (the roads-only look minimap 30 shipped).
+$Angles = [ordered]@{ 'Vanilla' = 60; 'Top down' = 89; '75' = 75; '50' = 50; 'Google' = 50 }
+$RoadsOnly = @('Google')
 function Get-Angle {
     $f = Join-Path $cfg.BackupRoot 'angle.json'
     $a = ''
@@ -723,7 +725,9 @@ function Update-MinimapAngle($mod) {
     $python = Get-PythonPath
     if (-not $python) { return }
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-    & $python -I (Join-Path $repoRoot 'tools\set_minimap_angle.py') $zip $Angles[(Get-Angle)] 2>&1 | Out-Null
+    $pick = Get-Angle
+    $extra = @(); if ($RoadsOnly -contains $pick) { $extra = @('--roads') }
+    & $python -I (Join-Path $repoRoot 'tools\set_minimap_angle.py') $zip $Angles[$pick] @extra 2>&1 | Out-Null
     $ErrorActionPreference = $prev
 }
 # HUD effects (the window's FX dropdown and intensity slider): baked into the HUD mods right before they go in,
