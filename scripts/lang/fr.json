@@ -117,7 +117,8 @@
     "VCCC-Minimap-CarSprite": "Version d'essai : la mini-carte standard avec une voiture vue du dessus façon GTA par-dessus ta flèche.",
     "VCCC-QuickMenus": "Menus plus vifs : les transitions de menu durent environ 40 % du temps d'origine (rien à zéro).",
     "VCCC-DarkMode-Glass": "Silver, avec l'écran de pause en verre sombre dépoli : tuiles de verre sur votre voiture nette et assombrie.",
-    "VCCC-DarkMode-Glass-Light": "Glass, plus clair : teinte plus légère sur les tuiles et le fond de pause."
+    "VCCC-DarkMode-Glass-Light": "Glass, plus clair : teinte plus légère sur les tuiles et le fond de pause.",
+    "VCCC-Speedo": "Compteur monochrome épuré : cadran en verre, aiguille blanche, lettrage LINK ; une lueur argentée fixe au point de passage. Ne tremble pas."
   },
   "tip_label": "ASTUCE ViBECHECK",
   "tips": [

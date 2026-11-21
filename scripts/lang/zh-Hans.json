@@ -117,7 +117,8 @@
     "VCCC-Minimap-CarSprite": "试用版：标准小地图，在你的箭头上叠加 GTA 风格的俯视车辆。",
     "VCCC-QuickMenus": "更利落的菜单：菜单过渡约为原时长的 40%（没有缩到零）。",
     "VCCC-DarkMode-Glass": "Silver 加上磨砂深色玻璃暂停界面：玻璃磁贴盖在清晰、变暗的车辆画面上。",
-    "VCCC-DarkMode-Glass-Light": "Glass 的浅色版：磁贴和暂停背景的色调更淡。"
+    "VCCC-DarkMode-Glass-Light": "Glass 的浅色版：磁贴和暂停背景的色调更淡。",
+    "VCCC-Speedo": "简洁的单色速度表：玻璃表盘、白色指针、LINK 字体；换挡点亮起稳定的银色光。不会抖动。"
   },
   "tip_label": "ViBECHECK 提示",
   "tips": [

@@ -1763,7 +1763,7 @@
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsRedline}" Value="True"><Setter Property="Color" Value="#FFA3AAB3"/></DataTrigger>
                     <DataTrigger Binding="{Binding IsLit}" Value="True"><Setter Property="Color" Value="#FFFFFFFF"/></DataTrigger>
-                    <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsRedline}" Value="True"/><Condition Binding="{Binding IsLit}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Color" Value="#FFFF2BD6"/></MultiDataTrigger>
+                    <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsRedline}" Value="True"/><Condition Binding="{Binding IsLit}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Color" Value="#FFD8DCE1"/></MultiDataTrigger>
                 </Style.Triggers>
             </Style>
             <Style x:Key="VCCC_Style_SpeedoDimH" TargetType="{x:Type Grid}"><Style.Triggers><DataTrigger Binding="{Binding SpeedLessHundred}" Value="True"><Setter Property="Opacity" Value="0.3"/></DataTrigger></Style.Triggers></Style>
@@ -1774,7 +1774,7 @@
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsShiftLightOn}" Value="True">
                         <DataTrigger.EnterActions>
-                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoGearFlash_Run"><local:UIStoryboard RepeatBehavior="Forever"><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.10" Value="0.25"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.20" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
+                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoGearFlash_Run"><local:UIStoryboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><LinearDoubleKeyFrame KeyTime="0:0:0" Value="0"/><LinearDoubleKeyFrame KeyTime="0:0:0.15" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
                         </DataTrigger.EnterActions>
                         <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="VCCC_Style_SpeedoGearFlash_Run"/></DataTrigger.ExitActions>
                     </DataTrigger>
@@ -1785,7 +1785,7 @@
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsShiftLightOn}" Value="True">
                         <DataTrigger.EnterActions>
-                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoRingFlash_Run"><local:UIStoryboard RepeatBehavior="Forever"><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.10" Value="0.25"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.20" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
+                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoRingFlash_Run"><local:UIStoryboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><LinearDoubleKeyFrame KeyTime="0:0:0" Value="0"/><LinearDoubleKeyFrame KeyTime="0:0:0.15" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
                         </DataTrigger.EnterActions>
                         <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="VCCC_Style_SpeedoRingFlash_Run"/></DataTrigger.ExitActions>
                     </DataTrigger>
@@ -1796,7 +1796,7 @@
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsShiftLightOn}" Value="True">
                         <DataTrigger.EnterActions>
-                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoTipFlash_Run"><local:UIStoryboard RepeatBehavior="Forever"><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.10" Value="0.25"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.20" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
+                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoTipFlash_Run"><local:UIStoryboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><LinearDoubleKeyFrame KeyTime="0:0:0" Value="0"/><LinearDoubleKeyFrame KeyTime="0:0:0.15" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
                         </DataTrigger.EnterActions>
                         <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="VCCC_Style_SpeedoTipFlash_Run"/></DataTrigger.ExitActions>
                     </DataTrigger>
@@ -1817,7 +1817,7 @@
                     <!-- vibeLiNK speedo: dial -->
                     <local:FZMaterial Width="288" Height="288" Preset="{StaticResource VCCC_Preset_SpeedoDisc}" Color="#8C000000"/>
                     <local:FZMaterial Width="288" Height="288" Preset="{StaticResource VCCC_Preset_SpeedoRing}" Color="#80FFFFFF"/>
-                    <Grid Style="{StaticResource VCCC_Style_SpeedoRingFlash}"><local:FZMaterial Width="288" Height="288" Preset="{StaticResource VCCC_Preset_SpeedoRing}" Color="#FFFF2BD6"/></Grid>
+                    <Grid Style="{StaticResource VCCC_Style_SpeedoRingFlash}"><local:FZMaterial Width="288" Height="288" Preset="{StaticResource VCCC_Preset_SpeedoRing}" Color="#FFD8DCE1"/></Grid>
                     <Grid Margin="0,0,0,3"> <!-- vibeLiNK speedo: rev numbers in the LINK lettering, where the game puts them -->
                         <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[0]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="0" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
                         <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[1]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="1" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
@@ -1885,7 +1885,7 @@
                     <local:FZMaterial x:Name="GearRedline" Visibility="Collapsed" Style="{StaticResource A_Style_FZMaterial_GearDisplay_ShiftLight}" Width="100" Height="100" Margin="0,0,0,0"/> <!-- Gear w/ShiftLight -->
                     <Grid HorizontalAlignment="Center" VerticalAlignment="Center"> <!-- vibeLiNK speedo: gear, flashes at the shift point -->
                         <local:FZTextBlock Text="{Binding Gear, Converter={StaticResource VCCC_Converter_GearText}, FallbackValue=N}" FontFamily="Horizon_A" CapHeight="36" HorizontalAlignment="Center" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Color="#FFFFFFFF"/>
-                        <Grid Style="{StaticResource VCCC_Style_SpeedoGearFlash}"><local:FZTextBlock Text="{Binding Gear, Converter={StaticResource VCCC_Converter_GearText}, FallbackValue=N}" FontFamily="Horizon_A" CapHeight="36" HorizontalAlignment="Center" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Color="#FFFF2BD6"/></Grid>
+                        <Grid Style="{StaticResource VCCC_Style_SpeedoGearFlash}"><local:FZTextBlock Text="{Binding Gear, Converter={StaticResource VCCC_Converter_GearText}, FallbackValue=N}" FontFamily="Horizon_A" CapHeight="36" HorizontalAlignment="Center" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Color="#FFD8DCE1"/></Grid>
                     </Grid>
 
                     <Decorator x:Name="Needle" Width="0" Height="0" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -1895,7 +1895,7 @@
                         <Grid Margin="0,0,-144.5,0" Width="110" Height="180" HorizontalAlignment="Right" VerticalAlignment="Center"> <!-- vibeLiNK speedo: needle -->
                             <local:FZMaterial Height="7" Margin="14,0,8,0" VerticalAlignment="Center" Color="#26FFFFFF"/>
                             <local:FZMaterial Height="2.5" Margin="14,0,8,0" VerticalAlignment="Center" Color="#FFFFFFFF"/>
-                            <Grid Style="{StaticResource VCCC_Style_SpeedoTipFlash}" Width="18" Margin="0,0,8,0" HorizontalAlignment="Right"><local:FZMaterial Height="2.5" VerticalAlignment="Center" Color="#FFFF2BD6"/></Grid>
+                            <Grid Style="{StaticResource VCCC_Style_SpeedoTipFlash}" Width="18" Margin="0,0,8,0" HorizontalAlignment="Right"><local:FZMaterial Height="2.5" VerticalAlignment="Center" Color="#FFD8DCE1"/></Grid>
                         </Grid>
                     </Decorator>
                     <local:FZMaterial x:Name="SpeedUnits" Visibility="Collapsed" Style="{StaticResource A_Style_FZMaterial_Analog_SpeedUnits}"

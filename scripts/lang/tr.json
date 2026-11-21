@@ -117,7 +117,8 @@
     "VCCC-Minimap-CarSprite": "Deneme sürümü: okunun üzerinde GTA tarzı yukarıdan görünen bir araba olan standart mini harita.",
     "VCCC-QuickMenus": "Daha çevik menüler: menü geçişleri orijinal sürenin yaklaşık %40'ı kadar (hiçbiri sıfır değil).",
     "VCCC-DarkMode-Glass": "Silver, duraklatma ekranı buzlu koyu camda: net ve karartılmış arabanızın üzerinde cam kutucuklar.",
-    "VCCC-DarkMode-Glass-Light": "Glass, daha açık: kutucuklarda ve duraklatma arka planında daha hafif ton."
+    "VCCC-DarkMode-Glass-Light": "Glass, daha açık: kutucuklarda ve duraklatma arka planında daha hafif ton.",
+    "VCCC-Speedo": "Sade tek renk hız göstergesi: cam kadran, beyaz ibre, LINK yazısı; vites noktasında sabit gümüş bir parıltı. Titremez."
   },
   "tip_label": "ViBECHECK İPUCU",
   "tips": [

@@ -117,7 +117,8 @@
     "VCCC-Minimap-CarSprite": "체험판: 기본 미니맵에 GTA 스타일의 위에서 본 차량을 내 화살표 위에 표시.",
     "VCCC-QuickMenus": "빠릿한 메뉴: 메뉴 전환이 원래 시간의 약 40%로 진행 (0으로 줄인 것은 없음).",
     "VCCC-DarkMode-Glass": "Silver 에 일시정지 화면을 어두운 반투명 유리로: 선명하고 어둡게 처리된 차 위에 유리 타일.",
-    "VCCC-DarkMode-Glass-Light": "Glass 의 밝은 버전: 타일과 일시정지 배경의 색조를 옅게."
+    "VCCC-DarkMode-Glass-Light": "Glass 의 밝은 버전: 타일과 일시정지 배경의 색조를 옅게.",
+    "VCCC-Speedo": "깔끔한 흑백 속도계: 유리 다이얼, 흰 바늘, LINK 글꼴; 변속 시점에 은은한 은색 빛. 흔들리지 않음."
   },
   "tip_label": "ViBECHECK 팁",
   "tips": [

@@ -31,14 +31,15 @@ from make_gps_tiles import find_game  # noqa: E402
 ENTRY = 'Controls/HUDSpeedometerControl.xaml'
 OLD = os.path.join(ROOT, 'mods', 'VCCC-DarkMode', 'mediapc', 'UI', *ENTRY.split('/'))   # where it used to live
 PINK = 'FF2BD6'
+SILVER = 'D8DCE1'   # the shift glow everywhere but Neon
 
 STYLES = {
     'VCCC-Speedo': dict(
         disc='#8C000000', ring='#80FFFFFF', ring_glow=None, needle=True, halo='#26FFFFFF',
-        num='#8CFFFFFF', num_lit='#FFFFFFFF', num_red='#FFA3AAB3', num_red_lit=f'#FF{PINK}',
-        gear='#FFFFFFFF', flash=f'#FF{PINK}', ring_flash=f'#FF{PINK}', unit='#B3FFFFFF',
+        num='#8CFFFFFF', num_lit='#FFFFFFFF', num_red='#FFA3AAB3', num_red_lit=f'#FF{SILVER}',
+        gear='#FFFFFFFF', flash=f'#FF{SILVER}', ring_flash=f'#FF{SILVER}', unit='#B3FFFFFF',
         meta={'order': 45, 'category': 'map', 'title': 'VCCC-Speedo',
-              'summary': 'Clean monochrome speedo: glass dial, white needle, LINK lettering; flashes pink at the shift point. Doesn\'t shake.'}),
+              'summary': 'Clean monochrome speedo: glass dial, white needle, LINK lettering; a steady silver glow at the shift point. Doesn\'t shake.'}),
     'VCCC-Speedo-Neon': dict(
         disc='#D9000000', ring=f'#FF{PINK}', ring_glow=f'#40{PINK}', needle=True, halo=f'#55{PINK}',
         num='#B3FFFFFF', num_lit='#FFFFFFFF', num_red=f'#FF{PINK}', num_red_lit=f'#FF{PINK}',
@@ -47,8 +48,8 @@ STYLES = {
               'summary': 'Neon nights speedo: black dial, hot pink ring and glow, white needle. Doesn\'t shake.'}),
     'VCCC-Speedo-Minimal': dict(
         disc=None, ring=None, ring_glow=None, needle=True, halo=None,
-        num='#8CFFFFFF', num_lit='#FFFFFFFF', num_red='#FFA3AAB3', num_red_lit=f'#FF{PINK}',
-        gear='#FFFFFFFF', flash=f'#FF{PINK}', ring_flash=None, unit='#B3FFFFFF',
+        num='#8CFFFFFF', num_lit='#FFFFFFFF', num_red='#FFA3AAB3', num_red_lit=f'#FF{SILVER}',
+        gear='#FFFFFFFF', flash=f'#FF{SILVER}', ring_flash=None, unit='#B3FFFFFF',
         meta={'order': 45, 'variantOf': 'VCCC-Speedo', 'title': 'VCCC-Speedo-Minimal',
               'summary': 'Just the numbers and the needle: rev numbers, white needle, gear and speed, no dial. Doesn\'t shake.'}),
 }
@@ -58,19 +59,19 @@ DIGIT_W = 31            # one digit's box, so the number doesn't jiggle
 GEAR_CAP = 36
 NUM_CAP = 11            # rev numbers
 EDGE = 'Effect="{StaticResource VCCC_Effect_SpeedoEdge}"'
-FLASH_KEYS = ('0:0:0', 1), ('0:0:0.10', 0.25), ('0:0:0.20', 1)
+FLASH_KEYS = ('0:0:0', 0), ('0:0:0.15', 1)   # a quick fade up, then it just holds: no strobe
 
 
 def flash_style(key):
-    """Opacity 0, blinking while the shift light is on (DataTrigger in / StopStoryboard out, like the map's
+    """Opacity 0, a steady glow while the shift light is on (DataTrigger in / StopStoryboard out, like the map's
     parked screen)."""
-    keys = ''.join(f'<DiscreteDoubleKeyFrame KeyTime="{k}" Value="{v:g}"/>' for k, v in FLASH_KEYS)
+    keys = ''.join(f'<LinearDoubleKeyFrame KeyTime="{k}" Value="{v:g}"/>' for k, v in FLASH_KEYS)   # no repeat: holds the last frame
     return (f'            <Style x:Key="{key}" TargetType="{{x:Type Grid}}">\n'
             '                <Setter Property="Opacity" Value="0"/>\n'
             '                <Style.Triggers>\n'
             '                    <DataTrigger Binding="{Binding IsShiftLightOn}" Value="True">\n'
             '                        <DataTrigger.EnterActions>\n'
-            f'                            <local:BeginUIStoryboard x:Name="{key}_Run"><local:UIStoryboard RepeatBehavior="Forever">'
+            f'                            <local:BeginUIStoryboard x:Name="{key}_Run"><local:UIStoryboard>'
             f'<DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">{keys}</DoubleAnimationUsingKeyFrames>'
             '</local:UIStoryboard></local:BeginUIStoryboard>\n'
             '                        </DataTrigger.EnterActions>\n'
@@ -157,7 +158,7 @@ def needle(s):
             + (f'{I}    <local:FZMaterial Height="7" Margin="14,0,8,0" VerticalAlignment="Center" Color="{s["halo"]}"/>\n' if s['halo'] else '')
             + f'{I}    <local:FZMaterial Height="2.5" Margin="14,0,8,0" VerticalAlignment="Center" Color="#FFFFFFFF"/>\n'
             f'{I}    <Grid Style="{{StaticResource VCCC_Style_SpeedoTipFlash}}" Width="18" Margin="0,0,8,0" HorizontalAlignment="Right">'
-            f'<local:FZMaterial Height="2.5" VerticalAlignment="Center" Color="#FF{PINK}"/></Grid>\n'
+            f'<local:FZMaterial Height="2.5" VerticalAlignment="Center" Color="{s["flash"]}"/></Grid>\n'
             f'{I}</Grid>\n')
 
 

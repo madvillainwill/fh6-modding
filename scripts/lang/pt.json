@@ -117,7 +117,8 @@
     "VCCC-Minimap-CarSprite": "Versão de teste: o minimapa padrão com um carro visto de cima no estilo GTA sobre a sua seta.",
     "VCCC-QuickMenus": "Menus mais ágeis: as transições de menu levam cerca de 40% do tempo original (nada zerado).",
     "VCCC-DarkMode-Glass": "Silver, com a tela de pausa em vidro escuro fosco: blocos de vidro sobre o seu carro nítido e escurecido.",
-    "VCCC-DarkMode-Glass-Light": "Glass, mais claro: tom mais leve nos blocos e no fundo de pausa."
+    "VCCC-DarkMode-Glass-Light": "Glass, mais claro: tom mais leve nos blocos e no fundo de pausa.",
+    "VCCC-Speedo": "Velocímetro monocromático e limpo: mostrador de vidro, ponteiro branco, letras LINK; um brilho prateado fixo no ponto de troca. Não treme."
   },
   "tip_label": "DICA ViBECHECK",
   "tips": [

@@ -1774,7 +1774,7 @@
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsShiftLightOn}" Value="True">
                         <DataTrigger.EnterActions>
-                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoGearFlash_Run"><local:UIStoryboard RepeatBehavior="Forever"><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.10" Value="0.25"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.20" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
+                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoGearFlash_Run"><local:UIStoryboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><LinearDoubleKeyFrame KeyTime="0:0:0" Value="0"/><LinearDoubleKeyFrame KeyTime="0:0:0.15" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
                         </DataTrigger.EnterActions>
                         <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="VCCC_Style_SpeedoGearFlash_Run"/></DataTrigger.ExitActions>
                     </DataTrigger>
@@ -1785,7 +1785,7 @@
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsShiftLightOn}" Value="True">
                         <DataTrigger.EnterActions>
-                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoRingFlash_Run"><local:UIStoryboard RepeatBehavior="Forever"><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.10" Value="0.25"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.20" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
+                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoRingFlash_Run"><local:UIStoryboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><LinearDoubleKeyFrame KeyTime="0:0:0" Value="0"/><LinearDoubleKeyFrame KeyTime="0:0:0.15" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
                         </DataTrigger.EnterActions>
                         <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="VCCC_Style_SpeedoRingFlash_Run"/></DataTrigger.ExitActions>
                     </DataTrigger>
@@ -1796,7 +1796,7 @@
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsShiftLightOn}" Value="True">
                         <DataTrigger.EnterActions>
-                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoTipFlash_Run"><local:UIStoryboard RepeatBehavior="Forever"><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.10" Value="0.25"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.20" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
+                            <local:BeginUIStoryboard x:Name="VCCC_Style_SpeedoTipFlash_Run"><local:UIStoryboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><LinearDoubleKeyFrame KeyTime="0:0:0" Value="0"/><LinearDoubleKeyFrame KeyTime="0:0:0.15" Value="1"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard>
                         </DataTrigger.EnterActions>
                         <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="VCCC_Style_SpeedoTipFlash_Run"/></DataTrigger.ExitActions>
                     </DataTrigger>

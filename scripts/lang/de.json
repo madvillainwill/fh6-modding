@@ -117,7 +117,8 @@
     "VCCC-Minimap-CarSprite": "Testversion: die normale Minimap mit einem GTA-artigen Auto von oben über deinem Pfeil.",
     "VCCC-QuickMenus": "Flottere Menüs: die Menü-Übergänge laufen in etwa 40 % der Originalzeit (nichts auf null gekürzt).",
     "VCCC-DarkMode-Glass": "Silver, dazu der Pausenbildschirm in dunklem Milchglas: Glaskacheln über deinem scharfen, abgedunkelten Auto.",
-    "VCCC-DarkMode-Glass-Light": "Glass, heller: dünnere Tönung auf den Kacheln und im Pausenhintergrund."
+    "VCCC-DarkMode-Glass-Light": "Glass, heller: dünnere Tönung auf den Kacheln und im Pausenhintergrund.",
+    "VCCC-Speedo": "Schlichter monochromer Tacho: Glasscheibe, weiße Nadel, LINK-Schrift; ein ruhiges silbernes Leuchten am Schaltpunkt. Wackelt nicht."
   },
   "tip_label": "ViBECHECK-TIPP",
   "tips": [

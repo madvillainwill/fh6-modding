@@ -117,7 +117,8 @@
     "VCCC-Minimap-CarSprite": "お試し版：標準のミニマップに、GTA風の上から見た車を自分の矢印の上に表示。",
     "VCCC-QuickMenus": "キビキビしたメニュー：メニュー遷移を元の約40%の時間に短縮（ゼロにはしていません）。",
     "VCCC-DarkMode-Glass": "Silver に加えてポーズ画面をダークなすりガラスに：くっきり暗めの車の上にガラスのタイル。",
-    "VCCC-DarkMode-Glass-Light": "Glass の明るい版：タイルとポーズ背景の色合いを薄めに。"
+    "VCCC-DarkMode-Glass-Light": "Glass の明るい版：タイルとポーズ背景の色合いを薄めに。",
+    "VCCC-Speedo": "すっきりしたモノクロのスピードメーター：ガラスのダイヤル、白い針、LINK 文字。シフトポイントで落ち着いた銀色に光る。揺れない。"
   },
   "tip_label": "ViBECHECK ヒント",
   "tips": [

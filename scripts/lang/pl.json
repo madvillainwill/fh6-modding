@@ -117,7 +117,8 @@
     "VCCC-Minimap-CarSprite": "Wersja testowa: zwykła minimapa z autem widzianym z góry w stylu GTA na twojej strzałce.",
     "VCCC-QuickMenus": "Szybsze menu: przejścia menu trwają ok. 40% oryginalnego czasu (nic nie wyzerowane).",
     "VCCC-DarkMode-Glass": "Silver, a ekran pauzy z ciemnego matowego szkła: szklane kafelki nad ostrym, przyciemnionym autem.",
-    "VCCC-DarkMode-Glass-Light": "Glass, jaśniej: lżejszy odcień kafelków i tła pauzy."
+    "VCCC-DarkMode-Glass-Light": "Glass, jaśniej: lżejszy odcień kafelków i tła pauzy.",
+    "VCCC-Speedo": "Czysty monochromatyczny prędkościomierz: szklana tarcza, biała wskazówka, napisy LINK; stała srebrna poświata w punkcie zmiany biegu. Nie trzęsie się."
   },
   "tip_label": "PORADA ViBECHECK",
   "tips": [
