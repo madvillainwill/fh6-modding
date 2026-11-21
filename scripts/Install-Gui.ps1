@@ -221,9 +221,41 @@ $xaml = @'
           <Button x:Name="BtnText"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <TextBlock Text="VIBECHECK" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF"/>
-          <Border Width="3" Height="22" Background="#FF2BD6" Margin="12,0,12,6" VerticalAlignment="Bottom"/>
-          <TextBlock x:Name="Sub" Foreground="{StaticResource Dim}" VerticalAlignment="Bottom" Margin="0,0,0,7"/>
+          <!-- /// ViBECHECK /// with the club site under it, stretched to the same width -->
+          <Grid VerticalAlignment="Center">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel x:Name="TitleRow" Orientation="Horizontal">
+              <TextBlock Text="///" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FF2BD6" Margin="0,0,10,0"/>
+              <TextBlock Text="ViBECHECK" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF"/>
+              <TextBlock Text="///" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FF2BD6" Margin="10,0,0,0"/>
+            </StackPanel>
+            <UniformGrid Grid.Row="1" Rows="1" HorizontalAlignment="Left" Margin="0,-1,0,0" Width="{Binding ActualWidth, ElementName=TitleRow}"> <!-- the site, small, letters spread to the title width -->
+              <TextBlock Text="v" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="i" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="b" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="e" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="c" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="h" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="e" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="c" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="k" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="c" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="a" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="r" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="c" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="l" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="u" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="b" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="." HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="n" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="e" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="t" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+            </UniformGrid>
+          </Grid>
+          <TextBlock x:Name="Sub" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="18,0,0,0"/>
         </StackPanel>
       </DockPanel>
       <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0">
