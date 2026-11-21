@@ -202,5 +202,7 @@
   "gui_hud_options": "HUD 选项",
   "gui_previews": "预览",
   "gui_previews_tip": "悬停时显示模组截图（如果有）。点击名称查看大图。",
-  "gui_preview_click": "点击名称查看大图。"
+  "gui_preview_click": "点击名称查看大图。",
+  "gui_success": "成功！",
+  "gui_check_log": "查看日志"
 }

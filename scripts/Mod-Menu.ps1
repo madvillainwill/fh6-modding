@@ -166,6 +166,8 @@ $English = @{
     gui_game_running     = 'Forza Horizon 6 is running. Close it to install or remove mods.'
     gui_working          = 'Working... keep the game closed.'
     gui_done             = 'Done.'
+    gui_success          = 'SUCCESS!'
+    gui_check_log        = 'CHECK THE LOG'
     gui_failed           = 'Something went wrong. The log below says what.'
     gui_nothing          = 'Nothing to change.'
     gui_profile_loaded   = 'Profile "{0}" loaded into the list. Check it, then Apply.'
@@ -848,8 +850,10 @@ function Step-LoadingTheme($mods, [string]$Target) {
 
 function Invoke-Safely([scriptblock]$Action) {
     try { & $Action }
-    catch { Write-Host ''; Write-Host (L 'stopped' $_.Exception.Message) -ForegroundColor Red }
+    catch { $script:Trouble = $true; Write-Host ''; Write-Host (L 'stopped' $_.Exception.Message) -ForegroundColor Red }
 }
+# The window's jobs end with this: 0 = all went in, 2 = something stopped part way (the window says "check the log").
+function Exit-Job { if ($script:Trouble) { exit 2 } exit 0 }
 
 $banner = @(
     '  __     _____ ____  _____ ____ _   _ _____ ____ _  __',
@@ -1055,14 +1059,14 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         Write-JsonResult ($out | ConvertTo-Json -Depth 4 -Compress)
         exit 0
     }
-    if ($ApplySelection) { Invoke-Profile (Read-Selection $ApplySelection) $mods -Yes; exit 0 }
+    if ($ApplySelection) { Invoke-Profile (Read-Selection $ApplySelection) $mods -Yes; Exit-Job }
     if ($Fix) {
         foreach ($m in $mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired }) { Invoke-Safely { Reinstall-One $m -Yes } }
-        exit 0
+        Exit-Job
     }
-    if ($RemoveAll) { Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -All @cfgArgs | ForEach-Object { "  $_" } }; exit 0 }
-    if ($NextTheme) { Invoke-Safely { Step-LoadingTheme $mods }; exit 0 }
-    if ($SetTheme) { Invoke-Safely { Step-LoadingTheme $mods $SetTheme }; exit 0 }
+    if ($RemoveAll) { Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -All @cfgArgs | ForEach-Object { "  $_" } }; Exit-Job }
+    if ($NextTheme) { Invoke-Safely { Step-LoadingTheme $mods }; Exit-Job }
+    if ($SetTheme) { Invoke-Safely { Step-LoadingTheme $mods $SetTheme }; Exit-Job }
     if ($SetEventScore) {
         if (-not $EventScores.Contains($SetEventScore)) { Write-Host "Unknown event score spot: $SetEventScore"; exit 1 }
         $f = Join-Path $cfg.BackupRoot 'eventscore.json'
@@ -1074,7 +1078,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
                 Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $m.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } }
             }
         }
-        exit 0
+        Exit-Job
     }
     if ($SetFx -or $SetFxIntensity) {
         $fx = Get-Fx
@@ -1097,7 +1101,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
                 Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $m.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } }
             }
         }
-        exit 0
+        Exit-Job
     }
     if ($SetAngle) {
         if (-not $Angles.Contains($SetAngle)) { Write-Host "Unknown angle: $SetAngle"; exit 1 }
@@ -1110,7 +1114,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         if ($mm -and -not (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)) {
             Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $mm.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } }
         }
-        exit 0
+        Exit-Job
     }
     if ($SetScreen) {
         if (-not $Screens.Contains($SetScreen)) { Write-Host "Unknown screen: $SetScreen"; exit 1 }
@@ -1123,7 +1127,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         if ($hit -and -not (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)) {
             foreach ($h in $hit) { Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $h.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } } }
         }
-        exit 0
+        Exit-Job
     }
 }
 

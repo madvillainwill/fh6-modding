@@ -16,7 +16,8 @@ param(
     [string]$ModsPath,
     [string]$SelfTestPng,      # render the window with live data to this PNG and exit (no clicks, no installs)
     [string]$ExpandSection,    # with -SelfTestPng: open this section (menus / map / look / sound / startup)
-    [string]$TipFor            # with -SelfTestPng: render that mod's hover tip instead of the window (previews on)
+    [string]$TipFor,           # with -SelfTestPng: render that mod's hover tip instead of the window (previews on)
+    [string]$ToastTest         # with -SelfTestPng: show the done card frozen ('ok' / 'fail'), or animated ('okanim' / 'failanim')
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
@@ -290,6 +291,32 @@ $xaml = @'
       <TextBox x:Name="Log" Background="Transparent" Foreground="#E9EBEE" BorderThickness="0" IsReadOnly="True" FontFamily="Consolas" FontSize="13"
                VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled" Padding="10,8"/>
     </Border>
+    <!-- the "it's done" card: pops over the log when a job finishes (Show-Toast) -->
+    <Grid x:Name="Toast" Grid.Row="4" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" RenderTransformOrigin="0.5,0.5">
+      <Grid.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
+      <Canvas x:Name="ToastSparks" HorizontalAlignment="Center" VerticalAlignment="Center" Width="0" Height="0"/>
+      <Border x:Name="ToastCard" Background="#F2000000" BorderBrush="#FF2BD6" BorderThickness="2" CornerRadius="4" Padding="34,10,34,12">
+        <Border.Effect><DropShadowEffect Color="#FF2BD6" BlurRadius="26" ShadowDepth="0" Opacity="0.9"/></Border.Effect>
+        <Grid ClipToBounds="True">
+          <StackPanel HorizontalAlignment="Center">
+            <TextBlock x:Name="ToastText" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="ToastSub" Foreground="#B3FFFFFF" FontSize="12" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420"/>
+          </StackPanel>
+          <Rectangle x:Name="ToastShine" Width="46" HorizontalAlignment="Left" Margin="-60,-20,0,-20" RenderTransformOrigin="0.5,0.5">
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#00FFFFFF" Offset="0"/>
+                <GradientStop Color="#99FFFFFF" Offset="0.5"/>
+                <GradientStop Color="#00FFFFFF" Offset="1"/>
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+            <Rectangle.RenderTransform>
+              <TransformGroup><SkewTransform AngleX="-20"/><TranslateTransform X="0"/></TransformGroup>
+            </Rectangle.RenderTransform>
+          </Rectangle>
+        </Grid>
+      </Border>
+    </Grid>
   </Grid>
 </Window>
 '@
@@ -301,11 +328,11 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastShine') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_256.png'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
-$S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Expanded = $null; Controls = @(); ScreenLoading = $false; ScreenPick = $null; AnglePick = $null; FxTimer = $null; Previews = $false }
+$S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Celebrate = $false; JobLines = $null; Expanded = $null; Controls = @(); ScreenLoading = $false; ScreenPick = $null; AnglePick = $null; FxTimer = $null; Previews = $false }
 try { $S.Previews = [bool](Get-Content -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'backups\ui.json') -Raw | ConvertFrom-Json).previews } catch { }
 
 function T([string]$Key) {
@@ -327,21 +354,30 @@ $timer.Add_Tick({
     $c = $S.Child
     if (-not $c) { $timer.Stop(); return }
     $line = $null
-    while ($c.Lines.TryDequeue([ref]$line)) { if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line } }
+    while ($c.Lines.TryDequeue([ref]$line)) { if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
     if ($c.Finished) {
-        while ($c.Lines.TryDequeue([ref]$line)) { if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line } }
+        while ($c.Lines.TryDequeue([ref]$line)) { if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
         $timer.Stop()
         $S.Child = $null
         $done = $S.OnDone; $out = $S.Out
-        $S.OnDone = $null; $S.Out = $null
+        $cel = $S.Celebrate; $jl = $S.JobLines
+        $S.OnDone = $null; $S.Out = $null; $S.JobLines = $null
         Set-Busy $false
         if ($done) { & $done $c.Code $out }
+        if ($cel) {
+            # the job's own one-line summary when it has one ("Minimap angle set to Top down."), else nothing
+            $sub = @($jl | Where-Object { $_ -and $_ -notmatch '^\s' -and $_ -ne (T 'gui_done') }) | Select-Object -Last 1
+            Show-Toast ($c.Code -eq 0) $(if ($c.Code -eq 0) { [string]$sub } else { '' })
+        }
     }
 })
 function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [string]$BusyText) {
     if ($S.Child) { return }
     $S.OnDone = $OnDone
     $S.Out = if ($Capture) { New-Object System.Collections.ArrayList } else { $null }
+    # data reads stay quiet; SetTheme hands straight on to the apply, which gets the card
+    $S.Celebrate = -not $Capture -and $ModeArgs -notmatch '^-(ListJson|PlanJson|SetTheme)\b'
+    $S.JobLines = if ($S.Celebrate) { New-Object System.Collections.ArrayList } else { $null }
     Set-Busy $true $BusyText
     $S.Child = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" $ModeArgs$Pass"
     $timer.Start()
@@ -350,6 +386,55 @@ function Set-Busy([bool]$On, [string]$What) {
     foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen', 'Angle', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On }
     if ($On) { $ui.Busy.Text = $What } else { $ui.Busy.Text = '' ; Update-Buttons }
+}
+
+# ---- "it's done" card: SUCCESS! with a pop, a shine sweep and sparks; CHECK THE LOG in red when a job stopped part way ----
+function New-Anim([double[]]$Values, [double[]]$Times) {
+    $a = New-Object Windows.Media.Animation.DoubleAnimationUsingKeyFrames
+    for ($i = 0; $i -lt $Values.Count; $i++) {
+        $k = New-Object Windows.Media.Animation.LinearDoubleKeyFrame $Values[$i], ([Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromSeconds($Times[$i])))
+        [void]$a.KeyFrames.Add($k)
+    }
+    $a
+}
+function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze) {
+    $accent = if ($Ok) { '#FF2BD6' } else { '#FF2A2A' }
+    $ui.ToastText.Text = if ($Ok) { T 'gui_success' } else { T 'gui_check_log' }
+    $ui.ToastSub.Text = $Sub
+    $ui.ToastSub.Visibility = if ($Sub) { 'Visible' } else { 'Collapsed' }
+    $ui.ToastCard.BorderBrush = Brush $accent
+    $ui.ToastCard.Effect.Color = [Windows.Media.ColorConverter]::ConvertFromString($accent)
+    $ui.ToastSparks.Children.Clear()
+    $scale = $ui.Toast.RenderTransform
+    $shine = $ui.ToastShine.RenderTransform.Children[1]
+    if ($Freeze) {   # self-test: the card at full size with the sparks part way out
+        $ui.Toast.Opacity = 1
+    } else {
+        $ui.Toast.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @(0, 1, 1, 0) @(0, 0.12, 2.6, 3.1)))
+        $pop = New-Anim @(0.6, 1.08, 1) @(0, 0.18, 0.32)
+        $scale.BeginAnimation([Windows.Media.ScaleTransform]::ScaleXProperty, $pop)
+        $scale.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty, $pop)
+        $shine.BeginAnimation([Windows.Media.TranslateTransform]::XProperty, (New-Anim @(0, 0, 560) @(0, 0.25, 0.85)))
+    }
+    if (-not $Ok) { return }
+    $n = 18
+    for ($i = 0; $i -lt $n; $i++) {
+        $ang = (2 * [Math]::PI * $i / $n) + (($i % 3) * 0.11)
+        $dist = 120 + (($i * 37) % 70)
+        $size = 3 + ($i % 3)
+        $d = New-Object Windows.Shapes.Ellipse
+        $d.Width = $size; $d.Height = $size
+        $d.Fill = Brush $(if ($i % 2) { '#FFFFFF' } else { '#FF2BD6' })
+        [Windows.Controls.Canvas]::SetLeft($d, -$size / 2); [Windows.Controls.Canvas]::SetTop($d, -$size / 2)
+        $tr = New-Object Windows.Media.TranslateTransform
+        $d.RenderTransform = $tr
+        [void]$ui.ToastSparks.Children.Add($d)
+        $dx = [Math]::Cos($ang) * $dist * 1.6; $dy = [Math]::Sin($ang) * $dist * 0.55
+        if ($Freeze) { $tr.X = $dx * 0.6; $tr.Y = $dy * 0.6; $d.Opacity = 0.8; continue }
+        $tr.BeginAnimation([Windows.Media.TranslateTransform]::XProperty, (New-Anim @(0, 0, $dx) @(0, 0.1, 0.9)))
+        $tr.BeginAnimation([Windows.Media.TranslateTransform]::YProperty, (New-Anim @(0, 0, $dy, ($dy + 14)) @(0, 0.1, 0.9, 1.2)))
+        $d.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @(0, 1, 1, 0) @(0, 0.1, 0.5, 1.2)))
+    }
 }
 
 # ---- the list ----
@@ -855,6 +940,7 @@ if ($SelfTestPng) {
     $ui.Busy.Text = ''
     Build-List
     if ($ExpandSection) { foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq (T "gui_cat_$ExpandSection").ToUpper()) { $e.IsExpanded = $true } } }
+    if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze:($ToastTest -notlike '*anim') }   # 'okanim' / 'failanim': run the real animations
     if ($TipFor) {
         $S.Previews = $true
         $m = @($S.Data.mods | Where-Object name -eq $TipFor)[0]

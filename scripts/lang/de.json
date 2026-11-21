@@ -202,5 +202,7 @@
   "gui_hud_options": "HUD-Optionen",
   "gui_previews": "Vorschau",
   "gui_previews_tip": "Beim Drüberfahren ein Bild der Mod zeigen (wo es eins gibt). Klick auf den Namen zeigt es groß.",
-  "gui_preview_click": "Klick auf den Namen für ein großes Bild."
+  "gui_preview_click": "Klick auf den Namen für ein großes Bild.",
+  "gui_success": "ERFOLG!",
+  "gui_check_log": "LOG PRÜFEN"
 }

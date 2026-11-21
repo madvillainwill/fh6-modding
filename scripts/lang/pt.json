@@ -202,5 +202,7 @@
   "gui_hud_options": "Opções do HUD",
   "gui_previews": "Prévias",
   "gui_previews_tip": "Mostra uma captura de cada mod ao passar o mouse (se houver). Clique no nome para ver grande.",
-  "gui_preview_click": "Clique no nome para ver em tamanho maior."
+  "gui_preview_click": "Clique no nome para ver em tamanho maior.",
+  "gui_success": "SUCESSO!",
+  "gui_check_log": "VEJA O REGISTRO"
 }

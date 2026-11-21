@@ -202,5 +202,7 @@
   "gui_hud_options": "Opzioni HUD",
   "gui_previews": "Anteprime",
   "gui_previews_tip": "Mostra uno screenshot di ogni mod al passaggio del mouse (se c'è). Clicca sul nome per vederlo grande.",
-  "gui_preview_click": "Clicca sul nome per vederlo grande."
+  "gui_preview_click": "Clicca sul nome per vederlo grande.",
+  "gui_success": "FATTO!",
+  "gui_check_log": "CONTROLLA IL LOG"
 }

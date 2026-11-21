@@ -202,5 +202,7 @@
   "gui_hud_options": "HUD seçenekleri",
   "gui_previews": "Önizlemeler",
   "gui_previews_tip": "Üzerine gelince modun ekran görüntüsünü göster (varsa). Büyütmek için adına tıkla.",
-  "gui_preview_click": "Büyük görmek için adına tıkla."
+  "gui_preview_click": "Büyük görmek için adına tıkla.",
+  "gui_success": "BAŞARILI!",
+  "gui_check_log": "GÜNLÜĞE BAK"
 }

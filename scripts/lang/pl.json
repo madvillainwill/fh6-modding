@@ -202,5 +202,7 @@
   "gui_hud_options": "Opcje HUD",
   "gui_previews": "Podglądy",
   "gui_previews_tip": "Pokazuj zrzut ekranu moda po najechaniu (jeśli jest). Kliknij nazwę, by powiększyć.",
-  "gui_preview_click": "Kliknij nazwę, by powiększyć."
+  "gui_preview_click": "Kliknij nazwę, by powiększyć.",
+  "gui_success": "SUKCES!",
+  "gui_check_log": "SPRAWDŹ LOG"
 }

@@ -202,5 +202,7 @@
   "gui_hud_options": "HUD 옵션",
   "gui_previews": "미리보기",
   "gui_previews_tip": "마우스를 올리면 모드 스크린샷을 표시합니다(있는 경우). 이름을 클릭하면 크게 봅니다.",
-  "gui_preview_click": "이름을 클릭하면 크게 볼 수 있습니다."
+  "gui_preview_click": "이름을 클릭하면 크게 볼 수 있습니다.",
+  "gui_success": "성공!",
+  "gui_check_log": "로그 확인"
 }
