@@ -288,8 +288,13 @@ $xaml = @'
       </Border>
     </ContentControl>
     <Border Grid.Row="4" Background="#0A0A0D" BorderBrush="{StaticResource Line}" BorderThickness="1">
-      <TextBox x:Name="Log" Background="Transparent" Foreground="#E9EBEE" BorderThickness="0" IsReadOnly="True" FontFamily="Consolas" FontSize="13"
-               VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled" Padding="10,8"/>
+      <DockPanel>
+        <!-- after a job goes through: the nudge to go play (teal, the one colour that isn't pink here) -->
+        <TextBlock x:Name="LaunchHint" DockPanel.Dock="Bottom" Foreground="#00D1C1" FontFamily="Consolas" FontSize="14" FontWeight="Bold"
+                   Margin="12,0,12,8" Visibility="Collapsed"/>
+        <TextBox x:Name="Log" Background="Transparent" Foreground="#E9EBEE" BorderThickness="0" IsReadOnly="True" FontFamily="Consolas" FontSize="13"
+                 VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled" Padding="10,8"/>
+      </DockPanel>
     </Border>
     <!-- the "it's done" card: pops over the log when a job finishes (Show-Toast) -->
     <Grid x:Name="Toast" Grid.Row="4" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" RenderTransformOrigin="0.5,0.5">
@@ -328,7 +333,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastShine') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'LaunchHint', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastShine') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_256.png'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
@@ -368,6 +373,7 @@ $timer.Add_Tick({
             # the job's own one-line summary when it has one ("Minimap angle set to Top down."), else nothing
             $sub = @($jl | Where-Object { $_ -and $_ -notmatch '^\s' -and $_ -ne (T 'gui_done') }) | Select-Object -Last 1
             Show-Toast ($c.Code -eq 0) $(if ($c.Code -eq 0) { [string]$sub } else { '' })
+            if ($c.Code -eq 0) { $ui.LaunchHint.Text = T 'gui_launch'; $ui.LaunchHint.Visibility = 'Visible' }
         }
     }
 })
@@ -378,6 +384,7 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     # data reads stay quiet; SetTheme hands straight on to the apply, which gets the card
     $S.Celebrate = -not $Capture -and $ModeArgs -notmatch '^-(ListJson|PlanJson|SetTheme)\b'
     $S.JobLines = if ($S.Celebrate) { New-Object System.Collections.ArrayList } else { $null }
+    if ($S.Celebrate) { $ui.LaunchHint.Visibility = 'Collapsed' }
     Set-Busy $true $BusyText
     $S.Child = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" $ModeArgs$Pass"
     $timer.Start()
@@ -940,6 +947,7 @@ if ($SelfTestPng) {
     $ui.Busy.Text = ''
     Build-List
     if ($ExpandSection) { foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq (T "gui_cat_$ExpandSection").ToUpper()) { $e.IsExpanded = $true } } }
+    if ($ToastTest -like 'ok*') { $ui.LaunchHint.Text = T 'gui_launch'; $ui.LaunchHint.Visibility = 'Visible'; $ui.Log.Text = "  Reinstalled 'VCCC-DarkMode-Silver' (1 of 95 files written).`r`nDone." }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze:($ToastTest -notlike '*anim') }   # 'okanim' / 'failanim': run the real animations
     if ($TipFor) {
         $S.Previews = $true

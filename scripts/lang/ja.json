@@ -204,5 +204,6 @@
   "gui_previews_tip": "マウスを重ねるとMODのスクリーンショットを表示（ある場合）。名前をクリックで拡大。",
   "gui_preview_click": "名前をクリックすると大きく表示します。",
   "gui_success": "成功！",
-  "gui_check_log": "ログを確認"
+  "gui_check_log": "ログを確認",
+  "gui_launch": "このウィンドウを閉じて Forza を起動しよう！"
 }

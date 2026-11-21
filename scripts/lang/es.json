@@ -204,5 +204,6 @@
   "gui_previews_tip": "Muestra una captura de cada mod al pasar el ratón (si hay una). Haz clic en el nombre para verla en grande.",
   "gui_preview_click": "Haz clic en el nombre para verla en grande.",
   "gui_success": "¡LISTO!",
-  "gui_check_log": "REVISA EL REGISTRO"
+  "gui_check_log": "REVISA EL REGISTRO",
+  "gui_launch": "¡Cierra esta ventana y abre Forza!"
 }

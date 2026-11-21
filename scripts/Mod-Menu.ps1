@@ -168,6 +168,7 @@ $English = @{
     gui_done             = 'Done.'
     gui_success          = 'SUCCESS!'
     gui_check_log        = 'CHECK THE LOG'
+    gui_launch           = 'Close this window and launch Forza!'
     gui_failed           = 'Something went wrong. The log below says what.'
     gui_nothing          = 'Nothing to change.'
     gui_profile_loaded   = 'Profile "{0}" loaded into the list. Check it, then Apply.'

@@ -204,5 +204,6 @@
   "gui_previews_tip": "Affiche une capture de chaque mod au survol (s'il y en a une). Clique sur le nom pour l'agrandir.",
   "gui_preview_click": "Clique sur le nom pour l'agrandir.",
   "gui_success": "RÉUSSI !",
-  "gui_check_log": "VOIR LE JOURNAL"
+  "gui_check_log": "VOIR LE JOURNAL",
+  "gui_launch": "Ferme cette fenêtre et lance Forza !"
 }
