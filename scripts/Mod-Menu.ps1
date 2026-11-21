@@ -677,6 +677,9 @@ function Sync-NowPlaying {
 # in <BackupRoot>\screen.json, not in Git. The value is how far the table gets shifted right (the page won't let a
 # margin push it out of its 16:9 box, so it's a render shift; 427 = measured at 3840x1600).
 $Screens = [ordered]@{ '3840x1600' = 427; '1080p' = 90; '1440p' = 90; '4K' = 90 }
+# The pop-up banner (convoy joins, invites) beside the minimap: its left margin in the same 16:9 box. 21:9 has room
+# each side so 0 already sits just right of the map; 16:9 has none, so it steps over the map (tools\make_convoy_toast.py).
+$ToastLeft = [ordered]@{ '3840x1600' = 0; '1080p' = 321; '1440p' = 321; '4K' = 321 }
 function Get-Screen {
     $f = Join-Path $cfg.BackupRoot 'screen.json'
     $s = ''
@@ -684,15 +687,21 @@ function Get-Screen {
     if ($Screens.Contains($s)) { $s } else { '3840x1600' }
 }
 function Update-ScreenLayout($mod) {
-    if ($mod.Group -ne 'VCCC-DarkMode') { return }
+    if ($mod.Group -eq 'VCCC-DarkMode') {
+        $f = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_Telemetry.xaml'
+        $pat = '(<TranslateTransform X=")-?[\d.]+(" Y="-?[\d.]+"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->)'
+        $val = $Screens[(Get-Screen)]
+    } elseif ($mod.Name -eq 'VCCC-Minimap') {
+        $f = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_NotificationLayer.xaml'
+        $pat = '(<!-- vibeLiNK toast:[^\r\n]*\r?\n(?:[^\r\n]*\r?\n){3}\s*Margin=")-?[\d.]+(,)'
+        $val = $ToastLeft[(Get-Screen)]
+    } else { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
-    $f = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_Telemetry.xaml'
     if (-not (Test-Path -LiteralPath $f)) { return }
     $bytes = [IO.File]::ReadAllBytes($f)
     $bom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
     $t = [IO.File]::ReadAllText($f)
-    $pat = '(<TranslateTransform X=")-?[\d.]+(" Y="-?[\d.]+"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->)'
-    $new = [regex]::Replace($t, $pat, ('${1}' + $Screens[(Get-Screen)] + '${2}'))
+    $new = [regex]::Replace($t, $pat, ('${1}' + $val + '${2}'))
     if ($new -ne $t) { [IO.File]::WriteAllText($f, $new, (New-Object Text.UTF8Encoding $bom)) }
 }
 # Minimap angle (the window's second dropdown): baked into the minimap's UI.zip right before it goes in.
@@ -1107,12 +1116,12 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         if (-not $Screens.Contains($SetScreen)) { Write-Host "Unknown screen: $SetScreen"; exit 1 }
         $f = Join-Path $cfg.BackupRoot 'screen.json'
         [IO.File]::WriteAllText($f, ([ordered]@{ screen = $SetScreen } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
-        foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { Update-ScreenLayout $m }
+        foreach ($m in $mods | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and -not $_.Retired }) { Update-ScreenLayout $m }
         Write-Host (L 'gui_screen_set' $SetScreen)
-        # the installed theme picks it up right away when the game is closed (otherwise it shows as an update)
-        $theme = Get-ModList | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and $_.State -eq 'broken' -and -not $_.Retired } | Select-Object -First 1
-        if ($theme -and -not (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)) {
-            Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $theme.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } }
+        # the installed theme and minimap pick it up right away when the game is closed (otherwise they show as an update)
+        $hit = @(Get-ModList | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and $_.State -eq 'broken' -and -not $_.Retired })
+        if ($hit -and -not (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue)) {
+            foreach ($h in $hit) { Invoke-Safely { & "$PSScriptRoot\Deploy-Mod.ps1" -ModPath $h.Path -Reinstall @cfgArgs | ForEach-Object { "  $_" } } }
         }
         exit 0
     }
