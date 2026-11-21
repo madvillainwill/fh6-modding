@@ -221,7 +221,7 @@ $xaml = @'
           <Button x:Name="BtnText"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <!-- /// ViBECHECK /// with the club site under it, stretched to the same width -->
+          <!-- /// ViBECHECK /// with www.vibecheckcarclub.net under it, stretched to the same width -->
           <Grid VerticalAlignment="Center">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto"/>
@@ -232,7 +232,11 @@ $xaml = @'
               <TextBlock Text="ViBECHECK" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF"/>
               <TextBlock Text="///" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FF2BD6" Margin="10,0,0,0"/>
             </StackPanel>
-            <UniformGrid Grid.Row="1" Rows="1" HorizontalAlignment="Left" Margin="0,-1,0,0" Width="{Binding ActualWidth, ElementName=TitleRow}"> <!-- the site, small, letters spread to the title width -->
+            <UniformGrid Grid.Row="1" Rows="1" HorizontalAlignment="Left" Margin="0,-1,0,0" Width="{Binding ActualWidth, ElementName=TitleRow}">
+              <TextBlock Text="w" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="w" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="w" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
+              <TextBlock Text="." HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
               <TextBlock Text="v" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
               <TextBlock Text="i" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
               <TextBlock Text="b" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
