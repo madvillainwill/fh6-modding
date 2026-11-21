@@ -358,10 +358,12 @@
                 </Grid.Style>
                 <local:FZMaterial Color="#B3000000"/>
                 <local:FZMaterial HorizontalAlignment="Right" Width="3" Color="#FFFFFFFF"/>
-                <StackPanel Orientation="Horizontal" Margin="16,9,16,9">
-                    <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.3" Color="#B3FFFFFF" VerticalAlignment="Center"/>
-                    <local:FZTextBlock Text="O Pana!" FontFamily="Horizon_A" CapHeight="15" Color="#FFFFFFFF" VerticalAlignment="Center" Margin="14,0,0,0"/>
-                    <local:FZTextBlock Text="$uicideboy$" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.08" Color="#CCFFFFFF" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                <StackPanel Orientation="Vertical" Margin="16,9,16,9">
+                    <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.3" Color="#B3FFFFFF" HorizontalAlignment="Right"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                        <local:FZTextBlock Text="O Pana!" FontFamily="Horizon_A" CapHeight="15" Color="#FFFFFFFF" VerticalAlignment="Center"/>
+                        <local:FZTextBlock Text="$uicideboy$" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.08" Color="#CCFFFFFF" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
                 </StackPanel>
             </Grid>
         </Grid>

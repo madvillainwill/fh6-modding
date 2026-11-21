@@ -109,11 +109,13 @@ def now_playing(artist, title):
             f'{I}    </Grid.Style>\n'
             f'{I}    <local:FZMaterial Color="#B3000000"/>\n'
             f'{I}    <local:FZMaterial HorizontalAlignment="Right" Width="3" Color="#FFFFFFFF"/>\n'
-            # one slim line: NOW PLAYING  Title  Artist
-            f'{I}    <StackPanel Orientation="Horizontal" Margin="16,9,16,9">\n'
-            f'{I}        <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.3" Color="#B3FFFFFF" VerticalAlignment="Center"/>\n'
-            f'{I}        <local:FZTextBlock Text="{xml_text(title)}" FontFamily="Horizon_A" CapHeight="15" Color="#FFFFFFFF" VerticalAlignment="Center" Margin="14,0,0,0"/>\n'
-            f'{I}        <local:FZTextBlock Text="{xml_text(artist)}" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.08" Color="#CCFFFFFF" VerticalAlignment="Center" Margin="12,0,0,0"/>\n'
+            # two lines, both flush right against the white bar: NOW PLAYING on top, then Title  Artist
+            f'{I}    <StackPanel Orientation="Vertical" Margin="16,9,16,9">\n'
+            f'{I}        <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.3" Color="#B3FFFFFF" HorizontalAlignment="Right"/>\n'
+            f'{I}        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">\n'
+            f'{I}            <local:FZTextBlock Text="{xml_text(title)}" FontFamily="Horizon_A" CapHeight="15" Color="#FFFFFFFF" VerticalAlignment="Center"/>\n'
+            f'{I}            <local:FZTextBlock Text="{xml_text(artist)}" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.08" Color="#CCFFFFFF" VerticalAlignment="Center" Margin="12,0,0,0"/>\n'
+            f'{I}        </StackPanel>\n'
             f'{I}    </StackPanel>\n'
             f'{I}</Grid>\n')
 
