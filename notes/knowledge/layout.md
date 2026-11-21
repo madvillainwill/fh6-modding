@@ -9,7 +9,7 @@ are 1-based. "(inferred)" marks anything not proven by a stock file or an in-gam
 Helper scripts used for the counts (all read-only): `work/knowledge_x/layout/root_attrs.py` (root alignment of every
 control), `work/knowledge_x/layout/layoutroot_scan.py` (every LayoutRoot-styled element).
 
-Related notes: `notes/knowledge/hud-controls.md` (per-control catalogue), `notes/knowledge/_toolkit_head.md`
+Related notes: `notes/knowledge/hud-controls.md` (per-control catalogue), `notes/knowledge/xaml-toolkit.md`
 (XAML features, converters, ZPanel).
 
 ---

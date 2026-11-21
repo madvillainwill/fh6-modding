@@ -44,8 +44,7 @@ The model: every scene draws in UI units scaled by one value `S = k * min(W/1920
 Scale" option); boxed pages sit in a centred 1920 x 1080 box, the HUD and 8 other roots stretch to the screen. Exact
 style definitions, conversion tables for common resolutions, the HUD element table with instance-versus-root
 precedence, safe frame, radar code offset, z order, what moves elements without an edit (subtitle spacers, vibration,
-race borders), transforms as escape hatches, and an 8-step screenshot-to-edit recipe (section 8). Note: its "Related
-notes" line points at `_toolkit_head.md`; that content is now [xaml-toolkit.md](xaml-toolkit.md).
+race borders), transforms as escape hatches, and an 8-step screenshot-to-edit recipe (section 8).
 
 **[map-roads.md](map-roads.md): map rendering part 1 (roads, terrain tiles, fog of war, routes, camera).**
 Profiles, includes, groups, symbolizers and filters; the 33 symbolizer types and their children; sizes and units
