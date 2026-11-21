@@ -35,7 +35,7 @@ MARK = 'VCCC radar'
 # Compass in the navi screen: RightBottom docks the radar LEFT-anchored inside the minimap's bottom-left corner.
 # Measured with left anchoring: the game draws the radar ~342 units left of its dock and a few units up (both x
 # scale), so the dock sits 342 x SCALE to the right of where the ring should land. Thanks, Forza.
-RING_LEFT, RING_BOTTOM = 21, 23   # where the ring should land: 10 inside the map frame (map block at 7, 7)
+RING_LEFT, RING_BOTTOM = 21, 13   # where the ring should land: same gap to the map's left and bottom edges (measured in game)
 SCALE = 0.864  # ring 186 x 0.864 = ~161 units (a fifth smaller so it clears your arrow)
 FADE = 0.8     # the whole panel a bit see-through (disc 8C, ring B3, ticks D9 / 73 before the fade)
 
@@ -52,7 +52,7 @@ THEME = {
     'A_Color_RadarCarType_Opponent': 'FFA3AAB3',
     'A_Color_RadarCarType_Traffic': 'FF5A6068',
     'A_Color_RadarCarCloseness_Close': 'B3FFFFFF',          # close: soft white
-    'A_Color_RadarCarCloseness_ReallyClose': 'FFFF2A2A',    # really close: red
+    'A_Color_RadarCarCloseness_ReallyClose': 'FFC9A6FF',    # really close: light purple (the map's friend colour)
 }
 
 

@@ -420,7 +420,7 @@
     <Color
         x:Key="A_Color_RadarCarCloseness_Close">#B3FFFFFF</Color>
     <Color
-        x:Key="A_Color_RadarCarCloseness_ReallyClose">#FFFF2A2A</Color>
+        x:Key="A_Color_RadarCarCloseness_ReallyClose">#FFC9A6FF</Color>
     <Color
         x:Key="A_Color_RadarCarType_Player">#FFFFFFFF</Color>
     <Color

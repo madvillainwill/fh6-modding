@@ -834,10 +834,10 @@
             <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
                                             HorizontalAlignment="Left"
                                             VerticalAlignment="Top"
-                                             Margin="488,935,0,0"
+                                             Margin="223,1543,0,0"
                                              RenderTransformOrigin="0,0"
                                              Style="{StaticResource A_Style_FrameworkElement_NotificationPopupControl}">
-                <local:NotificationPopupControl.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:NotificationPopupControl.RenderTransform>
+                <local:NotificationPopupControl.RenderTransform><ScaleTransform ScaleX="0.5" ScaleY="0.5"/></local:NotificationPopupControl.RenderTransform>
             </local:NotificationPopupControl>
             <local:HUD321Control HUDData.Type="HUDStatus321"
                                  Margin="0,300,0,0"

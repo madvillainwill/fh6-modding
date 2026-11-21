@@ -188,7 +188,7 @@
   "gui_screen_tip": "Ekranın. Telemetri tablosunun nerede duracağını belirler (ultra geniş ekranların yanlarda boş alanı var). Oyundaki HUD ölçeğini %66'da tut.",
   "gui_screen_set": "Ekran {0} olarak ayarlandı.",
   "gui_angle": "Mini harita açısı",
-  "gui_angle_tip": "Mini harita kamerasının yola nasıl baktığı: Vanilla oyunun kendi eğimi, Top down tam yukarıdan bakar, 75 ve 50 öndeki yolu daha çok göstermek için daha fazla eğilir. Google, koyu harita üzerinde yalnızca yollarla 50 derecedir; harita resmi yok.",
+  "gui_angle_tip": "Mini harita kamerasının yola nasıl baktığı: Vanilla oyunun kendi eğimi, Top down tam yukarıdan bakar, 75 ve 50 öndeki yolu daha çok göstermek için daha fazla eğilir. Google, yollar önde ve harita resmi altta soluk olacak şekilde 50 derecedir.",
   "gui_angle_set": "Mini harita açısı {0} olarak ayarlandı.",
   "gui_fx": "FX",
   "gui_fx_tip": "HUD üzerinde hareketli efektler: mini harita, LINK düğmesi, beceri puanı, hız göstergesi. Off hepsini kapatır.",

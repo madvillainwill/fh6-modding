@@ -1,8 +1,8 @@
 """Set the minimap camera angle inside a minimap UI.zip (the installer's "Minimap angle" pick).
 
 A_Double_MiniMap_MinElevation / MaxElevation in Controls/HUDAnnaControl.xaml change, and with --roads the map
-picture under the vector roads goes clear (MapProfileBrioHud.xml, the same trick minimap 30 shipped), leaving
-the game's crisp roads on the dark map: the "Google" pick is 50 degrees plus that. Without --roads the picture
+picture under the vector roads drops to a faint layer (MapProfileBrioHud.xml alpha FAINT; 0 would be roads only,
+like minimap 30), so the game's crisp roads lead: the "Google" pick is 50 degrees plus that. Without --roads the picture
 comes back. The zip is rebuilt with fzip_repack.py so everything else stays byte for byte. Does nothing when
 both are already right.
 
@@ -18,6 +18,7 @@ import tempfile
 import zipfile
 
 ENTRY = 'Controls/HUDAnnaControl.xaml'
+FAINT = '90'   # Google: the map picture stays, faint, under the crisp roads (0 = roads only)
 PROFILE = 'MapProfiles/MapProfileBrioHud.xml'
 # the dimmed map picture under the roads; its alpha is the only thing --roads touches
 ART = re.compile(r'(<Symbolizer type="tiles_fow" sort_order="1"><Texture resource_key="background_textures_3"/>'
@@ -42,7 +43,7 @@ def main():
     art = ART.findall(p)
     if len(art) != 1:
         raise SystemExit(f'map picture line found {len(art)} times')
-    want_alpha = '0' if roads else '255'
+    want_alpha = FAINT if roads else '255'
     angle_ok = all(abs(v - angle) < 1e-6 for v in now)
     art_ok = art[0][1] == want_alpha
     if angle_ok and art_ok:

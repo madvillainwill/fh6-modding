@@ -188,7 +188,7 @@
   "gui_screen_tip": "Tu pantalla. Decide dónde va la tabla de telemetría (las pantallas ultrapanorámicas tienen espacio a los lados). Deja la escala del HUD del juego en 66 %.",
   "gui_screen_set": "Pantalla: {0}.",
   "gui_angle": "Ángulo del minimapa",
-  "gui_angle_tip": "Cómo mira la cámara del minimapa a la carretera: Vanilla es la inclinación del juego, Top down mira recto hacia abajo, 75 y 50 se inclinan más para ver más carretera delante. Google es 50 con solo las carreteras sobre un mapa oscuro, sin imagen del mapa.",
+  "gui_angle_tip": "Cómo mira la cámara del minimapa a la carretera: Vanilla es la inclinación del juego, Top down mira recto hacia abajo, 75 y 50 se inclinan más para ver más carretera delante. Google es 50 con las carreteras delante y la imagen del mapa tenue debajo.",
   "gui_angle_set": "Ángulo del minimapa: {0}.",
   "gui_fx": "FX",
   "gui_fx_tip": "Efectos animados en el HUD: minimapa, botón LINK, puntos de habilidad, velocímetro. Off los apaga todos.",

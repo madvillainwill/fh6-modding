@@ -188,7 +188,7 @@
   "gui_screen_tip": "Twój ekran. Decyduje, gdzie stoi tabela telemetrii (ekrany ultrawide mają miejsce po bokach). Skalę HUD w grze zostaw na 66%.",
   "gui_screen_set": "Ekran ustawiony na {0}.",
   "gui_angle": "Kąt minimapy",
-  "gui_angle_tip": "Jak kamera minimapy patrzy na drogę: Vanilla to nachylenie z gry, Top down patrzy prosto w dół, 75 i 50 pochylają się bardziej, by pokazać więcej drogi przed tobą. Google to 50 z samymi drogami na ciemnej mapie, bez obrazu mapy.",
+  "gui_angle_tip": "Jak kamera minimapy patrzy na drogę: Vanilla to nachylenie z gry, Top down patrzy prosto w dół, 75 i 50 pochylają się bardziej, by pokazać więcej drogi przed tobą. Google to 50 z drogami na wierzchu i słabym obrazem mapy pod spodem.",
   "gui_angle_set": "Kąt minimapy ustawiony na {0}.",
   "gui_fx": "FX",
   "gui_fx_tip": "Animowane efekty w HUD: minimapa, przycisk LINK, punkty umiejętności, prędkościomierz. Off wyłącza wszystkie.",

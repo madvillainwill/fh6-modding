@@ -176,7 +176,7 @@ $English = @{
     gui_screen_tip       = 'Your screen. It decides where the telemetry table sits (ultrawide screens have spare room at the sides). Keep the game''s HUD scale at 66%.'
     gui_screen_set       = 'Screen set to {0}.'
     gui_angle            = 'Minimap angle'
-    gui_angle_tip        = 'How the minimap camera looks at the road: Vanilla is the game''s own tilt, Top down looks straight down, 75 and 50 tilt further for more road ahead. Google is 50 with just the roads on a dark map, no map picture.'
+    gui_angle_tip        = 'How the minimap camera looks at the road: Vanilla is the game''s own tilt, Top down looks straight down, 75 and 50 tilt further for more road ahead. Google is 50 with the roads up front and the map picture faint underneath.'
     gui_angle_set        = 'Minimap angle set to {0}.'
     gui_fx               = 'FX'
     gui_fx_tip           = 'Animated effects on the HUD: minimap, LINK button, skill score, speedo. Off turns them all off.'
@@ -680,9 +680,9 @@ function Sync-NowPlaying {
 # in <BackupRoot>\screen.json, not in Git. The value is how far the table gets shifted right (the page won't let a
 # margin push it out of its 16:9 box, so it's a render shift; 427 = measured at 3840x1600).
 $Screens = [ordered]@{ '3840x1600' = 427; '1080p' = 90; '1440p' = 90; '4K' = 90 }
-# The pop-up banner (convoy joins, invites) beside the minimap: left,top on its full-screen page, whose units are
+# The pop-up banner (convoy joins, invites) in the minimap's bottom-right corner: left,top on its full-screen page, whose units are
 # ~1 px on a 3840-wide screen (tools\make_convoy_toast.py). 16:9 is worked out, not seen in game.
-$ToastPos = [ordered]@{ '3840x1600' = '488,935'; '1080p' = '640,1265'; '1440p' = '640,1265'; '4K' = '640,1265' }
+$ToastPos = [ordered]@{ '3840x1600' = '223,1543'; '1080p' = '349,2074'; '1440p' = '349,2074'; '4K' = '349,2074' }
 function Get-Screen {
     $f = Join-Path $cfg.BackupRoot 'screen.json'
     $s = ''
@@ -709,7 +709,7 @@ function Update-ScreenLayout($mod) {
 }
 # Minimap angle (the window's second dropdown): baked into the minimap's UI.zip right before it goes in.
 # Kept per PC in <BackupRoot>\angle.json. The value is the camera elevation in degrees. Google = 50 with the map
-# picture hidden, so only the game's crisp roads show on the dark map (the roads-only look minimap 30 shipped).
+# picture faint under the game's crisp roads.
 $Angles = [ordered]@{ 'Vanilla' = 60; 'Top down' = 89; '75' = 75; '50' = 50; 'Google' = 50 }
 $RoadsOnly = @('Google')
 function Get-Angle {
