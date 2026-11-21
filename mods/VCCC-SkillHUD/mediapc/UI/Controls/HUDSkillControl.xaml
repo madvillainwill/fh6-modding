@@ -26,7 +26,7 @@
                                 <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="1"/>
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:02.20" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:22.00" Value="0"/>
+                                    <DiscreteDoubleKeyFrame KeyTime="0:0:13.20" Value="0"/>
                                 </DoubleAnimationUsingKeyFrames>
                             </local:UIStoryboard>
                         </local:BeginUIStoryboard>
@@ -43,7 +43,7 @@
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:02.20" Value="1"/>
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:04.40" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:22.00" Value="0"/>
+                                    <DiscreteDoubleKeyFrame KeyTime="0:0:13.20" Value="0"/>
                                 </DoubleAnimationUsingKeyFrames>
                             </local:UIStoryboard>
                         </local:BeginUIStoryboard>
@@ -60,7 +60,7 @@
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:04.40" Value="1"/>
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:06.60" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:22.00" Value="0"/>
+                                    <DiscreteDoubleKeyFrame KeyTime="0:0:13.20" Value="0"/>
                                 </DoubleAnimationUsingKeyFrames>
                             </local:UIStoryboard>
                         </local:BeginUIStoryboard>
@@ -77,7 +77,7 @@
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:06.60" Value="1"/>
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:08.80" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:22.00" Value="0"/>
+                                    <DiscreteDoubleKeyFrame KeyTime="0:0:13.20" Value="0"/>
                                 </DoubleAnimationUsingKeyFrames>
                             </local:UIStoryboard>
                         </local:BeginUIStoryboard>
@@ -94,7 +94,7 @@
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:08.80" Value="1"/>
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:11.00" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:22.00" Value="0"/>
+                                    <DiscreteDoubleKeyFrame KeyTime="0:0:13.20" Value="0"/>
                                 </DoubleAnimationUsingKeyFrames>
                             </local:UIStoryboard>
                         </local:BeginUIStoryboard>
@@ -111,75 +111,7 @@
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:11.00" Value="1"/>
                                     <DiscreteDoubleKeyFrame KeyTime="0:0:13.20" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:22.00" Value="0"/>
-                                </DoubleAnimationUsingKeyFrames>
-                            </local:UIStoryboard>
-                        </local:BeginUIStoryboard>
-                    </EventTrigger>
-                </Style.Triggers>
-            </Style>
-            <Style x:Key="VCCC_Style_ScoreLine6" TargetType="{x:Type local:FZTextBlock}">
-                <Setter Property="Opacity" Value="0"/>
-                <Style.Triggers>
-                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                        <local:BeginUIStoryboard>
-                            <local:UIStoryboard RepeatBehavior="Forever">
-                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:13.20" Value="1"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:15.40" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:22.00" Value="0"/>
-                                </DoubleAnimationUsingKeyFrames>
-                            </local:UIStoryboard>
-                        </local:BeginUIStoryboard>
-                    </EventTrigger>
-                </Style.Triggers>
-            </Style>
-            <Style x:Key="VCCC_Style_ScoreLine7" TargetType="{x:Type local:FZTextBlock}">
-                <Setter Property="Opacity" Value="0"/>
-                <Style.Triggers>
-                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                        <local:BeginUIStoryboard>
-                            <local:UIStoryboard RepeatBehavior="Forever">
-                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:15.40" Value="1"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:17.60" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:22.00" Value="0"/>
-                                </DoubleAnimationUsingKeyFrames>
-                            </local:UIStoryboard>
-                        </local:BeginUIStoryboard>
-                    </EventTrigger>
-                </Style.Triggers>
-            </Style>
-            <Style x:Key="VCCC_Style_ScoreLine8" TargetType="{x:Type local:FZTextBlock}">
-                <Setter Property="Opacity" Value="0"/>
-                <Style.Triggers>
-                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                        <local:BeginUIStoryboard>
-                            <local:UIStoryboard RepeatBehavior="Forever">
-                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:17.60" Value="1"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:19.80" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:22.00" Value="0"/>
-                                </DoubleAnimationUsingKeyFrames>
-                            </local:UIStoryboard>
-                        </local:BeginUIStoryboard>
-                    </EventTrigger>
-                </Style.Triggers>
-            </Style>
-            <Style x:Key="VCCC_Style_ScoreLine9" TargetType="{x:Type local:FZTextBlock}">
-                <Setter Property="Opacity" Value="0"/>
-                <Style.Triggers>
-                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                        <local:BeginUIStoryboard>
-                            <local:UIStoryboard RepeatBehavior="Forever">
-                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:19.80" Value="1"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:22.00" Value="0"/>
-                                    <DiscreteDoubleKeyFrame KeyTime="0:0:22.00" Value="0"/>
+                                    <DiscreteDoubleKeyFrame KeyTime="0:0:13.20" Value="0"/>
                                 </DoubleAnimationUsingKeyFrames>
                             </local:UIStoryboard>
                         </local:BeginUIStoryboard>
@@ -1507,17 +1439,13 @@
                             <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark9}" Width="4" Height="4" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="148,0,0,6" Color="#FFFFFFFF" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
                         </Grid>
                     </Grid>
-                    <Grid Margin="0,6,0,0"> <!-- corny cheers, one at a time -->
-                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine0}" Text="(nice!)" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
-                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine1}" Text="(keep it up!)" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
-                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine2}" Text="(go get &apos;em tiger!)" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
-                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine3}" Text="(clean!)" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
-                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine4}" Text="(chef&apos;s kiss)" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
-                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine5}" Text="(sending it!)" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
-                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine6}" Text="(tandem royalty)" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
-                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine7}" Text="(certified smooth)" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
-                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine8}" Text="(mom would be proud)" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
-                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine9}" Text="(that&apos;s the vibe)" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
+                    <Grid Margin="0,6,0,0"> <!-- cheers, one at a time -->
+                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine0}" Text="YEAH!" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
+                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine1}" Text="DAMN SON!" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
+                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine2}" Text="MATHEMATICAL!" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
+                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine3}" Text="SPLENDID!" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
+                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine4}" Text="SWEET!" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
+                        <local:FZTextBlock Style="{StaticResource VCCC_Style_ScoreLine5}" Text="OHSHiT!" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.06" Color="#FFFFFFFF" HorizontalAlignment="Center" Effect="{StaticResource VCCC_Effect_ScoreEdge}"/>
                     </Grid>
                     <StackPanel.RenderTransform>
                         <TransformGroup>
