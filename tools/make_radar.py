@@ -35,7 +35,7 @@ MARK = 'VCCC radar'
 # Compass in the navi screen: RightBottom docks the radar LEFT-anchored inside the minimap's bottom-left corner.
 # Measured with left anchoring: the game draws the radar ~342 units left of its dock and a few units up (both x
 # scale), so the dock sits 342 x SCALE to the right of where the ring should land. Thanks, Forza.
-RING_LEFT, RING_BOTTOM = 21, 25   # same gap to the map's left and bottom edges (measured in game; the map block sits at 7, 19)
+RING_LEFT, RING_BOTTOM = 28, 40   # ring 21 inside the map's left and bottom (map block at 7, 19), so the orbiting N stays 6 in
 SCALE = 0.864  # ring 186 x 0.864 = ~161 units (a fifth smaller so it clears your arrow)
 FADE = 0.8     # the whole panel a bit see-through (disc 8C, ring B3, ticks D9 / 73 before the fade)
 
