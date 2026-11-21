@@ -6,7 +6,7 @@ The first run turns the old three-layer glitch version text into the terminal ta
 
 Refuses a zip that still carries a per-PC minimap angle bake (the installer's pick, e.g. Google 50 + faint art), so
 that never gets committed: put it back with set_minimap_angle.py <zip> 75 first, or pass --any-angle. Same for the
-road width pick (set_minimap_roads.py <zip> Stock).
+road width pick (set_minimap_roads.py <zip> Stock) and the arrow style (set_minimap_arrows.py <mod> Standard).
 
 python -I tools/set_brand.py [zip] [--build N] [--any-angle]
 """
@@ -87,6 +87,11 @@ def main():
         if r.returncode or not r.stdout.startswith('road width: Stock'):
             raise SystemExit(f'{zpath} has a per-PC road width baked in ({r.stdout.splitlines()[0] if r.stdout else r.stderr.strip()}); '
                              'run set_minimap_roads.py <zip> Stock first, or pass --any-angle')
+        mod = os.path.dirname(os.path.dirname(os.path.abspath(zpath)))
+        r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'set_minimap_arrows.py'), mod, '--show'], capture_output=True, text=True)
+        if r.returncode == 0 and not r.stdout.startswith('arrows: Standard'):
+            raise SystemExit(f'{zpath} has a per-PC arrow style baked in ({r.stdout.strip()}); '
+                             'run set_minimap_arrows.py <mod folder> Standard first, or pass --any-angle')
     ver = open(os.path.join(ROOT, 'VERSION')).read().strip()
     if build is None:
         build = int(subprocess.run(['git', '-C', ROOT, 'rev-list', '--count', 'HEAD'], capture_output=True, text=True).stdout.strip()) + 1

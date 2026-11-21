@@ -262,14 +262,25 @@ $xaml = @'
           <TextBlock x:Name="Sub" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="18,0,0,0"/>
         </StackPanel>
       </DockPanel>
-      <StackPanel x:Name="SettingsRow" Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0" Visibility="Hidden">
-        <TextBlock x:Name="ScreenLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-        <ComboBox x:Name="Screen" Width="160" Margin="0,0,24,0"/>
-        <TextBlock x:Name="AngleLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-        <ComboBox x:Name="Angle" Width="140" Margin="0,0,24,0"/>
-        <TextBlock x:Name="RoadsLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-        <ComboBox x:Name="Roads" Width="120"/>
-      </StackPanel>
+      <!-- label + dropdown pairs; they wrap as pairs when the window is narrow -->
+      <WrapPanel x:Name="SettingsRow" Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,-6" Visibility="Hidden">
+        <StackPanel Orientation="Horizontal" Margin="0,0,24,6">
+          <TextBlock x:Name="ScreenLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <ComboBox x:Name="Screen" Width="150"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,24,6">
+          <TextBlock x:Name="AngleLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <ComboBox x:Name="Angle" Width="120"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,24,6">
+          <TextBlock x:Name="RoadsLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <ComboBox x:Name="Roads" Width="110"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+          <TextBlock x:Name="ArrowsLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <ComboBox x:Name="Arrows" Width="110"/>
+        </StackPanel>
+      </WrapPanel>
     </Grid>
     <Border x:Name="Banner" Grid.Row="1" Background="#33FF2A2A" BorderBrush="#99FF2A2A" BorderThickness="1" Padding="12,8" Margin="0,0,0,10" Visibility="Collapsed">
       <TextBlock x:Name="BannerText" TextWrapping="Wrap"/>
@@ -371,7 +382,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'LaunchHint', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Arrows', 'ArrowsLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'LaunchHint', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
 # real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
 # (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
 function Get-Ink($tb) {
@@ -457,7 +468,7 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $timer.Start()
 }
 function Set-Busy([bool]$On, [string]$What) {
-    foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen', 'Angle', 'Roads', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
+    foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen', 'Angle', 'Roads', 'Arrows', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
     # a row's version dropdown only wakes up again when its switch is on
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On -and -not ($c.Tag -is [hashtable] -and $c.Tag.Switch -and -not $c.Tag.Switch.IsChecked) }
     if ($On) { $ui.Busy.Text = $What } else { $ui.Busy.Text = '' ; Update-Buttons }
@@ -838,6 +849,16 @@ function Fill-Screens {
         [void]$ui.Roads.Items.Add($it)
         if ($rw -eq $S.Data.roads) { $ui.Roads.SelectedItem = $it }
     }
+    # arrow style next to it (same guard)
+    $ui.ArrowsLabel.Text = T 'gui_arrows'
+    $ui.ArrowsLabel.ToolTip = T 'gui_arrows_tip'; $ui.Arrows.ToolTip = T 'gui_arrows_tip'
+    $ui.Arrows.Items.Clear()
+    foreach ($ar in @($S.Data.arrowStyles)) {
+        $it = New-Object Windows.Controls.ComboBoxItem
+        $it.Content = [string]$ar; $it.Tag = [string]$ar
+        [void]$ui.Arrows.Items.Add($it)
+        if ($ar -eq $S.Data.arrows) { $ui.Arrows.SelectedItem = $it }
+    }
     $ui.HudOptionsLabel.Text = T 'gui_hud_options'
     $ui.PreviewLabel.Text = T 'gui_previews'
     $ui.PreviewLabel.ToolTip = T 'gui_previews_tip'; $ui.PreviewToggle.ToolTip = T 'gui_previews_tip'
@@ -995,6 +1016,12 @@ $ui.Roads.Add_SelectionChanged({
     $pick = [string]$ui.Roads.SelectedItem.Tag
     if ($pick -eq [string]$S.Data.roads) { return }
     Start-Mode "-SetRoads `"$pick`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
+})
+$ui.Arrows.Add_SelectionChanged({
+    if ($S.ScreenLoading -or -not $ui.Arrows.SelectedItem) { return }
+    $pick = [string]$ui.Arrows.SelectedItem.Tag
+    if ($pick -eq [string]$S.Data.arrows) { return }
+    Start-Mode "-SetArrows `"$pick`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
 })
 $ui.Screen.Add_SelectionChanged({
     if ($S.ScreenLoading -or -not $ui.Screen.SelectedItem) { return }

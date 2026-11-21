@@ -24,6 +24,7 @@ param(
     [string]$SetScreen,         # screen preset by name (the window's screen dropdown)
     [string]$SetAngle,          # minimap camera angle by name (the window's angle dropdown)
     [string]$SetRoads,          # minimap road width by name (the window's road dropdown)
+    [string]$SetArrows,         # minimap arrow style by name (the window's arrows dropdown)
     [string]$SetFx,             # HUD effects pack by name (the window's FX dropdown)
     [string]$SetFxIntensity,    # HUD effects strength 0-100 (the window's slider)
     [string]$SetEventScore,     # where the event score box sits, by name (the window's dropdown)
@@ -185,6 +186,9 @@ $English = @{
     gui_roads            = 'Road width'
     gui_roads_tip        = 'How wide the roads are drawn on the minimap. The game draws them in metres, so up close they look fat next to your arrow. Stock is the game''s width, Balanced is half, Thin is Google-style thin crisp roads.'
     gui_roads_set        = 'Road width set to {0}.'
+    gui_arrows           = 'Arrows'
+    gui_arrows_tip       = 'Player arrows on the minimap. Standard is the shaded 3D chevron. Snake is the Tuesday-night look: flat chevrons fading from bright to dark, a bit bigger and see-through, so a convoy in a line reads like one snake.'
+    gui_arrows_set       = 'Arrows set to {0}.'
     gui_fx               = 'FX'
     gui_fx_tip           = 'Animated effects on the HUD: minimap, LINK button, skill score, speedo. Off turns them all off.'
     gui_fx_set           = 'FX set to {0}.'
@@ -729,6 +733,14 @@ function Get-Roads {
     try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).roads } catch { }
     if ($RoadWidths -contains $r) { $r } else { 'Stock' }
 }
+# Arrow style (next to road width): tools\set_minimap_arrows.py swaps the arrow sprite + sizes; kept in <BackupRoot>\arrows.json.
+$ArrowStyles = @('Standard', 'Snake')
+function Get-Arrows {
+    $f = Join-Path $cfg.BackupRoot 'arrows.json'
+    $r = ''
+    try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).arrows } catch { }
+    if ($ArrowStyles -contains $r) { $r } else { 'Standard' }
+}
 function Get-Angle {
     $f = Join-Path $cfg.BackupRoot 'angle.json'
     $a = ''
@@ -745,6 +757,7 @@ function Update-MinimapAngle($mod) {
     if ($RoadsOnly -contains $pick) { $a += '--roads' }
     [void](Invoke-PyBake 'the minimap angle' $a)
     [void](Invoke-PyBake 'the minimap road width' @((Join-Path $repoRoot 'tools\set_minimap_roads.py'), $zip, (Get-Roads)))
+    [void](Invoke-PyBake 'the minimap arrows' @((Join-Path $repoRoot 'tools\set_minimap_arrows.py'), $mod.Path, (Get-Arrows)))
 }
 # HUD effects (the window's FX dropdown and intensity slider): baked into the HUD mods right before they go in,
 # like the angle. Kept per PC in <BackupRoot>\fx.json. tools\set_fx.py does the baking; files without FX keys are left alone.
@@ -1015,7 +1028,7 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 }
 
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
-if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore) {
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetArrows -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $mods = @(Get-ModList)
     function Write-JsonResult([string]$Json) {
@@ -1047,6 +1060,8 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             angles   = @($Angles.Keys)
             roads    = Get-Roads
             roadWidths = @($RoadWidths)
+            arrows   = Get-Arrows
+            arrowStyles = @($ArrowStyles)
             fx       = (Get-Fx).Pack
             fxPacks  = @($FxPacks)
             fxIntensity = (Get-Fx).Intensity
@@ -1150,6 +1165,24 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         }
         $script:Trouble = $was
         Write-Host (L 'gui_roads_set' $SetRoads)
+        Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
+        Exit-Job
+    }
+    if ($SetArrows) {
+        if ($ArrowStyles -notcontains $SetArrows) { Write-Host "Unknown arrow style: $SetArrows"; exit 1 }
+        $f = Join-Path $cfg.BackupRoot 'arrows.json'
+        $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
+        [IO.File]::WriteAllText($f, ([ordered]@{ arrows = $SetArrows } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        $mm = $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' } | Select-Object -First 1
+        $was = $script:Trouble; $script:Trouble = $false
+        if ($mm) { Update-MinimapAngle $mm }
+        if ($script:Trouble) {
+            # same as the angle: a bake that didn't go in keeps the old pick
+            if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
+            Exit-Job
+        }
+        $script:Trouble = $was
+        Write-Host (L 'gui_arrows_set' $SetArrows)
         Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
         Exit-Job
     }

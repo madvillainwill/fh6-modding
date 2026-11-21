@@ -1,0 +1,140 @@
+"""Set the minimap arrow style inside the VCCC-Minimap mod folder (the installer's "Arrows" pick).
+
+  Standard  today's look: shaded 3D chevron, current sizes, solid colours
+  Snake     the Tuesday-night look (build 712f019): flat chevron fading white -> silver at the arms (the game tints it,
+            so friends get a violet gradient), Tuesday sizes (x1.3235 on every player's second scale step), and every
+            chevron a bit see-through so a convoy in a line reads as one snake and you can slide in
+
+Colour rules stay: you white, friends / convoy light purple, convoy non-friends silver, everyone else grey. The arrow
+sprite is shared by every player icon (and the pause map), so all of them change together.
+
+Edits: MapIncludeHudVehicles.xml inside mediapc/UI.zip (six TransformScale values, four alphas; repacked with
+fzip_repack.py so everything else stays byte for byte) and the two loose ForteMapIconSheet.swatchbin files (rebuilt
+with make_car_arrow.py's drawing + splice, which reproduce the committed Standard sheets byte for byte).
+
+python -I tools/set_minimap_arrows.py mods/VCCC-Minimap Snake
+python -I tools/set_minimap_arrows.py mods/VCCC-Minimap --show
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+ENTRY = 'MapProfiles/MapIncludes/MapIncludeHudVehicles.xml'
+
+# (Standard, Snake): second-step scales, in the order they sit in the file
+SCALES = [('0.18326', '0.24255'),      # you
+          ('0.377778', '0.5'),         # drivatars
+          ('0.205284', '0.2717'),      # rim dot layer (colour none)
+          ('0.124667', '0.165'),       # everyone else
+          ('0.204531', '0.270703'),    # friend rim (colour none)
+          ('0.163625', '0.216562')]    # friends / convoy
+# alpha edits: (regex with the alpha as group 2, Standard, Snake)
+ALPHAS = [(r'(<Resource Key="vccc_col_pink" r="201" g="166" b="255" a=")(\d+)(")', '255', '200'),
+          (r'(<Resource Key="vccc_col_silver" r="163" g="170" b="179" a=")(\d+)(")', '255', '200'),
+          (r'(<Resource Key="vccc_col_grey" r="120" g="125" b="132" a=")(\d+)(")', '230', '190'),
+          (r'(<ColourPrimary r="255" g="255" b="255" a=")(\d+)(" /> <!-- you: solid white -->)', '255', '220')]
+PICKS = {'Standard': 0, 'Snake': 1}
+SHAPE = {'Standard': 'chevron3d', 'Snake': 'chevron'}
+
+
+def state(t):
+    vals = re.findall(r'<TransformScale order="101" value="([^"]+)"', t)
+    al = []
+    for pat, *_ in ALPHAS:
+        m = re.findall(pat, t)
+        if len(m) != 1:
+            raise SystemExit(f'{ENTRY}: arrow colour line found {len(m)} times ({pat[:40]}...)')
+        al.append(m[0][1])
+    for pick, i in PICKS.items():
+        want = [s[i] for s in SCALES]
+        # the six scales must appear in this order among the order=101 steps
+        it = iter(vals)
+        if all(any(v == w for v in it) for w in want) and al == [a[1 + i] for a in ALPHAS]:
+            return pick
+    return None
+
+
+# the sheets each style produces from today's stock map icon sheets (cell size -> sha256); a match skips the slow redraw
+KNOWN = {'Standard': {128: '747512884851ec0a09eae921c315001ed1ed6bcd2ecc6dda83903a5639e8a860',
+                      256: '4b367ccb7e7e804c2b78847649d060506d9f8f313670724ca67bce6ad7d0f1aa'},
+         'Snake': {128: '3d63ecc0a7ea74e5585d124b305bbd1bf4ce9ebbf463a63047ec72c47c6fa052',
+                   256: 'cc6bd4d4921de56f8408cf4a4135c00b9b6afff2043e2f8a530dbbde2a94f03f'}}
+REL = {128: os.path.join('mediapc', 'UI', 'Textures', 'data_bound', 'Horizon_Map', 'icons', 'MapIcons', 'ForteMapIconSheet.swatchbin'),
+       256: os.path.join('mediapc', 'UI', 'Textures', 'HiRes', 'data_bound', 'Horizon_Map', 'icons', 'MapIcons', 'ForteMapIconSheet.swatchbin')}
+
+
+def sprites_ok(mod, pick):
+    import hashlib
+    for size, h in KNOWN[pick].items():
+        p = os.path.join(mod, REL[size])
+        if not os.path.exists(p) or hashlib.sha256(open(p, 'rb').read()).hexdigest() != h:
+            return False
+    return True
+
+
+def sprites(mod, pick):
+    if sprites_ok(mod, pick):
+        return 0
+    import make_car_arrow as m
+    drawer = {'chevron3d': m.draw_chevron3d, 'chevron': m.draw_chevron}[SHAPE[pick]]
+    changed = 0
+    for zpath, rel, size in m.SHEETS:
+        stock = zipfile.ZipFile(zpath).read(m.ENTRY)
+        stock = stock[:140] + b''.join(m.bc7.grey_block(stock[i:i + 16]) for i in range(140, len(stock), 16))
+        data, _ = m.splice(stock, drawer(size), size)
+        dst = os.path.join(mod, rel)
+        if not os.path.exists(dst) or open(dst, 'rb').read() != data:
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            open(dst, 'wb').write(data)
+            changed += 1
+    return changed
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    mod = args[0]
+    zpath = os.path.join(mod, 'mediapc', 'UI.zip')
+    raw = zipfile.ZipFile(zpath).read(ENTRY)
+    bom = raw.startswith(b'\xef\xbb\xbf')
+    t = raw.decode('utf-8-sig')
+    cur = state(t)
+    if '--show' in sys.argv:
+        print(f'arrows: {cur or "unknown (hand edited)"}')
+        return
+    pick = args[1] if len(args) > 1 else ''
+    if pick not in PICKS:
+        raise SystemExit(f'pick one of: {", ".join(PICKS)}')
+    if cur is None:
+        raise SystemExit('arrow values match no pick (hand edited?)')
+    n = sprites(mod, pick)
+    if cur == pick:
+        print(f'arrows already {pick}' + (f' (sprite fixed: {n} file(s))' if n else ''))
+        return
+    i, j = PICKS[cur], PICKS[pick]
+    for s in SCALES:
+        a = f'<TransformScale order="101" value="{s[i]}"'
+        if t.count(a) != 1:
+            raise SystemExit(f'scale {s[i]} found {t.count(a)} times')
+        t = t.replace(a, f'<TransformScale order="101" value="{s[j]}"')
+    for pat, *vals in ALPHAS:
+        t = re.sub(pat, lambda m_: m_.group(1) + vals[j] + m_.group(3), t)
+    tmp = tempfile.mkdtemp()
+    p = os.path.join(tmp, 'MapIncludeHudVehicles.xml')
+    open(p, 'wb').write((b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8'))
+    out = os.path.join(tmp, 'UI.zip')
+    r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'fzip_repack.py'), zpath, out, f'{ENTRY}={p}'], capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit('repack failed:\n' + r.stdout + r.stderr)
+    shutil.move(out, zpath)
+    shutil.rmtree(tmp, ignore_errors=True)
+    print(f'arrows {cur} -> {pick} ({n} sprite file(s))')
+
+
+if __name__ == '__main__':
+    main()
