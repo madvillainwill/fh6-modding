@@ -227,12 +227,12 @@ $xaml = @'
               <RowDefinition Height="Auto"/>
               <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <StackPanel x:Name="TitleRow" Orientation="Horizontal">
+            <StackPanel x:Name="TitleRow" Orientation="Horizontal" HorizontalAlignment="Left">
               <TextBlock Text="///" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FF2BD6" Margin="0,0,10,0"/>
               <TextBlock Text="ViBECHECK" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF"/>
               <TextBlock Text="///" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FF2BD6" Margin="10,0,0,0"/>
             </StackPanel>
-            <UniformGrid Grid.Row="1" Rows="1" HorizontalAlignment="Left" Margin="0,-1,0,0" Width="{Binding ActualWidth, ElementName=TitleRow}">
+            <UniformGrid x:Name="SiteRow" Grid.Row="1" Rows="1" HorizontalAlignment="Left" Margin="0,-1,0,0">
               <TextBlock Text="w" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
               <TextBlock Text="w" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
               <TextBlock Text="w" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
@@ -369,7 +369,18 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'LaunchHint', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastShine') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'LaunchHint', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastShine', 'TitleRow', 'SiteRow') { $ui[$n] = $win.FindName($n) }
+# the site line under the title: letters sit centred in equal slots, so stretch the row a touch past both ends until
+# the first and last letters land flush with the title's edges
+$ui.TitleRow.Add_SizeChanged({
+    $kids = $ui.SiteRow.Children; $n = $kids.Count
+    if ($n -lt 2) { return }
+    $w1 = $kids[0].DesiredSize.Width; $wn = $kids[$n - 1].DesiredSize.Width
+    $g = ($ui.TitleRow.ActualWidth - ($w1 + $wn) / 2) / (1 - 1 / $n)
+    $c = $g / $n
+    $ui.SiteRow.Width = $g
+    $ui.SiteRow.Margin = New-Object Windows.Thickness (-($c - $w1) / 2), -1, 0, 0
+})
 $icon = Join-Path $Root 'tools\launcher\vibecheck_256.png'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
