@@ -1,0 +1,91 @@
+"""Brand on the minimap: the version tag next to ViBELiNK and the boot screen title.
+
+The tag reads "v<VERSION> (build <n>)" in small upright terminal-style caps with a blinking block cursor; the boot
+screen reads "ViBELiNK v<VERSION>". <n> is the repo's commit count + 1 (the commit this lands in), or --build N.
+The first run turns the old three-layer glitch version text into the terminal tag; later runs just update the text.
+
+python -I tools/set_brand.py [zip] [--build N]
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HUD = 'Controls/HUDAnnaControl.xaml'
+MARK = 'brand: terminal tag'
+
+
+def tag_xaml(ind, text):
+    return (f'<Grid VerticalAlignment="Bottom" Margin="7,0,0,1" RenderTransformOrigin="0,1"> <!-- {MARK} (tools/set_brand.py) -->\n'
+            f'{ind}    <Grid.RenderTransform><SkewTransform AngleX="12"/></Grid.RenderTransform> <!-- undoes the tag\'s italic slant: upright like a terminal -->\n'
+            f'{ind}    <StackPanel Orientation="Horizontal">\n'
+            f'{ind}        <local:FZTextBlock x:Name="VCCC_BrandText" Text="{text}" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.3" Color="#B3FFFFFF" VerticalAlignment="Bottom" Effect="{{StaticResource VCCC_Effect_TextEdge}}"/>\n'
+            f'{ind}        <local:FZMaterial Style="{{StaticResource VCCC_Style_Blink}}" Preset="{{StaticResource VCCC_Preset_Square}}" Width="4" Height="8" Color="#B3FFFFFF" VerticalAlignment="Bottom" Margin="3,0,0,0"/>\n'
+            f'{ind}    </StackPanel>\n'
+            f'{ind}</Grid>')
+
+
+def close_tag(t, start, tag):
+    depth = 0
+    for m in re.finditer(r'<' + tag + r'(?=[\s/>])[^>]*?(/?)>|</' + tag + r'>', t[start:]):
+        if m.group(0).startswith('</'):
+            depth -= 1
+            if depth == 0:
+                return start + m.end()
+        elif not m.group(1):
+            depth += 1
+    raise SystemExit(f'unclosed {tag}')
+
+
+def apply(t, ver, build):
+    text = f'v{ver} (build {build})'
+    if MARK in t:
+        t, n = re.subn(r'(x:Name="VCCC_BrandText" Text=")[^"]*(")', rf'\g<1>{text}\g<2>', t)
+        assert n == 1, 'brand text'
+    else:
+        m = re.search(r'<Grid VerticalAlignment="Top" Height="18" Margin="5,0,0,0">\s*<local:FZTextBlock Text="v[0-9.]+"', t)
+        if not m:
+            raise SystemExit('old version text not found')
+        s = m.start()
+        ind = t[t.rindex('\n', 0, s) + 1:s]
+        e = close_tag(t, s, 'Grid')
+        t = t[:s] + tag_xaml(ind, text) + t[e:]
+    t, n = re.subn(r'Text="ViBELiNK v[0-9.]+"', f'Text="ViBELiNK v{ver}"', t)
+    assert n == 1, f'boot title {n}'
+    return t, text
+
+
+def main():
+    args = [a for a in sys.argv[1:]]
+    build = None
+    if '--build' in args:
+        i = args.index('--build')
+        build = int(args[i + 1])
+        del args[i:i + 2]
+    zpath = args[0] if args else os.path.join(ROOT, 'mods', 'VCCC-Minimap', 'mediapc', 'UI.zip')
+    ver = open(os.path.join(ROOT, 'VERSION')).read().strip()
+    if build is None:
+        build = int(subprocess.run(['git', '-C', ROOT, 'rev-list', '--count', 'HEAD'], capture_output=True, text=True).stdout.strip()) + 1
+    raw = zipfile.ZipFile(zpath).read(HUD)
+    bom = raw.startswith(b'\xef\xbb\xbf')
+    t = raw.decode('utf-8-sig')
+    nl = '\r\n' if '\r\n' in t else '\n'
+    out, text = apply(t.replace('\r\n', '\n'), ver, build)
+    tmp = tempfile.mkdtemp()
+    p = os.path.join(tmp, 'HUDAnnaControl.xaml')
+    open(p, 'wb').write((b'\xef\xbb\xbf' if bom else b'') + out.replace('\n', nl).encode('utf-8'))
+    o = os.path.join(tmp, 'UI.zip')
+    r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'fzip_repack.py'), zpath, o, f'{HUD}={p}'], capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(r.stdout + r.stderr)
+    shutil.move(o, zpath)
+    shutil.rmtree(tmp, ignore_errors=True)
+    print(f'brand: {text}')
+
+
+if __name__ == '__main__':
+    main()
