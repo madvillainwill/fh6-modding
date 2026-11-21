@@ -118,7 +118,16 @@
     "VCCC-QuickMenus": "更利落的菜单：菜单过渡约为原时长的 40%（没有缩到零）。",
     "VCCC-DarkMode-Glass": "Silver 加上磨砂深色玻璃暂停界面：玻璃磁贴盖在清晰、变暗的车辆画面上。",
     "VCCC-DarkMode-Glass-Light": "Glass 的浅色版：磁贴和暂停背景的色调更淡。",
-    "VCCC-Speedo": "简洁的单色速度表：玻璃表盘、白色指针、LINK 字体；换挡点亮起稳定的银色光。不会抖动。"
+    "VCCC-Speedo": "简洁的单色速度表：玻璃表盘、白色指针、LINK 字体；换挡点亮起稳定的银色光。不会抖动。",
+    "VCCC-MenuMusic-DeadBat": "开始菜单播放 $uicideboy$ - Dead Batteries；按“继续”时游戏会淡出。",
+    "VCCC-MenuMusic-EndlessSea": "开始菜单播放 Freddie Dredd - Endless Sea；按“继续”时游戏会淡出。",
+    "VCCC-MenuMusic-EvilFantasy": "开始菜单播放 Freddie Dredd - Evil Fantasy；按“继续”时游戏会淡出。",
+    "VCCC-MenuMusic-Opana": "开始菜单播放 $uicideboy$ - O Pana!；按“继续”时游戏会淡出。",
+    "VCCC-DarkMode-GlassArt-Chase": "玻璃质感的暂停界面，能透出磁贴图片，选中的磁贴周围有一道流光。",
+    "VCCC-DarkMode-GlassArt": "和 Glass + chase 一样的玻璃，但磁贴周围没有流光（用来测试鼠标）。",
+    "VCCC-Speedo-Minimal": "只有数字和指针：转速数字、白色指针、挡位和车速，没有表盘。不会抖动。",
+    "VCCC-Speedo-Neon": "霓虹夜色速度表：黑色表盘、发光的亮粉色圆环、白色指针。不会抖动。",
+    "VCCC-StartScreenVideo-NowPlaying": "欢迎视频，左上角加一张 Now Playing 卡片：菜单歌曲的歌手和歌名，画面加载一秒后出现，一直到按“继续”。"
   },
   "tip_label": "ViBECHECK 提示",
   "tips": [

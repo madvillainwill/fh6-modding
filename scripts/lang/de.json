@@ -118,7 +118,16 @@
     "VCCC-QuickMenus": "Flottere Menüs: die Menü-Übergänge laufen in etwa 40 % der Originalzeit (nichts auf null gekürzt).",
     "VCCC-DarkMode-Glass": "Silver, dazu der Pausenbildschirm in dunklem Milchglas: Glaskacheln über deinem scharfen, abgedunkelten Auto.",
     "VCCC-DarkMode-Glass-Light": "Glass, heller: dünnere Tönung auf den Kacheln und im Pausenhintergrund.",
-    "VCCC-Speedo": "Schlichter monochromer Tacho: Glasscheibe, weiße Nadel, LINK-Schrift; ein ruhiges silbernes Leuchten am Schaltpunkt. Wackelt nicht."
+    "VCCC-Speedo": "Schlichter monochromer Tacho: Glasscheibe, weiße Nadel, LINK-Schrift; ein ruhiges silbernes Leuchten am Schaltpunkt. Wackelt nicht.",
+    "VCCC-MenuMusic-DeadBat": "$uicideboy$ - Dead Batteries im Startmenü; das Spiel blendet es aus, wenn du auf Weiter drückst.",
+    "VCCC-MenuMusic-EndlessSea": "Freddie Dredd - Endless Sea im Startmenü; das Spiel blendet es aus, wenn du auf Weiter drückst.",
+    "VCCC-MenuMusic-EvilFantasy": "Freddie Dredd - Evil Fantasy im Startmenü; das Spiel blendet es aus, wenn du auf Weiter drückst.",
+    "VCCC-MenuMusic-Opana": "$uicideboy$ - O Pana! im Startmenü; das Spiel blendet es aus, wenn du auf Weiter drückst.",
+    "VCCC-DarkMode-GlassArt-Chase": "Glas-Pausenbildschirm, durch den die Kachelbilder scheinen, und ein Licht, das um die markierte Kachel läuft.",
+    "VCCC-DarkMode-GlassArt": "Dasselbe Glas wie Glass + Chase, ohne das umlaufende Licht an der Kachel (zum Testen der Maus).",
+    "VCCC-Speedo-Minimal": "Nur Zahlen und Nadel: Drehzahlzahlen, weiße Nadel, Gang und Tempo, kein Ziffernblatt. Wackelt nicht.",
+    "VCCC-Speedo-Neon": "Neon-Nacht-Tacho: schwarzes Ziffernblatt, pinker Ring mit Glühen, weiße Nadel. Wackelt nicht.",
+    "VCCC-StartScreenVideo-NowPlaying": "Das Begrüßungsvideo plus eine Now-Playing-Karte oben links: Künstler und Titel deines Menüsongs, eine Sekunde nach dem Laden, bis Weiter."
   },
   "tip_label": "ViBECHECK-TIPP",
   "tips": [

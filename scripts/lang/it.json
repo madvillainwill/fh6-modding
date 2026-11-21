@@ -118,7 +118,16 @@
     "VCCC-QuickMenus": "Menu più scattanti: le transizioni dei menu durano circa il 40% del tempo originale (niente a zero).",
     "VCCC-DarkMode-Glass": "Silver, con la schermata di pausa in vetro scuro satinato: riquadri di vetro sulla tua auto nitida e attenuata.",
     "VCCC-DarkMode-Glass-Light": "Glass, più chiaro: tinta più leggera su riquadri e sfondo di pausa.",
-    "VCCC-Speedo": "Tachimetro monocromatico pulito: quadrante in vetro, lancetta bianca, scritte LINK; un bagliore argento fisso al punto di cambiata. Non trema."
+    "VCCC-Speedo": "Tachimetro monocromatico pulito: quadrante in vetro, lancetta bianca, scritte LINK; un bagliore argento fisso al punto di cambiata. Non trema.",
+    "VCCC-MenuMusic-DeadBat": "$uicideboy$ - Dead Batteries nel menu iniziale; il gioco lo sfuma quando premi Continua.",
+    "VCCC-MenuMusic-EndlessSea": "Freddie Dredd - Endless Sea nel menu iniziale; il gioco lo sfuma quando premi Continua.",
+    "VCCC-MenuMusic-EvilFantasy": "Freddie Dredd - Evil Fantasy nel menu iniziale; il gioco lo sfuma quando premi Continua.",
+    "VCCC-MenuMusic-Opana": "$uicideboy$ - O Pana! nel menu iniziale; il gioco lo sfuma quando premi Continua.",
+    "VCCC-DarkMode-GlassArt-Chase": "Schermata di pausa in vetro con le immagini dei riquadri in trasparenza e una luce che gira attorno al riquadro evidenziato.",
+    "VCCC-DarkMode-GlassArt": "Lo stesso vetro di Glass + chase, senza la luce che gira attorno al riquadro (per provare il mouse).",
+    "VCCC-Speedo-Minimal": "Solo numeri e lancetta: giri, lancetta bianca, marcia e velocità, niente quadrante. Non trema.",
+    "VCCC-Speedo-Neon": "Tachimetro notte neon: quadrante nero, anello rosa acceso con bagliore, lancetta bianca. Non trema.",
+    "VCCC-StartScreenVideo-NowPlaying": "Il video di benvenuto più una scheda Now Playing in alto a sinistra: artista e titolo della canzone del menu, un secondo dopo il caricamento, fino a Continua."
   },
   "tip_label": "CONSIGLIO ViBECHECK",
   "tips": [

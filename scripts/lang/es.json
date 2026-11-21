@@ -118,7 +118,16 @@
     "VCCC-QuickMenus": "Menús más ágiles: las transiciones de menú duran un 40 % del tiempo original (nada a cero).",
     "VCCC-DarkMode-Glass": "Silver, con la pantalla de pausa en cristal oscuro esmerilado: casillas de cristal sobre tu coche nítido y atenuado.",
     "VCCC-DarkMode-Glass-Light": "Glass, más claro: menos tinte en las casillas y en el fondo de pausa.",
-    "VCCC-Speedo": "Velocímetro monocromo y limpio: esfera de cristal, aguja blanca, letras LINK; un brillo plateado fijo en el punto de cambio. No tiembla."
+    "VCCC-Speedo": "Velocímetro monocromo y limpio: esfera de cristal, aguja blanca, letras LINK; un brillo plateado fijo en el punto de cambio. No tiembla.",
+    "VCCC-MenuMusic-DeadBat": "$uicideboy$ - Dead Batteries en el menú de inicio; el juego lo apaga al pulsar Continuar.",
+    "VCCC-MenuMusic-EndlessSea": "Freddie Dredd - Endless Sea en el menú de inicio; el juego lo apaga al pulsar Continuar.",
+    "VCCC-MenuMusic-EvilFantasy": "Freddie Dredd - Evil Fantasy en el menú de inicio; el juego lo apaga al pulsar Continuar.",
+    "VCCC-MenuMusic-Opana": "$uicideboy$ - O Pana! en el menú de inicio; el juego lo apaga al pulsar Continuar.",
+    "VCCC-DarkMode-GlassArt-Chase": "Pantalla de pausa de cristal con las imágenes de las fichas detrás y una luz que recorre la ficha resaltada.",
+    "VCCC-DarkMode-GlassArt": "El mismo cristal que Glass + chase, sin la luz que recorre la ficha (para probar el ratón).",
+    "VCCC-Speedo-Minimal": "Solo números y aguja: revoluciones, aguja blanca, marcha y velocidad, sin esfera. No tiembla.",
+    "VCCC-Speedo-Neon": "Velocímetro de noches neón: esfera negra, anillo rosa intenso con brillo, aguja blanca. No tiembla.",
+    "VCCC-StartScreenVideo-NowPlaying": "El vídeo de bienvenida más una tarjeta Now Playing arriba a la izquierda: artista y título de tu canción del menú, un segundo después de cargar, hasta Continuar."
   },
   "tip_label": "CONSEJO ViBECHECK",
   "tips": [

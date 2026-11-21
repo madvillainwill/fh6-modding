@@ -118,7 +118,16 @@
     "VCCC-QuickMenus": "Szybsze menu: przejścia menu trwają ok. 40% oryginalnego czasu (nic nie wyzerowane).",
     "VCCC-DarkMode-Glass": "Silver, a ekran pauzy z ciemnego matowego szkła: szklane kafelki nad ostrym, przyciemnionym autem.",
     "VCCC-DarkMode-Glass-Light": "Glass, jaśniej: lżejszy odcień kafelków i tła pauzy.",
-    "VCCC-Speedo": "Czysty monochromatyczny prędkościomierz: szklana tarcza, biała wskazówka, napisy LINK; stała srebrna poświata w punkcie zmiany biegu. Nie trzęsie się."
+    "VCCC-Speedo": "Czysty monochromatyczny prędkościomierz: szklana tarcza, biała wskazówka, napisy LINK; stała srebrna poświata w punkcie zmiany biegu. Nie trzęsie się.",
+    "VCCC-MenuMusic-DeadBat": "$uicideboy$ - Dead Batteries w menu startowym; gra wycisza utwór, gdy wciśniesz Kontynuuj.",
+    "VCCC-MenuMusic-EndlessSea": "Freddie Dredd - Endless Sea w menu startowym; gra wycisza utwór, gdy wciśniesz Kontynuuj.",
+    "VCCC-MenuMusic-EvilFantasy": "Freddie Dredd - Evil Fantasy w menu startowym; gra wycisza utwór, gdy wciśniesz Kontynuuj.",
+    "VCCC-MenuMusic-Opana": "$uicideboy$ - O Pana! w menu startowym; gra wycisza utwór, gdy wciśniesz Kontynuuj.",
+    "VCCC-DarkMode-GlassArt-Chase": "Szklany ekran pauzy z prześwitującymi obrazkami kafelków i światłem biegnącym wokół zaznaczonego kafelka.",
+    "VCCC-DarkMode-GlassArt": "To samo szkło co Glass + chase, bez światła biegnącego wokół kafelka (do testu myszy).",
+    "VCCC-Speedo-Minimal": "Tylko liczby i wskazówka: obroty, biała wskazówka, bieg i prędkość, bez tarczy. Nie trzęsie się.",
+    "VCCC-Speedo-Neon": "Neonowy prędkościomierz: czarna tarcza, różowy pierścień z poświatą, biała wskazówka. Nie trzęsie się.",
+    "VCCC-StartScreenVideo-NowPlaying": "Wideo powitalne plus karta Now Playing w lewym górnym rogu: wykonawca i tytuł utworu z menu, sekundę po załadowaniu, aż do Kontynuuj."
   },
   "tip_label": "PORADA ViBECHECK",
   "tips": [

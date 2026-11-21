@@ -118,7 +118,16 @@
     "VCCC-QuickMenus": "빠릿한 메뉴: 메뉴 전환이 원래 시간의 약 40%로 진행 (0으로 줄인 것은 없음).",
     "VCCC-DarkMode-Glass": "Silver 에 일시정지 화면을 어두운 반투명 유리로: 선명하고 어둡게 처리된 차 위에 유리 타일.",
     "VCCC-DarkMode-Glass-Light": "Glass 의 밝은 버전: 타일과 일시정지 배경의 색조를 옅게.",
-    "VCCC-Speedo": "깔끔한 흑백 속도계: 유리 다이얼, 흰 바늘, LINK 글꼴; 변속 시점에 은은한 은색 빛. 흔들리지 않음."
+    "VCCC-Speedo": "깔끔한 흑백 속도계: 유리 다이얼, 흰 바늘, LINK 글꼴; 변속 시점에 은은한 은색 빛. 흔들리지 않음.",
+    "VCCC-MenuMusic-DeadBat": "시작 메뉴에서 $uicideboy$ - Dead Batteries. 계속하기를 누르면 게임이 소리를 줄입니다.",
+    "VCCC-MenuMusic-EndlessSea": "시작 메뉴에서 Freddie Dredd - Endless Sea. 계속하기를 누르면 게임이 소리를 줄입니다.",
+    "VCCC-MenuMusic-EvilFantasy": "시작 메뉴에서 Freddie Dredd - Evil Fantasy. 계속하기를 누르면 게임이 소리를 줄입니다.",
+    "VCCC-MenuMusic-Opana": "시작 메뉴에서 $uicideboy$ - O Pana!. 계속하기를 누르면 게임이 소리를 줄입니다.",
+    "VCCC-DarkMode-GlassArt-Chase": "타일 그림이 비쳐 보이는 유리 일시정지 화면, 선택된 타일 둘레를 빛이 돕니다.",
+    "VCCC-DarkMode-GlassArt": "Glass + chase와 같은 유리, 타일 둘레를 도는 빛만 없음 (마우스 테스트용).",
+    "VCCC-Speedo-Minimal": "숫자와 바늘만: 회전수, 흰 바늘, 기어와 속도, 다이얼 없음. 흔들리지 않음.",
+    "VCCC-Speedo-Neon": "네온 나이트 속도계: 검은 다이얼, 빛나는 핫핑크 링, 흰 바늘. 흔들리지 않음.",
+    "VCCC-StartScreenVideo-NowPlaying": "환영 영상과 왼쪽 위 Now Playing 카드: 메뉴 곡의 아티스트와 제목, 화면이 뜨고 1초 뒤 나타나 계속하기까지 유지."
   },
   "tip_label": "ViBECHECK 팁",
   "tips": [

@@ -118,7 +118,16 @@
     "VCCC-QuickMenus": "Menus plus vifs : les transitions de menu durent environ 40 % du temps d'origine (rien à zéro).",
     "VCCC-DarkMode-Glass": "Silver, avec l'écran de pause en verre sombre dépoli : tuiles de verre sur votre voiture nette et assombrie.",
     "VCCC-DarkMode-Glass-Light": "Glass, plus clair : teinte plus légère sur les tuiles et le fond de pause.",
-    "VCCC-Speedo": "Compteur monochrome épuré : cadran en verre, aiguille blanche, lettrage LINK ; une lueur argentée fixe au point de passage. Ne tremble pas."
+    "VCCC-Speedo": "Compteur monochrome épuré : cadran en verre, aiguille blanche, lettrage LINK ; une lueur argentée fixe au point de passage. Ne tremble pas.",
+    "VCCC-MenuMusic-DeadBat": "$uicideboy$ - Dead Batteries au menu de démarrage ; le jeu baisse le son quand tu appuies sur Continuer.",
+    "VCCC-MenuMusic-EndlessSea": "Freddie Dredd - Endless Sea au menu de démarrage ; le jeu baisse le son quand tu appuies sur Continuer.",
+    "VCCC-MenuMusic-EvilFantasy": "Freddie Dredd - Evil Fantasy au menu de démarrage ; le jeu baisse le son quand tu appuies sur Continuer.",
+    "VCCC-MenuMusic-Opana": "$uicideboy$ - O Pana! au menu de démarrage ; le jeu baisse le son quand tu appuies sur Continuer.",
+    "VCCC-DarkMode-GlassArt-Chase": "Écran de pause en verre avec les images des tuiles en transparence et une lumière qui fait le tour de la tuile active.",
+    "VCCC-DarkMode-GlassArt": "Le même verre que Glass + chase, sans la lumière qui fait le tour de la tuile (pour tester la souris).",
+    "VCCC-Speedo-Minimal": "Juste les chiffres et l’aiguille : régime, aiguille blanche, rapport et vitesse, sans cadran. Ne tremble pas.",
+    "VCCC-Speedo-Neon": "Compteur néon : cadran noir, anneau rose vif lumineux, aiguille blanche. Ne tremble pas.",
+    "VCCC-StartScreenVideo-NowPlaying": "La vidéo d’accueil plus une carte Now Playing en haut à gauche : artiste et titre de ta musique du menu, une seconde après le chargement, jusqu’à Continuer."
   },
   "tip_label": "ASTUCE ViBECHECK",
   "tips": [

@@ -118,7 +118,16 @@
     "VCCC-QuickMenus": "Menus mais ágeis: as transições de menu levam cerca de 40% do tempo original (nada zerado).",
     "VCCC-DarkMode-Glass": "Silver, com a tela de pausa em vidro escuro fosco: blocos de vidro sobre o seu carro nítido e escurecido.",
     "VCCC-DarkMode-Glass-Light": "Glass, mais claro: tom mais leve nos blocos e no fundo de pausa.",
-    "VCCC-Speedo": "Velocímetro monocromático e limpo: mostrador de vidro, ponteiro branco, letras LINK; um brilho prateado fixo no ponto de troca. Não treme."
+    "VCCC-Speedo": "Velocímetro monocromático e limpo: mostrador de vidro, ponteiro branco, letras LINK; um brilho prateado fixo no ponto de troca. Não treme.",
+    "VCCC-MenuMusic-DeadBat": "$uicideboy$ - Dead Batteries no menu inicial; o jogo baixa o som quando você aperta Continuar.",
+    "VCCC-MenuMusic-EndlessSea": "Freddie Dredd - Endless Sea no menu inicial; o jogo baixa o som quando você aperta Continuar.",
+    "VCCC-MenuMusic-EvilFantasy": "Freddie Dredd - Evil Fantasy no menu inicial; o jogo baixa o som quando você aperta Continuar.",
+    "VCCC-MenuMusic-Opana": "$uicideboy$ - O Pana! no menu inicial; o jogo baixa o som quando você aperta Continuar.",
+    "VCCC-DarkMode-GlassArt-Chase": "Tela de pausa de vidro com as imagens dos blocos aparecendo e uma luz que corre em volta do bloco destacado.",
+    "VCCC-DarkMode-GlassArt": "O mesmo vidro do Glass + chase, sem a luz correndo em volta do bloco (para testar o mouse).",
+    "VCCC-Speedo-Minimal": "Só os números e o ponteiro: giros, ponteiro branco, marcha e velocidade, sem mostrador. Não treme.",
+    "VCCC-Speedo-Neon": "Velocímetro neon: mostrador preto, anel rosa choque com brilho, ponteiro branco. Não treme.",
+    "VCCC-StartScreenVideo-NowPlaying": "O vídeo de boas-vindas mais um cartão Now Playing no canto superior esquerdo: artista e título da música do menu, um segundo depois de carregar, até Continuar."
   },
   "tip_label": "DICA ViBECHECK",
   "tips": [
