@@ -1,0 +1,700 @@
+file	theme_version	compared_to	ref_from	ref_to	new_from	new_to	op	lines_added	lines_removed	first_added_line_or_note
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode	stock	34	39	34	37	replace	4	6	<Color
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode	stock	99	99	97	97	replace	1	1	<Color x:Key="A_Color_Astra_Black">#FF000000</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode	stock	112	114	110	112	replace	3	3	<ColorAlias
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode	stock	125	125	123	123	replace	1	1	<Color x:Key="A_Color_InactiveTitle_Background">#D0000000</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode	stock	185	185	183	183	replace	1	1	<ColorAlias x:Key="A_Color_Header_Text" Color="{StaticResource H_Color_Primary_White}"/>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode	stock	188	188	186	186	replace	1	1	<Color x:Key="A_Color_GlossyBlack">#FF000000</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode	stock	270	271	268	269	replace	2	2	<ColorAlias x:Key="A_Color_Spinner_ArrowUnselected" Color="{StaticResource H_Color_Primary_White}"/> <!-- vibecheck: white (was pink) -->
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode	stock	322	323	320	321	replace	2	2	<Color x:Key="A_Color_QuickChat_Activated">#FF9D6BFF</Color> <!-- vibecheckUI: purple (was green) -->
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode	stock	362	363	360	361	replace	2	2	<Color x:Key="A_Color_LoadingSpinner_Default">#FFFF2BD6</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Dim	VCCC-DarkMode	360	361	360	361	replace	2	2	<Color x:Key="A_Color_LoadingSpinner_Default">#FFFFFFFF</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	8	8	8	8	replace	1	1	x:Key="H_Color_Primary_Purple">#FF2B2F34</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	10	10	10	10	replace	1	1	x:Key="H_Color_Primary_Pink">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	12	12	12	12	replace	1	1	x:Key="H_Color_Primary_Yellow">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	14	14	14	14	replace	1	1	x:Key="H_Color_Primary_Blue">#FF2B2F34</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	16	16	16	16	replace	1	1	x:Key="H_Color_Primary_LightBlue">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	18	18	18	18	replace	1	1	x:Key="H_Color_Primary_Green">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	48	48	48	48	replace	1	1	x:Key="H_Color_Secondary_Positive">#D8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	116	116	116	116	replace	1	1	<Color x:Key="A_Color_ScreenTitle_IconBackground">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	121	121	121	121	replace	1	1	<Color x:Key="A_Color_Infographics_Background">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	132	132	132	132	replace	1	1	<Color x:Key="A_Color_Tile_FloatingIcon_Background">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	144	144	144	144	replace	1	1	<Color x:Key="A_Color_Tile_Text_Alternate">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	149	149	149	149	replace	1	1	<Color x:Key="A_Color_Tile_Text_Alternate_Eliminator">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	243	243	243	243	replace	1	1	<Color x:Key="A_Color_Fans_Text">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	260	261	260	261	replace	2	2	<Color x:Key="A_Color_Tile_Selected">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	265	265	265	265	replace	1	1	<Color x:Key="A_Color_TileSelected_Background">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	273	276	273	276	replace	4	4	<Color x:Key="A_Color_Opaque_Highlight">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	286	288	286	288	replace	3	3	<Color x:Key="A_Color_ScreenTitle_Background">#FFA3AAB3</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	290	295	290	295	replace	6	6	<Color x:Key="A_Color_HUD_AlternateText">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	300	301	300	301	replace	2	2	<Color x:Key="A_Color_Acrylic_PostRace">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	303	304	303	304	replace	2	2	<Color x:Key="A_Color_Acrylic_HeaderPanel">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	320	320	320	320	replace	1	1	<Color x:Key="A_Color_QuickChat_Activated">#FFD8DCE1</Color> <!-- vibecheckUI: purple (was green) -->
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	322	322	322	322	replace	1	1	<Color x:Key="A_Color_Interaction_Activated">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	342	342	342	342	replace	1	1	<Color x:Key="A_Color_AuctionHouse_CarInGarageBackground">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	360	361	360	361	replace	2	2	<Color x:Key="A_Color_LoadingSpinner_Default">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	365	365	365	365	replace	1	1	<Color x:Key="A_Color_SeasonEvent_IncompleteBackground">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	385	385	385	385	replace	1	1	<Color x:Key="A_Color_Accessibility">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	8	8	8	8	replace	1	1	x:Key="H_Color_Primary_Purple">#FF2B2F34</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	10	10	10	10	replace	1	1	x:Key="H_Color_Primary_Pink">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	12	12	12	12	replace	1	1	x:Key="H_Color_Primary_Yellow">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	14	14	14	14	replace	1	1	x:Key="H_Color_Primary_Blue">#FF2B2F34</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	16	16	16	16	replace	1	1	x:Key="H_Color_Primary_LightBlue">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	18	18	18	18	replace	1	1	x:Key="H_Color_Primary_Green">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	48	48	48	48	replace	1	1	x:Key="H_Color_Secondary_Positive">#D8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	116	116	116	116	replace	1	1	<Color x:Key="A_Color_ScreenTitle_IconBackground">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	121	121	121	121	replace	1	1	<Color x:Key="A_Color_Infographics_Background">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	132	132	132	132	replace	1	1	<Color x:Key="A_Color_Tile_FloatingIcon_Background">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	144	144	144	144	replace	1	1	<Color x:Key="A_Color_Tile_Text_Alternate">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	149	149	149	149	replace	1	1	<Color x:Key="A_Color_Tile_Text_Alternate_Eliminator">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	243	243	243	243	replace	1	1	<Color x:Key="A_Color_Fans_Text">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	260	261	260	261	replace	2	2	<Color x:Key="A_Color_Tile_Selected">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	265	265	265	265	replace	1	1	<Color x:Key="A_Color_TileSelected_Background">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	273	276	273	276	replace	4	4	<Color x:Key="A_Color_Opaque_Highlight">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	286	288	286	288	replace	3	3	<Color x:Key="A_Color_ScreenTitle_Background">#FFA3AAB3</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	290	295	290	295	replace	6	6	<Color x:Key="A_Color_HUD_AlternateText">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	300	301	300	301	replace	2	2	<Color x:Key="A_Color_Acrylic_PostRace">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	303	304	303	304	replace	2	2	<Color x:Key="A_Color_Acrylic_HeaderPanel">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	320	320	320	320	replace	1	1	<Color x:Key="A_Color_QuickChat_Activated">#FFD8DCE1</Color> <!-- vibecheckUI: purple (was green) -->
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	322	322	322	322	replace	1	1	<Color x:Key="A_Color_Interaction_Activated">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	342	342	342	342	replace	1	1	<Color x:Key="A_Color_AuctionHouse_CarInGarageBackground">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	360	361	360	363	replace	4	2	VCCC GlassArt chase line
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	365	365	367	367	replace	1	1	<Color x:Key="A_Color_SeasonEvent_IncompleteBackground">#FF4E545C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	385	385	387	387	replace	1	1	<Color x:Key="A_Color_Accessibility">#FFD8DCE1</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	97	97	97	97	replace	1	1	<Color x:Key="A_Color_Astra_Black">#FF1C1C1C</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	123	123	123	123	replace	1	1	<Color x:Key="A_Color_InactiveTitle_Background">#D0212121</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	186	186	186	186	replace	1	1	<Color x:Key="A_Color_GlossyBlack">#FF212121</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	268	269	268	269	replace	2	2	<ColorAlias x:Key="A_Color_Spinner_ArrowUnselected" Color="{StaticResource H_Color_Primary_Pink}"/>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	360	361	360	361	replace	2	2	<Color x:Key="A_Color_LoadingSpinner_Default">#FFFFFFFF</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	8	8	8	8	replace	1	1	x:Key="H_Color_Primary_Purple">#FF000000</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	10	10	10	10	replace	1	1	x:Key="H_Color_Primary_Pink">#FFFF2BD6</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	12	12	12	12	replace	1	1	x:Key="H_Color_Primary_Yellow">#FFFFFFFF</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	14	14	14	14	replace	1	1	x:Key="H_Color_Primary_Blue">#FF000000</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	16	16	16	16	replace	1	1	x:Key="H_Color_Primary_LightBlue">#FFFFFFFF</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	18	18	18	18	replace	1	1	x:Key="H_Color_Primary_Green">#FFFFFFFF</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	48	48	48	48	replace	1	1	x:Key="H_Color_Secondary_Positive">#FFFFFF</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	116	116	116	116	replace	1	1	<Color x:Key="A_Color_ScreenTitle_IconBackground">#FFC8189F</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	121	121	121	121	replace	1	1	<Color x:Key="A_Color_Infographics_Background">#FFC8189F</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	126	126	126	126	replace	1	1	<Color x:Key="A_Color_InactiveDescription_Background">#64000000</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	132	132	132	132	replace	1	1	<Color x:Key="A_Color_Tile_FloatingIcon_Background">#FFC8189F</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	144	144	144	144	replace	1	1	<Color x:Key="A_Color_Tile_Text_Alternate">#FFFFFFFF</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	149	149	149	149	replace	1	1	<Color x:Key="A_Color_Tile_Text_Alternate_Eliminator">#FFFFFFFF</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	202	202	202	202	replace	1	1	<Color x:Key="A_Color_Description_Background">#99000000</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	243	243	243	243	replace	1	1	<Color x:Key="A_Color_Fans_Text">#FFFFFFFF</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	260	261	260	261	replace	2	2	<Color x:Key="A_Color_Tile_Selected">#FFC8189F</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	265	265	265	265	replace	1	1	<Color x:Key="A_Color_TileSelected_Background">#FFC8189F</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	273	276	273	276	replace	4	4	<Color x:Key="A_Color_Opaque_Highlight">#FFC8189F</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	286	288	286	288	replace	3	3	<Color x:Key="A_Color_ScreenTitle_Background">#FFFF2BD6</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	290	295	290	295	replace	6	6	<Color x:Key="A_Color_HUD_AlternateText">#FFFFFFFF</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	300	301	300	301	replace	2	2	<Color x:Key="A_Color_Acrylic_PostRace">#FFC8189F</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	303	304	303	304	replace	2	2	<Color x:Key="A_Color_Acrylic_HeaderPanel">#FFC8189F</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	320	320	320	320	replace	1	1	<Color x:Key="A_Color_QuickChat_Activated">#FFFF2BD6</Color> <!-- vibecheckUI: purple (was green) -->
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	322	322	322	322	replace	1	1	<Color x:Key="A_Color_Interaction_Activated">#FFC8189F</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	342	342	342	342	replace	1	1	<Color x:Key="A_Color_AuctionHouse_CarInGarageBackground">#FFC8189F</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	365	365	365	365	replace	1	1	<Color x:Key="A_Color_SeasonEvent_IncompleteBackground">#FFC8189F</Color>
+Resources/Anthem/Global_Colors.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	385	385	385	385	replace	1	1	<Color x:Key="A_Color_Accessibility">#FFFFFFFF</Color>
+Resources/Anthem/Global_Controls.xaml	VCCC-DarkMode	stock	1386	1385	1386	1386	insert	1	0	Width="10"
+Resources/Anthem/Global_Controls.xaml	VCCC-DarkMode	stock	2209	2210	2210	2211	replace	2	2	<FZMaterial Color="#CC000000"
+Resources/Anthem/Global_Controls.xaml	VCCC-DarkMode	stock	2243	2243	2244	2244	replace	1	1	Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Global_Controls.xaml	VCCC-DarkMode	stock	2247	2247	2248	2248	replace	1	1	Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Global_Converters.xaml	VCCC-DarkMode	stock	277	277	277	277	replace	1	1	FallbackValue="{x:Null}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	33	33	33	33	replace	1	1	Value="{StaticResource H_Color_Primary_White}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	111	111	111	111	replace	1	1	Value="{StaticResource H_Color_Primary_White}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	134	134	134	134	replace	1	1	Value="{StaticResource H_Color_Primary_White}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	299	299	299	299	replace	1	1	Value="#CC000000" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	308	308	308	308	replace	1	1	Value="{FZMaterialPresetGlassRoundtangle CornerRadius=2, BlurAmount=Medium}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	315	315	315	315	replace	1	1	Value="{StaticResource H_Color_Primary_White}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	1249	1249	1249	1252	replace	4	1	<TransformGroup>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	1261	1261	1264	1264	replace	1	1	Storyboard.TargetProperty="(FrameworkElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)">
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	1267	1267	1270	1270	replace	1	1	Storyboard.TargetProperty="(FrameworkElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)">
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	1271	1270	1274	1282	insert	9	0	</DoubleAnimationUsingKeyFrames>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	1280	1280	1292	1292	replace	1	1	Storyboard.TargetProperty="(FrameworkElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)">
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	1287	1287	1299	1299	replace	1	1	Storyboard.TargetProperty="(FrameworkElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)">
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	1292	1291	1304	1309	insert	6	0	</DoubleAnimationUsingKeyFrames>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	1534	1533	1552	1559	insert	8	0	<Setter
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	1856	1855	1882	1904	insert	23	0	VCCC classes: pink-teal ramp
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	2353	2353	2402	2402	replace	1	1	Value="{Binding (DynamicData.Data).PCBackgroundColor, FallbackValue={StaticResource H_Color_TabBar_Button}, RelativeSource={RelativeSource A
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	2358	2358	2407	2408	replace	2	1	<FZMaterialPresetGlassRoundtangle
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	2369	2369	2419	2423	replace	5	1	Value="{Binding (DynamicData.Data).PCTextColor, FallbackValue={StaticResource H_Color_Primary_White}, RelativeSource={RelativeSource Ancesto
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	2526	2525	2580	2593	insert	14	0	<UIStoryboard x:Key="A_StoryBoard_TabButton_Shake">
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	2562	2562	2630	2631	replace	2	1	Color="{StaticResource H_Color_TabBar_Button}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	2564	2564	2633	2638	replace	6	1	x:Name="Contents"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	2577	2576	2651	2656	insert	6	0	<Trigger.EnterActions>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	2683	2683	2763	2764	replace	2	1	ClipToBounds="True"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	2700	2700	2781	2781	replace	1	1	Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	3003	3003	3084	3084	replace	1	1	<FZMaterial Color="{DynamicDataBinding IconColor, FallbackValue={StaticResource H_Color_Primary_White}}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	3544	3543	3625	3632	insert	8	0	<DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[2].(RotateTransform.Angle)">
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	3571	3570	3660	3662	insert	3	0	</DoubleAnimationUsingKeyFrames>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	3930	3929	4022	4042	insert	21	0	<Style
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	3932	3932	4045	4045	replace	1	1	Style="{StaticResource H_Style_Tile_Background_PlainTextGlass}">
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	3935	3935	4048	4048	replace	1	1	Style="{StaticResource H_Style_SingleLineTextTile_HeadingText_White}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	3993	3992	4106	4114	insert	9	0	<Style
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	3995	3995	4117	4117	replace	1	1	Style="{StaticResource H_Style_Tile_Background_PlainTextGlass}">
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	3998	3998	4120	4120	replace	1	1	Style="{StaticResource H_Style_MultiLineTextTile_HeadingText_White}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode	stock	4212	4211	4334	4378	insert	45	0	</Style>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Dim	VCCC-DarkMode	4304	4303	4304	4332	insert	29	0	VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Dim	VCCC-DarkMode	4308	4307	4337	4337	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Dim	VCCC-DarkMode	4312	4312	4342	4342	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Dim	VCCC-DarkMode	4316	4316	4346	4346	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Dim	VCCC-DarkMode	4387	4387	4417	4416	delete	0	1	removed: <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Dim	VCCC-DarkMode	4436	4435	4465	4466	insert	2	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Dim	VCCC-DarkMode	4439	4439	4470	4470	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Dim	VCCC-DarkMode	4443	4443	4474	4474	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	1880	1880	1880	1880	replace	1	1	Value="#FF4E545C" /> <!-- Silver: class badge steel grey (was the class colour) -->
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	4304	4303	4304	4333	insert	30	0	VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	4308	4307	4338	4338	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	4312	4312	4343	4343	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	4316	4316	4347	4347	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	4387	4387	4418	4417	delete	0	1	removed: <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	4436	4435	4466	4467	insert	2	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	4439	4439	4471	4471	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	4443	4443	4475	4475	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	1880	1880	1880	1880	replace	1	1	Value="#FF4E545C" /> <!-- Silver: class badge steel grey (was the class colour) -->
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	4304	4303	4304	4333	insert	30	0	VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	4308	4307	4338	4338	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	4312	4312	4343	4343	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	4316	4316	4347	4347	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	4387	4387	4418	4417	delete	0	1	removed: <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	4436	4435	4466	4467	insert	2	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	4439	4439	4471	4471	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	4443	4443	4475	4475	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt	VCCC-DarkMode	1880	1880	1880	1880	replace	1	1	Value="#FF4E545C" /> <!-- Silver: class badge steel grey (was the class colour) -->
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt	VCCC-DarkMode	4304	4303	4304	4343	insert	40	0	VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt	VCCC-DarkMode	4306	4307	4346	4350	replace	5	2	VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt	VCCC-DarkMode	4312	4312	4355	4355	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt	VCCC-DarkMode	4316	4316	4359	4359	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt	VCCC-DarkMode	4383	4386	4426	4480	replace	55	4	VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt	VCCC-DarkMode	4388	4435	4482	4481	delete	0	48	removed: <FZMediaElement
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt	VCCC-DarkMode	4439	4439	4485	4485	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt	VCCC-DarkMode	4443	4443	4489	4489	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	1880	1880	1880	1880	replace	1	1	Value="#FF4E545C" /> <!-- Silver: class badge steel grey (was the class colour) -->
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	3569	3568	3569	3693	insert	125	0	VCCC GlassArt chase: a line runs round the highlighted tile, then settles into a thin border
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	3586	3587	3711	3712	replace	2	2	InnerColor="#00000000"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	3589	3588	3714	3720	insert	7	0	VCCC GlassArt chase
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	4304	4303	4436	4475	insert	40	0	VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	4306	4307	4478	4482	replace	5	2	VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	4312	4312	4487	4487	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	4316	4316	4491	4491	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	4383	4386	4558	4612	replace	55	4	VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	4388	4435	4614	4613	delete	0	48	removed: <FZMediaElement
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	4439	4439	4617	4617	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	4443	4443	4621	4621	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	1882	1904	1882	1881	delete	0	23	removed: <!-- VCCC classes: pink-teal ramp -->
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	3863	3863	3840	3840	replace	1	1	Value="{Roundtangle CornerRadius=8, Saturation=0}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	3914	3914	3891	3891	replace	1	1	Value="{Roundtangle CornerRadius=8, Saturation=0}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	4304	4303	4304	4333	insert	30	0	VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	4308	4307	4338	4338	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	4312	4312	4343	4343	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	4316	4316	4347	4347	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	4387	4387	4418	4417	delete	0	1	removed: <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	4436	4435	4466	4467	insert	2	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	4439	4439	4471	4471	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	4443	4443	4475	4475	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Silver	VCCC-DarkMode	1880	1880	1880	1880	replace	1	1	Value="#FF4E545C" /> <!-- Silver: class badge steel grey (was the class colour) -->
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Silver	VCCC-DarkMode	4304	4303	4304	4332	insert	29	0	VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Silver	VCCC-DarkMode	4308	4307	4337	4337	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Silver	VCCC-DarkMode	4312	4312	4342	4342	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Silver	VCCC-DarkMode	4316	4316	4346	4346	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Silver	VCCC-DarkMode	4387	4387	4417	4416	delete	0	1	removed: <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Silver	VCCC-DarkMode	4436	4435	4465	4466	insert	2	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Silver	VCCC-DarkMode	4439	4439	4470	4470	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Silver	VCCC-DarkMode	4443	4443	4474	4474	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint	VCCC-DarkMode	1880	1880	1880	1880	replace	1	1	Value="#FF4E545C" /> <!-- Silver: class badge steel grey (was the class colour) -->
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint	VCCC-DarkMode	4304	4303	4304	4333	insert	30	0	VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint	VCCC-DarkMode	4308	4307	4338	4338	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint	VCCC-DarkMode	4312	4312	4343	4343	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint	VCCC-DarkMode	4316	4316	4347	4347	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint	VCCC-DarkMode	4387	4387	4418	4417	delete	0	1	removed: <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint	VCCC-DarkMode	4436	4435	4466	4467	insert	2	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint	VCCC-DarkMode	4439	4439	4471	4471	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint	VCCC-DarkMode	4443	4443	4475	4475	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint60	VCCC-DarkMode	1880	1880	1880	1880	replace	1	1	Value="#FF4E545C" /> <!-- Silver: class badge steel grey (was the class colour) -->
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint60	VCCC-DarkMode	4304	4303	4304	4333	insert	30	0	VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint60	VCCC-DarkMode	4308	4307	4338	4338	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint60	VCCC-DarkMode	4312	4312	4343	4343	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint60	VCCC-DarkMode	4316	4316	4347	4347	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint60	VCCC-DarkMode	4387	4387	4418	4417	delete	0	1	removed: <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint60	VCCC-DarkMode	4436	4435	4466	4467	insert	2	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint60	VCCC-DarkMode	4439	4439	4471	4471	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint60	VCCC-DarkMode	4443	4443	4475	4475	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint75	VCCC-DarkMode	1880	1880	1880	1880	replace	1	1	Value="#FF4E545C" /> <!-- Silver: class badge steel grey (was the class colour) -->
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint75	VCCC-DarkMode	4304	4303	4304	4333	insert	30	0	VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint75	VCCC-DarkMode	4308	4307	4338	4338	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint75	VCCC-DarkMode	4312	4312	4343	4343	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint75	VCCC-DarkMode	4316	4316	4347	4347	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint75	VCCC-DarkMode	4387	4387	4418	4417	delete	0	1	removed: <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint75	VCCC-DarkMode	4436	4435	4466	4467	insert	2	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint75	VCCC-DarkMode	4439	4439	4471	4471	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint75	VCCC-DarkMode	4443	4443	4475	4475	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint85	VCCC-DarkMode	1880	1880	1880	1880	replace	1	1	Value="#FF4E545C" /> <!-- Silver: class badge steel grey (was the class colour) -->
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint85	VCCC-DarkMode	4304	4303	4304	4333	insert	30	0	VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile)
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint85	VCCC-DarkMode	4308	4307	4338	4338	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint85	VCCC-DarkMode	4312	4312	4343	4343	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint85	VCCC-DarkMode	4316	4316	4347	4347	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint85	VCCC-DarkMode	4387	4387	4418	4417	delete	0	1	removed: <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint85	VCCC-DarkMode	4436	4435	4466	4467	insert	2	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint85	VCCC-DarkMode	4439	4439	4471	4471	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Resources/Anthem/Global_KitParts.xaml	VCCC-DarkMode-Tint85	VCCC-DarkMode	4443	4443	4475	4475	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"/>
+Resources/Anthem/Global_Material.xaml	VCCC-DarkMode	stock	146	146	146	146	replace	1	1	Value="#CC000000" />
+Resources/Anthem/Global_Material.xaml	VCCC-DarkMode	stock	155	155	155	155	replace	1	1	Value="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_All_2px}, BlurAmount=Medium}" />
+Resources/Anthem/Global_Material.xaml	VCCC-DarkMode	stock	478	478	478	478	replace	1	1	Value="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_All_1px}, BlurAmount=Medium}" />
+Resources/Anthem/Global_Material.xaml	VCCC-DarkMode	stock	481	481	481	481	replace	1	1	Value="#CC000000" />
+Resources/Anthem/Global_Material.xaml	VCCC-DarkMode	stock	683	682	683	692	insert	10	0	<FZMaterialPresetAcrylicPanel
+Resources/Anthem/Global_Material.xaml	VCCC-DarkMode	stock	924	923	934	934	insert	1	0	
+Resources/Anthem/Global_Material.xaml	VCCC-DarkMode	stock	928	929	939	941	replace	3	2	<Setter Property="Preset" Value="{StaticResource A_FZMaterialPresetGlass_ScreenBlurMedium}" />
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode	stock	321	321	321	321	replace	1	1	x:Key="A_Color_TextMenu_Text_Default">#FFFFFFFF</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode	stock	347	347	347	347	replace	1	1	x:Key="A_Color_Tile_TintedPanel">#BF000000</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode	stock	421	421	421	421	replace	1	1	x:Key="A_Color_RadarCarCloseness_Close">#B3FFFFFF</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode	stock	423	423	423	423	replace	1	1	x:Key="A_Color_RadarCarCloseness_ReallyClose">#FFC9A6FF</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode	stock	427	427	427	427	replace	1	1	x:Key="A_Color_RadarCarType_Opponent">#FFA3AAB3</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode	stock	429	429	429	429	replace	1	1	x:Key="A_Color_RadarCarType_Friendly">#FFFFFFFF</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode	stock	431	431	431	431	replace	1	1	x:Key="A_Color_RadarCarType_Traffic">#FF5A6068</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode	stock	580	582	580	582	replace	3	3	<Color x:Key="A_Color_MiniLeaderboard_Party_TitleBackground">#3322B573</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	114	114	114	114	replace	1	1	x:Key="A_Color_Rarity_Common">#2B2F34</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	116	116	116	116	replace	1	1	x:Key="A_Color_Rarity_Rare">#3D4249</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	118	118	118	118	replace	1	1	x:Key="A_Color_Rarity_Epic">#50565E</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	120	120	120	120	replace	1	1	x:Key="A_Color_Rarity_Legendary">#656B74</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	122	122	122	122	replace	1	1	x:Key="A_Color_HorizonEditionGradientA">#FFA3AAB3</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Glass/VCCC-DarkMode-Glass-Light/VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase/VCCC-DarkMode-Silver/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	124	124	124	124	replace	1	1	x:Key="A_Color_HorizonEditionGradientB">#FF4E545C</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	347	347	347	347	replace	1	1	x:Key="A_Color_Tile_TintedPanel">#BF050505</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	421	421	421	421	replace	1	1	x:Key="A_Color_RadarCarCloseness_Close">#FFFFFF06</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	423	423	423	423	replace	1	1	x:Key="A_Color_RadarCarCloseness_ReallyClose">#FFFF0606</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	427	427	427	427	replace	1	1	x:Key="A_Color_RadarCarType_Opponent">#FFE82525</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	429	429	429	429	replace	1	1	x:Key="A_Color_RadarCarType_Friendly">#FF4D8DFF</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	431	431	431	431	replace	1	1	x:Key="A_Color_RadarCarType_Traffic">#FFB5B5B5</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	645	647	645	644	delete	0	3	removed: <Color x:Key="A_Color_DriftAttack_ClippingZoneChevronActive">#FF38E9FC</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	114	114	114	114	replace	1	1	x:Key="A_Color_Rarity_Common">#1A1A1F</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	116	116	116	116	replace	1	1	x:Key="A_Color_Rarity_Rare">#26262D</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	118	118	118	118	replace	1	1	x:Key="A_Color_Rarity_Epic">#33333C</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	120	120	120	120	replace	1	1	x:Key="A_Color_Rarity_Legendary">#40404B</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	122	122	122	122	replace	1	1	x:Key="A_Color_HorizonEditionGradientA">#FFFF2BD6</Color>
+Resources/Anthem/Global_Theme_Default.xaml	VCCC-DarkMode-Neon	VCCC-DarkMode	124	124	124	124	replace	1	1	x:Key="A_Color_HorizonEditionGradientB">#FF000000</Color>
+Resources/Anthem/Shared_Bars.xaml	VCCC-DarkMode	stock	9	8	9	15	insert	7	0	<DropShadowEffect x:Key="A_DropShadowEffect_BigPlayerBar"
+Resources/Anthem/Shared_Bars.xaml	VCCC-DarkMode	stock	538	540	545	548	replace	4	3	<StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="0,0,20,0"
+Resources/Anthem/Shared_Bars.xaml	VCCC-DarkMode	stock	585	585	593	594	replace	2	1	Margin="0,0,0,26"
+Resources/Anthem/Shared_CarSelect.xaml	VCCC-DarkMode	stock	334	333	334	342	insert	9	0	<Style TargetType="local:FZMaterial"
+Resources/Anthem/Shared_CarSelect.xaml	VCCC-DarkMode	stock	354	353	363	364	insert	2	0	<Setter Property="Color"
+Resources/Anthem/Shared_CarSelect.xaml	VCCC-DarkMode	stock	433	432	444	444	insert	1	0	<Setter Property="Color" Value="{StaticResource H_Color_Primary_White}"/>
+Resources/Anthem/Shared_CarSelect.xaml	VCCC-DarkMode	stock	932	931	944	945	insert	2	0	Preset="{FZMaterialPresetAlphaOnly}"
+Resources/Anthem/Shared_CarSelect.xaml	VCCC-DarkMode	stock	985	986	999	999	replace	1	2	Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_ItemTitleBackground_Glass}">
+Resources/Anthem/Shared_CarSelect.xaml	VCCC-DarkMode	stock	1353	1353	1366	1366	replace	1	1	<Setter TargetName="Icon" Property="Color" Value="{StaticResource H_Color_Primary_White}"/>
+Resources/Anthem/Shared_CarSelect.xaml	VCCC-DarkMode	stock	1392	1391	1405	1410	insert	6	0	</DataTrigger>
+Resources/Anthem/Shared_Carousel.xaml	VCCC-DarkMode	stock	140	140	140	148	replace	9	1	TargetType="local:FZMaterial">
+Resources/Anthem/Shared_Carousel.xaml	VCCC-DarkMode	stock	176	176	184	187	replace	4	1	<TransformGroup>
+Resources/Anthem/Shared_Carousel.xaml	VCCC-DarkMode	stock	186	186	197	197	replace	1	1	<DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(FrameworkElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.Sc
+Resources/Anthem/Shared_Carousel.xaml	VCCC-DarkMode	stock	190	190	201	201	replace	1	1	<DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(FrameworkElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.Sc
+Resources/Anthem/Shared_Carousel.xaml	VCCC-DarkMode	stock	193	192	204	211	insert	8	0	</DoubleAnimationUsingKeyFrames>
+Resources/Anthem/Shared_Carousel.xaml	VCCC-DarkMode	stock	202	202	221	221	replace	1	1	<DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(FrameworkElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.Sc
+Resources/Anthem/Shared_Carousel.xaml	VCCC-DarkMode	stock	207	207	226	226	replace	1	1	<DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(FrameworkElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.Sc
+Resources/Anthem/Shared_Carousel.xaml	VCCC-DarkMode	stock	211	210	230	232	insert	3	0	</DoubleAnimationUsingKeyFrames>
+Resources/Anthem/Shared_CreationScreens.xaml	VCCC-DarkMode	stock	287	287	287	287	replace	1	1	<FZMaterial Height="50" Color="#66000000" Preset="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_Top_1px}, Bl
+Resources/Anthem/Shared_CreationScreens.xaml	VCCC-DarkMode	stock	292	292	292	292	replace	1	1	Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Shared_CreationScreens.xaml	VCCC-DarkMode	stock	599	600	599	600	replace	2	2	<local:FZTextBlock Style="{StaticResource H_Style_Text_Creation_MainTitle}"
+Resources/Anthem/Shared_CreationScreens.xaml	VCCC-DarkMode	stock	602	602	602	602	replace	1	1	<Decorator Height="16" Visibility="Collapsed"/>
+Resources/Anthem/Shared_CreationScreens.xaml	VCCC-DarkMode	stock	605	606	605	607	replace	3	2	<local:FZMaterial Color="{StaticResource H_Color_Primary_Green}"
+Resources/Anthem/Shared_CreationScreens.xaml	VCCC-DarkMode	stock	618	618	619	620	replace	2	1	<local:FZMaterial Style="{StaticResource A_Style_Material_Creation_MajorPill_BottomBackground}"
+Resources/Anthem/Shared_CreationScreens.xaml	VCCC-DarkMode	stock	621	621	623	623	replace	1	1	Text="{Binding CreationData.SecondaryTileTitle}"
+Resources/Anthem/Shared_CreationScreens.xaml	VCCC-DarkMode	stock	681	680	683	752	insert	70	0	<Setter Property="DynamicData.Data">
+Resources/Anthem/Shared_CreationScreens.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	276	276	276	275	delete	0	1	removed: Visibility="{Binding IsPopularityEnabled, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
+Resources/Anthem/Shared_CreationScreens.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	288	288	287	286	delete	0	1	removed: Visibility="{Binding IsPopularityEnabled, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode	stock	632	631	632	637	insert	6	0	<Color x:Key="A_Color_FlyerFooterTextShadow">#80000000</Color>
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode	stock	636	635	642	642	insert	1	0	<Setter Property="Effect" Value="{StaticResource A_DropShadowEffect_FlyerFooterText}"/>
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode	stock	773	772	780	780	insert	1	0	<Setter Property="Effect" Value="{StaticResource A_DropShadowEffect_FlyerFooterText}"/>
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode	stock	1763	1763	1771	1771	replace	1	1	<MappingConverter x:Key="A_MappingConverter_RaceCompletionState_To_ItemBackgroundColor" Default="#66000000">
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode	stock	1768	1768	1776	1776	replace	1	1	<MappingConverter x:Key="A_MappingConverter_RaceCompletionState_To_ItemTextColor" Default="{StaticResource H_Color_Primary_White}">
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode	stock	2335	2335	2343	2343	replace	1	1	<Setter Property="Color" Value="{StaticResource H_Color_Primary_White}"/>
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode	stock	2355	2356	2363	2364	replace	2	2	<local:FZMaterial Width="276" Height="33" Preset="{RoundtangleStroke CornerRadius=0, Thickness=1}"
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode	stock	2361	2361	2369	2369	replace	1	1	Style="{Binding (BindingProxy.A), RelativeSource={RelativeSource AncestorType=Control}}"
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode	stock	2366	2366	2374	2374	replace	1	1	Color="{StaticResource H_Color_Primary_White}"/>
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode	stock	3038	3039	3046	3047	replace	2	2	<FZMaterial Color="#CC000000"
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode	stock	3057	3057	3065	3065	replace	1	1	Color="{StaticResource H_Color_Primary_White}"/>
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode	stock	3059	3059	3067	3067	replace	1	1	<local:FZMaterial Preset="{RoundtangleStroke CornerRadius=0, Thickness=1}" Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	1566	1566	1566	1566	replace	1	1	local:ManualPassthroughProperty.Input="{Binding Text, ElementName=EventNameText}">
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	2407	2406	2407	2419	insert	13	0	<Style x:Key="A_Style_MapCustomRenderElement_UIMap_EventBlueprint"
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	2436	2452	2449	2448	delete	0	17	removed: <Grid.Style>
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	2480	2480	2476	2476	replace	1	1	<local:MapCustomRenderElement MapId="default" Style="{StaticResource A_Style_MapCustomRenderElement_UIMap_EventBlueprint}"
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	2702	2718	2698	2697	delete	0	17	removed: <Grid.Style>
+Resources/Anthem/Shared_EventBlueprints.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	2751	2751	2730	2730	replace	1	1	<local:MapCustomRenderElement MapId="default" Style="{StaticResource A_Style_MapCustomRenderElement_UIMap_EventBlueprint}"
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	131	130	131	168	insert	38	0	VCCC-DarkMode-Dim: dark layers and white text for the featured live tiles
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	135	134	173	173	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_FeaturedDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	139	139	178	178	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedDescriptionText_White}"
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	143	143	182	182	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedHeadingText_White}"/>
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	179	178	218	218	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	217	216	257	257	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	256	255	297	297	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	288	287	330	330	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass	stock	131	130	131	170	insert	40	0	VCCC-DarkMode-Dim: dark layers and white text for the featured live tiles
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass	stock	135	134	175	175	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_FeaturedDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass	stock	139	139	180	180	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedDescriptionText_White}"
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass	stock	143	143	184	184	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedHeadingText_White}"/>
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass	stock	179	178	220	220	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass	stock	217	216	259	259	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass	stock	256	255	299	299	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass	stock	288	287	332	332	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass-Light	stock	131	130	131	170	insert	40	0	VCCC-DarkMode-Dim: dark layers and white text for the featured live tiles
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass-Light	stock	135	134	175	175	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_FeaturedDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass-Light	stock	139	139	180	180	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedDescriptionText_White}"
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass-Light	stock	143	143	184	184	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedHeadingText_White}"/>
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass-Light	stock	179	178	220	220	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass-Light	stock	217	216	259	259	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass-Light	stock	256	255	299	299	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Glass-Light	stock	288	287	332	332	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	131	130	131	190	insert	60	0	VCCC-DarkMode-Dim: dark layers and white text for the featured live tiles
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	133	134	193	197	replace	5	2	VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile)
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	139	139	202	202	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedDescriptionText_White}"
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	143	143	206	206	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedHeadingText_White}"/>
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	171	178	234	244	replace	11	8	VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile)
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	208	216	274	285	replace	12	9	VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile)
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	250	255	319	327	replace	9	6	VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile)
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	283	287	355	362	replace	8	5	VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile)
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Neon	stock	131	130	131	170	insert	40	0	VCCC-DarkMode-Dim: dark layers and white text for the featured live tiles
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Neon	stock	135	134	175	175	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_FeaturedDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Neon	stock	139	139	180	180	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedDescriptionText_White}"
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Neon	stock	143	143	184	184	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedHeadingText_White}"/>
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Neon	stock	179	178	220	220	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Neon	stock	217	216	259	259	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Neon	stock	256	255	299	299	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Neon	stock	288	287	332	332	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint	stock	131	130	131	170	insert	40	0	VCCC-DarkMode-Dim: dark layers and white text for the featured live tiles
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint	stock	135	134	175	175	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_FeaturedDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint	stock	139	139	180	180	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedDescriptionText_White}"
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint	stock	143	143	184	184	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedHeadingText_White}"/>
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint	stock	179	178	220	220	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint	stock	217	216	259	259	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint	stock	256	255	299	299	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint	stock	288	287	332	332	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint60	stock	131	130	131	170	insert	40	0	VCCC-DarkMode-Dim: dark layers and white text for the featured live tiles
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint60	stock	135	134	175	175	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_FeaturedDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint60	stock	139	139	180	180	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedDescriptionText_White}"
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint60	stock	143	143	184	184	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedHeadingText_White}"/>
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint60	stock	179	178	220	220	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint60	stock	217	216	259	259	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint60	stock	256	255	299	299	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint60	stock	288	287	332	332	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint75	stock	131	130	131	170	insert	40	0	VCCC-DarkMode-Dim: dark layers and white text for the featured live tiles
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint75	stock	135	134	175	175	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_FeaturedDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint75	stock	139	139	180	180	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedDescriptionText_White}"
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint75	stock	143	143	184	184	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedHeadingText_White}"/>
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint75	stock	179	178	220	220	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint75	stock	217	216	259	259	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint75	stock	256	255	299	299	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint75	stock	288	287	332	332	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint85	stock	131	130	131	170	insert	40	0	VCCC-DarkMode-Dim: dark layers and white text for the featured live tiles
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint85	stock	135	134	175	175	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_FeaturedDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint85	stock	139	139	180	180	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedDescriptionText_White}"
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint85	stock	143	143	184	184	replace	1	1	Style="{StaticResource VCCC_Style_FeaturedHeadingText_White}"/>
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint85	stock	179	178	220	220	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint85	stock	217	216	259	259	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint85	stock	256	255	299	299	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_FeaturedLiveTile.xaml	VCCC-DarkMode-Tint85	stock	288	287	332	332	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+Resources/Anthem/Shared_GarageMenus.xaml	VCCC-DarkMode	stock	422	422	422	422	replace	1	1	Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Shared_GarageMenus.xaml	VCCC-DarkMode	stock	432	432	432	432	replace	1	1	Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Shared_GarageMenus.xaml	VCCC-DarkMode	stock	437	437	437	437	replace	1	1	<FZTextBlock Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	29	29	29	32	replace	4	1	Value="#CC000000" />
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	155	155	158	158	replace	1	1	<Condition Binding="{Binding ShowPosition, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:PlayerListControl}}, Fall
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	158	158	161	161	replace	1	1	<Setter Property="Color" Value="#B3000000" />
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	210	209	213	214	insert	2	0	<Setter Property="Color" Value="#66000000" />
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	400	399	405	421	insert	17	0	<BeginStoryboard
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	600	600	622	622	replace	1	1	<Setter Property="Color" Value="{StaticResource H_Color_Primary_White}"/>
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	924	924	946	946	replace	1	1	<Setter Property="ImageSource"
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	930	930	952	953	replace	2	1	<Setter Property="Preset" Value="{FZMaterialPresetAlphaOnly}" />
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	1125	1125	1148	1148	replace	1	1	<Setter Property="ImageSource" Value="/ForzaUI;component/Textures/Anthem/Icons/Lobby/king_icon.png"/>
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	1129	1129	1152	1153	replace	2	1	<Setter Property="Preset" Value="{FZMaterialPresetAlphaOnly}" />
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	1132	1132	1156	1156	replace	1	1	<Setter Property="ImageSource" Value="/ForzaUI;component/Textures/Anthem/Icons/Lobby/Team_Crown.png"/>
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	1180	1180	1204	1204	replace	1	1	<Setter Property="ImageSource" Value="/ForzaUI;component/Textures/Anthem/Icons/Lobby/Player_Car.png"/>
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	1184	1183	1208	1209	insert	2	0	<Setter Property="Preset" Value="{FZMaterialPresetAlphaOnly}" />
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	1262	1262	1288	1288	replace	1	1	<local:FZMaterial x:Name="PartyLeaderIcon" Style="{StaticResource A_Style_FZMaterial_PartyLeaderIcon}" Margin="0,-2,8,0" Preset="{FZMaterial
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	1405	1405	1431	1431	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TeamIcon}" Margin="0" HorizontalAlignment="Center" Preset="{FZMaterialPresetAlph
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	1409	1414	1435	1453	replace	19	6	<Grid x:Name="ZoomWrapper" RenderTransformOrigin="0.5,0.5">
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	1422	1426	1461	1460	delete	0	5	removed: <StrokeHighlightControl x:Name="FocusHighlight"
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	1457	1456	1491	1522	insert	32	0	<BeginStoryboard
+Resources/Anthem/Shared_Leaderboard.xaml	VCCC-DarkMode	stock	1460	1459	1526	1539	insert	14	0	<BeginStoryboard HandoffBehavior="SnapshotAndReplace">
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	8	7	8	25	insert	18	0	<UIStoryboard x:Key="A_StoryBoard_MapPinCard_Shake">
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	56	56	74	74	replace	1	1	<local:MappingConverter x:Key="A_Converter_ExpansionToStandardTextColour" Default="{StaticResource H_Color_Primary_White}">
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	196	196	214	214	replace	1	1	<Setter Property="Color" Value="{StaticResource H_Color_Primary_White}" />
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	202	202	220	220	replace	1	1	<Setter Property="Color" Value="{StaticResource H_Color_Primary_White}" />
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	418	419	436	437	replace	2	2	Default="#66000000">
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	595	595	613	613	replace	1	1	Color="#66000000"/>
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	743	742	761	761	insert	1	0	<Setter Property="Effect" Value="{StaticResource A_DropShadowEffect_MapPinGoldText}" />
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	758	758	777	777	replace	1	1	Color="#66000000">
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	777	777	796	796	replace	1	1	Color="#66000000">
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	842	842	861	861	replace	1	1	<Setter Property="Color" Value="{StaticResource H_Color_Primary_White}"/>
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	860	860	879	879	replace	1	1	<Setter Property="Color" Value="{StaticResource H_Color_Primary_White}"/>
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	895	894	914	915	insert	2	0	<Setter Property="Preset" Value="{FZMaterialPresetAlphaOnly}"/>
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	915	914	936	936	insert	1	0	<Setter Property="Color" Value="#CC000000"/>
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	1013	1013	1035	1035	replace	1	1	Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	1130	1130	1152	1152	replace	1	1	<local:MappingConverterEntry Key="{StaticResource A_Boolean_True}" Value="{StaticResource H_Color_Primary_White}"/>
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	1139	1138	1161	1161	insert	1	0	<Setter Property="Effect" Value="{StaticResource A_DropShadowEffect_MapPinGoldText}" />
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	1149	1148	1172	1172	insert	1	0	<Setter Property="Effect" Value="{StaticResource A_DropShadowEffect_MapPinGoldText}" />
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	1164	1163	1188	1188	insert	1	0	Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	1221	1220	1246	1246	insert	1	0	<Setter Property="Effect" Value="{StaticResource A_DropShadowEffect_MapPinGoldText}" />
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	1249	1249	1275	1275	replace	1	1	<Setter Property="Color" Value="#66000000"/>
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	1458	1458	1484	1484	replace	1	1	Color="#66000000"/>
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	1612	1613	1638	1639	replace	2	2	<local:FZMaterial Preset="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	1639	1639	1665	1665	replace	1	1	Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	1705	1705	1731	1739	replace	9	1	<Grid RenderTransformOrigin="0.5,0.5">
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode	stock	1721	1722	1755	1756	replace	2	2	<local:FZMaterial Preset="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_Base}"
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	864	872	864	863	delete	0	9	removed: <Style x:Key="A_Style_FZTextBlock_SeasonalB_AutoScroll"
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	979	981	970	972	replace	3	3	<FZMaterial Width="44"
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	984	984	975	975	replace	1	1	ImageSource="{Binding SeasonalTheme,Converter={StaticResource A_Converter_SeasonalThemeCategoryToTimerImage}}"/>
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	988	988	979	979	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_SeasonalB}"
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	991	992	982	982	replace	1	2	Color="{StaticResource H_Color_Primary_White}"/>
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	995	1005	985	988	replace	4	11	<local:NetworkCountdownControl
+Resources/Anthem/Shared_Map.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	1008	1013	991	992	replace	2	6	CapHeight="22"/>
+Resources/Anthem/Shared_MultiplayerLobby.xaml	VCCC-DarkMode	stock	22	22	22	23	replace	2	1	<Setter Property="Preset" Value="{FZMaterialPresetAlphaOnly}" />
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode	stock	419	420	419	420	replace	2	2	Color="#CC000000"
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode	stock	423	423	423	423	replace	1	1	Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode	stock	502	501	502	503	insert	2	0	<local:FZMaterial Color="#B3000000" Height="9" VerticalAlignment="Center" Preset="{Roundtangle CornerRadius=4.5}"/>
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode	stock	503	503	505	505	replace	1	1	Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode	stock	543	542	545	546	insert	2	0	<local:FZMaterial Color="#B3000000" Height="9" VerticalAlignment="Center" Preset="{Roundtangle CornerRadius=4.5}"/>
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode	stock	544	544	548	548	replace	1	1	Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode	stock	599	599	603	603	replace	1	1	Color="#FF000000"
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode	stock	603	603	607	607	replace	1	1	Margin="2.5"
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	419	419	419	419	replace	1	1	Color="#F2000000"
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	502	503	502	501	delete	0	2	removed: <!-- vibecheck: white fill (was pink) with a dark outline so it reads on bright backgrounds -->
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	505	505	503	503	replace	1	1	Color="{StaticResource H_Color_Primary_Pink}"
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	545	546	543	542	delete	0	2	removed: <!-- vibecheck: white fill (was pink) with a dark outline so it reads on bright backgrounds -->
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	548	548	544	544	replace	1	1	Color="{StaticResource H_Color_Primary_Pink}"
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	603	603	599	599	replace	1	1	Color="{StaticResource H_Color_Primary_Pink}"
+Resources/Anthem/Shared_OptionsScreens.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	607	607	603	603	replace	1	1	Margin="4.5"
+Resources/Anthem/Shared_TextMenus.xaml	VCCC-DarkMode	stock	433	432	433	438	insert	6	0	<DoubleAnimationUsingKeyFrames Storyboard.TargetName="Background"
+Resources/Anthem/Shared_TextMenus.xaml	VCCC-DarkMode	stock	501	502	507	508	replace	2	2	Preset="{StaticResource H_GlassRoundtangle_2px}"
+Resources/Anthem/Shared_TextMenus.xaml	VCCC-DarkMode	stock	576	576	582	582	replace	1	1	Value="#B3000000" />
+Resources/Anthem/Shared_TextMenus.xaml	VCCC-DarkMode	stock	638	637	644	652	insert	9	0	<UIStoryboard x:Key="A_StoryBoard_TextMenuDefault_Shake">
+Resources/Anthem/Shared_TextMenus.xaml	VCCC-DarkMode	stock	665	666	680	681	replace	2	2	Preset="{StaticResource H_GlassRoundtangle_2px}"
+Resources/Anthem/Shared_TextMenus.xaml	VCCC-DarkMode	stock	724	723	739	742	insert	4	0	<BeginStoryboard
+Resources/Anthem/Shared_TextMenus.xaml	VCCC-DarkMode	stock	733	733	752	752	replace	1	1	Value="#B3000000" />
+Resources/Anthem/Shared_TextMenus.xaml	VCCC-DarkMode	stock	910	910	929	930	replace	2	1	Color="{StaticResource H_Color_Primary_White}"
+Resources/Anthem/Shared_TextMenus.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	508	508	508	508	replace	1	1	Color="#8F000000" />
+Resources/Anthem/Shared_TextMenus.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	556	556	556	556	replace	1	1	Value="#47000000" />
+Resources/Anthem/Shared_TextMenus.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	681	681	681	681	replace	1	1	Color="#8F000000" />
+Resources/Anthem/Shared_TextMenus.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	718	718	718	718	replace	1	1	Value="#8F000000" />
+Resources/Anthem/Shared_TextMenus.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	730	730	730	730	replace	1	1	Value="#8F000000" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	997	996	997	1007	insert	11	0	VCCC-DarkMode-Dim: dark layer over the code-built picture tiles (square, like their picture)
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	1005	1004	1016	1016	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	1006	1006	1018	1018	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	1013	1013	1025	1025	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileTitle_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	1016	1016	1028	1028	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileText_ImageTile_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	1049	1048	1061	1061	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	1062	1062	1075	1075	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	stock	1315	1315	1328	1328	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_FlatPanel_TileRight}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass	stock	997	996	997	1008	insert	12	0	VCCC-DarkMode-Dim: dark layer over the code-built picture tiles (square, like their picture)
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass	stock	1005	1004	1017	1017	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass	stock	1006	1006	1019	1019	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass	stock	1013	1013	1026	1026	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileTitle_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass	stock	1016	1016	1029	1029	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileText_ImageTile_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass	stock	1049	1048	1062	1062	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass	stock	1062	1062	1076	1076	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass	stock	1315	1315	1329	1329	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_FlatPanel_TileRight}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass-Light	stock	997	996	997	1008	insert	12	0	VCCC-DarkMode-Dim: dark layer over the code-built picture tiles (square, like their picture)
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass-Light	stock	1005	1004	1017	1017	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass-Light	stock	1006	1006	1019	1019	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass-Light	stock	1013	1013	1026	1026	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileTitle_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass-Light	stock	1016	1016	1029	1029	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileText_ImageTile_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass-Light	stock	1049	1048	1062	1062	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass-Light	stock	1062	1062	1076	1076	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Glass-Light	stock	1315	1315	1329	1329	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_FlatPanel_TileRight}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	997	996	997	1009	insert	13	0	VCCC-DarkMode-Dim: dark layer over the code-built picture tiles (square, like their picture)
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	1005	1004	1018	1018	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	1006	1006	1020	1020	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	1013	1013	1027	1027	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileTitle_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	1016	1016	1030	1030	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileText_ImageTile_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	1049	1048	1063	1063	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	1062	1062	1077	1077	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	stock	1315	1315	1330	1330	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_FlatPanel_TileRight}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Neon	stock	997	996	997	1008	insert	12	0	VCCC-DarkMode-Dim: dark layer over the code-built picture tiles (square, like their picture)
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Neon	stock	1005	1004	1017	1017	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Neon	stock	1006	1006	1019	1019	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Neon	stock	1013	1013	1026	1026	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileTitle_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Neon	stock	1016	1016	1029	1029	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileText_ImageTile_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Neon	stock	1049	1048	1062	1062	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Neon	stock	1062	1062	1076	1076	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Neon	stock	1315	1315	1329	1329	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_FlatPanel_TileRight}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint	stock	997	996	997	1008	insert	12	0	VCCC-DarkMode-Dim: dark layer over the code-built picture tiles (square, like their picture)
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint	stock	1005	1004	1017	1017	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint	stock	1006	1006	1019	1019	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint	stock	1013	1013	1026	1026	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileTitle_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint	stock	1016	1016	1029	1029	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileText_ImageTile_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint	stock	1049	1048	1062	1062	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint	stock	1062	1062	1076	1076	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint	stock	1315	1315	1329	1329	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_FlatPanel_TileRight}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint60	stock	997	996	997	1008	insert	12	0	VCCC-DarkMode-Dim: dark layer over the code-built picture tiles (square, like their picture)
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint60	stock	1005	1004	1017	1017	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint60	stock	1006	1006	1019	1019	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint60	stock	1013	1013	1026	1026	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileTitle_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint60	stock	1016	1016	1029	1029	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileText_ImageTile_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint60	stock	1049	1048	1062	1062	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint60	stock	1062	1062	1076	1076	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint60	stock	1315	1315	1329	1329	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_FlatPanel_TileRight}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint75	stock	997	996	997	1008	insert	12	0	VCCC-DarkMode-Dim: dark layer over the code-built picture tiles (square, like their picture)
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint75	stock	1005	1004	1017	1017	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint75	stock	1006	1006	1019	1019	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint75	stock	1013	1013	1026	1026	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileTitle_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint75	stock	1016	1016	1029	1029	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileText_ImageTile_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint75	stock	1049	1048	1062	1062	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint75	stock	1062	1062	1076	1076	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint75	stock	1315	1315	1329	1329	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_FlatPanel_TileRight}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint85	stock	997	996	997	1008	insert	12	0	VCCC-DarkMode-Dim: dark layer over the code-built picture tiles (square, like their picture)
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint85	stock	1005	1004	1017	1017	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint85	stock	1006	1006	1019	1019	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint85	stock	1013	1013	1026	1026	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileTitle_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint85	stock	1016	1016	1029	1029	replace	1	1	<local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_TileText_ImageTile_Alternate}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint85	stock	1049	1048	1062	1062	insert	1	0	<local:FZMaterial Style="{StaticResource VCCC_Style_TiledDim}" />
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint85	stock	1062	1062	1076	1076	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_TileBackground_NoAlternate}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Resources/Anthem/Shared_TiledMenus.xaml	VCCC-DarkMode-Tint85	stock	1315	1315	1329	1329	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_FlatPanel_TileRight}" Color="{StaticResource A_Color_Tile_TintedPanel}"
+Scenes/Anthem/A_CarFilter.xaml	VCCC-DarkMode	stock	177	176	177	187	insert	11	0	x:Key="A_Style_FZMaterial_FlatPanel_HeaderPill_CarFilter_Glass"
+Scenes/Anthem/A_CarFilter.xaml	VCCC-DarkMode	stock	195	195	206	206	replace	1	1	<FZMaterial Style="{StaticResource A_Style_FZMaterial_FlatPanel_HeaderPill_CarFilter_Glass}"/>
+Scenes/Anthem/A_CarFilter.xaml	VCCC-DarkMode	stock	277	277	288	288	replace	1	1	Value="{StaticResource H_Color_Primary_White}" />
+Scenes/Anthem/A_CarFilter.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	50	52	50	49	delete	0	3	removed: <MappingConverterEntry
+Scenes/Anthem/A_CarSelect.xaml	VCCC-DarkMode	stock	686	685	686	688	insert	3	0	VCCC rows: narrower make tabs
+Scenes/Anthem/A_CarSelect.xaml	VCCC-DarkMode	stock	698	698	701	703	replace	3	1	ItemWidth="305"
+Scenes/Anthem/A_CarSelect.xaml	VCCC-DarkMode	stock	707	707	712	798	replace	87	1	VCCC rows: stock tile, scaled 0.92
+Scenes/Anthem/A_CarSelect.xaml	VCCC-DarkMode	stock	711	710	802	802	insert	1	0	Margin="-40,0,0,0"
+Scenes/Anthem/A_CarSelect.xaml	VCCC-DarkMode	stock	1153	1152	1245	1285	insert	41	0	VCCC menu logo (tools\make_menu_logos.py)
+Scenes/Anthem/A_CarSelect.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	686	688	686	685	delete	0	3	removed: <FZButtonsSelector.ItemsPanel> <!-- VCCC rows: narrower make tabs -->
+Scenes/Anthem/A_CarSelect.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	701	703	698	698	replace	1	3	ItemTemplate="{StaticResource A_DataTemplate_CarSelectCarouselItem}"
+Scenes/Anthem/A_CarSelect.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	713	717	708	707	delete	0	5	removed: <local:WrapListBox.ItemTemplate><DataTemplate> <!-- VCCC rows: stock tile, scaled 0.92 -->
+Scenes/Anthem/A_CarSelect.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	1245	1285	1235	1234	delete	0	41	removed: <!-- VCCC menu logo (tools\make_menu_logos.py) -->
+Scenes/Anthem/A_GarageDisplayCars.xaml	VCCC-DarkMode	stock	11	11	11	93	replace	83	1	<Page.Resources>
+Scenes/Anthem/A_GarageDisplayCars.xaml	VCCC-DarkMode	stock	41	40	123	123	insert	1	0	ItemContainerStyle="{StaticResource A_Style_ContentControl_GarageDisplayCars_ContainerStyle}"
+Scenes/Anthem/A_LiveryLayerSelect.xaml	VCCC-DarkMode	stock	76	75	76	77	insert	2	0	<Setter Property="Color" Value="#66000000" />
+Scenes/Anthem/A_LiveryLayerSelect.xaml	VCCC-DarkMode	stock	157	157	159	159	replace	1	1	<local:FZMaterial
+Scenes/Anthem/A_LiveryLayerSelect.xaml	VCCC-DarkMode	stock	159	160	161	163	replace	3	2	Preset="{FZMaterialPresetAlphaOnly}"
+Scenes/Anthem/A_LiveryLayerSelect.xaml	VCCC-DarkMode	stock	281	281	284	284	replace	1	1	Value="{StaticResource H_Color_Primary_White}" />
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	37	37	37	37	replace	1	1	<DynamicDataItem
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	39	38	39	42	insert	4	0	DataType="Style"
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	70	70	74	74	replace	1	1	<DynamicDataItem
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	74	73	78	145	insert	68	0	<DynamicDataItem
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	226	226	298	298	replace	1	1	Value="{StaticResource H_Color_Primary_White}" />
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	237	237	309	309	replace	1	1	Value="{StaticResource H_Color_Primary_White}" />
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	241	240	313	319	insert	7	0	<Style x:Key="A_Style_FZMaterial_CarSelectCarouselItem_ItemTitleBackground_Glass"
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	243	242	322	323	insert	2	0	<local:FZMaterial Color="{StaticResource H_Color_Glass_Purple_40pc}"
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	245	245	326	326	replace	1	1	<FZMaterial
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	250	251	331	331	replace	1	2	<local:FZMaterial Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_ItemTitleBackground_Glass}"
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	253	253	333	333	replace	1	1	Preset="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_Top_8px}, BlurAmount=Medium}"/>
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	290	290	370	371	replace	2	1	Preset="{FZMaterialPresetAlphaOnly}"
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	337	336	418	437	insert	20	0	VCCC rows: scaled tiles for the page states
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	349	349	450	450	replace	1	1	Value="{StaticResource VCCC_Scaled_A_DataTemplate_Carousel_LockableCarItem_Livery}"/>
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	360	360	461	461	replace	1	1	Value="{StaticResource VCCC_Scaled_A_DataTemplate_Carousel_LockableCarItem_Livery}"/>
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	373	373	474	474	replace	1	1	Value="{StaticResource VCCC_Scaled_A_DataTemplate_Carousel_GroupCatalogVinylItem}" />
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	390	390	491	491	replace	1	1	Value="{StaticResource VCCC_Scaled_A_DataTemplate_Carousel_VinylItem}" />
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	413	413	514	514	replace	1	1	<StackPanel Margin="15,0,0,30">
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	429	429	530	530	replace	1	1	ItemContainerStyle="{StaticResource A_Style_FullScreenCarousel_ContainerStyle}" ItemWidth="164" ItemHeight="164" Height="820"
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	432	432	533	539	replace	7	1	VCCC rows: stock tile, scaled 0.494
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	434	434	541	541	replace	1	1	<ContentControl Template="{StaticResource A_ControlTemplate_UserContent_SidePanel}"
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode	stock	437	436	544	544	insert	1	0	Margin="-40,0,0,0"
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	347	347	347	346	delete	0	1	removed: Visibility="{Binding IsOnDisc, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	418	437	417	416	delete	0	20	removed: <!-- VCCC rows: scaled tiles for the page states -->
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	450	450	429	429	replace	1	1	Value="{StaticResource A_DataTemplate_Carousel_LockableCarItem_Livery}"/>
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	461	461	440	440	replace	1	1	Value="{StaticResource A_DataTemplate_Carousel_LockableCarItem_Livery}"/>
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	474	474	453	453	replace	1	1	Value="{StaticResource A_DataTemplate_Carousel_GroupCatalogVinylItem}" />
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	491	491	470	470	replace	1	1	Value="{StaticResource A_DataTemplate_Carousel_VinylItem}" />
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	530	530	509	510	replace	2	1	ItemContainerStyle="{StaticResource A_Style_FullScreenCarousel_ContainerStyle}"
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	533	539	513	513	replace	1	7	Margin="-13,0,0,0"/>
+Scenes/Anthem/A_LoadSaveLivery.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	547	547	521	520	delete	0	1	removed: Visibility="{Binding IsOnDisc, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"
+Scenes/Anthem/A_LoadSavePhoto.xaml	VCCC-DarkMode	stock	137	137	137	138	replace	2	1	ItemWidth="221"
+Scenes/Anthem/A_LoadSavePhoto.xaml	VCCC-DarkMode	stock	141	141	142	148	replace	7	1	VCCC rows: stock tile, scaled 0.666
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode	stock	1006	1006	1006	1006	replace	1	1	Style="{StaticResource H_Style_ImageTile_Glass}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode	stock	1086	1086	1086	1086	replace	1	1	Style="{StaticResource H_Style_ImageTile_Glass}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode	stock	1336	1336	1336	1336	replace	1	1	Style="{StaticResource H_Style_ImageTile_Glass}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode	stock	1352	1351	1352	1392	insert	41	0	VCCC menu logo (tools\make_menu_logos.py)
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	VCCC-DarkMode	101	100	101	101	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	VCCC-DarkMode	208	207	209	209	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	VCCC-DarkMode	258	258	260	260	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	VCCC-DarkMode	261	261	263	263	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	VCCC-DarkMode	281	280	283	283	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	VCCC-DarkMode	283	283	286	286	replace	1	1	<FZTextBlock Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}" DockPanel.Dock="Top"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	VCCC-DarkMode	299	299	302	302	replace	1	1	<FZTextBlock Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}" VerticalAlignment="Center"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	VCCC-DarkMode	326	327	329	332	replace	4	2	<Grid>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	VCCC-DarkMode	331	331	336	336	replace	1	1	Style="{StaticResource H_Style_SingleLineTextTile_HeadingText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	VCCC-DarkMode	337	337	342	342	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Dim/VCCC-DarkMode-Silver	VCCC-DarkMode	341	341	346	346	replace	1	1	</Grid>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	101	100	101	101	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	208	207	209	209	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	258	258	260	260	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	261	261	263	263	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	281	280	283	283	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	283	283	286	286	replace	1	1	<FZTextBlock Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}" DockPanel.Dock="Top"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	299	299	302	302	replace	1	1	<FZTextBlock Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}" VerticalAlignment="Center"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	326	327	329	332	replace	4	2	<Grid>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	331	331	336	336	replace	1	1	Style="{StaticResource H_Style_SingleLineTextTile_HeadingText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	337	337	342	342	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	341	341	346	346	replace	1	1	</Grid>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass	VCCC-DarkMode	383	383	388	393	replace	6	1	VCCC-DarkMode-Glass: own backdrop, the paused world sharp under a dark tint; tiles blur this. The game's own backdrop stays underneath, invi
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	101	100	101	101	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	208	207	209	209	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	258	258	260	260	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	261	261	263	263	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	281	280	283	283	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	283	283	286	286	replace	1	1	<FZTextBlock Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}" DockPanel.Dock="Top"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	299	299	302	302	replace	1	1	<FZTextBlock Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}" VerticalAlignment="Center"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	326	327	329	332	replace	4	2	<Grid>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	331	331	336	336	replace	1	1	Style="{StaticResource H_Style_SingleLineTextTile_HeadingText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	337	337	342	342	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	341	341	346	346	replace	1	1	</Grid>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Glass-Light	VCCC-DarkMode	383	383	388	392	replace	5	1	VCCC-DarkMode-Glass: own backdrop, the paused world sharp under a dark tint; tiles blur this (was: Control Style="{StaticResource A_Style_Co
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	78	100	78	103	replace	26	23	VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile)
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	207	207	210	213	replace	4	1	VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile)
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	258	258	264	264	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	261	261	267	267	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	279	280	285	289	replace	5	2	VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile)
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	283	283	292	292	replace	1	1	<FZTextBlock Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}" DockPanel.Dock="Top"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	299	299	308	308	replace	1	1	<FZTextBlock Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}" VerticalAlignment="Center"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	326	327	335	340	replace	6	2	VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile)
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	331	331	344	344	replace	1	1	Style="{StaticResource H_Style_SingleLineTextTile_HeadingText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	337	337	350	350	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	341	341	354	354	replace	1	1	</Grid>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-GlassArt/VCCC-DarkMode-GlassArt-Chase	VCCC-DarkMode	383	383	396	401	replace	6	1	VCCC-DarkMode-Glass: own backdrop, the paused world sharp under a dark tint; tiles blur this. The game's own backdrop stays underneath, invi
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	82	82	82	82	replace	1	1	<Setter Property="Preset" Value="{Roundtangle CornerRadius=8, Saturation=0}"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	100	100	100	100	replace	1	1	Preset="{Roundtangle CornerRadius=8, Saturation=0}"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	209	209	209	209	replace	1	1	<FZMaterial Height="200" Width="200" VerticalAlignment="Top" Margin="0,35" Preset="{Roundtangle CornerRadius=100, Saturation=0}">
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	295	294	295	295	insert	1	0	<FZTextBlock Style="{StaticResource H_Style_ImageTile_DescriptionText}" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	299	299	300	299	delete	0	1	removed: <FZTextBlock Style="{StaticResource H_Style_ImageTile_DescriptionText}" VerticalAlignment="Center"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	1268	1269	1268	1268	replace	1	2	Command="{Binding HornCommand, RelativeSource={RelativeSource AncestorType=Page}}">
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	1352	1392	1351	1350	delete	0	41	removed: <!-- VCCC menu logo (tools\make_menu_logos.py) -->
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Neon/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	101	100	101	101	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Neon/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	208	207	209	209	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Neon/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	258	258	260	260	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Neon/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	261	261	263	263	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Neon/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	281	280	283	283	insert	1	0	<FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Neon/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	283	283	286	286	replace	1	1	<FZTextBlock Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}" DockPanel.Dock="Top"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Neon/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	299	299	302	302	replace	1	1	<FZTextBlock Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}" VerticalAlignment="Center"/>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Neon/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	326	327	329	332	replace	4	2	<Grid>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Neon/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	331	331	336	336	replace	1	1	Style="{StaticResource H_Style_SingleLineTextTile_HeadingText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Neon/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	337	337	342	342	replace	1	1	Style="{StaticResource VCCC_Style_ImageTile_DescriptionText_White}"
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Neon/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	341	341	346	346	replace	1	1	</Grid>
+Scenes/Anthem/A_PauseMenu.xaml	VCCC-DarkMode-Neon/VCCC-DarkMode-Tint/VCCC-DarkMode-Tint60/VCCC-DarkMode-Tint75/VCCC-DarkMode-Tint85	VCCC-DarkMode	383	383	388	392	replace	5	1	VCCC-DarkMode-Glass: own backdrop, the paused world sharp under a dark tint; tiles blur this (was: Control Style="{StaticResource A_Style_Co
+Scenes/Anthem/A_PhotoAnalysis.xaml	VCCC-DarkMode	stock	17	17	17	17	replace	1	1	<Color x:Key="A_Color_Background">#CC000000</Color>
+Scenes/Anthem/A_PhotoAnalysis.xaml	VCCC-DarkMode	stock	505	505	505	506	replace	2	1	Opacity="1"
+Scenes/Anthem/A_PhotoMode.xaml	VCCC-DarkMode	stock	131	130	131	133	insert	3	0	<Grid.RenderTransform>
+Scenes/Anthem/A_PhotoMode.xaml	VCCC-DarkMode	stock	161	160	164	182	insert	19	0	<Trigger.EnterActions>
+Scenes/Anthem/A_PhotoMode.xaml	VCCC-DarkMode	stock	409	409	431	431	replace	1	1	<DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+Scenes/Anthem/A_PopupCarAction.xaml	VCCC-DarkMode	stock	103	102	103	114	insert	12	0	<UIStoryboard x:Key="A_StoryBoard_MessageBoxItem_Shake">
+Scenes/Anthem/A_PopupCarAction.xaml	VCCC-DarkMode	stock	127	128	139	140	replace	2	2	Preset="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_All_2px}, BlurAmount=Medium}"
+Scenes/Anthem/A_PopupCarAction.xaml	VCCC-DarkMode	stock	188	187	200	203	insert	4	0	<BeginStoryboard
+Scenes/Anthem/A_PopupCarAction.xaml	VCCC-DarkMode	stock	197	197	213	213	replace	1	1	Value="#B3000000" />
+Scenes/Anthem/A_RecommendedDesigns.xaml	VCCC-DarkMode	stock	78	78	78	78	replace	1	1	Value="{StaticResource H_Color_Primary_White}" />
+Scenes/Anthem/A_RecommendedDesigns.xaml	VCCC-DarkMode	stock	107	107	107	107	replace	1	1	Value="{StaticResource H_Color_Primary_White}" />
+Scenes/Anthem/A_RecommendedDesigns.xaml	VCCC-DarkMode	stock	147	146	147	148	insert	2	0	<local:FZMaterial Color="{StaticResource H_Color_Glass_Purple_40pc}"
+Scenes/Anthem/A_RecommendedDesigns.xaml	VCCC-DarkMode	stock	203	203	205	206	replace	2	1	Preset="{FZMaterialPresetAlphaOnly}"
+Scenes/Anthem/A_RecommendedDesigns.xaml	VCCC-DarkMode	stock	222	222	225	226	replace	2	1	Preset="{FZMaterialPresetAlphaOnly}"
+Scenes/Anthem/A_RecommendedDesigns.xaml	VCCC-DarkMode	stock	291	292	295	371	replace	77	2	x:Name="PART_ItemList">
+Scenes/Anthem/A_RecommendedDesigns.xaml	VCCC-DarkMode	stock	295	294	374	374	insert	1	0	Margin="-40,0,0,0"
+Scenes/Anthem/A_RecommendedDesigns.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	138	138	138	138	replace	1	1	<Condition Binding="{Binding IsManufacturingColorOption}" Value="False" />
+Scenes/Anthem/A_TuningOptions.xaml	VCCC-DarkMode	stock	479	479	479	479	replace	1	1	<local:FZMaterial Color="#CC000000" Preset="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_All_2px}, BlurAmou
+Scenes/Anthem/A_TuningOptions.xaml	VCCC-DarkMode	stock	485	484	485	485	insert	1	0	Color="{StaticResource H_Color_Primary_White}"
+Scenes/Anthem/A_TuningOptions.xaml	VCCC-DarkMode	stock	490	490	491	492	replace	2	1	Color="{StaticResource H_Color_Primary_White}"
+Scenes/Anthem/A_TuningOptions.xaml	VCCC-DarkMode	stock	494	494	496	497	replace	2	1	Color="{StaticResource H_Color_Primary_White}"
+Scenes/Anthem/A_TuningOptions.xaml	VCCC-DarkMode	stock	499	498	502	502	insert	1	0	Color="{StaticResource H_Color_Primary_White}"
+Scenes/Anthem/A_TuningOptions.xaml	VCCC-DarkMode	stock	988	987	992	1032	insert	41	0	VCCC menu logo (tools\make_menu_logos.py)
+Scenes/Anthem/A_TuningOptions.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	992	1032	992	991	delete	0	41	removed: <!-- VCCC menu logo (tools\make_menu_logos.py) -->
+Scenes/Anthem/A_UserContentShowroom.xaml	VCCC-DarkMode	stock	32	31	32	42	insert	11	0	<Style x:Key="A_Style_ShowroomTile_Background_Glass"
+Scenes/Anthem/A_UserContentShowroom.xaml	VCCC-DarkMode	stock	35	34	46	51	insert	6	0	<Setter
+Scenes/Anthem/A_UserContentShowroom.xaml	VCCC-DarkMode	stock	56	56	73	73	replace	1	1	<Setter Property="Color" Value="{StaticResource H_Color_Primary_White}"/>
+Scenes/Anthem/A_UserContentShowroom.xaml	VCCC-DarkMode	stock	76	76	93	93	replace	1	1	<Setter Property="Color" Value="{StaticResource H_Color_Primary_White}" />
+Scenes/Anthem/A_UserContentShowroom.xaml	VCCC-DarkMode	stock	92	91	109	110	insert	2	0	<Setter Property="Preset" Value="{FZMaterialPresetAlphaOnly}" />
+Scenes/Anthem/A_UserContentShowroom.xaml	VCCC-DarkMode	stock	111	111	130	130	replace	1	1	<Setter Property="Color" Value="{StaticResource H_Color_Primary_White}" />
+Scenes/Anthem/A_UserContentShowroom.xaml	VCCC-DarkMode	stock	150	150	169	170	replace	2	1	Preset="{FZMaterialPresetAlphaOnly}"
+Scenes/Anthem/A_UserContentShowroom.xaml	VCCC-DarkMode	stock	206	206	226	226	replace	1	1	<local:FZMaterial Style="{StaticResource A_Style_ShowroomTile_Background_Glass}"/>
+Scenes/Anthem/A_UserContentShowroom.xaml	VCCC-DarkMode	stock	526	525	546	586	insert	41	0	VCCC menu logo (tools\make_menu_logos.py)
+Scenes/Anthem/A_UserContentShowroom.xaml	VCCC-DarkMode-Mono	VCCC-DarkMode	546	586	546	545	delete	0	41	removed: <!-- VCCC menu logo (tools\make_menu_logos.py) -->

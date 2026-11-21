@@ -1,0 +1,556 @@
+sheet	grid	cell_x	cell_y	px_lowres	position	file	line	group	symbolizer	type	sort_order	via	switch_pairing	in_range	content_lowres
+EliminatorMapIconSheet	atlas_1x1	28	0	896,0 32x32	pos_star_grey	MapIncludeMainGenericTags.xml	328	challenge_star_middle		icon	375	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_1x1	28	0	896,0 32x32	pos_star_grey	MapIncludeMainGenericTags.xml	384	challenge_star_left		icon	375	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_1x1	28	0	896,0 32x32	pos_star_grey	MapIncludeMainGenericTags.xml	440	challenge_star_right		icon	375	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeHUDAnchoredItems.xml	3	vehicle_player_remote		icon	180	AtlasPos	False	True	rgb 243,243,243 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeHUDAnchoredItems.xml	41	job_destination		icon	180	AtlasPos	False	True	rgb 243,243,243 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeHUDAnchoredItems.xml	60	trailblazer_end_gate		icon	180	AtlasPos	False	True	rgb 243,243,243 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeHUDAnchoredItems.xml	142	vehicle_player_out_of_universe		icon	180	AtlasPos	False	True	rgb 243,243,243 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	404		symbolizertrailblazerend_offscreenarrow	icon	859	AtlasPos	False	True	rgb 243,243,243 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	859	trailblazer_end		icon		AtlasPos	False	True	rgb 243,243,243 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	869	trailblazer_end_seasonal		icon		AtlasPos	False	True	rgb 243,243,243 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	880	trailblazer_end_stuntparty		icon		AtlasPos	False	True	rgb 243,243,243 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	1216	stunt_party_common	offscreen_arrow	icon	859	AtlasPos	False	True	rgb 243,243,243 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	1345	horizon_chase_common	offscreen_arrow	icon	859	AtlasPos	False	True	rgb 243,243,243 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainVehicles.xml	138	vehicle_player_local	offscreen_arrow	icon	859	AtlasPos	False	True	rgb 243,243,243 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	29	0	928,0 32x32	pos_star_gold	MapIncludeMainGenericTags.xml	328	challenge_star_middle		icon	375	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_1x1	29	0	928,0 32x32	pos_star_gold	MapIncludeMainGenericTags.xml	384	challenge_star_left		icon	375	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_1x1	29	0	928,0 32x32	pos_star_gold	MapIncludeMainGenericTags.xml	440	challenge_star_right		icon	375	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_1x1	29	1	928,32 32x32	pos_location_arrow	MapIncludeMainGenericTags.xml	70		symbolizerarrow	icon	349	AtlasPos	False	True	rgb 242,242,242 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	29	1	928,32 32x32	pos_location_arrow	MapIncludeMainGenericTags.xml	180	position_arrow		icon		AtlasPos	False	True	rgb 242,242,242 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	29	1	928,32 32x32	pos_location_arrow	MapIncludeMainGenericTags.xml	218			icon		AtlasPos	False	True	rgb 242,242,242 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	29	1	928,32 32x32	pos_location_arrow	MapIncludeMainGenericTags.xml	222			icon		AtlasPos	False	True	rgb 242,242,242 cov 0.15
+EliminatorMapIconSheet	atlas_1x1	29	1	928,32 32x32	pos_location_arrow	MapIncludeMainGenericTags.xml	230			icon		AtlasPos	False	True	rgb 242,242,242 cov 0.15
+EliminatorMapIconSheet	atlas_2x2	4	0	256,0 64x64	pos_local_player_drone	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	empty
+EliminatorMapIconSheet	atlas_2x2	4	0	256,0 64x64	pos_local_player_drone	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	empty
+EliminatorMapIconSheet	atlas_2x2	4	0	256,0 64x64	pos_local_player_drone	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	empty
+EliminatorMapIconSheet	atlas_2x2	5	1	320,64 64x64	pos_remote_eliminator_h2h_opponent	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	empty
+EliminatorMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_base	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 121,158,201 cov 0.42
+EliminatorMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_great	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 121,158,201 cov 0.42
+EliminatorMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_awesome	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 121,158,201 cov 0.42
+EliminatorMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_ultimate	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 121,158,201 cov 0.42
+EliminatorMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_base	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 121,158,201 cov 0.42
+EliminatorMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_great	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 121,158,201 cov 0.42
+EliminatorMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_awesome	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 121,158,201 cov 0.42
+EliminatorMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_ultimate	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 121,158,201 cov 0.42
+EliminatorMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_base	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 121,158,201 cov 0.42
+EliminatorMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_great	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 121,158,201 cov 0.42
+EliminatorMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_awesome	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 121,158,201 cov 0.42
+EliminatorMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_ultimate	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 121,158,201 cov 0.42
+EliminatorMapIconSheet	atlas_2x2	14	1	896,64 64x64	pos_clock_face	MapIncludeMainAmbientGameplay.xml	983	ambient_gameplay_season_clock	clock_face	icon		AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_2x2	14	1	896,64 64x64	pos_clock_face	MapIncludeMainAmbientGameplay.xml	1019	ambient_gameplay_dangersign_season_clock	clock_face	icon		AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	empty
+EliminatorMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeMainCommon.xml	133	track_expedition		icon	166	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	empty
+EliminatorMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	empty
+EliminatorMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeRoutes.xml	64	route		icon	166	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeRoutes.xml	94	group_route		icon	164	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeRoutes.xml	125	stunt_party_route		icon	162	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeMainCommon.xml	84	hotspot		icon	170	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+EliminatorMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeMainCommon.xml	143	track_expedition		icon	167	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+EliminatorMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeRoutes.xml	74	route		icon	167	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+EliminatorMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeRoutes.xml	104	group_route		icon	165	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+EliminatorMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeRoutes.xml	135	stunt_party_route		icon	163	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+EliminatorMapIconSheet	atlas_2x2	14	5	896,320 64x64	pos_road_highlight_caps	MapIncludeMainAmbientGameplay.xml	247	ambient_challenge_road_highlight		icon	130	AtlasPos	False	True	rgb 247,247,247 cov 0.20
+EliminatorMapIconSheet	atlas_2x2	14	5	896,320 64x64	pos_road_highlight_caps	MapIncludeMainAmbientGameplay.xml	259	ambient_challenge_road_highlight		icon	131	AtlasPos	False	True	rgb 247,247,247 cov 0.20
+EliminatorMapIconSheet	atlas_2x2	15	0	960,0 64x64	pos_drivatar	MapIncludeHudVehicles.xml	384	vehicle_festival_ai_local		icon	180	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_2x2	15	0	960,0 64x64	pos_drivatar	MapIncludeMainVehicles.xml	249	vehicle_festival_ai_local		icon	180	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_2x2	15	0	960,0 64x64	pos_drivatar	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	empty
+EliminatorMapIconSheet	atlas_2x2	15	0	960,0 64x64	pos_drivatar	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	empty
+EliminatorMapIconSheet	atlas_2x2	15	1	960,64 64x64	pos_clock_hand	MapIncludeMainAmbientGameplay.xml	989	ambient_gameplay_season_clock	clock_hand	icon		AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_2x2	15	1	960,64 64x64	pos_clock_hand	MapIncludeMainAmbientGameplay.xml	1025	ambient_gameplay_dangersign_season_clock	clock_hand	icon		AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_hide_seek_pinged_hider	MapIncludeHUDAnchoredItems.xml	97	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_player_friend	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	empty
+EliminatorMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_hide_seek_pinged_hider	MapIncludeHudVehicles.xml	488	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_hide_seek_pinged_hider	MapIncludeMainVehicles.xml	278	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_player_friend	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	empty
+EliminatorMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_player_friend	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	empty
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_hide_seek_seeker_broken	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_friendandconvoy	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_base_eliminator	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_great_eliminator	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_awesome_eliminator	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_ultimate_eliminator	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_hide_seek_seeker_broken	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_base_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_great_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_awesome_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_ultimate_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_friendandconvoy	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_hide_seek_seeker_broken	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_base_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_great_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_awesome_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_ultimate_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_friendandconvoy	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 67,84,1 cov 0.58
+EliminatorMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 253,111,189 cov 0.56
+EliminatorMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_hide_seek_seeker	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 253,111,189 cov 0.56
+EliminatorMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 253,111,189 cov 0.56
+EliminatorMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeHudVehicles.xml	563	vehicle_showcase_player		icon	180	AtlasPos	False	True	rgb 253,111,189 cov 0.56
+EliminatorMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_hide_seek_seeker	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 253,111,189 cov 0.56
+EliminatorMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 253,111,189 cov 0.56
+EliminatorMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_hide_seek_seeker	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 253,111,189 cov 0.56
+EliminatorMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 253,111,189 cov 0.56
+EliminatorMapIconSheet	atlas_2x2	15	5	960,320 64x64	pos_remote_eliminator_h2h	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 190,96,152 cov 0.39
+EliminatorMapIconSheet	atlas_4x2	6	0	768,0 128x64	pos_tick_laurel	MapIncludeMainGenericTags.xml	496	golden_completion_tick_laurel		icon	351	AtlasPos	False	True	rgb 253,253,253 cov 0.20
+EliminatorMapIconSheet	atlas_4x2	6	1	768,64 128x64	pos_stars_laurel	MapIncludeMainGenericTags.xml	566	stars_laurel		icon	355	AtlasPos	False	True	rgb 253,253,253 cov 0.31
+EliminatorMapIconSheet	atlas_4x2	6	2	768,128 128x64	pos_tick_gold	MapIncludeMainGenericTags.xml	538	golden_completion_tick		icon	351	AtlasPos	False	True	rgb 56,100,167 cov 0.16
+EliminatorMapIconSheet	atlas_4x4	0	0	0,0 128x128	pos_prstunt_speedcamera	MapIncludeMainAmbientGameplay.xml	510	speedtrap		icon		AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	0	1	0,128 128x128	pos_prstunt_trailblazer_start	MapIncludeMainAmbientGameplay.xml	800	trailblazer_start		icon		AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	53		symbolizershadow	icon		AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	235	above_arrow_shadow		icon	348	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	241	above_arrow_shadow		icon	199	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	286			icon	348	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	294			icon	199	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	303			icon	199	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	310	above_arrow_shadow_flipped		icon	348	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	317	above_arrow_shadow_flipped		icon	199	AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	1	0	128,0 128x128	pos_prstunt_dangersign	MapIncludeMainAmbientGameplay.xml	456	dangersign		icon		AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	1	1	128,128 128x128	pos_prstunt_trailblazer_end	MapIncludeMainAmbientGameplay.xml	854	trailblazer_end		icon		AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	2	0	256,0 128x128	pos_prstunt_driftzone	MapIncludeMainAmbientGameplay.xml	746	driftzone		icon		AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	3	0	384,0 128x128	pos_prstunt_speedzone	MapIncludeMainAmbientGameplay.xml	564	speedzone		icon		AtlasPos	False	True	empty
+EliminatorMapIconSheet	atlas_4x4	3	1	384,128 128x128	pos_cursor	MapIncludeMainCommon.xml	95	cursor		icon	1000	AtlasPos	False	True	rgb 155,147,176 cov 0.18
+EliminatorMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	415		symbolizertrailblazerend_main_pulse	icon	350	AtlasPos	False	True	rgb 129,129,129 cov 0.00
+EliminatorMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	860	trailblazer_end		icon		AtlasPos	False	True	rgb 129,129,129 cov 0.00
+EliminatorMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	870	trailblazer_end_seasonal		icon		AtlasPos	False	True	rgb 129,129,129 cov 0.00
+EliminatorMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	881	trailblazer_end_stuntparty		icon		AtlasPos	False	True	rgb 129,129,129 cov 0.00
+EliminatorMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	1228	stunt_party_common	radar_ping	icon	100	AtlasPos	False	True	rgb 129,129,129 cov 0.00
+EliminatorMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	1357	horizon_chase_common	radar_ping	icon	100	AtlasPos	False	True	rgb 129,129,129 cov 0.00
+EliminatorMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainVehicles.xml	160	vehicle_player_local	main_pulse	icon	350	AtlasPos	False	True	rgb 129,129,129 cov 0.00
+EliminatorMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeHudVehicles.xml	372	copter		icon	610	AtlasPos	False	True	rgb 199,236,248 cov 0.07
+EliminatorMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 199,236,248 cov 0.07
+EliminatorMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeMainVehicles.xml	174	copter		icon	610	AtlasPos	False	True	rgb 199,236,248 cov 0.07
+EliminatorMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 199,236,248 cov 0.07
+EliminatorMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 199,236,248 cov 0.07
+EliminatorMapIconSheet	atlas_4x4	5	0	640,0 128x128	pos_local_player	MapIncludeHudVehicles.xml	273	vehicle_player_local_plain	main_foreground	icon	600	AtlasPos	False	True	rgb 137,129,156 cov 0.12
+EliminatorMapIconSheet	atlas_4x4	5	0	640,0 128x128	pos_local_player	MapIncludeMainVehicles.xml	148	vehicle_player_local	main_foreground	icon	860	AtlasPos	False	True	rgb 137,129,156 cov 0.12
+EliminatorMapIconSheet	atlas_4x4	5	1	640,128 128x128	pos_remote_eliminator_h2h_opponent	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 129,224,253 cov 0.28
+EliminatorMapIconSheet	atlas_4x4	5	1	640,128 128x128	pos_beautyspot_notfound	MapIncludeMainAmbientGameplay.xml	1047	beauty_spot_discovered		icon	700	AtlasPos	False	True	rgb 129,224,253 cov 0.28
+EliminatorMapIconSheet	atlas_4x4	5	2	640,256 128x128	pos_flash	MapIncludeHudVehicles.xml	438	vehicle_player_remote_plain		icon	182	AtlasPos	False	True	rgb 160,160,160 cov 0.07
+EliminatorMapIconSheet	atlas_4x4	6	1	768,128 128x128	pos_remote_hide_seek_target	MapIncludeHUDAnchoredItems.xml	121	hide_seek_target_destination		icon	181	AtlasPos	False	True	rgb 52,96,165 cov 0.16
+EliminatorMapIconSheet	atlas_4x4	6	1	768,128 128x128	pos_beautyspot_found	MapIncludeMainAmbientGameplay.xml	1069	beauty_spot_activated		icon	700	AtlasPos	False	True	rgb 52,96,165 cov 0.16
+EliminatorMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_base	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_great	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_awesome	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_ultimate	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_base	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_great	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_awesome	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_ultimate	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	14	3		pos_remote_player_convoy	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	14	3		pos_remote_player_convoy	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	14	3		pos_remote_player_convoy	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	0		pos_drivatar	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	0		pos_drivatar	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	2		pos_remote_player_friend	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	2		pos_remote_hide_seek_pinged_hider	MapIncludeHudVehicles.xml	488	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	2		pos_remote_hide_seek_pinged_hider	MapIncludeMainVehicles.xml	278	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	2		pos_remote_player_friend	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	2		pos_remote_player_friend	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_hide_seek_seeker_broken	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_player_friendandconvoy	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_hide_seek_seeker_broken	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_base_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_great_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_awesome_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_ultimate_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_player_friendandconvoy	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_hide_seek_seeker_broken	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_base_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_great_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_awesome_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_ultimate_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	3		pos_remote_player_friendandconvoy	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	4		pos_remote_player_default	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	4		pos_remote_hide_seek_seeker	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	4		pos_remote_hide_seek_seeker	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	4		pos_remote_player_default	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	4		pos_remote_hide_seek_seeker	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	4		pos_remote_player_default	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+EliminatorMapIconSheet	atlas_4x4	15	5		pos_remote_eliminator_h2h	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_1x1	28	0	896,0 32x32	pos_star_grey	MapIncludeMainGenericTags.xml	328	challenge_star_middle		icon	375	AtlasPos	False	True	rgb 78,64,26 cov 0.41
+ForteMapIconSheet	atlas_1x1	28	0	896,0 32x32	pos_star_grey	MapIncludeMainGenericTags.xml	384	challenge_star_left		icon	375	AtlasPos	False	True	rgb 78,64,26 cov 0.41
+ForteMapIconSheet	atlas_1x1	28	0	896,0 32x32	pos_star_grey	MapIncludeMainGenericTags.xml	440	challenge_star_right		icon	375	AtlasPos	False	True	rgb 78,64,26 cov 0.41
+ForteMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeHUDAnchoredItems.xml	3	vehicle_player_remote		icon	180	AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeHUDAnchoredItems.xml	41	job_destination		icon	180	AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeHUDAnchoredItems.xml	60	trailblazer_end_gate		icon	180	AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeHUDAnchoredItems.xml	142	vehicle_player_out_of_universe		icon	180	AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	404		symbolizertrailblazerend_offscreenarrow	icon	859	AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	859	trailblazer_end		icon		AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	869	trailblazer_end_seasonal		icon		AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	880	trailblazer_end_stuntparty		icon		AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	1216	stunt_party_common	offscreen_arrow	icon	859	AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	1345	horizon_chase_common	offscreen_arrow	icon	859	AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainVehicles.xml	138	vehicle_player_local	offscreen_arrow	icon	859	AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	29	0	928,0 32x32	pos_star_gold	MapIncludeMainGenericTags.xml	328	challenge_star_middle		icon	375	AtlasPos	False	True	rgb 134,115,48 cov 0.41
+ForteMapIconSheet	atlas_1x1	29	0	928,0 32x32	pos_star_gold	MapIncludeMainGenericTags.xml	384	challenge_star_left		icon	375	AtlasPos	False	True	rgb 134,115,48 cov 0.41
+ForteMapIconSheet	atlas_1x1	29	0	928,0 32x32	pos_star_gold	MapIncludeMainGenericTags.xml	440	challenge_star_right		icon	375	AtlasPos	False	True	rgb 134,115,48 cov 0.41
+ForteMapIconSheet	atlas_1x1	29	1	928,32 32x32	pos_location_arrow	MapIncludeMainGenericTags.xml	70		symbolizerarrow	icon	349	AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	29	1	928,32 32x32	pos_location_arrow	MapIncludeMainGenericTags.xml	180	position_arrow		icon		AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	29	1	928,32 32x32	pos_location_arrow	MapIncludeMainGenericTags.xml	218			icon		AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	29	1	928,32 32x32	pos_location_arrow	MapIncludeMainGenericTags.xml	222			icon		AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_1x1	29	1	928,32 32x32	pos_location_arrow	MapIncludeMainGenericTags.xml	230			icon		AtlasPos	False	True	rgb 233,233,233 cov 0.11
+ForteMapIconSheet	atlas_2x2	4	0	256,0 64x64	pos_local_player_drone	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 192,107,107 cov 0.25
+ForteMapIconSheet	atlas_2x2	4	0	256,0 64x64	pos_local_player_drone	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 192,107,107 cov 0.25
+ForteMapIconSheet	atlas_2x2	4	0	256,0 64x64	pos_local_player_drone	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 192,107,107 cov 0.25
+ForteMapIconSheet	atlas_2x2	5	1	320,64 64x64	pos_remote_eliminator_h2h_opponent	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 200,116,116 cov 0.24
+ForteMapIconSheet	atlas_2x2	8	2	512,128 64x64	pos_fasttravelboard_notfound	MapIncludeMainRewardBoards.xml	45	reward_board		icon	350	AtlasPos	False	True	empty
+ForteMapIconSheet	atlas_2x2	8	3	512,192 64x64	pos_influenceboard_notfound	MapIncludeMainRewardBoards.xml	45	reward_board		icon	350	AtlasPos	False	True	rgb 93,73,172 cov 0.16
+ForteMapIconSheet	atlas_2x2	9	2	576,128 64x64	pos_fasttravelboard_found	MapIncludeMainRewardBoards.xml	45	reward_board		icon	350	AtlasPos	False	True	empty
+ForteMapIconSheet	atlas_2x2	9	3	576,192 64x64	pos_influenceboard_found	MapIncludeMainRewardBoards.xml	45	reward_board		icon	350	AtlasPos	False	True	rgb 116,116,116 cov 0.16
+ForteMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_base	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 65,82,0 cov 0.31
+ForteMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_great	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 65,82,0 cov 0.31
+ForteMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_awesome	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 65,82,0 cov 0.31
+ForteMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_ultimate	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 65,82,0 cov 0.31
+ForteMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_base	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 65,82,0 cov 0.31
+ForteMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_great	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 65,82,0 cov 0.31
+ForteMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_awesome	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 65,82,0 cov 0.31
+ForteMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_ultimate	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 65,82,0 cov 0.31
+ForteMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_base	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 65,82,0 cov 0.31
+ForteMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_great	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 65,82,0 cov 0.31
+ForteMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_awesome	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 65,82,0 cov 0.31
+ForteMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_ultimate	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 65,82,0 cov 0.31
+ForteMapIconSheet	atlas_2x2	14	1	896,64 64x64	pos_clock_face	MapIncludeMainAmbientGameplay.xml	983	ambient_gameplay_season_clock	clock_face	icon		AtlasPos	False	True	rgb 170,89,0 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	1	896,64 64x64	pos_clock_face	MapIncludeMainAmbientGameplay.xml	1019	ambient_gameplay_dangersign_season_clock	clock_face	icon		AtlasPos	False	True	rgb 170,89,0 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	1	896,64 64x64	pos_clock_face	MapIncludeMainBucketList.xml	255	bucket_list_season_clock	clock_face	icon		AtlasPos	False	True	rgb 170,89,0 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	1	896,64 64x64	pos_clock_face	MapIncludeMainCampaign.xml	1397	sunrise_campaign_event_season_clock	clock_face	icon	355	AtlasPos	False	True	rgb 170,89,0 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	1	896,64 64x64	pos_clock_face	MapIncludeTreasureHunt.xml	68	treasure_hunt_season_clock	clock_face	icon	355	AtlasPos	False	True	rgb 170,89,0 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapProfileBrioHud.xml	69	track_expedition		icon	166	AtlasPos	False	True	rgb 159,183,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapProfileMapIsolated.xml	78	p2p_routes		icon	165	AtlasPos	False	True	rgb 159,183,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapProfilePreRace.xml	69	p2p_routes		icon	165	AtlasPos	False	True	rgb 159,183,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 159,183,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeMainCommon.xml	133	track_expedition		icon	166	AtlasPos	False	True	rgb 159,183,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 159,183,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 159,183,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeRoutes.xml	64	route		icon	166	AtlasPos	False	True	rgb 159,183,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeRoutes.xml	94	group_route		icon	164	AtlasPos	False	True	rgb 159,183,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeRoutes.xml	125	stunt_party_route		icon	162	AtlasPos	False	True	rgb 159,183,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapProfileBrioHud.xml	79	track_expedition		icon	167	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+ForteMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapProfileMapIsolated.xml	87	p2p_routes		icon	166	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+ForteMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapProfilePreRace.xml	79	p2p_routes		icon	166	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+ForteMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapProfileRouteIsolated.xml	47	p2p_routes		icon	166	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+ForteMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeMainCommon.xml	84	hotspot		icon	170	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+ForteMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeMainCommon.xml	143	track_expedition		icon	167	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+ForteMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeRoutes.xml	74	route		icon	167	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+ForteMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeRoutes.xml	104	group_route		icon	165	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+ForteMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeRoutes.xml	135	stunt_party_route		icon	163	AtlasPos	False	True	rgb 240,240,240 cov 0.14
+ForteMapIconSheet	atlas_2x2	14	5	896,320 64x64	pos_road_highlight_caps	MapIncludeMainAmbientGameplay.xml	247	ambient_challenge_road_highlight		icon	130	AtlasPos	False	True	rgb 247,247,247 cov 0.20
+ForteMapIconSheet	atlas_2x2	14	5	896,320 64x64	pos_road_highlight_caps	MapIncludeMainAmbientGameplay.xml	259	ambient_challenge_road_highlight		icon	131	AtlasPos	False	True	rgb 247,247,247 cov 0.20
+ForteMapIconSheet	atlas_2x2	15	0	960,0 64x64	pos_drivatar	MapIncludeHudVehicles.xml	384	vehicle_festival_ai_local		icon	180	AtlasPos	False	True	rgb 151,151,151 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	0	960,0 64x64	pos_drivatar	MapIncludeMainVehicles.xml	249	vehicle_festival_ai_local		icon	180	AtlasPos	False	True	rgb 151,151,151 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	0	960,0 64x64	pos_drivatar	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 151,151,151 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	0	960,0 64x64	pos_drivatar	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 151,151,151 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	1	960,64 64x64	pos_clock_hand	MapIncludeMainAmbientGameplay.xml	989	ambient_gameplay_season_clock	clock_hand	icon		AtlasPos	False	True	rgb 218,207,1 cov 0.01
+ForteMapIconSheet	atlas_2x2	15	1	960,64 64x64	pos_clock_hand	MapIncludeMainAmbientGameplay.xml	1025	ambient_gameplay_dangersign_season_clock	clock_hand	icon		AtlasPos	False	True	rgb 218,207,1 cov 0.01
+ForteMapIconSheet	atlas_2x2	15	1	960,64 64x64	pos_clock_hand	MapIncludeMainBucketList.xml	261	bucket_list_season_clock	clock_hand	icon		AtlasPos	False	True	rgb 218,207,1 cov 0.01
+ForteMapIconSheet	atlas_2x2	15	1	960,64 64x64	pos_clock_hand	MapIncludeMainCampaign.xml	1415	sunrise_campaign_event_season_clock	clock_hand	icon	355	AtlasPos	False	True	rgb 218,207,1 cov 0.01
+ForteMapIconSheet	atlas_2x2	15	1	960,64 64x64	pos_clock_hand	MapIncludeTreasureHunt.xml	85	treasure_hunt_season_clock	clock_hand	icon	355	AtlasPos	False	True	rgb 218,207,1 cov 0.01
+ForteMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_hide_seek_pinged_hider	MapIncludeHUDAnchoredItems.xml	97	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	True	rgb 87,148,155 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_player_friend	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 87,148,155 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_hide_seek_pinged_hider	MapIncludeHudVehicles.xml	488	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	True	rgb 87,148,155 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_hide_seek_pinged_hider	MapIncludeMainVehicles.xml	278	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	True	rgb 87,148,155 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_player_friend	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 87,148,155 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_player_friend	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 87,148,155 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_hide_seek_seeker_broken	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_friendandconvoy	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_base_eliminator	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_great_eliminator	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_awesome_eliminator	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_ultimate_eliminator	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_hide_seek_seeker_broken	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_base_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_great_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_awesome_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_ultimate_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_friendandconvoy	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_hide_seek_seeker_broken	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_base_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_great_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_awesome_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_ultimate_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_friendandconvoy	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 138,156,68 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 128,128,128 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_hide_seek_seeker	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 128,128,128 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 128,128,128 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeHudVehicles.xml	563	vehicle_showcase_player		icon	180	AtlasPos	False	True	rgb 128,128,128 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_hide_seek_seeker	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 128,128,128 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 128,128,128 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_hide_seek_seeker	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 128,128,128 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 128,128,128 cov 0.30
+ForteMapIconSheet	atlas_2x2	15	5	960,320 64x64	pos_remote_eliminator_h2h	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	empty
+ForteMapIconSheet	atlas_4x2	6	0	768,0 128x64	pos_tick_laurel	MapIncludeMainGenericTags.xml	496	golden_completion_tick_laurel		icon	351	AtlasPos	False	True	rgb 154,135,58 cov 0.27
+ForteMapIconSheet	atlas_4x2	6	1	768,64 128x64	pos_stars_laurel	MapIncludeMainGenericTags.xml	566	stars_laurel		icon	355	AtlasPos	False	True	rgb 138,119,50 cov 0.15
+ForteMapIconSheet	atlas_4x2	6	2	768,128 128x64	pos_tick_gold	MapIncludeMainGenericTags.xml	538	golden_completion_tick		icon	351	AtlasPos	False	True	rgb 171,150,66 cov 0.12
+ForteMapIconSheet	atlas_4x4	0	0	0,0 128x128	pos_prstunt_speedcamera	MapIncludeMainAmbientGameplay.xml	510	speedtrap		icon		AtlasPos	False	True	rgb 192,118,118 cov 0.26
+ForteMapIconSheet	atlas_4x4	0	1	0,128 128x128	pos_prstunt_trailblazer_start	MapIncludeMainAmbientGameplay.xml	800	trailblazer_start		icon		AtlasPos	False	True	rgb 201,123,123 cov 0.30
+ForteMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	53		symbolizershadow	icon		AtlasPos	False	True	rgb 0,0,0 cov 0.17
+ForteMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	235	above_arrow_shadow		icon	348	AtlasPos	False	True	rgb 0,0,0 cov 0.17
+ForteMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	241	above_arrow_shadow		icon	199	AtlasPos	False	True	rgb 0,0,0 cov 0.17
+ForteMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	286			icon	348	AtlasPos	False	True	rgb 0,0,0 cov 0.17
+ForteMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	294			icon	199	AtlasPos	False	True	rgb 0,0,0 cov 0.17
+ForteMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	303			icon	199	AtlasPos	False	True	rgb 0,0,0 cov 0.17
+ForteMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	310	above_arrow_shadow_flipped		icon	348	AtlasPos	False	True	rgb 0,0,0 cov 0.17
+ForteMapIconSheet	atlas_4x4	0	2	0,256 128x128	pos_generic_shadow	MapIncludeMainGenericTags.xml	317	above_arrow_shadow_flipped		icon	199	AtlasPos	False	True	rgb 0,0,0 cov 0.17
+ForteMapIconSheet	atlas_4x4	0	3	0,384 128x128	pos_raceevent_crosscountry_p2p_default	MapIncludeMainCampaign.xml	640			icon		AtlasPos	False	True	rgb 97,158,63 cov 0.37
+ForteMapIconSheet	atlas_4x4	1	0	128,0 128x128	pos_prstunt_dangersign	MapIncludeMainAmbientGameplay.xml	456	dangersign		icon		AtlasPos	False	True	rgb 227,120,120 cov 0.19
+ForteMapIconSheet	atlas_4x4	1	1	128,128 128x128	pos_prstunt_trailblazer_end	MapIncludeMainAmbientGameplay.xml	854	trailblazer_end		icon		AtlasPos	False	True	rgb 209,131,131 cov 0.30
+ForteMapIconSheet	atlas_4x4	1	2	128,256 128x128	pos_story_background	MapIncludeMainBucketList.xml	286	horizon_story_bg		icon	349	AtlasPos	False	True	rgb 238,176,0 cov 0.42
+ForteMapIconSheet	atlas_4x4	1	3	128,384 128x128	pos_raceevent_crosscountry_circuit_default	MapIncludeMainCampaign.xml	650			icon		AtlasPos	False	True	rgb 96,158,62 cov 0.37
+ForteMapIconSheet	atlas_4x4	2	0	256,0 128x128	pos_prstunt_driftzone	MapIncludeMainAmbientGameplay.xml	746	driftzone		icon		AtlasPos	False	True	rgb 197,112,112 cov 0.25
+ForteMapIconSheet	atlas_4x4	2	1	256,128 128x128	pos_tanky_collectible	MapIncludeMainRewardBoards.xml	68	tanky		icon	350	AtlasPos	False	True	empty
+ForteMapIconSheet	atlas_4x4	2	2	256,256 128x128	pos_raceevent_gold_background	MapIncludeMainCampaign.xml	742			icon	349	AtlasPos	False	True	rgb 231,192,72 cov 0.48
+ForteMapIconSheet	atlas_4x4	2	2	256,256 128x128	pos_tanky_collected	MapIncludeMainRewardBoards.xml	68	tanky		icon	350	AtlasPos	False	True	rgb 231,192,72 cov 0.48
+ForteMapIconSheet	atlas_4x4	2	3	256,384 128x128	pos_raceevent_asphalt_p2p_default	MapIncludeMainCampaign.xml	660			icon		AtlasPos	False	True	rgb 42,133,174 cov 0.37
+ForteMapIconSheet	atlas_4x4	3	0	384,0 128x128	pos_prstunt_speedzone	MapIncludeMainAmbientGameplay.xml	564	speedzone		icon		AtlasPos	False	True	rgb 199,123,123 cov 0.26
+ForteMapIconSheet	atlas_4x4	3	1	384,128 128x128	pos_cursor	MapIncludeMainCommon.xml	95	cursor		icon	1000	AtlasPos	False	True	rgb 145,145,145 cov 0.18
+ForteMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	415		symbolizertrailblazerend_main_pulse	icon	350	AtlasPos	False	True	rgb 129,129,129 cov 0.00
+ForteMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	860	trailblazer_end		icon		AtlasPos	False	True	rgb 129,129,129 cov 0.00
+ForteMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	870	trailblazer_end_seasonal		icon		AtlasPos	False	True	rgb 129,129,129 cov 0.00
+ForteMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	881	trailblazer_end_stuntparty		icon		AtlasPos	False	True	rgb 129,129,129 cov 0.00
+ForteMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	1228	stunt_party_common	radar_ping	icon	100	AtlasPos	False	True	rgb 129,129,129 cov 0.00
+ForteMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	1357	horizon_chase_common	radar_ping	icon	100	AtlasPos	False	True	rgb 129,129,129 cov 0.00
+ForteMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainVehicles.xml	160	vehicle_player_local	main_pulse	icon	350	AtlasPos	False	True	rgb 129,129,129 cov 0.00
+ForteMapIconSheet	atlas_4x4	3	3	384,384 128x128	pos_raceevent_asphalt_circuit_default	MapIncludeMainCampaign.xml	670			icon		AtlasPos	False	True	rgb 42,133,174 cov 0.37
+ForteMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeHudVehicles.xml	372	copter		icon	610	AtlasPos	False	True	rgb 122,122,122 cov 0.11
+ForteMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 122,122,122 cov 0.11
+ForteMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeMainVehicles.xml	174	copter		icon	610	AtlasPos	False	True	rgb 122,122,122 cov 0.11
+ForteMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 122,122,122 cov 0.11
+ForteMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 122,122,122 cov 0.11
+ForteMapIconSheet	atlas_4x4	4	2	512,256 128x128	pos_raceevent_touge_default	MapIncludeMainCampaign.xml	730			icon		AtlasPos	False	True	rgb 55,159,155 cov 0.37
+ForteMapIconSheet	atlas_4x4	4	3	512,384 128x128	pos_raceevent_mixedsurface_p2p_default	MapIncludeMainCampaign.xml	680			icon		AtlasPos	False	True	rgb 181,84,49 cov 0.37
+ForteMapIconSheet	atlas_4x4	5	0	640,0 128x128	pos_local_player	MapProfileMapIsolated.xml	61	circuit_routes		icon	167	AtlasPos	False	True	rgb 135,135,135 cov 0.11
+ForteMapIconSheet	atlas_4x4	5	0	640,0 128x128	pos_local_player	MapProfilePreRace.xml	52	circuit_routes		icon	167	AtlasPos	False	True	rgb 135,135,135 cov 0.11
+ForteMapIconSheet	atlas_4x4	5	0	640,0 128x128	pos_local_player	MapProfileRouteIsolated.xml	31	circuit_routes	player_local	icon	167	AtlasPos	False	True	rgb 135,135,135 cov 0.11
+ForteMapIconSheet	atlas_4x4	5	0	640,0 128x128	pos_local_player	MapIncludeHudVehicles.xml	273	vehicle_player_local_plain	main_foreground	icon	600	AtlasPos	False	True	rgb 135,135,135 cov 0.11
+ForteMapIconSheet	atlas_4x4	5	0	640,0 128x128	pos_local_player	MapIncludeMainVehicles.xml	148	vehicle_player_local	main_foreground	icon	860	AtlasPos	False	True	rgb 135,135,135 cov 0.11
+ForteMapIconSheet	atlas_4x4	5	1	640,128 128x128	pos_remote_eliminator_h2h_opponent	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	empty
+ForteMapIconSheet	atlas_4x4	5	1	640,128 128x128	pos_beautyspot_notfound	MapIncludeMainAmbientGameplay.xml	1047	beauty_spot_discovered		icon	700	AtlasPos	False	True	empty
+ForteMapIconSheet	atlas_4x4	5	2	640,256 128x128	pos_flash	MapIncludeHudVehicles.xml	438	vehicle_player_remote_plain		icon	182	AtlasPos	False	True	rgb 160,160,160 cov 0.03
+ForteMapIconSheet	atlas_4x4	5	3	640,384 128x128	pos_raceevent_mixedsurface_circuit_default	MapIncludeMainCampaign.xml	690			icon		AtlasPos	False	True	rgb 181,84,49 cov 0.37
+ForteMapIconSheet	atlas_4x4	6	1	768,128 128x128	pos_remote_hide_seek_target	MapIncludeHUDAnchoredItems.xml	121	hide_seek_target_destination		icon	181	AtlasPos	False	True	rgb 171,150,66 cov 0.06
+ForteMapIconSheet	atlas_4x4	6	1	768,128 128x128	pos_beautyspot_found	MapIncludeMainAmbientGameplay.xml	1069	beauty_spot_activated		icon	700	AtlasPos	False	True	rgb 171,150,66 cov 0.06
+ForteMapIconSheet	atlas_4x4	6	3	768,384 128x128	pos_raceevent_dragracing_default	MapIncludeMainCampaign.xml	700			icon		AtlasPos	False	True	rgb 173,67,119 cov 0.37
+ForteMapIconSheet	atlas_4x4	7	3	896,384 128x128	pos_raceevent_streetracing_default	MapIncludeMainCampaign.xml	710			icon		AtlasPos	False	True	rgb 144,62,143 cov 0.37
+ForteMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_base	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_great	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_awesome	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_ultimate	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_base	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_great	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_awesome	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_ultimate	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	14	3		pos_remote_player_convoy	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	14	3		pos_remote_player_convoy	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	14	3		pos_remote_player_convoy	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	0		pos_drivatar	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	0		pos_drivatar	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	2		pos_remote_player_friend	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	2		pos_remote_hide_seek_pinged_hider	MapIncludeHudVehicles.xml	488	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	False	out of range
+ForteMapIconSheet	atlas_4x4	15	2		pos_remote_hide_seek_pinged_hider	MapIncludeMainVehicles.xml	278	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	False	out of range
+ForteMapIconSheet	atlas_4x4	15	2		pos_remote_player_friend	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	2		pos_remote_player_friend	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_hide_seek_seeker_broken	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_player_friendandconvoy	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_hide_seek_seeker_broken	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_base_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_great_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_awesome_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_ultimate_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_player_friendandconvoy	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_hide_seek_seeker_broken	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_base_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_great_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_awesome_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_ultimate_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	3		pos_remote_player_friendandconvoy	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	4		pos_remote_player_default	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	4		pos_remote_hide_seek_seeker	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	4		pos_remote_hide_seek_seeker	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	4		pos_remote_player_default	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	4		pos_remote_hide_seek_seeker	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	4		pos_remote_player_default	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+ForteMapIconSheet	atlas_4x4	15	5		pos_remote_eliminator_h2h	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeHUDAnchoredItems.xml	3	vehicle_player_remote		icon	180	AtlasPos	False	True	rgb 244,244,244 cov 0.15
+HideSeekMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeHUDAnchoredItems.xml	41	job_destination		icon	180	AtlasPos	False	True	rgb 244,244,244 cov 0.15
+HideSeekMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeHUDAnchoredItems.xml	60	trailblazer_end_gate		icon	180	AtlasPos	False	True	rgb 244,244,244 cov 0.15
+HideSeekMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeHUDAnchoredItems.xml	142	vehicle_player_out_of_universe		icon	180	AtlasPos	False	True	rgb 244,244,244 cov 0.15
+HideSeekMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	404		symbolizertrailblazerend_offscreenarrow	icon	859	AtlasPos	False	True	rgb 244,244,244 cov 0.15
+HideSeekMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	859	trailblazer_end		icon		AtlasPos	False	True	rgb 244,244,244 cov 0.15
+HideSeekMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	869	trailblazer_end_seasonal		icon		AtlasPos	False	True	rgb 244,244,244 cov 0.15
+HideSeekMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	880	trailblazer_end_stuntparty		icon		AtlasPos	False	True	rgb 244,244,244 cov 0.15
+HideSeekMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	1216	stunt_party_common	offscreen_arrow	icon	859	AtlasPos	False	True	rgb 244,244,244 cov 0.15
+HideSeekMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainAmbientGameplay.xml	1345	horizon_chase_common	offscreen_arrow	icon	859	AtlasPos	False	True	rgb 244,244,244 cov 0.15
+HideSeekMapIconSheet	atlas_1x1	28	1	896,32 32x32	pos_offscreen_player_arrow	MapIncludeMainVehicles.xml	138	vehicle_player_local	offscreen_arrow	icon	859	AtlasPos	False	True	rgb 244,244,244 cov 0.15
+HideSeekMapIconSheet	atlas_2x2	4	0	256,0 64x64	pos_local_player_drone	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_2x2	4	0	256,0 64x64	pos_local_player_drone	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_2x2	4	0	256,0 64x64	pos_local_player_drone	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_2x2	5	1	320,64 64x64	pos_remote_eliminator_h2h_opponent	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_base	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 66,83,1 cov 0.48
+HideSeekMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_great	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 66,83,1 cov 0.48
+HideSeekMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_awesome	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 66,83,1 cov 0.48
+HideSeekMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_ultimate	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 66,83,1 cov 0.48
+HideSeekMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_base	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 66,83,1 cov 0.48
+HideSeekMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_great	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 66,83,1 cov 0.48
+HideSeekMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_awesome	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 66,83,1 cov 0.48
+HideSeekMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_ultimate	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 66,83,1 cov 0.48
+HideSeekMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_base	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 66,83,1 cov 0.48
+HideSeekMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_great	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 66,83,1 cov 0.48
+HideSeekMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_awesome	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 66,83,1 cov 0.48
+HideSeekMapIconSheet	atlas_2x2	12	4	768,256 64x64	pos_remote_player_link_skill_ultimate	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 66,83,1 cov 0.48
+HideSeekMapIconSheet	atlas_2x2	14	1	896,64 64x64	pos_clock_face	MapIncludeMainAmbientGameplay.xml	983	ambient_gameplay_season_clock	clock_face	icon		AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	1	896,64 64x64	pos_clock_face	MapIncludeMainAmbientGameplay.xml	1019	ambient_gameplay_dangersign_season_clock	clock_face	icon		AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeMainCommon.xml	133	track_expedition		icon	166	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeRoutes.xml	64	route		icon	166	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeRoutes.xml	94	group_route		icon	164	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	3	896,192 64x64	pos_remote_player_convoy	MapIncludeRoutes.xml	125	stunt_party_route		icon	162	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeMainCommon.xml	84	hotspot		icon	170	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeMainCommon.xml	143	track_expedition		icon	167	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeRoutes.xml	74	route		icon	167	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeRoutes.xml	104	group_route		icon	165	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	4	896,256 64x64	pos_hotspot	MapIncludeRoutes.xml	135	stunt_party_route		icon	163	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	5	896,320 64x64	pos_road_highlight_caps	MapIncludeMainAmbientGameplay.xml	247	ambient_challenge_road_highlight		icon	130	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	14	5	896,320 64x64	pos_road_highlight_caps	MapIncludeMainAmbientGameplay.xml	259	ambient_challenge_road_highlight		icon	131	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	15	0	960,0 64x64	pos_drivatar	MapIncludeHudVehicles.xml	384	vehicle_festival_ai_local		icon	180	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	15	0	960,0 64x64	pos_drivatar	MapIncludeMainVehicles.xml	249	vehicle_festival_ai_local		icon	180	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	15	0	960,0 64x64	pos_drivatar	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_2x2	15	0	960,0 64x64	pos_drivatar	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_2x2	15	1	960,64 64x64	pos_clock_hand	MapIncludeMainAmbientGameplay.xml	989	ambient_gameplay_season_clock	clock_hand	icon		AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	15	1	960,64 64x64	pos_clock_hand	MapIncludeMainAmbientGameplay.xml	1025	ambient_gameplay_dangersign_season_clock	clock_hand	icon		AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_hide_seek_pinged_hider	MapIncludeHUDAnchoredItems.xml	97	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	True	rgb 197,158,116 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_hide_seek_hider_pickup	MapIncludeHideSeek.xml	121	hide_seek_hider_pickup		icon	180	AtlasPos	False	True	rgb 197,158,116 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_player_friend	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 197,158,116 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_hide_seek_pinged_hider	MapIncludeHudVehicles.xml	488	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	True	rgb 197,158,116 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_hide_seek_pinged_hider	MapIncludeMainVehicles.xml	278	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	True	rgb 197,158,116 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_player_friend	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 197,158,116 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	2	960,128 64x64	pos_remote_player_friend	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 197,158,116 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_hide_seek_seeker_pickup	MapIncludeHideSeek.xml	95	hide_seek_seeker_pickup		icon	180	AtlasPos	False	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_hide_seek_seeker_broken	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_friendandconvoy	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_base_eliminator	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_great_eliminator	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_awesome_eliminator	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_ultimate_eliminator	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_hide_seek_seeker_broken	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_base_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_great_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_awesome_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_ultimate_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_friendandconvoy	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_hide_seek_seeker_broken	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_base_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_great_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_awesome_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_link_skill_ultimate_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	3	960,192 64x64	pos_remote_player_friendandconvoy	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 183,112,162 cov 0.63
+HideSeekMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 164,65,133 cov 0.30
+HideSeekMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_hide_seek_seeker	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	rgb 164,65,133 cov 0.30
+HideSeekMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeHudVehicles.xml	425	vehicle_player_remote_plain		icon	181	AtlasPos	False	True	rgb 164,65,133 cov 0.30
+HideSeekMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeHudVehicles.xml	563	vehicle_showcase_player		icon	180	AtlasPos	False	True	rgb 164,65,133 cov 0.30
+HideSeekMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_hide_seek_seeker	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 164,65,133 cov 0.30
+HideSeekMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	rgb 164,65,133 cov 0.30
+HideSeekMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_hide_seek_seeker	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 164,65,133 cov 0.30
+HideSeekMapIconSheet	atlas_2x2	15	4	960,256 64x64	pos_remote_player_default	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	rgb 164,65,133 cov 0.30
+HideSeekMapIconSheet	atlas_2x2	15	5	960,320 64x64	pos_remote_eliminator_h2h	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_4x4	0	0	0,0 128x128	pos_prstunt_speedcamera	MapIncludeMainAmbientGameplay.xml	510	speedtrap		icon		AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	0	1	0,128 128x128	pos_prstunt_trailblazer_start	MapIncludeMainAmbientGameplay.xml	800	trailblazer_start		icon		AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	1	0	128,0 128x128	pos_prstunt_dangersign	MapIncludeMainAmbientGameplay.xml	456	dangersign		icon		AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	1	1	128,128 128x128	pos_prstunt_trailblazer_end	MapIncludeMainAmbientGameplay.xml	854	trailblazer_end		icon		AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	2	0	256,0 128x128	pos_prstunt_driftzone	MapIncludeMainAmbientGameplay.xml	746	driftzone		icon		AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	3	0	384,0 128x128	pos_prstunt_speedzone	MapIncludeMainAmbientGameplay.xml	564	speedzone		icon		AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	3	1	384,128 128x128	pos_cursor	MapIncludeMainCommon.xml	95	cursor		icon	1000	AtlasPos	False	True	rgb 146,146,146 cov 0.18
+HideSeekMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	415		symbolizertrailblazerend_main_pulse	icon	350	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	860	trailblazer_end		icon		AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	870	trailblazer_end_seasonal		icon		AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	881	trailblazer_end_stuntparty		icon		AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	1228	stunt_party_common	radar_ping	icon	100	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainAmbientGameplay.xml	1357	horizon_chase_common	radar_ping	icon	100	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	3	2	384,256 128x128	pos_radar_ping	MapIncludeMainVehicles.xml	160	vehicle_player_local	main_pulse	icon	350	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeHudVehicles.xml	372	copter		icon	610	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeMainVehicles.xml	174	copter		icon	610	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_4x4	4	0	512,0 128x128	pos_local_player_drone	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_4x4	5	0	640,0 128x128	pos_local_player	MapIncludeHudVehicles.xml	273	vehicle_player_local_plain	main_foreground	icon	600	AtlasPos	False	True	rgb 141,141,141 cov 0.11
+HideSeekMapIconSheet	atlas_4x4	5	0	640,0 128x128	pos_local_player	MapIncludeMainVehicles.xml	148	vehicle_player_local	main_foreground	icon	860	AtlasPos	False	True	rgb 141,141,141 cov 0.11
+HideSeekMapIconSheet	atlas_4x4	5	1	640,128 128x128	pos_remote_eliminator_h2h_opponent	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	True	empty
+HideSeekMapIconSheet	atlas_4x4	5	1	640,128 128x128	pos_beautyspot_notfound	MapIncludeMainAmbientGameplay.xml	1047	beauty_spot_discovered		icon	700	AtlasPos	False	True	empty
+HideSeekMapIconSheet	atlas_4x4	5	2	640,256 128x128	pos_flash	MapIncludeHudVehicles.xml	438	vehicle_player_remote_plain		icon	182	AtlasPos	False	True	rgb 160,160,160 cov 0.09
+HideSeekMapIconSheet	atlas_4x4	6	1	768,128 128x128	pos_remote_hide_seek_target	MapIncludeHUDAnchoredItems.xml	121	hide_seek_target_destination		icon	181	AtlasPos	False	True	rgb 111,69,22 cov 0.16
+HideSeekMapIconSheet	atlas_4x4	6	1	768,128 128x128	pos_remote_hide_seek_target	MapIncludeHideSeek.xml	63	hide_seek_target_destination		icon	180	AtlasPos	False	True	rgb 111,69,22 cov 0.16
+HideSeekMapIconSheet	atlas_4x4	6	1	768,128 128x128	pos_beautyspot_found	MapIncludeMainAmbientGameplay.xml	1069	beauty_spot_activated		icon	700	AtlasPos	False	True	rgb 111,69,22 cov 0.16
+HideSeekMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_base	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_great	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_awesome	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_ultimate	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_base	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_great	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_awesome	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	12	4		pos_remote_player_link_skill_ultimate	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	14	3		pos_remote_player_convoy	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	14	3		pos_remote_player_convoy	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	14	3		pos_remote_player_convoy	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	0		pos_drivatar	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	0		pos_drivatar	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	2		pos_remote_player_friend	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	2		pos_remote_hide_seek_pinged_hider	MapIncludeHudVehicles.xml	488	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	2		pos_remote_hide_seek_pinged_hider	MapIncludeMainVehicles.xml	278	vehicle_player_remote_hide_seek_ping		icon	180	AtlasPos	False	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	2		pos_remote_player_friend	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	2		pos_remote_player_friend	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_hide_seek_seeker_broken	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_player_friendandconvoy	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_hide_seek_seeker_broken	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_base_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_great_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_awesome_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_ultimate_eliminator	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_player_friendandconvoy	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_hide_seek_seeker_broken	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_base_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_great_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_awesome_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_player_link_skill_ultimate_eliminator	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	3		pos_remote_player_friendandconvoy	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	4		pos_remote_player_default	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	4		pos_remote_hide_seek_seeker	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	4		pos_remote_hide_seek_seeker	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	4		pos_remote_player_default	MapIncludeMainVehicles.xml	299	vehicle_player_remote		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	4		pos_remote_hide_seek_seeker	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	4		pos_remote_player_default	MapIncludeMainVehicles.xml	356	vehicle_player_out_of_universe		icon	180	AtlasPos	True	False	out of range
+HideSeekMapIconSheet	atlas_4x4	15	5		pos_remote_eliminator_h2h	MapIncludeHudVehicles.xml	413	vehicle_player_remote_plain		icon	180	AtlasPos	True	False	out of range
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	0	0	0,0 128x128	local_player_pg_background_pos	MapIncludeHudVehicles.xml	295	local_player_pg	background	icon	600	AtlasPos	False	True	rgb 148,148,148 cov 0.16
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	0	1	0,128 128x128	inline x=0 y=1	MapIncludeHudPlaygroundGames.xml	245	flagrush_score_zone		icon	200	AtlasPos	False	True	rgb 253,253,253 cov 0.09
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	0	1	0,128 128x128	inline x=0 y=1	MapIncludeHudPlaygroundGames.xml	254	flagrush_score_zone		icon	201	AtlasPos	False	True	rgb 253,253,253 cov 0.09
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	0	1	0,128 128x128	local_player_pg_foreground_pos	MapIncludeHudVehicles.xml	303	local_player_pg	foreground_circle	icon	601	AtlasPos	False	True	rgb 253,253,253 cov 0.09
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	0	1	0,128 128x128	remote_player_pg_background_pos	MapIncludeHudVehicles.xml	509	vehicle_player_remote_pg	background	icon	180	AtlasPos	False	True	rgb 253,253,253 cov 0.09
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	0	1	0,128 128x128	remote_player_pg_foreground_pos	MapIncludeHudVehicles.xml	518	vehicle_player_remote_pg	foreground	icon	181	AtlasPos	False	True	rgb 253,253,253 cov 0.09
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	0	1	0,128 128x128	remote_player_pg_background_pos	MapIncludeMainVehicles.xml	186	vehicle_player_remote_pg_main_map	background	icon	180	AtlasPos	False	True	rgb 253,253,253 cov 0.09
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	0	1	0,128 128x128	remote_player_pg_foreground_pos	MapIncludeMainVehicles.xml	199	vehicle_player_remote_pg_main_map	foreground	icon	181	AtlasPos	False	True	rgb 253,253,253 cov 0.09
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	0	2	0,256 128x128	local_player_pg_foreground_icon_pos	MapIncludeHudVehicles.xml	326	local_player_pg_foreground_icon		icon	602	AtlasPos	False	True	rgb 235,235,235 cov 0.02
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	0	3	0,384 128x128	remote_player_pg_foreground_icon_pos	MapIncludeHudVehicles.xml	530	vehicle_player_remote_pg_foreground_icon		icon	182	AtlasPos	False	True	rgb 237,237,237 cov 0.01
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	0	3	0,384 128x128	remote_player_pg_foreground_icon_pos	MapIncludeMainVehicles.xml	215	vehicle_player_remote_pg_foreground_icon_main_map		icon	182	AtlasPos	False	True	rgb 237,237,237 cov 0.01
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	0	4	0,512 128x128	local_player_pg_foreground_icon_pos	MapIncludeHudVehicles.xml	326	local_player_pg_foreground_icon		icon	602	AtlasPos	False	True	rgb 222,222,222 cov 0.02
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	1	0	128,0 128x128	local_player_pg_foreground_pos	MapIncludeHudVehicles.xml	303	local_player_pg	foreground_circle	icon	601	AtlasPos	False	True	rgb 250,250,250 cov 0.02
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	1	1	128,128 128x128	inline x=1 y=1	MapIncludeHudPlaygroundGames.xml	263	flagrush_score_zone		icon	202	AtlasPos	False	True	rgb 237,237,237 cov 0.02
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	1	2	128,256 128x128	local_player_pg_foreground_icon_pos	MapIncludeHudVehicles.xml	326	local_player_pg_foreground_icon		icon	602	AtlasPos	False	True	rgb 233,233,233 cov 0.02
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	1	3	128,384 128x128	remote_player_pg_foreground_icon_pos	MapIncludeHudVehicles.xml	530	vehicle_player_remote_pg_foreground_icon		icon	182	AtlasPos	False	True	rgb 230,230,230 cov 0.01
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	1	3	128,384 128x128	remote_player_pg_foreground_icon_pos	MapIncludeMainVehicles.xml	215	vehicle_player_remote_pg_foreground_icon_main_map		icon	182	AtlasPos	False	True	rgb 230,230,230 cov 0.01
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	1	4	128,512 128x128	remote_player_pg_foreground_icon_pos	MapIncludeHudVehicles.xml	530	vehicle_player_remote_pg_foreground_icon		icon	182	AtlasPos	False	True	rgb 217,217,217 cov 0.01
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	1	4	128,512 128x128	remote_player_pg_foreground_icon_pos	MapIncludeMainVehicles.xml	215	vehicle_player_remote_pg_foreground_icon_main_map		icon	182	AtlasPos	False	True	rgb 217,217,217 cov 0.01
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	2	0	256,0 128x128	local_player_pg_foreground_icon_pos	MapIncludeHudVehicles.xml	326	local_player_pg_foreground_icon		icon	602	AtlasPos	False	True	rgb 252,252,252 cov 0.12
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	2	1	256,128 128x128	inline x=2 y=1	MapIncludeHudPlaygroundGames.xml	283	flagrush_spawn_zone		icon	200	AtlasPos	False	True	rgb 251,251,251 cov 0.07
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	2	1	256,128 128x128	remote_player_pg_foreground_icon_pos	MapIncludeHudVehicles.xml	530	vehicle_player_remote_pg_foreground_icon		icon	182	AtlasPos	False	True	rgb 251,251,251 cov 0.07
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	2	1	256,128 128x128	remote_player_pg_foreground_icon_pos	MapIncludeMainVehicles.xml	215	vehicle_player_remote_pg_foreground_icon_main_map		icon	182	AtlasPos	False	True	rgb 251,251,251 cov 0.07
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	2	2	256,256 128x128	local_player_pg_foreground_icon_pos	MapIncludeHudVehicles.xml	326	local_player_pg_foreground_icon		icon	602	AtlasPos	False	True	rgb 229,229,229 cov 0.02
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	2	3	256,384 128x128	remote_player_pg_foreground_icon_pos	MapIncludeHudVehicles.xml	530	vehicle_player_remote_pg_foreground_icon		icon	182	AtlasPos	False	True	rgb 217,217,217 cov 0.01
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	2	3	256,384 128x128	remote_player_pg_foreground_icon_pos	MapIncludeMainVehicles.xml	215	vehicle_player_remote_pg_foreground_icon_main_map		icon	182	AtlasPos	False	True	rgb 217,217,217 cov 0.01
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	3	0	384,0 128x128	local_player_pg_foreground_icon_inner_pos	MapIncludeHudVehicles.xml	335	local_player_pg_foreground_icon	optional_icon_inner	icon	603	AtlasPos	False	True	rgb 251,251,251 cov 0.07
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	3	1	384,128 128x128	inline x=3 y=1	MapIncludeHudPlaygroundGames.xml	291	flagrush_spawn_zone		icon	201	AtlasPos	False	True	rgb 249,249,249 cov 0.04
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	3	1	384,128 128x128	remote_player_pg_foreground_icon_inner_pos	MapIncludeHudVehicles.xml	539	vehicle_player_remote_pg_foreground_icon	optional_icon_inner	icon	183	AtlasPos	False	True	rgb 249,249,249 cov 0.04
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	3	1	384,128 128x128	remote_player_pg_foreground_icon_inner_pos	MapIncludeMainVehicles.xml	224	vehicle_player_remote_pg_foreground_icon_main_map	optional_icon_inner	icon	183	AtlasPos	False	True	rgb 249,249,249 cov 0.04
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	3	2	384,256 128x128	local_player_pg_foreground_icon_pos	MapIncludeHudVehicles.xml	326	local_player_pg_foreground_icon		icon	602	AtlasPos	False	True	rgb 233,233,233 cov 0.02
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	3	3	384,384 128x128	remote_player_pg_foreground_icon_pos	MapIncludeHudVehicles.xml	530	vehicle_player_remote_pg_foreground_icon		icon	182	AtlasPos	False	True	rgb 231,231,231 cov 0.01
+MiniMapVehicleSheet	minimap_vehicle_atlas_4x4	3	3	384,384 128x128	remote_player_pg_foreground_icon_pos	MapIncludeMainVehicles.xml	215	vehicle_player_remote_pg_foreground_icon_main_map		icon	182	AtlasPos	False	True	rgb 231,231,231 cov 0.01
+private_adventure_radius	inline	0	0	0,0 694x694	inline x=0 y=0	MapIncludeMainCampaign.xml	322	private_adventure_radius		icon	350	AtlasPos	False	True	rgb 0,127,84 cov 0.01

@@ -39,6 +39,18 @@ converters); which HUD settings reach XAML and which are applied by code; the fu
 `A_Telemetry`, `Loading`, `A_Splash`, the pause menu tile grid per tab; a binding cross-index for 14 core scenes and a
 one-line purpose for all 266 scenes.
 
+**[menu-scenes.md](menu-scenes.md): the menu pages, which file and which template draws each part.**
+43 scenes in eight groups (car select and garage, pause menu, options, Creative Hub and design lists, loading, start
+screen, photo mode, world map; 16,330 lines): menu to scene file, the frame every menu shares (backdrop, player bar,
+button hints, page box, padding, title, tab bar, transitions), per-area "on screen -> file and template" tables
+(car-select grid and side panel, the pause tile layers and every tile picture and video, the options rows and their
+keyless `DataType` templates, the Creative Hub canvas, the design catalogue's state-chosen templates, photo-mode
+rows, world-map panels and pin cards), what the 13 theme folders change in each, which of 17 `Shared_*`
+dictionaries the 262 scenes and 46 controls use, every mod file that replaces a file in the scenes' template
+closure, and a generated per-scene reference (templates, bindings, named parts, visual states, textures: 479
+references, 2 entries not shipped). Data: [data/menu-scenes-bindings.tsv](data/menu-scenes-bindings.tsv) and six more
+`data/menu-scenes-*.tsv`; generators `scripts/menuscenes.py` and `scripts/menuscenes_report.py` (its "Regenerating").
+
 **[layout.md](layout.md): placement maths, and turning a screenshot into margins.**
 The model: every scene draws in UI units scaled by one value `S = k * min(W/1920, H/1080)` (`k` = the "User Interface
 Scale" option); boxed pages sit in a centred 1920 x 1080 box, the HUD and 8 other roots stretch to the screen. Exact
@@ -91,7 +103,53 @@ Includes which of these files the game actually opened and from which layer (fro
 every commented-out setting, switches that are off, what the literal 4s and 5s are, quality tiers, conservative
 limits, PC-versus-console sections, duplicated settings, leftovers from earlier games and stock data bugs.
 
-**[scripts/](scripts/)**: generators behind the numbers. `census.py`, `analyze.py`, `magic.py`, `report.py`,
+**[our-build.md](our-build.md): inventory of the project's own HUD build (minimap v4.8, build 362).**
+Every element, style and resource our `HUDAnnaControl.xaml` adds or changes against stock (113 added and 41 changed
+keys, the layout tree with rows, margins, transforms and z order), the boot / hold / idle / offline / chase / trail
+timelines, the 22 changed entries of the minimap `UI.zip` (10 map profile files summarised), the theme `A_Hud.xaml`
+edits (radar dock, convoy list, banner, notifications, speedometer, skill feed) and which of the 13 theme folders
+carry each HUD file, which loose files in themes and other mods shadow zip entries, the installer picks baked into the
+working copy (angle, roads, arrows, FX, event score), plus screen positions of the main blocks at 3840 x 1600, UI
+scale 0.66. Its fact-check has two passes (the second re-derived about 70 claims with separate scripts).
+
+**[mod-file-matrix.md](mod-file-matrix.md): which mod ships which game file, and which copies one edit has to touch.**
+All 5,978 deployable files of the 56 folders in `mods/` (4,427 distinct paths, 189 shipped by more than one mod),
+per mod and inverted: the stock target of each path (zip entry, loose `media` file, whole archive, new), the 9
+variant groups, an inverted index with distinct-content counts, letter matrices for the 13 `VCCC-DarkMode*` theme
+folders (86 files identical across the 12 non-Mono themes, 7 that differ) and the 8 minimap builds (the 31
+`UI.zip` entries any build changes), the 9 minimap archive entries a loose theme or loading file shadows, the
+theme and minimap build chains, the files the installer bakes per PC at install time, and every gitignored payload
+with its ignore rule and builder. Data: [data/mod-files.tsv](data/mod-files.tsv); generator
+`scripts/modfiles.py` (section 15).
+
+**[ingame-test-plan.md](ingame-test-plan.md): one offline session that settles what the files cannot.**
+A checklist for about 10.5 minutes in game (two installs, one Process Monitor capture) that answers 31 open questions
+from the other docs: map scale and units (road `Size` full or half width, `MaxiumProjectionSize` extent, icon units,
+chained `TransformScale` factors), transform order, switch-resource order, missing-tag filters, elevation convention
+and speed units, the layout model for boxed pages (telemetry, page title), safe-frame units, the radar Y offset,
+colour and font pipelines, `CarOpacity`, the ANNA `Header`, HUD effects, new texture names and WebP, and which
+`mediapc` data files and app roots the game reads. It specifies a planted test variant `VCCC-Minimap-Probe` (camera
+values, a probe panel, radar readout, map probe groups, an effect row on the radio card, byte-identical data copies),
+a timed session script with screenshots S01-S13, the expected pixel readings per answer at 3840 x 1600, UI scale 0.66,
+and how to measure with `tools/hud_coords.py`. Nothing in it has been run yet; its fact-check corrected the probe
+panel's placement (no rows in `PART_LayoutRoot`) and the capture's open counts.
+
+**[texture-index.md](texture-index.md): which texture is this icon.**
+A visual index of all 28,831 entries of the 165 UI texture zips (15,123 low-res, 13,708 hires; BC7, BC1, RGBA8, two
+one-byte formats, WebP, one undecoded code-7 HDR image). Contact sheets (built locally into `work/knowledge_x/sheets/`)
+for the map icon atlases with a labelled cell grid and the position names on each cell, every UI texture zip as
+numbered thumbnails, the `HUD/ANNA` minimap textures, the driver-label icons and the level-3 map tile mosaic. Tables:
+every named atlas cell of the Forte, Eliminator, Hide & Seek and MiniMapVehicle sheets with its position names, the
+map symbolizers that draw it and what it looks like; art no position points at; unused positions; the 276 single-file
+map icons (11 not shipped); texture -> size / format -> referencing XAML for `HUD/ANNA`, driver labels, `HUD/`, the HUD,
+telemetry, Eliminator-label and speedometer zips; how XAML builds texture paths at runtime; what our mods override.
+Data: [data/texture-index.tsv](data/texture-index.tsv), [data/texture-xaml-refs.tsv](data/texture-xaml-refs.tsv),
+[data/atlas-cells.tsv](data/atlas-cells.tsv); generators in `scripts/textures/` (section 12). Its fact-check
+re-derived 42 claims with separate scripts and corrected the map XML count (67 files, 66 parsed), the `pos_*` split
+(3 switch resources had been counted as cells; 2 of them are used), the unused single-file icons (5 of 35 are shipped)
+and the `/ForzaUI;component/Textures/` reference count (2,123).
+
+**[scripts/](scripts/)**: generators behind the numbers. `ourbuild_inventory.py` produces the counts in `our-build.md`; `scripts/textures/` produces `texture-index.md` and its data. `census.py`, `analyze.py`, `magic.py`, `report.py`,
 `verify_stock.py`, `align.py`, `strict_parse.py` produce `global-knobs.md` (usage in its "Regenerating" section);
 `cutdata_gather.py`, `cutdata_census.py`, `cutdata_pprdec.py`, `cutdata_pprsky.py` produce `cut-content-data.md`
 (its "Regenerating" section). Run with `python -I`, from a scratch copy, so nothing generated lands in `notes/`.
