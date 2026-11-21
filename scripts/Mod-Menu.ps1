@@ -669,7 +669,7 @@ function Update-AllBakes($mod) {
     Update-LoadingTips $mod
     Update-NowPlaying $mod
     Update-ScreenLayout $mod
-    Update-MinimapAngle $mod
+    [void](Update-MinimapAngle $mod)
     Update-Fx $mod
     Update-EventScore $mod
 }
@@ -755,9 +755,12 @@ function Update-MinimapAngle($mod) {
     $pick = Get-Angle
     $a = @((Join-Path $repoRoot 'tools\set_minimap_angle.py'), $zip, $Angles[$pick])
     if ($RoadsOnly -contains $pick) { $a += '--roads' }
-    [void](Invoke-PyBake 'the minimap angle' $a)
-    [void](Invoke-PyBake 'the minimap road width' @((Join-Path $repoRoot 'tools\set_minimap_roads.py'), $zip, (Get-Roads)))
-    [void](Invoke-PyBake 'the minimap arrows' @((Join-Path $repoRoot 'tools\set_minimap_arrows.py'), $mod.Path, (Get-Arrows)))
+    # one result per bake, so a setting change only rolls back when its own bake failed
+    @{
+        Angle  = (Invoke-PyBake 'the minimap angle' $a)
+        Roads  = (Invoke-PyBake 'the minimap road width' @((Join-Path $repoRoot 'tools\set_minimap_roads.py'), $zip, (Get-Roads)))
+        Arrows = (Invoke-PyBake 'the minimap arrows' @((Join-Path $repoRoot 'tools\set_minimap_arrows.py'), $mod.Path, (Get-Arrows)))
+    }
 }
 # HUD effects (the window's FX dropdown and intensity slider): baked into the HUD mods right before they go in,
 # like the angle. Kept per PC in <BackupRoot>\fx.json. tools\set_fx.py does the baking; files without FX keys are left alone.
@@ -1138,14 +1141,14 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
         [IO.File]::WriteAllText($f, ([ordered]@{ angle = $SetAngle } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
         $mm = $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' } | Select-Object -First 1
-        $was = $script:Trouble; $script:Trouble = $false
-        if ($mm) { Update-MinimapAngle $mm }
-        if ($script:Trouble) {
+        $was = $script:Trouble
+        $r = if ($mm) { Update-MinimapAngle $mm } else { $null }
+        if ($r -and -not $r.Angle) {
             # the bake didn't go in: keep the old pick so the window never shows an angle the map doesn't have
             if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
             Exit-Job
         }
-        $script:Trouble = $was
+        $script:Trouble = $was -or $script:Trouble   # another bake failing still shows CHECK THE LOG
         Write-Host (L 'gui_angle_set' $SetAngle)
         Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
         Exit-Job
@@ -1156,14 +1159,14 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
         [IO.File]::WriteAllText($f, ([ordered]@{ roads = $SetRoads } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
         $mm = $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' } | Select-Object -First 1
-        $was = $script:Trouble; $script:Trouble = $false
-        if ($mm) { Update-MinimapAngle $mm }
-        if ($script:Trouble) {
+        $was = $script:Trouble
+        $r = if ($mm) { Update-MinimapAngle $mm } else { $null }
+        if ($r -and -not $r.Roads) {
             # same as the angle: a bake that didn't go in keeps the old pick
             if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
             Exit-Job
         }
-        $script:Trouble = $was
+        $script:Trouble = $was -or $script:Trouble
         Write-Host (L 'gui_roads_set' $SetRoads)
         Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
         Exit-Job
@@ -1174,14 +1177,14 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
         [IO.File]::WriteAllText($f, ([ordered]@{ arrows = $SetArrows } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
         $mm = $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' } | Select-Object -First 1
-        $was = $script:Trouble; $script:Trouble = $false
-        if ($mm) { Update-MinimapAngle $mm }
-        if ($script:Trouble) {
+        $was = $script:Trouble
+        $r = if ($mm) { Update-MinimapAngle $mm } else { $null }
+        if ($r -and -not $r.Arrows) {
             # same as the angle: a bake that didn't go in keeps the old pick
             if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
             Exit-Job
         }
-        $script:Trouble = $was
+        $script:Trouble = $was -or $script:Trouble
         Write-Host (L 'gui_arrows_set' $SetArrows)
         Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
         Exit-Job
