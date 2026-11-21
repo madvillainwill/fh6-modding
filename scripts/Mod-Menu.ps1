@@ -679,9 +679,9 @@ function Sync-NowPlaying {
 # in <BackupRoot>\screen.json, not in Git. The value is how far the table gets shifted right (the page won't let a
 # margin push it out of its 16:9 box, so it's a render shift; 427 = measured at 3840x1600).
 $Screens = [ordered]@{ '3840x1600' = 427; '1080p' = 90; '1440p' = 90; '4K' = 90 }
-# The pop-up banner (convoy joins, invites) beside the minimap: its left margin in the same 16:9 box. 21:9 has room
-# each side so 0 already sits just right of the map; 16:9 has none, so it steps over the map (tools\make_convoy_toast.py).
-$ToastLeft = [ordered]@{ '3840x1600' = 0; '1080p' = 321; '1440p' = 321; '4K' = 321 }
+# The pop-up banner (convoy joins, invites) beside the minimap: left,top on its full-screen page, whose units are
+# ~1 px on a 3840-wide screen (tools\make_convoy_toast.py). 16:9 is worked out, not seen in game.
+$ToastPos = [ordered]@{ '3840x1600' = '488,935'; '1080p' = '640,1265'; '1440p' = '640,1265'; '4K' = '640,1265' }
 function Get-Screen {
     $f = Join-Path $cfg.BackupRoot 'screen.json'
     $s = ''
@@ -695,8 +695,8 @@ function Update-ScreenLayout($mod) {
         $val = $Screens[(Get-Screen)]
     } elseif ($mod.Name -eq 'VCCC-Minimap') {
         $f = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_NotificationLayer.xaml'
-        $pat = '(<!-- vibeLiNK toast:[^\r\n]*\r?\n(?:[^\r\n]*\r?\n){3}\s*Margin=")-?[\d.]+(,)'
-        $val = $ToastLeft[(Get-Screen)]
+        $pat = '(<!-- vibeLiNK toast:[^\r\n]*\r?\n(?:[^\r\n]*\r?\n){3}\s*Margin=")-?[\d.]+,-?[\d.]+(,)'
+        $val = $ToastPos[(Get-Screen)]
     } else { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
     if (-not (Test-Path -LiteralPath $f)) { return }

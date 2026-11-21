@@ -1,18 +1,19 @@
-"""The game's pop-up banner ("X Has Left the Convoy", invites...) moves from top centre to just right of the
+"""The game's pop-up banner ("X Has Joined the Convoy", invites...) moves from top centre to just right of the
 minimap, level with the map's top edge, at 75% size.
 
-It lives in Scenes/Anthem/A_NotificationLayer.xaml, a page of its own (not the HUD), drawn in the game's 16:9
-box. Only its own alignment, margin and a shrink change, so it never leaves that box: on 3840x1600 the box's left
-edge sits ~27 page units right of the map, which is exactly where it lands with --left 0. On a 16:9 screen
-there's no spare room each side, so the installer bakes --left 321 there (map 7 + 460 HUD units at 66% HUD scale
-= ~309 page units, plus a gap). The top is the same on every screen: the map top is ~672 HUD units up = 445 page
-units, 1080 - 445 = 635.
+It lives in Scenes/Anthem/A_NotificationLayer.xaml, a page of its own (not the HUD). That page spans the whole
+screen (its root stretches), and its units come out at ~1 px each on a 3840-wide screen: the stock banner's
+Margin 0,43 sat 42 px down, and my first try at top 635 landed ~650 px down (over the convoy list, not beside the
+map). So the spot is in screen pixels / (width / 3840):
+    3840x1600: map right edge ~476 px, map top ~941 px  ->  left 488, top 935
+    16:9 (any size, 66% HUD scale): left 640, top 1265   (worked out the same way, not seen in game)
+The installer bakes the pair per screen (Mod-Menu $ToastPos).
 
-Every pop-up uses this spot, invites with a button prompt included.
+Every pop-up uses this spot, invites with a button prompt included. Only alignment, margin and a shrink change.
 
 Writes a loose copy into VCCC-Minimap (the minimap's UI.zip carries the stock page; the loose file wins).
 
-python -I tools/make_convoy_toast.py [--left 0] [--top 635] [--scale 0.75]
+python -I tools/make_convoy_toast.py [--left 488] [--top 935] [--scale 0.75]
 """
 import argparse
 import os
@@ -46,8 +47,8 @@ def new(left, top, scale):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--left', type=float, default=0, help='page units from the 16:9 box left edge (0 on 21:9, 321 on 16:9)')
-    ap.add_argument('--top', type=float, default=635, help='page units from the top (635 = level with the map top)')
+    ap.add_argument('--left', type=float, default=488, help='page units from the screen left (488 at 3840x1600, 640 on 16:9)')
+    ap.add_argument('--top', type=float, default=935, help='page units from the top (935 at 3840x1600, 1265 on 16:9)')
     ap.add_argument('--scale', type=float, default=0.75)
     a = ap.parse_args()
     raw = zipfile.ZipFile(os.path.join(MOD, 'mediapc', 'UI.zip')).read(ENTRY)
