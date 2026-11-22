@@ -41,11 +41,11 @@ def main():
     keys = ('MinElevation', 'MaxElevation')
     now = [float(re.search(r'<System:Double x:Key="A_Double_MiniMap_' + k + r'">([^<]+)<', t).group(1)) for k in keys]
     art = ART.findall(p)
-    if len(art) != 1:
+    if len(art) > 1:
         raise SystemExit(f'map picture line found {len(art)} times')
     want_alpha = FAINT if roads else '255'
     angle_ok = all(abs(v - angle) < 1e-6 for v in now)
-    art_ok = art[0][1] == want_alpha
+    art_ok = not art or art[0][1] == want_alpha   # no line = the game's own map profile (VanillaMap): angle only
     if angle_ok and art_ok:
         print(f'minimap angle already {angle:g}, roads only {"on" if roads else "off"}')
         return
