@@ -266,7 +266,7 @@ public class RetroDrift {
         public TranslateTransform Move; public RotateTransform Roll;
         public double BaseX, Phase; public int Z;
         public Rectangle[] Smoke; public double[] Age, X, Y, Vx, Vy, Size; public double Clock;
-        public double RearX = 150, RearY = 51, Rate = 1;   // Rate: how fast this car's drift and sway run
+        public double RearX = 150, RearY = 51; public int Lane;
         // picture cars turn like a box: the side squeezes while the rear (or the nose) widens
         public Canvas Side; public ScaleTransform SideScale; public Image Rear, Front; public double W0, H0, RearW, FrontW;
     }
@@ -418,12 +418,17 @@ public class RetroDrift {
         if (photos != null && photos.Length == 6) {
             cars[0] = MakePhotoCar(photos[0], photos[1], photos[2], 250, 0.0, 30, "ViBECHECK", -45);
             cars[1] = MakePhotoCar(photos[3], photos[4], photos[5], 560, 1.1, 10, "MODLOADER", 0);
-            cars[1].Rate = 1.37;   // the chase car drifts quicker, so the two drift out of step and the loop keeps changing
         } else {
             cars[0] = MakeCar("#2B5BD7", "#6E9BFF", "#1A3A9A", 250, 0.0, 30, "ViBECHECK");
             cars[1] = MakeCar("#5A5F6A", "#8E949F", "#3A3E46", 560, 1.9, 10, "MODLOADER");
-            cars[1].Rate = 1.37;
         }
+        // a tandem in two lanes: the lead in the near lane, the chase in the far lane (smaller, higher, behind)
+        var chase = cars[1];
+        double cw = chase.Body.Width > 0 ? chase.Body.Width : 64 * P, ch = chase.Body.Height > 0 ? chase.Body.Height : 16 * P;
+        ((TransformGroup)chase.Body.RenderTransform).Children.Insert(0, new ScaleTransform(0.86, 0.86, cw / 2, ch));
+        Canvas.SetTop(chase.Body, Canvas.GetTop(chase.Body) - 15);
+        chase.Lane = 1;
+        cars[1].BaseX = cars[0].BaseX; Canvas.SetLeft(cars[1].Body, Canvas.GetLeft(cars[0].Body));
     }
     void BuildPlane() {
         planeLayer = new Canvas(); planeLayer.Visibility = Visibility.Hidden;
@@ -662,26 +667,30 @@ public class RetroDrift {
         ((TranslateTransform)palms.RenderTransform).X = Snap(Wrap(t * 260, palmGap));
         ((TranslateTransform)rail.RenderTransform).X = Snap(Wrap(t * 420, postGap));
         ((TranslateTransform)dashes.RenderTransform).X = Snap(Wrap(t * 460, dashGap));
+        // the tandem: the lead wanders a little; the chase closes right up to its door, then drops back half a length
+        // or so and closes again, and copies the lead's angle a beat late
+        double leadX = Math.Sin(t * 0.5) * 30;
+        double gap = 60 + 170 * (0.5 + 0.5 * Math.Sin(t * 0.55 + 1.2));
         foreach (var car in cars) {
-            // a slow tandem dance: closing in and dropping back, the body rolling as it slides; springs bob
-            double sway = Math.Sin(t * 0.8 * car.Rate + car.Phase);
-            car.Move.X = Snap(sway * 22);
+            bool chasing = car.Lane == 1;
+            car.Move.X = Snap(chasing ? leadX + gap : leadX);
             car.Move.Y = ((int)(t * 9 + car.Phase * 3) % 2 == 0) ? 0 : -P;
             double every = 0.035;
             if (car.Side != null) {
-                double yaw = DriftYaw(t * car.Rate + car.Phase);
+                double yaw = chasing ? Math.Min(72, DriftYaw(t - 0.35) * 1.08) : DriftYaw(t);
                 Turn(car, yaw);
                 every = 0.04 - 0.025 * Math.Min(1, Math.Max(0, yaw) / 64);   // thicker smoke the further it's out
                 car.Move.Y = ((int)(t * 9 + car.Phase * 3) % 2 == 0) ? 0 : -1;
             } else {
-                car.Roll.Angle = -2.2 - Math.Sin(t * 1.6 + car.Phase) * 1.2;   // nose up, rear squatting
+                car.Roll.Angle = -2.2 - Math.Sin((chasing ? t - 0.35 : t) * 1.6) * 1.2;   // nose up, rear squatting
                 bool fa = ((int)(t * 22) % 2) == 0;
                 for (int i = 0; i < 2; i++) { car.WheelA[i].Visibility = fa ? Visibility.Visible : Visibility.Hidden; car.WheelB[i].Visibility = fa ? Visibility.Hidden : Visibility.Visible; }
             }
             // tyre smoke: puffs from the rear tyre, blown back and growing as they fade
             car.Clock += dt;
             double rearAt = car.Side != null ? Canvas.GetLeft(car.Side) + car.W0 * car.SideScale.ScaleX * 0.8 : car.RearX;
-            double rx = Canvas.GetLeft(car.Body) + car.Move.X + rearAt, ry = Canvas.GetTop(car.Body) + car.Move.Y + car.RearY;
+            double ls = chasing ? 0.86 : 1.0, bw = car.Body.Width > 0 ? car.Body.Width : 64 * P;
+            double rx = Canvas.GetLeft(car.Body) + car.Move.X + bw / 2 + (rearAt - bw / 2) * ls, ry = Canvas.GetTop(car.Body) + car.Move.Y + car.RearY * ls + (1 - ls) * (car.Body.Height > 0 ? car.Body.Height : 48);
             while (car.Clock > every) {
                 car.Clock -= every;
                 for (int i = 0; i < car.Smoke.Length; i++) if (car.Age[i] > 1.3) {
