@@ -187,8 +187,8 @@
   "gui_refresh": "再読み込み",
   "gui_log": "ログ",
   "gui_confirm_title": "これらの変更を適用しますか?",
-  "gui_ok": "やる",
-  "gui_cancel": "やめとく",
+  "gui_ok": "Yeaaaa boiii",
+  "gui_cancel": "Nah",
   "gui_patience": "お待ちください。MODと変更の数によっては最大1分ほどかかります。",
   "gui_game_running": "Forza Horizon 6 が起動中です。MOD の追加・削除はゲームを閉じてから。",
   "gui_working": "処理中... ゲームは閉じたままに。",
@@ -243,6 +243,7 @@
   "gui_logo": "ロゴ",
   "look_keys": "上/下 選択   スペース オン/オフ   左/右 バージョン   Q/E セクション   マウスも使えます",
   "arcade_select": "MODを選べ",
+  "gui_music_disable": "音楽をオフ",
   "bake_failed": "{0} を適用できませんでした: {1}",
   "python_missing": "Python が見つからないため {0} は適用されませんでした。",
   "set_pending": "保存しました。Forza が起動中なので、ゲームを閉じて Fix を押すと反映されます。"

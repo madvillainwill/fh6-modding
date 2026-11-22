@@ -187,8 +187,8 @@
   "gui_refresh": "새로 고침",
   "gui_log": "로그",
   "gui_confirm_title": "이 변경 사항을 적용할까요?",
-  "gui_ok": "ㄱㄱ",
-  "gui_cancel": "안 할래",
+  "gui_ok": "Yeaaaa boiii",
+  "gui_cancel": "Nah",
   "gui_patience": "조금만 기다려 주세요. 모드와 변경 개수에 따라 최대 1분 정도 걸릴 수 있습니다.",
   "gui_game_running": "Forza Horizon 6가 실행 중입니다. 모드를 설치하거나 제거하려면 게임을 닫으세요.",
   "gui_working": "작업 중... 게임을 닫아 두세요.",
@@ -243,6 +243,7 @@
   "gui_logo": "로고",
   "look_keys": "위/아래 선택   스페이스 켜기/끄기   왼쪽/오른쪽 버전   Q/E 섹션   마우스도 됩니다",
   "arcade_select": "모드를 고르세요",
+  "gui_music_disable": "음악 끄기",
   "bake_failed": "{0}을(를) 적용하지 못했습니다: {1}",
   "python_missing": "Python을 찾지 못해 {0}이(가) 적용되지 않았습니다.",
   "set_pending": "저장했습니다. Forza가 실행 중이라 게임을 닫고 Fix를 누르면 적용됩니다."

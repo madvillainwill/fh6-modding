@@ -187,8 +187,8 @@
   "gui_refresh": "Actualizar",
   "gui_log": "Registro",
   "gui_confirm_title": "¿Aplicar estos cambios?",
-  "gui_ok": "Dale",
-  "gui_cancel": "Mejor no",
+  "gui_ok": "Yeaaaa boiii",
+  "gui_cancel": "Nah",
   "gui_patience": "Paciencia, puede tardar hasta un minuto según los mods y cuántos cambios haya.",
   "gui_game_running": "Forza Horizon 6 está abierto. Ciérralo para instalar o quitar mods.",
   "gui_working": "Trabajando... mantén el juego cerrado.",
@@ -243,6 +243,7 @@
   "gui_logo": "Logo",
   "look_keys": "ARRIBA/ABAJO elegir   ESPACIO activar   IZQ/DER versión   Q/E sección   el ratón también vale",
   "arcade_select": "ELIGE TUS MODS",
+  "gui_music_disable": "Desactivar música",
   "bake_failed": "No se pudo aplicar {0}: {1}",
   "python_missing": "No se encontró Python, así que {0} no se aplicó.",
   "set_pending": "Guardado. Forza está abierto, así que se aplicará cuando cierres el juego y pulses Fix."

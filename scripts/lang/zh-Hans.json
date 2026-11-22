@@ -187,8 +187,8 @@
   "gui_refresh": "刷新",
   "gui_log": "日志",
   "gui_confirm_title": "应用这些更改?",
-  "gui_ok": "开整",
-  "gui_cancel": "算了",
+  "gui_ok": "Yeaaaa boiii",
+  "gui_cancel": "Nah",
   "gui_patience": "请耐心等待，视模组和改动数量，最多可能需要一分钟。",
   "gui_game_running": "Forza Horizon 6 正在运行。请先关闭游戏再安装或移除模组。",
   "gui_working": "处理中... 请保持游戏关闭。",
@@ -243,6 +243,7 @@
   "gui_logo": "标志",
   "look_keys": "上/下 选择   空格 开/关   左/右 版本   Q/E 切换分类   也可以用鼠标",
   "arcade_select": "选择你的模组",
+  "gui_music_disable": "关闭音乐",
   "bake_failed": "无法应用{0}：{1}",
   "python_missing": "找不到 Python，所以{0}没有应用。",
   "set_pending": "已保存。Forza 正在运行，关闭游戏并按 Fix 后生效。"

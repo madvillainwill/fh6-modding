@@ -187,8 +187,8 @@
   "gui_refresh": "Aktualisieren",
   "gui_log": "Protokoll",
   "gui_confirm_title": "Diese Änderungen anwenden?",
-  "gui_ok": "Los geht’s",
-  "gui_cancel": "Lieber nicht",
+  "gui_ok": "Yeaaaa boiii",
+  "gui_cancel": "Nah",
   "gui_patience": "Etwas Geduld, das kann je nach Mods und Anzahl der Änderungen bis zu einer Minute dauern.",
   "gui_game_running": "Forza Horizon 6 läuft. Schließ es, um Mods zu installieren oder zu entfernen.",
   "gui_working": "Läuft... Spiel geschlossen lassen.",
@@ -243,6 +243,7 @@
   "gui_logo": "Logo",
   "look_keys": "HOCH/RUNTER wählen   LEER an/aus   LINKS/RECHTS Version   Q/E Bereich   die Maus geht auch",
   "arcade_select": "WÄHLE DEINE MODS",
+  "gui_music_disable": "Musik aus",
   "bake_failed": "{0} konnte nicht angewendet werden: {1}",
   "python_missing": "Python wurde nicht gefunden, daher wurde {0} nicht angewendet.",
   "set_pending": "Gespeichert. Forza läuft, also kommt es rein, wenn du das Spiel schließt und Fix drückst."
