@@ -1,1 +1,1 @@
-{"order":40,"variantOf":"VCCC-Minimap","experimental":true,"title":"VCCC-Minimap-EstateTest","optionLabel":"Estate zoom test","summary":"Test build: the regular minimap with the game's map view hookup removed, to see if that stops the estate zoom-out. Switch back if anything on the map acts weird."}
+{"order":40,"variantOf":"VCCC-Minimap","experimental":true,"title":"VCCC-Minimap-EstateTest","optionLabel":"Estate zoom test","summary":"Retired: the estate zoom fix is in the regular minimap now. Switch back to the standard minimap.","retired":true}

@@ -129,7 +129,7 @@
     "VCCC-Speedo-Neon": "Velocímetro neon: mostrador preto, anel rosa choque com brilho, ponteiro branco. Não treme.",
     "VCCC-StartScreenVideo-NowPlaying": "O vídeo de boas-vindas mais um cartão Now Playing no canto superior esquerdo: artista e título da música do menu, um segundo depois de carregar, até Continuar.",
     "VCCC-MapIcons-Mono": "Ícones esfumados: todos os ícones de eventos, concessionárias e colecionáveis em tons de cinza nos dois mapas, para sua rota e os jogadores se destacarem. Combina com o tom cinza-escuro dos ícones do minimapa.",
-    "VCCC-Minimap-EstateTest": "Versão de teste: o minimapa normal sem a ligação de visão do mapa do jogo, para ver se isso para o afastamento na propriedade. Volte ao normal se algo no mapa ficar estranho."
+    "VCCC-Minimap-EstateTest": "Aposentado: a correção do zoom na propriedade agora está no minimapa normal. Volte ao minimapa padrão."
   },
   "tip_label": "DICA ViBECHECK",
   "tips": [

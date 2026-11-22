@@ -704,13 +704,14 @@ function Sync-NowPlaying {
 # Screen preset (the window's top dropdown). The HUD sizes itself by screen height, so only the screen's shape matters.
 # Menu pages (telemetry) sit in a 1920x1080 box in the middle, and at UI scale 66% there's an empty band round it on
 # every screen: the table is parked in the box's bottom-left corner and shifted left / down across that band (side,
-# bottom; units) so it lands right on the minimap's spot (the HUD's hidden while telemetry is open). Kept per PC in
-# <BackupRoot>\screen.json, not in Git.
-$Screens = [ordered]@{ '3840x1600' = '-1003.6,278.2'; '1080p' = '-494.5,278.2'; '1440p' = '-494.5,278.2'; '4K' = '-494.5,278.2' }
-# The pop-up banner (convoy joins, invites) in the minimap's bottom-right corner, mirroring the compass ring: its right edge
+# bottom; units) so it lands right on the minimap's spot (the HUD's hidden while telemetry is open). The side shift is
+# the band minus 17.4: the HUD keeps a bit of extra room on the left, so that's where the map frame really is. Kept per
+# PC in <BackupRoot>\screen.json, not in Git.
+$Screens = [ordered]@{ '3840x1600' = '-986.2,278.2'; '1080p' = '-477.1,278.2'; '1440p' = '-477.1,278.2'; '4K' = '-477.1,278.2' }
+# The pop-up banner (convoy joins, invites) flush in the minimap's bottom-right corner, mirroring the bottom-left: its right edge
 # from the screen left, and its bottom, in HUD units (tools\make_convoy_toast.py). That page stretches like the HUD and the map
 # is anchored bottom-left, so every screen gets the same spot; kept per screen so a measured nudge can go in.
-$ToastPos = [ordered]@{ '3840x1600' = '446,22.5'; '1080p' = '446,22.5'; '1440p' = '446,22.5'; '4K' = '446,22.5' }
+$ToastPos = [ordered]@{ '3840x1600' = '446,19'; '1080p' = '446,19'; '1440p' = '446,19'; '4K' = '446,19' }
 function Get-Screen {
     $f = Join-Path $cfg.BackupRoot 'screen.json'
     $s = ''

@@ -1,16 +1,17 @@
 """The notification layer (Scenes/Anthem/A_NotificationLayer.xaml), two things on it:
 
-- Pop-up banner ("X Has Joined the Convoy", invites...): tucked into the minimap's bottom-right corner, the mirror
-  image of the compass ring in the bottom-left. Same 21-unit inset from the map's right and bottom edges as the ring
-  has from the left and bottom. Half size (any smaller and the text gets hard to read; at half size it's a bit wider
-  than the ring, 190 vs 161). The themes' banner keeps an empty 35-unit row under the body for the auto-drive
-  warning, so the box drops by that row and the body's bottom lines up with the ring's. It's right-aligned in a box
-  that ends at that spot, so a long name grows the banner to the left, into the map; MaxWidth stops it 7 short of the
-  ring, so it never covers the ring or the N.
-- FPS counter (the game's own, VideoStats.FPS; stock top-right in Horizon D): tucked into the minimap's top-right
-  corner, 4 in from the map's top and right edges. It sits in a box exactly the map's size and spot, so it follows the
-  map if that ever moves or grows. Lettered like the ViBELiNK wordmark: Horizon A cap 14, tracking 0.08, solid white,
-  same thin black edge, no box. It ends about 22 down, clear of the NOW ENTERING strip (that one starts 34 down).
+- Pop-up banner ("X Has Joined the Convoy", invites...): flush in the minimap's bottom-right corner, the mirror image
+  of the bottom-left one (FPS counter, compass ring above it): same 21-unit corner inset from the map's right and
+  bottom edges (make_radar.CORNER, the ring's left inset). 0.6x (was 0.5, a bit small to read). The themes' banner
+  keeps an empty 35-unit row under the body for the auto-drive warning, so the box drops by that row and the body's
+  bottom sits on the inset. It's right-aligned in a box that ends at that spot, so a long name grows the banner to the
+  left, into the map; MaxWidth stops it 7 short of the ring, so it never covers the ring or the N. A soft violet glow
+  round it (DropShadowEffect, static: the show / hide storyboards live in the themes' template and only animate
+  opacity and the 3D flip, no known-safe way to pulse an effect from there).
+- FPS counter (the game's own, VideoStats.FPS; stock top-right in Horizon D): in the minimap's bottom-left corner,
+  under the compass ring, at the same 21 inset as the ring's left edge (make_radar moves the ring up to make room).
+  It sits in a box exactly the map's size and spot, so it follows the map if that ever moves or grows. Small and
+  readable: Horizon A cap 10, tracking 0.08 like the wordmark, white at 90%, same thin black edge, no box.
 
 The page's root stretches over the whole screen like the HUD's, so its units are HUD units from the screen's corners
 (the stock banner's 43 down sat 42 px down at 3840x1600, 66% UI). That's why these spots hold on any screen: the map
@@ -20,7 +21,7 @@ is anchored bottom-left. The installer still re-bakes the banner's spot per scre
 Writes a loose copy into VCCC-Minimap (the minimap's UI.zip carries the stock page; the loose file wins). Reads the
 map's size and spot from that zip and the ring from tools/make_radar.py.
 
-python -I tools/make_convoy_toast.py [--scale N] [--fps-cap 14]
+python -I tools/make_convoy_toast.py [--scale N] [--fps-cap 10]
 """
 import argparse
 import os
@@ -31,7 +32,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make_radar import RING_LEFT, RING_BOTTOM, SCALE as RADAR_SCALE  # noqa: E402
+from make_radar import RING_LEFT, CORNER, FPS_CAP, SCALE as RADAR_SCALE  # noqa: E402
 
 MOD = os.path.join(ROOT, 'mods', 'VCCC-Minimap')
 ENTRY = 'Scenes/Anthem/A_NotificationLayer.xaml'
@@ -40,11 +41,11 @@ MARK = 'vibeLiNK toast'
 
 RADAR_SIZE = 186        # A_Radar_Size (stock HUDProximityBlindspotControl)
 BANNER_MIN_W = 380      # A_Double_NotificationPopup_MinWidth (NotificationPopupControl, stock and themes)
-BANNER_SCALE = 0.5      # smallest size the banner text still reads at
+BANNER_SCALE = 0.6      # 0.5 was readable but small
 WARN_ROW = 35           # the themes' empty auto-drive warning row under the banner body
 RING_GAP = 7            # how close a long banner may get to the ring
-FPS_INSET = 4           # tucked right into the map's top-right corner
 EDGE = '<DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>'
+GLOW = '<DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#59C9A6FF"/>'   # soft light violet, low alpha
 
 STOCK = '''            <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
                                             HorizontalAlignment="Center"
@@ -66,7 +67,7 @@ STOCK_FPS = '\n'.join([
 
 def banner(right, bottom, scale, max_w):
     # Mod-Menu's Update-ScreenLayout rewrites Width/Margin on the Grid line right under the comment: keep them together
-    return (f'''            <!-- {MARK}: mirrors the compass ring in the minimap's bottom-right corner (tools\\make_convoy_toast.py) -->
+    return (f'''            <!-- {MARK}: flush in the minimap's bottom-right corner, mirrors the bottom-left (tools\\make_convoy_toast.py) -->
             <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="{right:g}" Margin="0,0,0,{bottom:g}">
                 <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
                                                 HorizontalAlignment="Right"
@@ -74,21 +75,22 @@ def banner(right, bottom, scale, max_w):
                                                 MaxWidth="{max_w:g}"
                                                 Style="{{StaticResource A_Style_FrameworkElement_NotificationPopupControl}}">
                     <local:NotificationPopupControl.LayoutTransform><ScaleTransform ScaleX="{scale:g}" ScaleY="{scale:g}"/></local:NotificationPopupControl.LayoutTransform>
+                    <local:NotificationPopupControl.Effect>{GLOW}</local:NotificationPopupControl.Effect>
                 </local:NotificationPopupControl>
             </Grid>''')
 
 
 def fps(left, bottom, w, h, cap):
-    return (f'''            <!-- vibeLiNK fps: the minimap's top-right corner, in a box the map's size and spot (tools\\make_convoy_toast.py) -->
+    return (f'''            <!-- vibeLiNK fps: the minimap's bottom-left corner under the compass ring, in a box the map's size and spot (tools\\make_convoy_toast.py) -->
             <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="{left:g},0,0,{bottom:g}" Width="{w:g}" Height="{h:g}" IsHitTestVisible="False">
                 <local:FZTextBlock
                     Visibility="{{Binding VideoStats.Visible, Converter={{StaticResource A_FZBooleanToVisibilityConverter}}, FallbackValue=Collapsed}}"
                     Text="{{Binding VideoStats.FPS}}"
                     Style="{{StaticResource A_Style_Text_Dialogue}}"
-                    Margin="0,{FPS_INSET},{FPS_INSET},0"
-                    VerticalAlignment="Top"
-                    HorizontalAlignment="Right"
-                    FontFamily="Horizon_A" CapHeight="{cap:g}" TrackingAdjust="0.08" Color="#FFFFFFFF">
+                    Margin="{CORNER:g},0,0,{CORNER:g}"
+                    VerticalAlignment="Bottom"
+                    HorizontalAlignment="Left"
+                    FontFamily="Horizon_A" CapHeight="{cap:g}" TrackingAdjust="0.08" Color="#E6FFFFFF">
                     <local:FZTextBlock.Effect>{EDGE}</local:FZTextBlock.Effect>
                 </local:FZTextBlock>
             </Grid>''')
@@ -107,15 +109,16 @@ def map_box(zf):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--scale', type=float, default=BANNER_SCALE, help='banner size')
-    ap.add_argument('--fps-cap', type=float, default=14, help='FPS text cap height in units (14 = the wordmark)')
+    ap.add_argument('--fps-cap', type=float, default=FPS_CAP, help='FPS text cap height in units (make_radar leaves room for this)')
     a = ap.parse_args()
     zf = zipfile.ZipFile(os.path.join(MOD, 'mediapc', 'UI.zip'))
     map_left, map_bottom, map_w, map_h = map_box(zf)
     ring = RADAR_SIZE * RADAR_SCALE
-    inset_x, inset_y = RING_LEFT - map_left, RING_BOTTOM - map_bottom      # ring inside the map: 21, 21
-    right = round(map_left + map_w - inset_x, 1)                            # banner's right edge, from the screen left
+    if RING_LEFT - map_left != CORNER:
+        raise SystemExit(f'map left {map_left:g} in the zip, make_radar assumes {RING_LEFT - CORNER:g}')
+    right = round(map_left + map_w - CORNER, 1)                             # banner's right edge, from the screen left
     scale = a.scale
-    bottom = round(map_bottom + inset_y - WARN_ROW * scale, 1)              # the body's bottom, not the empty row's
+    bottom = round(map_bottom + CORNER - WARN_ROW * scale, 1)               # the body's bottom, not the empty row's
     max_w = int((right - (RING_LEFT + ring) - RING_GAP) / scale)            # full-size units, before the scale
 
     raw = zf.read(ENTRY)
@@ -132,7 +135,7 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, 'wb').write(data)
     print(f'wrote {os.path.relpath(OUT, ROOT)}: banner right edge {right:g}, bottom {bottom:g}, scale {scale:g} '
-          f'(ring {ring:.1f}, banner {BANNER_MIN_W * scale:.1f}-{max_w * scale:.1f} wide); FPS in the map top-right ({map_w:g}x{map_h:g} at {map_left:g},{map_bottom:g}), inset {FPS_INSET}, cap {a.fps_cap:g}')
+          f'(ring {ring:.1f}, banner {BANNER_MIN_W * scale:.1f}-{max_w * scale:.1f} wide); FPS in the map bottom-left ({map_w:g}x{map_h:g} at {map_left:g},{map_bottom:g}), inset {CORNER:g}, cap {a.fps_cap:g}')
 
 
 if __name__ == '__main__':

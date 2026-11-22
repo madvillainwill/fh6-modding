@@ -1021,7 +1021,7 @@
     <Int32
         x:Key="A_Int32_DisableMotionBlur">0</Int32>
     <Int32
-        x:Key="A_Int32_EnableMotionBlur">1</Int32>
+        x:Key="A_Int32_EnableMotionBlur">0</Int32> <!-- menu motion blur off (tools/set_menu_extras.py) -->
     <Style
         x:Key="H_VirtualizingWrapPanel_Default"
         TargetType="VirtualizingWrapPanel">

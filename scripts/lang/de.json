@@ -129,7 +129,7 @@
     "VCCC-Speedo-Neon": "Neon-Nacht-Tacho: schwarzes Ziffernblatt, pinker Ring mit Glühen, weiße Nadel. Wackelt nicht.",
     "VCCC-StartScreenVideo-NowPlaying": "Das Begrüßungsvideo plus eine Now-Playing-Karte oben links: Künstler und Titel deines Menüsongs, eine Sekunde nach dem Laden, bis Weiter.",
     "VCCC-MapIcons-Mono": "Rauchige Kartensymbole: alle Event-, Händler- und Sammel-Symbole in Graustufen auf beiden Karten, damit deine Route und die Spieler herausstechen. Passt zur dunkelgrauen Symbolfarbe der Minimap.",
-    "VCCC-Minimap-EstateTest": "Testversion: die normale Minimap ohne die Kartenansicht-Anbindung des Spiels, um zu sehen, ob das das Herauszoomen im Anwesen stoppt. Zurückwechseln, falls auf der Karte etwas komisch wirkt."
+    "VCCC-Minimap-EstateTest": "Ausgemustert: Der Zoom-Fix fürs Anwesen steckt jetzt in der normalen Minimap. Wechsle zurück zur Standard-Minimap."
   },
   "tip_label": "ViBECHECK-TIPP",
   "tips": [

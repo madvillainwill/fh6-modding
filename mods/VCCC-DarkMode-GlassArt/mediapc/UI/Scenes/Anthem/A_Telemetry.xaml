@@ -1415,17 +1415,17 @@
                       x:Name="GeneralPanel">
                     <!-- vibeLiNK telemetry: one table on dark glass, right where the minimap sits (tools\make_telemetry.py) -->
                     <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-65,0,0,-113" IsHitTestVisible="False">
-                        <Grid.RenderTransform><TranslateTransform X="-1003.6" Y="278.2"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->
+                        <Grid.RenderTransform><TranslateTransform X="-986.2" Y="278.2"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->
                     <Grid>
                         <Grid.LayoutTransform><ScaleTransform ScaleX="1.6788" ScaleY="1.6788"/></Grid.LayoutTransform>
                         <Grid.Resources>
                             <ControlTemplate x:Key="VCCC_Template_TeleValue" TargetType="ContentControl">
-                                <local:FastTextBlock Text="{TemplateBinding Tag}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right"/>
+                                <local:FastTextBlock Text="{TemplateBinding Tag}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" FontFamily="Horizon_A" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
                             </ControlTemplate>
                         </Grid.Resources>
                         <local:FZMaterial Color="#8C000000"/>
                         <StackPanel Margin="12">
-                            <local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.35" Color="#FFFFFFFF" HorizontalAlignment="Left" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
+                            <local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.08" Color="#FFFFFFFF" HorizontalAlignment="Left" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
                             <Grid Height="146" Width="224" HorizontalAlignment="Center" Margin="0,8,0,0" x:Name="Grid_SteeringIndicatorContainer">
                                 <Grid.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.LayoutTransform>
                                 <local:FZMaterial Height="146" Width="224" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringRange.png" Color="#59FFFFFF"/>
@@ -1436,52 +1436,52 @@
                             </Grid>
                             <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,5,0,5"/>
                             <Grid Width="250" Height="19">
-                                <local:FZTextBlock Text="GEAR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="GEAR" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <ContentControl Tag="{Binding Gear}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
                             <Grid Width="250" Height="19">
-                                <local:FZTextBlock Text="SPEED" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="SPEED" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                     <ContentControl Tag="{Binding Speed}" Template="{StaticResource VCCC_Template_TeleValue}" />
                                     <ContentControl Tag="{Binding SpeedUnit}" Template="{StaticResource VCCC_Template_TeleValue}" Margin="5,0,0,0"/>
                                 </StackPanel>
                             </Grid>
                             <Grid Width="250" Height="19">
-                                <local:FZTextBlock Text="RPM" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="RPM" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <ContentControl Tag="{Binding RPM}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
                             <Grid Width="250" Height="19">
-                                <local:FZTextBlock Text="G-FORCE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="G-FORCE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <ContentControl Tag="{Binding GForce}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
                             <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,5,0,5"/>
                             <Grid Width="250" Height="19">
-                                <local:FZTextBlock Text="POWER" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="POWER" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <ContentControl Tag="{Binding EnginePower}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
                             <Grid Width="250" Height="19">
-                                <local:FZTextBlock Text="TORQUE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="TORQUE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <ContentControl Tag="{Binding EngineTorque}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
                             <Grid Width="250" Height="19">
-                                <local:FZTextBlock Text="BOOST" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="BOOST" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <ContentControl Tag="{Binding Boost}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
                             <local:FZMaterial Width="250" Height="1" Color="#33FFFFFF" Margin="0,5,0,5"/>
                             <Grid Width="250" Height="19">
-                                <local:FZTextBlock Text="GAS" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="GAS" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <ContentControl Tag="{Binding AccelMeter}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
                             <Grid Width="250" Height="19">
-                                <local:FZTextBlock Text="BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <ContentControl Tag="{Binding BrakeMeter}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
                             <Grid Width="250" Height="19">
-                                <local:FZTextBlock Text="CLUTCH" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="CLUTCH" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <ContentControl Tag="{Binding ClutchMeter}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
                             <Grid Width="250" Height="19">
-                                <local:FZTextBlock Text="E-BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <local:FZTextBlock Text="E-BRAKE" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#FFFFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <ContentControl Tag="{Binding HandBrakeMeter}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right" Width="78"/>
                             </Grid>
                         </StackPanel>

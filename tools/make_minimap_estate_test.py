@@ -1,6 +1,10 @@
 """VCCC-Minimap-EstateTest: the staged minimap with the game's map view context unhooked, to find out whether that's
 what zooms the map out in estates.
 
+Done: it was. In game the estate map kept our free-roam zoom with this, so tools/make_v49e_minimap.py made the same
+two-line change in the regular minimap and the test variant is retired. Nothing to rerun here (and on a v4.9e zip it
+stops anyway: the binding's gone).
+
 Everything we set on the minimap camera is a constant (distance 170/170, speed zoom out of reach, cap 242), so the
 estate zoom has to come in through the one live input left: ViewContextDataSource="{Binding MapViewContextDataSource}"
 on both map views (the map and the edge-arrow layer). This copy drops that binding and nothing else. If the estate

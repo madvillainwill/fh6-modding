@@ -129,7 +129,7 @@
     "VCCC-Speedo-Neon": "霓虹夜色速度表：黑色表盘、发光的亮粉色圆环、白色指针。不会抖动。",
     "VCCC-StartScreenVideo-NowPlaying": "欢迎视频，左上角加一张 Now Playing 卡片：菜单歌曲的歌手和歌名，画面加载一秒后出现，一直到按“继续”。",
     "VCCC-MapIcons-Mono": "烟灰色地图图标：两张地图上所有赛事、经销商和收藏品图标都变成灰度，让你的路线和玩家更显眼。可与小地图的深灰图标色调搭配。",
-    "VCCC-Minimap-EstateTest": "测试版：去掉了游戏地图视图连接的普通小地图，用来看看能否阻止庄园里的地图拉远。如果地图有异常，就切回普通版。"
+    "VCCC-Minimap-EstateTest": "已停用：庄园缩放修复已并入普通小地图。请切回标准小地图。"
   },
   "tip_label": "ViBECHECK 提示",
   "tips": [

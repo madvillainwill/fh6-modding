@@ -830,14 +830,15 @@
               VerticalAlignment="Stretch"
               Height="Auto"
               Width="Auto">
-            <!-- vibeLiNK toast: mirrors the compass ring in the minimap's bottom-right corner (tools\make_convoy_toast.py) -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="446" Margin="0,0,0,22.5">
+            <!-- vibeLiNK toast: flush in the minimap's bottom-right corner, mirrors the bottom-left (tools\make_convoy_toast.py) -->
+            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="446" Margin="0,0,0,19">
                 <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
                                                 HorizontalAlignment="Right"
                                                 VerticalAlignment="Bottom"
-                                                MaxWidth="500"
+                                                MaxWidth="417"
                                                 Style="{StaticResource A_Style_FrameworkElement_NotificationPopupControl}">
-                    <local:NotificationPopupControl.LayoutTransform><ScaleTransform ScaleX="0.5" ScaleY="0.5"/></local:NotificationPopupControl.LayoutTransform>
+                    <local:NotificationPopupControl.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></local:NotificationPopupControl.LayoutTransform>
+                    <local:NotificationPopupControl.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#59C9A6FF"/></local:NotificationPopupControl.Effect>
                 </local:NotificationPopupControl>
             </Grid>
             <local:HUD321Control HUDData.Type="HUDStatus321"
@@ -959,16 +960,16 @@
                                VerticalAlignment="Bottom"
                                Text="{Binding Subtitles.Subtitle}" />
 
-            <!-- vibeLiNK fps: the minimap's top-right corner, in a box the map's size and spot (tools\make_convoy_toast.py) -->
+            <!-- vibeLiNK fps: the minimap's bottom-left corner under the compass ring, in a box the map's size and spot (tools\make_convoy_toast.py) -->
             <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7,0,0,19" Width="460" Height="660" IsHitTestVisible="False">
                 <local:FZTextBlock
                     Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                     Text="{Binding VideoStats.FPS}"
                     Style="{StaticResource A_Style_Text_Dialogue}"
-                    Margin="0,4,4,0"
-                    VerticalAlignment="Top"
-                    HorizontalAlignment="Right"
-                    FontFamily="Horizon_A" CapHeight="14" TrackingAdjust="0.08" Color="#FFFFFFFF">
+                    Margin="21,0,0,21"
+                    VerticalAlignment="Bottom"
+                    HorizontalAlignment="Left"
+                    FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.08" Color="#E6FFFFFF">
                     <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
                 </local:FZTextBlock>
             </Grid>

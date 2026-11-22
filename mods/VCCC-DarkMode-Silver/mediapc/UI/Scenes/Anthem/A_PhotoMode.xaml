@@ -529,7 +529,7 @@
                     </VisualStateGroup>
                 </VisualStateManager.VisualStateGroups>
                 <local:FZMaterial Name="Crop1" ImageSource="/ForzaUI;component/Textures/Anthem/A_Photomode_Overlay_Crop1.png" Color="#ffffffff" Width="Auto" Height="Auto" Visibility="Hidden" Opacity="{StaticResource A_Float_GuidelineOpacity}"/>
-                <local:FZMaterial Name="Crop2" ImageSource="/ForzaUI;component/Textures/Anthem/A_Photomode_Overlay_Crop2.png" Color="#ffffffff" Width="Auto" Height="Auto" Visibility="Hidden" Opacity="{StaticResource A_Float_GuidelineOpacity}"/>
+                <local:FZMaterial Name="Crop2" ImageSource="/ForzaUI;component/Textures/Anthem/A_Photomode_Overlay_GoldenRatio.png" Color="#ffffffff" Width="Auto" Height="Auto" Visibility="Hidden" Opacity="{StaticResource A_Float_GuidelineOpacity}"/>
                 <local:FZMaterial Name="Diagonals" ImageSource="/ForzaUI;component/Textures/Anthem/A_Photomode_Overlay_Diagonals.png" Color="#ffffffff" Width="Auto" Height="Auto" Visibility="Hidden" Opacity="{StaticResource A_Float_GuidelineOpacity}"/>
                 <StackPanel Name="1by1" Orientation="Horizontal"  HorizontalAlignment="Center" Visibility="Hidden">
                   <Rectangle Width="2000" Height="Auto" Fill="Black" Opacity="{StaticResource A_Float_GuidelineOpacity}"/>

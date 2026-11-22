@@ -129,7 +129,7 @@
     "VCCC-Speedo-Neon": "Neonowy prędkościomierz: czarna tarcza, różowy pierścień z poświatą, biała wskazówka. Nie trzęsie się.",
     "VCCC-StartScreenVideo-NowPlaying": "Wideo powitalne plus karta Now Playing w lewym górnym rogu: wykonawca i tytuł utworu z menu, sekundę po załadowaniu, aż do Kontynuuj.",
     "VCCC-MapIcons-Mono": "Przydymione ikony mapy: wszystkie ikony wydarzeń, salonów i znajdziek w skali szarości na obu mapach, żeby trasa i gracze się wyróżniali. Pasuje do ciemnoszarego odcienia ikon minimapy.",
-    "VCCC-Minimap-EstateTest": "Wersja testowa: zwykła minimapa bez podpięcia widoku mapy z gry, żeby sprawdzić, czy to zatrzyma oddalanie w posiadłości. Wróć do zwykłej, jeśli coś na mapie dziwnie się zachowuje."
+    "VCCC-Minimap-EstateTest": "Wycofane: poprawka zoomu w posiadłości jest już w zwykłej minimapie. Wróć do standardowej minimapy."
   },
   "tip_label": "PORADA ViBECHECK",
   "tips": [

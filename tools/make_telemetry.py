@@ -13,7 +13,9 @@ The game hides the HUD while telemetry is open, so the map's spot is free: same 
 (7 / 19 HUD units from the screen corner, HUD and pages share one unit), scaled so it's exactly as wide as the map
 (460). It comes out roughly 640 tall, a bit under the map's 660, so width is the limit.
 
-Same look as the rest of the HUD: Horizon A labels, white values with the black edge, #8C dark glass, thin rules.
+Same look as the rest of the HUD: lettered like the ViBELiNK wordmark (Horizon A, tracking 0.08, black text edge;
+values are FastTextBlocks, which have no tracking, so they just get the font, white and the edge), #8C dark glass,
+thin rules.
 The other telemetry pages are stock.
 
 It lives inside the game's own GeneralPanel, so it shows whenever the telemetry overlay is on that page. My first
@@ -27,7 +29,7 @@ as the game's, just thin and white.
 Edits VCCC-DarkMode's loose Scenes/Anthem/A_Telemetry.xaml in place (safe to rerun). --themes does the same edit
 on the other live theme folders (they all ship the same A_Telemetry), so nothing has to be rebuilt after.
 
-python -I tools/make_telemetry.py [--left -65] [--bottom -113] [--scale 1.6788] [--shift-x -1003.6] [--themes]
+python -I tools/make_telemetry.py [--left -65] [--bottom -113] [--scale 1.6788] [--shift-x -986.2] [--themes]
 """
 import argparse
 import os
@@ -76,9 +78,9 @@ def table(left, bottom, scale, shift_x, shift_y):
     S = ' ' * 20
     I = S + ' ' * 8
     edge = 'Effect="{StaticResource VCCC_Effect_TeleEdge}"'
-    lab = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.2" Color="#B3FFFFFF" VerticalAlignment="Center" {edge}'
-    head = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.3" Color="#FFFFFFFF" VerticalAlignment="Center" {edge}'
-    val = 'Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right"'
+    lab = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#B3FFFFFF" VerticalAlignment="Center" {edge}'
+    head = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#FFFFFFFF" VerticalAlignment="Center" {edge}'
+    val = f'Style="{{StaticResource A_Style_TextBlock_TelemetryDefault}}" FontSize="15" TextAlignment="Right" FontFamily="Horizon_A" Color="#FFFFFFFF" {edge}'
     # the game's own rows put the value in Tag and show it through the template (TemplateBinding); a plain Text binding
     # only refreshed when you flipped pages, so every value here goes through the same route
     live = lambda b, box='': f'<ContentControl Tag="{{Binding {b}}}" Template="{{StaticResource VCCC_Template_TeleValue}}" {box}/>'
@@ -131,7 +133,7 @@ def table(left, bottom, scale, shift_x, shift_y):
             f'{S}    </Grid.Resources>\n'
             f'{S}    <local:FZMaterial Color="{GLASS}"/>\n'
             f'{S}    <StackPanel Margin="{PAD}">\n'
-            f'{I}<local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.35" Color="#FFFFFFFF" HorizontalAlignment="Left" {edge}/>\n'
+            f'{I}<local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.08" Color="#FFFFFFFF" HorizontalAlignment="Left" {edge}/>\n'
             f'{I}<Grid Height="146" Width="224" HorizontalAlignment="Center" Margin="0,8,0,0" x:Name="Grid_SteeringIndicatorContainer">\n'
             f'{I}    <Grid.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.LayoutTransform>\n'
             f'{I}    <local:FZMaterial Height="146" Width="224" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringRange.png" Color="#59FFFFFF"/>\n'
@@ -200,12 +202,14 @@ def main():
     # scale (66% here). The margins below put the table's corner 7 in / 19 up from the box's bottom-left corner
     # (the stock grid keeps 72 / 132), the same gaps the minimap keeps from its corner. The render shift then moves
     # it left / down across the empty band between the box and the screen edge, so it lands on the map's spot.
-    # Bands at UI scale 66%: 3840x1600 = 1003.6 / 278.2 (the default here), 16:9 = 494.5 / 278.2. Mod-Menu's
-    # $Screens bakes them (x negative = left).
+    # Bands at UI scale 66%: 3840x1600 = 1003.6 / 278.2, 16:9 = 494.5 / 278.2. The side shift is 17.4 less than the
+    # band: in game the HUD keeps a bit more room on the left than the map's 7, so the map frame really sits ~25 px in
+    # and the table lined up 17 px left of it. So -986.2 (the default here) and -477.1 on 16:9. Mod-Menu's $Screens
+    # bakes them (x negative = left).
     ap.add_argument('--left', type=float, default=-65, help='left margin inside the page grid (grid keeps 72: -65 = 7 from the box edge)')
     ap.add_argument('--bottom', type=float, default=-113, help='bottom margin inside the page grid (grid keeps 132: -113 = 19 from the box edge)')
     ap.add_argument('--scale', type=float, default=round(MAP_W / (WIDTH + 2 * PAD), 4), help='table size (default: as wide as the map)')
-    ap.add_argument('--shift-x', type=float, default=-1003.6, help='render shift left = minus the side band in units (installer bakes it per screen)')
+    ap.add_argument('--shift-x', type=float, default=-986.2, help='render shift left = minus (side band - 17.4) in units (installer bakes it per screen)')
     ap.add_argument('--shift-y', type=float, default=278.2, help='render shift down = bottom band in units')
     ap.add_argument('--themes', action='store_true', help='also edit the other live theme folders in place')
     a = ap.parse_args()

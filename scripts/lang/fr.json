@@ -129,7 +129,7 @@
     "VCCC-Speedo-Neon": "Compteur néon : cadran noir, anneau rose vif lumineux, aiguille blanche. Ne tremble pas.",
     "VCCC-StartScreenVideo-NowPlaying": "La vidéo d’accueil plus une carte Now Playing en haut à gauche : artiste et titre de ta musique du menu, une seconde après le chargement, jusqu’à Continuer.",
     "VCCC-MapIcons-Mono": "Icônes fumées : toutes les icônes d'événements, de concessions et d'objets à collecter en niveaux de gris sur les deux cartes, pour que ton itinéraire et les joueurs ressortent. Va avec la teinte gris foncé des icônes de la mini-carte.",
-    "VCCC-Minimap-EstateTest": "Version de test : la minicarte normale sans le lien de vue de carte du jeu, pour voir si ça arrête le dézoom dans le domaine. Reviens à la normale si quelque chose cloche sur la carte."
+    "VCCC-Minimap-EstateTest": "Retiré : le correctif du zoom dans le domaine est maintenant dans la minicarte normale. Reviens à la minicarte standard."
   },
   "tip_label": "ASTUCE ViBECHECK",
   "tips": [

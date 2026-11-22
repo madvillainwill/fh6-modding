@@ -35,7 +35,11 @@ MARK = 'VCCC radar'
 # Compass in the navi screen: RightBottom docks the radar LEFT-anchored inside the minimap's bottom-left corner.
 # Measured with left anchoring: the game draws the radar ~342 units left of its dock and a few units up (both x
 # scale), so the dock sits 342 x SCALE to the right of where the ring should land. Thanks, Forza.
-RING_LEFT, RING_BOTTOM = 28, 40   # ring 21 inside the map's left and bottom (map block at 7, 19), so the orbiting N stays 6 in
+MAP_LEFT, MAP_BOTTOM = 7, 19   # the minimap block's root margin (HUDAnnaControl)
+CORNER = 21    # inset for stuff in the map's bottom corners: the ring's left edge, the FPS counter, the pop-up banner
+FPS_CAP, FPS_GAP = 10, 7       # the FPS counter sits in the bottom-left corner, the ring goes 7 above it
+RING_LEFT = MAP_LEFT + CORNER                              # 28: 21 in, so the orbiting N stays 6 in
+RING_BOTTOM = MAP_BOTTOM + CORNER + FPS_CAP + FPS_GAP      # 57: 38 up from the map bottom, room for the FPS under it
 SCALE = 0.864  # ring 186 x 0.864 = ~161 units (a fifth smaller so it clears your arrow)
 FADE = 0.8     # the whole panel a bit see-through (disc 8C, ring B3, ticks D9 / 73 before the fade)
 

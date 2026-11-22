@@ -129,7 +129,7 @@
     "VCCC-Speedo-Neon": "Velocímetro de noches neón: esfera negra, anillo rosa intenso con brillo, aguja blanca. No tiembla.",
     "VCCC-StartScreenVideo-NowPlaying": "El vídeo de bienvenida más una tarjeta Now Playing arriba a la izquierda: artista y título de tu canción del menú, un segundo después de cargar, hasta Continuar.",
     "VCCC-MapIcons-Mono": "Iconos ahumados: todos los iconos de eventos, concesionarios y coleccionables en escala de grises en ambos mapas, para que tu ruta y los jugadores destaquen. Va con el tinte gris oscuro de iconos del minimapa.",
-    "VCCC-Minimap-EstateTest": "Versión de prueba: el minimapa normal sin la conexión de vista del mapa del juego, para ver si así deja de alejarse en la finca. Vuelve al normal si algo del mapa se comporta raro."
+    "VCCC-Minimap-EstateTest": "Retirado: el arreglo del zoom en la finca ya está en el minimapa normal. Vuelve al minimapa estándar."
   },
   "tip_label": "CONSEJO ViBECHECK",
   "tips": [

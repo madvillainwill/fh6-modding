@@ -356,6 +356,60 @@
                     </MultiDataTrigger>
                 </Style.Triggers>
             </Style>
+            <!-- vibeLiNK pause hints: the hint row centred under the tile grid (tools\make_pause_hints.py) -->
+            <ControlTemplate x:Key="VCCC_ControlTemplate_PauseButtonBar" TargetType="ContentControl">
+                <Grid RenderTransformOrigin="0.5,1.0"
+                      VerticalAlignment="Bottom"
+                      Style="{StaticResource A_Style_FrameworkElement_LayoutRoot}">
+                    <Grid Margin="0,0,0,51"
+                          VerticalAlignment="Bottom"
+                          HorizontalAlignment="Center"
+                          MaxWidth="{StaticResource H_Width_5TileMenu}"> <!-- centred under the tiles, never wider -->
+                        <Viewbox StretchDirection="DownOnly">
+                            <local:FZMaterial x:Name="ControllerStyleBackground"
+                                              Style="{StaticResource A_Style_ControllerButton_Background}"
+                                              Height="45"
+                                              Preset="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_ControllerButtonBackground}">
+                                <ContentPresenter x:Name="ControllerButtonPanel"
+                                                      Margin="10,0,-10,0"
+                                                      VerticalAlignment="Center" />
+                            </local:FZMaterial>
+                        </Viewbox>
+                    </Grid>
+                </Grid>
+                <ControlTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsControllerActiveInput, RelativeSource={RelativeSource AncestorType=Page}, FallbackValue=True}"
+                                 Value="False">
+                        <Setter TargetName="ControllerStyleBackground"
+                                Property="Color"
+                                Value="#00000000" />
+                        <Setter TargetName="ControllerStyleBackground"
+                                Property="Preset"
+                                Value="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_ConsoleButtonBarBackground_All }" />
+                        <Setter TargetName="ControllerButtonPanel"
+                                Property="Margin"
+                                Value="0" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ActualWidth, ElementName=ControllerButtonPanel}"
+                                 Value="0">
+                        <Setter TargetName="ControllerButtonPanel"
+                                Property="Margin"
+                                Value="0" />
+                    </DataTrigger>
+                    <EventTrigger RoutedEvent="ControllerButtonPanel.ShowControllerButtonPanel">
+                        <local:BeginUIStoryboard Storyboard="{StaticResource ShowControllerButtonPanel}"/>
+                    </EventTrigger>
+                    <EventTrigger RoutedEvent="ControllerButtonPanel.ShowControllerButtonPanelInstant">
+                        <local:BeginUIStoryboard Storyboard="{StaticResource ShowControllerButtonPanelInstant}"/>
+                    </EventTrigger>
+                    <EventTrigger RoutedEvent="ControllerButtonPanel.HideControllerButtonPanel">
+                        <local:BeginUIStoryboard Storyboard="{StaticResource HideControllerButtonPanel}"/>
+                    </EventTrigger>
+                    <EventTrigger RoutedEvent="ControllerButtonPanel.HideControllerButtonPanelInstant">
+                        <local:BeginUIStoryboard Storyboard="{StaticResource HideControllerButtonPanelInstant}"/>
+                    </EventTrigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate> <!-- /vibeLiNK pause hints -->
         </ResourceDictionary>
     </Page.Resources>
     <UIPageTransitionManager.TransitionManager>
@@ -390,7 +444,8 @@
                         x:Name="TopBar" />
         </Decorator>
         <ContentControl Style="{StaticResource A_Style_ButtonBar}"
-                        x:Name="BottomBar">
+                        x:Name="BottomBar"
+                        Template="{StaticResource VCCC_ControlTemplate_PauseButtonBar}">
             <ControllerButtonPanel x:Name="PART_HelpPanel"
                                  Style="{StaticResource A_Style_ControllerButtonPanel_Default}">
                 <ControllerButtonControl Button="A"
