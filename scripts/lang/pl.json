@@ -233,6 +233,11 @@
   "retro_quit": "Wyjdź",
   "retro_keys": "GÓRA/DÓŁ wybór   SPACJA/ENTER wł./wył.   LEWO/PRAWO wersja lub ustawienie   myszka też działa",
   "retro_scroll": "madvillainwill PREZENTUJE {1}   ***   WYBIERZ MODY, WCIŚNIJ A, TRZYMAJ GRĘ ZAMKNIĘTĄ, GDY TO DZIAŁA   ***   SZACUNEK DLA TWÓRCÓW, Z KTÓRYCH MODÓW WYROSŁY NIEKTÓRE Z TYCH: {0}   ***   POZDROWIENIA DLA KAŻDEGO KIEROWCY W KONWOJU I EKIPY TANDEMOWEJ   ***   DO ZOBACZENIA NA DRODZE   ***",
+  "gui_looks": "Wygląd",
+  "gui_arcade": "Arcade",
+  "gui_logo": "Logo",
+  "look_keys": "GÓRA/DÓŁ wybór   SPACJA wł./wył.   LEWO/PRAWO wersja   Q/E sekcja   myszka też działa",
+  "arcade_select": "WYBIERZ MODY",
   "bake_failed": "Nie udało się zastosować {0}: {1}",
   "python_missing": "Nie znaleziono Pythona, więc {0} nie zostało zastosowane.",
   "set_pending": "Zapisano. Forza działa, więc zmiana wejdzie, gdy zamkniesz grę i wciśniesz Fix."

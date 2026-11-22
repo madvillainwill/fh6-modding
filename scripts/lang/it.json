@@ -233,6 +233,11 @@
   "retro_quit": "Esci",
   "retro_keys": "SU/GIÙ scegli   SPAZIO/INVIO on/off   SINISTRA/DESTRA versione o impostazione   va anche il mouse",
   "retro_scroll": "madvillainwill PRESENTA {1}   ***   SCEGLI I MOD, PREMI A, TIENI IL GIOCO CHIUSO MENTRE LAVORA   ***   RISPETTO AI CREATORI DA CUI SONO NATI ALCUNI DI QUESTI MOD: {0}   ***   UN SALUTO A OGNI PILOTA DEL CONVOGLIO E ALLA CREW DEL TANDEM   ***   CI VEDIAMO IN STRADA   ***",
+  "gui_looks": "Stili",
+  "gui_arcade": "Arcade",
+  "gui_logo": "Logo",
+  "look_keys": "SU/GIÙ scegli   SPAZIO on/off   SINISTRA/DESTRA versione   Q/E sezione   va anche il mouse",
+  "arcade_select": "SCEGLI I MOD",
   "bake_failed": "Impossibile applicare {0}: {1}",
   "python_missing": "Python non trovato, quindi {0} non è stato applicato.",
   "set_pending": "Salvato. Forza è aperto, quindi entra quando chiudi il gioco e premi Fix."

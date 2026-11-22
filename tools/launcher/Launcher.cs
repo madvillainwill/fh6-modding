@@ -1,5 +1,6 @@
 // VML.exe (ViBECHECK Mod Loader): double-click launcher for the mod installer window (scripts\Install-Gui.ps1), same as Install-Mods.cmd.
 // Built with /define:RETRO it's VML-Retro.exe instead: the trainer-style window (scripts\Install-Retro.ps1), same as Install-Retro.cmd.
+// /define:ARCADE = VML-Arcade.exe (scripts\Install-Arcade.ps1), /define:LOGO = VML-Logo.exe (scripts\Install-Logo.ps1).
 // No console of its own: starts Windows PowerShell hidden, in STA mode for WPF; ExecutionPolicy Bypass is for this one run only.
 // The text menu (scripts\Mod-Menu.ps1) is one click away inside the window.
 using System;
@@ -14,6 +15,10 @@ class Launcher
     {
 #if RETRO
         const string script = "Install-Retro.ps1", exe = "VML-Retro.exe";
+#elif ARCADE
+        const string script = "Install-Arcade.ps1", exe = "VML-Arcade.exe";
+#elif LOGO
+        const string script = "Install-Logo.ps1", exe = "VML-Logo.exe";
 #else
         const string script = "Install-Gui.ps1", exe = "VML.exe";
 #endif

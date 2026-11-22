@@ -210,12 +210,149 @@ def render(seed):
     return (mix * 32767).astype('<i2')
 
 
+# ---- genesis: the arcade window's driving tune ----
+# 2-operator FM for the bass and the lead (that 16-bit console sound), a square-wave arpeggio on top,
+# noise drums. 160 BPM in E major, 32 bars (48 s): intro, verse, chorus, verse an octave up, lead-in.
+G_BPM = 160
+G_CHORDS = {
+    'E': [52, 56, 59], 'B': [47, 51, 54], 'C#m': [49, 52, 56], 'A': [45, 49, 52],
+    'F#m': [54, 57, 61], 'G#m': [56, 59, 63], 'Bsus': [47, 52, 54],
+}
+G_VERSE = ['E', 'B', 'C#m', 'A', 'E', 'B', 'A', 'B']
+G_CHORUS = ['C#m', 'A', 'E', 'B', 'F#m', 'A', 'B', 'Bsus']
+G_SCALE = [64, 66, 68, 69, 71, 73, 75, 76, 78, 80, 81, 83, 85, 87, 88]   # E major from E4
+
+
+def g_chord_for_bar(bar):
+    if bar < 4 or bar >= 28:
+        return G_VERSE[bar % 4] if bar < 4 else ['E', 'B', 'A', 'Bsus'][bar - 28]
+    sec = (bar - 4) // 8
+    return (G_VERSE if sec in (0, 2) else G_CHORUS)[(bar - 4) % 8]
+
+
+def fm(freq, n, ratio, index_env, feedback=0.0):
+    # carrier sine whose phase is pushed around by a modulator sine (the Mega Drive's chip works like this)
+    t = np.arange(n) / SR
+    mod = np.sin(2 * np.pi * freq * ratio * t)
+    if feedback:
+        mod = np.sin(2 * np.pi * freq * ratio * t + feedback * mod)
+    return np.sin(2 * np.pi * freq * t + index_env * mod)
+
+
+def g_melody(rng, chords, up=0):
+    notes = []
+    prev = 71 + up
+    pats = [[0, 2, 4, 6, 8, 11, 12, 14], [0, 3, 6, 8, 10, 12], [0, 4, 6, 7, 8, 12, 14], [0, 2, 3, 6, 8, 10, 12]]
+    ra, rb = rng.choice(pats), rng.choice(pats)
+    plan = [ra, rb, ra, [0, 4, 8, 12], ra, rb, ra, [0, 6, 8]]
+    scale = [s + up for s in G_SCALE]
+    for bar, ch in enumerate(chords):
+        tones = sorted({t + 12 * k + up for t in G_CHORDS[ch] for k in (1, 2)})
+        tones = [t for t in tones if 62 + up <= t <= 90 + up]
+        on = plan[bar]
+        for i, s in enumerate(on):
+            ln = (on[i + 1] if i + 1 < len(on) else 16) - s
+            if s % 4 == 0:
+                p = rng.choice(sorted(tones, key=lambda t: abs(t - prev))[:2])
+            else:
+                idx = min(range(len(scale)), key=lambda k: abs(scale[k] - prev))
+                p = scale[max(0, min(len(scale) - 1, idx + rng.choice([-2, -1, 1, 2, 1])))]
+            if bar == len(chords) - 1 and i == len(on) - 1:
+                p = min(tones, key=lambda t: abs(t - prev))
+            notes.append((bar * 16 + s, ln, p))
+            prev = p
+    return notes
+
+
+def render_genesis(seed):
+    rng = random.Random(seed)
+    nrng = np.random.default_rng(seed)
+    step = 60 / G_BPM / 4
+    bars = 32
+    n = int(round(bars * 16 * step * SR))
+    st = lambda s: int(round(s * step * SR))   # noqa: E731
+    lead, echo, arp, bass, drums = (Track(n) for _ in range(5))
+
+    # lead: verse, chorus, verse an octave up (bars 4-27)
+    for bar0, up in ((4, 0), (12, 0), (20, 12)):
+        for s, ln, p in g_melody(rng, [g_chord_for_bar(b) for b in range(bar0, bar0 + 8)], up):
+            m = st(ln) - 1
+            t = np.arange(m) / SR
+            f = hz(p) * np.where(t > 0.12, 1 + 0.007 * np.sin(2 * np.pi * 5.5 * t), 1.0)
+            idx = 1.6 + 1.2 * np.exp(-t * 9)                 # bright attack, mellower tail (brassy)
+            ph = np.cumsum(f) / SR
+            sig = np.sin(2 * np.pi * ph + idx * np.sin(2 * np.pi * ph * 2)) * envelope(m, attack=0.006, decay=0.15, sustain=0.7)
+            lead.add(st(bar0 * 16 + s), sig)
+            echo.add(st(bar0 * 16 + s + 3), sig * 0.8)
+
+    # square arpeggio: the chord broken into 16ths, up an octave, quiet
+    for bar in range(bars):
+        tones = [t + 24 for t in G_CHORDS[g_chord_for_bar(bar)]]
+        for k in range(16):
+            p = tones[[0, 1, 2, 1][k % 4]]
+            m = st(1) - 1
+            gain = 0.5 if (bar < 4 or bar >= 28) else 0.3
+            arp.add(st(bar * 16 + k), pulse(np.full(m, hz(p)), 0.25) * envelope(m, attack=0.001, decay=0.05, sustain=0.35, release=0.01) * gain)
+
+    # FM slap bass: driving octave 8ths
+    for bar in range(bars):
+        root = G_CHORDS[g_chord_for_bar(bar)][0]
+        while root > 45:
+            root -= 12
+        pat = [root, root + 12, root, root + 12, root, root + 12, root + 7, root + 12]
+        for k, p in enumerate(pat):
+            m = st(2) - 1
+            t = np.arange(m) / SR
+            sig = fm(hz(p), m, 1.0, 3.2 * np.exp(-t * 18) + 0.6, feedback=0.4) * envelope(m, attack=0.002, decay=0.09, sustain=0.55, release=0.02)
+            bass.add(st(bar * 16 + k * 2), sig)
+
+    def kick():
+        m = st(1.6)
+        t = np.arange(m) / SR
+        return np.sin(2 * np.pi * np.cumsum(48 + 140 * np.exp(-t * 35)) / SR) * np.exp(-t * 14)
+
+    def snare():
+        m = st(1.6)
+        t = np.arange(m) / SR
+        noise = np.repeat(nrng.uniform(-1, 1, m)[::2], 2)[:m]
+        return (noise * 0.85 + 0.35 * np.sin(2 * np.pi * 200 * t)) * np.exp(-t * 18)
+
+    def hat(open_=False):
+        m = st(2 if open_ else 1)
+        t = np.arange(m) / SR
+        return np.diff(nrng.uniform(-1, 1, m), prepend=0) * np.exp(-t * (14 if open_ else 55)) * 0.32
+
+    for bar in range(bars):
+        b = bar * 16
+        full = 4 <= bar < 28 or bar >= 30
+        for s in range(0, 16, 2):
+            drums.add(st(b + s), hat(open_=(s % 8 == 6 and full)))
+        if bar >= 2:
+            for s in ([0, 4, 8, 12] if full else [0, 8]):   # four on the floor in the full parts
+                drums.add(st(b + s), kick() * 0.85)
+        if full:
+            for s in (4, 12):
+                drums.add(st(b + s), snare() * 0.65)
+        if bar in (3, 11, 19, 27, 31):   # fills into each part (and round the loop)
+            for s in (12, 13, 14, 15):
+                drums.add(st(b + s), snare() * (0.4 + 0.12 * (s - 12)))
+
+    mix = lead.buf * 0.24 + echo.buf * 0.07 + arp.buf * 0.13 + bass.buf * 0.40 + drums.buf * 0.36
+    mix = 0.25 * np.roll(mix, 1) + 0.5 * mix + 0.25 * np.roll(mix, -1)
+    mix = mix / max(1e-9, np.max(np.abs(mix))) * 0.85
+    return (mix * 32767).astype('<i2')
+
+
+STYLES = {'retro': render, 'genesis': render_genesis}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--seed', type=int, default=1337)
+    ap.add_argument('--style', choices=sorted(STYLES), default='retro', help="retro = the trainer chiptune, genesis = the arcade window's FM driving tune")
     ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'scripts', 'retro_tune.wav'))
     args = ap.parse_args()
-    pcm = render(args.seed)
+    pcm = STYLES[args.style](args.seed)
     tmp = args.out + '.tmp'
     with wave.open(tmp, 'wb') as w:
         w.setnchannels(1)
