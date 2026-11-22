@@ -960,21 +960,13 @@
                                VerticalAlignment="Bottom"
                                Text="{Binding Subtitles.Subtitle}" />
 
-            <!-- vibeLiNK fps: inside the minimap, right of ViBELiNK, over the version line (on the telemetry page: right of TELEMETRY) -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="146.4,0,0,831" IsHitTestVisible="False">
-            <Grid.Resources><local:StringSubstitutionConverter x:Key="VCCC_Converter_FpsSpace"><local:StringSubstitution Find="GPU:" Replace="GPU: "/></local:StringSubstitutionConverter></Grid.Resources> <!-- "GPU:60%" -> "GPU: 60%" -->
-            <local:FZTextBlock
-                Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
-                Text="{Binding VideoStats.FPS, Converter={StaticResource VCCC_Converter_FpsSpace}}"
-                Style="{StaticResource A_Style_Text_Dialogue}"
-                Margin="0"
-                VerticalAlignment="Bottom"
-                HorizontalAlignment="Left"
-                IsHitTestVisible="False"
-                FontFamily="Horizon_A" CapHeight="12" TrackingAdjust="0.12" Color="#B3FFFFFF"> <!-- same white as the version line --> <!-- vibeLiNK corner: bigger, easier to read -->
-                <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
-            </local:FZTextBlock>
-            </Grid>
+            <!-- vibeLiNK fps: inside the minimap, right of ViBELiNK, over the version line (on the telemetry page: right of the title). The game sends one string, "139 GPU:60%", so it reads FPS: 139 | GPU: 60% (the numbers can't swap places) -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="146.4,0,0,831" IsHitTestVisible="False"
+                        Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                <StackPanel.Resources><local:StringSubstitutionConverter x:Key="VCCC_Converter_FpsLabel"><local:StringSubstitution Find=" GPU:" Replace=" | GPU: "/></local:StringSubstitutionConverter></StackPanel.Resources>
+                <local:FZTextBlock Text="FPS:" Margin="0,0,5,0" FontFamily="Horizon_A" CapHeight="12" TrackingAdjust="0.12" Color="#B3FFFFFF" VerticalAlignment="Bottom" IsHitTestVisible="False" Style="{StaticResource A_Style_Text_Dialogue}"><local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect></local:FZTextBlock>
+                <local:FZTextBlock Text="{Binding VideoStats.FPS, Converter={StaticResource VCCC_Converter_FpsLabel}}" FontFamily="Horizon_A" CapHeight="12" TrackingAdjust="0.12" Color="#B3FFFFFF" VerticalAlignment="Bottom" IsHitTestVisible="False" Style="{StaticResource A_Style_Text_Dialogue}"><local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect></local:FZTextBlock>
+            </StackPanel>
         </Grid>
         <DockPanel x:Name="FlightingWatermark" Opacity="0.2" Visibility="{Binding ShowWatermark, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
             <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_WatermarkBuildInfo}" DockPanel.Dock="Bottom" />
