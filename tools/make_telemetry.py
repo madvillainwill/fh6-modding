@@ -105,6 +105,30 @@ RESOURCES = (
     + f'        <!-- /{MARK} -->\n')
 
 
+# The MOMO block wordmark, measured off the game's own badge mask (cars/_library/Textures.zip,
+# mfr_partsbrands/swatches/momo_005_alpha): 475 x 96 px, M O M O, all straight blocks, so plain rectangles draw it.
+MOMO_W, MOMO_H = 475, 96
+
+
+def _momo_rects():
+    rects = []
+    for ox, letter in ((0, 'M'), (138, 'O'), (241, 'M'), (378, 'O')):
+        if letter == 'M':   # top bar + three legs (two slots open at the bottom)
+            rects += [(ox, 0, 131, 36), (ox, 0, 35, 96), (ox + 48, 0, 35, 96), (ox + 96, 0, 35, 96)]
+        else:               # a block with a square hole (28-67 across, 30-65 down)
+            rects += [(ox, 0, 97, 30), (ox, 66, 97, 30), (ox, 0, 28, 96), (ox + 67, 0, 30, 96)]
+    return rects
+
+
+def momo_logo(ind, width, color='#FFF2F4F6'):
+    s = width / MOMO_W
+    body = ''.join(f'{ind}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleSquare}}" Color="{color}" Width="{w}" Height="{h}" '
+                   f'HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{x},{y},0,0"/>\n' for x, y, w, h in _momo_rects())
+    return (f'{ind}<Grid Width="{MOMO_W}" Height="{MOMO_H}" HorizontalAlignment="Center" VerticalAlignment="Center"> <!-- MOMO wordmark -->\n'
+            f'{ind}    <Grid.LayoutTransform><ScaleTransform ScaleX="{s:.5f}" ScaleY="{s:.5f}"/></Grid.LayoutTransform>\n'
+            + body + f'{ind}</Grid>\n')
+
+
 def close_of(t, start):
     """index just past the </Grid> that closes the <Grid at start"""
     depth = 0
@@ -178,9 +202,8 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
              f'{J}        <local:FZMaterial {sq} Color="#FFFFB000" {at(mid - 3, mid - D / 2, 6, RIM)}/>\n'
              f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleHub}}" Color="#FFFFFFFF" {at(mid - HUB / 2, mid - HUB / 2, HUB, HUB)}/>\n'
              f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleHubRing}}" Color="#99C9CED4" {at(mid - HUB / 2, mid - HUB / 2, HUB, HUB)}/>\n'
-             f'{J}        <Grid {centred}><Grid.RenderTransform><SkewTransform AngleX="-12"/></Grid.RenderTransform>'
-             f'<local:FZTextBlock Text="MOMO" FontFamily="Horizon_A" CapHeight="7" TrackingAdjust="0.04" Color="#FFF2F4F6" {centred}/></Grid>\n'
-             f'{J}    </Grid>\n'
+             + momo_logo(f'{J}        ', HUB * 0.74)
+             + f'{J}    </Grid>\n'
              f'{J}</Grid>\n')
 
     # ---- H-pattern gate: 1 3 5 7 over 2 4 6 R, N mid-bar; an amber ring marks the gear (8+ gears: no ring)

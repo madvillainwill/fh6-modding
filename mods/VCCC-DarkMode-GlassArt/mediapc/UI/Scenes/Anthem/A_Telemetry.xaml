@@ -1480,7 +1480,25 @@
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFFFB000" Width="6" Height="11" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="53,0,0,0"/>
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleHub}" Color="#FFFFFFFF" Width="38" Height="38" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="37,37,0,0"/>
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleHubRing}" Color="#99C9CED4" Width="38" Height="38" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="37,37,0,0"/>
-                                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center"><Grid.RenderTransform><SkewTransform AngleX="-12"/></Grid.RenderTransform><local:FZTextBlock Text="MOMO" FontFamily="Horizon_A" CapHeight="7" TrackingAdjust="0.04" Color="#FFF2F4F6" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid>
+                                        <Grid Width="475" Height="96" HorizontalAlignment="Center" VerticalAlignment="Center"> <!-- MOMO wordmark -->
+                                            <Grid.LayoutTransform><ScaleTransform ScaleX="0.05920" ScaleY="0.05920"/></Grid.LayoutTransform>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="131" Height="36" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,0,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="35" Height="96" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,0,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="35" Height="96" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="48,0,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="35" Height="96" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="96,0,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="97" Height="30" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="138,0,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="97" Height="30" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="138,66,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="28" Height="96" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="138,0,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="30" Height="96" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="205,0,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="131" Height="36" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="241,0,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="35" Height="96" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="241,0,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="35" Height="96" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="289,0,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="35" Height="96" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="337,0,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="97" Height="30" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="378,0,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="97" Height="30" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="378,66,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="28" Height="96" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="378,0,0,0"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFF2F4F6" Width="30" Height="96" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="445,0,0,0"/>
+                                        </Grid>
                                     </Grid>
                                 </Grid>
                                 <Grid Grid.Column="2" Width="94" Height="56" HorizontalAlignment="Center" VerticalAlignment="Center">
