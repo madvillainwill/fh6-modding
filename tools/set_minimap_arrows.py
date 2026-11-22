@@ -106,6 +106,9 @@ def main():
     raw = zipfile.ZipFile(zpath).read(ENTRY)
     bom = raw.startswith(b'\xef\xbb\xbf')
     t = raw.decode('utf-8-sig')
+    if 'vccc_col_violet' not in t:      # vanilla player file (v4.9zb): no arrow styles to switch
+        print('arrows: n/a (vanilla player file)')
+        return
     cur = state(t)
     if '--show' in sys.argv:
         print(f'arrows: {cur or "unknown (hand edited)"}')

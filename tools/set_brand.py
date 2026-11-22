@@ -89,7 +89,7 @@ def main():
                              'run set_minimap_roads.py <zip> Stock first, or pass --any-angle')
         mod = os.path.dirname(os.path.dirname(os.path.abspath(zpath)))
         r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'set_minimap_arrows.py'), mod, '--show'], capture_output=True, text=True)
-        if r.returncode == 0 and not r.stdout.startswith('arrows: Standard'):
+        if r.returncode == 0 and not r.stdout.startswith(('arrows: Standard', 'arrows: n/a')):
             raise SystemExit(f'{zpath} has a per-PC arrow style baked in ({r.stdout.strip()}); '
                              'run set_minimap_arrows.py <mod folder> Standard first, or pass --any-angle')
     ver = open(os.path.join(ROOT, 'VERSION')).read().strip()
