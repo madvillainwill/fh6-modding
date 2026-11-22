@@ -1,6 +1,6 @@
 """Brand on the minimap: the version tag next to ViBELiNK and the boot screen title.
 
-The tag reads "v<VERSION> (build <n>)" in small upright terminal-style caps with a blinking block cursor; the boot
+The tag reads "v<VERSION> (build <n>)" in small upright terminal-style caps, sized to sit under the FPS line; the boot
 screen reads "ViBELiNK v<VERSION>". <n> is the repo's commit count + 1 (the commit this lands in), or --build N.
 The first run turns the old three-layer glitch version text into the terminal tag; later runs just update the text.
 
@@ -27,8 +27,7 @@ def tag_xaml(ind, text):
     return (f'<Grid VerticalAlignment="Bottom" Margin="7,0,0,1" RenderTransformOrigin="0,1"> <!-- {MARK} (tools/set_brand.py) -->\n'
             f'{ind}    <Grid.RenderTransform><SkewTransform AngleX="12"/></Grid.RenderTransform> <!-- undoes the tag\'s italic slant: upright like a terminal -->\n'
             f'{ind}    <StackPanel Orientation="Horizontal">\n'
-            f'{ind}        <local:FZTextBlock x:Name="VCCC_BrandText" Text="{text}" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.3" Color="#B3FFFFFF" VerticalAlignment="Bottom" Effect="{{StaticResource VCCC_Effect_TextEdge}}"/>\n'
-            f'{ind}        <local:FZMaterial Style="{{StaticResource VCCC_Style_Blink}}" Preset="{{StaticResource VCCC_Preset_Square}}" Width="4" Height="8" Color="#B3FFFFFF" VerticalAlignment="Bottom" Margin="3,0,0,0"/>\n'
+            f'{ind}        <local:FZTextBlock x:Name="VCCC_BrandText" Text="{text}" FontFamily="Horizon_A" CapHeight="6.5" TrackingAdjust="0.06" Color="#B3FFFFFF" VerticalAlignment="Bottom" Effect="{{StaticResource VCCC_Effect_TextEdge}}"/>\n'
             f'{ind}    </StackPanel>\n'
             f'{ind}</Grid>')
 
