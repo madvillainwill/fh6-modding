@@ -24,7 +24,7 @@ param(
     [string]$ToastTest,        # with -SelfTestPng: show the done card ('ok' / 'fail')
     [switch]$ConfirmTest,      # with -SelfTestPng: show the confirm card with a sample plan
     [switch]$BusyTest,         # with -SelfTestPng: show the checking-mods screen (with the disable-music button)
-    [string]$GifOut,           # render the header animation (4 s) to this GIF with ffmpeg and exit (no window, no music)
+    [string]$GifOut,           # render the header animation (one 3 s drift loop) to this GIF with ffmpeg and exit (no window, no music)
     [string]$TestKeys          # dummy-folder test: run off screen, press these keys ('Down,Space,A,Return'; 'Wait' = a beat), print the log, close
 )
 $ErrorActionPreference = 'Stop'
@@ -260,7 +260,9 @@ public class RetroDrift {
         public TranslateTransform Move; public RotateTransform Roll;
         public double BaseX, Phase; public int Z;
         public Rectangle[] Smoke; public double[] Age, X, Y, Vx, Vy, Size; public double Clock;
-        public Canvas[] Frames; public double RearX = 150, RearY = 51;   // picture cars: side, corner, rear, front corner
+        public double RearX = 150, RearY = 51;
+        // picture cars turn like a box: the side squeezes while the rear (or the nose) widens
+        public Canvas Side; public ScaleTransform SideScale; public Image Rear, Front; public double W0, H0, RearW, FrontW;
     }
 
     static string[] CarSide = {
@@ -396,14 +398,14 @@ public class RetroDrift {
         // the two cars: blue leads, gunmetal chases, both sliding
         cars = new Car[2];
         if (photos != null && photos.Length == 6) {
-            cars[0] = MakePhotoCar(photos[0], photos[1], photos[2], 250, 0.0, 30);
-            cars[1] = MakePhotoCar(photos[3], photos[4], photos[5], 560, 1.1, 10);
+            cars[0] = MakePhotoCar(photos[0], photos[1], photos[2], 250, 0.0, 30, "ViBECHECK", -45);
+            cars[1] = MakePhotoCar(photos[3], photos[4], photos[5], 560, 1.1, 10, "MODLOADER", 0);
         } else {
-            cars[0] = MakeCar("#2B5BD7", "#6E9BFF", "#1A3A9A", 250, 0.0, 30);
-            cars[1] = MakeCar("#5A5F6A", "#8E949F", "#3A3E46", 560, 1.9, 10);
+            cars[0] = MakeCar("#2B5BD7", "#6E9BFF", "#1A3A9A", 250, 0.0, 30, "ViBECHECK");
+            cars[1] = MakeCar("#5A5F6A", "#8E949F", "#3A3E46", 560, 1.9, 10, "MODLOADER");
         }
     }
-    Car MakeCar(string body, string light, string shade, double baseX, double phase, int z) {
+    Car MakeCar(string body, string light, string shade, double baseX, double phase, int z, string text) {
         var car = new Car(); car.BaseX = baseX; car.Phase = phase; car.Z = z;
         var map = new Dictionary<char, Brush> {
             {'K', B("#08080E")}, {'B', B(body)}, {'L', B(light)}, {'D', B(shade)}, {'S', B("#141418")},
@@ -411,11 +413,7 @@ public class RetroDrift {
         };
         car.Body = Sprite(CarSide, map, P);
         // the ViBECHECK sticker on the doors: a red box with white leaning letters
-        var sticker = new Border(); sticker.Background = B("#E21B2A"); sticker.Padding = new Thickness(2, 0, 2, 0);
-        var tb = new TextBlock(); tb.Text = "ViBECHECK"; tb.FontFamily = new FontFamily("Arial Black"); tb.FontStyle = FontStyles.Italic;
-        tb.FontSize = 7.5; tb.Foreground = Brushes.White; tb.Margin = new Thickness(0, -1, 0, 0);
-        TextOptions.SetTextRenderingMode(tb, TextRenderingMode.Grayscale);
-        sticker.Child = tb;
+        var sticker = Sticker(text, 7.5);
         Canvas.SetLeft(sticker, 23 * P); Canvas.SetTop(sticker, 10 * P - 1);
         car.Body.Children.Add(sticker);
         var wmap = new Dictionary<char, Brush> { {'T', B("#101014")}, {'W', B("#C8CDD6")}, {'w', B("#5E6470")}, {'h', B("#2A2C34")} };
@@ -446,67 +444,90 @@ public class RetroDrift {
         }
     }
 
-    // ---- the picture cars: like an old kart racer, the car snaps between views to turn: side, a corner view
-    // (the side squeezed with the rear stitched on), straight rear at the peak of the slide, and a front corner ----
+    // ---- the picture cars: an old kart racer's trick done smoothly. The car turns like a box: as it swings into
+    // the slide the side view squeezes and the rear view grows on its end (the nose on a flick the other way) ----
     static Image Pic(BitmapSource b) {
         var im = new Image(); im.Source = b; im.Width = b.PixelWidth; im.Height = b.PixelHeight; im.Stretch = Stretch.Fill;
         RenderOptions.SetBitmapScalingMode(im, BitmapScalingMode.NearestNeighbor);
         return im;
     }
-    Canvas SideWithSticker(BitmapSource side) {
-        var c = new Canvas(); c.Width = side.PixelWidth; c.Height = side.PixelHeight;
-        c.Children.Add(Pic(side));
+    // the red box sticker; angle -45 = rising from the nose to the tail (the cars face left)
+    static Border Sticker(string text, double size) {
         var sticker = new Border(); sticker.Background = B("#E21B2A"); sticker.Padding = new Thickness(2, 0, 2, 0);
-        var tb = new TextBlock(); tb.Text = "ViBECHECK"; tb.FontFamily = new FontFamily("Arial Black"); tb.FontStyle = FontStyles.Italic;
-        tb.FontSize = 7; tb.Foreground = Brushes.White; tb.Margin = new Thickness(0, -1, 0, 0);
+        var tb = new TextBlock(); tb.Text = text; tb.FontFamily = new FontFamily("Arial Black"); tb.FontStyle = FontStyles.Italic;
+        tb.FontSize = size; tb.Foreground = Brushes.White; tb.Margin = new Thickness(0, -1, 0, 0);
         TextOptions.SetTextRenderingMode(tb, TextRenderingMode.Grayscale);
         sticker.Child = tb;
-        Canvas.SetLeft(sticker, side.PixelWidth * 0.39); Canvas.SetTop(sticker, side.PixelHeight * 0.52);
+        return sticker;
+    }
+    Canvas SideWithSticker(BitmapSource side, string text, double angle) {
+        var c = new Canvas(); c.Width = side.PixelWidth; c.Height = side.PixelHeight;
+        c.Children.Add(Pic(side));
+        var sticker = Sticker(text, 7);
+        sticker.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        double sw = sticker.DesiredSize.Width, sh = sticker.DesiredSize.Height;
+        if (angle != 0) {
+            // centred on the rear quarter, turned about its middle
+            sticker.RenderTransformOrigin = new Point(0.5, 0.5);
+            sticker.RenderTransform = new RotateTransform(angle);
+            Canvas.SetLeft(sticker, side.PixelWidth * 0.62 - sw / 2); Canvas.SetTop(sticker, side.PixelHeight * 0.56 - sh / 2);
+        } else {
+            Canvas.SetLeft(sticker, side.PixelWidth * 0.39); Canvas.SetTop(sticker, side.PixelHeight * 0.52);
+        }
         c.Children.Add(sticker);
         return c;
     }
-    Car MakePhotoCar(BitmapSource side, BitmapSource rear, BitmapSource front, double baseX, double phase, int z) {
+    Car MakePhotoCar(BitmapSource side, BitmapSource rear, BitmapSource front, double baseX, double phase, int z, string text, double angle) {
         var car = new Car(); car.BaseX = baseX; car.Phase = phase; car.Z = z;
-        double W0 = side.PixelWidth, H0 = side.PixelHeight;
-        car.Body = new Canvas(); car.Body.Width = W0; car.Body.Height = H0;
-        car.Frames = new Canvas[4];
-        // 0: side
-        var f0 = new Canvas(); f0.Children.Add(SideWithSticker(side));
-        // 1: corner (rear swinging out towards us): squeezed side, the rear tucked on its end
-        var f1 = new Canvas();
-        var sq1 = SideWithSticker(side); sq1.RenderTransform = new ScaleTransform(0.56, 1);
-        double sqW = W0 * 0.56, rw = rear.PixelWidth * H0 / rear.PixelHeight;
-        double total1 = sqW + rw - 8, off1 = (W0 - total1) / 2;
-        Canvas.SetLeft(sq1, off1); f1.Children.Add(sq1);
-        var r1 = Pic(rear); r1.Height = H0; r1.Width = rw; Canvas.SetLeft(r1, off1 + sqW - 8); f1.Children.Add(r1);
-        // 2: straight rear, the full slide
-        var f2 = new Canvas();
-        var r2 = Pic(rear); r2.Height = H0; r2.Width = rw * 1.05; Canvas.SetLeft(r2, (W0 - rw * 1.05) / 2 + 20); f2.Children.Add(r2);
-        // 3: front corner (the flick the other way): the nose towards us, the side squeezed behind it
-        var f3 = new Canvas();
-        double fw = front.PixelWidth * H0 / front.PixelHeight;
-        double total3 = fw + sqW - 8, off3 = (W0 - total3) / 2;
-        var sq3 = SideWithSticker(side); sq3.RenderTransform = new ScaleTransform(0.56, 1);
-        Canvas.SetLeft(sq3, off3 + fw - 8); f3.Children.Add(sq3);
-        var fr = Pic(front); fr.Height = H0; fr.Width = fw; Canvas.SetLeft(fr, off3); f3.Children.Add(fr);
-        car.Frames[0] = f0; car.Frames[1] = f1; car.Frames[2] = f2; car.Frames[3] = f3;
-        foreach (var f in car.Frames) { f.Visibility = Visibility.Hidden; car.Body.Children.Add(f); }
-        f0.Visibility = Visibility.Visible;
-        car.RearX = W0 * 0.8; car.RearY = H0 - 2;
-        car.Move = new TranslateTransform(); car.Roll = new RotateTransform(0, W0 / 2, H0);
+        car.W0 = side.PixelWidth; car.H0 = side.PixelHeight;
+        car.RearW = rear.PixelWidth * car.H0 / rear.PixelHeight; car.FrontW = front.PixelWidth * car.H0 / front.PixelHeight;
+        car.Body = new Canvas(); car.Body.Width = car.W0; car.Body.Height = car.H0;
+        car.Front = Pic(front); car.Front.Height = car.H0; car.Front.Width = car.FrontW; car.Front.Stretch = Stretch.Fill;
+        car.Rear = Pic(rear); car.Rear.Height = car.H0; car.Rear.Width = car.RearW; car.Rear.Stretch = Stretch.Fill;
+        car.Side = SideWithSticker(side, text, angle); car.SideScale = new ScaleTransform(1, 1); car.Side.RenderTransform = car.SideScale;
+        car.Body.Children.Add(car.Front); car.Body.Children.Add(car.Rear); car.Body.Children.Add(car.Side);
+        car.RearX = car.W0 * 0.8; car.RearY = car.H0 - 2;
+        car.Move = new TranslateTransform(); car.Roll = new RotateTransform(0, car.W0 / 2, car.H0);
         var tg = new TransformGroup(); tg.Children.Add(car.Roll); tg.Children.Add(car.Move);
         car.Body.RenderTransform = tg;
-        Canvas.SetLeft(car.Body, Snap(baseX)); Canvas.SetTop(car.Body, H - H0 - 5);
+        Canvas.SetLeft(car.Body, Snap(baseX)); Canvas.SetTop(car.Body, H - car.H0 - 5);
         Panel.SetZIndex(car.Body, z);
         scene.Children.Add(car.Body);
         AddSmoke(car, z);
+        Turn(car, 0);
         return car;
     }
-    // where a picture car is in its drift: 0 side, 1 corner, 2 rear, 3 front corner (a 2.4 s loop)
-    static int DriftFrame(double c) {
-        c = c % 2.4; if (c < 0) c += 2.4;
-        if (c < 0.6) return 0; if (c < 0.78) return 1; if (c < 1.23) return 2; if (c < 1.41) return 1;
-        if (c < 1.91) return 0; if (c < 2.09) return 3; return 0;
+    // lay a picture car out at a yaw (degrees): + swings the rear out towards us, - shows the nose
+    static void Turn(Car car, double yaw) {
+        double r = yaw * Math.PI / 180, c = Math.Abs(Math.Cos(r)), sn = Math.Abs(Math.Sin(r));
+        double sideW = car.W0 * c, endW = (yaw >= 0 ? car.RearW : car.FrontW) * sn;
+        double overlap = Math.Min(6, endW * 0.15), total = sideW + endW - overlap, x0 = (car.W0 - total) / 2;
+        car.SideScale.ScaleX = Math.Max(0.001, c);
+        car.Rear.Visibility = (yaw > 0.5) ? Visibility.Visible : Visibility.Hidden;
+        car.Front.Visibility = (yaw < -0.5) ? Visibility.Visible : Visibility.Hidden;
+        if (yaw >= 0) {
+            Canvas.SetLeft(car.Side, x0);
+            car.Rear.Width = Math.Max(1, endW); Canvas.SetLeft(car.Rear, x0 + sideW - overlap);
+        } else {
+            car.Front.Width = Math.Max(1, endW); Canvas.SetLeft(car.Front, x0);
+            Canvas.SetLeft(car.Side, x0 + endW - overlap);
+        }
+    }
+    // the drift over a 3 s loop: swing out into the slide, hold it with a little wobble, ease back, flick the nose
+    static double Bump(double c, double a, double b) {
+        if (c <= a || c >= b) return 0;
+        double f = (c - a) / (b - a);
+        return (1 - Math.Cos(f * 2 * Math.PI)) / 2;
+    }
+    static double DriftYaw(double t) {
+        double c = t % 3.0; if (c < 0) c += 3.0;
+        double slide = 0;
+        if (c < 0.3) slide = 0;
+        else if (c < 0.85) { double f = (c - 0.3) / 0.55; slide = (1 - Math.Cos(f * Math.PI)) / 2; }          // ease in
+        else if (c < 1.65) slide = 1;                                                                      // hold
+        else if (c < 2.2) { double f = (c - 1.65) / 0.55; slide = (1 + Math.Cos(f * Math.PI)) / 2; }       // ease out
+        double yaw = slide * 64 + (slide > 0.99 ? Math.Sin(c * 9) * 3 : 0);                                // the hold wobbles a touch
+        return yaw - Bump(c, 2.25, 2.95) * 26;                                                             // the flick shows the nose
     }
     Polygon Range(Random rnd, int cells, Color c) {
         var pg = new Polygon(); pg.Fill = new SolidColorBrush(c);
@@ -556,10 +577,10 @@ public class RetroDrift {
             car.Move.X = Snap(sway * 22);
             car.Move.Y = ((int)(t * 9 + car.Phase * 3) % 2 == 0) ? 0 : -P;
             double every = 0.035;
-            if (car.Frames != null) {
-                int fi = DriftFrame(t + car.Phase);
-                for (int k = 0; k < 4; k++) car.Frames[k].Visibility = (k == fi) ? Visibility.Visible : Visibility.Hidden;
-                if (fi == 1 || fi == 2) every = 0.02;   // more smoke while it's really sliding
+            if (car.Side != null) {
+                double yaw = DriftYaw(t + car.Phase);
+                Turn(car, yaw);
+                every = 0.04 - 0.025 * Math.Min(1, Math.Max(0, yaw) / 64);   // thicker smoke the further it's out
                 car.Move.Y = ((int)(t * 9 + car.Phase * 3) % 2 == 0) ? 0 : -1;
             } else {
                 car.Roll.Angle = -2.2 - Math.Sin(t * 1.6 + car.Phase) * 1.2;   // nose up, rear squatting
@@ -568,7 +589,8 @@ public class RetroDrift {
             }
             // tyre smoke: puffs from the rear tyre, blown back and growing as they fade
             car.Clock += dt;
-            double rx = Canvas.GetLeft(car.Body) + car.Move.X + car.RearX, ry = Canvas.GetTop(car.Body) + car.Move.Y + car.RearY;
+            double rearAt = car.Side != null ? Canvas.GetLeft(car.Side) + car.W0 * car.SideScale.ScaleX * 0.8 : car.RearX;
+            double rx = Canvas.GetLeft(car.Body) + car.Move.X + rearAt, ry = Canvas.GetTop(car.Body) + car.Move.Y + car.RearY;
             while (car.Clock > every) {
                 car.Clock -= every;
                 for (int i = 0; i < car.Smoke.Length; i++) if (car.Age[i] > 1.3) {
@@ -1150,21 +1172,21 @@ if ($SelfTestPng) {
     return
 }
 if ($GifOut) {
-    # the header as a looping GIF: 15 frames a second for 4 s, drawn off screen, glued together by ffmpeg
+    # the header as a looping GIF: 25 frames a second for 3 s (one drift loop), drawn off screen, glued together by ffmpeg
     $d = Get-ListNow
     if ($d) { Use-Data $d }
     [void](Use-Headless 960 680)
     $dir = Join-Path $env:TEMP ('vibecheck_gif_' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force $dir | Out-Null
     for ($i = 0; $i -lt 30; $i++) { $road.Frame($i / 30, 1 / 30) }   # let the smoke build up first
-    for ($i = 0; $i -lt 60; $i++) {
-        $t = 1 + $i / 15
-        $fx.Frame($t, 1 / 15)
-        $road.Frame($t, 1 / 15)
+    for ($i = 0; $i -lt 75; $i++) {
+        $t = 1 + $i / 25
+        $fx.Frame($t, 1 / 25)
+        $road.Frame($t, 1 / 25)
         Save-Png $ui.Stage 960 680 (Join-Path $dir ('f{0:D3}.png' -f $i))
     }
     $vf = 'crop=960:230:0:0,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none'
-    & ffmpeg -v error -y -framerate 15 -i (Join-Path $dir 'f%03d.png') -vf $vf -loop 0 $GifOut
+    & ffmpeg -v error -y -framerate 25 -i (Join-Path $dir 'f%03d.png') -vf $vf -loop 0 $GifOut
     $ok = $LASTEXITCODE -eq 0
     Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
     if ($ok) { "rendered $GifOut" } else { 'GIF FAILED (is ffmpeg on the PATH?)' }
