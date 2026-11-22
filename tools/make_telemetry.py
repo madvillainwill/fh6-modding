@@ -47,16 +47,16 @@ TAG_IN_X = 10.9375     # the ViBELiNK tag / GPS chips sit 7 x 1.25 x 1.25 in fro
 TAG_IN_Y = 9.375       # ...and 6 x 1.25 x 1.25 down from its top: the title and rows use the same insets
 BRACKET_LEN = 22.5     # the map's white corner brackets: 18 x 2 map units, x 1.25
 BRACKET_TH = 2.5
-WHEEL = 128            # steering wheel diameter (table units)
-WHEEL_CELL = 128       # the wheel's column
+WHEEL = 112            # steering wheel diameter (table units)
+WHEEL_CELL = 112       # the wheel's column
 RIM = 11               # rim thickness
-HUB = 43.5             # horn button diameter
+HUB = 38               # horn button diameter
 HERO_TOP = 8           # gap under the title
-HERO_H = 196           # wheel + four pedal rows
-HERO_GAP = 10          # wheel column to pedal rows
-METER_H = 34           # one pedal row (four of them, then the gear gate)
-GATE_H = 56            # H-pattern gate under the pedal rows (4 x 34 + 4 + 56 = 196)
-ROW_H = 22             # SPEED / RPM / ... rows
+HERO_H = 112           # wheel, gear gate beside it
+HERO_GAP = 10          # wheel to gate area
+GATE_H = 56            # H-pattern gate (drawn at GATE_SCALE)
+GATE_SCALE = 1.3
+ROW_H = 21.5           # THROTTLE / SPEED / POWER ... rows (title 24 + wheel 112 + 3 rules 31 + 10 rows 215 = 382 of 384)
 MAP_W = 460            # the minimap's width in HUD units (A_Double_Map_Width in the staged HUDAnnaControl; height 660)
 P_ = 'local:FZMaterialPresetRoundtangle'
 PS_ = 'local:FZMaterialPresetRoundtangleStroke'
@@ -87,6 +87,8 @@ def _gate_style():
 
 RESOURCES = (
     f'        <DropShadowEffect x:Key="VCCC_Effect_TeleEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- {MARK} resources -->\n'
+    # the wheel turns twice as far as the game's own pointer (Scale 91): a 540-degree wheel reads like 1080
+    f'        <local:LinearTransformConverter x:Key="VCCC_Converter_TeleWheel" Scale="182"/>\n'
     f'        <{P_} x:Key="VCCC_Preset_TeleGlass" CornerRadius="0" GradientAngle="-90" GradientColorA="#B3000000" GradientColorB="#66000000"/>\n'
     f'        <{P_} x:Key="VCCC_Preset_TeleSquare" CornerRadius="0"/>\n'
     f'        <{P_} x:Key="VCCC_Preset_TeleRule" CornerRadius="0" GradientAngle="0" GradientColorA="#80FFFFFF" GradientColorB="#00FFFFFF"/>\n'
@@ -132,7 +134,6 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
     lab = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#B3FFFFFF" VerticalAlignment="Center" {edge}'
     head = f'FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.08" Color="#FFFFFFFF" {edge}'   # ends before the FPS line (x ~146 px)
     val = f'Style="{{StaticResource A_Style_TextBlock_TelemetryDefault}}" FontSize="15" TextAlignment="Right" FontFamily="Horizon_A" Color="#FFFFFFFF" {edge}'
-    gear = f'Style="{{StaticResource A_Style_TextBlock_TelemetryDefault}}" FontSize="27" TextAlignment="Center" FontFamily="Horizon_A" Color="#FFFFFFFF" {edge}'
     # the game's own rows put the value in Tag and show it through the template (TemplateBinding); a plain Text binding
     # only refreshed when you flipped pages, so every value here goes through the same route
     live = lambda b, extra='', tpl='VCCC_Template_TeleValue': f'<ContentControl Tag="{{Binding {b}}}" Template="{{StaticResource {tpl}}}" {extra}/>'
@@ -140,19 +141,19 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
     def rule(top=6, bot=6):
         return f'{I}<local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleRule}}" Color="#FFFFFFFF" Height="1" Margin="0,{top},0,{bot}"/>\n'
 
-    def row(name, b, unit=None):
+    def row(name, b, unit=None, tpl='VCCC_Template_TeleValue'):
         if unit:
             gap = 'Margin="5,0,0,0"'
             v = f'<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">{live(b)}{live(unit, gap)}</StackPanel>'
         else:
-            v = live(b, 'HorizontalAlignment="Right"')
+            v = live(b, 'HorizontalAlignment="Right"', tpl)
         return (f'{I}<Grid Height="{ROW_H}">\n'
                 f'{I}    <local:FZTextBlock Text="{name}" {lab} HorizontalAlignment="Left"/>\n'
                 f'{I}    {v}\n'
                 f'{I}</Grid>\n')
 
-    # ---- the wheel, JDM MOMO style. It all turns with SteeringAngle through the game's own converter (the old pointer's route: proven). The gear
-    # sits on the horn button and doesn't turn.
+    # ---- the wheel, JDM MOMO style, with MOMO lettering on the horn button. It all turns with SteeringAngle through
+    # the game's own converter (the old pointer's route: proven). The gear shows on the gate beside it.
     D, C = WHEEL, WHEEL_CELL
     mid = C / 2
     centred = 'HorizontalAlignment="Center" VerticalAlignment="Center"'
@@ -168,7 +169,7 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
                 holes += f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleHole}}" Color="#FF0B0C0E" {at(x - 1.7, y - 1.7, 3.4, 3.4)}/>\n'
     wheel = (f'{J}<Grid Width="{C}" Height="{C}" HorizontalAlignment="Left" VerticalAlignment="Center" x:Name="Grid_SteeringIndicatorContainer">\n'   # the stock name: the page's code may look it up
              f'{J}    <Grid RenderTransformOrigin="0.5,0.5">\n'
-             f'{J}        <Grid.RenderTransform><RotateTransform Angle="{{Binding SteeringAngle, Converter={{StaticResource A_Converter_TelemetrySteering}}}}"/></Grid.RenderTransform>\n'
+             f'{J}        <Grid.RenderTransform><RotateTransform Angle="{{Binding SteeringAngle, Converter={{StaticResource VCCC_Converter_TeleWheel}}}}"/></Grid.RenderTransform>\n'
              + f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleSpoke}}" Color="#FFFFFFFF" {at(mid - r_in - 0.5, mid - sw / 2, 2 * r_in + 1, sw)}/>\n'
              f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleSpoke}}" Color="#FFFFFFFF" {at(mid - bw / 2, mid, bw, r_in + 0.5)}/>\n'
              + holes
@@ -177,21 +178,16 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
              f'{J}        <local:FZMaterial {sq} Color="#FFFFB000" {at(mid - 3, mid - D / 2, 6, RIM)}/>\n'
              f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleHub}}" Color="#FFFFFFFF" {at(mid - HUB / 2, mid - HUB / 2, HUB, HUB)}/>\n'
              f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleHubRing}}" Color="#99C9CED4" {at(mid - HUB / 2, mid - HUB / 2, HUB, HUB)}/>\n'
+             f'{J}        <Grid {centred}><Grid.RenderTransform><SkewTransform AngleX="-12"/></Grid.RenderTransform>'
+             f'<local:FZTextBlock Text="MOMO" FontFamily="Horizon_A" CapHeight="7" TrackingAdjust="0.04" Color="#FFF2F4F6" {centred}/></Grid>\n'
              f'{J}    </Grid>\n'
-             f'{J}    {live("Gear", centred, "VCCC_Template_TeleGear")}\n'
              f'{J}</Grid>\n')
-
-    # ---- pedals: the game's own text, one row each (the bars never filled in game: the values are text, not numbers)
-    def meter(name, b):
-        return (f'{K}<Grid Height="{METER_H}">\n'
-                f'{K}    <local:FZTextBlock Text="{name}" {lab} HorizontalAlignment="Left"/>\n'
-                f'{K}    {live(b, 'HorizontalAlignment="Right" VerticalAlignment="Center"')}\n'
-                f'{K}</Grid>\n')
 
     # ---- H-pattern gate: 1 3 5 7 over 2 4 6 R, N mid-bar; an amber ring marks the gear (8+ gears: no ring)
     gate_w = GATE_X0 * 2 + (GATE_COLS - 1) * GATE_DX
     line = lambda x, y, w_, h_: f'{K}    <local:FZMaterial {sq} Color="#59FFFFFF" {at(x, y, w_, h_)}/>\n'
-    gate = (f'{K}<Grid Width="{gate_w:g}" Height="{GATE_H}" HorizontalAlignment="Left" Margin="0,4,0,0">\n'
+    gate = (f'{J}<Grid Grid.Column="2" Width="{gate_w:g}" Height="{GATE_H}" HorizontalAlignment="Center" VerticalAlignment="Center">\n'
+            f'{K}    <Grid.LayoutTransform><ScaleTransform ScaleX="{GATE_SCALE:g}" ScaleY="{GATE_SCALE:g}"/></Grid.LayoutTransform>\n'
             + line(GATE_X0, GATE_MID - 0.7, (GATE_COLS - 1) * GATE_DX, 1.4)
             + ''.join(line(GATE_X0 + c * GATE_DX - 0.7, GATE_TOP, 1.4, GATE_BOT - GATE_TOP) for c in range(GATE_COLS)))
     for g, (x, y) in _gate_spots().items():
@@ -201,13 +197,7 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
              f'{K}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleGateRing}}" Color="#FFFFB000"/>\n'
              f'{K}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleGateRing}}" Color="#40FFB000" Margin="2"/>\n'
              f'{K}    </Grid>\n'
-             f'{K}</Grid>\n')
-
-    meters = (f'{J}<StackPanel Grid.Column="2" VerticalAlignment="Center">\n'
-              + meter('THROTTLE', 'AccelMeter') + meter('BRAKE FORCE', 'BrakeMeter')
-              + meter('CLUTCH', 'ClutchMeter') + meter('E-BRAKE', 'HandBrakeMeter')
-              + gate
-              + f'{J}</StackPanel>\n')
+             f'{J}</Grid>\n')
 
     bracket = lambda h, v: (f'{I}<local:FZMaterial {sq} Color="#FFFFFFFF" Width="{f(br_len)}" Height="{f(br_th)}" HorizontalAlignment="{h}" VerticalAlignment="{v}"/>\n'
                             f'{I}<local:FZMaterial {sq} Color="#FFFFFFFF" Width="{f(br_th)}" Height="{f(br_len)}" HorizontalAlignment="{h}" VerticalAlignment="{v}"/>\n')
@@ -220,12 +210,13 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
             f'{S}<Grid Width="{f(pw)}" Height="{f(ph)}">\n'
             f'{S}    <Grid.LayoutTransform><ScaleTransform ScaleX="{scale:g}" ScaleY="{scale:g}"/></Grid.LayoutTransform>\n'
             f'{S}    <Grid.Resources>\n'
+            f'{S}        <ControlTemplate x:Key="VCCC_Template_TeleValueAmber" TargetType="ContentControl">\n'   # the pedal percentages, amber like the other highlights
+            f'{S}            <local:FastTextBlock Text="{{TemplateBinding Tag}}" {val.replace('Color="#FFFFFFFF"', 'Color="#FFFFB000"')}/>\n'
+            f'{S}        </ControlTemplate>\n'
             f'{S}        <ControlTemplate x:Key="VCCC_Template_TeleValue" TargetType="ContentControl">\n'
             f'{S}            <local:FastTextBlock Text="{{TemplateBinding Tag}}" {val}/>\n'
             f'{S}        </ControlTemplate>\n'
-            f'{S}        <ControlTemplate x:Key="VCCC_Template_TeleGear" TargetType="ContentControl">\n'
-            f'{S}            <local:FastTextBlock Text="{{TemplateBinding Tag}}" {gear}/>\n'
-            f'{S}        </ControlTemplate>\n'
+
             f'{S}    </Grid.Resources>\n'
             f'{S}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleGlass}}" Color="#FFFFFFFF"/> <!-- dark glass, a touch darker at one end -->\n'
             f'{S}    <Grid Margin="{f(-br_th)}"> <!-- the map frame\'s white corner brackets -->\n'
@@ -233,13 +224,14 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
             + f'{S}    </Grid>\n'
             f'{S}    <Grid Margin="{f(ix)},{f(iy)},{f(ix)},{f(iy)}">\n'
             f'{S}        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>\n'
-            f'{S}        <local:FZTextBlock Text="TELEMETRY" {head} HorizontalAlignment="Left" VerticalAlignment="Top"/>\n'
+            f'{S}        <local:FZTextBlock Text="REAL TiME MEASUREMENTS" {head} HorizontalAlignment="Right" VerticalAlignment="Top"/>\n'
             f'{S}        <Grid Grid.Row="1" Height="{HERO_H}" Margin="0,{HERO_TOP},0,0">\n'
             f'{S}            <Grid.ColumnDefinitions><ColumnDefinition Width="{WHEEL_CELL}"/><ColumnDefinition Width="{HERO_GAP}"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>\n'
-            + wheel + meters
+            + wheel + gate
             + f'{S}        </Grid>\n'
             f'{S}        <StackPanel Grid.Row="3">\n'
-            + rule(0, 4) + row('SPEED', 'Speed', unit='SpeedUnit') + row('RPM', 'RPM') + row('G-FORCE', 'GForce')
+            + rule(0, 4) + ''.join(row(n, b, tpl='VCCC_Template_TeleValueAmber') for n, b in (('THROTTLE', 'AccelMeter'), ('BRAKE FORCE', 'BrakeMeter'), ('CLUTCH', 'ClutchMeter'), ('E-BRAKE', 'HandBrakeMeter')))
+            + rule() + row('SPEED', 'Speed', unit='SpeedUnit') + row('RPM', 'RPM') + row('G-FORCE', 'GForce')
             # tyre temps / pressures barely move outside a race, so the engine readouts from the stock page instead
             + rule() + row('POWER', 'EnginePower') + row('TORQUE', 'EngineTorque') + row('BOOST', 'Boost')
             + f'{S}        </StackPanel>\n'
