@@ -24,7 +24,7 @@ param(
     [string]$ToastTest,        # with -SelfTestPng: show the done card ('ok' / 'fail')
     [switch]$ConfirmTest,      # with -SelfTestPng: show the confirm card with a sample plan
     [switch]$BusyTest,         # with -SelfTestPng: show the checking-mods screen (with the disable-music button)
-    [string]$GifOut,           # render one 8 s run of the header animation to this GIF with ffmpeg and exit (no window, no music)
+    [string]$GifOut,           # render a seamlessly looping 16 s GIF of the header animation with ffmpeg and exit (no window, no music)
     [string]$TestKeys          # dummy-folder test: run off screen, press these keys ('Down,Space,A,Return'; 'Wait' = a beat), print the log, close
 )
 $ErrorActionPreference = 'Stop'
@@ -169,7 +169,15 @@ public class RetroFx {
         foreach (char ch in text) w += Font.ContainsKey(ch) ? px * 6 : px * 4;
         return w - px;
     }
-    public void ClearLogo(Canvas logo) { logo.Children.Clear(); letters.Clear(); }
+    public void ClearLogo(Canvas logo) { logo.Children.Clear(); letters.Clear(); wavy.Clear(); }
+    List<FrameworkElement> wavy = new List<FrameworkElement>();
+    // pixel text whose letters ride a small travelling wave (one colour, no palette cycling)
+    public double DrawWavyText(Canvas into, string text, double px, double x0, double y0, Brush fill, Brush shadow) {
+        int before = into.Children.Count;
+        double w = DrawPixelText(into, text, px, x0, y0, false, fill, shadow);
+        for (int i = before; i < into.Children.Count; i++) wavy.Add((FrameworkElement)into.Children[i]);
+        return w;
+    }
 
     public void SetScroll(string text, double size) {
         scroll.Children.Clear(); chars.Clear(); charX.Clear(); charBrush.Clear();
@@ -209,8 +217,9 @@ public class RetroFx {
             Panel.SetZIndex(barR[i], (int)(Math.Cos(ph) * 100));
             barR[i].Opacity = 0.35 + 0.4 * (Math.Cos(ph) + 1) / 2;
         }
-        for (int i = 0; i < letters.Count; i++) ((TranslateTransform)letters[i].RenderTransform).Y = Math.Round(Math.Sin(t * 2.6 + i * 0.55) * 5);
-        for (int r = 0; r < 7; r++) rowBrush[r].Color = Cycle(r / 14.0 + t * 0.22);
+        for (int i = 0; i < letters.Count; i++) ((TranslateTransform)letters[i].RenderTransform).Y = Math.Round(Math.Sin(t * 2.7489 + i * 0.55) * 5);   // 7 bobs every 16 s
+        for (int i = 0; i < wavy.Count; i++) ((TranslateTransform)wavy[i].RenderTransform).Y = Math.Round(Math.Sin(t * 3.5343 - i * 0.6) * 2);   // 9 waves every 16 s
+        for (int r = 0; r < 7; r++) rowBrush[r].Color = Cycle(r / 14.0 + t * 0.25);   // a lap every 4 s
         if (chars.Count == 0) return;
         scrollX -= ScrollSpeed * dt;
         if (scrollX < -textW) scrollX = W;
@@ -255,7 +264,7 @@ public class RetroDrift {
     Stopwatch sw = Stopwatch.StartNew();
     double roadTop, groundTop;
     // the banner plane: drifts across the sky behind the mountains every 15-25 s, always left to right (against the cars)
-    const string BannerText = "vibecheckcarclub.net";
+    string BannerText = "vibecheckcarclub.net";
     Canvas planeLayer, planeSprite, planeProp, banner; Line rope;
     Rectangle[] cloth; TextBlock[] letters; double[] letterX;
     double planeNext = 4, planeDir = 1, planeY = 96, bannerW, planeSpeed = 95;   // slow and always left to right: a far layer drifting with the scenery
@@ -269,7 +278,7 @@ public class RetroDrift {
         public Canvas Body; public Canvas[] WheelA = new Canvas[2], WheelB = new Canvas[2];
         public TranslateTransform Move; public RotateTransform Roll;
         public double BaseX, Phase; public int Z;
-        public Rectangle[] Smoke; public double[] Age, X, Y, Vx, Vy, Size; public double Clock;
+        public Rectangle[] Smoke; public double[] Age, X, Y, Vx, Vy, Size; public double Clock; public long Tick = long.MinValue;
         public double RearX = 150, RearY = 51; public int Lane;
         // picture cars turn like a box: the side squeezes while the rear (or the nose) widens
         public Canvas Side; public ScaleTransform SideScale; public Image Rear, Front; public double W0, H0, RearW, FrontW;
@@ -474,8 +483,14 @@ public class RetroDrift {
         planeSprite.Children.Add(planeProp);
         planeSprite.RenderTransform = new ScaleTransform(1, 1, 20, 0);
         rope = new Line(); rope.Stroke = B("#2A1838"); rope.StrokeThickness = 1;
-        // the banner: thin cloth strips that ride a travelling wave, the letters riding with them
         banner = new Canvas();
+        BuildBanner();
+        planeLayer.Children.Add(rope); planeLayer.Children.Add(banner); planeLayer.Children.Add(planeSprite);
+    }
+    public void SetBannerText(string text) { BannerText = text; BuildBanner(); }
+    // the banner: thin cloth strips that ride a travelling wave, the letters riding with them
+    void BuildBanner() {
+        banner.Children.Clear();
         double charW = 7, pad = 6, h = 13;
         bannerW = BannerText.Length * charW + pad * 2;
         int strips = (int)Math.Ceiling(bannerW / 3);
@@ -492,7 +507,6 @@ public class RetroDrift {
             TextOptions.SetTextRenderingMode(tb, TextRenderingMode.Aliased);
             letterX[i] = pad + i * charW; Canvas.SetLeft(tb, letterX[i]); banner.Children.Add(tb); letters[i] = tb;
         }
-        planeLayer.Children.Add(rope); planeLayer.Children.Add(banner); planeLayer.Children.Add(planeSprite);
     }
     public void SetBuggyStart(double t) { buggyNext = t; }
     void FrameBuggy(double t, double dt) {
@@ -504,7 +518,7 @@ public class RetroDrift {
             if (run > W + bw * 2) { buggyStart = -1; buggyNext = t + 6 + buggyRnd.NextDouble() * 12; buggy.Visibility = Visibility.Hidden; }
             else {
                 double x = buggyDir > 0 ? -bw + run : W - run;
-                double hop = ((int)(t * 14) % 3 == 0) ? -1.5 : 0;   // bouncing over the sand
+                double hop = ((int)(t * 15) % 3 == 0) ? -1.5 : 0;   // bouncing over the sand
                 buggy.Visibility = Visibility.Visible;
                 ((ScaleTransform)buggy.RenderTransform).ScaleX = buggyDir;
                 Canvas.SetLeft(buggy, Math.Round(x)); Canvas.SetTop(buggy, sandY - 24 + hop);
@@ -529,6 +543,8 @@ public class RetroDrift {
     }
     // start the next pass at time t (the GIF uses it so the plane is in shot)
     public void SetPlaneStart(double t) { planeNext = t; }
+    // for a looping clip: start at t and take exactly this long to cross (so it's off screen at both ends)
+    public void SetPlaneCrossing(double t, double seconds) { planeNext = t; planeSpeed = (W + 40 + 26 + bannerW + 20) / seconds; }
     double planeStart = -1;
     void FramePlane(double t) {
         if (planeStart < 0 && t >= planeNext) { planeStart = t; }
@@ -542,7 +558,7 @@ public class RetroDrift {
             planeLayer.Visibility = Visibility.Hidden; return;
         }
         planeLayer.Visibility = Visibility.Visible;
-        double bob = Math.Round(Math.Sin(t * 3) * 1.5);
+        double bob = Math.Round(Math.Sin(t * 3.1416) * 1.5);
         double y = planeY + bob;
         double nose, tail, bLead;
         var flip = (ScaleTransform)planeSprite.RenderTransform;
@@ -569,7 +585,7 @@ public class RetroDrift {
             Canvas.SetTop(letters[i], Math.Round(Wave(t, d)) - 1);
         }
     }
-    double Wave(double t, double d) { return Math.Sin(t * 9 - d * 0.09) * (1 + 3 * d / bannerW); }
+    double Wave(double t, double d) { return Math.Sin(t * 9.0321 - d * 0.09) * (1 + 3 * d / bannerW); }   // 23 waves every 16 s
     static double Snap2(double v) { return Math.Round(v / 2) * 2; }
     // every runCycle seconds the pair floors it off the left edge, then rolls back in from the right
     double runCycle = 11;   // short: most people won't keep the window open long
@@ -612,7 +628,7 @@ public class RetroDrift {
         return car;
     }
     void AddSmoke(Car car, int z) {
-        int n = 34;
+        int n = 48;
         car.Smoke = new Rectangle[n]; car.Age = new double[n]; car.X = new double[n]; car.Y = new double[n]; car.Vx = new double[n]; car.Vy = new double[n]; car.Size = new double[n];
         var smokeBrush = B("#ECE6F4");
         for (int i = 0; i < n; i++) {
@@ -640,12 +656,24 @@ public class RetroDrift {
     Canvas SideWithSticker(BitmapSource side, string text, double angle) {
         var c = new Canvas(); c.Width = side.PixelWidth; c.Height = side.PixelHeight;
         c.Children.Add(Pic(side));
+        // like real vinyl: only on the paint. The car's own outline masks it and the wheels are cut out
+        // (wheel centres from the 183x52 side pictures: about 20% and 78% along, 77% down, radius a quarter of the height)
+        double W1 = side.PixelWidth, H1 = side.PixelHeight, wr = H1 * 0.25;
+        var vinyl = new Canvas(); vinyl.Width = W1; vinyl.Height = H1;
+        var mask = new ImageBrush(side); mask.Stretch = Stretch.Fill;
+        mask.ViewportUnits = BrushMappingMode.Absolute; mask.Viewport = new Rect(0, 0, W1, H1);   // pinned to the car, not to the stickers' own box
+        vinyl.OpacityMask = mask;
+        var wheels = new GeometryGroup();
+        wheels.Children.Add(new EllipseGeometry(new Point(W1 * 0.205, H1 * 0.77), wr, wr));
+        wheels.Children.Add(new EllipseGeometry(new Point(W1 * 0.779, H1 * 0.77), wr, wr));
+        vinyl.Clip = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(0, 0, W1, H1)), wheels);
+        c.Children.Add(vinyl);
         var sticker = Sticker(text, 7);
         sticker.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         double sw = sticker.DesiredSize.Width, sh = sticker.DesiredSize.Height;
         if (angle != 0) {
-            // a long diagonal band: from the front wheel (low, at the nose end) up through the trunk lid
-            double x0 = side.PixelWidth * 0.17, y0 = side.PixelHeight * 0.86, x1 = side.PixelWidth * 0.92, y1 = side.PixelHeight * 0.18;
+            // a long diagonal band: from just behind the front wheel up through the trunk lid
+            double x0 = side.PixelWidth * 0.31, y0 = side.PixelHeight * 0.84, x1 = side.PixelWidth * 0.87, y1 = side.PixelHeight * 0.40;
             double len = Math.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)), deg = Math.Atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
             sticker = Sticker(text, 9);   // a slim band: the letters stretch along it rather than growing tall
             sticker.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -654,10 +682,24 @@ public class RetroDrift {
             var tgS = new TransformGroup(); tgS.Children.Add(new ScaleTransform((len - 4) / sw, 1)); tgS.Children.Add(new RotateTransform(deg));
             sticker.RenderTransform = tgS;
             Canvas.SetLeft(sticker, (x0 + x1) / 2 - sw / 2); Canvas.SetTop(sticker, (y0 + y1) / 2 - sh / 2);
+            // "car club" in script, straight across the front door (the glass in these pictures is see-through, so it stays on paint)
+            var script = new Canvas();
+            for (int k = 0; k < 5; k++) {
+                var cc = new TextBlock(); cc.Text = "car club"; cc.FontFamily = new FontFamily("Segoe Script"); cc.FontWeight = FontWeights.Bold;
+                cc.FontSize = 9; cc.Foreground = (k < 4) ? (Brush)B("#0A0A14") : Brushes.White;
+                TextOptions.SetTextRenderingMode(cc, TextRenderingMode.Grayscale);
+                double[] ox = { -1, 1, 0, 0, 0 }, oy = { 0, 0, -1, 1, 0 };
+                Canvas.SetLeft(cc, ox[k]); Canvas.SetTop(cc, oy[k]); script.Children.Add(cc);
+            }
+            var probe = (TextBlock)script.Children[4];
+            probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Canvas.SetLeft(script, W1 * 0.37 - probe.DesiredSize.Width / 2); Canvas.SetTop(script, H1 * 0.53 - probe.DesiredSize.Height / 2);   // front door paint, under the window line and clear of the band
+            vinyl.Children.Add(sticker); vinyl.Children.Add(script);
+            return c;
         } else {
             Canvas.SetLeft(sticker, side.PixelWidth * 0.39); Canvas.SetTop(sticker, side.PixelHeight * 0.52);
         }
-        c.Children.Add(sticker);
+        vinyl.Children.Add(sticker);
         return c;
     }
     Car MakePhotoCar(BitmapSource side, BitmapSource rear, BitmapSource front, double baseX, double phase, int z, string text, double angle) {
@@ -696,15 +738,15 @@ public class RetroDrift {
             Canvas.SetLeft(car.Side, x0 + endW - overlap);
         }
     }
-    // the drift over a 3 s loop: swing out into the slide, hold it with a little wobble, ease back
+    // the drift over a 3.2 s loop: swing out into the slide, hold it with a little wobble, ease back
     static double DriftYaw(double t) {
-        double c = t % 3.0; if (c < 0) c += 3.0;
+        double c = (t % 3.2) / 3.2 * 3.0; if (c < 0) c += 3.0;   // a 3.2 s loop, five every 16 s
         double slide = 0;
         if (c < 0.3) slide = 0;
         else if (c < 0.85) { double f = (c - 0.3) / 0.55; slide = (1 - Math.Cos(f * Math.PI)) / 2; }          // ease in
         else if (c < 1.65) slide = 1;                                                                      // hold
         else if (c < 2.2) { double f = (c - 1.65) / 0.55; slide = (1 + Math.Cos(f * Math.PI)) / 2; }       // ease out
-        double yaw = slide * 64 + (slide > 0.99 ? Math.Sin(c * 9) * 3 : 0);                                // the hold wobbles a touch
+        double yaw = slide * 64 + (slide > 0.99 ? Math.Sin(c * 9.4248) * 3 : 0);                           // the hold wobbles a touch
         return yaw;   // (no nose flick: the flat front picture looked off)
     }
     Polygon Range(Random rnd, int cells, Color c) {
@@ -735,7 +777,7 @@ public class RetroDrift {
     static double Wrap(double v, double period) { v %= period; if (v < 0) v += period; return v; }
 
     public void Frame(double t, double dt) {
-        for (int i = 0; i < stars.Length; i++) stars[i].Opacity = (Math.Sin(t * 1.7 + starPhase[i]) > 0.2) ? 1 : 0.25;
+        for (int i = 0; i < stars.Length; i++) stars[i].Opacity = (Math.Sin(t * 1.5708 + starPhase[i]) > 0.2) ? 1 : 0.25;
         double off = (t * 4) % 1.0;
         for (int i = 0; i < sunRows.Length; i++) {
             double f = sunRowY[i];
@@ -746,15 +788,16 @@ public class RetroDrift {
         FramePlane(t);
         FrameBuggy(t, dt);
         // the world slides right (the cars head left), near things faster
-        ((TranslateTransform)far1.RenderTransform).X = Snap(Wrap(t * 14, mountW));
-        ((TranslateTransform)near1.RenderTransform).X = Snap(Wrap(t * 36, mountW));
-        ((TranslateTransform)palms.RenderTransform).X = Snap(Wrap(t * 260, palmGap));
-        ((TranslateTransform)rail.RenderTransform).X = Snap(Wrap(t * 420, postGap));
-        ((TranslateTransform)dashes.RenderTransform).X = Snap(Wrap(t * 460, dashGap));
+        // speeds picked so every layer comes round to the same spot every 16 s (a GIF of 16 s loops exactly)
+        ((TranslateTransform)far1.RenderTransform).X = Snap(Wrap(t * mountW / 16, mountW));
+        ((TranslateTransform)near1.RenderTransform).X = Snap(Wrap(t * mountW / 8, mountW));
+        ((TranslateTransform)palms.RenderTransform).X = Snap(Wrap(t * palmGap * 18 / 16, palmGap));
+        ((TranslateTransform)rail.RenderTransform).X = Snap(Wrap(t * postGap * 140 / 16, postGap));
+        ((TranslateTransform)dashes.RenderTransform).X = Snap(Wrap(t * dashGap * 112 / 16, dashGap));
         // the tandem: the lead wanders a little; the chase closes right up to its door, then drops back half a length
         // or so and closes again, and copies the lead's angle a beat late
-        double leadX = Math.Sin(t * 0.5) * 30;
-        double gap = 60 + 170 * (0.5 + 0.5 * Math.Sin(t * 0.55 + 1.2));
+        double leadX = Math.Sin(t * 0.3927) * 30;                              // once round every 16 s
+        double gap = 60 + 170 * (0.5 + 0.5 * Math.Sin(t * 0.7854 + 1.2));       // twice every 16 s
         foreach (var car in cars) {
             bool chasing = car.Lane == 1;
             car.Move.X = Snap((chasing ? leadX + gap : leadX) + RunOffset(chasing ? t - 0.25 : t));   // the chase leaves and arrives a beat behind
@@ -766,20 +809,25 @@ public class RetroDrift {
                 every = 0.04 - 0.025 * Math.Min(1, Math.Max(0, yaw) / 64);   // thicker smoke the further it's out
                 car.Move.Y = ((int)(t * 9 + car.Phase * 3) % 2 == 0) ? 0 : -1;
             } else {
-                car.Roll.Angle = -2.2 - Math.Sin((chasing ? t - 0.35 : t) * 1.6) * 1.2;   // nose up, rear squatting
+                car.Roll.Angle = -2.2 - Math.Sin((chasing ? t - 0.35 : t) * 1.5708) * 1.2;   // nose up, rear squatting
                 bool fa = ((int)(t * 22) % 2) == 0;
                 for (int i = 0; i < 2; i++) { car.WheelA[i].Visibility = fa ? Visibility.Visible : Visibility.Hidden; car.WheelB[i].Visibility = fa ? Visibility.Hidden : Visibility.Visible; }
             }
             // tyre smoke: puffs from the rear tyre, blown back and growing as they fade
-            car.Clock += dt;
             double rearAt = car.Side != null ? Canvas.GetLeft(car.Side) + car.W0 * car.SideScale.ScaleX * 0.8 : car.RearX;
             double ls = chasing ? 0.86 : 1.0, bw = car.Body.Width > 0 ? car.Body.Width : 64 * P;
             double rx = Canvas.GetLeft(car.Body) + car.Move.X + bw / 2 + (rearAt - bw / 2) * ls, ry = Canvas.GetTop(car.Body) + car.Move.Y + car.RearY * ls + (1 - ls) * (car.Body.Height > 0 ? car.Body.Height : 48);
-            while (car.Clock > every) {
-                car.Clock -= every;
+            // one tick every 0.032 s (500 every 16 s); thinner when the car's straight, thicker when it's out
+            const double tickLen = 0.032;
+            long tick = (long)Math.Floor(t / tickLen);
+            if (car.Tick == long.MinValue || tick - car.Tick > 60) car.Tick = tick - 1;
+            while (car.Tick < tick) {
+                car.Tick++;
+                int k = (int)(((car.Tick % 500) + 500) % 500);
+                if (every > 0.03 && k % 3 == 0) continue;
                 for (int i = 0; i < car.Smoke.Length; i++) if (car.Age[i] > 1.3) {
-                    car.Age[i] = 0; car.X[i] = rx + (i * 7 % 11); car.Y[i] = ry - (i * 5 % 7);
-                    car.Vx[i] = 230 + (i * 37 % 90); car.Vy[i] = -18 - (i * 13 % 26); car.Size[i] = 2 + (i % 3);
+                    car.Age[i] = (t - car.Tick * tickLen); car.X[i] = rx + (k * 7 % 11); car.Y[i] = ry - (k * 5 % 7);
+                    car.Vx[i] = 230 + (k * 37 % 90); car.Vy[i] = -18 - (k * 13 % 26); car.Size[i] = 2 + (k % 3);
                     break;
                 }
             }
@@ -919,10 +967,12 @@ function Draw-Logo([string]$Version, [string]$Build) {
     if ($S.LogoFor -eq "$Version/$Build") { return }   # a reload doesn't redraw (or restart) the logo
     $S.LogoFor = "$Version/$Build"
     $fx.ClearLogo($ui.Logo)
-    # madvillainwill presents / ViBECHECK (the full name and version are in the title bar and the scroller)
+    # madvillainwill presents (small and wavy) / ViBECHECK; the full name and version fly past on the plane's banner
     $top = 'madvillainwill presents'
-    $w0 = [RetroFx]::PixelWidth($top, 3)
-    [void]$fx.DrawPixelText($ui.Logo, $top, 3, [Math]::Round((960 - $w0) / 2), 3, $false, (Brush '#FFC2F1'), (Brush '#1A0830'))
+    $w0 = [RetroFx]::PixelWidth($top, 2)
+    [void]$fx.DrawWavyText($ui.Logo, $top, 2, [Math]::Round((960 - $w0) / 2), 7, (Brush '#D8B8F0'), (Brush '#1A0830'))
+    # the plane's banner carries the name and version: ViBECHECK MOD LOADER v4.9 (build 456)
+    $road.SetBannerText(('ViBECHECK MOD LOADER v' + $Version + $(if ($Build) { ' (build ' + $Build + ')' } else { '' })))
     $px = 8; $word = 'ViBECHECK'
     $w = [RetroFx]::PixelWidth($word, $px)
     [void]$fx.DrawPixelText($ui.Logo, $word, $px, [Math]::Round((960 - $w) / 2), 28, $true, $null, (Brush '#1A0830'))
@@ -1354,25 +1404,25 @@ if ($SelfTestPng) {
     return
 }
 if ($GifOut) {
-    # the header as a GIF: one 8 s run (in from the right, tandem, off to the left) at 25 frames a second, so it loops
-    # with the cars off screen at the seam; drawn off screen, glued together by ffmpeg
+    # the header as a GIF that loops exactly: 16 s (every layer repeats on that beat: two runs of the pair, one pass
+    # of the plane, off screen at the seam), 20 frames a second, recorded after one silent lap; glued together by ffmpeg
     $d = Get-ListNow
     if ($d) { Use-Data $d }
     [void](Use-Headless 960 680)
     $dir = Join-Path $env:TEMP ('vibecheck_gif_' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force $dir | Out-Null
     $road.SetRunCycle(8)
-    $road.SetPlaneStart(8.6)   # so the banner plane crosses during the clip
-    $road.SetBuggyStart(11.0)  # and the beach buggy blasts past once
-    for ($i = 0; $i -lt 30; $i++) { $road.Frame(7 + $i / 30, 1 / 30) }
-    for ($i = 0; $i -lt 200; $i++) {
-        $t = 8 + $i / 25
-        $fx.Frame($t, 1 / 25)
-        $road.Frame($t, 1 / 25)
+    $road.SetPlaneCrossing(16, 16)   # one crossing per loop, entering as the clip starts and gone as it ends
+    $road.SetBuggyStart(21.0)        # and the beach buggy blasts past mid-loop
+    for ($i = 0; $i -lt 320; $i++) { $road.Frame($i / 20, 1 / 20) }   # a silent lap first
+    for ($i = 0; $i -lt 320; $i++) {
+        $t = 16 + $i / 20
+        $fx.Frame($t, 1 / 20)
+        $road.Frame($t, 1 / 20)
         Save-Png $ui.Stage 960 680 (Join-Path $dir ('f{0:D3}.png' -f $i))
     }
     $vf = 'crop=960:230:0:0,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none'
-    & ffmpeg -v error -y -framerate 25 -i (Join-Path $dir 'f%03d.png') -vf $vf -loop 0 $GifOut
+    & ffmpeg -v error -y -framerate 20 -i (Join-Path $dir 'f%03d.png') -vf $vf -loop 0 $GifOut
     $ok = $LASTEXITCODE -eq 0
     Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
     if ($ok) { "rendered $GifOut" } else { 'GIF FAILED (is ffmpeg on the PATH?)' }
