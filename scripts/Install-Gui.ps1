@@ -1216,8 +1216,9 @@ function Initialize-Music {
 function Update-NoMusic([bool]$Busy) {
     $t = T 'gui_music_disable'; if ($t -eq 'gui_music_disable') { $t = 'Disable music' }
     $ui.BtnNoMusic.Content = $t
-    $ui.BtnNoMusic.Visibility = if ($Busy -and -not $S.Muted) { 'Visible' } else { 'Collapsed' }
+    $ui.BtnNoMusic.Visibility = 'Collapsed'   # no music in the normal window
 }
+$ui.BtnMusic.Visibility = 'Collapsed'   # no music in the normal window, so no Music button either
 $ui.BtnNoMusic.Add_Click({ if (-not $S.Muted) { $ui.BtnMusic.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent))) }; Update-NoMusic $false })
 $ui.BtnMusic.Add_Click({
     $S.Muted = -not $S.Muted
@@ -1327,5 +1328,5 @@ $gameWatch.Add_Tick({
     }
 })
 $gameWatch.Start()
-$win.Add_ContentRendered({ Initialize-Music; Load-Data })
+$win.Add_ContentRendered({ Load-Data })   # no music in the normal window (the retro / arcade / logo looks keep it)
 [void]$win.ShowDialog()
