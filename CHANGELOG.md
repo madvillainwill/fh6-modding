@@ -2,16 +2,18 @@
 
 What changed between versions, newest first. Build number = commit count, so every commit is a build. Hours are active time going by the commit timestamps; the in-game testing between commits runs on top of that.
 
-## 6.0 (in progress, from build 504)
-Started Nov 22. This one's about looks and tidying: cleaning out stuff that doesn't earn its spot and reorganizing the loader menus so the plain on/off mods sit apart from the ones with options.
+## 6.0 (next)
+Not started yet. The plan is looks and tidying: cleaning out stuff that doesn't earn its spot and making the menus nicer.
 
-## 5.0 (builds 463-503)
+## 5.0 (builds 463-509)
 **Four loaders, a livelier GPS chip, and a telemetry wheel glow-up**
-41 commits, Nov 22, about 1.5 hours of commit time (most of the art and testing happened between commits).
+47 commits, Nov 22, about 1.6 hours of commit time (most of the art and testing happened between commits).
+
+- The loaders split the mod list into two groups now: base mods (plain on/off) first, then the mods with options (versions, themes, songs). A setting with only one choice hides itself.
 
 - The installer comes in four looks now: VML, Drift (the tandem drift trainer), Retro (a night cruise into a neon city) and Throwback (the word-shaped window). Each has its own icon and can have its own song, the music fades in and out properly and actually stops when you close it. Retro's intro got a lot of love: the Supra spools up, backfires and launches, the RX-7 comes out of the city, tyres roll, dust kicks up, exhaust pops on the shifts.
 - VML runs on the same engine as the other three now, so a fix lands in all four at once. Mod previews pop up as a glass card next to your mouse in every loader with the picture, the name and what it does.
-- The GPS chip on the minimap does more. After every idle screen and when you pull away, five satellite dishes light up one at a time (red, yellow, yellow, yellow, green), then all but one fade and the violet dish sweeps slowly like it's scanning. The ViBELiNK wordmark fades white to violet, and the FPS line moved inside the map above the version text. (I tried relabelling the FPS text and it hung the start screen, so that went straight back out.)
+- The GPS chip on the minimap does more. After every idle screen and when you pull away, a little satellite the size of the 5G badge flips through five frames from near-white to violet, then the violet one stays and turns slowly. The ViBELiNK wordmark fades white to violet, and the FPS line moved inside the map above the version text. (I tried relabelling the FPS text and it hung the start screen, so that went straight back out.)
 - The minimap boot animation no longer replays every time you unpause or close telemetry. The idle screen waits a minute after you stop, then shows every 3 minutes. Other players' arrows lost the skill star and flash, friends and convoy get a soft white glow underneath, and on the radar non-friends are mint like on the map, with an amber N. The angle setting is just Vanilla now, because the game sets the tilt itself and the other picks did nothing.
 - Telemetry got a proper steering wheel: the MOMO wordmark on the horn button, an H-gate beside it laid out like my 7-speed, and the pedals in their own block with amber percentages. The wheel turns further than the game's own pointer so a 540 wheel reads like 1080.
 - Smaller stuff: name tags sit closer to the roof with no pointer under them, the banked skill score twinkles and the cheers sit beside it at an angle, skill text is bigger, loading themes are listed as Summer / Autumn / Winter / Spring, the launch splash is the GReddy 180SX pair, and the Now Playing card is as wide as the vibecheck badge. Code comments and notes got rewritten so they read like me.
