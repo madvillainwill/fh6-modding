@@ -468,6 +468,23 @@ function Show-DoneArt([bool]$On) {
 }
 
 # ---- loading text: each letter zooms in and out, one after the other, violet to teal ----
+# the progress bar: Mod-Menu -Progress prints '@@progress n/total'; the letters light up left to right as it climbs
+# (a job that sends none keeps them all lit, as before)
+function Set-BusyProgress([double]$Frac) {
+    $kids = @($ui.Busy.Children)
+    $n = $kids.Count
+    for ($i = 0; $i -lt $n; $i++) {
+        $t = $kids[$i]
+        $lit = [Math]::Max(0, [Math]::Min(1, $Frac * $n - $i))   # 0 dark .. 1 lit; the letter at the edge fades in
+        $c = [Windows.Media.Color]$t.Tag; $d = [Windows.Media.Color]::FromRgb(0x3A, 0x3F, 0x46)
+        $t.Foreground = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromRgb([byte]($d.R + ($c.R - $d.R) * $lit), [byte]($d.G + ($c.G - $d.G) * $lit), [byte]($d.B + ($c.B - $d.B) * $lit)))
+    }
+}
+function Read-Progress([string]$Line) {
+    if ($Line -notmatch '^@@progress (\d+)/(\d+)$') { return $false }
+    if ([int]$Matches[2] -gt 0) { Set-BusyProgress ([int]$Matches[1] / [int]$Matches[2]) }
+    $true
+}
 function Set-BusyText([string]$Text) {
     $ui.Busy.Children.Clear()
     # installs and removals can take a while: say so under the letters
@@ -483,6 +500,7 @@ function Set-BusyText([string]$Text) {
         $t.Text = [string]$Text[$i]
         $t.FontSize = 22; $t.FontWeight = 'Black'; $t.FontStyle = 'Italic'
         $t.Foreground = New-Object Windows.Media.SolidColorBrush $c
+        $t.Tag = $c   # its colour when lit (Set-BusyProgress dims the letters the bar hasn't reached)
         $t.RenderTransformOrigin = New-Object Windows.Point 0.5, 0.5
         $sc = New-Object Windows.Media.ScaleTransform 1, 1
         $t.RenderTransform = $sc
@@ -543,9 +561,9 @@ $timer.Add_Tick({
     $c = $S.Child
     if (-not $c) { $timer.Stop(); return }
     $line = $null
-    while ($c.Lines.TryDequeue([ref]$line)) { if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
+    while ($c.Lines.TryDequeue([ref]$line)) { if (Read-Progress $line) { continue }; if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
     if ($c.Finished) {
-        while ($c.Lines.TryDequeue([ref]$line)) { if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
+        while ($c.Lines.TryDequeue([ref]$line)) { if (Read-Progress $line) { continue }; if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
         $timer.Stop()
         $S.Child = $null
         $done = $S.OnDone; $out = $S.Out
@@ -569,7 +587,7 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $S.Celebrate = -not $Capture -and $ModeArgs -notmatch '^-(ListJson|PlanJson|SetTheme)\b'
     $S.JobLines = if ($S.Celebrate) { New-Object System.Collections.ArrayList } else { $null }
     Set-Busy $true $BusyText
-    $S.Child = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" $ModeArgs$Pass"
+    $S.Child = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" $ModeArgs$Pass -Progress"
     $timer.Start()
 }
 function Set-Busy([bool]$On, [string]$What) {

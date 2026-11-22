@@ -1001,9 +1001,11 @@ $blink.Add_Tick({
     $script:cursorOn = -not $script:cursorOn
     if ($S.Busy) { $ui.BusyText.Text = $S.BusyWhat + $(if ($script:cursorOn) { ' ' + [char]0x2588 } else { '  ' }) }
 })
+function On-Progress([double]$Frac) { if ($S.Busy) { $S.BusyWhat = $S.BusyBase + ' ' + [int][Math]::Round($Frac * 100) + '%' } }
 function Set-Busy([bool]$On, [string]$What) {
     $S.Busy = $On
     $S.BusyWhat = $What
+    $S.BusyBase = $What
     $ui.BusyShade.Visibility = if ($On) { 'Visible' } else { 'Collapsed' }
     $ui.BusyText.Text = $What
     $ui.BusyHint.Text = if ($What -and $What -eq (T 'gui_working')) { T 'gui_patience' } else { '' }

@@ -315,9 +315,9 @@ $timer.Add_Tick({
     $c = $S.Child
     if (-not $c) { $timer.Stop(); return }
     $line = $null
-    while ($c.Lines.TryDequeue([ref]$line)) { if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
+    while ($c.Lines.TryDequeue([ref]$line)) { if (Read-Progress $line) { continue }; if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
     if ($c.Finished) {
-        while ($c.Lines.TryDequeue([ref]$line)) { if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
+        while ($c.Lines.TryDequeue([ref]$line)) { if (Read-Progress $line) { continue }; if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
         $timer.Stop()
         $S.Child = $null
         $done = $S.OnDone; $out = $S.Out
@@ -339,8 +339,14 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $S.Celebrate = -not $Capture -and $ModeArgs -notmatch '^-(ListJson|PlanJson|SetTheme)\b'
     $S.JobLines = if ($S.Celebrate) { New-Object System.Collections.ArrayList } else { $null }
     Set-Busy $true $BusyText
-    $S.Child = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" $ModeArgs$Pass"
+    $S.Child = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" $ModeArgs$Pass -Progress"
     $timer.Start()
+}
+# Mod-Menu -Progress lines ('@@progress n/total'): the window's On-Progress (if it has one) shows them; never logged
+function Read-Progress([string]$Line) {
+    if ($Line -notmatch '^@@progress (\d+)/(\d+)$') { return $false }
+    if ([int]$Matches[2] -gt 0 -and (Get-Command On-Progress -ErrorAction SilentlyContinue)) { On-Progress ([int]$Matches[1] / [int]$Matches[2]) }
+    $true
 }
 function Test-Locked { [bool]($S.Child -or $S.Confirm -or $S.DoneClose -or -not $S.Data) }
 # what the action buttons may do right now

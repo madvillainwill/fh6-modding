@@ -30,6 +30,7 @@ param(
     [string]$SetFx,             # HUD effects pack by name (the window's FX dropdown)
     [string]$SetFxIntensity,    # HUD effects strength 0-100 (the window's slider)
     [string]$SetEventScore,     # where the event score box sits, by name (the window's dropdown)
+    [switch]$Progress,          # with the modes above: print '@@progress n/total' lines a window turns into a filling bar
     [string]$JsonOut            # with -ListJson / -PlanJson: write the JSON to this file (UTF-8) instead of stdout
 )
 $ErrorActionPreference = 'Stop'
@@ -314,14 +315,24 @@ $planWidth = [int]('plan_remove', 'plan_switch', 'plan_install', 'plan_reinstall
 $issueWidth = [Math]::Max(8, [int]('issue_missing', 'issue_changed', 'issue_updated', 'issue_new', 'issue_removed' | ForEach-Object { Get-TextWidth $Text[$_] } | Measure-Object -Maximum).Maximum)
 
 $TitleOf = @{}   # folder name -> menu title, filled by Get-ModList
+# -Progress (the windows pass it): '@@progress n/total' on stdout while a job runs, so the window can fill a bar.
+# Only where $script:ProgressOn says so (the first mod scan of -ListJson, and the steps of an apply / fix / remove all).
+$script:ProgressOn = $false
+function Send-Progress([int]$Done, [int]$Total) {
+    if ($Progress -and $script:ProgressOn -and $Total -gt 0) { [Console]::Out.WriteLine("@@progress $Done/$Total"); [Console]::Out.Flush() }
+}
+
 function Get-ModList {
     $records = @{}
     foreach ($r in Get-InstallRecords $cfg) { $records[$r.ModName] = $r }
-    $list = @(Get-ChildItem -LiteralPath $ModsPath -Directory | Where-Object {
+    $dirs = @(Get-ChildItem -LiteralPath $ModsPath -Directory | Where-Object {
         # nothing deployable yet (just README/mod.json) means a mod still in the works; don't list it
         $records.ContainsKey($_.Name) -or
         @(Get-ModFiles $_.FullName).Count -gt 0
-    } | ForEach-Object {
+    })
+    $script:ScanDone = 0
+    $list = @($dirs | ForEach-Object {
+        $script:ScanDone++; Send-Progress $script:ScanDone $dirs.Count
         # mods\<Name>\mod.json, every key optional:
         #   "order": 10              install order, lower first (also picks the menu section)
         #   "variantOf": "OtherMod"  another version of OtherMod. Only one of a group can be installed
@@ -627,6 +638,10 @@ function Invoke-Profile($prof, $mods, [switch]$Yes) {
     Show-Plan $plan
     if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { $script:Trouble = $true; Write-Host (L 'close_game_first') -ForegroundColor Yellow; return }
     if (-not $Yes -and -not (Confirm-YesNo (L 'ask_profile' $prof.name))) { Write-Host (L 'skipped'); return }
+    # the window's bar: one tick per step of the first pass
+    $steps = @($plan.Remove).Count + @($plan.Switch).Count + @($plan.Reinstall).Count + @($plan.Install).Count
+    $script:StepsDone = 0; $script:ProgressOn = $true
+    $tick = { if ($script:StepsDone -lt $steps) { $script:StepsDone++; Send-Progress $script:StepsDone $steps } }
     # One pass can leave something blocked by a step that only ran after it (a switch needing a
     # file a later update frees), so go again while each pass still gets somewhere. Max 3 passes.
     for ($pass = 0; $pass -lt 3; $pass++) {
@@ -634,11 +649,13 @@ function Invoke-Profile($prof, $mods, [switch]$Yes) {
         foreach ($m in $plan.Remove) {
             Write-Host ''; Write-Host (L 'hdr_remove' $m.Title) -ForegroundColor Cyan
             Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $m.Name @cfgArgs | ForEach-Object { "  $_" } }
+            & $tick
         }
-        foreach ($s in $plan.Switch) { Invoke-Safely { Switch-One $s.From $s.To -Yes } }
+        foreach ($s in $plan.Switch) { Invoke-Safely { Switch-One $s.From $s.To -Yes }; & $tick }
         # updates before new installs: an updated mod can drop a file a new one takes over (the speedo left DarkMode)
-        foreach ($m in $plan.Reinstall) { Invoke-Safely { Reinstall-One $m -Yes } }
-        foreach ($m in $plan.Install) { Invoke-Safely { Install-One $m -Yes } }
+        foreach ($m in $plan.Reinstall) { Invoke-Safely { Reinstall-One $m -Yes }; & $tick }
+        foreach ($m in $plan.Install) { Invoke-Safely { Install-One $m -Yes }; & $tick }
+        $script:ProgressOn = $false   # later passes (rare) don't move the bar
         $before = ($plan | ConvertTo-Json -Depth 4 -Compress)
         $plan = Get-ProfilePlan $prof @(Get-ModList)
         if ((Test-PlanEmpty $plan) -or ($plan | ConvertTo-Json -Depth 4 -Compress) -eq $before) { break }
@@ -1151,7 +1168,9 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
 if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetArrows -or $SetMarker -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
+    $script:ProgressOn = [bool]$ListJson   # the window's bar fills while the list's mods are checked
     $mods = @(Get-ModList)
+    $script:ProgressOn = $false
     function Write-JsonResult([string]$Json) {
         # a file is the safe route: piped output of a long single line can come back broken into pieces
         if ($JsonOut) { [IO.File]::WriteAllText($JsonOut, $Json, (New-Object System.Text.UTF8Encoding $false)) }
@@ -1224,10 +1243,17 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
     }
     if ($ApplySelection) { Invoke-Profile (Read-Selection $ApplySelection) $mods -Yes; Exit-Job }
     if ($Fix) {
-        foreach ($m in $mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired }) { Invoke-Safely { Reinstall-One $m -Yes } }
+        $todo = @($mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired })
+        $script:ProgressOn = $true; $n = 0
+        foreach ($m in $todo) { Invoke-Safely { Reinstall-One $m -Yes }; $n++; Send-Progress $n $todo.Count }
         Exit-Job
     }
-    if ($RemoveAll) { Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -All @cfgArgs | ForEach-Object { "  $_" } }; Exit-Job }
+    if ($RemoveAll) {
+        # a tick for each mod Restore-Vanilla reports gone
+        $script:ProgressOn = $true; $script:Gone = 0; $all = @(Get-InstallRecords $cfg).Count
+        Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -All @cfgArgs | ForEach-Object { if ("$_" -match '^Uninstalled ') { $script:Gone++; Send-Progress $script:Gone $all }; "  $_" } }
+        Exit-Job
+    }
     if ($NextTheme) { Invoke-Safely { Step-LoadingTheme $mods }; Exit-Job }
     if ($SetTheme) { Invoke-Safely { Step-LoadingTheme $mods $SetTheme }; Exit-Job }
     if ($SetEventScore) {

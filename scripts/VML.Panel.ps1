@@ -32,8 +32,10 @@ function Show-Log([bool]$On) { $ui.Log.Visibility = if ($On) { 'Visible' } else 
 $panelBlink = New-Object Windows.Threading.DispatcherTimer
 $panelBlink.Interval = [TimeSpan]::FromMilliseconds(400)
 $panelBlink.Add_Tick({ if ($S.Busy) { $ui.BusyText.Opacity = if ($ui.BusyText.Opacity -gt 0.5) { 0.35 } else { 1 } } })
+function On-Progress([double]$Frac) { if ($S.Busy) { $ui.BusyText.Text = $S.BusyBase + '  ' + [int][Math]::Round($Frac * 100) + '%' } }
 function Set-Busy([bool]$On, [string]$What) {
     $S.Busy = $On
+    $S.BusyBase = $What
     $ui.BusyShade.Visibility = if ($On) { 'Visible' } else { 'Collapsed' }
     $ui.BusyText.Text = $What
     $ui.BusyText.Opacity = 1
