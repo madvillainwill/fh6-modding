@@ -37,7 +37,7 @@ SCALES = [('0.18326', '0.24255'),      # you
 # alpha edits: (regex with the alpha as group 2, Standard, Snake)
 ALPHAS = [(r'(<Resource Key="vccc_col_pink" r="201" g="166" b="255" a=")(\d+)(")', '255', '200'),
           (r'(<Resource Key="vccc_col_violet" r="166" g="107" b="255" a=")(\d+)(")', '255', '200'),
-          (r'(<Resource Key="vccc_col_grey" r="200" g="204" b="210" a=")(\d+)(")', '230', '190'),
+          (r'(<Resource Key="vccc_col_grey" r="\d+" g="\d+" b="\d+" a=")(\d+)(")', '230', '190'),   # light grey, mint since v4.9w
           (r'(<Resource Key="vccc_col_smoke" r="0" g="0" b="0" a=")(\d+)(")', '150', '125'),
           (r'(<ColourPrimary r="255" g="176" b="0" a=")(\d+)(" /> <!-- you: amber -->)', '0', '0')]   # see-through since v4.9u (the HUD draws my arrow)
 PICKS = {'Standard': 0, 'Snake': 1}
