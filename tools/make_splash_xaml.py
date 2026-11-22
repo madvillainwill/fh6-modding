@@ -78,7 +78,8 @@ def xml_text(s):
     return ''.join(c if ord(c) < 128 else f'&#x{ord(c):04X};' for c in s)
 
 
-CARD_RIGHT = 12     # screen units (~1.48 px at 1600p): lined up with the badge's right edge
+CARD_RIGHT = 19.5   # screen units (~1.48 px at 1600p): lined up with the badge's right edge
+CARD_WIDTH = 126    # as wide as the vibecheck badge under it
 CARD_BOTTOM = 172   # clear above her ears (the badge plus ears reach ~155 units up), the sparkles drift around it
 
 
@@ -92,7 +93,7 @@ def now_playing(artist, title):
                 f'{I}                            <LinearDoubleKeyFrame KeyTime="0:0:01.40" Value="{end}"/>\n'
                 f'{I}                        </DoubleAnimationUsingKeyFrames>\n')
     return (f'{I}<!-- vibecheck: now playing (the menu song), above the corner badge, slides in a second after the screen loads and stays -->\n'
-            f'{I}<Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,{CARD_RIGHT:g},{CARD_BOTTOM:g}" IsHitTestVisible="False" Opacity="0">\n'
+            f'{I}<Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="{CARD_WIDTH:g}" Margin="0,0,{CARD_RIGHT:g},{CARD_BOTTOM:g}" IsHitTestVisible="False" Opacity="0">\n'
             f'{I}    <Grid.RenderTransform><TranslateTransform X="30"/></Grid.RenderTransform>\n'
             f'{I}    <Grid.Style>\n'
             f'{I}        <Style TargetType="{{x:Type Grid}}">\n'
@@ -109,13 +110,13 @@ def now_playing(artist, title):
             f'{I}    </Grid.Style>\n'
             f'{I}    <local:FZMaterial Color="#B3000000"/>\n'
             f'{I}    <local:FZMaterial HorizontalAlignment="Right" Width="3" Color="#FFFFFFFF"/>\n'
-            # two lines, both flush right against the white bar: NOW PLAYING on top, then Title  Artist
-            f'{I}    <StackPanel Orientation="Vertical" Margin="16,9,16,9">\n'
-            f'{I}        <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.3" Color="#B3FFFFFF" HorizontalAlignment="Right"/>\n'
-            f'{I}        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">\n'
-            f'{I}            <local:FZTextBlock Text="{xml_text(title)}" FontFamily="Horizon_A" CapHeight="15" Color="#FFFFFFFF" VerticalAlignment="Center"/>\n'
-            f'{I}            <local:FZTextBlock Text="{xml_text(artist)}" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.08" Color="#CCFFFFFF" VerticalAlignment="Center" Margin="12,0,0,0"/>\n'
-            f'{I}        </StackPanel>\n'
+            # two lines, flush right against the white bar: NOW PLAYING (small) on top, then Artist - Song; a long
+            # name shrinks to fit the badge's width instead of widening the card
+            f'{I}    <StackPanel Orientation="Vertical" Margin="9,6,10,7">\n'
+            f'{I}        <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="5.5" TrackingAdjust="0.3" Color="#B3FFFFFF" HorizontalAlignment="Right"/>\n'
+            f'{I}        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Right" Margin="0,4,0,0">\n'
+            f'{I}            <local:FZTextBlock Text="{xml_text(artist)} - {xml_text(title)}" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.04" Color="#FFFFFFFF"/>\n'
+            f'{I}        </Viewbox>\n'
             f'{I}    </StackPanel>\n'
             f'{I}</Grid>\n')
 
