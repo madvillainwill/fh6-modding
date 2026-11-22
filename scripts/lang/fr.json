@@ -188,6 +188,9 @@
   "gui_refresh": "Actualiser",
   "gui_log": "Journal",
   "gui_confirm_title": "Appliquer ces changements ?",
+  "gui_ok": "Vas-y",
+  "gui_cancel": "Non merci",
+  "gui_patience": "Patience, ça peut prendre jusqu’à une minute selon les mods et le nombre de changements.",
   "gui_game_running": "Forza Horizon 6 est lancé. Fermez-le pour installer ou retirer des mods.",
   "gui_working": "En cours... laissez le jeu fermé.",
   "gui_done": "Terminé.",
@@ -221,7 +224,7 @@
   "gui_preview_click": "Clique sur le nom pour l'agrandir.",
   "gui_success": "RÉUSSI !",
   "gui_check_log": "VOIR LE JOURNAL",
-  "gui_click_close": "Clique n’importe où pour fermer.",
+  "gui_click_close": "Clic droit n’importe où pour fermer, clic gauche pour revenir au menu",
   "bake_failed": "Impossible d'appliquer {0} : {1}",
   "python_missing": "Python introuvable, donc {0} n'a pas été appliqué.",
   "set_pending": "Enregistré. Forza est lancé, ce sera appliqué quand tu fermeras le jeu et appuieras sur Fix."

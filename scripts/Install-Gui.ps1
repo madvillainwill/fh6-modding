@@ -293,7 +293,10 @@ $xaml = @'
       </Grid.RowDefinitions>
       <Grid Grid.Row="0">
         <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Sections"/></ScrollViewer>
-        <TextBlock x:Name="Busy" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Dim}" FontSize="15"/>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+          <StackPanel x:Name="Busy" Orientation="Horizontal" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="BusyHint" HorizontalAlignment="Center" Margin="0,10,0,0" Foreground="{StaticResource Dim}" FontSize="12" Visibility="Collapsed"/>
+        </StackPanel>
       </Grid>
       <DockPanel Grid.Row="1" Margin="0,10,0,4">
         <Button x:Name="BtnApply" DockPanel.Dock="Right" Style="{StaticResource Primary}" MinWidth="170" VerticalAlignment="Top"/>
@@ -337,10 +340,21 @@ $xaml = @'
       </Border>
     </ContentControl>
     <Border Grid.Row="4" Background="#0A0A0D" BorderBrush="{StaticResource Line}" BorderThickness="1">
-      <DockPanel>
+      <Grid>
         <TextBox x:Name="Log" Background="Transparent" Foreground="#E9EBEE" BorderThickness="0" IsReadOnly="True" FontFamily="Consolas" FontSize="13"
                  VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled" Padding="10,8"/>
-      </DockPanel>
+        <!-- what the log turns into when a job goes through: violet to teal, shrinks to fit a narrow window -->
+        <Viewbox x:Name="DoneArt" Visibility="Collapsed" Stretch="Uniform" StretchDirection="DownOnly" Margin="12,8" IsHitTestVisible="False">
+          <TextBlock x:Name="DoneArtText" FontFamily="Consolas" FontSize="13">
+            <TextBlock.Foreground>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#A66BFF" Offset="0"/>
+                <GradientStop Color="#00D1C1" Offset="1"/>
+              </LinearGradientBrush>
+            </TextBlock.Foreground>
+          </TextBlock>
+        </Viewbox>
+      </Grid>
     </Border>
     <!-- the "it's done" card: pops up in the middle of the window when a job finishes (Show-Toast); on success the
          window dims behind it until the click that closes it -->
@@ -382,7 +396,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Arrows', 'ArrowsLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Arrows', 'ArrowsLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
 # real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
 # (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
 function Get-Ink($tb) {
@@ -426,8 +440,93 @@ function T([string]$Key) {
 }
 function Brush([string]$Hex) { New-Object Windows.Media.SolidColorBrush ([Windows.Media.ColorConverter]::ConvertFromString($Hex)) }
 function Add-Log([string]$Line) {
+    Show-DoneArt $false   # anything new to say brings the log back
     $ui.Log.AppendText($Line + [Environment]::NewLine)
     $ui.Log.ScrollToEnd()
+}
+
+# the only thing the log says after a job goes through
+$DoneArt = @'
+__   __                                       _          _  _  _  _                                         _
+\ \ / / ___  __ _  __ _  __ _  __ _  __ _    | |__  ___ (_)(_)(_)(_)   __ __ __  ___     __ _  ___  ___  __| |
+ \ V / / -_)/ _` |/ _` |/ _` |/ _` |/ _` |   | '_ \/ _ \| || || || |   \ V  V / / -_)   / _` |/ _ \/ _ \/ _` |
+  |_|  \___|\__,_|\__,_|\__,_|\__,_|\__,_|   |_.__/\___/|_||_||_||_|    \_/\_/  \___|   \__, |\___/\___/\__,_|
+                                                                                        |___/
+'@
+function Show-DoneArt([bool]$On) {
+    if (-not $ui.DoneArt) { return }
+    if ($On) { $ui.DoneArtText.Text = $DoneArt.Replace("`r", '') }
+    $ui.DoneArt.Visibility = if ($On) { 'Visible' } else { 'Collapsed' }
+    $ui.Log.Visibility = if ($On) { 'Hidden' } else { 'Visible' }
+}
+
+# ---- loading text: each letter zooms in and out, one after the other, violet to teal ----
+function Set-BusyText([string]$Text) {
+    $ui.Busy.Children.Clear()
+    # installs and removals can take a while: say so under the letters
+    $ui.BusyHint.Text = T 'gui_patience'
+    $ui.BusyHint.Visibility = if ($Text -and $Text -eq (T 'gui_working')) { 'Visible' } else { 'Collapsed' }
+    if (-not $Text) { return }
+    $a = [Windows.Media.Color]::FromRgb(0xA6, 0x6B, 0xFF); $b = [Windows.Media.Color]::FromRgb(0x00, 0xD1, 0xC1)
+    $n = [Math]::Max(1, $Text.Length - 1)
+    for ($i = 0; $i -lt $Text.Length; $i++) {
+        $f = $i / $n
+        $c = [Windows.Media.Color]::FromRgb([byte]($a.R + ($b.R - $a.R) * $f), [byte]($a.G + ($b.G - $a.G) * $f), [byte]($a.B + ($b.B - $a.B) * $f))
+        $t = New-Object Windows.Controls.TextBlock
+        $t.Text = [string]$Text[$i]
+        $t.FontSize = 22; $t.FontWeight = 'Black'; $t.FontStyle = 'Italic'
+        $t.Foreground = New-Object Windows.Media.SolidColorBrush $c
+        $t.RenderTransformOrigin = New-Object Windows.Point 0.5, 0.5
+        $sc = New-Object Windows.Media.ScaleTransform 1, 1
+        $t.RenderTransform = $sc
+        [void]$ui.Busy.Children.Add($t)
+        $z = New-Object Windows.Media.Animation.DoubleAnimation 0.55, 1.3, ([Windows.Duration][TimeSpan]::FromSeconds(0.42))
+        $z.AutoReverse = $true; $z.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
+        $z.BeginTime = [TimeSpan]::FromSeconds(0.07 * $i)
+        $z.EasingFunction = New-Object Windows.Media.Animation.SineEase
+        $sc.BeginAnimation([Windows.Media.ScaleTransform]::ScaleXProperty, $z)
+        $sc.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty, $z)
+        $o = New-Object Windows.Media.Animation.DoubleAnimation 0.5, 1, ([Windows.Duration][TimeSpan]::FromSeconds(0.42))
+        $o.AutoReverse = $true; $o.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
+        $o.BeginTime = $z.BeginTime
+        $t.BeginAnimation([Windows.UIElement]::OpacityProperty, $o)
+    }
+}
+
+# ---- our own yes/no card instead of the stock Windows box: dark glass, glowing edge, window dimmed behind ----
+function Show-Confirm([string]$Title, [string]$Body, [string]$Accent = '#FF2BD6') {
+    $x = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="13" Foreground="#E9EBEE">
+  <Border x:Name="Card" Margin="30" Background="#F20D0D11" BorderBrush="$Accent" BorderThickness="2" CornerRadius="4" Padding="28,18,28,18" MinWidth="380">
+    <Border.Effect><DropShadowEffect Color="$Accent" BlurRadius="26" ShadowDepth="0" Opacity="0.9"/></Border.Effect>
+    <StackPanel>
+      <TextBlock x:Name="Head" FontSize="24" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF" Margin="0,0,0,10"/>
+      <TextBlock x:Name="Body" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" MaxWidth="620" Margin="0,0,0,18"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="No" MinWidth="110" Margin="0,0,10,0" IsCancel="True"/>
+        <Button x:Name="Yes" MinWidth="130" IsDefault="True"/>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>
+"@
+    $d = [Windows.Markup.XamlReader]::Parse($x)
+    $d.Resources = $win.Resources   # our button looks
+    $d.Owner = $win
+    $d.FindName('Head').Text = $Title
+    $d.FindName('Body').Text = $Body
+    $no = $d.FindName('No'); $yes = $d.FindName('Yes')
+    $no.Content = T 'gui_cancel'; $yes.Content = T 'gui_ok'
+    $yes.Style = $win.FindResource('Primary')
+    if ($Accent -ne '#FF2BD6') { $yes.Background = Brush $Accent; $yes.BorderBrush = Brush $Accent }
+    $yes.Add_Click({ $d.DialogResult = $true })
+    $d.FindName('Card').Add_MouseLeftButtonDown({ try { $d.DragMove() } catch { } })
+    $ui.DoneShade.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @($ui.DoneShade.Opacity, 0.85) @(0, 0.15)))
+    $r = $d.ShowDialog()
+    $ui.DoneShade.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @(0.85, 0) @(0, 0.2)))
+    [bool]$r
 }
 
 # ---- running Mod-Menu.ps1 modes ----
@@ -470,7 +569,7 @@ function Set-Busy([bool]$On, [string]$What) {
     foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen', 'Angle', 'Roads', 'Arrows', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
     # a row's version dropdown only wakes up again when its switch is on
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On -and -not ($c.Tag -is [hashtable] -and $c.Tag.Switch -and -not $c.Tag.Switch.IsChecked) }
-    if ($On) { $ui.Busy.Text = $What } else { $ui.Busy.Text = '' ; Update-Buttons }
+    if ($On) { Set-BusyText $What } else { Set-BusyText ''; Update-Buttons }
 }
 
 # ---- "it's done" card: SUCCESS! with a pop, a shine sweep and sparks; CHECK THE LOG in red when a job stopped part way ----
@@ -505,8 +604,8 @@ function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze, [switch]$Close) {
         $ui.Toast.Opacity = 1
         if ($stay) { $ui.DoneShade.Opacity = 1 }
     } else {
-        # after an apply / fix / remove all, success stays up and the next click anywhere closes the window (so it's
-        # gone before Forza starts); Esc keeps it open. Setting changes and CHECK THE LOG fade so you can carry on.
+        # after an apply / fix / remove all, success stays up: right click closes the window (so it's gone before
+        # Forza starts), left click or Esc keeps it open. Setting changes and CHECK THE LOG fade so you can carry on.
         $S.DoneClose = $stay
         $fade = if ($stay) { New-Anim @(0, 1) @(0, 0.12) } else { New-Anim @(0, 1, 1, 0) @(0, 0.12, 2.6, 3.1) }
         $ui.Toast.BeginAnimation([Windows.UIElement]::OpacityProperty, $fade)
@@ -517,6 +616,7 @@ function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze, [switch]$Close) {
         $shine.BeginAnimation([Windows.Media.TranslateTransform]::XProperty, (New-Anim @(0, 0, 560) @(0, 0.25, 0.85)))
     }
     if (-not $Ok) { return }
+    Show-DoneArt $true
     $n = 18
     for ($i = 0; $i -lt $n; $i++) {
         $ang = (2 * [Math]::PI * $i / $n) + (($i % 3) * 0.11)
@@ -537,14 +637,21 @@ function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze, [switch]$Close) {
     }
 }
 
-$win.Add_PreviewMouseDown({ param($sender, $e) if ($S.DoneClose) { $e.Handled = $true; $win.Close() } })
+# success card up: right click closes the window, left click (or Esc) drops the card and you're back in the menu
+function Hide-DoneCard {
+    $S.DoneClose = $false
+    $ui.Toast.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @($ui.Toast.Opacity, 0) @(0, 0.3)))
+    $ui.DoneShade.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @($ui.DoneShade.Opacity, 0) @(0, 0.3)))
+}
+$win.Add_PreviewMouseDown({
+    param($sender, $e)
+    if (-not $S.DoneClose) { return }
+    $e.Handled = $true
+    if ($e.ChangedButton -eq 'Right') { $win.Close() } else { Hide-DoneCard }
+})
 $win.Add_PreviewKeyDown({
     param($sender, $e)
-    if ($S.DoneClose -and $e.Key -eq 'Escape') {
-        $S.DoneClose = $false; $e.Handled = $true
-        $ui.Toast.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @($ui.Toast.Opacity, 0) @(0, 0.3)))
-        $ui.DoneShade.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @($ui.DoneShade.Opacity, 0) @(0, 0.3)))
-    }
+    if ($S.DoneClose -and $e.Key -eq 'Escape') { $e.Handled = $true; Hide-DoneCard }
 })
 
 # ---- the list ----
@@ -920,7 +1027,7 @@ function Load-Data {
         param($code, $out)
         try { $S.Data = Read-Json $ListFile; if (-not $S.Data) { throw 'no list' } }
         catch {
-            Add-Log ($out -join "`n"); $ui.Busy.Text = 'Could not read the mod list (see the log).'
+            Add-Log ($out -join "`n"); Set-BusyText 'Could not read the mod list (see the log).'
             $ui.BtnRefresh.Content = 'Refresh'; $ui.BtnText.Content = 'Text menu'; $ui.HeadButtons.Visibility = 'Visible'
             return
         }
@@ -979,8 +1086,7 @@ $ui.BtnApply.Add_Click({
         foreach ($r in $plan.reinstall) { $lines += '*  ' + (T 'plan_reinstall') + '  ' + $r }
         if ($S.ApplyTheme) { $lines += '~  ' + (T 'gui_theme') + ': ' + (Get-ThemeName $S.ApplyTheme) }
         if (-not $lines) { Add-Log (T 'gui_nothing'); return }
-        $ok = [Windows.MessageBox]::Show($win, ($lines -join "`n"), (T 'gui_confirm_title'), 'OKCancel', 'Question')
-        if ($ok -ne 'OK') { return }
+        if (-not (Show-Confirm (T 'gui_confirm_title') ($lines -join "`n"))) { return }
         $ui.Log.Clear()
         # the theme first: it rewrites the loading screens' file (and swaps it in if they're installed), then the rest
         # a theme that didn't go in stops there with the red card (the log says why), so nothing half-applies
@@ -990,8 +1096,7 @@ $ui.BtnApply.Add_Click({
 })
 $ui.BtnFix.Add_Click({ $ui.Log.Clear(); Start-Mode '-Fix' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') -CloseOnSuccess })
 $ui.BtnRemoveAll.Add_Click({
-    $ok = [Windows.MessageBox]::Show($win, (T 'ask_remove_all'), (T 'gui_remove_all'), 'OKCancel', 'Warning')
-    if ($ok -eq 'OK') { $ui.Log.Clear(); Start-Mode '-RemoveAll' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') -CloseOnSuccess }
+    if (Show-Confirm (T 'gui_remove_all') (T 'ask_remove_all') '#FF2A2A') { $ui.Log.Clear(); Start-Mode '-RemoveAll' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') -CloseOnSuccess }
 })
 $ui.BtnRefresh.Add_Click({ Load-Data })
 $ui.PreviewToggle.Add_Click({
@@ -1068,7 +1173,7 @@ $ui.Profiles.Add_SelectionChanged({
 })
 
 $ui.BtnApply.Content = 'Apply changes'
-$ui.Busy.Text = 'Checking your mods...'
+Set-BusyText 'Checking your mods...'
 if ($SelfTestPng) {
     Remove-Item -LiteralPath $ListFile -ErrorAction SilentlyContinue
     $c = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" -ListJson -JsonOut `"$ListFile`"$Pass"
@@ -1086,7 +1191,7 @@ if ($SelfTestPng) {
     $S.Theme = [string]$S.Data.theme
     Reset-Picks
     $ph = New-Object Windows.Controls.ComboBoxItem; $ph.Content = T 'gui_profile'; [void]$ui.Profiles.Items.Add($ph); $ui.Profiles.SelectedIndex = 0
-    $ui.Busy.Text = ''
+    Set-BusyText ''
     Build-List
     if ($ExpandSection) { foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq (T "gui_cat_$ExpandSection").ToUpper()) { $e.IsExpanded = $true } } }
     if ($ToastTest -like 'ok*') { $ui.Log.Text = "  Reinstalled 'VCCC-DarkMode-Silver' (1 of 95 files written).`r`nDone." }

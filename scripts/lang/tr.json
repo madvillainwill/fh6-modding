@@ -188,6 +188,9 @@
   "gui_refresh": "Yenile",
   "gui_log": "Kayıt",
   "gui_confirm_title": "Bu değişiklikler uygulansın mı?",
+  "gui_ok": "Yap",
+  "gui_cancel": "Vazgeç",
+  "gui_patience": "Sabırlı ol, modlara ve değişiklik sayısına göre bir dakikayı bulabilir.",
   "gui_game_running": "Forza Horizon 6 açık. Mod yüklemek veya kaldırmak için kapat.",
   "gui_working": "Çalışıyor... oyunu kapalı tut.",
   "gui_done": "Bitti.",
@@ -221,7 +224,7 @@
   "gui_preview_click": "Büyük görmek için adına tıkla.",
   "gui_success": "BAŞARILI!",
   "gui_check_log": "GÜNLÜĞE BAK",
-  "gui_click_close": "Kapatmak için herhangi bir yere tıkla.",
+  "gui_click_close": "Kapatmak için herhangi bir yere sağ tıkla, menüye dönmek için sol tıkla",
   "bake_failed": "{0} uygulanamadı: {1}",
   "python_missing": "Python bulunamadı, bu yüzden {0} uygulanmadı.",
   "set_pending": "Kaydedildi. Forza açık; oyunu kapatıp Fix'e basınca uygulanacak."
