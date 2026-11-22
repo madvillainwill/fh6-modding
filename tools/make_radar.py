@@ -54,8 +54,8 @@ BOTTOM = round(RING_BOTTOM - 10 * SCALE)
 # car-type and blindspot colours (Global_Theme_Default.xaml), the same in every theme
 THEME = {
     'A_Color_RadarCarType_Player': 'FFFFFFFF',
-    'A_Color_RadarCarType_Friendly': 'FFFFFFFF',
-    'A_Color_RadarCarType_Opponent': 'FFA3AAB3',
+    'A_Color_RadarCarType_Friendly': 'FFA66BFF',            # violet, like friends on the map
+    'A_Color_RadarCarType_Opponent': 'FFA66BFF',            # violet too: the radar is the steady way to see players in estates
     'A_Color_RadarCarType_Traffic': 'FF5A6068',
     'A_Color_RadarCarCloseness_Close': 'B3FFFFFF',          # close: soft white
     'A_Color_RadarCarCloseness_ReallyClose': 'FFC9A6FF',    # really close: light purple (the map's friend colour)

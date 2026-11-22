@@ -425,9 +425,9 @@
     <Color
         x:Key="A_Color_RadarCarType_Player">#FFFFFFFF</Color>
     <Color
-        x:Key="A_Color_RadarCarType_Opponent">#FFA3AAB3</Color>
+        x:Key="A_Color_RadarCarType_Opponent">#FFA66BFF</Color>
     <Color
-        x:Key="A_Color_RadarCarType_Friendly">#FFFFFFFF</Color>
+        x:Key="A_Color_RadarCarType_Friendly">#FFA66BFF</Color>
     <Color
         x:Key="A_Color_RadarCarType_Traffic">#FF5A6068</Color>
     <Color x:Key="A_Color_VO_Default">#FFF200</Color>
