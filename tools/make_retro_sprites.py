@@ -2,7 +2,8 @@
 plus two frames of a spinning five-spoke wheel. The shapes are polygons and circles in pixel units; each pixel
 takes the colour letter of whatever covers its centre, then every body pixel touching the outside becomes outline.
 
-Prints the grids as C# string arrays for Install-Retro.ps1's RetroDrift class (paste over the old ones):
+Prints the grids (car, wheels, banner plane) as C# string arrays for Install-Retro.ps1's RetroDrift class
+(paste over the old ones):
     python -I tools/make_retro_sprites.py
 
 Letters: K outline, B body, L body highlight, D body shade, G glass, H glass glint, Y headlight, R tail light,
@@ -113,6 +114,21 @@ def wheel_grid(angle):
     return g
 
 
+# the banner plane: a little prop plane side-on, facing right (flipped in code to fly left); Y = propeller,
+# drawn every other frame so it blurs; R red, W white, C canopy glass
+PLANE = [
+    "KK..................",
+    "KRK.................",
+    "KRRK.........KKK....",
+    "KRRRK.......KCCCK...",
+    "KWWWWKKKKKKKWCCCWKKY",
+    "KWWWWWWWWWWWWWWWWWKY",
+    ".KRRRRRRRRRRRRRRRK.Y",
+    "..KKKKKRRRRRRRKKK...",
+    ".......KKKKKKKK.....",
+]
+
+
 def cs(name, rows):
     return 'static string[] %s = {\n%s\n};' % (name, ',\n'.join('    "%s"' % r for r in rows))
 
@@ -121,3 +137,4 @@ if __name__ == '__main__':
     print(cs('CarSide', car_grid()))
     print(cs('WheelA', wheel_grid(0)))
     print(cs('WheelB', wheel_grid(36)))
+    print(cs('Plane', PLANE))

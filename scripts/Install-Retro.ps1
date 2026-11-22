@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   The vibecheck mod installer dressed up as an old-school game trainer: an 8-bit tandem drift up top (two
-  R34-style coupes sliding through a sunset, tyre smoke and all), a bobbing pixel logo, a sine scroller along the bottom and a chiptune on loop (M mutes it). Same jobs as the normal
+  R34s sliding through a sunset, tyre smoke and all, and a banner plane now and then), a bobbing pixel logo, a sine scroller along the bottom and a chiptune on loop (M mutes it). Same jobs as the normal
   window (Install-Gui.ps1), same back end: Mod-Menu.ps1's non-interactive modes (-ListJson / -PlanJson /
   -ApplySelection / -Fix / -RemoveAll / -Set*), so every install still goes through Deploy-Mod.ps1 and
   Restore-Vanilla.ps1 with backups, records and checks.
@@ -254,6 +254,12 @@ public class RetroDrift {
     double last = -1;
     Stopwatch sw = Stopwatch.StartNew();
     double roadTop, groundTop;
+    // the banner plane: crosses the sky band behind the mountains every 15-25 s, alternating direction and height
+    const string BannerText = "vibecheckcarclub.net";
+    Canvas planeLayer, planeSprite, planeProp, banner; Line rope;
+    Rectangle[] cloth; TextBlock[] letters; double[] letterX;
+    double planeNext = 4, planeDir = 1, planeY = 110, bannerW, planeSpeed = 170;
+    Random planeRnd = new Random(77);
 
     class Car {
         public Canvas Body; public Canvas[] WheelA = new Canvas[2], WheelB = new Canvas[2];
@@ -304,6 +310,17 @@ public class RetroDrift {
         ".TWwWWwT.",
         ".TTTTTTT.",
         "...TTT..."
+    };
+    static string[] Plane = {
+        "KK..................",
+        "KRK.................",
+        "KRRK.........KKK....",
+        "KRRRK.......KCCCK...",
+        "KWWWWKKKKKKKWCCCWKKY",
+        "KWWWWWWWWWWWWWWWWWKY",
+        ".KRRRRRRRRRRRRRRRK.Y",
+        "..KKKKKRRRRRRRKKK...",
+        ".......KKKKKKKK....."
     };
     static string[] Palm = {
         "...PP.....PP...",
@@ -369,6 +386,7 @@ public class RetroDrift {
             sunRows[i] = Rect(scene, cx - half, y, half * 2, P, B(sunCols[Math.Min(sunCols.Length - 1, i * sunCols.Length / nRows)]));
             sunRowY[i] = i / (double)nRows;
         }
+        BuildPlane();
         // stepped mountains (periodic, so they can slide forever)
         mountW = W;
         far1 = Range(rnd, 13, C("#3A1458")); near1 = Range(rnd, 8, C("#24093C"));
@@ -407,6 +425,81 @@ public class RetroDrift {
             cars[1].Rate = 1.37;
         }
     }
+    void BuildPlane() {
+        planeLayer = new Canvas(); planeLayer.Visibility = Visibility.Hidden;
+        scene.Children.Add(planeLayer);
+        double pp = 2;   // the plane is drawn at 2-pixel blocks: small and far away
+        var map = new Dictionary<char, Brush> { {'K', B("#0A0A14")}, {'R', B("#E8344A")}, {'W', B("#F4F4F8")}, {'C', B("#7FC8F8")} };
+        planeSprite = Sprite(Plane, map, pp);
+        // the propeller column on its own, so it can blink (blur)
+        planeProp = Sprite(Plane, new Dictionary<char, Brush> { {'Y', B("#FCD848")} }, pp);
+        planeSprite.Children.Add(planeProp);
+        planeSprite.RenderTransform = new ScaleTransform(1, 1, 20, 0);
+        rope = new Line(); rope.Stroke = B("#2A1838"); rope.StrokeThickness = 1;
+        // the banner: thin cloth strips that ride a travelling wave, the letters riding with them
+        banner = new Canvas();
+        double charW = 7, pad = 6, h = 13;
+        bannerW = BannerText.Length * charW + pad * 2;
+        int strips = (int)Math.Ceiling(bannerW / 3);
+        cloth = new Rectangle[strips];
+        var clothBrush = B("#F4EEDC"); var hem = B("#C9BFA6");
+        for (int i = 0; i < strips; i++) {
+            var r = new Rectangle(); r.Width = 3.2; r.Height = h; r.Fill = clothBrush; r.Stroke = null;
+            Canvas.SetLeft(r, i * 3); banner.Children.Add(r); cloth[i] = r;
+        }
+        letters = new TextBlock[BannerText.Length]; letterX = new double[BannerText.Length];
+        for (int i = 0; i < BannerText.Length; i++) {
+            var tb = new TextBlock(); tb.Text = BannerText[i].ToString(); tb.FontFamily = new FontFamily("Consolas"); tb.FontWeight = FontWeights.Bold;
+            tb.FontSize = 11; tb.Foreground = B("#E40058");
+            TextOptions.SetTextRenderingMode(tb, TextRenderingMode.Aliased);
+            letterX[i] = pad + i * charW; Canvas.SetLeft(tb, letterX[i]); banner.Children.Add(tb); letters[i] = tb;
+        }
+        planeLayer.Children.Add(rope); planeLayer.Children.Add(banner); planeLayer.Children.Add(planeSprite);
+    }
+    // start the next pass at time t (the GIF uses it so the plane is in shot)
+    public void SetPlaneStart(double t) { planeNext = t; }
+    double planeStart = -1;
+    void FramePlane(double t) {
+        if (planeStart < 0 && t >= planeNext) { planeStart = t; }
+        if (planeStart < 0) { planeLayer.Visibility = Visibility.Hidden; return; }
+        double planeW = 40, ropeLen = 26, span = planeW + ropeLen + bannerW;
+        double run = (t - planeStart) * planeSpeed;
+        if (run > W + span + 20) {
+            // done: next one in 15-25 s, the other way, at the other height
+            planeStart = -1; planeNext = t + 15 + planeRnd.NextDouble() * 10;
+            planeDir = -planeDir; planeY = (planeY > 111) ? 110 : 116;   // under the logo's text, behind the palms and peaks
+            planeLayer.Visibility = Visibility.Hidden; return;
+        }
+        planeLayer.Visibility = Visibility.Visible;
+        double bob = Math.Round(Math.Sin(t * 3) * 1.5);
+        double y = planeY + bob;
+        double nose, tail, bLead;
+        var flip = (ScaleTransform)planeSprite.RenderTransform;
+        if (planeDir > 0) {               // flying right: plane in front, banner trailing to the left
+            nose = -span + run + span; tail = nose - planeW;
+            flip.ScaleX = 1; Canvas.SetLeft(planeSprite, Snap2(tail)); bLead = tail - ropeLen;
+            Canvas.SetLeft(banner, Snap2(bLead - bannerW));
+        } else {                          // flying left: flipped, banner trailing to the right
+            nose = W + span - run - span; tail = nose + planeW;
+            flip.ScaleX = -1; Canvas.SetLeft(planeSprite, Snap2(nose)); bLead = tail + ropeLen;
+            Canvas.SetLeft(banner, Snap2(bLead));
+        }
+        Canvas.SetTop(planeSprite, y);
+        planeProp.Visibility = ((int)(t * 30) % 2 == 0) ? Visibility.Visible : Visibility.Hidden;
+        rope.X1 = tail; rope.Y1 = y + 9; rope.X2 = bLead; rope.Y2 = y + 10 + Wave(t, 0);
+        Canvas.SetTop(banner, y + 4);
+        // the wave starts at the rope end and grows towards the loose end
+        for (int i = 0; i < cloth.Length; i++) {
+            double d = (planeDir > 0) ? (bannerW - i * 3) : i * 3;   // distance from the rope end
+            Canvas.SetTop(cloth[i], Math.Round(Wave(t, d)));
+        }
+        for (int i = 0; i < letters.Length; i++) {
+            double d = (planeDir > 0) ? (bannerW - letterX[i] - 3) : letterX[i] + 3;
+            Canvas.SetTop(letters[i], Math.Round(Wave(t, d)) - 1);
+        }
+    }
+    double Wave(double t, double d) { return Math.Sin(t * 9 - d * 0.09) * (1 + 3 * d / bannerW); }
+    static double Snap2(double v) { return Math.Round(v / 2) * 2; }
     Car MakeCar(string body, string light, string shade, double baseX, double phase, int z, string text) {
         var car = new Car(); car.BaseX = baseX; car.Phase = phase; car.Z = z;
         var map = new Dictionary<char, Brush> {
@@ -562,6 +655,7 @@ public class RetroDrift {
             double ph = ((f - 0.45) * 14 - off); ph -= Math.Floor(ph);
             sunRows[i].Opacity = (ph < (f - 0.45) * 1.8) ? 0 : 1;
         }
+        FramePlane(t);
         // the world slides right (the cars head left), near things faster
         ((TranslateTransform)far1.RenderTransform).X = Snap(Wrap(t * 14, mountW));
         ((TranslateTransform)near1.RenderTransform).X = Snap(Wrap(t * 36, mountW));
@@ -1175,6 +1269,7 @@ if ($GifOut) {
     [void](Use-Headless 960 680)
     $dir = Join-Path $env:TEMP ('vibecheck_gif_' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force $dir | Out-Null
+    $road.SetPlaneStart(1.2)   # so the banner plane crosses during the clip
     for ($i = 0; $i -lt 30; $i++) { $road.Frame($i / 30, 1 / 30) }   # let the smoke build up first
     for ($i = 0; $i -lt 150; $i++) {
         $t = 1 + $i / 25
