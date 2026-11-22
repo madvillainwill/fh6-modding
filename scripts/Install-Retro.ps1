@@ -571,8 +571,8 @@ public class RetroDrift {
     }
     double Wave(double t, double d) { return Math.Sin(t * 9 - d * 0.09) * (1 + 3 * d / bannerW); }
     static double Snap2(double v) { return Math.Round(v / 2) * 2; }
-    // every RunCycle seconds the pair floors it off the left edge, then rolls back in from the right
-    double runCycle = 24;
+    // every runCycle seconds the pair floors it off the left edge, then rolls back in from the right
+    double runCycle = 11;   // short: most people won't keep the window open long
     public void SetRunCycle(double seconds) { runCycle = seconds; }
     double RunOffset(double t) {
         double c = t % runCycle; if (c < 0) c += runCycle;
