@@ -966,7 +966,7 @@
                     Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                     Text="{Binding VideoStats.FPS}"
                     Style="{StaticResource A_Style_Text_Dialogue}"
-                    Margin="21,0,0,21"
+                    Margin="21,0,0,6"
                     VerticalAlignment="Bottom"
                     HorizontalAlignment="Left"
                     FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.08" Color="#E6FFFFFF">

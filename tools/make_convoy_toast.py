@@ -44,6 +44,7 @@ BANNER_MIN_W = 380      # A_Double_NotificationPopup_MinWidth (NotificationPopup
 BANNER_SCALE = 0.6      # 0.5 was readable but small
 WARN_ROW = 35           # the themes' empty auto-drive warning row under the banner body
 RING_GAP = 7            # how close a long banner may get to the ring
+FPS_BOTTOM_INSET = 6     # low in the corner so it sits under the telemetry table's last row (E-BRAKE)
 EDGE = '<DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>'
 GLOW = '<DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#59C9A6FF"/>'   # soft light violet, low alpha
 
@@ -87,7 +88,7 @@ def fps(left, bottom, w, h, cap):
                     Visibility="{{Binding VideoStats.Visible, Converter={{StaticResource A_FZBooleanToVisibilityConverter}}, FallbackValue=Collapsed}}"
                     Text="{{Binding VideoStats.FPS}}"
                     Style="{{StaticResource A_Style_Text_Dialogue}}"
-                    Margin="{CORNER:g},0,0,{CORNER:g}"
+                    Margin="{CORNER:g},0,0,{FPS_BOTTOM_INSET:g}"
                     VerticalAlignment="Bottom"
                     HorizontalAlignment="Left"
                     FontFamily="Horizon_A" CapHeight="{cap:g}" TrackingAdjust="0.08" Color="#E6FFFFFF">
