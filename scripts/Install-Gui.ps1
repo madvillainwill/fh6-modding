@@ -217,6 +217,7 @@ $xaml = @'
       </Grid.RowDefinitions>
       <DockPanel Grid.Row="0">
         <StackPanel x:Name="HeadButtons" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Hidden">
+          <Button x:Name="BtnRetro" Margin="0,0,8,0"/>
           <Button x:Name="BtnRefresh" Margin="0,0,8,0"/>
           <Button x:Name="BtnText"/>
         </StackPanel>
@@ -396,7 +397,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Arrows', 'ArrowsLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Arrows', 'ArrowsLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'BtnRetro', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
 # real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
 # (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
 function Get-Ink($tb) {
@@ -566,7 +567,7 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $timer.Start()
 }
 function Set-Busy([bool]$On, [string]$What) {
-    foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Profiles', 'Screen', 'Angle', 'Roads', 'Arrows', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
+    foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'BtnRetro', 'Profiles', 'Screen', 'Angle', 'Roads', 'Arrows', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
     # a row's version dropdown only wakes up again when its switch is on
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On -and -not ($c.Tag -is [hashtable] -and $c.Tag.Switch -and -not $c.Tag.Switch.IsChecked) }
     if ($On) { Set-BusyText $What } else { Set-BusyText ''; Update-Buttons }
@@ -1031,7 +1032,7 @@ function Load-Data {
         try { $S.Data = Read-Json $ListFile; if (-not $S.Data) { throw 'no list' } }
         catch {
             Add-Log ($out -join "`n"); Set-BusyText 'Could not read the mod list (see the log).'
-            $ui.BtnRefresh.Content = 'Refresh'; $ui.BtnText.Content = 'Text menu'; $ui.HeadButtons.Visibility = 'Visible'
+            $ui.BtnRefresh.Content = 'Refresh'; $ui.BtnRetro.Content = 'Retro'; $ui.BtnText.Content = 'Text menu'; $ui.HeadButtons.Visibility = 'Visible'
             return
         }
         $S.Text = @{}
@@ -1039,6 +1040,7 @@ function Load-Data {
         $ui.Sub.Text = Get-AppTitle
         Fill-Screens
         $ui.BtnRefresh.Content = T 'gui_refresh'
+        $ui.BtnRetro.Content = T 'gui_retro'
         $ui.BtnText.Content = T 'gui_advanced'
         $ui.HeadButtons.Visibility = 'Visible'
         $ui.BtnRemoveAll.Content = T 'gui_remove_all'
@@ -1160,6 +1162,11 @@ $ui.Screen.Add_SelectionChanged({
     if ($S.ScreenPick -eq [string]$S.Data.screen) { return }
     Start-Mode "-SetScreen `"$($S.ScreenPick)`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
 })
+# the trainer-style window (Install-Retro.ps1): same jobs, same back end; this one closes so only one installer runs
+$ui.BtnRetro.Add_Click({
+    Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'Install-Retro.ps1')`"$Pass"
+    $win.Close()
+})
 $ui.BtnText.Add_Click({ Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`"$Pass" })
 $ui.Profiles.Add_SelectionChanged({
     $p = $ui.Profiles.SelectedItem.Tag
@@ -1186,7 +1193,7 @@ if ($SelfTestPng) {
     foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
     $ui.Sub.Text = Get-AppTitle
     Fill-Screens
-    foreach ($b in @(@('BtnRefresh', 'gui_refresh'), @('BtnText', 'gui_advanced'), @('BtnRemoveAll', 'gui_remove_all'))) { $ui[$b[0]].Content = T $b[1] }
+    foreach ($b in @(@('BtnRefresh', 'gui_refresh'), @('BtnRetro', 'gui_retro'), @('BtnText', 'gui_advanced'), @('BtnRemoveAll', 'gui_remove_all'))) { $ui[$b[0]].Content = T $b[1] }
     $ui.HeadButtons.Visibility = 'Visible'
     $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
     $ui.BannerText.Text = T 'gui_game_running'

@@ -50,3 +50,5 @@ mods/VCCC-MenuMusic-*/media/
 # mod preview screenshots for the installer tooltips: local until the repo goes public
 previews/
 /mods/VCCC-Minimap-EstateTest/mediapc/
+# the retro installer's chiptune, built locally by tools/make_retro_tune.py
+/scripts/retro_tune.wav
