@@ -1425,6 +1425,7 @@
                         </Grid.Resources>
                         <local:FZMaterial Color="#8C000000"/>
                         <StackPanel Margin="12">
+                            <Decorator Height="20.5"/> <!-- panel reaches up to the map frame so the FPS line sits inside -->
                             <local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.08" Color="#FFFFFFFF" HorizontalAlignment="Left" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
                             <Grid Height="146" Width="224" HorizontalAlignment="Center" Margin="0,8,0,0" x:Name="Grid_SteeringIndicatorContainer">
                                 <Grid.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.LayoutTransform>

@@ -74,7 +74,7 @@ def close_of(t, start):
     raise SystemExit('unclosed Grid')
 
 
-def table(left, bottom, scale, shift_x, shift_y):
+def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
     S = ' ' * 20
     I = S + ' ' * 8
     edge = 'Effect="{StaticResource VCCC_Effect_TeleEdge}"'
@@ -133,7 +133,8 @@ def table(left, bottom, scale, shift_x, shift_y):
             f'{S}    </Grid.Resources>\n'
             f'{S}    <local:FZMaterial Color="{GLASS}"/>\n'
             f'{S}    <StackPanel Margin="{PAD}">\n'
-            f'{I}<local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.08" Color="#FFFFFFFF" HorizontalAlignment="Left" {edge}/>\n'
+            + (f'{I}<Decorator Height="{top_pad:g}"/> <!-- panel reaches up to the map frame so the FPS line sits inside -->\n' if top_pad else '')
+            + f'{I}<local:FZTextBlock Text="TELEMETRY" FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.08" Color="#FFFFFFFF" HorizontalAlignment="Left" {edge}/>\n'
             f'{I}<Grid Height="146" Width="224" HorizontalAlignment="Center" Margin="0,8,0,0" x:Name="Grid_SteeringIndicatorContainer">\n'
             f'{I}    <Grid.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.LayoutTransform>\n'
             f'{I}    <local:FZMaterial Height="146" Width="224" ImageSource="/ForzaUI;component/Textures/Data_Bound/Telemetry/SteeringRange.png" Color="#59FFFFFF"/>\n'
@@ -211,6 +212,7 @@ def main():
     ap.add_argument('--scale', type=float, default=round(MAP_W / (WIDTH + 2 * PAD), 4), help='table size (default: as wide as the map)')
     ap.add_argument('--shift-x', type=float, default=-986.2, help='render shift left = minus (side band - 17.4) in units (installer bakes it per screen)')
     ap.add_argument('--shift-y', type=float, default=278.2, help='render shift down = bottom band in units')
+    ap.add_argument('--top-pad', type=float, default=0, help='empty space above the title, table units (stretches the panel up)')
     ap.add_argument('--themes', action='store_true', help='also edit the other live theme folders in place')
     a = ap.parse_args()
     for path in [P] + ([os.path.join(ROOT, 'mods', m, REL) for m in THEMES] if a.themes else []):
@@ -238,7 +240,7 @@ def build(P, a):
     head_end = t.index('>', k) + 1
     head = re.sub(r'\s*Height="614"', '', t[g:head_end])
     end = close_of(t, g)
-    t = t[:g] + head + '\n' + table(a.left, a.bottom, a.scale, a.shift_x, a.shift_y) + ' ' * 16 + '</Grid>' + t[end:]
+    t = t[:g] + head + '\n' + table(a.left, a.bottom, a.scale, a.shift_x, a.shift_y, a.top_pad) + ' ' * 16 + '</Grid>' + t[end:]
     t = quiet_page_one(t)
     if t.count('x:Name="Grid_SteeringIndicatorContainer"') != 1 or t.count('<!-- /' + MARK + ' -->') != 2:
         raise SystemExit('telemetry edit failed')
