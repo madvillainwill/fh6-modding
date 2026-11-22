@@ -1,5 +1,7 @@
 <#
-  The shared engine behind the extra installer looks (Install-Drift.ps1, Install-Retro.ps1, Install-Throwback.ps1).
+  The shared engine behind every installer window: VML (Install-Gui.ps1) and the extra looks (Install-Drift.ps1,
+  Install-Retro.ps1, Install-Throwback.ps1). A window can set $StateOffColour, $LinearAnims and $KeepTitle before
+  dot-sourcing it to keep its own look.
   Dot-source it after the window is built: it expects $Root, $Menu, $Pass, $VmlName, $win and the window's
   -SelfTestPng / -TestKeys params to exist. Everything that touches the game goes through Mod-Menu.ps1's
   non-interactive modes, exactly like the normal window (Install-Gui.ps1).
@@ -84,10 +86,13 @@ function T([string]$Key) {
     $s
 }
 function Brush([string]$Hex) { New-Object Windows.Media.SolidColorBrush ([Windows.Media.ColorConverter]::ConvertFromString($Hex)) }
+# keyframe animation: steps by default (the pixel looks), smooth when the window set $LinearAnims (VML)
 function New-Anim([double[]]$Values, [double[]]$Times) {
     $a = New-Object Windows.Media.Animation.DoubleAnimationUsingKeyFrames
     for ($i = 0; $i -lt $Values.Count; $i++) {
-        [void]$a.KeyFrames.Add((New-Object Windows.Media.Animation.DiscreteDoubleKeyFrame $Values[$i], ([Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromSeconds($Times[$i])))))
+        $at = [Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromSeconds($Times[$i]))
+        $k = if ($LinearAnims) { New-Object Windows.Media.Animation.LinearDoubleKeyFrame $Values[$i], $at } else { New-Object Windows.Media.Animation.DiscreteDoubleKeyFrame $Values[$i], $at }
+        [void]$a.KeyFrames.Add($k)
     }
     $a
 }
@@ -209,9 +214,10 @@ function Initialize-Music([string]$Path, [string]$Style = 'retro') {
 }
 
 # ---- mod data (the same rules as the normal window) ----
+if (-not $StateOffColour) { $StateOffColour = '#5A5F66' }   # the dot of a mod that isn't installed (VML's is darker)
 function Get-StateColour($m) {
-    if (-not $m) { return '#5A5F66' }
-    switch ($m.state) { 'installed' { '#E9EBEE' } 'broken' { if ($m.updateOnly) { '#4FC3F7' } else { '#FFB020' } } default { '#5A5F66' } }
+    if (-not $m) { return $StateOffColour }
+    switch ($m.state) { 'installed' { '#E9EBEE' } 'broken' { if ($m.updateOnly) { '#4FC3F7' } else { '#FFB020' } } default { $StateOffColour } }
 }
 function Get-StateText($m) {
     if (-not $m) { return (T 'gui_not_installed') }
@@ -249,7 +255,8 @@ function Reset-Picks {
     foreach ($g in (Get-Groups).GetEnumerator()) {
         $i = Get-Installed $g.Value
         $base = @($g.Value | Where-Object { $_.name -eq $g.Key })[0]
-        $S.Pick[$g.Key] = if ($i) { $i.name } elseif ($base) { $base.name } else { $g.Value[0].name }
+        # a retired version that's still installed points at the base, so Apply switches you over to it
+        $S.Pick[$g.Key] = if ($i -and -not ($i.retired -and $base -and -not $base.retired)) { $i.name } elseif ($base) { $base.name } else { $g.Value[0].name }
     }
     if ($S.Data.theme) { $S.Pick['VCCC-LoadingScreens'] = [string]$S.Data.theme }
 }
@@ -268,6 +275,13 @@ function Get-Tip($m) {
     $t = $m.description
     if ($m.hint) { $t += '  > ' + $m.hint }
     ($t -replace '\s*[\r\n]+\s*', ' ')
+}
+# the long version (hover tips and the preview card): summary, the hint, then the details
+function Get-FullTip($m) {
+    $t = $m.description
+    if ($m.hint) { $t += "`n> " + $m.hint }
+    if ($m.details) { $t += "`n`n" + $m.details }
+    $t
 }
 # one row per mod group, sorted into the normal window's sections: Key, Members, Base, Themes, Options (Tag/Label/Mod)
 $Categories = 'menus', 'map', 'look', 'sound', 'startup', ''
@@ -462,7 +476,7 @@ function Use-Data($Data) {
     foreach ($g in (Get-Groups).GetEnumerator()) { $i = Get-Installed $g.Value; $S.Sel[$g.Key] = if ($i) { $i.name } else { $null } }
     $S.Theme = [string]$S.Data.theme
     Reset-Picks
-    if (-not $S0Headless) { $win.Title = Get-LoaderName }
+    if (-not $S0Headless -and -not $KeepTitle) { $win.Title = Get-LoaderName }
     On-Data
 }
 function Load-Data {
@@ -573,7 +587,7 @@ function Show-RowPreview($r) {
     if (-not $f) { Hide-PreviewPop; return }
     if ($S0Headless) { return }
     $m = Get-RowMod $r
-    Show-PreviewPop $r.Border $f (Get-Nice $m.title) (Get-Tip $m) -AtMouse:([bool]$r.Border.IsMouseOver)
+    Show-PreviewPop $r.Border $f (Get-Nice $m.title) (Get-FullTip $m) -AtMouse:([bool]$r.Border.IsMouseOver)
 }
 function Hide-RowPreview { $S.PopFile = $null; Hide-PreviewPop }
 function New-PreviewBitmap([string]$Path, [int]$Width) {

@@ -3,8 +3,9 @@
   The vibecheck mod installer as a window: one row per mod, grouped in folding sections, a dropdown
   where a mod comes in versions, an on/off switch where it doesn't. Apply shows the plan and asks once.
   Everything runs through Mod-Menu.ps1's non-interactive modes (-ListJson / -PlanJson / -ApplySelection /
-  -Fix / -RemoveAll / -NextTheme), so installs still go through Deploy-Mod.ps1 / Restore-Vanilla.ps1
-  with backups, records and every safety check. The text menu (Mod-Menu.ps1) stays as the advanced view.
+  -Fix / -RemoveAll / -Set*), so installs still go through Deploy-Mod.ps1 / Restore-Vanilla.ps1
+  with backups, records and every safety check. The engine (jobs, data rules, apply, profiles, the loading bar,
+  previews) is scripts\VML.Core.ps1, shared with the other looks; this file is just the window. The text menu (Mod-Menu.ps1) stays as the advanced view.
   Pure ASCII on purpose (Windows PowerShell 5.1 reads BOM-less scripts as ANSI); all words come from
   Mod-Menu.ps1's text table, translated through scripts\lang.
 .EXAMPLE
@@ -17,7 +18,8 @@ param(
     [string]$SelfTestPng,      # render the window with live data to this PNG and exit (no clicks, no installs)
     [string]$ExpandSection,    # with -SelfTestPng: open this section (menus / map / look / sound / startup)
     [string]$TipFor,           # with -SelfTestPng: render that mod's hover tip instead of the window (previews on)
-    [string]$ToastTest         # with -SelfTestPng: show the done card frozen ('ok' / 'fail'), or animated ('okanim' / 'failanim')
+    [string]$ToastTest,        # with -SelfTestPng: show the done card frozen ('ok' / 'fail'), or animated ('okanim' / 'failanim')
+    [string]$TestKeys          # dummy-folder test: no window; click through these tokens (Btn:<name>, Switch:<mod>, Pick:<mod>:<i>, Profile:<i>), print the log
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
@@ -28,32 +30,6 @@ $Pass = ''
 if ($ConfigPath) { $Pass += " -ConfigPath `"$ConfigPath`"" }
 if ($ModsPath) { $Pass += " -ModsPath `"$ModsPath`"" }
 
-# A child powershell run whose output lines land in a thread-safe queue; the window drains it on a timer.
-# (A PowerShell scriptblock can't be a .NET event handler on another thread, so this bit is C#.)
-if (-not ('VibeChild' -as [type])) {
-    Add-Type -TypeDefinition @'
-using System;
-using System.Collections.Concurrent;
-using System.Diagnostics;
-using System.Text;
-public class VibeChild {
-    public ConcurrentQueue<string> Lines = new ConcurrentQueue<string>();
-    public Process P;
-    public VibeChild(string file, string args) {
-        var psi = new ProcessStartInfo(file, args);
-        psi.UseShellExecute = false; psi.CreateNoWindow = true;
-        psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
-        psi.StandardOutputEncoding = Encoding.UTF8; psi.StandardErrorEncoding = Encoding.UTF8;
-        P = new Process(); P.StartInfo = psi;
-        P.OutputDataReceived += (s, e) => { if (e.Data != null) Lines.Enqueue(e.Data); };
-        P.ErrorDataReceived += (s, e) => { if (e.Data != null) Lines.Enqueue(e.Data); };
-        P.Start(); P.BeginOutputReadLine(); P.BeginErrorReadLine();
-    }
-    public bool Finished { get { if (!P.HasExited) return false; P.WaitForExit(); return true; } }
-    public int Code { get { return P.ExitCode; } }
-}
-'@
-}
 
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -436,18 +412,15 @@ $ui.TitleRow.Add_SizeChanged({
 $icon = Join-Path $Root 'tools\launcher\vibecheck.ico'   # tracked (the 256 px png is a local build output)
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
-$S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Celebrate = $false; JobLines = $null; Expanded = $null; Controls = @(); ScreenLoading = $false; ScreenPick = $null; AnglePick = $null; FxTimer = $null; Previews = $false }
-try { $S.Previews = [bool](Get-Content -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'backups\ui.json') -Raw | ConvertFrom-Json).previews } catch { }
-. (Join-Path $PSScriptRoot 'VML.Preview.ps1')   # the preview pop-out on hover (shared with the other looks)
-$win.Add_Deactivated({ Hide-PreviewPop })
+# the engine every installer window shares (jobs, data rules, apply, profiles, loading bar, previews); VML keeps its
+# darker off-dots, smooth animations and its short title bar
+$VmlName = 'vml'
+$StateOffColour = '#3A3F46'
+$LinearAnims = $true
+$KeepTitle = $true
+. (Join-Path $PSScriptRoot 'VML.Core.ps1')
+$S.Expanded = $null; $S.Controls = @(); $S.ScreenLoading = $false; $S.ScreenPick = $null; $S.AnglePick = $null; $S.FxTimer = $null
 
-function T([string]$Key) {
-    $s = $S.Text[$Key]
-    if ($null -eq $s) { return $Key }
-    if ($args.Count) { try { return ($s -f $args) } catch { return $s } }
-    $s
-}
-function Brush([string]$Hex) { New-Object Windows.Media.SolidColorBrush ([Windows.Media.ColorConverter]::ConvertFromString($Hex)) }
 function Add-Log([string]$Line) {
     Show-DoneArt $false   # anything new to say brings the log back
     $ui.Log.AppendText($Line + [Environment]::NewLine)
@@ -472,6 +445,7 @@ function Show-DoneArt([bool]$On) {
 # ---- loading text: each letter zooms in and out, one after the other, violet to teal ----
 # the progress bar: Mod-Menu -Progress prints '@@progress n/total'; the letters light up left to right as it climbs
 # (they start dark and creep along even for a job that sends none)
+function On-Progress([double]$Frac) { if ($ui.Busy.Children.Count) { Set-BusyProgress $Frac } }   # the core's loading bar
 function Set-BusyProgress([double]$Frac) {
     $kids = @($ui.Busy.Children)
     $n = $kids.Count
@@ -481,26 +455,6 @@ function Set-BusyProgress([double]$Frac) {
         $c = [Windows.Media.Color]$t.Tag; $d = [Windows.Media.Color]::FromRgb(0x3A, 0x3F, 0x46)
         $t.Foreground = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromRgb([byte]($d.R + ($c.R - $d.R) * $lit), [byte]($d.G + ($c.G - $d.G) * $lit), [byte]($d.B + ($c.B - $d.B) * $lit)))
     }
-}
-# the bar starts dark and fills smoothly: it eases towards the last real progress tick, and while it waits for the next
-# one it creeps a little further (up to 15% past it), so a long step still looks alive; it never goes backwards
-$S.FillTarget = 0.0; $S.FillShown = 0.0; $S.FillTick = [DateTime]::Now
-$fillTimer = New-Object Windows.Threading.DispatcherTimer
-$fillTimer.Interval = [TimeSpan]::FromMilliseconds(40)
-$fillTimer.Add_Tick({
-    $since = ([DateTime]::Now - $S.FillTick).TotalSeconds
-    $goal = if ($S.FillTarget -ge 1) { 1.0 } else { [Math]::Min(0.99, $S.FillTarget + 0.15 * (1 - [Math]::Exp(-$since / 1.5))) }
-    $S.FillShown = [Math]::Max($S.FillShown, $S.FillShown + ($goal - $S.FillShown) * 0.25)
-    if ($ui.Busy.Children.Count) { Set-BusyProgress $S.FillShown }
-})
-function Reset-Fill([bool]$On) {
-    $S.FillTarget = 0.0; $S.FillShown = 0.0; $S.FillTick = [DateTime]::Now
-    if ($On) { $fillTimer.Start() } else { $fillTimer.Stop() }
-}
-function Read-Progress([string]$Line) {
-    if ($Line -notmatch '^@@progress (\d+)/(\d+)$') { return $false }
-    if ([int]$Matches[2] -gt 0) { $S.FillTarget = [Math]::Max($S.FillTarget, [int]$Matches[1] / [int]$Matches[2]); $S.FillTick = [DateTime]::Now }
-    $true
 }
 function Set-BusyText([string]$Text) {
     $ui.Busy.Children.Clear()
@@ -538,7 +492,8 @@ function Set-BusyText([string]$Text) {
 }
 
 # ---- our own yes/no card instead of the stock Windows box: dark glass, glowing edge, window dimmed behind ----
-function Show-Confirm([string]$Title, [string]$Body, [string]$Accent = '#FF2BD6') {
+function Show-Confirm([string]$Title, [string]$Body, [string]$Accent = '#FF2BD6', [scriptblock]$OnYes) {
+    if ($S0Headless) { [void]$S.LogLines.Add("confirm: $Title | " + ($Body -replace "`n", ' / ')); if ($OnYes) { & $OnYes; return }; return $true }
     $x = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
@@ -570,69 +525,20 @@ function Show-Confirm([string]$Title, [string]$Body, [string]$Accent = '#FF2BD6'
     $ui.DoneShade.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @($ui.DoneShade.Opacity, 0.85) @(0, 0.15)))
     $r = $d.ShowDialog()
     $ui.DoneShade.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @(0.85, 0) @(0, 0.2)))
+    if ($OnYes) { if ($r) { & $OnYes }; return }
     [bool]$r
 }
 
-# ---- running Mod-Menu.ps1 modes ----
-$timer = New-Object Windows.Threading.DispatcherTimer
-$timer.Interval = [TimeSpan]::FromMilliseconds(150)
-$timer.Add_Tick({
-    $c = $S.Child
-    if (-not $c) { $timer.Stop(); return }
-    $line = $null
-    while ($c.Lines.TryDequeue([ref]$line)) { if (Read-Progress $line) { continue }; if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
-    if ($c.Finished) {
-        while ($c.Lines.TryDequeue([ref]$line)) { if (Read-Progress $line) { continue }; if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
-        $timer.Stop()
-        $S.Child = $null
-        $done = $S.OnDone; $out = $S.Out
-        $cel = $S.Celebrate; $jl = $S.JobLines; $close = $S.CloseOnSuccess
-        $S.OnDone = $null; $S.Out = $null; $S.JobLines = $null
-        Set-Busy $false
-        if ($done) { & $done $c.Code $out }
-        if ($cel) {
-            # the job's own one-line summary when it has one ("Minimap angle set to Top down."), else nothing
-            $sub = @($jl | Where-Object { $_ -and $_ -notmatch '^\s' -and $_ -ne (T 'gui_done') }) | Select-Object -Last 1
-            Show-Toast ($c.Code -eq 0) $(if ($c.Code -eq 0) { [string]$sub } else { '' }) -Close:([bool]$close)
-        }
-    }
-})
-function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [string]$BusyText, [switch]$CloseOnSuccess) {
-    if ($S.Child) { return }
-    $S.OnDone = $OnDone
-    $S.CloseOnSuccess = [bool]$CloseOnSuccess   # only the jobs that end a session (apply, fix, remove all) close the window
-    $S.Out = if ($Capture) { New-Object System.Collections.ArrayList } else { $null }
-    # data reads stay quiet; SetTheme hands straight on to the apply, which gets the card
-    $S.Celebrate = -not $Capture -and $ModeArgs -notmatch '^-(ListJson|PlanJson|SetTheme)\b'
-    $S.JobLines = if ($S.Celebrate) { New-Object System.Collections.ArrayList } else { $null }
-    Set-Busy $true $BusyText
-    $S.Child = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" $ModeArgs$Pass -Progress"
-    $timer.Start()
-}
 function Set-Busy([bool]$On, [string]$What) {
     Hide-PreviewPop
     foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Looks', 'Profiles', 'Screen', 'Angle', 'Roads', 'Marker', 'Night', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
     # a row's version dropdown only wakes up again when its switch is on
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On -and -not ($c.Tag -is [hashtable] -and $c.Tag.Switch -and -not $c.Tag.Switch.IsChecked) }
+    $S.Busy = $On
     if ($On) { Set-BusyText $What } else { Set-BusyText ''; Update-Buttons }
-    Update-NoMusic $On
 }
 
 # ---- "it's done" card: SUCCESS! with a pop, a shine sweep and sparks; CHECK THE LOG in red when a job stopped part way ----
-function New-Anim([double[]]$Values, [double[]]$Times) {
-    $a = New-Object Windows.Media.Animation.DoubleAnimationUsingKeyFrames
-    for ($i = 0; $i -lt $Values.Count; $i++) {
-        $k = New-Object Windows.Media.Animation.LinearDoubleKeyFrame $Values[$i], ([Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromSeconds($Times[$i])))
-        [void]$a.KeyFrames.Add($k)
-    }
-    $a
-}
-# the one title line: "ViBECHECK MOD LOADER (VML) v<version> (build <n>)"; the build is the repo's commit count (none outside Git)
-function Get-AppTitle {
-    $t = 'ViBECHECK MOD LOADER (VML) v' + $S.Data.version
-    if ($S.Data.build) { $t += ' (build ' + $S.Data.build + ')' }
-    $t
-}
 function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze, [switch]$Close) {
     $accent = if ($Ok) { '#FF2BD6' } else { '#FF2A2A' }
     $ui.ToastText.Text = if ($Ok) { T 'gui_success' } else { T 'gui_check_log' }
@@ -701,74 +607,8 @@ $win.Add_PreviewKeyDown({
 })
 
 # ---- the list ----
-function Get-StateColour($m) {
-    if (-not $m) { return '#3A3F46' }
-    switch ($m.state) { 'installed' { '#E9EBEE' } 'broken' { if ($m.updateOnly) { '#4FC3F7' } else { '#FFB020' } } default { '#3A3F46' } }
-}
-function Get-StateText($m) {
-    if (-not $m) { return (T 'gui_not_installed') }
-    switch ($m.state) { 'installed' { T 'gui_installed' } 'broken' { if ($m.updateOnly) { T 'gui_update' } else { T 'gui_broken' } } default { T 'gui_not_installed' } }
-}
-function Get-Groups {
-    $groups = [ordered]@{}
-    foreach ($m in $S.Data.mods) {
-        if (-not $groups.Contains($m.group)) { $groups[$m.group] = New-Object System.Collections.ArrayList }
-        [void]$groups[$m.group].Add($m)
-    }
-    $groups
-}
-function Get-Installed($members) { @($members | Where-Object { $_.state -ne 'available' })[0] }
-function Get-Nice([string]$s) {
-    # 'VCCC-CarArrow' -> 'Car Arrow', 'MapIcons-Mono' -> 'Map Icons Mono': the folder-style names read like labels.
-    # A title with spaces is already a label ("Freddie Dredd - Endless Sea") and stays as it is.
-    if ($s.Contains(' ')) { return $s.Trim() }
-    $s = $s -replace '^VCCC-', ''
-    $s = $s -creplace '([a-z])([A-Z])', '$1 $2'
-    $s = $s -creplace '([A-Z]+)([A-Z][a-z])', '$1 $2'
-    ($s -replace '-', ' ').Trim()
-}
-function Get-ShortTitle($m, $base) {
-    if ($base -and $m.name -eq $base.name) { if ($m.optionLabel) { return $m.optionLabel } return (T 'gui_standard') }
-    if ($m.optionLabel) { return $m.optionLabel }   # a version with its own label ("Glass + chase")
-    if ($base -and $m.title.StartsWith($base.title + '-')) { return (Get-Nice $m.title.Substring($base.title.Length + 1)) }
-    Get-Nice $m.title
-}
-function Set-RowSelection([string]$Key, [bool]$Themes, [string]$Base) {
-    # switch on (or a new pick while on): install the picked version, or for the loading screens the picked theme
-    if ($Themes) { $S.Sel[$Key] = 'VCCC-LoadingScreens'; if ($S.Pick[$Key]) { $S.Theme = $S.Pick[$Key] } }
-    else { $S.Sel[$Key] = if ($S.Pick[$Key]) { $S.Pick[$Key] } elseif ($Base) { $Base } else { $Key } }
-}
-function Reset-Picks {
-    # what each dropdown shows: the installed version, else the base; the loading screens: the current theme
-    $S.Pick = @{}
-    foreach ($g in (Get-Groups).GetEnumerator()) {
-        $i = Get-Installed $g.Value
-        $base = @($g.Value | Where-Object { $_.name -eq $g.Key })[0]
-        # a retired version that's still installed points at the base, so Apply switches you over to it
-        $S.Pick[$g.Key] = if ($i -and -not ($i.retired -and $base -and -not $base.retired)) { $i.name } elseif ($base) { $base.name } else { $g.Value[0].name }
-    }
-    if ($S.Data.theme) { $S.Pick['VCCC-LoadingScreens'] = [string]$S.Data.theme }
-}
-function Get-ThemeName([string]$name) {
-    # 'club-colors' -> 'Club Colors'; the four seasonal themes go by their season (pick by game or real-life season)
-    $season = @{ 'mexico' = 'Summer'; 'golden-hour' = 'Autumn'; 'snowline' = 'Winter'; 'sakura' = 'Spring' }[$name]
-    if ($season) { return $season }
-    (($name -split '-') | ForEach-Object { if ($_) { $_.Substring(0, 1).ToUpper() + $_.Substring(1) } }) -join ' '
-}
-function Test-ThemeChange {
-    # a different loading theme picked while the loading screens stay (or get) installed
-    [bool]($S.Sel['VCCC-LoadingScreens'] -and $S.Theme -and $S.Theme -ne $S.Data.theme)
-}
-function Get-Tip($m) {
-    $t = $m.description
-    if ($m.hint) { $t += "`n> " + $m.hint }
-    if ($m.details) { $t += "`n`n" + $m.details }
-    $t
-}
 # ---- preview pictures: previews\<mod folder>.png (or .jpg); with the switch on they pop out on hover (VML.Preview.ps1) ----
 # The pictures stay out of Git for now (previews\ is ignored). A version without its own picture uses its base's.
-$PreviewDir = Join-Path $Root 'previews'
-$UiPrefs = Join-Path $Root 'backups\ui.json'
 function Get-PreviewPath($m, $base) {
     $names = @($m.name)
     if ($base -and $base.name -ne $m.name) { $names += $base.name }
@@ -788,7 +628,7 @@ function New-Bitmap([string]$Path, [int]$Width) {
     $bi
 }
 function New-Tip($m, $base, [string]$Prefix) {
-    $text = Get-Tip $m
+    $text = Get-FullTip $m
     if ($Prefix) { $text = $Prefix + "`n" + $text }
     $text
 }
@@ -810,7 +650,7 @@ function Get-RowPreview($d) {
     $m = @($d.Members | Where-Object { $_.name -eq $pick })[0]
     if (-not $m) { $m = $d.Base }
     $f = Get-PreviewPath $m $d.Base
-    if ($f) { @{ File = $f; Title = (Get-Nice $m.title); Text = (Get-Tip $m) } } else { $null }
+    if ($f) { @{ File = $f; Title = (Get-Nice $m.title); Text = (Get-FullTip $m) } } else { $null }
 }
 function Add-RowPreview($Row, $key, $members, $base) {
     $Row.Background = [Windows.Media.Brushes]::Transparent   # so the gaps between the parts count as the row too
@@ -833,19 +673,9 @@ function Show-PreviewWindow([string]$Path) {
     $w.Add_KeyDown({ param($sender, $e) if ($e.Key -eq 'Escape') { $sender.Close() } })
     [void]$w.ShowDialog()
 }
-function Count-Changes {
-    $n = 0
-    foreach ($g in (Get-Groups).GetEnumerator()) {
-        $inst = Get-Installed $g.Value
-        $want = $S.Sel[$g.Key]
-        $have = if ($inst) { $inst.name } else { $null }
-        if ($want -ne $have) { $n++ }
-    }
-    if (Test-ThemeChange) { $n++ }
-    $n
-}
 function Update-Buttons {
     if (-not $S.Data) { return }
+    $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
     $n = Count-Changes
     $ui.BtnApply.Content = if ($n) { T 'gui_apply_n' $n } else { T 'gui_apply' }
     $broken = @($S.Data.mods | Where-Object { $_.state -eq 'broken' -and -not $_.retired }).Count
@@ -1002,12 +832,40 @@ function Build-List {
     Update-Buttons
 }
 
-function Read-Json([string]$Path) {
-    if (-not (Test-Path -LiteralPath $Path)) { return $null }
-    [IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) | ConvertFrom-Json
+
+# ---- the window's side of the engine (VML.Core.ps1 calls these) ----
+function Clear-Log { $ui.Log.Clear() }
+function Show-Log([bool]$On) {
+    if (-not $On) { return }
+    Show-DoneArt $false
+    if (-not $S.Data) {   # the list didn't come: say so, and keep the header usable
+        Set-BusyText 'Could not read the mod list (see the log).'
+        $ui.BtnRefresh.Content = 'Refresh'; Fill-Looks; $ui.BtnText.Content = 'Text menu'; $ui.HeadButtons.Visibility = 'Visible'
+    }
 }
-$ListFile = Join-Path $env:TEMP 'vibecheck_list.json'
-$PlanFile = Join-Path $env:TEMP 'vibecheck_plan.json'
+function On-Data {
+    $ui.Sub.Text = Get-LoaderName
+    Fill-Screens
+    $ui.BtnRefresh.Content = T 'gui_refresh'
+    Fill-Looks
+    $ui.BtnText.Content = T 'gui_advanced'
+    $ui.HeadButtons.Visibility = 'Visible'
+    $ui.BtnRemoveAll.Content = T 'gui_remove_all'
+    $ui.BannerText.Text = T 'gui_game_running'
+    $ui.Profiles.Items.Clear()
+    $ph = New-Object Windows.Controls.ComboBoxItem
+    $ph.Content = T 'gui_profile'; $ph.Tag = $null
+    [void]$ui.Profiles.Items.Add($ph)
+    foreach ($p in $S.Data.profiles) {
+        $it = New-Object Windows.Controls.ComboBoxItem
+        $it.Content = $p.name; $it.Tag = $p; $it.ToolTip = $p.summary
+        [void]$ui.Profiles.Items.Add($it)
+    }
+    $ui.Profiles.SelectedIndex = 0
+    Build-List
+}
+function On-Selection { Build-List }
+function On-PreviewChanged { $ui.PreviewToggle.IsChecked = [bool]$S.Previews; Build-List }   # the tips are built with the rows
 
 # hover text for one dropdown entry: opt_<setting>_<value as a slug> ('Car day/night' -> opt_marker_car_day_night); no text, no tip
 function Set-OptTip($Item, [string]$Setting, [string]$Value) {
@@ -1097,93 +955,13 @@ function Fill-Screens {
     }
     $S.ScreenLoading = $false
 }
-function Load-Data {
-    Remove-Item -LiteralPath $ListFile -ErrorAction SilentlyContinue
-    Start-Mode "-ListJson -JsonOut `"$ListFile`"" {
-        param($code, $out)
-        try { $S.Data = Read-Json $ListFile; if (-not $S.Data) { throw 'no list' } }
-        catch {
-            Add-Log ($out -join "`n"); Set-BusyText 'Could not read the mod list (see the log).'
-            $ui.BtnRefresh.Content = 'Refresh'; Fill-Looks; $ui.BtnText.Content = 'Text menu'; $ui.HeadButtons.Visibility = 'Visible'
-            return
-        }
-        $S.Text = @{}
-        foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
-        $ui.Sub.Text = Get-AppTitle
-        Fill-Screens
-        $ui.BtnRefresh.Content = T 'gui_refresh'
-        Fill-Looks
-        $ui.BtnText.Content = T 'gui_advanced'
-        $ui.HeadButtons.Visibility = 'Visible'
-        $ui.BtnRemoveAll.Content = T 'gui_remove_all'
-        $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
-        $ui.BannerText.Text = T 'gui_game_running'
-        $S.Sel = @{}
-        foreach ($g in (Get-Groups).GetEnumerator()) { $i = Get-Installed $g.Value; $S.Sel[$g.Key] = if ($i) { $i.name } else { $null } }
-        $S.Theme = [string]$S.Data.theme
-        Reset-Picks
-        $ui.Profiles.Items.Clear()
-        $ph = New-Object Windows.Controls.ComboBoxItem
-        $ph.Content = T 'gui_profile'; $ph.Tag = $null
-        [void]$ui.Profiles.Items.Add($ph)
-        foreach ($p in $S.Data.profiles) {
-            $it = New-Object Windows.Controls.ComboBoxItem
-            $it.Content = $p.name; $it.Tag = $p; $it.ToolTip = $p.summary
-            [void]$ui.Profiles.Items.Add($it)
-        }
-        $ui.Profiles.SelectedIndex = 0
-        Build-List
-    } -Capture -BusyText 'Checking your mods...'
-}
 
-function Write-Selection {
-    $names = @($S.Sel.Values | Where-Object { $_ })
-    $f = Join-Path $env:TEMP 'vibecheck_selection.json'
-    $json = ([ordered]@{ name = 'selection'; exact = $true; mods = $names } | ConvertTo-Json -Compress)
-    [IO.File]::WriteAllText($f, $json, (New-Object Text.UTF8Encoding $false))
-    $f
-}
 
-# The callbacks below run later, from the timer, after this click handler has returned, so anything they need
-# lives in $S (script scope) or in a script-level function, never in a local of the handler.
-function Start-ApplySelection {
-    Start-Mode "-ApplySelection `"$($S.SelFile)`"" { param($c, $o) Add-Log ''; Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') -CloseOnSuccess
-}
-$ui.BtnApply.Add_Click({
-    $S.SelFile = Write-Selection
-    $S.ApplyTheme = if (Test-ThemeChange) { $S.Theme } else { $null }
-    Remove-Item -LiteralPath $PlanFile -ErrorAction SilentlyContinue
-    Start-Mode "-PlanJson `"$($S.SelFile)`" -JsonOut `"$PlanFile`"" {
-        param($code, $out)
-        try { $plan = Read-Json $PlanFile; if (-not $plan) { throw 'no plan' } } catch { Add-Log ($out -join "`n"); return }
-        $lines = @()
-        foreach ($r in $plan.remove) { $lines += '-  ' + (T 'plan_remove') + '  ' + $r }
-        foreach ($w in $plan.switch) { $lines += '~  ' + (T 'plan_switch') + '  ' + $w.from + '  ->  ' + $w.to }
-        foreach ($i in $plan.install) { $lines += '+  ' + (T 'plan_install') + '  ' + $i.title }
-        foreach ($r in $plan.reinstall) { $lines += '*  ' + (T 'plan_reinstall') + '  ' + $r }
-        if ($S.ApplyTheme) { $lines += '~  ' + (T 'gui_theme') + ': ' + (Get-ThemeName $S.ApplyTheme) }
-        if (-not $lines) { Add-Log (T 'gui_nothing'); return }
-        if (-not (Show-Confirm (T 'gui_confirm_title') ($lines -join "`n"))) { return }
-        $ui.Log.Clear()
-        # the theme first: it rewrites the loading screens' file (and swaps it in if they're installed), then the rest
-        # a theme that didn't go in stops there with the red card (the log says why), so nothing half-applies
-        if ($S.ApplyTheme) { Start-Mode "-SetTheme `"$($S.ApplyTheme)`"" { param($c, $o) if ($c -ne 0) { Add-Log ''; Add-Log (T 'gui_done'); Show-Toast $false ''; Load-Data } else { Start-ApplySelection } } -BusyText (T 'gui_working') }
-        else { Start-ApplySelection }
-    } -Capture -BusyText (T 'gui_checking')
-})
-$ui.BtnFix.Add_Click({ $ui.Log.Clear(); Start-Mode '-Fix' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') -CloseOnSuccess })
-$ui.BtnRemoveAll.Add_Click({
-    if (Show-Confirm (T 'gui_remove_all') (T 'ask_remove_all') '#FF2A2A') { $ui.Log.Clear(); Start-Mode '-RemoveAll' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') -CloseOnSuccess }
-})
-$ui.BtnRefresh.Add_Click({ Load-Data })
-$ui.PreviewToggle.Add_Click({
-    $S.Previews = [bool]$ui.PreviewToggle.IsChecked
-    try {
-        New-Item -ItemType Directory -Force (Split-Path $UiPrefs) | Out-Null
-        [IO.File]::WriteAllText($UiPrefs, (@{ previews = $S.Previews } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
-    } catch { }
-    Build-List   # the tips are built with the rows
-})
+$ui.BtnApply.Add_Click({ Invoke-Apply })
+$ui.BtnFix.Add_Click({ Invoke-Fix })
+$ui.BtnRemoveAll.Add_Click({ Invoke-RemoveAll })
+$ui.BtnRefresh.Add_Click({ Invoke-Refresh })
+$ui.PreviewToggle.Add_Click({ if ([bool]$ui.PreviewToggle.IsChecked -ne [bool]$S.Previews) { Switch-Previews } })
 $ui.EventScore.Add_SelectionChanged({
     if ($S.ScreenLoading -or -not $ui.EventScore.SelectedItem) { return }
     $e = [string]$ui.EventScore.SelectedItem.Tag
@@ -1241,53 +1019,9 @@ $ui.Screen.Add_SelectionChanged({
     Start-Mode "-SetScreen `"$($S.ScreenPick)`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
 })
 # the other looks (Install-Drift / -Retro / -Throwback.ps1): same jobs, same back end; this window closes so only one installer runs
-# ---- music: the installers' lo-fi 8-bit tune on loop, quiet (tools\make_retro_tune.py --style glitch builds it
-# the first time); one mute switch for every installer window, kept in backups\retro.json ----
-$Tune = Join-Path $PSScriptRoot 'retro_glitch.wav'
-$MusicPrefs = Join-Path $Root 'backups\retro.json'
-$S.Muted = $false
-try { $S.Muted = [bool](Get-Content -LiteralPath $MusicPrefs -Raw | ConvertFrom-Json).muted } catch { }
-function Set-MusicLabel {
-    $k = if ($S.Muted) { 'retro_music_off' } else { 'retro_music_on' }
-    $ui.BtnMusic.Content = if ($S.Text[$k]) { $S.Text[$k] } elseif ($S.Muted) { 'Music: off' } else { 'Music: on' }
-}
-function Start-Music {
-    if ($S.Player -or -not (Test-Path -LiteralPath $Tune)) { return }
-    $p = New-Object Windows.Media.MediaPlayer
-    $p.Volume = 0.11
-    $p.Add_MediaEnded({ $S.Player.Position = [TimeSpan]::Zero; $S.Player.Play() })
-    $p.Open([Uri]$Tune)
-    $S.Player = $p
-    if (-not $S.Muted) { $p.Play() }
-}
-$tuneTimer = New-Object Windows.Threading.DispatcherTimer
-$tuneTimer.Interval = [TimeSpan]::FromMilliseconds(300)
-$tuneTimer.Add_Tick({ if ($S.TuneBuild -and $S.TuneBuild.Finished) { $tuneTimer.Stop(); if ($S.TuneBuild.Code -eq 0) { Start-Music }; $S.TuneBuild = $null } })
-function Initialize-Music {
-    # your own song wins: scripts\vml_music.mp3 (local, gitignored) plays in every installer window
-    $mine = Join-Path $PSScriptRoot 'vml_music.mp3'
-    if (Test-Path -LiteralPath $mine) { $script:Tune = $mine }
-    if (Test-Path -LiteralPath $Tune) { Start-Music; return }
-    # no tune yet: build it in the background (needs Python + numpy); no Python = no music, nothing else changes
-    try { $S.TuneBuild = New-Object VibeChild 'python', ("-I `"" + (Join-Path $Root 'tools\make_retro_tune.py') + "`" --style glitch --out `"$Tune`""); $tuneTimer.Start() } catch { }
-}
-# the big disable-music button while it checks your mods (the Music button up top does the same, both ways)
-function Update-NoMusic([bool]$Busy) {
-    $t = T 'gui_music_disable'; if ($t -eq 'gui_music_disable') { $t = 'Disable music' }
-    $ui.BtnNoMusic.Content = $t
-    $ui.BtnNoMusic.Visibility = 'Collapsed'   # no music in the normal window
-}
-$ui.BtnMusic.Visibility = 'Collapsed'   # no music in the normal window, so no Music button either
-$ui.BtnNoMusic.Add_Click({ if (-not $S.Muted) { $ui.BtnMusic.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent))) }; Update-NoMusic $false })
-$ui.BtnMusic.Add_Click({
-    $S.Muted = -not $S.Muted
-    try { New-Item -ItemType Directory -Force (Split-Path $MusicPrefs) | Out-Null; [IO.File]::WriteAllText($MusicPrefs, (@{ muted = $S.Muted } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false)) } catch { }
-    if ($S.Player) { if ($S.Muted) { $S.Player.Pause() } else { $S.Player.Play() } }
-    Set-MusicLabel
-})
-$win.Add_Closing({ if ($S.Player) { try { $S.Player.Stop(); $S.Player.Close() } catch { } } })
+# no music in the normal window (the other looks keep it), so no music buttons either
+$ui.BtnMusic.Visibility = 'Collapsed'; $ui.BtnNoMusic.Visibility = 'Collapsed'
 function Fill-Looks {
-    Set-MusicLabel
     $S.LooksLoading = $true
     $ui.Looks.Items.Clear()
     foreach ($l in @(@('gui_looks', $null), @('gui_drift', 'Install-Drift.ps1'), @('gui_retro', 'Install-Retro.ps1'), @('gui_throwback', 'Install-Throwback.ps1'))) {
@@ -1303,46 +1037,23 @@ function Fill-Looks {
 $ui.Looks.Add_SelectionChanged({
     if ($S.LooksLoading -or -not $ui.Looks.SelectedItem -or -not $ui.Looks.SelectedItem.Tag) { return }
     if ($S.Child) { $ui.Looks.SelectedIndex = 0; return }
-    Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot $ui.Looks.SelectedItem.Tag)`"$Pass"
-    $win.Close()
+    Open-Look ([string]$ui.Looks.SelectedItem.Tag)
 })
-$ui.BtnText.Add_Click({ Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`"$Pass" })
+$ui.BtnText.Add_Click({ Open-TextMenu })
 $ui.Profiles.Add_SelectionChanged({
     $p = $ui.Profiles.SelectedItem.Tag
     if (-not $p) { return }
-    # a profile fills the list; nothing happens until Apply
-    $want = @($p.desired)
-    foreach ($g in (Get-Groups).GetEnumerator()) {
-        $hit = @($g.Value | Where-Object { $want -contains $_.name })[0]
-        $S.Sel[$g.Key] = if ($hit) { $hit.name } else { $null }
-    }
-    Build-List
-    Add-Log (T 'gui_profile_loaded' $p.name)
+    Use-Profile $p   # fills the list (and the dropdowns); nothing happens until Apply
     $ui.Profiles.SelectedIndex = 0
 })
 
 $ui.BtnApply.Content = 'Apply changes'
 Set-BusyText 'Checking your mods...'
 if ($SelfTestPng) {
-    Remove-Item -LiteralPath $ListFile -ErrorAction SilentlyContinue
-    $c = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" -ListJson -JsonOut `"$ListFile`"$Pass"
-    while (-not $c.Finished) { Start-Sleep -Milliseconds 100 }
-    $S.Data = Read-Json $ListFile
-    if (-not $S.Data) { 'SELFTEST FAILED: no mod list'; $line = $null; while ($c.Lines.TryDequeue([ref]$line)) { $line }; return }
-    foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
-    $ui.Sub.Text = Get-AppTitle
-    Fill-Screens
-    foreach ($b in @(@('BtnRefresh', 'gui_refresh'), @('BtnText', 'gui_advanced'), @('BtnRemoveAll', 'gui_remove_all'))) { $ui[$b[0]].Content = T $b[1] }
-    Fill-Looks
-    $ui.HeadButtons.Visibility = 'Visible'
-    $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
-    $ui.BannerText.Text = T 'gui_game_running'
-    foreach ($g in (Get-Groups).GetEnumerator()) { $i = Get-Installed $g.Value; $S.Sel[$g.Key] = if ($i) { $i.name } else { $null } }
-    $S.Theme = [string]$S.Data.theme
-    Reset-Picks
-    $ph = New-Object Windows.Controls.ComboBoxItem; $ph.Content = T 'gui_profile'; [void]$ui.Profiles.Items.Add($ph); $ui.Profiles.SelectedIndex = 0
+    $d = Get-ListNow
+    if (-not $d) { 'SELFTEST FAILED: no mod list'; return }
+    Use-Data $d
     Set-BusyText ''
-    Build-List
     if ($ExpandSection) { foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq (T "gui_cat_$ExpandSection").ToUpper()) { $e.IsExpanded = $true } } }
     if ($ToastTest -like 'ok*') { $ui.Log.Text = "  Reinstalled 'VCCC-DarkMode-Silver' (1 of 95 files written).`r`nDone." }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze:($ToastTest -notlike '*anim') -Close }   # 'okanim' / 'failanim': run the real animations
@@ -1352,7 +1063,7 @@ if ($SelfTestPng) {
         $b = if ($m.variantOf) { @($S.Data.mods | Where-Object name -eq $m.variantOf)[0] } else { $m }
         # a popup can't be captured in a window shot, so draw the pop-out card itself (or the plain tip without a picture)
         $f = Get-PreviewPath $m $b
-        if ($f) { $tip = New-PreviewCard; Set-PreviewCard $tip $f (Get-Nice $m.title) (Get-Tip $m) (T 'gui_preview_click') }
+        if ($f) { $tip = New-PreviewCard; Set-PreviewCard $tip $f (Get-Nice $m.title) (Get-FullTip $m) (T 'gui_preview_click') }
         else {
             $tip = New-Object Windows.Controls.Border
             $tip.Background = Brush '#F0202024'; $tip.BorderBrush = Brush '#40FFFFFF'; $tip.BorderThickness = '1'; $tip.Padding = '10'
@@ -1377,19 +1088,28 @@ if ($SelfTestPng) {
     "rendered $SelfTestPng"
     return
 }
-# set things up while playing, quit, hit Apply: the window notices the game closing (or starting) by itself, so Apply
-# comes back without a refresh and the picks you made stay put
-$gameWatch = New-Object Windows.Threading.DispatcherTimer
-$gameWatch.Interval = [TimeSpan]::FromSeconds(2)
-$gameWatch.Add_Tick({
-    if (-not $S.Data -or $S.Child) { return }
-    $now = [bool](Get-Process -Name 'forzahorizon6' -ErrorAction SilentlyContinue)
-    if ($now -ne [bool]$S.Data.running) {
-        $S.Data.running = $now
-        $ui.Banner.Visibility = if ($now) { 'Visible' } else { 'Collapsed' }
-        Update-Buttons
+# set things up while playing, quit, hit Apply: the core notices the game closing (or starting) by itself, so Apply
+# comes back without a refresh and your picks stay put (the banner follows in Update-Buttons)
+Start-GameWatch
+# ---- -TestKeys (dummy folder only): click through the window without showing it, then print what happened ----
+function Invoke-Key([string]$K) { $false }
+function Send-TestToken([string]$Token) {
+    $kind, $a, $b = $Token -split ':', 3
+    switch ($kind) {
+        'Btn' { $ui[$a].RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Primitives.ButtonBase]::ClickEvent))) }
+        'Switch' { foreach ($c in $S.Controls) { if ($c.Tag -is [hashtable] -and $c.Tag.Key -eq $a -and $c -is [Windows.Controls.Primitives.ToggleButton]) { $c.IsChecked = -not $c.IsChecked; $c.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Primitives.ButtonBase]::ClickEvent))) } } }
+        'Pick' { foreach ($c in $S.Controls) { if ($c -is [Windows.Controls.ComboBox] -and $c.Tag.Key -eq $a) { $c.SelectedIndex = [int]$b } } }
+        'Profile' { $ui.Profiles.SelectedIndex = [int]$a }
     }
-})
-$gameWatch.Start()
+}
+function Get-TestState([string]$What) {
+    if ($What -ne 'end') { return '' }
+    'SEL: ' + ((@($S.Sel.GetEnumerator() | Sort-Object Key | ForEach-Object { "$($_.Key)=$($_.Value)" })) -join ' ')
+    'INSTALLED: ' + ((@($S.Data.mods | Where-Object { $_.state -ne 'available' } | ForEach-Object { $_.name })) -join ' ')
+    'APPLY: ' + $ui.BtnApply.Content + ' (' + $ui.BtnApply.IsEnabled + ')'
+    'TOAST: ' + $(if ($ui.Toast.Opacity -gt 0) { $ui.ToastText.Text + ' ' + $ui.ToastSub.Text } else { '-' })
+    foreach ($l in @($ui.Log.Text -split "`r?`n" | Where-Object { $_ }) | Select-Object -Last 6) { 'LOG: ' + $l }
+}
+if ($TestKeys) { Start-TestKeys 980 760; return }
 $win.Add_ContentRendered({ Load-Data })   # no music in the normal window (the other looks keep it)
 [void]$win.ShowDialog()
