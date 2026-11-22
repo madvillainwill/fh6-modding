@@ -283,8 +283,10 @@ function Get-FullTip($m) {
     if ($m.details) { $t += "`n`n" + $m.details }
     $t
 }
-# one row per mod group, sorted into the normal window's sections: Key, Members, Base, Themes, Options (Tag/Label/Mod)
+# one row per mod group: Key, Members, Base, Themes, Options (Tag/Label/Mod). Two groups in every window: the base mods
+# (a plain on/off switch) first, then the mods with options (versions or themes); inside each, the old category order
 $Categories = 'menus', 'map', 'look', 'sound', 'startup', ''
+$Groups2 = 'base', 'options'
 function Get-CategoryTitle([string]$Cat) { T ('gui_cat_' + $(if ($Cat) { $Cat } else { 'other' })) }
 function Get-ModRows {
     $groups = Get-Groups
@@ -311,7 +313,8 @@ function Get-ModRows {
             $rows += @{ Kind = 'mod'; Category = $cat; Key = $g.Key; Members = $members; Base = $base; Themes = $themes; Options = $opts }
         }
     }
-    $rows
+    foreach ($r in $rows) { $r.Category = if ($r.Themes -or $r.Options.Count -gt 1) { 'options' } else { 'base' } }
+    @($rows | Where-Object { $_.Category -eq 'base' }) + @($rows | Where-Object { $_.Category -eq 'options' })
 }
 # what Apply would do to a row ('' = nothing), and the mod whose text describes the row right now
 function Get-RowChange($r) {
@@ -354,7 +357,7 @@ function Get-Settings {
     }
     $list += @{ Key = 'event'; Label = T 'gui_event'; Tip = T 'gui_event_tip'; Mode = '-SetEventScore'; Values = @($d.eventScores); Current = [string]$d.eventScore
                 Show = { param($v) $v + $(if ($v -ne 'Game default') { ' (' + (T 'gui_experimental') + ')' } else { '' }) } }
-    @($list | Where-Object { @($_.Values | Where-Object { $_ }).Count })
+    @($list | Where-Object { @($_.Values | Where-Object { $_ }).Count -gt 1 })
 }
 # a new value waits a moment (in case you keep clicking), then goes in; one setting at a time
 function Set-SettingValue($Setting, [string]$Value) {

@@ -169,6 +169,8 @@
   "gui_cat_sound": "Dźwięk",
   "gui_cat_startup": "Start i ładowanie",
   "gui_cat_other": "Inne",
+  "gui_cat_base": "Mody podstawowe",
+  "gui_cat_options": "Mody z opcjami",
   "gui_off": "Wył.",
   "gui_standard": "Standard",
   "gui_on_count": "włączone: {0}",

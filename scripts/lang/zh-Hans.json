@@ -169,6 +169,8 @@
   "gui_cat_sound": "声音",
   "gui_cat_startup": "启动与加载",
   "gui_cat_other": "其他",
+  "gui_cat_base": "基础模组",
+  "gui_cat_options": "带选项的模组",
   "gui_off": "关",
   "gui_standard": "标准",
   "gui_on_count": "已开 {0} 个",

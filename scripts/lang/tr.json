@@ -169,6 +169,8 @@
   "gui_cat_sound": "Ses",
   "gui_cat_startup": "Açılış ve yükleme",
   "gui_cat_other": "Diğer",
+  "gui_cat_base": "Temel modlar",
+  "gui_cat_options": "Seçenekli modlar",
   "gui_off": "Kapalı",
   "gui_standard": "Standart",
   "gui_on_count": "{0} açık",

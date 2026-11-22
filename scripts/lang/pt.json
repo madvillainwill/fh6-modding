@@ -169,6 +169,8 @@
   "gui_cat_sound": "Som",
   "gui_cat_startup": "Início e carregamento",
   "gui_cat_other": "Outros",
+  "gui_cat_base": "Mods base",
+  "gui_cat_options": "Mods com opções",
   "gui_off": "Desligado",
   "gui_standard": "Padrão",
   "gui_on_count": "{0} ligados",

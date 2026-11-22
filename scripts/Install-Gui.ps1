@@ -16,7 +16,7 @@ param(
     [string]$ConfigPath,
     [string]$ModsPath,
     [string]$SelfTestPng,      # render the window with live data to this PNG and exit (no clicks, no installs)
-    [string]$ExpandSection,    # with -SelfTestPng: open this section (menus / map / look / sound / startup)
+    [string]$ExpandSection,    # with -SelfTestPng: open this section (base / options / hud)
     [string]$TipFor,           # with -SelfTestPng: render that mod's hover tip instead of the window (previews on)
     [string]$ToastTest,        # with -SelfTestPng: show the done card frozen ('ok' / 'fail'), or animated ('okanim' / 'failanim')
     [string]$TestKeys          # dummy-folder test: no window; click through these tokens (Btn:<name>, Switch:<mod>, Pick:<mod>:<i>, Profile:<i>), print the log
@@ -706,14 +706,14 @@ function Build-List {
     Hide-PreviewPop
     $ui.Sections.Children.Clear()
     $S.Controls = @()
-    $groups = Get-Groups
-    $order = 'menus', 'map', 'look', 'sound', 'startup', ''
-    foreach ($cat in $order) {
-        $mine = @($groups.GetEnumerator() | Where-Object { $base = @($_.Value | Where-Object { -not $_.variantOf })[0]; if (-not $base) { $base = $_.Value[0] }; ($base.category -eq $cat) -or ($cat -eq '' -and $order -notcontains $base.category) })
-        if (-not $mine) { continue }
+    # base mods (plain on/off), mods with options (a dropdown), then the HUD settings strip in a section of its own
+    $rows = @(Get-ModRows)
+    foreach ($cat in 'base', 'options', 'hud') {
+        $mine = @($rows | Where-Object { $_.Category -eq $cat } | ForEach-Object { [pscustomobject]@{ Key = $_.Key; Value = $_.Members } })
+        if (-not $mine -and $cat -ne 'hud') { continue }
         $exp = New-Object Windows.Controls.Expander
         $head = New-Object Windows.Controls.DockPanel
-        $title = New-Text (T ("gui_cat_" + $(if ($cat) { $cat } else { 'other' }))).ToUpper() '#FFFFFF' 14 'Bold'
+        $title = New-Text $(if ($cat -eq 'hud') { (T 'gui_hud_options').ToUpper() } else { (T ("gui_cat_" + $cat)).ToUpper() }) '#FFFFFF' 14 'Bold'
         $summary = New-Text '' '#8C939C' 12
         $summary.Margin = '14,0,0,0'
         [void]$head.Children.Add($title); [void]$head.Children.Add($summary)
@@ -813,17 +813,18 @@ function Build-List {
             if ($cb) { $S.Controls += $cb }
             [void]$body.Children.Add($row)
         }
-        if ($cat -eq 'map') {
-            # the HUD settings live with the HUD mods; move the strip here (it keeps its handlers)
+        if ($cat -eq 'hud') {
+            # the HUD settings get their own section; move the strip here (it keeps its handlers)
             $ui.HudHolder.Content = $null
             $p = $ui.HudOptions.Parent
             if ($p -is [Windows.Controls.Panel]) { [void]$p.Children.Remove($ui.HudOptions) }
             [void]$body.Children.Add($ui.HudOptions)
+            $ui.HudOptionsLabel.Visibility = 'Collapsed'   # the section title already says it
         }
         $exp.Content = $body
         # header summary: how many of this section are on, and which version where there's a choice
         $catGroups = @($mine | ForEach-Object { $_.Key })
-        $exp.Tag = @{ Groups = $catGroups; Label = $summary }
+        if ($cat -ne 'hud') { $exp.Tag = @{ Groups = $catGroups; Label = $summary } }
         # one section open at a time keeps the window from scrolling
         $exp.Add_Expanded({ param($sender) foreach ($e in $ui.Sections.Children) { if ($e -ne $sender) { $e.IsExpanded = $false } }; $S.Expanded = $sender.Header.Children[0].Text })
         if ($S.Expanded -and $title.Text -eq $S.Expanded) { $exp.IsExpanded = $true }
@@ -953,6 +954,11 @@ function Fill-Screens {
         Set-OptTip $it 'event' $e; [void]$ui.EventScore.Items.Add($it)
         if ($e -eq $S.Data.eventScore) { $ui.EventScore.SelectedItem = $it }
     }
+    # a dropdown with one choice isn't a choice: hide it and its label (the minimap angle is Vanilla only now)
+    foreach ($pair in @('Screen', 'ScreenLabel'), @('Angle', 'AngleLabel'), @('Roads', 'RoadsLabel'), @('Marker', 'MarkerLabel'), @('Night', 'NightLabel'), @('Fx', 'FxLabel'), @('EventScore', 'EventLabel')) {
+        $v = if ($ui[$pair[0]].Items.Count -gt 1) { 'Visible' } else { 'Collapsed' }
+        $ui[$pair[0]].Visibility = $v; $ui[$pair[1]].Visibility = $v
+    }
     $S.ScreenLoading = $false
 }
 
@@ -1054,7 +1060,7 @@ if ($SelfTestPng) {
     if (-not $d) { 'SELFTEST FAILED: no mod list'; return }
     Use-Data $d
     Set-BusyText ''
-    if ($ExpandSection) { foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq (T "gui_cat_$ExpandSection").ToUpper()) { $e.IsExpanded = $true } } }
+    if ($ExpandSection) { $want = if ($ExpandSection -eq 'hud') { (T 'gui_hud_options').ToUpper() } else { (T "gui_cat_$ExpandSection").ToUpper() }; foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq $want) { $e.IsExpanded = $true } } }
     if ($ToastTest -like 'ok*') { $ui.Log.Text = "  Reinstalled 'VCCC-DarkMode-Silver' (1 of 95 files written).`r`nDone." }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze:($ToastTest -notlike '*anim') -Close }   # 'okanim' / 'failanim': run the real animations
     if ($TipFor) {

@@ -169,6 +169,8 @@
   "gui_cat_sound": "Звук",
   "gui_cat_startup": "Запуск и загрузка",
   "gui_cat_other": "Прочее",
+  "gui_cat_base": "Базовые моды",
+  "gui_cat_options": "Моды с вариантами",
   "gui_off": "Выкл",
   "gui_standard": "Стандарт",
   "gui_on_count": "включено: {0}",

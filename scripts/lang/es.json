@@ -169,6 +169,8 @@
   "gui_cat_sound": "Sonido",
   "gui_cat_startup": "Inicio y carga",
   "gui_cat_other": "Otros",
+  "gui_cat_base": "Mods base",
+  "gui_cat_options": "Mods con opciones",
   "gui_off": "No",
   "gui_standard": "Estándar",
   "gui_on_count": "{0} activos",

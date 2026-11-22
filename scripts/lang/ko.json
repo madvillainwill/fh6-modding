@@ -169,6 +169,8 @@
   "gui_cat_sound": "사운드",
   "gui_cat_startup": "시작 및 로딩",
   "gui_cat_other": "기타",
+  "gui_cat_base": "기본 모드",
+  "gui_cat_options": "옵션 있는 모드",
   "gui_off": "끄기",
   "gui_standard": "기본",
   "gui_on_count": "{0}개 켜짐",

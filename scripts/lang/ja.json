@@ -169,6 +169,8 @@
   "gui_cat_sound": "サウンド",
   "gui_cat_startup": "起動とロード",
   "gui_cat_other": "その他",
+  "gui_cat_base": "基本Mod",
+  "gui_cat_options": "オプション付きMod",
   "gui_off": "オフ",
   "gui_standard": "標準",
   "gui_on_count": "{0} 個オン",
