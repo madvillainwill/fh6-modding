@@ -1,20 +1,20 @@
-"""Telemetry, General page: one neat table on a dark glass panel, right-hand side, stacked up above the speedo.
+"""Telemetry, General page: one neat table on a dark glass panel, sitting exactly where the minimap is.
 
     TELEMETRY
     [steering: the game's range arc + pointer, white]
     GEAR / SPEED / RPM / G-FORCE
     POWER / TORQUE / BOOST
-    SUSPENSION     L       R
-      FRONT      text    text     (+ a thin travel bar under each)
-      REAR       text    text
     GAS                  100%
     BRAKE                  0%
     CLUTCH                 0%
     E-BRAKE                0%
 
+The game hides the HUD while telemetry is open, so the map's spot is free: same left and bottom edges as the map
+(7 / 19 HUD units from the screen corner, HUD and pages share one unit), scaled so it's exactly as wide as the map
+(460). It comes out roughly 640 tall, a bit under the map's 660, so width is the limit.
+
 Same look as the rest of the HUD: Horizon A labels, white values with the black edge, #8C dark glass, thin rules.
-Power, torque, boost, rpm, gear and speed are off this page (the speedo has speed and gear). The other telemetry
-pages are stock.
+The other telemetry pages are stock.
 
 It lives inside the game's own GeneralPanel, so it shows whenever the telemetry overlay is on that page. My first
 go sat outside that panel with auto-sized text and only the steering ever showed up, so this one copies how the
@@ -27,7 +27,7 @@ as the game's, just thin and white.
 Edits VCCC-DarkMode's loose Scenes/Anthem/A_Telemetry.xaml in place (safe to rerun). --themes does the same edit
 on the other live theme folders (they all ship the same A_Telemetry), so nothing has to be rebuilt after.
 
-python -I tools/make_telemetry.py [--right -75] [--bottom -113] [--scale 1.5625] [--themes]
+python -I tools/make_telemetry.py [--left -65] [--bottom -113] [--scale 1.6788] [--shift-x -1003.6] [--themes]
 """
 import argparse
 import os
@@ -44,6 +44,7 @@ PAD = 12               # glass padding
 CELL = 78              # one wheel's value box
 GAP = 10               # between the L and R boxes
 GLASS = '#8C000000'
+MAP_W = 460            # the minimap's width in HUD units (A_Double_Map_Width in the staged HUDAnnaControl; height 660)
 RESOURCES = (
     f'        <DropShadowEffect x:Key="VCCC_Effect_TeleEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- {MARK} -->\n'
     f'        <Style x:Key="VCCC_Style_TeleBar" TargetType="{{x:Type ProgressBar}}"> <!-- {MARK}: thin white bar, the stock bar\'s setup -->\n'
@@ -71,7 +72,7 @@ def close_of(t, start):
     raise SystemExit('unclosed Grid')
 
 
-def table(right, bottom, scale, shift_x, shift_y):
+def table(left, bottom, scale, shift_x, shift_y):
     S = ' ' * 20
     I = S + ' ' * 8
     edge = 'Effect="{StaticResource VCCC_Effect_TeleEdge}"'
@@ -116,10 +117,10 @@ def table(right, bottom, scale, shift_x, shift_y):
                 f'{I}    {live(b, r_box)}\n'
                 f'{I}</Grid>\n')
 
-    return (f'{S}<!-- {MARK}: one table on dark glass, right-hand side above the speedo (tools\\make_telemetry.py) -->\n'
-            f'{S}<Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,{right:g},{bottom:g}" IsHitTestVisible="False">\n'
-            # the margins park the table in the page box's corner; this shift carries it out to the real screen
-            # corner (the installer bakes it per screen). It's on a wrapper with no scale, so it's plain units.
+    return (f'{S}<!-- {MARK}: one table on dark glass, right where the minimap sits (tools\\make_telemetry.py) -->\n'
+            f'{S}<Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="{left:g},0,0,{bottom:g}" IsHitTestVisible="False">\n'
+            # the margins park the table in the page box's bottom-left corner; this shift carries it out to the
+            # map's spot at the real screen corner (the installer bakes it per screen). It's on a wrapper with no scale, so it's plain units.
             f'{S}    <Grid.RenderTransform><TranslateTransform X="{shift_x:g}" Y="{shift_y:g}"/></Grid.RenderTransform> <!-- {MARK}: shift -->\n'
             f'{S}<Grid>\n'
             f'{S}    <Grid.LayoutTransform><ScaleTransform ScaleX="{scale:g}" ScaleY="{scale:g}"/></Grid.LayoutTransform>\n'
@@ -196,14 +197,15 @@ def quiet_page_one(t):
 def main():
     ap = argparse.ArgumentParser()
     # The telemetry page is a 1920x1080 box in the middle of the screen, scaled like everything else by the UI
-    # scale (66% here). The margins below put the table's corner 7 in / 19 up from the box's bottom-right corner
-    # (the stock grid keeps 82 / 132), the same gaps the minimap keeps from its corner. The render shift then moves
-    # it across the empty band between the box and the screen edge, so it lands in the real corner. Bands at UI
-    # scale 66%: 3840x1600 = 1003.6 / 278.2 (the default here), 16:9 = 494.5 / 278.2. Mod-Menu's $Screens bakes them.
-    ap.add_argument('--right', type=float, default=-75, help='right margin inside the page grid (grid keeps 82: -75 = 7 from the box edge)')
+    # scale (66% here). The margins below put the table's corner 7 in / 19 up from the box's bottom-left corner
+    # (the stock grid keeps 72 / 132), the same gaps the minimap keeps from its corner. The render shift then moves
+    # it left / down across the empty band between the box and the screen edge, so it lands on the map's spot.
+    # Bands at UI scale 66%: 3840x1600 = 1003.6 / 278.2 (the default here), 16:9 = 494.5 / 278.2. Mod-Menu's
+    # $Screens bakes them (x negative = left).
+    ap.add_argument('--left', type=float, default=-65, help='left margin inside the page grid (grid keeps 72: -65 = 7 from the box edge)')
     ap.add_argument('--bottom', type=float, default=-113, help='bottom margin inside the page grid (grid keeps 132: -113 = 19 from the box edge)')
-    ap.add_argument('--scale', type=float, default=1.5625, help='table size')
-    ap.add_argument('--shift-x', type=float, default=1003.6, help='render shift right = side band in units (installer bakes it per screen)')
+    ap.add_argument('--scale', type=float, default=round(MAP_W / (WIDTH + 2 * PAD), 4), help='table size (default: as wide as the map)')
+    ap.add_argument('--shift-x', type=float, default=-1003.6, help='render shift left = minus the side band in units (installer bakes it per screen)')
     ap.add_argument('--shift-y', type=float, default=278.2, help='render shift down = bottom band in units')
     ap.add_argument('--themes', action='store_true', help='also edit the other live theme folders in place')
     a = ap.parse_args()
@@ -232,7 +234,7 @@ def build(P, a):
     head_end = t.index('>', k) + 1
     head = re.sub(r'\s*Height="614"', '', t[g:head_end])
     end = close_of(t, g)
-    t = t[:g] + head + '\n' + table(a.right, a.bottom, a.scale, a.shift_x, a.shift_y) + ' ' * 16 + '</Grid>' + t[end:]
+    t = t[:g] + head + '\n' + table(a.left, a.bottom, a.scale, a.shift_x, a.shift_y) + ' ' * 16 + '</Grid>' + t[end:]
     t = quiet_page_one(t)
     if t.count('x:Name="Grid_SteeringIndicatorContainer"') != 1 or t.count('<!-- /' + MARK + ' -->') != 2:
         raise SystemExit('telemetry edit failed')
@@ -247,7 +249,7 @@ def build(P, a):
         else:
             raise SystemExit(f'output no longer parses: {e}')
     open(P, 'wb').write(data)
-    print(f'wrote {P}: table right {a.right:g}, bottom {a.bottom:g}, scale {a.scale:g}, shift {a.shift_x:g},{a.shift_y:g}')
+    print(f'wrote {P}: table left {a.left:g}, bottom {a.bottom:g}, scale {a.scale:g} ({(WIDTH + 2 * PAD) * a.scale:.1f} wide), shift {a.shift_x:g},{a.shift_y:g}')
 
 
 if __name__ == '__main__':

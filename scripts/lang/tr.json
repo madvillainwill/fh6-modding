@@ -204,7 +204,7 @@
   "gui_angle_tip": "Mini harita kamerasının yola nasıl baktığı: Vanilla oyunun kendi eğimi, Top down tam yukarıdan bakar, 75 ve 50 öndeki yolu daha çok göstermek için daha fazla eğilir. Google, yollar önde ve harita resmi altta soluk olacak şekilde 50 derecedir.",
   "gui_angle_set": "Mini harita açısı {0} olarak ayarlandı.",
   "gui_roads": "Yol genişliği",
-  "gui_roads_tip": "Mini haritada yolların ne kadar geniş çizildiği. Oyun yolları metre cinsinden çizer, yakından okunun yanında kalın görünürler. Stock oyunun genişliği, Balanced yarısı, Thin Google tarzı ince ve net yollar.",
+  "gui_roads_tip": "Mini haritada yolların ne kadar geniş çizildiği. Oyun yolları metre cinsinden çizer, yakından okunun yanında kalın görünürler. Stock oyunun genişliği, Balanced yarısı, Thin Google tarzı ince ve net yollar. Snug dörtte üç.",
   "gui_roads_set": "Yol genişliği {0} olarak ayarlandı.",
   "gui_arrows": "Oklar",
   "gui_arrows_tip": "Mini haritadaki oyuncu okları. Standard gölgeli 3D chevron. Snake salı gecesi görünümü: açıktan koyuya geçişli düz chevronlar, biraz daha büyük ve yarı saydam; sıradaki konvoy yılan gibi görünür.",

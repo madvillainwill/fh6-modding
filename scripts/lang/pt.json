@@ -204,7 +204,7 @@
   "gui_angle_tip": "Como a câmera do minimapa olha para a estrada: Vanilla é a inclinação do jogo, Top down olha direto para baixo, 75 e 50 inclinam mais para mostrar mais estrada à frente. Google é 50 com as estradas na frente e a imagem do mapa fraca por baixo.",
   "gui_angle_set": "Ângulo do minimapa definido como {0}.",
   "gui_roads": "Largura das estradas",
-  "gui_roads_tip": "A largura das estradas no minimapa. O jogo desenha em metros, então de perto elas parecem grossas ao lado da tua seta. Stock é a largura do jogo, Balanced metade, Thin estradas finas e nítidas estilo Google.",
+  "gui_roads_tip": "A largura das estradas no minimapa. O jogo desenha em metros, então de perto elas parecem grossas ao lado da tua seta. Stock é a largura do jogo, Balanced metade, Thin estradas finas e nítidas estilo Google. Snug é três quartos.",
   "gui_roads_set": "Largura das estradas: {0}.",
   "gui_arrows": "Setas",
   "gui_arrows_tip": "Setas dos jogadores no minimapa. Standard é o chevron 3D sombreado. Snake é o visual da terça à noite: chevrons planos em degradê do claro ao escuro, um pouco maiores e translúcidos, para um comboio em fila parecer uma cobra.",

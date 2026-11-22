@@ -186,7 +186,7 @@ $English = @{
     gui_angle_tip        = 'How the minimap camera looks at the road: Vanilla is the game''s own tilt, Top down looks straight down, 75 and 50 tilt further for more road ahead. Google is 50 with the roads up front and the map picture faint underneath.'
     gui_angle_set        = 'Minimap angle set to {0}.'
     gui_roads            = 'Road width'
-    gui_roads_tip        = 'How wide the roads are drawn on the minimap. The game draws them in metres, so up close they look fat next to your arrow. Stock is the game''s width, Balanced is half, Thin is Google-style thin crisp roads.'
+    gui_roads_tip        = 'How wide the roads are drawn on the minimap. The game draws them in metres, so up close they look fat next to your arrow. Stock is the game''s width, Snug is three quarters, Balanced is half, Thin is Google-style thin crisp roads.'
     gui_roads_set        = 'Road width set to {0}.'
     gui_arrows           = 'Arrows'
     gui_arrows_tip       = 'Player arrows on the minimap. Standard is the shaded 3D chevron. Snake is the Tuesday-night look: flat chevrons fading from bright to dark, a bit bigger and see-through, so a convoy in a line reads like one snake.'
@@ -703,9 +703,10 @@ function Sync-NowPlaying {
 }
 # Screen preset (the window's top dropdown). The HUD sizes itself by screen height, so only the screen's shape matters.
 # Menu pages (telemetry) sit in a 1920x1080 box in the middle, and at UI scale 66% there's an empty band round it on
-# every screen: the table is parked in the box's bottom-right corner and shifted across that band (side, bottom; units)
-# so it lands in the real corner. Kept per PC in <BackupRoot>\screen.json, not in Git.
-$Screens = [ordered]@{ '3840x1600' = '1003.6,278.2'; '1080p' = '494.5,278.2'; '1440p' = '494.5,278.2'; '4K' = '494.5,278.2' }
+# every screen: the table is parked in the box's bottom-left corner and shifted left / down across that band (side,
+# bottom; units) so it lands right on the minimap's spot (the HUD's hidden while telemetry is open). Kept per PC in
+# <BackupRoot>\screen.json, not in Git.
+$Screens = [ordered]@{ '3840x1600' = '-1003.6,278.2'; '1080p' = '-494.5,278.2'; '1440p' = '-494.5,278.2'; '4K' = '-494.5,278.2' }
 # The pop-up banner (convoy joins, invites) in the minimap's bottom-right corner, mirroring the compass ring: its right edge
 # from the screen left, and its bottom, in HUD units (tools\make_convoy_toast.py). That page stretches like the HUD and the map
 # is anchored bottom-left, so every screen gets the same spot; kept per screen so a measured nudge can go in.
@@ -762,7 +763,7 @@ function Update-MenuLogo($mod) {
 $Angles = [ordered]@{ 'Vanilla' = 60; 'Top down' = 89; '75' = 75; '50' = 50; 'Google' = 50 }
 $RoadsOnly = @('Google')
 # Road width (next to the angle): tools\set_minimap_roads.py scales the HUD map's road lines; kept in <BackupRoot>\roads.json.
-$RoadWidths = @('Stock', 'Balanced', 'Thin')
+$RoadWidths = @('Stock', 'Snug', 'Balanced', 'Thin')
 function Get-Roads {
     $f = Join-Path $cfg.BackupRoot 'roads.json'
     $r = ''

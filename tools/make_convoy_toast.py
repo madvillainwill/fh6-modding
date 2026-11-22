@@ -7,10 +7,10 @@
   warning, so the box drops by that row and the body's bottom lines up with the ring's. It's right-aligned in a box
   that ends at that spot, so a long name grows the banner to the left, into the map; MaxWidth stops it 7 short of the
   ring, so it never covers the ring or the N.
-- FPS counter (the game's own, VideoStats.FPS; stock top-right in Horizon D): in the minimap's top-right corner, 7 in
-  from the map's top and right edges. It sits in a box exactly the map's size and spot, so it follows the map if that
-  ever moves or grows. Smaller, Horizon A with the LINK lettering's tracking, white at 80% with a thin black edge, no
-  box. It's about 15 tall, so it ends well above the NOW ENTERING strip (that one starts 34 down).
+- FPS counter (the game's own, VideoStats.FPS; stock top-right in Horizon D): tucked into the minimap's top-right
+  corner, 4 in from the map's top and right edges. It sits in a box exactly the map's size and spot, so it follows the
+  map if that ever moves or grows. Lettered like the ViBELiNK wordmark: Horizon A cap 14, tracking 0.08, solid white,
+  same thin black edge, no box. It ends about 22 down, clear of the NOW ENTERING strip (that one starts 34 down).
 
 The page's root stretches over the whole screen like the HUD's, so its units are HUD units from the screen's corners
 (the stock banner's 43 down sat 42 px down at 3840x1600, 66% UI). That's why these spots hold on any screen: the map
@@ -20,7 +20,7 @@ is anchored bottom-left. The installer still re-bakes the banner's spot per scre
 Writes a loose copy into VCCC-Minimap (the minimap's UI.zip carries the stock page; the loose file wins). Reads the
 map's size and spot from that zip and the ring from tools/make_radar.py.
 
-python -I tools/make_convoy_toast.py [--scale N] [--fps-cap 11]
+python -I tools/make_convoy_toast.py [--scale N] [--fps-cap 14]
 """
 import argparse
 import os
@@ -43,7 +43,7 @@ BANNER_MIN_W = 380      # A_Double_NotificationPopup_MinWidth (NotificationPopup
 BANNER_SCALE = 0.5      # smallest size the banner text still reads at
 WARN_ROW = 35           # the themes' empty auto-drive warning row under the banner body
 RING_GAP = 7            # how close a long banner may get to the ring
-FPS_INSET = 7           # same inset as the map's own chips
+FPS_INSET = 4           # tucked right into the map's top-right corner
 EDGE = '<DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>'
 
 STOCK = '''            <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
@@ -88,7 +88,7 @@ def fps(left, bottom, w, h, cap):
                     Margin="0,{FPS_INSET},{FPS_INSET},0"
                     VerticalAlignment="Top"
                     HorizontalAlignment="Right"
-                    FontFamily="Horizon_A" CapHeight="{cap:g}" TrackingAdjust="0.24" Color="#FFFFFFFF" Opacity="0.8">
+                    FontFamily="Horizon_A" CapHeight="{cap:g}" TrackingAdjust="0.08" Color="#FFFFFFFF">
                     <local:FZTextBlock.Effect>{EDGE}</local:FZTextBlock.Effect>
                 </local:FZTextBlock>
             </Grid>''')
@@ -107,7 +107,7 @@ def map_box(zf):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--scale', type=float, default=BANNER_SCALE, help='banner size')
-    ap.add_argument('--fps-cap', type=float, default=11, help='FPS text cap height in units')
+    ap.add_argument('--fps-cap', type=float, default=14, help='FPS text cap height in units (14 = the wordmark)')
     a = ap.parse_args()
     zf = zipfile.ZipFile(os.path.join(MOD, 'mediapc', 'UI.zip'))
     map_left, map_bottom, map_w, map_h = map_box(zf)

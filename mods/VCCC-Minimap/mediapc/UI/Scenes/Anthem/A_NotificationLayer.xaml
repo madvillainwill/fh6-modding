@@ -965,10 +965,10 @@
                     Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                     Text="{Binding VideoStats.FPS}"
                     Style="{StaticResource A_Style_Text_Dialogue}"
-                    Margin="0,7,7,0"
+                    Margin="0,4,4,0"
                     VerticalAlignment="Top"
                     HorizontalAlignment="Right"
-                    FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.24" Color="#FFFFFFFF" Opacity="0.8">
+                    FontFamily="Horizon_A" CapHeight="14" TrackingAdjust="0.08" Color="#FFFFFFFF">
                     <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
                 </local:FZTextBlock>
             </Grid>

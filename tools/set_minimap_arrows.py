@@ -1,11 +1,11 @@
 """Set the minimap arrow style inside the VCCC-Minimap mod folder (the installer's "Arrows" pick).
 
-  Standard  today's look: shaded 3D chevron, current sizes, solid colours
+  Standard  today's look: chunky shaded chevron (squat, fat arms, notch at the back), current sizes, solid colours
   Snake     the Tuesday-night look (build 712f019): flat chevron fading white -> silver at the arms (the game tints it,
             so friends get a violet gradient), Tuesday sizes (x1.3235 on every player's second scale step), and every
             chevron a bit see-through so a convoy in a line reads as one snake and you can slide in
 
-Colour rules stay: you amber, friends and convoy bright violet, everyone else light grey on a see-through black dot. The arrow sprite is
+Colour rules stay: you amber, friends and convoy bright violet, everyone else light grey (no dot under it any more). The arrow sprite is
 shared by every player icon (and the pause map), so all of them change together.
 
 Edits: MapIncludeHudVehicles.xml inside mediapc/UI.zip (six TransformScale values, four alphas; repacked with
@@ -30,7 +30,7 @@ ENTRY = 'MapProfiles/MapIncludes/MapIncludeHudVehicles.xml'
 # (Standard, Snake): second-step scales, in the order they sit in the file
 SCALES = [('0.18326', '0.24255'),      # you
           ('0.377778', '0.5'),         # drivatars
-          ('0.256605', '0.339625'),    # dot under everyone else's arrow
+          ('0.256605', '0.339625'),    # dot under everyone else's arrow (colour none now)
           ('0.155834', '0.20625'),     # everyone else
           ('0.255664', '0.338379'),    # friend rim (colour none)
           ('0.204531', '0.270703')]    # friends / convoy
@@ -41,7 +41,7 @@ ALPHAS = [(r'(<Resource Key="vccc_col_pink" r="201" g="166" b="255" a=")(\d+)(")
           (r'(<Resource Key="vccc_col_smoke" r="0" g="0" b="0" a=")(\d+)(")', '150', '125'),
           (r'(<ColourPrimary r="255" g="176" b="0" a=")(\d+)(" /> <!-- you: amber -->)', '255', '220')]
 PICKS = {'Standard': 0, 'Snake': 1}
-SHAPE = {'Standard': 'chevron3d', 'Snake': 'chevron'}
+SHAPE = {'Standard': 'chevron_bold', 'Snake': 'chevron'}
 
 
 def state(t):
@@ -62,8 +62,8 @@ def state(t):
 
 
 # the sheets each style produces from today's stock map icon sheets (cell size -> sha256); a match skips the slow redraw
-KNOWN = {'Standard': {128: '747512884851ec0a09eae921c315001ed1ed6bcd2ecc6dda83903a5639e8a860',
-                      256: '4b367ccb7e7e804c2b78847649d060506d9f8f313670724ca67bce6ad7d0f1aa'},
+KNOWN = {'Standard': {128: '59d0d767a23aee8657d1d747db7383949f91b81bf50451047f90225396f8b9f7',
+                      256: '369c2103a4d149808e0341b4e1f62622ef49ddbf09f6760e2527c6867c4b9652'},
          'Snake': {128: '3d63ecc0a7ea74e5585d124b305bbd1bf4ce9ebbf463a63047ec72c47c6fa052',
                    256: 'cc6bd4d4921de56f8408cf4a4135c00b9b6afff2043e2f8a530dbbde2a94f03f'}}
 REL = {128: os.path.join('mediapc', 'UI', 'Textures', 'data_bound', 'Horizon_Map', 'icons', 'MapIcons', 'ForteMapIconSheet.swatchbin'),
@@ -83,7 +83,7 @@ def sprites(mod, pick):
     if sprites_ok(mod, pick):
         return 0
     import make_car_arrow as m
-    drawer = {'chevron3d': m.draw_chevron3d, 'chevron': m.draw_chevron}[SHAPE[pick]]
+    drawer = {'chevron_bold': m.draw_chevron_bold, 'chevron3d': m.draw_chevron3d, 'chevron': m.draw_chevron}[SHAPE[pick]]
     changed = 0
     for zpath, rel, size in m.SHEETS:
         stock = zipfile.ZipFile(zpath).read(m.ENTRY)

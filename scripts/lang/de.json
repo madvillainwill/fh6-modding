@@ -204,7 +204,7 @@
   "gui_angle_tip": "Wie die Minimap-Kamera auf die Straße schaut: Vanilla ist die Neigung des Spiels, Top down schaut senkrecht nach unten, 75 und 50 neigen stärker für mehr Straße voraus. Google ist 50 mit den Straßen vorne und dem Kartenbild schwach darunter.",
   "gui_angle_set": "Minimap-Winkel auf {0} gestellt.",
   "gui_roads": "Straßenbreite",
-  "gui_roads_tip": "Wie breit die Straßen auf der Minimap gezeichnet werden. Das Spiel zeichnet sie in Metern, aus der Nähe wirken sie neben deinem Pfeil zu dick. Stock ist die Breite des Spiels, Balanced die Hälfte, Thin sind dünne, scharfe Straßen wie bei Google.",
+  "gui_roads_tip": "Wie breit die Straßen auf der Minimap gezeichnet werden. Das Spiel zeichnet sie in Metern, aus der Nähe wirken sie neben deinem Pfeil zu dick. Stock ist die Breite des Spiels, Balanced die Hälfte, Thin sind dünne, scharfe Straßen wie bei Google. Snug ist drei Viertel.",
   "gui_roads_set": "Straßenbreite auf {0} gestellt.",
   "gui_arrows": "Pfeile",
   "gui_arrows_tip": "Spielerpfeile auf der Minimap. Standard ist der schattierte 3D-Chevron. Snake ist der Look vom Dienstagabend: flache Chevrons mit Verlauf von hell nach dunkel, etwas größer und durchscheinend, damit ein Konvoi in einer Reihe wie eine Schlange aussieht.",

@@ -6,6 +6,7 @@ every line/dot Size and CapSize in MapIncludeHudRoads.xml (the HUD minimap's roa
 read it too) from the stock values:
 
   Stock     1.0   the game's widths
+  Snug      0.75  a bit slimmer, soft edge kept
   Balanced  0.5   about the Tuesday-build road-to-arrow look at today's zoom, soft edge kept
   Thin      0.3   Google style: thin crisp roads, no soft shadow (shadow = core width)
 
@@ -25,7 +26,7 @@ import tempfile
 import zipfile
 
 ENTRY = 'MapProfiles/MapIncludes/MapIncludeHudRoads.xml'
-PICKS = {'Stock': (1.0, True), 'Balanced': (0.5, True), 'Thin': (0.3, False)}   # factor, keep the soft shadow
+PICKS = {'Stock': (1.0, True), 'Snug': (0.75, True), 'Balanced': (0.5, True), 'Thin': (0.3, False)}   # factor, keep the soft shadow
 FLOOR = 1.0
 SIZE = re.compile(r'(<(Size|CapSize) value=")([^"]+)("\s*/>)')
 GROUP = re.compile(r'<Group name="([^"]+)"')

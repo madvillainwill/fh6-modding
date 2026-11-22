@@ -4302,23 +4302,14 @@
         </Style.Triggers>
     </Style>
 
-    <!-- solid black under the tile picture (glass preset at full black: the one that draws in a tile) -->
+    <!-- VCCC-DarkMode-Dim: dark layer over picture tiles (lighter on the selected tile) -->
     <Style x:Key="VCCC_Style_TileDim" TargetType="{Type FZMaterial}">
-        <Setter Property="Preset" Value="{GlassRoundtangle CornerRadius=8, BlurAmount=Medium}" />
-        <Setter Property="Color" Value="#FF000000" />
+        <Setter Property="Preset" Value="{Roundtangle CornerRadius=8}" />
+        <Setter Property="Color" Value="#A0000000" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=FZButton}, FallbackValue=False}" Value="True">
-                <Setter Property="Color" Value="#FF000000" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
-    <Style x:Key="VCCC_Style_Art_TileDim" TargetType="{Type Grid}"> <!-- the picture, see-through over the black base -->
-        <Setter Property="Opacity" Value="0.373" />
-        <Setter Property="IsHitTestVisible" Value="False" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=FZButton}, FallbackValue=False}" Value="True">
-                <Setter Property="Opacity" Value="0.467" />
+                <Setter Property="Color" Value="#88000000" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -4342,11 +4333,9 @@
     </Style>
     <DataTemplate x:Key="H_Template_ImageTile">
         <Grid>
+            <FZMaterial Style="{StaticResource H_Style_Tile_Background}" />
+            <FZMaterial Style="{StaticResource A_Style_ImageTile_LockBackground}" />
             <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
-            <Grid Style="{StaticResource VCCC_Style_Art_TileDim}" IsHitTestVisible="False"> <!-- picture on top of the black base; clicks go through to the tile -->
-                <FZMaterial Style="{StaticResource H_Style_Tile_Background}" />
-                <FZMaterial Style="{StaticResource A_Style_ImageTile_LockBackground}" />
-            </Grid>
             <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
             <DockPanel
                 Style="{StaticResource H_Style_ImageTile_ContentsPanel}">
@@ -4422,61 +4411,59 @@
 
     <DataTemplate x:Key="H_Template_VideoTile">
         <Grid>
+            <FZMaterial
+                x:Name="Background"
+                Style="{StaticResource H_Style_Tile_Background}" />
+            <FZMaterial Style="{StaticResource A_Style_ImageTile_LockBackground}" />
+            <FZMediaElement
+                x:Name="Video"
+                LoadedBehavior="Manual"
+                Width="{Binding VideoWidth}"
+                Height="{Binding VideoHeight}"
+                HorizontalAlignment="{Binding VideoHorizontalAlignment, FallbackValue=Stretch}"
+                VerticalAlignment="{Binding VideoVerticalAlignment, FallbackValue=Stretch}"
+                IsHitTestVisible="False">
+                <FZMediaElement.Preset>
+                    <FZMaterialPresetRoundtangle
+                        Saturation="{Binding Preset.Saturation, ElementName=Background, FallbackValue=1}"
+                        CornerRadius="8"/>
+                </FZMediaElement.Preset>
+                <FZMediaElement.Style>
+                    <Style
+                        TargetType="{Type FZMediaElement}">
+                        <Setter Property="Visibility" Value="{x:Static Visibility.Hidden}"/>
+                        <Setter Property="Opacity" Value="0"/>
+                        <Setter Property="Color" Value="Transparent"/>
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType={Type ContentControl}}, Path=IsKeyboardFocused}" Value="True"/>
+                                    <Condition Binding="{Binding (TileMenuNavigationManager.LockState), RelativeSource={RelativeSource AncestorType=ContentControl}}" Value="{x:Static LockState.Unlocked}"/>
+                                </MultiDataTrigger.Conditions>
+                                <MultiDataTrigger.EnterActions>
+                                    <StopVideoTrigger />
+                                    <!-- PlayVideoTrigger intentionally wrapped in a storyboard to introduce an artificial delay; Playing immediately was causing glitches where it showed a single frame from the next tab's video! -->
+                                    <BeginUIStoryboard>
+                                        <UIStoryboard>
+                                            <UIStoryboard.TriggerAnimation>
+                                                <PlayVideoTrigger />
+                                            </UIStoryboard.TriggerAnimation>
+                                        </UIStoryboard>
+                                    </BeginUIStoryboard>
+                                </MultiDataTrigger.EnterActions>
+                                <MultiDataTrigger.ExitActions>
+                                    <StopVideoTrigger />
+                                </MultiDataTrigger.ExitActions>
+                                <Setter Property="Loop" Value="True"/>
+                                <Setter Property="Visibility" Value="{x:Static Visibility.Visible}"/>
+                                <Setter Property="Opacity" Value="1"/>
+                                <Setter Property="Color" Value="White"/>
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </FZMediaElement.Style>
+            </FZMediaElement>
             <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
-            <Grid Style="{StaticResource VCCC_Style_Art_TileDim}" IsHitTestVisible="False"> <!-- picture on top of the black base; clicks go through to the tile -->
-                <FZMaterial
-                    x:Name="Background"
-                    Style="{StaticResource H_Style_Tile_Background}" />
-                <FZMaterial Style="{StaticResource A_Style_ImageTile_LockBackground}" />
-                <FZMediaElement
-                    x:Name="Video"
-                    LoadedBehavior="Manual"
-                    Width="{Binding VideoWidth}"
-                    Height="{Binding VideoHeight}"
-                    HorizontalAlignment="{Binding VideoHorizontalAlignment, FallbackValue=Stretch}"
-                    VerticalAlignment="{Binding VideoVerticalAlignment, FallbackValue=Stretch}"
-                    IsHitTestVisible="False">
-                    <FZMediaElement.Preset>
-                        <FZMaterialPresetRoundtangle
-                            Saturation="{Binding Preset.Saturation, ElementName=Background, FallbackValue=1}"
-                            CornerRadius="8"/>
-                    </FZMediaElement.Preset>
-                    <FZMediaElement.Style>
-                        <Style
-                            TargetType="{Type FZMediaElement}">
-                            <Setter Property="Visibility" Value="{x:Static Visibility.Hidden}"/>
-                            <Setter Property="Opacity" Value="0"/>
-                            <Setter Property="Color" Value="Transparent"/>
-                            <Style.Triggers>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType={Type ContentControl}}, Path=IsKeyboardFocused}" Value="True"/>
-                                        <Condition Binding="{Binding (TileMenuNavigationManager.LockState), RelativeSource={RelativeSource AncestorType=ContentControl}}" Value="{x:Static LockState.Unlocked}"/>
-                                    </MultiDataTrigger.Conditions>
-                                    <MultiDataTrigger.EnterActions>
-                                        <StopVideoTrigger />
-                                        <!-- PlayVideoTrigger intentionally wrapped in a storyboard to introduce an artificial delay; Playing immediately was causing glitches where it showed a single frame from the next tab's video! -->
-                                        <BeginUIStoryboard>
-                                            <UIStoryboard>
-                                                <UIStoryboard.TriggerAnimation>
-                                                    <PlayVideoTrigger />
-                                                </UIStoryboard.TriggerAnimation>
-                                            </UIStoryboard>
-                                        </BeginUIStoryboard>
-                                    </MultiDataTrigger.EnterActions>
-                                    <MultiDataTrigger.ExitActions>
-                                        <StopVideoTrigger />
-                                    </MultiDataTrigger.ExitActions>
-                                    <Setter Property="Loop" Value="True"/>
-                                    <Setter Property="Visibility" Value="{x:Static Visibility.Visible}"/>
-                                    <Setter Property="Opacity" Value="1"/>
-                                    <Setter Property="Color" Value="White"/>
-                                </MultiDataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </FZMediaElement.Style>
-                </FZMediaElement>
-            </Grid>
             <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
             <DockPanel
                 Style="{StaticResource H_Style_ImageTile_ContentsPanel}">

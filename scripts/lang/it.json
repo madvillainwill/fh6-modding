@@ -204,7 +204,7 @@
   "gui_angle_tip": "Come la telecamera della minimappa guarda la strada: Vanilla è l'inclinazione del gioco, Top down guarda dritto in basso, 75 e 50 si inclinano di più per vedere più strada davanti. Google è 50 con le strade in primo piano e l'immagine della mappa tenue sotto.",
   "gui_angle_set": "Angolo minimappa impostato su {0}.",
   "gui_roads": "Larghezza strade",
-  "gui_roads_tip": "Quanto sono larghe le strade sulla minimappa. Il gioco le disegna in metri, quindi da vicino sembrano grosse accanto alla tua freccia. Stock è la larghezza del gioco, Balanced la metà, Thin strade sottili e nitide stile Google.",
+  "gui_roads_tip": "Quanto sono larghe le strade sulla minimappa. Il gioco le disegna in metri, quindi da vicino sembrano grosse accanto alla tua freccia. Stock è la larghezza del gioco, Balanced la metà, Thin strade sottili e nitide stile Google. Snug è tre quarti.",
   "gui_roads_set": "Larghezza strade impostata su {0}.",
   "gui_arrows": "Frecce",
   "gui_arrows_tip": "Frecce dei giocatori sulla minimappa. Standard è il chevron 3D sfumato. Snake è il look del martedì sera: chevron piatti sfumati da chiaro a scuro, un po’ più grandi e trasparenti, così un convoglio in fila sembra un serpente.",

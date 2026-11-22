@@ -204,7 +204,7 @@
   "gui_angle_tip": "小地图镜头看道路的角度：Vanilla 是游戏原本的倾斜，Top down 从正上方往下看，75 和 50 倾斜更多，能看到更多前方道路。 Google 为 50 度，道路在前，地图图片淡淡地显示在下方。",
   "gui_angle_set": "小地图角度已设为 {0}。",
   "gui_roads": "道路宽度",
-  "gui_roads_tip": "小地图上道路画多宽。游戏按米来画道路，所以近看时在你的箭头旁边显得太粗。Stock 是游戏原宽度，Balanced 是一半，Thin 是 Google 地图那样细而清晰的道路。",
+  "gui_roads_tip": "小地图上道路画多宽。游戏按米来画道路，所以近看时在你的箭头旁边显得太粗。Stock 是游戏原宽度，Balanced 是一半，Thin 是 Google 地图那样细而清晰的道路。Snug 为四分之三。",
   "gui_roads_set": "道路宽度已设为 {0}。",
   "gui_arrows": "箭头",
   "gui_arrows_tip": "小地图上的玩家箭头。Standard 是带阴影的 3D 箭头。Snake 是周二晚上的样子：从亮到暗渐变的扁平箭头，稍大一点并且半透明，排成一列的车队看起来像一条蛇。",

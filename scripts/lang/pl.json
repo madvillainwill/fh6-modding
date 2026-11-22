@@ -204,7 +204,7 @@
   "gui_angle_tip": "Jak kamera minimapy patrzy na drogę: Vanilla to nachylenie z gry, Top down patrzy prosto w dół, 75 i 50 pochylają się bardziej, by pokazać więcej drogi przed tobą. Google to 50 z drogami na wierzchu i słabym obrazem mapy pod spodem.",
   "gui_angle_set": "Kąt minimapy ustawiony na {0}.",
   "gui_roads": "Szerokość dróg",
-  "gui_roads_tip": "Jak szerokie są drogi na minimapie. Gra rysuje je w metrach, więc z bliska wyglądają na grube obok twojej strzałki. Stock to szerokość z gry, Balanced połowa, Thin cienkie, ostre drogi jak w Google.",
+  "gui_roads_tip": "Jak szerokie są drogi na minimapie. Gra rysuje je w metrach, więc z bliska wyglądają na grube obok twojej strzałki. Stock to szerokość z gry, Balanced połowa, Thin cienkie, ostre drogi jak w Google. Snug to trzy czwarte.",
   "gui_roads_set": "Szerokość dróg: {0}.",
   "gui_arrows": "Strzałki",
   "gui_arrows_tip": "Strzałki graczy na minimapie. Standard to cieniowany chevron 3D. Snake to wygląd z wtorkowej nocy: płaskie chevrony z przejściem od jasnego do ciemnego, trochę większe i przezroczyste, żeby konwój w rzędzie wyglądał jak wąż.",

@@ -204,7 +204,7 @@
   "gui_angle_tip": "Cómo mira la cámara del minimapa a la carretera: Vanilla es la inclinación del juego, Top down mira recto hacia abajo, 75 y 50 se inclinan más para ver más carretera delante. Google es 50 con las carreteras delante y la imagen del mapa tenue debajo.",
   "gui_angle_set": "Ángulo del minimapa: {0}.",
   "gui_roads": "Ancho de carreteras",
-  "gui_roads_tip": "Lo anchas que se dibujan las carreteras en el minimapa. El juego las dibuja en metros, así que de cerca se ven gordas junto a tu flecha. Stock es el ancho del juego, Balanced la mitad, Thin son carreteras finas y nítidas estilo Google.",
+  "gui_roads_tip": "Lo anchas que se dibujan las carreteras en el minimapa. El juego las dibuja en metros, así que de cerca se ven gordas junto a tu flecha. Stock es el ancho del juego, Balanced la mitad, Thin son carreteras finas y nítidas estilo Google. Snug es tres cuartos.",
   "gui_roads_set": "Ancho de carreteras: {0}.",
   "gui_arrows": "Flechas",
   "gui_arrows_tip": "Flechas de jugadores en el minimapa. Standard es el chevron 3D sombreado. Snake es el look del martes por la noche: chevrons planos con degradado de claro a oscuro, algo más grandes y translúcidos, para que un convoy en fila parezca una serpiente.",

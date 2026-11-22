@@ -10,18 +10,16 @@ white sliders), with the palette recoloured in Global_Colors.xaml:
   status, seasons, the expansion and partner branding.
 Plain colour swaps only, no Saturation or other effects (that's what crashed Options once).
 
-Picture tiles (pause menu, image/video tiles, Store): a flat black layer laid OVER the picture never showed in game
-(still full colour at 45% and 50%). So the order flips, the way GlassArt does it, and that one did show: an opaque
-black base first, the picture on top at 1 - tint (--tile-tint A0 = 62.5% black, --tile-focused 88 on the picked
-tile). Same look as a black layer over the picture. The base uses the glass preset at full black, since that's the
-one proven to draw in a tile. Code-built tiles (Shared_TiledMenus) keep a flat layer at the same levels.
+Picture tiles (pause menu, image/video tiles, Store, the code-built ones) keep Dim's flat black layer over the
+picture, set to --tile-tint (A0) and --tile-focused (88) on the picked tile. No clicks, no extra grids. I tried
+GlassArt's flip (black base, picture on top in a see-through Grid) once and it wrecked the pause menu mouse, so no.
 Menu panels (--menu-darken): every see-through black DarkMode added on a menu page loses a quarter of what's left of
 its transparency (#66 -> #8C, #B3 -> #C6). HUD files, the map and the telemetry page are left alone.
-Pause screen (--pause-dim): a flat black layer right after the game's own backdrop (that one stays untouched;
-swapping it out is what broke the pause menu mouse once), behind the tiles, no clicks, there from the first frame.
+Pause screen (--pause-dim, B3 = 70%): a flat black layer right after the game's own backdrop (that one stays
+untouched), behind the tiles, no clicks, there from the first frame.
 Rerun after tools/make_darkmode_dim.ps1.
 
-python -I tools/make_darkmode_silver.py [--tile-tint A0] [--tile-focused 88] [--menu-darken 0.25] [--pause-dim 8C]
+python -I tools/make_darkmode_silver.py [--tile-tint A0] [--tile-focused 88] [--menu-darken 0.25] [--pause-dim B3]
 python -I tools/make_darkmode_silver.py --tiles-only   (just the tile layers, in the Silver folder as it is)
 python -I tools/make_darkmode_silver.py --in-place     (tiles + menu panels + pause dim on the folder as it is, keeps
                                                          the installer's stamps; safe to rerun, panels darken once)
@@ -36,7 +34,7 @@ import xml.dom.minidom
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_radar  # noqa: E402
-import make_darkmode_glassart as glassart  # noqa: E402
+import make_darkmode_glassart as glassart  # noqa: E402  (just its read/write)
 from fh6check import stock  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -114,22 +112,11 @@ def tiles_mono():
     _rw('Global_KitParts.xaml', kit)
 
 
-TILE_LAYERS = {   # file -> flat dark layer styles over the code-built picture tiles (a colour + one when picked)
+TILE_LAYERS = {   # file -> flat dark layer styles over picture tiles (a colour + one when picked)
+    'Global_KitParts.xaml': ['VCCC_Style_TileDim'],
+    'Shared_FeaturedLiveTile.xaml': ['VCCC_Style_FeaturedDim', 'VCCC_Style_FeaturedItemDim'],
     'Shared_TiledMenus.xaml': ['VCCC_Style_TiledDim'],
 }
-ART_LAYERS = {    # file (under UI) -> layer styles that turn into a black base with the picture on top
-    os.path.join('Resources', 'Anthem', 'Global_KitParts.xaml'): ['VCCC_Style_TileDim'],
-    os.path.join('Scenes', 'Anthem', 'A_PauseMenu.xaml'): ['VCCC_Style_TileDim'],
-    os.path.join('Resources', 'Anthem', 'Shared_FeaturedLiveTile.xaml'): ['VCCC_Style_FeaturedDim', 'VCCC_Style_FeaturedItemDim'],
-}
-ART_HOME = {'VCCC_Style_TileDim': os.path.join('Resources', 'Anthem', 'Global_KitParts.xaml'),
-            'VCCC_Style_FeaturedDim': os.path.join('Resources', 'Anthem', 'Shared_FeaturedLiveTile.xaml'),
-            'VCCC_Style_FeaturedItemDim': os.path.join('Resources', 'Anthem', 'Shared_FeaturedLiveTile.xaml')}
-GA_ART_NOTE = '<!-- VCCC GlassArt: the picture over the glass -->'
-GA_FLIP_NOTE = '<!-- VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile) -->'
-ART_NOTE = '<!-- the picture, see-through over the black base -->'
-FLIP_NOTE = '<!-- picture on top of the black base; clicks go through to the tile -->'
-BASE_NOTE = '<!-- solid black under the tile picture (glass preset at full black: the one that draws in a tile) -->'
 MENU_MARK = '<!-- Black Ice: menu panels darkened -->'
 MENU_SKIP = {'A_Hud.xaml', 'A_Telemetry.xaml', 'A_PauseMenu.xaml', 'Shared_Map.xaml'}   # HUD, telemetry, map: not menus
 PAUSE_DIM_NOTE = "<!-- pause dim: the world behind the menu darker; the game's backdrop above stays as it is -->"
@@ -137,7 +124,7 @@ STOCK_BG = '<Control Style="{StaticResource A_Style_Control_ScreenBackground}" /
 
 
 def tiles_tint(alpha, focused):
-    """The code-built tiles' flat layer to #<alpha>000000, #<focused>000000 when picked."""
+    """Every tile layer to #<alpha>000000, #<focused>000000 when picked."""
     for rel, keys in TILE_LAYERS.items():
         def fix(t, keys=keys):
             for key in keys:
@@ -153,67 +140,6 @@ def tiles_tint(alpha, focused):
                 t = t[:m.start()] + b + t[m.end():]
             return t
         _rw(rel, fix)
-
-
-def _opacity(alpha):
-    return round(1 - int(alpha, 16) / 255, 3)
-
-
-def _base(t, key):
-    """Layer style -> opaque black glass-preset base (same corners as before), with a note above it."""
-    m = re.search(r'<Style x:Key="' + key + r'".*?</Style>', t, re.S)
-    if not m:
-        raise SystemExit(f'{key} not found')
-    b = m.group(0)
-    b, n = re.subn(r'(<Setter Property="Preset" Value=")([^"]*)(" />)',
-                   lambda p: p.group(1) + ('{GlassRoundtangle CornerRadius=8, BlurAmount=Medium}' if 'CornerRadius=8' in p.group(2)
-                                           else '{GlassRoundtangle CornerRadius=0, BlurAmount=Medium}') + p.group(3), b)
-    b, c = re.subn(r'(<Setter Property="Color" Value=")#[0-9A-Fa-f]{8}(" />)', r'\g<1>#FF000000\g<2>', b)
-    if n != 1 or c != 2:
-        raise SystemExit(f'{key}: preset {n}, colours {c}')
-    head = t[:m.start()].rstrip()
-    if head.endswith('-->'):   # swap the note sitting right above the style
-        s = head.rfind('<!--')
-        return t[:s] + BASE_NOTE + t[len(head):m.start()] + b + t[m.end():]
-    return t[:m.start()] + BASE_NOTE + '\n    ' + b + t[m.end():]
-
-
-def _art_opacity(t, key, op, fop):
-    m = re.search(r'<Style x:Key="' + key + r'".*?</Style>', t, re.S)
-    vals = iter([op, fop])
-    b, n = re.subn(r'(<Setter Property="Opacity" Value=")[0-9.]+(" />)', lambda p: p.group(1) + f'{next(vals):g}' + p.group(2), m.group(0))
-    if n != 2:
-        raise SystemExit(f'{key}: {n} opacities')
-    return t[:m.start()] + b + t[m.end():]
-
-
-def pause_art(alpha, focused):
-    """Picture tiles: black base first, picture on top at 1 - tint. Flips the markup once (GlassArt's flip); later
-    runs only reset the levels."""
-    op, fop = _opacity(alpha), _opacity(focused)
-    glassart.ART_OPACITY, glassart.ART_FOCUSED = op, fop
-    keys = {}
-    for layer, home in ART_HOME.items():
-        raw, t = glassart.read(DST, home)
-        key = layer.replace('VCCC_Style_', 'VCCC_Style_Art_')
-        if f'x:Key="{key}"' not in t:
-            t = _base(t, layer)
-            t, key = glassart.art_style(t, layer)
-            t = t.replace(GA_ART_NOTE, ART_NOTE)
-        t = _art_opacity(t, key, op, fop)
-        keys[layer] = key
-        glassart.write(DST, home, raw, t)
-    flipped = 0
-    for rel, layers in ART_LAYERS.items():
-        raw, t = glassart.read(DST, rel)
-        for layer in layers:
-            if '{StaticResource %s}' % keys[layer] in t:
-                continue
-            t, n = glassart.flip(t, layer, keys[layer])
-            flipped += n
-        t = t.replace(GA_FLIP_NOTE, FLIP_NOTE)
-        glassart.write(DST, rel, raw, t)
-    return flipped, op, fop
 
 
 def _darker(alpha, frac):
@@ -301,7 +227,7 @@ def main():
     ap.add_argument('--tile-tint', default='A0', help='black over picture tiles, hex alpha (A0 = 62.5%%)')
     ap.add_argument('--tile-focused', default='88', help='the same on the picked tile, hex alpha')
     ap.add_argument('--menu-darken', type=float, default=0.25, help='menu panels: share of their remaining transparency to take away')
-    ap.add_argument('--pause-dim', default='8C', help='black over the world behind the pause menu, hex alpha')
+    ap.add_argument('--pause-dim', default='B3', help='black over the world behind the pause menu, hex alpha')
     ap.add_argument('--tiles-only', action='store_true', help='only set the tile layers, in place')
     ap.add_argument('--in-place', action='store_true', help='tiles, menu panels and pause dim on the folder as it is')
     a = ap.parse_args()
@@ -313,8 +239,7 @@ def main():
     def finish():
         files, lines = (0, 0) if a.tiles_only else menus_darker(a.menu_darken)   # before the tiles: they set absolute levels
         tiles_tint(tint, focused)
-        flipped, op, fop = pause_art(tint, focused)
-        msg = f'tiles #{tint} / #{focused} (pictures at {op:g} / {fop:g}, {flipped} newly flipped)'
+        msg = f'tiles #{tint} / #{focused}'
         if not a.tiles_only:
             pause_dim(dim)
             msg += f'; menu panels: {lines} line(s) in {files} file(s); pause dim #{dim}'

@@ -1413,11 +1413,11 @@
                 <Grid
                       Opacity="0"
                       x:Name="GeneralPanel">
-                    <!-- vibeLiNK telemetry: one table on dark glass, right-hand side above the speedo (tools\make_telemetry.py) -->
-                    <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-75,-113" IsHitTestVisible="False">
-                        <Grid.RenderTransform><TranslateTransform X="1003.6" Y="278.2"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->
+                    <!-- vibeLiNK telemetry: one table on dark glass, right where the minimap sits (tools\make_telemetry.py) -->
+                    <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-65,0,0,-113" IsHitTestVisible="False">
+                        <Grid.RenderTransform><TranslateTransform X="-1003.6" Y="278.2"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->
                     <Grid>
-                        <Grid.LayoutTransform><ScaleTransform ScaleX="1.5625" ScaleY="1.5625"/></Grid.LayoutTransform>
+                        <Grid.LayoutTransform><ScaleTransform ScaleX="1.6788" ScaleY="1.6788"/></Grid.LayoutTransform>
                         <Grid.Resources>
                             <ControlTemplate x:Key="VCCC_Template_TeleValue" TargetType="ContentControl">
                                 <local:FastTextBlock Text="{TemplateBinding Tag}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right"/>
