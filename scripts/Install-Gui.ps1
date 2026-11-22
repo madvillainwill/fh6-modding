@@ -300,19 +300,10 @@ $xaml = @'
       <Grid Grid.Row="0">
         <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Sections"/></ScrollViewer>
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
-          <!-- the vibe bunny spinning on a black disc in a neon-pink ring, like the game's loading screen logo -->
-          <Grid x:Name="BusyBunny" Width="104" Height="104" Margin="0,0,0,16" HorizontalAlignment="Center" Visibility="Collapsed">
-            <Ellipse Fill="#000000"/>
-            <Image x:Name="BusyBunnyImg" Width="84" Height="84" RenderTransformOrigin="0.5,0.5">
-              <Image.Clip><EllipseGeometry Center="42,42" RadiusX="42" RadiusY="42"/></Image.Clip>
-              <Image.RenderTransform><RotateTransform x:Name="BunnySpin"/></Image.RenderTransform>
-            </Image>
-            <Ellipse Stroke="#FF2BD6" StrokeThickness="4"/>
-          </Grid>
           <StackPanel x:Name="Busy" Orientation="Horizontal" HorizontalAlignment="Center"/>
           <TextBlock x:Name="BusyHint" HorizontalAlignment="Center" Margin="0,10,0,0" Foreground="{StaticResource Dim}" FontSize="12" Visibility="Collapsed"/>
         </StackPanel>
-        <Button x:Name="BtnNoMusic" Style="{StaticResource Primary}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,236,0,0" Visibility="Collapsed"/>
+        <Button x:Name="BtnNoMusic" Style="{StaticResource Primary}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,120,0,0" Visibility="Collapsed"/>
       </Grid>
       <DockPanel Grid.Row="1" Margin="0,10,0,4">
         <Button x:Name="BtnApply" DockPanel.Dock="Right" Style="{StaticResource Primary}" MinWidth="170" VerticalAlignment="Top"/>
@@ -412,7 +403,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BusyBunny', 'BusyBunnyImg', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
 # real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
 # (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
 function Get-Ink($tb) {
@@ -477,34 +468,8 @@ function Show-DoneArt([bool]$On) {
 }
 
 # ---- loading text: each letter zooms in and out, one after the other, violet to teal ----
-# the bunny: the VML icon's art (tools\launcher: the 256 px png when it's built, else the biggest frame of the .ico)
-function Get-BunnyArt {
-    $png = Join-Path $Root 'tools\launcher\vibecheck_256.png'
-    try {
-        if (Test-Path -LiteralPath $png) { $b = New-Object Windows.Media.Imaging.BitmapImage; $b.BeginInit(); $b.UriSource = New-Object Uri $png; $b.CacheOption = 'OnLoad'; $b.EndInit(); return $b }
-        $ico = Join-Path $Root 'tools\launcher\vibecheck.ico'
-        if (Test-Path -LiteralPath $ico) {
-            $dec = [Windows.Media.Imaging.BitmapDecoder]::Create((New-Object Uri $ico), 'None', 'OnLoad')
-            return @($dec.Frames | Sort-Object { $_.PixelWidth } -Descending)[0]
-        }
-    } catch { }
-    $null
-}
-function Set-Bunny([bool]$On) {
-    if ($On -and -not $ui.BusyBunnyImg.Source) { $ui.BusyBunnyImg.Source = Get-BunnyArt }
-    $show = $On -and $ui.BusyBunnyImg.Source
-    $ui.BusyBunny.Visibility = if ($show) { 'Visible' } else { 'Collapsed' }
-    $spin = $win.FindName('BunnySpin')
-    if ($show) {
-        # one turn every 1.6 s, the same pace as the minimap's boot-screen bunny
-        $a = New-Object Windows.Media.Animation.DoubleAnimation 0, 360, ([Windows.Duration][TimeSpan]::FromSeconds(1.6))
-        $a.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
-        $spin.BeginAnimation([Windows.Media.RotateTransform]::AngleProperty, $a)
-    } else { $spin.BeginAnimation([Windows.Media.RotateTransform]::AngleProperty, $null) }
-}
 function Set-BusyText([string]$Text) {
     $ui.Busy.Children.Clear()
-    Set-Bunny ([bool]$Text)
     # installs and removals can take a while: say so under the letters
     $ui.BusyHint.Text = T 'gui_patience'
     $ui.BusyHint.Visibility = if ($Text -and $Text -eq (T 'gui_working')) { 'Visible' } else { 'Collapsed' }
