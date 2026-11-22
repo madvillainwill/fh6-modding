@@ -23,9 +23,9 @@ param(
     [switch]$BusyTest,         # with -SelfTestPng: show the checking-mods screen (with the disable-music button)
     [string]$Tab,              # with -SelfTestPng: open this tab (0 = first)
     [string]$TestKeys,         # dummy-folder test: no window, press these keys/tokens, print the log
-    [string]$SceneAt,          # with -SelfTestPng: the moment of the 30 s loop to draw (seconds)
+    [string]$SceneAt,          # with -SelfTestPng: the moment of the 36 s loop to draw (seconds)
     [string]$SongAt,           # with -SelfTestPng: dance the logo to the song's cues at this song time (seconds)
-    [string]$GifOut            # render the 30 s night cruise as a seamlessly looping GIF and exit (no window, no music)
+    [string]$GifOut            # render the 36 s night cruise as a seamlessly looping GIF and exit (no window, no music)
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
@@ -36,13 +36,13 @@ $Pass = ''
 if ($ConfigPath) { $Pass += " -ConfigPath `"$ConfigPath`"" }
 if ($ModsPath) { $Pass += " -ModsPath `"$ModsPath`"" }
 
-# The Retro look's scene: a night cruise towards a neon city, 30 s, repeating exactly. The camera chases the red
+# The Retro look's scene: a night cruise towards a neon city, 36 s, repeating exactly. The camera chases the red
 # Supra (from behind) while the skyline rises out of the horizon; both roll to a stop, the turbo spools (the car
 # shakes, a few puffs), it backfires and launches off into the city lights. A glint at the far end, and the yellow
 # RX-7 comes out of the city towards us (pop-ups up).
 # The camera backs up with the RX-7 for a while (the city sinks again), the RX-7 takes off past us, and the Supra
 # rolls back in from behind as the camera turns forward again. Every part is a function of the time in the loop
-# (the camera travels as far forward as back), so a 30 s GIF loops seamlessly. They drive on the left.
+# (the camera travels as far forward as back), so a 36 s GIF loops seamlessly. They drive on the left.
 # The ViBECHECK letters dance to the song when it has cues (tools\make_music_cues.py): each synth note bounces a
 # letter (low notes left, high right), each kick drum makes the whole logo jump; without cues they ripple gently.
 if (-not ('CityCruise' -as [type])) {
@@ -58,9 +58,10 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 public class CityCruise {
-    public const double Loop = 30;
+    public const double Loop = 36;
+    const double CH = 9, TR = 8.5, ZF = 0.88;   // how long the camera chases the Supra, how long it backs up with the RX-7, how close it follows
     const double V = 1.0;                       // camera cruising speed (depth units a second)
-    const double U = 7.75 / 7.25;               // its reversing speed: as far back as forward each loop
+    const double U = 10.75 / 10.25;             // its reversing speed: as far back as forward each loop
     Canvas scene; double W, H, horizon, baseY;
     Rectangle[] stars; double[] starPh;
     List<Rectangle> windows = new List<Rectangle>(); List<int> winSeed = new List<int>();
@@ -224,20 +225,21 @@ public class CityCruise {
         }
         return outG;
     }
-    // the sticker: four wavy lines stacked, tilted across the rear window so it can be big
+    // the sticker: four wavy lines stacked on the rear window, clipped to the glass so it never spills onto the paint
     void WavyDecal(Canvas car, double w, double h) {
         string[] lines = { "vibe", "check", "car", "club" };
-        double size = h * 0.064, step = size * 0.78;
+        double top = h * 0.128, size = h * 0.047, step = size * 0.8;
         var stk = new Canvas();
         for (int i = 0; i < lines.Length; i++) {
             double lw; var g = Wavy(lines[i], size, size * 0.12, 1.5, i * 0.9, out lw);
-            var path = new Path(); path.Data = g; path.Fill = B("#F4F4F8"); path.Opacity = 0.94;
-            path.RenderTransform = new ScaleTransform(1.5, 1);   // chunky, wide letters
-            Canvas.SetLeft(path, -lw * 0.75); Canvas.SetTop(path, -2 * step + i * step - size * 0.62);
+            var path = new Path(); path.Data = g; path.Fill = B("#F4F4F8"); path.Opacity = 0.93;
+            path.RenderTransform = new ScaleTransform(1.6, 1);   // chunky, wide letters
+            Canvas.SetLeft(path, w * 0.5 - lw * 0.8); Canvas.SetTop(path, top + i * step - size * 0.18);
             stk.Children.Add(path);
         }
-        var tg = new TransformGroup(); tg.Children.Add(new RotateTransform(-13)); tg.Children.Add(new TranslateTransform(w * 0.5, h * 0.2));
-        stk.RenderTransform = tg;
+        var glass = new PathFigure(); glass.StartPoint = new Point(w * 0.307, h * 0.118); glass.IsClosed = true;
+        glass.Segments.Add(new PolyLineSegment(new[] { new Point(w * 0.70, h * 0.118), new Point(w * 0.787, h * 0.276), new Point(w * 0.22, h * 0.276) }, true));
+        var clip = new PathGeometry(); clip.Figures.Add(glass); stk.Clip = clip;
         car.Children.Add(stk);
     }
     // the club's site on the front bumper's lip: white letters with a black outline
@@ -362,9 +364,17 @@ public class CityCruise {
     }
     // how far the camera is down the road: cruise 0-6, stop 6-7.5, still, back up with the RX-7 19-28, forward 28-30
     static double Travel(double c) {
-        return Seg(c, 0, 6, V, V) + Seg(c, 6, 1.5, V, 0) + Seg(c, 19, 1.5, 0, -U) + Seg(c, 20.5, 5.5, -U, -U) + Seg(c, 26, 2, -U, 0) + Seg(c, 28, 2, 0, V);
+        return Seg(c, 0, CH, V, V) + Seg(c, CH, 1.5, V, 0) + Seg(c, 22, 1.5, 0, -U) + Seg(c, 23.5, TR, -U, -U) + Seg(c, 32, 2, -U, 0) + Seg(c, 34, 2, 0, V);
     }
     double Y(double z) { return horizon + (baseY - horizon) / z; }
+    // the cars' moves were written for a 30 s loop; this maps the 36 s loop's time onto them (the chase and the
+    // backing-up stretch longer, everything else keeps its pace)
+    static double Old(double c) {
+        if (c < CH) return c * 6 / CH;
+        if (c < 23.5) return c - 3;
+        if (c < 32) return 20.5 + (c - 23.5) * 5.5 / TR;
+        return c - 6;
+    }
     static double Pop(double c, double t0, double len) { double d = c - t0; return (d < 0 || d > len) ? 0 : Math.Sin(Math.PI * d / len); }
     static double Bounce(double d) { if (d < 0 || d > 0.45) return 0; return d < 0.05 ? d / 0.05 : Math.Exp(-(d - 0.05) / 0.09); }
 
@@ -376,7 +386,7 @@ public class CityCruise {
         for (int i = 0; i < neon.Count; i++) neon[i].Opacity = (Hash(i, (int)Math.Floor(c * 4)) % 7 == 0) ? 0.25 : 1;
         beacon.Opacity = (Wrap(c, 1.5) < 0.4) ? 1 : 0.15;
         // the city rises as the camera nears it and sinks as it backs off (the near layer moves more)
-        double rise = Ease((travel + 1) / 7.75), sway = Math.Sin(c * Math.PI * 2 / 6);
+        double rise = Ease((travel + 1) / 10.75), sway = Math.Sin(c * Math.PI * 2 / 6), o = Old(c);
         midScale.ScaleX = midScale.ScaleY = 0.9 + 0.14 * rise; midMove.X = Math.Round(-sway * 3); midMove.Y = Math.Round((1 - rise) * 95);
         farScale.ScaleX = farScale.ScaleY = 0.95 + 0.06 * rise; farMove.X = Math.Round(-sway * 1.5); farMove.Y = Math.Round((1 - rise) * 45);
         cityGlow.Opacity = 0.45 + 0.55 * rise;
@@ -404,20 +414,20 @@ public class CityCruise {
         }
         // ---- the Supra: chased 0-6, both stop 6-7.5, turbo spools 7.5-9, backfires and launches 9-16.5, back from behind 28-30
         double za = -1, shakeX = 0, shakeY = 0;
-        if (c < 6) za = 1;
-        else if (c < 7.5) za = 1 + 0.15 * Ease((c - 6) / 1.5);
-        else if (c < 9) { za = 1.15; double amp = 1.6 * Ease((c - 7.5) / 1.5); shakeX = amp * Math.Sin(c * 97); shakeY = amp * 0.6 * Math.Sin(c * 131); }
-        else if (c < 16.5) { double f = (c - 9) / 7.5; za = 1.15 + 45 * Math.Pow(f, 2.2); shakeY = 2.5 * Pop(c, 9, 0.35); }
-        else if (c >= 28) { double f = (c - 28) / 2; za = 1 - 0.55 * Math.Pow(1 - f, 3); }
+        if (o < 6) za = ZF;
+        else if (o < 7.5) za = ZF + 0.15 * Ease((o - 6) / 1.5);
+        else if (o < 9) { za = ZF + 0.15; double amp = 1.6 * Ease((o - 7.5) / 1.5); shakeX = amp * Math.Sin(c * 97); shakeY = amp * 0.6 * Math.Sin(c * 131); }
+        else if (o < 16.5) { double f = (o - 9) / 7.5; za = ZF + 0.15 + 45 * Math.Pow(f, 2.2); shakeY = 2.5 * Pop(o, 9, 0.35); }
+        else if (o >= 28) { double f = (o - 28) / 2; za = ZF - 0.55 * Math.Pow(1 - f, 3); }
         if (za > 0) {
-            double s = 0.47 / za, lat = -120 / za + (c < 6 ? sway * 5 / za : 0);
+            double s = 0.47 / za, lat = -120 / za + (o < 6 ? sway * 5 / za : 0);
             double x = W / 2 + lat - aW * s / 2 + shakeX, yb = Y(za) + shakeY;
             aScale.ScaleX = s; aScale.ScaleY = s;
             Canvas.SetLeft(carA, x); Canvas.SetTop(carA, yb - aH * s);
             double vis = Clamp((34 - za) / 4);
             carA.Opacity = vis; carA.Visibility = Visibility.Visible;
             // tail lights always lit, brighter and wider on the brakes (6-9 s)
-            double brake = (c >= 6 && c < 9) ? 1 : 0.8, ly = yb - aH * s * (1 - 0.413);
+            double brake = (o >= 6 && o < 9) ? 1 : 0.8, ly = yb - aH * s * (1 - 0.413);
             double gw = aW * s * 0.34 * (0.85 + 0.25 * brake), gh = aH * s * 0.2 * (0.85 + 0.25 * brake);
             foreach (var g in new[] { aGlowL, aGlowR }) { g.Width = gw; g.Height = gh; g.Opacity = vis * brake; g.Visibility = Visibility.Visible; }
             Canvas.SetLeft(aGlowL, x + aW * s * 0.27 - gw / 2); Canvas.SetTop(aGlowL, ly - gh / 2);
@@ -433,16 +443,16 @@ public class CityCruise {
             Panel.SetZIndex(aHaloL, zi + 1); Panel.SetZIndex(aHaloR, zi + 1); Panel.SetZIndex(aGlowL, zi + 2); Panel.SetZIndex(aGlowR, zi + 2);
             // exhaust: spool puffs, then the backfire pops (two at launch, one at each shift)
             double ex = x + aW * s * 0.195, ey = yb - aH * s * 0.21;
-            double fp = Math.Max(Math.Max(Pop(c, 9.0, 0.14), 0.8 * Pop(c, 9.17, 0.12)), Math.Max(Math.Max(0.45 * Pop(c, 10.6, 0.1), 0.42 * Pop(c, 11.9, 0.1)), 0.4 * Pop(c, 13.2, 0.1)));
-            Roll(treadA, (travel + za) * 3 + 2.5 * Ease((c - 9) / 0.6) * (c >= 9 ? 1 : 0) * (c < 16.5 ? 1 : 0));   // a little wheelspin off the line
+            double fp = Math.Max(Math.Max(Pop(o, 9.0, 0.14), 0.8 * Pop(o, 9.17, 0.12)), Math.Max(Math.Max(0.45 * Pop(o, 10.6, 0.1), 0.42 * Pop(o, 11.9, 0.1)), 0.4 * Pop(o, 13.2, 0.1)));
+            Roll(treadA, (travel + za) * 3 + 2.5 * Ease((o - 9) / 0.6) * (o >= 9 ? 1 : 0) * (o < 16.5 ? 1 : 0));   // a little wheelspin off the line
             if (fp > 0) {
                 double fsz = aW * s * 0.34 * (0.6 + 0.4 * fp) / 100;
                 flameScale.ScaleX = flameScale.ScaleY = fsz; flame.Opacity = vis * Math.Min(1, fp * 1.6); flame.Visibility = Visibility.Visible;
                 Canvas.SetLeft(flame, ex - 50); Canvas.SetTop(flame, ey - 50); Panel.SetZIndex(flame, zi + 2);
             } else flame.Visibility = Visibility.Hidden;
             for (int k = 0; k < puffs.Length; k++) {
-                double l = c - 7.6 - k * 0.33;
-                if (l >= 0 && l < 0.9 && c < 9.3) {
+                double l = o - 7.6 - k * 0.33;
+                if (l >= 0 && l < 0.9 && o < 9.3) {
                     double ps = (5 + 9 * l) * s * 2;
                     puffs[k].Width = puffs[k].Height = Math.Round(ps); puffs[k].Opacity = 0.5 * (1 - l / 0.9);
                     Canvas.SetLeft(puffs[k], ex - ps / 2 + (k % 2 == 0 ? -1 : 1) * 10 * l * s * 2); Canvas.SetTop(puffs[k], ey - ps / 2 - 28 * l * s * 2);
@@ -451,15 +461,15 @@ public class CityCruise {
             }
             for (int k = 0; k < dust.Length; k++) {   // the launch kicks up dust at both rear tyres
                 double side = (k % 2 == 0) ? -1 : 1;
-                Puff(dust[k], (c - 9 - k * 0.28) / 1.0, x + aW * s * (side < 0 ? 0.05 : 0.95), yb - aH * s * 0.03, side, s, zi + 1);
+                Puff(dust[k], (o - 9 - k * 0.28) / 1.0, x + aW * s * (side < 0 ? 0.05 : 0.95), yb - aH * s * 0.03, side, s, zi + 1);
             }
         } else {
             carA.Visibility = aGlowL.Visibility = aGlowR.Visibility = aHaloL.Visibility = aHaloR.Visibility = aUnder.Visibility = flame.Visibility = Visibility.Hidden;
             foreach (var p in puffs) p.Visibility = Visibility.Hidden;
-            if (c < 26) foreach (var d in dust) d.Visibility = Visibility.Hidden;
+            if (o < 26) foreach (var d in dust) d.Visibility = Visibility.Hidden;
         }
         // ---- the glint, then the RX-7: out of the city 12.3-19, the camera backs up with it 19-26, it takes off past us
-        double gp = Pop(c, 11.9, 0.9);
+        double gp = Pop(o, 11.9, 0.9);
         if (gp > 0) {
             double gx = W / 2 + 120 / 38.0, gy = Y(38) - 2;
             glintScale.ScaleX = glintScale.ScaleY = gp; Canvas.SetLeft(glint, gx); Canvas.SetTop(glint, gy);
@@ -467,10 +477,10 @@ public class CityCruise {
             glint.Visibility = glintGlow.Visibility = Visibility.Visible; Panel.SetZIndex(glint, 1900); Panel.SetZIndex(glintGlow, 1899);
         } else glint.Visibility = glintGlow.Visibility = Visibility.Hidden;
         double zb = -1, bx = 0, flash = 0;
-        if (c >= 12.3 && c < 19) zb = Hermite((c - 12.3) / 6.7, 40, 1 + 0.75 * U, -10 * 6.7, -U * 6.7);
-        else if (c >= 19 && c < 20.5) { double x = (c - 19) / 1.5; zb = 1 + 0.75 * U - U * 1.5 * (x - (x * x * x - x * x * x * x / 2)); }
-        else if (c >= 20.5 && c < 26) { double ph = Math.Sin(2 * Math.PI * (c - 20.5) / 5.5); zb = 1 + 0.05 * ph; bx = 6 * ph; }
-        else if (c >= 26 && c < 27.7) { double f = (c - 26) / 1.7; zb = 1 - 0.68 * f * f; bx = 80 * f * f; flash = Pop(c, 26, 0.5); }
+        if (o >= 12.3 && o < 19) zb = Hermite((o - 12.3) / 6.7, 40, ZF + 0.75 * U, -10 * 6.7, -U * 6.7);
+        else if (o >= 19 && o < 20.5) { double x = (o - 19) / 1.5; zb = ZF + 0.75 * U - U * 1.5 * (x - (x * x * x - x * x * x * x / 2)); }
+        else if (o >= 20.5 && o < 26) { double ph = Math.Sin(2 * Math.PI * (o - 20.5) / 5.5); zb = ZF + 0.05 * ph; bx = 6 * ph; }
+        else if (o >= 26 && o < 27.7) { double f = (o - 26) / 1.7; zb = ZF - 0.6 * f * f; bx = 80 * f * f; flash = Pop(o, 26, 0.5); }
         if (zb > 0) {
             double s = 0.47 * bFix / zb, lat = 120 / zb + bx;
             double x = W / 2 + lat - bW * s / 2, yb = Y(zb);
@@ -486,17 +496,17 @@ public class CityCruise {
             Canvas.SetLeft(bLampR, x + bW * s * 0.75 - lw / 2); Canvas.SetTop(bLampR, yb - bH * s * 0.68 - lh / 2);
             int zi = (int)(2000 - zb * 100); Panel.SetZIndex(bPool, zi - 1); Panel.SetZIndex(carB, zi); Panel.SetZIndex(bLampL, zi + 1); Panel.SetZIndex(bLampR, zi + 1);
             Roll(treadB, (travel + zb) * 3);
-            if (c >= 26) for (int k = 0; k < dust.Length; k++) {   // dust off its tyres as it takes off past us
+            if (o >= 26) for (int k = 0; k < dust.Length; k++) {   // dust off its tyres as it takes off past us
                 double side = (k % 2 == 0) ? -1 : 1;
-                Puff(dust[k], (c - 26 - k * 0.12) / 0.8, x + bW * s * (side < 0 ? 0.06 : 0.94), yb - bH * s * 0.05, side, s, zi + 1);
+                Puff(dust[k], (o - 26 - k * 0.12) / 0.8, x + bW * s * (side < 0 ? 0.06 : 0.94), yb - bH * s * 0.05, side, s, zi + 1);
             }
         } else {
             carB.Visibility = bPool.Visibility = bLampL.Visibility = bLampR.Visibility = Visibility.Hidden;
-            if (c >= 26) foreach (var d in dust) d.Visibility = Visibility.Hidden;
+            if (o >= 26) foreach (var d in dust) d.Visibility = Visibility.Hidden;
         }
         // ---- the logo: edge colours cycle, a shine every 6 s; letters dance to the song (or ripple without one)
         if (edge != null) {
-            double p = Wrap(c, cycle.Length); int a = (int)p;   // 5 s round the colours: divides the 30 s loop
+            double p = Wrap(c * cycle.Length / 6, cycle.Length); int a = (int)p;   // 6 s round the colours: divides the 36 s loop
             edge.Color = Lerp(cycle[a], cycle[(a + 1) % cycle.Length], p - a);
             shine.X = (-1.2 + (Wrap(c, 6) / 1.4) * 2.4) * logoW;
             Dance(t, c);
@@ -877,7 +887,7 @@ if ($SelfTestPng) {
     return
 }
 if ($GifOut) {
-    # the whole 30 s loop, 20 frames a second; the scene is a pure function of time, so the last frame runs into the first
+    # the whole 36 s loop, 20 frames a second; the scene is a pure function of time, so the last frame runs into the first
     $d = Get-ListNow
     if ($d) { Use-Data $d }
     [void](Use-Headless 880 880)
