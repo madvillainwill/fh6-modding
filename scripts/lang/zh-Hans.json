@@ -191,6 +191,7 @@
   "gui_confirm_title": "应用这些更改?",
   "gui_ok": "Yeaaaa boiii",
   "gui_cancel": "Nah",
+  "gui_close_after": "正在先完成更改，完成后窗口会自动关闭。",
   "gui_patience": "请耐心等待，视模组和改动数量，最多可能需要一分钟。",
   "gui_game_running": "Forza Horizon 6 正在运行。请先关闭游戏再安装或移除模组。",
   "gui_working": "处理中... 请保持游戏关闭。",

@@ -1373,7 +1373,7 @@ $win.Add_PreviewMouseDown({
 })
 $win.Add_Closing({
     param($sender, $e)
-    if ($S.Child) { $e.Cancel = $true; return }   # never walk away from a running install
+    if (Stop-ForClose $e) { return }   # a read gets cancelled; an install finishes first, then the window closes
     $fx.Stop(); $road.Stop()
     # the music fades out after the window is gone (Wait-MusicFade)
 })

@@ -389,7 +389,7 @@ $ui.BtnMin.Focusable = $false; $ui.BtnClose.Focusable = $false
 function On-LookData { $ui.Sub.Text = Get-LoaderName }
 $win.Add_Closing({
     param($sender, $e)
-    if ($S.Child) { $e.Cancel = $true; return }   # never walk away from a running install
+    if (Stop-ForClose $e) { return }   # a read gets cancelled; an install finishes first, then the window closes
     # the music fades out after the window is gone (Wait-MusicFade)
 })
 

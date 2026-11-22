@@ -191,6 +191,7 @@
   "gui_confirm_title": "¿Aplicar estos cambios?",
   "gui_ok": "Yeaaaa boiii",
   "gui_cancel": "Nah",
+  "gui_close_after": "Terminando los cambios primero; la ventana se cerrará sola cuando acaben.",
   "gui_patience": "Paciencia, puede tardar hasta un minuto según los mods y cuántos cambios haya.",
   "gui_game_running": "Forza Horizon 6 está abierto. Ciérralo para instalar o quitar mods.",
   "gui_working": "Trabajando... mantén el juego cerrado.",

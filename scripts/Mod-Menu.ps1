@@ -174,6 +174,7 @@ $English = @{
     gui_confirm_title    = 'Apply these changes?'
     gui_ok               = 'Yeaaaa boiii'
     gui_cancel           = 'Nah'
+    gui_close_after      = 'Finishing the changes first; the window closes by itself when they are done.'
     gui_patience         = 'Be patient, this can take up to a minute depending on the mods and how many changes there are.'
     gui_game_running     = 'Forza Horizon 6 is running. Close it to install or remove mods.'
     gui_working          = 'Working... keep the game closed.'

@@ -75,6 +75,7 @@ public class CityCruise {
     class Tread { public Rectangle[] L; public double Sp; }
     List<Tread> treadA = new List<Tread>(), treadB = new List<Tread>(); double bFix = 1;
     Polygon glint; ScaleTransform glintScale;
+    Rectangle flareStreak; Ellipse flareCore; Ellipse[] flareGhosts = new Ellipse[4];
     List<TranslateTransform> letterMove = new List<TranslateTransform>(); TranslateTransform logoJump = new TranslateTransform();
     SolidColorBrush edge; TranslateTransform shine; double logoW; Color[] cycle;
     MediaPlayer player; double[] noteT = new double[0]; int[] noteL = new int[0]; double[] kickT = new double[0];
@@ -200,7 +201,15 @@ public class CityCruise {
         for (int i = 0; i < dust.Length; i++) { dust[i] = new Rectangle(); dust[i].Fill = B("#A396B4"); dust[i].RadiusX = dust[i].RadiusY = 3; scene.Children.Add(dust[i]); }
         // the glint far down the road before the RX-7 shows up
         glintGlow = Glow(Color.FromArgb(200, 255, 250, 230));
-        glint = Star(0, 0, 18, 2.2, 4, B("#FFFFFF")); glintScale = new ScaleTransform(1, 1); glint.RenderTransform = glintScale; scene.Children.Add(glint);
+        glint = Star(0, 0, 14, 1.8, 4, B("#FFFFFF")); glintScale = new ScaleTransform(1, 1); glint.RenderTransform = glintScale; scene.Children.Add(glint);
+        // the lens flare when the RX-7's lights pass the camera: a long cool streak, a hot core and colour ghosts
+        flareStreak = new Rectangle();
+        var fs = new LinearGradientBrush(); fs.StartPoint = new Point(0, 0.5); fs.EndPoint = new Point(1, 0.5);
+        fs.GradientStops.Add(new GradientStop(Color.FromArgb(0, 150, 200, 255), 0)); fs.GradientStops.Add(new GradientStop(Color.FromArgb(210, 210, 235, 255), 0.5)); fs.GradientStops.Add(new GradientStop(Color.FromArgb(0, 150, 200, 255), 1));
+        flareStreak.Fill = fs; scene.Children.Add(flareStreak);
+        flareCore = Glow(Color.FromArgb(240, 255, 252, 235));
+        string[] gc = { "#A66BFF", "#00D1C1", "#FFB347", "#FF6FD8" };
+        for (int i = 0; i < 4; i++) { var cc = C(gc[i]); flareGhosts[i] = Glow(Color.FromArgb(110, cc.R, cc.G, cc.B)); }
     }
     Dictionary<char, Brush> Map(string body, string light) {
         return new Dictionary<char, Brush> { {'K', B("#08080E")}, {'B', B(body)}, {'L', B(light)}, {'G', B("#121626")}, {'H', B("#6F8FC8")}, {'S', B("#141418")},
@@ -285,6 +294,22 @@ public class CityCruise {
         r.Width = r.Height = Math.Round(sz); r.Opacity = 0.32 * (1 - age) * Math.Min(1, age * 8);
         Canvas.SetLeft(r, tx - sz / 2 + side * (4 + 34 * age) * s * 2.2); Canvas.SetTop(r, ty - sz / 2 - (2 + 16 * age) * s * 2.2);
         Panel.SetZIndex(r, z); r.Visibility = Visibility.Visible;
+    }
+    // the lens flare from a light at (lx, ly): a streak through it, a core on it, ghosts mirrored through the middle of the frame
+    void Flare(double f, double lx, double ly) {
+        if (f <= 0.01) { flareStreak.Visibility = flareCore.Visibility = Visibility.Hidden; foreach (var g in flareGhosts) g.Visibility = Visibility.Hidden; return; }
+        double sw = W * 1.5, sh = 3 + 9 * f;
+        flareStreak.Width = sw; flareStreak.Height = sh; flareStreak.Opacity = f; Canvas.SetLeft(flareStreak, lx - sw / 2); Canvas.SetTop(flareStreak, ly - sh / 2);
+        double cs = 30 + 90 * f;
+        flareCore.Width = cs; flareCore.Height = cs * 0.8; flareCore.Opacity = f; Canvas.SetLeft(flareCore, lx - cs / 2); Canvas.SetTop(flareCore, ly - cs * 0.4);
+        double cx = W / 2, cy = H / 2;
+        double[] at = { 0.6, 1.0, 1.45, 1.85 }, size = { 22, 12, 34, 16 };
+        for (int i = 0; i < 4; i++) {
+            double gx = lx + (cx - lx) * at[i] * 2 / 2 * 2, gy = ly + (cy - ly) * at[i] * 2 / 2 * 2, gs = size[i] * (0.7 + f);
+            var g = flareGhosts[i]; g.Width = g.Height = gs; g.Opacity = f * 0.9;
+            Canvas.SetLeft(g, gx - gs / 2); Canvas.SetTop(g, gy - gs / 2); g.Visibility = Visibility.Visible; Panel.SetZIndex(g, 3000);
+        }
+        flareStreak.Visibility = flareCore.Visibility = Visibility.Visible; Panel.SetZIndex(flareStreak, 3001); Panel.SetZIndex(flareCore, 3002);
     }
     static Polygon Star(double cx, double cy, double rOut, double rIn, int points, Brush fill) {
         var p = new Polygon(); p.Fill = fill; var pc = new PointCollection();
@@ -418,7 +443,7 @@ public class CityCruise {
         else if (o < 7.5) za = ZF + 0.15 * Ease((o - 6) / 1.5);
         else if (o < 9) { za = ZF + 0.15; double amp = 1.6 * Ease((o - 7.5) / 1.5); shakeX = amp * Math.Sin(c * 97); shakeY = amp * 0.6 * Math.Sin(c * 131); }
         else if (o < 16.5) { double f = (o - 9) / 7.5; za = ZF + 0.15 + 45 * Math.Pow(f, 2.2); shakeY = 2.5 * Pop(o, 9, 0.35); }
-        else if (o >= 28) { double f = (o - 28) / 2; za = ZF - 0.55 * Math.Pow(1 - f, 3); }
+        else if (o >= 27) { double f = (o - 27) / 3; za = ZF - 0.55 * Math.Pow(1 - f, 3); }   // back from behind, passing the RX-7 at the camera
         if (za > 0) {
             double s = 0.47 / za, lat = -120 / za + (o < 6 ? sway * 5 / za : 0);
             double x = W / 2 + lat - aW * s / 2 + shakeX, yb = Y(za) + shakeY;
@@ -469,9 +494,9 @@ public class CityCruise {
             if (o < 26) foreach (var d in dust) d.Visibility = Visibility.Hidden;
         }
         // ---- the glint, then the RX-7: out of the city 12.3-19, the camera backs up with it 19-26, it takes off past us
-        double gp = Pop(o, 11.9, 0.9);
+        double gp = Pop(o, 13.9, 0.9);   // the twinkle as the two cars cross far down the road (depth ~22)
         if (gp > 0) {
-            double gx = W / 2 + 120 / 38.0, gy = Y(38) - 2;
+            double gx = W / 2, gy = Y(22) - 4;
             glintScale.ScaleX = glintScale.ScaleY = gp; Canvas.SetLeft(glint, gx); Canvas.SetTop(glint, gy);
             glintGlow.Width = glintGlow.Height = 30 * gp; Canvas.SetLeft(glintGlow, gx - 15 * gp); Canvas.SetTop(glintGlow, gy - 15 * gp);
             glint.Visibility = glintGlow.Visibility = Visibility.Visible; Panel.SetZIndex(glint, 1900); Panel.SetZIndex(glintGlow, 1899);
@@ -496,11 +521,14 @@ public class CityCruise {
             Canvas.SetLeft(bLampR, x + bW * s * 0.75 - lw / 2); Canvas.SetTop(bLampR, yb - bH * s * 0.68 - lh / 2);
             int zi = (int)(2000 - zb * 100); Panel.SetZIndex(bPool, zi - 1); Panel.SetZIndex(carB, zi); Panel.SetZIndex(bLampL, zi + 1); Panel.SetZIndex(bLampR, zi + 1);
             Roll(treadB, (travel + zb) * 3);
+            double fl = (o >= 25.8 && o < 27.7) ? vis * Clamp((1.25 - zb) / 0.75) * Clamp((27.7 - o) / 0.35) : 0;
+            Flare(fl, x + bW * s * 0.5, yb - bH * s * 0.68);
             if (o >= 26) for (int k = 0; k < dust.Length; k++) {   // dust off its tyres as it takes off past us
                 double side = (k % 2 == 0) ? -1 : 1;
                 Puff(dust[k], (o - 26 - k * 0.12) / 0.8, x + bW * s * (side < 0 ? 0.06 : 0.94), yb - bH * s * 0.05, side, s, zi + 1);
             }
         } else {
+            Flare(0, 0, 0);
             carB.Visibility = bPool.Visibility = bLampL.Visibility = bLampR.Visibility = Visibility.Hidden;
             if (o >= 26) foreach (var d in dust) d.Visibility = Visibility.Hidden;
         }
@@ -863,7 +891,7 @@ function On-LookData {
 }
 $win.Add_Closing({
     param($sender, $e)
-    if ($S.Child) { $e.Cancel = $true; return }   # never walk away from a running install
+    if (Stop-ForClose $e) { return }   # a read gets cancelled; an install finishes first, then the window closes
     $fx.Stop()
     # the music fades out after the window is gone (Wait-MusicFade)
 })

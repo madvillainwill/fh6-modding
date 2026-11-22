@@ -395,6 +395,7 @@ $timer.Add_Tick({
         $S.OnDone = $null; $S.Out = $null; $S.JobLines = $null
         Reset-Fill $false
         Set-Busy $false
+        if ($S.CloseWhenDone) { $S.CloseWhenDone = $false; Close-Window; return }   # you asked to close during the install
         if ($done) { & $done $c.Code $out }
         if ($cel) {
             $sub = @($jl | Where-Object { $_ -and $_ -notmatch '^\s' -and $_ -ne (T 'gui_done') }) | Select-Object -Last 1
@@ -410,6 +411,7 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $S.Celebrate = -not $Capture -and $ModeArgs -notmatch '^-(ListJson|PlanJson|SetTheme)\b'
     $S.JobLines = if ($S.Celebrate) { New-Object System.Collections.ArrayList } else { $null }
     Hide-RowPreview
+    $S.ChildMode = $ModeArgs
     Set-Busy $true $BusyText
     Reset-Fill $true
     $S.Child = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" $ModeArgs$Pass -Progress"
@@ -449,6 +451,24 @@ function Reset-Fill([bool]$On) {
 function Read-Progress([string]$Line) {
     if ($Line -notmatch '^@@progress (\d+)/(\d+)$') { return $false }
     if ([int]$Matches[2] -gt 0) { $S.FillTarget = [Math]::Max($S.FillTarget, [int]$Matches[1] / [int]$Matches[2]); $S.FillTick = [DateTime]::Now }
+    $true
+}
+# closing while a job runs: a read (the mod check, an apply's plan) is just cancelled and the window closes; an
+# install / fix / remove / setting change finishes first (stopping it half way could leave game files half written),
+# says so, and the window closes by itself when it's done. Returns $true when the close has to wait.
+function Stop-ForClose($e) {
+    if (-not $S.Child) { return $false }
+    if ($S.ChildMode -match '^-(ListJson|PlanJson)\b') {
+        try { $S.Child.P.Kill() } catch { }
+        $S.Child = $null; $timer.Stop(); Reset-Fill $false
+        return $false
+    }
+    $e.Cancel = $true
+    if (-not $S.CloseWhenDone) {
+        $S.CloseWhenDone = $true
+        $t = T 'gui_close_after'; if ($t -eq 'gui_close_after') { $t = 'Finishing the changes first; the window closes by itself when they are done.' }
+        Add-Log $t
+    }
     $true
 }
 function Test-Locked { [bool]($S.Child -or $S.Confirm -or $S.DoneClose -or -not $S.Data) }
