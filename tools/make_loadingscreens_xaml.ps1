@@ -13,7 +13,7 @@
   looping, through a MediaElement with a fixed Source: the same trick the game's own loading
   spinner uses (Shared_LoadingScreens.xaml, Source="game:/Media/UI/Videos/...").
 
-  Also adds vibecheck tips: one line at a time in the bottom-left corner over the video,
+  Also adds vibecheck tips: one line at a time, top middle over the video,
   changing every -TipSeconds. The game has no tip list to borrow; its loading screens show
   your stats instead. Edit -Tips to change them, one short line each. The whole cycle (tips x
   -TipSeconds) can run past a minute (KeyTimes are written as 0:m:ss.ss).
@@ -34,7 +34,7 @@ param(
     # lines mixed with the HUD tips that still matter
     [string[]]$Tips = @(
         'Stay sideways and in the know by tuning into twitch.tv/madvillainwill',
-        'Friends are light purple arrows on the map, convoy members silver, everyone else dark.',
+        'You''re the amber arrow on the map. Convoy and friends are violet, everyone else grey.',
         'Add MADViLLNWiLL on Xbox and roll with the club.',
         'Tandem rule one: match the lead''s line, not their speed.',
         'Set Proximity Radar to Right Bottom in HUD settings: it becomes a compass in the navi.',
@@ -114,7 +114,7 @@ function New-TipsXaml([string[]]$tips, [string]$nl) {
     if ($period -ge 600) { throw "tips cycle over 10 minutes (now $period s): fewer tips or shorter -TipSeconds" }
     $x = @(
         '                <!-- VCCC-LoadingScreens: vibecheck tips, one at a time, bottom-left (tools\make_loadingscreens_xaml.ps1 -Tips) -->',
-        '                <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="34,0,0,36">',
+        '                <Grid HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,36,0,0">',
         '                    <local:FZMaterial Color="#D9000000" Margin="-14,-10,-18,-10"/>',
         '                    <local:FZMaterial HorizontalAlignment="Left" Width="3" Color="#FFFFFFFF" Margin="-14,-10,0,-10"/>',
         '                    <StackPanel Orientation="Vertical">',

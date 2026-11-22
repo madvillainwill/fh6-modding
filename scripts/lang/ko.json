@@ -129,12 +129,12 @@
     "VCCC-Speedo-Neon": "네온 나이트 속도계: 검은 다이얼, 빛나는 핫핑크 링, 흰 바늘. 흔들리지 않음.",
     "VCCC-StartScreenVideo-NowPlaying": "환영 영상과 왼쪽 위 Now Playing 카드: 메뉴 곡의 아티스트와 제목, 화면이 뜨고 1초 뒤 나타나 계속하기까지 유지.",
     "VCCC-MapIcons-Mono": "스모키 지도 아이콘: 이벤트, 딜러, 수집품 아이콘을 두 지도 모두 흑백으로 바꿔 경로와 플레이어가 돋보입니다. 미니맵의 짙은 회색 아이콘 색과 잘 어울립니다.",
-    "VCCC-Minimap-EstateTest": "종료됨: 저택 줌 수정이 이제 일반 미니맵에 들어갔습니다. 기본 미니맵으로 돌아가세요."
+    "VCCC-Minimap-EstateTest": "테스트 버전: 카메라를 기본 거리로 돌린 일반 미니맵으로, 저택에서 지도가 커지는 걸 막기 위한 것. 자유 주행 아이콘 크기도 확인하고 원래대로 돌리세요."
   },
   "tip_label": "ViBECHECK 팁",
   "tips": [
     "Stay sideways and in the know by tuning into twitch.tv/madvillainwill",
-    "미니맵에서 친구는 연보라색 화살표, 컨보이 멤버는 은색, 나머지는 어두운색입니다.",
+    "지도의 호박색 화살표가 나야. 컨보이와 친구는 보라색, 나머지는 회색.",
     "Xbox에서 MADViLLNWiLL을 추가하고 클럽과 함께 달려요.",
     "탠덤 제1규칙: 리더의 속도가 아니라 라인을 따라가세요.",
     "HUD 설정에서 근접 레이더를 오른쪽 아래로 두면 내비 왼쪽 아래의 나침반이 됩니다.",

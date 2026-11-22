@@ -129,12 +129,12 @@
     "VCCC-Speedo-Neon": "Velocímetro de noches neón: esfera negra, anillo rosa intenso con brillo, aguja blanca. No tiembla.",
     "VCCC-StartScreenVideo-NowPlaying": "El vídeo de bienvenida más una tarjeta Now Playing arriba a la izquierda: artista y título de tu canción del menú, un segundo después de cargar, hasta Continuar.",
     "VCCC-MapIcons-Mono": "Iconos ahumados: todos los iconos de eventos, concesionarios y coleccionables en escala de grises en ambos mapas, para que tu ruta y los jugadores destaquen. Va con el tinte gris oscuro de iconos del minimapa.",
-    "VCCC-Minimap-EstateTest": "Retirado: el arreglo del zoom en la finca ya está en el minimapa normal. Vuelve al minimapa estándar."
+    "VCCC-Minimap-EstateTest": "Versión de prueba: el minimapa normal con la cámara a la distancia original, para que las fincas no se agranden. Revisa también el tamaño de los iconos en mundo libre y luego vuelve."
   },
   "tip_label": "CONSEJO ViBECHECK",
   "tips": [
     "Stay sideways and in the know by tuning into twitch.tv/madvillainwill",
-    "Tus amigos son flechas lila en el minimapa, los del convoy plateadas, el resto oscuras.",
+    "Eres la flecha ámbar del mapa. El convoy y los amigos son violetas, el resto gris.",
     "Agrega a MADViLLNWiLL en Xbox y rueda con el club.",
     "Regla uno del tándem: sigue la línea del líder, no su velocidad.",
     "Pon el radar de proximidad en Abajo a la derecha (HUD) y será una brújula abajo a la izquierda del navegador.",

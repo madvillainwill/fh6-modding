@@ -1,1 +1,1 @@
-{"order":40,"variantOf":"VCCC-Minimap","experimental":true,"title":"VCCC-Minimap-EstateTest","optionLabel":"Estate zoom test","summary":"Retired: the estate zoom fix is in the regular minimap now. Switch back to the standard minimap.","retired":true}
+{"order":40,"variantOf":"VCCC-Minimap","experimental":true,"title":"VCCC-Minimap-EstateTest","optionLabel":"Estate test 2","summary":"Test build: the regular minimap with the camera at the stock distance, to stop estates blowing up. Check free roam icon sizes too, then switch back."}

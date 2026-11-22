@@ -960,12 +960,12 @@
                                VerticalAlignment="Bottom"
                                Text="{Binding Subtitles.Subtitle}" />
 
-            <!-- vibeLiNK fps: the minimap's bottom-left, where E-BRAKE sits on the telemetry page (tools\make_convoy_toast.py) -->
+            <!-- vibeLiNK fps: the minimap's bottom-left, just under where E-BRAKE sits on the telemetry page (tools\make_convoy_toast.py) -->
             <local:FZTextBlock
                 Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                 Text="{Binding VideoStats.FPS}"
                 Style="{StaticResource A_Style_Text_Dialogue}"
-                Margin="44.5,0,0,39.1"
+                Margin="44.5,0,0,23"
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Left"
                 IsHitTestVisible="False"

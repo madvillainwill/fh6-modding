@@ -1,20 +1,20 @@
-"""VCCC-Minimap-EstateTest: the staged minimap with the game's map view context unhooked, to find out whether that's
-what zooms the map out in estates.
+"""VCCC-Minimap-EstateTest: the staged minimap with the camera put back at the stock distance (700, ours is 170), to
+test the estate fix before it goes in the regular minimap.
 
-Done: it was. In game the estate map kept our free-roam zoom with this, so tools/make_v49e_minimap.py made the same
-two-line change in the regular minimap and the test variant is retired. Nothing to rerun here (and on a v4.9e zip it
-stops anyway: the binding's gone).
+Round 1 of this test (the game's view context unhooked) is in the regular minimap since v4.9e; it stopped the estate
+zooming OUT, but driving deeper into an estate still made the map blow up (zoom IN). MaxiumProjectionSize (242) is
+what really sets the zoom, as long as the camera's own view is bigger than it. At distance 170 the camera's view only
+just reaches 242, so anywhere the camera ends up closer to the map (lower ground, estates) the view drops under the
+cap and the map magnifies. At 700 the view is far bigger than the cap everywhere, so the cap holds the zoom.
 
-Everything we set on the minimap camera is a constant (distance 170/170, speed zoom out of reach, cap 242), so the
-estate zoom has to come in through the one live input left: ViewContextDataSource="{Binding MapViewContextDataSource}"
-on both map views (the map and the edge-arrow layer). This copy drops that binding and nothing else. If the estate
-still zooms out with it, the zoom is game code and there's nothing to lock in the files. If something else on the map
-breaks without it, switch back to the regular minimap.
+What to check in game: free roam should look the same (you already see the cap there), and an estate shouldn't blow
+up. The risk: map icons are said to scale with camera distance, so arrows and icons may come out bigger. If they do,
+this doesn't go in as is.
 
 Copies mods/VCCC-Minimap/mediapc as it is right now (your per-PC angle/roads/arrows picks included; the installer
 doesn't re-bake this variant). Payload is local only (gitignored). Rerun after every minimap change.
 
-python -I tools/make_minimap_estate_test.py
+python -I tools/make_minimap_estate_test.py [--distance 700]
 """
 import os
 import shutil
@@ -27,11 +27,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'mods', 'VCCC-Minimap', 'mediapc')
 DST = os.path.join(ROOT, 'mods', 'VCCC-Minimap-EstateTest', 'mediapc')
 HUD = 'Controls/HUDAnnaControl.xaml'
-OLD = 'ViewContextDataSource="{Binding MapViewContextDataSource}"/>'
-NEW = '/> <!-- estate test: the game\'s view context unhooked -->'
+KEYS = ('A_Double_MiniMap_MinDistance', 'A_Double_MiniMap_MaxDistance')
 
 
 def main():
+    dist = float(sys.argv[sys.argv.index('--distance') + 1]) if '--distance' in sys.argv else 700.0
     if os.path.isdir(DST):
         shutil.rmtree(DST)
     shutil.copytree(SRC, DST)
@@ -39,9 +39,11 @@ def main():
     raw = zipfile.ZipFile(zpath).read(HUD)
     bom = raw.startswith(b'\xef\xbb\xbf')
     t = raw.decode('utf-8-sig')
-    if t.count(OLD) != 2:
-        raise SystemExit(f'view context binding found {t.count(OLD)} times, want 2 (map + edge arrows)')
-    t = t.replace(OLD, NEW)
+    for k in KEYS:
+        a = f'<System:Double x:Key="{k}">170</System:Double>'
+        if t.count(a) != 1:
+            raise SystemExit(f'{k} = 170 found {t.count(a)} times')
+        t = t.replace(a, f'<System:Double x:Key="{k}">{dist:g}</System:Double> <!-- estate test: stock distance, the cap holds the zoom -->')
     tmp = tempfile.mkdtemp()
     p = os.path.join(tmp, 'HUDAnnaControl.xaml')
     open(p, 'wb').write((b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8'))
@@ -51,7 +53,7 @@ def main():
         sys.exit(r.stdout + r.stderr)
     shutil.move(out, zpath)
     shutil.rmtree(tmp, ignore_errors=True)
-    print(f'built {os.path.relpath(DST, ROOT)} (view context unhooked on both map views)')
+    print(f'built {os.path.relpath(DST, ROOT)} (camera distance {dist:g})')
 
 
 if __name__ == '__main__':

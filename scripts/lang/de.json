@@ -129,12 +129,12 @@
     "VCCC-Speedo-Neon": "Neon-Nacht-Tacho: schwarzes Ziffernblatt, pinker Ring mit Glühen, weiße Nadel. Wackelt nicht.",
     "VCCC-StartScreenVideo-NowPlaying": "Das Begrüßungsvideo plus eine Now-Playing-Karte oben links: Künstler und Titel deines Menüsongs, eine Sekunde nach dem Laden, bis Weiter.",
     "VCCC-MapIcons-Mono": "Rauchige Kartensymbole: alle Event-, Händler- und Sammel-Symbole in Graustufen auf beiden Karten, damit deine Route und die Spieler herausstechen. Passt zur dunkelgrauen Symbolfarbe der Minimap.",
-    "VCCC-Minimap-EstateTest": "Ausgemustert: Der Zoom-Fix fürs Anwesen steckt jetzt in der normalen Minimap. Wechsle zurück zur Standard-Minimap."
+    "VCCC-Minimap-EstateTest": "Testversion: die normale Minimap mit der Kamera auf Standard-Abstand, damit Anwesen nicht mehr aufblähen. Prüf auch die Icon-Größen in der freien Fahrt, dann zurückwechseln."
   },
   "tip_label": "ViBECHECK-TIPP",
   "tips": [
     "Stay sideways and in the know by tuning into twitch.tv/madvillainwill",
-    "Freunde sind hellviolette Pfeile auf der Minimap, Convoy-Mitglieder silbern, alle anderen dunkel.",
+    "Du bist der bernsteinfarbene Pfeil auf der Karte. Convoy und Freunde sind violett, alle anderen grau.",
     "Füg MADViLLNWiLL auf Xbox hinzu und fahr mit dem Club.",
     "Tandem-Regel Nummer eins: Folge der Linie des Leaders, nicht seinem Tempo.",
     "Stell das Annäherungsradar im HUD auf Rechts unten, dann wird es zum Kompass unten links im Navi.",

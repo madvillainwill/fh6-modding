@@ -129,12 +129,12 @@
     "VCCC-Speedo-Neon": "Neonowy prędkościomierz: czarna tarcza, różowy pierścień z poświatą, biała wskazówka. Nie trzęsie się.",
     "VCCC-StartScreenVideo-NowPlaying": "Wideo powitalne plus karta Now Playing w lewym górnym rogu: wykonawca i tytuł utworu z menu, sekundę po załadowaniu, aż do Kontynuuj.",
     "VCCC-MapIcons-Mono": "Przydymione ikony mapy: wszystkie ikony wydarzeń, salonów i znajdziek w skali szarości na obu mapach, żeby trasa i gracze się wyróżniali. Pasuje do ciemnoszarego odcienia ikon minimapy.",
-    "VCCC-Minimap-EstateTest": "Wycofane: poprawka zoomu w posiadłości jest już w zwykłej minimapie. Wróć do standardowej minimapy."
+    "VCCC-Minimap-EstateTest": "Wersja testowa: zwykła minimapa z kamerą w standardowej odległości, żeby posiadłości się nie powiększały. Sprawdź też rozmiar ikon w wolnej jeździe, potem wróć."
   },
   "tip_label": "PORADA ViBECHECK",
   "tips": [
     "Stay sideways and in the know by tuning into twitch.tv/madvillainwill",
-    "Znajomi to jasnofioletowe strzałki na minimapie, członkowie konwoju srebrne, reszta ciemne.",
+    "Ty jesteś bursztynową strzałką na mapie. Konwój i znajomi są fioletowi, reszta szara.",
     "Dodaj MADViLLNWiLL na Xboksie i jeździj z klubem.",
     "Pierwsza zasada tandemu: trzymaj linię lidera, nie jego prędkość.",
     "Ustaw radar zbliżeniowy na Prawy dół (HUD), a stanie się kompasem w lewym dolnym rogu nawigacji.",

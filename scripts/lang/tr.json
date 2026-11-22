@@ -129,12 +129,12 @@
     "VCCC-Speedo-Neon": "Neon gece göstergesi: siyah kadran, parlayan pembe halka, beyaz ibre. Titremez.",
     "VCCC-StartScreenVideo-NowPlaying": "Karşılama videosu ve sol üstte Now Playing kartı: menü şarkının sanatçısı ve adı, ekran yüklendikten bir saniye sonra gelir, Devam tuşuna kadar kalır.",
     "VCCC-MapIcons-Mono": "Dumanlı harita simgeleri: tüm etkinlik, bayi ve koleksiyon simgeleri iki haritada da gri tonlamalı, böylece rotan ve oyuncular öne çıkar. Mini haritanın koyu gri simge rengiyle uyumlu.",
-    "VCCC-Minimap-EstateTest": "Emekli: malikane yakınlaştırma düzeltmesi artık normal mini haritada. Standart mini haritaya geri dön."
+    "VCCC-Minimap-EstateTest": "Test sürümü: kamerası standart mesafeye alınmış normal mini harita; malikanelerde büyümesin diye. Serbest sürüşte simge boyutlarına da bak, sonra geri dön."
   },
   "tip_label": "ViBECHECK İPUCU",
   "tips": [
     "Stay sideways and in the know by tuning into twitch.tv/madvillainwill",
-    "Mini haritada arkadaşlar açık mor ok, konvoy üyeleri gümüş, diğerleri koyu renktir.",
+    "Haritadaki kehribar ok sensin. Konvoy ve arkadaşlar mor, diğer herkes gri.",
     "Xbox'ta MADViLLNWiLL'i ekle ve kulüple sür.",
     "Tandemin birinci kuralı: liderin hızını değil, çizgisini takip et.",
     "HUD ayarlarında yakınlık radarını Sağ alt yap, navinin sol altında pusula olur.",

@@ -129,12 +129,12 @@
     "VCCC-Speedo-Neon": "Tachimetro notte neon: quadrante nero, anello rosa acceso con bagliore, lancetta bianca. Non trema.",
     "VCCC-StartScreenVideo-NowPlaying": "Il video di benvenuto più una scheda Now Playing in alto a sinistra: artista e titolo della canzone del menu, un secondo dopo il caricamento, fino a Continua.",
     "VCCC-MapIcons-Mono": "Icone fumé: tutte le icone di eventi, concessionari e collezionabili in scala di grigi su entrambe le mappe, così il tuo percorso e i giocatori risaltano. Si abbina alla tinta grigio scuro delle icone della minimappa.",
-    "VCCC-Minimap-EstateTest": "Ritirato: la correzione dello zoom nella tenuta ora è nella minimappa normale. Torna alla minimappa standard."
+    "VCCC-Minimap-EstateTest": "Versione di prova: la minimappa normale con la telecamera alla distanza originale, così le tenute non si ingrandiscono. Controlla anche le icone in giro libero, poi torna indietro."
   },
   "tip_label": "CONSIGLIO ViBECHECK",
   "tips": [
     "Stay sideways and in the know by tuning into twitch.tv/madvillainwill",
-    "Gli amici sono frecce lilla sulla minimappa, il convoglio argento, gli altri scure.",
+    "Tu sei la freccia ambra sulla mappa. Convoglio e amici sono viola, tutti gli altri grigi.",
     "Aggiungi MADViLLNWiLL su Xbox e gira con il club.",
     "Regola numero uno del tandem: segui la linea del leader, non la sua velocità.",
     "Imposta il radar di prossimità su In basso a destra (HUD): diventa una bussola in basso a sinistra del navigatore.",
