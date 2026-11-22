@@ -44,7 +44,8 @@ BANNER_MIN_W = 380      # A_Double_NotificationPopup_MinWidth (NotificationPopup
 BANNER_SCALE = 0.6      # 0.5 was readable but small
 WARN_ROW = 35           # the themes' empty auto-drive warning row under the banner body
 RING_GAP = 7            # how close a long banner may get to the ring
-FPS_BOTTOM_INSET = 6     # low in the corner so it sits under the telemetry table's last row (E-BRAKE)
+FPS_LEFT = 44.5          # 24.4 (the map's visible left edge) + 20.1 (the telemetry table's label inset)
+FPS_BOTTOM_INSET = 3     # under the map, in the 19-unit gap below it
 EDGE = '<DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>'
 GLOW = '<DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#59C9A6FF"/>'   # soft light violet, low alpha
 
@@ -82,19 +83,20 @@ def banner(right, bottom, scale, max_w):
 
 
 def fps(left, bottom, w, h, cap):
-    return (f'''            <!-- vibeLiNK fps: the minimap's bottom-left corner under the compass ring, in a box the map's size and spot (tools\\make_convoy_toast.py) -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="{left:g},0,0,{bottom:g}" Width="{w:g}" Height="{h:g}" IsHitTestVisible="False">
-                <local:FZTextBlock
-                    Visibility="{{Binding VideoStats.Visible, Converter={{StaticResource A_FZBooleanToVisibilityConverter}}, FallbackValue=Collapsed}}"
-                    Text="{{Binding VideoStats.FPS}}"
-                    Style="{{StaticResource A_Style_Text_Dialogue}}"
-                    Margin="{CORNER:g},0,0,{FPS_BOTTOM_INSET:g}"
-                    VerticalAlignment="Bottom"
-                    HorizontalAlignment="Left"
-                    FontFamily="Horizon_A" CapHeight="{cap:g}" TrackingAdjust="0.08" Color="#E6FFFFFF">
-                    <local:FZTextBlock.Effect>{EDGE}</local:FZTextBlock.Effect>
-                </local:FZTextBlock>
-            </Grid>''')
+    # under the map, left edge in line with the telemetry table's labels (E-BRAKE): this layer has no HUD frame, so
+    # the map's visible left edge is 24.4 and the table's labels sit 20.1 further in; 3 up from the screen's bottom
+    return (f"""            <!-- vibeLiNK fps: under the minimap, lined up with the telemetry labels (tools\\make_convoy_toast.py) -->
+            <local:FZTextBlock
+                Visibility="{{Binding VideoStats.Visible, Converter={{StaticResource A_FZBooleanToVisibilityConverter}}, FallbackValue=Collapsed}}"
+                Text="{{Binding VideoStats.FPS}}"
+                Style="{{StaticResource A_Style_Text_Dialogue}}"
+                Margin="{FPS_LEFT:g},0,0,{FPS_BOTTOM_INSET:g}"
+                VerticalAlignment="Bottom"
+                HorizontalAlignment="Left"
+                IsHitTestVisible="False"
+                FontFamily="Horizon_A" CapHeight="{cap:g}" TrackingAdjust="0.08" Color="#E6FFFFFF">
+                <local:FZTextBlock.Effect>{EDGE}</local:FZTextBlock.Effect>
+            </local:FZTextBlock>""")
 
 
 def map_box(zf):

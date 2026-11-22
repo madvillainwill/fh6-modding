@@ -960,19 +960,18 @@
                                VerticalAlignment="Bottom"
                                Text="{Binding Subtitles.Subtitle}" />
 
-            <!-- vibeLiNK fps: the minimap's bottom-left corner under the compass ring, in a box the map's size and spot (tools\make_convoy_toast.py) -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7,0,0,19" Width="460" Height="660" IsHitTestVisible="False">
-                <local:FZTextBlock
-                    Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
-                    Text="{Binding VideoStats.FPS}"
-                    Style="{StaticResource A_Style_Text_Dialogue}"
-                    Margin="21,0,0,6"
-                    VerticalAlignment="Bottom"
-                    HorizontalAlignment="Left"
-                    FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.08" Color="#E6FFFFFF">
-                    <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
-                </local:FZTextBlock>
-            </Grid>
+            <!-- vibeLiNK fps: under the minimap, lined up with the telemetry labels (tools\make_convoy_toast.py) -->
+            <local:FZTextBlock
+                Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
+                Text="{Binding VideoStats.FPS}"
+                Style="{StaticResource A_Style_Text_Dialogue}"
+                Margin="44.5,0,0,3"
+                VerticalAlignment="Bottom"
+                HorizontalAlignment="Left"
+                IsHitTestVisible="False"
+                FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.08" Color="#E6FFFFFF">
+                <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
+            </local:FZTextBlock>
         </Grid>
         <DockPanel x:Name="FlightingWatermark" Opacity="0.2" Visibility="{Binding ShowWatermark, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
             <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_WatermarkBuildInfo}" DockPanel.Dock="Bottom" />

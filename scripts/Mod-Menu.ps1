@@ -712,6 +712,9 @@ $Screens = [ordered]@{ '3840x1600' = '-986.2,278.2'; '1080p' = '-477.1,278.2'; '
 # from the screen left, and its bottom, in HUD units (tools\make_convoy_toast.py). That page stretches like the HUD and the map
 # is anchored bottom-left, so every screen gets the same spot; kept per screen so a measured nudge can go in.
 $ToastPos = [ordered]@{ '3840x1600' = '446,19'; '1080p' = '446,19'; '1440p' = '446,19'; '4K' = '446,19' }
+# Car select stats card pushed out to the far left (tools\set_carselect_panel.py): X in page units per screen, so the
+# card sits 24.4 from the screen edge like the minimap (page box band at UI scale 66% + the card's own 76, minus 24.4).
+$CarSelectX = [ordered]@{ '3840x1600' = '-1055.2'; '1080p' = '-546.1'; '1440p' = '-546.1'; '4K' = '-546.1' }
 function Get-Screen {
     $f = Join-Path $cfg.BackupRoot 'screen.json'
     $s = ''
@@ -737,6 +740,16 @@ function Update-ScreenLayout($mod) {
     $t = [IO.File]::ReadAllText($f)
     $new = [regex]::Replace($t, $pat, ('${1}' + $val + '${2}'))
     if ($new -ne $t) { [IO.File]::WriteAllText($f, $new, (New-Object Text.UTF8Encoding $bom)) }
+    if ($mod.Group -eq 'VCCC-DarkMode') {
+        $cf = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_CarSelect.xaml'
+        if (Test-Path -LiteralPath $cf) {
+            $cb = [IO.File]::ReadAllBytes($cf)
+            $cbom = $cb.Length -ge 3 -and $cb[0] -eq 0xEF -and $cb[1] -eq 0xBB -and $cb[2] -eq 0xBF
+            $ct = [IO.File]::ReadAllText($cf)
+            $cn = [regex]::Replace($ct, '(<TranslateTransform X=")-?[\d.]+("/></Grid.RenderTransform> <!-- vibeLiNK carselect: shift -->)', ('${1}' + $CarSelectX[(Get-Screen)] + '${2}'))
+            if ($cn -ne $ct) { [IO.File]::WriteAllText($cf, $cn, (New-Object Text.UTF8Encoding $cbom)) }
+        }
+    }
 }
 # The menu logo (car select, tuning, Creative Hub, pause): its small line reads the loader's version and build, stamped
 # into the theme right before it goes in (tools\make_menu_logos.py writes the line; no Git = no build number).
