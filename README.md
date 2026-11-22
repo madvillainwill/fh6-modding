@@ -64,7 +64,7 @@ Want a different look? Same mods, same safety checks, pick one from **Looks** in
 - `Install-Retro.cmd` / `VML-Retro.exe`: a slow night cruise towards a neon city (one car drives into the lights, another comes out of them) with big checkboxes and dropdowns
 - `Install-Throwback.cmd` / `VML-Throwback.exe`: a window shaped like the word ViBECHECK; drag it by the letters
 
-Every window plays music (quiet; the big Disable music button on the loading screen or M turns it off for good). Drop your own mp3 at `scriptsml_music.mp3` and they all play that instead.
+Every window plays music (quiet; the big Disable music button on the loading screen or M turns it off for good). Drop your own mp3 at `scripts\vml_music.mp3` and they all play that instead.
 
 It finds the game by itself and shows the folder at the top. If it picks the wrong one, put your path in `GamePath` in `fh6.config.psd1`.
 

@@ -15,7 +15,7 @@ Everything here was counted by script over the whole stock set, not sampled.
 
 - A reference to `X.png` in XAML/XML resolves to archive entry `X.swatchbin` (verified for every live reference that resolved; 2,363 distinct live texture references).
 - "Live" means outside `<!-- -->`. The game's XAML is not strict XML (comments contain `--` and even nested `<!--`), so all counts below come from regex passes, not an XML parser.
-- Anything not directly read from a file is marked **(inferred)**.
+- Anything not directly read from a file is marked **(guess)**.
 
 ## Summary counts
 
@@ -45,17 +45,17 @@ Ranking weighs how visible the result is against how safe it is (pure XAML/textu
 | Rank | Item | Visible effect | Safety | Confidence |
 |---|---|---|---|---|
 | 1 | Menu motion-blur switch `A_Int32_EnableMotionBlur` (`UI.zip:Resources/Anthem/Global_KitParts.xaml:1022-1023`) | Turns off (value 0) the blur on tile buttons (`A_Style_OptInMotionBlur`, `:3478`) and on the sliding wrap-panel lists that switch it off via `MaxValue.Result = 0` (`Global_KitParts.xaml:1161-1168`, `:1233-1240`, `Shared_GridMenus.xaml:494`, `A_CharacterCustomisation.xaml:354`). Not "everywhere": 41 other live `{StaticResource A_MotionBlurEffect}` uses in 17 files (announcements, post-race, `HUDActivationControl.xaml:328`, live tiles via `A_Style_MotionBlur` at `Shared_TiledMenus.xaml:56`, `Shared_ClubNoticeboard.xaml:25` ...) ignore it. Carousel blur is already commented out in stock (`Shared_Carousel.xaml:940-944`) | Pure value edit, one file | High (for the covered menus) |
-| 2 | Golden-ratio photo-mode guide `A_Photomode_Overlay_GoldenRatio` (tex/Anthem.zip, 1920x1080, unreferenced) | New composition guide in photo mode, by pointing an existing guide (`Crop1`/`Crop2`/`Diagonals`, `UI.zip:Scenes/Anthem/A_PhotoMode.xaml:509-511`) at it. The guide shown is one of 8 visual states (`GuidelineState_Off/1by1/4by3/21by9/Crop1/Crop2/Diagonals/PropPrefab`, `:454-506`) driven by the `CurrentSettings.Guidelines` spinner (`:744`), so a 9th guide cannot be added from XAML (inferred) | Pure XAML; replaces one existing guide. 4K twin in tex/hires/Anthem.zip (3840x2160) | High |
+| 2 | Golden-ratio photo-mode guide `A_Photomode_Overlay_GoldenRatio` (tex/Anthem.zip, 1920x1080, unreferenced) | New composition guide in photo mode, by pointing an existing guide (`Crop1`/`Crop2`/`Diagonals`, `UI.zip:Scenes/Anthem/A_PhotoMode.xaml:509-511`) at it. The guide shown is one of 8 visual states (`GuidelineState_Off/1by1/4by3/21by9/Crop1/Crop2/Diagonals/PropPrefab`, `:454-506`) driven by the `CurrentSettings.Guidelines` spinner (`:744`), so a 9th guide cannot be added from XAML (guess) | Pure XAML; replaces one existing guide. 4K twin in tex/hires/Anthem.zip (3840x2160) | High |
 | 3 | Photo-mode guide strength `A_Float_GuidelineOpacity` = 0.6 (`A_PhotoMode.xaml:75`) | Darker/lighter crop bars and guide lines | Pure value | High |
 | 4 | Cloud-save warning icon on the Sync & Exit tile (`UI.zip:Scenes/Anthem/A_PauseMenu.xaml:334-335`) | Small offline-warning icon on the pause tile when the game flags it | Uncomment. The style `H_Style_CloudSaveWarningIcon` (`:311-323`) is defined live but used only by this commented element, and `SyncAndExitShowWarning` appears only inside that style (`:318`), so nothing live proves the page still provides the property (unverified). Texture `db/UI_Symbols.zip:CloudSaves_Offline_Warning` ships (also in `hires/data_bound/ui_symbols.zip`) | Medium (rarely seen) |
-| 5 | Bold-font theme switch `H_UseBoldFontsForHigherContrast` (`UI.zip:Resources/Anthem/Global_Theme_Default.xaml:6`, `False`) | Option-list text switches to `FontFamily="Horizon_A"` (only 2 triggers use it: `Shared_OptionsScreens.xaml:197, 662`) | Pure value. The key is also defined in the 4 other theme files (`Global_Theme_HighContrast.xaml:9` = True; Deuteranopia/Protanopia/Tritanopia `:11`/`:11`/`:11` = False); only Default is merged statically (`AnthemApp.xaml:17`), the others are presumably swapped in by code for those accessibility settings (inferred), so the edit only applies with the default theme | High (small effect) |
+| 5 | Bold-font theme switch `H_UseBoldFontsForHigherContrast` (`UI.zip:Resources/Anthem/Global_Theme_Default.xaml:6`, `False`) | Option-list text switches to `FontFamily="Horizon_A"` (only 2 triggers use it: `Shared_OptionsScreens.xaml:197, 662`) | Pure value. The key is also defined in the 4 other theme files (`Global_Theme_HighContrast.xaml:9` = True; Deuteranopia/Protanopia/Tritanopia `:11`/`:11`/`:11` = False); only Default is merged statically (`AnthemApp.xaml:17`), the others are presumably swapped in by code for those accessibility settings (guess), so the edit only applies with the default theme | High (small effect) |
 | 6 | Campaign-collection reward box (`UI.zip:Scenes/Anthem/A_CampaignCollectionCategories.xaml:167-214` + `:369-444`) | Reward icon + description box on each milestone row; uses 17 `db/CollectionCampaign.zip:UnlockIcons/*` textures that only these comments reference | Two blocks to uncomment; bindings `Rewards`, `MainReward.*` not used live in this file. The styles it needs (`H_Style_WristbandTick`, `H_Style_WristbandRewardsBox`, `H_MarkupConverter_WristbandReward`) are still defined live | Low |
-| 7 | HUD option "Speedometer" (`UI.zip:Scenes/Anthem/A_HUDOptions.xaml:27`, `:198`) | Extra spinner in HUD options; strings `InGame.IDS_HudOption_Speedometer` / `_Desc` still ship ("Adjust how the speedometer looks in the HUD.") | Uncomment; `Speedometer`/`SpeedometerOptions` are not bound anywhere live in a HUD-options context, so the spinner may be empty. The speedo itself still picks its template from `SpeedometerOption` on the scene context (`Controls/HUDSpeedometerControl.xaml:2602-2605`) through the enum `XAMLSpeedometerOptions` = Analog / Digital / ElectricAnalog / ElectricDigital (`:2558-2562`), so the setting exists code-side in some form (inferred) | Low-medium |
+| 7 | HUD option "Speedometer" (`UI.zip:Scenes/Anthem/A_HUDOptions.xaml:27`, `:198`) | Extra spinner in HUD options; strings `InGame.IDS_HudOption_Speedometer` / `_Desc` still ship ("Adjust how the speedometer looks in the HUD.") | Uncomment; `Speedometer`/`SpeedometerOptions` are not bound anywhere live in a HUD-options context, so the spinner may be empty. The speedo itself still picks its template from `SpeedometerOption` on the scene context (`Controls/HUDSpeedometerControl.xaml:2602-2605`) through the enum `XAMLSpeedometerOptions` = Analog / Digital / ElectricAnalog / ElectricDigital (`:2558-2562`), so the setting exists code-side in some form (guess) | Low-medium |
 | 8 | Car-select source flags (`UI.zip:Scenes/Anthem/A_CarSelect.xaml:1138-1152`) | Plain text list "Purchasable / Wheelspin / IsBarnFind / PerkCar / ThreadRewardCar / HouseRewardCar" for the highlighted car | Uncomment; 5 of 6 properties are bound nowhere else | Low-medium |
 | 9 | `devonly:` debug labels (4 elements, see [Dev-only namespace](#dev-only-namespace)) | Item IDs / challenge details printed on screen | Change prefix `devonly:` to `local:`; behaviour of the loader for this namespace unknown | Low |
 | 10 | Replay skip buttons (`UI.zip:Controls/DVRControls.xaml:432-456`) | Rewind / fast-forward / telemetry / movie buttons in the replay bar | `Visibility="Collapsed"` literals; their icons (`Icon_Rewind` etc.) are **not** in `db/Replay_Icons.zip` (6 entries), so `Tag` must be repointed | Low-medium |
 | 11 | Playground-games seasonal map art (`UI.zip:MapProfiles/MapIncludes/MapIncludeMainPlaygroundGames.xml:5,11,81,144`; `MapIncludeHudPlaygroundGames.xml:5,169,226`) | Arena background shield and "complete" border on seasonal playground-games map icons | Map XML only, but uncommenting is not enough: the blocks use `campaign_seasonal_event_offset`, `seasonal_campaign_event_background_pos` and `pos_trial_complete_border`, which are defined nowhere in the UI (live or commented); only `seasonal_offset_complete` exists (commented). The atlas positions would have to be found and defined first | Low |
-| 12 | Unused shipped art for our own designs (Infographics, XP bar medals, glows, sign icons, tile pictures; see [Textures](#textures)) | Any | Reference by path from our XAML | High that they load (inferred: same archive, same path scheme as live art) |
+| 12 | Unused shipped art for our own designs (Infographics, XP bar medals, glows, sign icons, tile pictures; see [Textures](#textures)) | Any | Reference by path from our XAML | High that they load (guess: same archive, same path scheme as live art) |
 
 Not worth it, with reason, is listed in [Dead ends](#dead-ends).
 
@@ -143,7 +143,7 @@ Columns: location, size, what it would do if uncommented, and a verdict.
 | `A_InitialDriveSeasonTransition.xaml:61`, `:86`, `:111`, `:136` | 21 each | Title text animations (text, fade, tracking, scale) for the season title states (`PART_Volcano` and others) | Intro sequence, leave |
 | `A_InitialDriveSeasonTransitionFMV.xaml:87`, `:112`, `:137`, `:162` | 21 each | Same title animations for Drive 1-4 | Intro sequence, leave |
 | `A_PauseMenu.xaml:334` | 2 | Cloud-save warning icon | Candidate (rank 4) |
-| `A_PauseMenu.xaml:510` | 24 | "Save and Sync" pause tile (`PART_Button_Campaign_SaveAndSync`); `SaveAndSyncCommand`/`Title`/`Description` bound nowhere else; the live `SyncAndExit` tile replaced it | Dead (inferred) |
+| `A_PauseMenu.xaml:510` | 24 | "Save and Sync" pause tile (`PART_Button_Campaign_SaveAndSync`); `SaveAndSyncCommand`/`Title`/`Description` bound nowhere else; the live `SyncAndExit` tile replaced it | Dead (guess) |
 | `A_PreRaceEncounter.xaml:121` | 8 | `PART_transition_out_back` storyboard | Leave |
 | `A_PreraceCutscene_TrackName.xaml:61` | 7 | Fire "startoffevent" from two sections | Leave |
 | `A_RuleTreeMenu.xaml:35`, `:101`, `:243`, `:332`, `:377`, `:427`, `:764` | 4+10+8+2+2+2+3 | EventLab rule editor: focus-on-hover, move sound, combo max height 612, selection visibility, "insert rule" side button | Leave |
@@ -189,7 +189,7 @@ The remaining 1,401 prose comments are section labels and notes. Notes that matt
 | `Controls/HUDMinorNotificationControl.xaml:380` | "Specialised control template for E3" |
 | `Resources/Anthem/Global_Colors.xaml:71` | colour palette sourced from a `PDLC_1` art folder |
 | `Scenes/Anthem/A_DestinationMenu.xaml:131` | tab bar is checked by an automated test against an enum |
-| `Scenes/Anthem/A_SkillTree.xaml:395` | `SkillPerks/EnableAnimationTesting` mode exists in code (inferred from the note) |
+| `Scenes/Anthem/A_SkillTree.xaml:395` | `SkillPerks/EnableAnimationTesting` mode exists in code (guessed from the note) |
 
 ## Default-hidden elements never shown by XAML
 
@@ -197,7 +197,7 @@ Of the 401 literal Collapsed/Hidden/Opacity-0 elements, 366 have an `x:Name` tha
 
 | Location | Element | Why hidden / what it is |
 |---|---|---|
-| `Controls/DVRControls.xaml:432, 441, 448, 452` | `PART_RewindBtn`, `PART_FastForwardBtn`, `PART_TelemetryBtn`, `PART_MovieBtn` (Collapsed) | Replay buttons not in this UI design; `PART_` = known to code (inferred); icons missing |
+| `Controls/DVRControls.xaml:432, 441, 448, 452` | `PART_RewindBtn`, `PART_FastForwardBtn`, `PART_TelemetryBtn`, `PART_MovieBtn` (Collapsed) | Replay buttons not in this UI design; `PART_` = known to code (guess); icons missing |
 | `Scenes/Anthem/A_PauseMenuInitialDrive.xaml:101-179` | Decorator with 61 empty `PART_` buttons/scopes | Code stubs; not visual |
 | `Scenes/Anthem/A_PreRaceCutsceneChampionshipInfo.xaml:1` | whole `Page` Hidden | Page shown by its style (styled=True) |
 | `Scenes/Anthem/A_PreRaceEncounter.xaml:168-222` | DockPanel Opacity 0, 17 children | Shown by `A_Style_Animations` |
@@ -217,7 +217,7 @@ Net: no complete, finished feature is hidden purely by a literal default visibil
 
 ## Debug, test and dev scenes
 
-None of these is reachable from the shipped menus through XAML alone (scenes are opened by game code by name; inferred).
+None of these is reachable from the shipped menus through XAML alone (scenes are opened by game code by name; my guess).
 
 | File (`UI.zip:`) | Lines | Class | What it is |
 |---|---|---|---|
@@ -244,7 +244,7 @@ None of these is reachable from the shipped menus through XAML alone (scenes are
 
 | File | Profile | Used by | Status |
 |---|---|---|---|
-| `MapProfileTest.xml` | `test` | `A_IconTestMap` shows the current profile (`:117`) (inferred user) | Debug: one `<Debug>` block (`:3-584`) holding 105 `<Element>` entries, tagged `area_line` (55) and `area_text` (52, labels such as "1 / 5.8K"), background `Data_Bound\Map_Hendrix\[season]\0.png` (not shipped; name of an older map), placeholder icon `DebugOnly\MapPlaceholder.png` (not shipped) |
+| `MapProfileTest.xml` | `test` | `A_IconTestMap` shows the current profile (`:117`) (guessed user) | Debug: one `<Debug>` block (`:3-584`) holding 105 `<Element>` entries, tagged `area_line` (55) and `area_text` (52, labels such as "1 / 5.8K"), background `Data_Bound\Map_Hendrix\[season]\0.png` (not shipped; name of an older map), placeholder icon `DebugOnly\MapPlaceholder.png` (not shipped) |
 | `MapProfileBrio.xml:58-68` | `brio` `<Debug>` | | Debug zone overlay `Data_Bound\Map_Debug\Brio\0.png` (not shipped; also named by `MapProfileEliminator.xml:64` and `MapProfileHideSeek.xml:49, 182, 243`) plus `DebugViewElements` (`:71-89`) drawing the cursor bounds |
 | `MapProfileBrioHud.xml:92` | `hud` | | `placeholder` group using the unshipped `DebugOnly\MapPlaceholder.png` (`:98`; same texture in `MapProfileEliminator.xml:169`, `MapProfileHideSeek.xml:139`, `MapProfileTest.xml:649`) |
 | `MapProfilePolyStats.xml` | `polystats` | `Global_KitParts.xaml` | Live: car stat polygon |
@@ -253,7 +253,7 @@ None of these is reachable from the shipped menus through XAML alone (scenes are
 
 ## Dev-only namespace
 
-Six scenes declare `xmlns:devonly="http://schemas.playground-games.com/xaml/devonly"` (`A_BatchRewardsPopup`, `A_BucketListBlueprintCarousel`, `A_CampaignBlueprintSelect`, `A_CampaignCollectionCategories`, `A_CampaignCollectionItemInfo`, `A_CampaignCollectionItems`), and all six carry `devonly:DevOnly="devonly"` on the root `Page` at line 7, right after the declaration. Since it appears on every declaring page, it reads as part of registering the prefix rather than marking a page dev-only (inferred). Only four `devonly:` elements exist, in four of the six files; `A_BatchRewardsPopup` and `A_CampaignCollectionItemInfo` declare the prefix without using it.
+Six scenes declare `xmlns:devonly="http://schemas.playground-games.com/xaml/devonly"` (`A_BatchRewardsPopup`, `A_BucketListBlueprintCarousel`, `A_CampaignBlueprintSelect`, `A_CampaignCollectionCategories`, `A_CampaignCollectionItemInfo`, `A_CampaignCollectionItems`), and all six carry `devonly:DevOnly="devonly"` on the root `Page` at line 7, right after the declaration. Since it appears on every declaring page, it reads as part of registering the prefix rather than marking a page dev-only (guess). Only four `devonly:` elements exist, in four of the six files; `A_BatchRewardsPopup` and `A_CampaignCollectionItemInfo` declare the prefix without using it.
 
 | Location | Element | Shows |
 |---|---|---|
@@ -291,7 +291,7 @@ From 3,277 distinct live binding paths (11,854 uses; a simpler `{Binding path` r
 | Key | Value | File:line | Effect of changing |
 |---|---|---|---|
 | `A_Int32_EnableMotionBlur` | 1 | `Global_KitParts.xaml:1022-1023` | 22 live references: tiles (`:3602`, `:4403-4516`), carousels (`Shared_Carousel.xaml:770-772, 911-912`), `H_VirtualizingWrapPanel_Default` (`:1040-1044`), `Shared_EventBlueprints.xaml:2274-2296`, `A_DestinationMenu.xaml:52`. `A_Style_OptInMotionBlur` (`:3478`) compares `MinValue.Result` to a literal `1` (`:3481`), so value 0 turns that blur off; the wrap-panel templates null their `MotionBlur` grid when `MaxValue.Result` is 0. Set to 0: no blur on menu tiles and wrap-panel lists; the 41 direct `A_MotionBlurEffect` uses elsewhere stay. |
-| `A_Int32_DisableMotionBlur` | 0 | `Global_KitParts.xaml:1020-1021` | Default B input; set to 1 together with the above to force blur always on (inferred) |
+| `A_Int32_DisableMotionBlur` | 0 | `Global_KitParts.xaml:1020-1021` | Default B input; set to 1 together with the above to force blur always on (guess) |
 | `H_UseBoldFontsForHigherContrast` | False (True in HighContrast) | `Global_Theme_Default.xaml:6` | Options-list text uses `Horizon_A`; per-theme key, see rank 5 |
 | `A_Float_GuidelineOpacity` | 0.6 | `A_PhotoMode.xaml:75` | Photo-mode guides and crop bars |
 | `PART_A_Double_MinimumSecondsToShowE3LoadingScreen` | 8 | `Loading.xaml` (E3 block) | E3 only |
@@ -317,7 +317,7 @@ From 3,277 distinct live binding paths (11,854 uses; a simpler `{Binding path` r
 
 Unreferenced is not the same as dead for preload lists: `A_Map.xaml:978-998` (10 region header images; comment: duplicates paths from game data "to preload them") and `HUDMiniLeaderboardControl.xaml:1595-1603` (8 rich-presence icons; comment: preloads, real choice in game data) are loaded on purpose.
 
-`Shared_FestivalPass.xaml` (18 keys) is merged by no XAML except the editor root `App.xaml:80`. Even so, `A_FestivalPassScene.xaml` uses keys that are defined only there (for example `A_BitmapImage_FPPill_CheckmarkIcon` at `:1534, 1706, 4254` and `A_MappingConverter_ProgressSliderValue_Markup` at `:6403, 6444, 6459`), so the game must load the file by some other route, probably from code with that scene (inferred). Only 2 of its keys, `A_Thickness_ScenePadding_Playlist` (`:9`) and `A_Style_Border_ScenePadding_Playlist` (`:11`), are referenced nowhere.
+`Shared_FestivalPass.xaml` (18 keys) is merged by no XAML except the editor root `App.xaml:80`. Even so, `A_FestivalPassScene.xaml` uses keys that are defined only there (for example `A_BitmapImage_FPPill_CheckmarkIcon` at `:1534, 1706, 4254` and `A_MappingConverter_ProgressSliderValue_Markup` at `:6403, 6444, 6459`), so the game must load the file by some other route, probably from code with that scene (guess). Only 2 of its keys, `A_Thickness_ScenePadding_Playlist` (`:9`) and `A_Style_Border_ScenePadding_Playlist` (`:11`), are referenced nowhere.
 
 ## Textures
 
@@ -328,7 +328,7 @@ Counts of `tex/Anthem.zip` paths (with their `hires` twins) that no XAML/XML nam
 | Folder | Unreferenced / total | Notes |
 |---|---|---|
 | `Icons/` | 696 / 900 (a recount with a plain full-path matcher, no folder-prefix credit, gives 706) | `TiledMenus` 287/302, `XPIcon` 89/90, `PauseMenu` 78/80, `RaceMode` 43/46, `Titles` 43/63, `ReturnToGame` 21/21, `Stories` 20/23, `Weather` 13/13, `VO` 9/9, `Seasons` 8/8 |
-| `CarRestrictions/` | 95 / 95 | buckets, classes, countries, decades, Horizon specials; generated by `A_DebugCarRestrictionsGenerator` or data (inferred) |
+| `CarRestrictions/` | 95 / 95 | buckets, classes, countries, decades, Horizon specials; generated by `A_DebugCarRestrictionsGenerator` or data (guess) |
 | `TileBackgrounds/` | 61 / 63 | Menu tile pictures, incl. `Rivals/*` and colour-blind variants |
 | `CharacterCustomisation/CharacterHeadshots/` | 35 / 35 | Named heads |
 | `Infographics/` | 30 / 30 | 275x275; 12 stat bases (BarnFinds, Championships, DangerSigns, DriftZones, Exhibitions, GameProgress, Perks, Promo, RewardBoards, Roads, SpeedTraps, SpeedZones), each with a `Rival` variant (format 20); only 6 have a `Mask` (Championships, DangerSigns, DriftZones, Roads, SpeedTraps, SpeedZones; format 19) |
@@ -358,7 +358,7 @@ Data-bound textures are chosen by game data (the game database `Content/media/st
 | `FestivalPass` | 700 / 811 |
 | `Event_Blueprint` | 563 / 688 |
 | `Anthem` (data-bound) | 434 / 486 |
-| `OptionsPreview` + `OptionsPreviews` | 476 / 476 (settings preview images, picked by code (inferred)) |
+| `OptionsPreview` + `OptionsPreviews` | 476 / 476 (settings preview images, picked by code (guess)) |
 | `Aftermarket_Logos` | 351 / 351 |
 | `Map_Brio_<Season>` | 4 x 85 / 85 (minimap tiles, named by map-profile patterns) |
 | `Series0`-`Series7` | 808 / 808 |
@@ -398,9 +398,9 @@ Directory-prefix references (paths built from a folder plus a name) also exist, 
 
 ## HUD statuses without a matching control
 
-`UI.zip:HUD/HUDPriorities.xml` lists 116 distinct status IDs (167 `<status>` elements in 32 `<priority>`, 7 `<bundle>` and 2 `<priority_group>` blocks); 44 distinct `HUDData.Type` values appear in XAML (3 of them, `HUDStatusEliminatorUpgradeChoiceBase`, `HUDStatusNetworkStatus`, `HUDStatusNotificationPopup`, are not in the priorities file). 75 IDs have no control of their own, and 73 never appear by full name in any live XAML (examples: all 13 `HUDStatusPopup*`, 16 of the 17 `HUDStatusNetwork*`, `HUDStatusDragRaceLights` `:132`, `HUDStatusAutoDriveInactivityWarning` `:48, :89`, `HUDStatusPressButtonStack` `:239`, `HUDStatusSeasonCountdown` / `_Activatable` `:71, :126-127`). Popups, network messages and notifications are most likely hosted generically by `NotificationPopupControl` and the minor/major notification controls, which are fed by code (inferred).
+`UI.zip:HUD/HUDPriorities.xml` lists 116 distinct status IDs (167 `<status>` elements in 32 `<priority>`, 7 `<bundle>` and 2 `<priority_group>` blocks); 44 distinct `HUDData.Type` values appear in XAML (3 of them, `HUDStatusEliminatorUpgradeChoiceBase`, `HUDStatusNetworkStatus`, `HUDStatusNotificationPopup`, are not in the priorities file). 75 IDs have no control of their own, and 73 never appear by full name in any live XAML (examples: all 13 `HUDStatusPopup*`, 16 of the 17 `HUDStatusNetwork*`, `HUDStatusDragRaceLights` `:132`, `HUDStatusAutoDriveInactivityWarning` `:48, :89`, `HUDStatusPressButtonStack` `:239`, `HUDStatusSeasonCountdown` / `_Activatable` `:71, :126-127`). Popups, network messages and notifications are most likely hosted generically by `NotificationPopupControl` and the minor/major notification controls, which are fed by code (guess).
 
-Typo in the stock file: `HUDStatusScheduledEventConfirmation` appears only under a misspelled tag `<statud id=.../>` (`:45`, `:84`), never under `<status>`, so it is not among the 116; a reader that matches the tag name would skip it (inferred).
+Typo in the stock file: `HUDStatusScheduledEventConfirmation` appears only under a misspelled tag `<statud id=.../>` (`:45`, `:84`), never under `<status>`, so it is not among the 116; a reader that matches the tag name would skip it (guess).
 
 ## Dead ends
 
@@ -445,7 +445,7 @@ Corrected:
 - "Others" row in the unshipped-texture table is 19, not 23 (the rows now add up to 187).
 - HUD statuses: 73 IDs never appear by full name in live XAML, not 5.
 - The `Shared_ClubNoticeboard.xaml:24` comment only adds a scroll binding; the blur is already live at `:25`.
-- `SystemResources.xaml` being editor-only is confirmed (`App.xaml:15` only), no longer inferred.
+- `SystemResources.xaml` being editor-only is confirmed (`App.xaml:15` only), no longer a guess.
 
 Added: `A_EffectGallery.xaml` test scene; the missing live `{Loc}` key; the `<statud>` typo in `HUDPriorities.xml`; the 8 photo-mode guide states and their spinner; the `SpeedometerOption` enum the speedo still uses; the theme-file caveat for the bold-font switch; `Tombola/` unreferenced art; `masks/map_crosshair` in `db/Horizon_Map.zip`; the `A_OptionsMenu.xaml:731-744` debug readout; the shipped `E3Objectives` texture; every map profile that names `Map_Debug/Brio` and `DebugOnly/MapPlaceholder`.
 

@@ -4,7 +4,7 @@ Reference notes for making visual and UI mods from a screenshot, without guessin
 scripts that read the stock files in full (not samples) and was then re-checked in a second pass; each ends with a
 "Fact-check notes" section that lists what was corrected. Paths in the docs are relative to the game's `Content`
 folder (`media/...`) or to the root of the stock UI archive `media/UI.zip` (`Controls/...`, `Scenes/...`,
-`MapProfiles/...`, `Resources/...`). "(inferred)" marks anything not proven by a stock file or an in-game test.
+`MapProfiles/...`, `Resources/...`). "(guess)" marks anything not proven by a stock file or an in-game test.
 
 Game state covered: UI archive dated 2026-11-03, exe dated 2026-11-05 (`packaging.md` 5.3, `cut-content-ui.md`
 fact-check). Rerun the generators after every game update (each doc has a "Regenerating" or "Method" section).
@@ -83,7 +83,7 @@ routed event and storyboard target path.
 
 **[global-knobs.md](global-knobs.md): shared resources and how far each one reaches.**
 Census of all 11,614 keyed resources, the lookup order (element tree beats application scope; local attributes beat
-style setters; last merged dictionary wins, inferred), the 64-dictionary merge order of `App.xaml`, reach per key
+style setters; last merged dictionary wins, my guess), the 64-dictionary merge order of `App.xaml`, reach per key
 (how many files one value moves), top colour, size, corner, timing, effect and material knobs, HUD-relevant keys,
 style reference counts, theme files, the `_Dynamic` override pattern, duplicates and dead keys, a colour value census,
 recurring magic numbers and value-only recipes. Data: [data/global-knobs-all.tsv](data/global-knobs-all.tsv) (every
@@ -224,7 +224,7 @@ same way stock triggers use them.
 | Map road colours | `MapIncludeHudRoads.xml` (minimap), `MapIncludeMainRoads.xml` (pause/world); one `discovered_road_color` feeds every paved class | `map-roads.md` 5.4 |
 | Route colours | `MapIncludeColorblindModeDefault.xml` (other colour-blind modes and the Eliminator / Hide & Seek sets use their own files) | `map-roads.md` 6, `map-icons.md` 2 |
 | Player and drivatar icons | `ColourPrimary` multiplies the atlas cell; a white cell takes any tint | `map-icons.md` 10.2 |
-| Colour-blind and high-contrast players | theme keys live in four more theme files that the game swaps in (inferred) | `global-knobs.md` "Themes" |
+| Colour-blind and high-contrast players | theme keys live in four more theme files that the game swaps in (guess) | `global-knobs.md` "Themes" |
 
 ### What cannot be done, and why
 
@@ -233,7 +233,7 @@ same way stock triggers use them.
 | Recolour the speedometer arc, ticks, needle or redline | drawn by `FZMaterialPresetAnalogGauge` / `AnalogNeedle` code presets with no colour property | `xaml-toolkit.md` 4.5, 13 |
 | Show data the code does not send (clock, car photo, tunnel flag, convoy order) | a control binds only its data object; `x:Class` code-behind is fixed | `xaml-toolkit.md` 1, 15; `map-icons.md` 5.1 |
 | Draw a line between two players on the map | line symbolizers need elements with their own points (roads, routes, regions) | `map-icons.md` 14 |
-| Open-world traffic on the minimap | one in-game test drew nothing (inferred: not sent as map elements) | `map-icons.md` 5.1 (`is_in_world_car`) |
+| Open-world traffic on the minimap | one in-game test drew nothing (guess: not sent as map elements) | `map-icons.md` 5.1 (`is_in_world_car`) |
 | A ninth photo-mode guide | guides are 8 visual states picked by a code-driven spinner; an existing one can be repointed | `cut-content-ui.md` rank 2 |
 | Video volume | no `Volume` property in any stock XAML; only `IsMuted` | `xaml-toolkit.md` 13 |
 | Text outlines with `OutlineEffect` | debug/test pages only, no shader in `Effects.zip`; use `DropShadowEffect` depth 0 or offset copies | `xaml-toolkit.md` 6, 13 |
@@ -248,14 +248,14 @@ Open (not yet decided by any file or test): whether a loose `HUD/HUDPriorities.x
 probed, and the exact meaning of a chained `TransformScale factor="1"` (`layout.md` 9, `cut-content-data.md` open
 questions, `map-roads.md` 14, `map-icons.md` 15).
 
-### Corrections these docs make to older project notes
+### Corrections these docs make to my older notes
 
 | Older note | What the files show | Source |
 |---|---|---|
 | "No opacity masks, so no centre-to-edge map fade" | the stock minimap uses a feathered `Minimap_OpacityMask`; stock assigns `OpacityMask` 23 times | `xaml-toolkit.md` 4.6, 13; `map-roads.md` 13.5 |
 | "Radar items expose only LocationX/Y; no maths in converters" | radar items also carry rotation, opacity and car type; `MathOperationConverter` and `MultiDataConversion` do arithmetic | `hud-controls.md` opportunities; `xaml-toolkit.md` 13 |
-| Negative margins cannot leave a page's 16:9 box | a fit of the telemetry measurement says they can when the UI scale applies to pages (inferred); `xaml-toolkit.md` 13 still records the in-game note. Settle with one screenshot | `layout.md` 3.3; `xaml-toolkit.md` 13 |
+| Negative margins cannot leave a page's 16:9 box | a fit of the telemetry measurement says they can when the UI scale applies to pages (guess); `xaml-toolkit.md` 13 still records the in-game note. Settle with one screenshot | `layout.md` 3.3; `xaml-toolkit.md` 13 |
 | "336-unit band each side" at 3840 x 1600 | true at UI scale 1.0; at 0.66 the bands are 1003.6 (sides) and 278.2 units (top/bottom) | `layout.md` 3.3, 4.2 |
 | 79 loose August XAML still in `media/ui` | an old hand install, "since gone" from `media/ui` | `packaging.md` 5.3 (line 340) |
-| Route line width 13 | probably 7 everywhere: the group that sets 7 has a misspelled restriction attribute (inferred) | `map-roads.md` 6 |
+| Route line width 13 | probably 7 everywhere: the group that sets 7 has a misspelled restriction attribute (guess) | `map-roads.md` 6 |
 | A TimeOfDay XML mod changes the sky | those XMLs were not opened in the capture | `cut-content-data.md` key finding 1 |

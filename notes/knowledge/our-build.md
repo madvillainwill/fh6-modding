@@ -11,7 +11,7 @@ mismatches). Line numbers are 1-based and refer to:
 - **A_Hud**: `mods/VCCC-DarkMode/mediapc/UI/Scenes/Anthem/A_Hud.xaml` (loose);
 - other files by their path.
 
-"(inferred)" marks anything not proven by a file or an in-game observation. Counts come from
+"(guess)" marks anything not proven by a file or an in-game observation. Counts come from
 `scripts/ourbuild_inventory.py` (section 9); nothing was sampled.
 
 ---
@@ -121,7 +121,7 @@ screen's scanlines are 110 one-unit `FZMaterial`s written out (L4831-4940).
 Root: `UserControl` L1-15, `HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7,0,0,19"` (stock
 `-4,0,0,-11`). A_Hud L115 sets no margin on the instance, so the root margin is the effective one.
 `PART_LayoutRoot` keeps the stock Vibration `RenderTransform` (ours L4522-4527: Rotate `Vibration.OffsetAngle`,
-Translate `Vibration.OffsetX/Y`), so the block still shakes with the game's vibration (inferred from the binding; the
+Translate `Vibration.OffsetX/Y`), so the block still shakes with the game's vibration (guessed from the binding; the
 speedometer's copy was removed by VCCC-Speedo, see 6.6).
 
 ### 2.1 Three inputs from A_Hud
@@ -137,7 +137,7 @@ The navi screen reacts to three attached values that the theme's A_Hud sets on t
 Styles read them with `RelativeSource AncestorType=local:HUDAnnaControl` (for example ours L214, L1013-1014). The zip's
 own `A_Hud.xaml` does not set them (it differs from stock only at L86), so without a theme installed: the idle screen
 and the trail never run (their triggers need A = True / False and A stays unset), and the boot sequence plays only on
-`FrameworkElement.Loaded` (inferred from the trigger conditions; not tested).
+`FrameworkElement.Loaded` (guessed from the trigger conditions; not tested).
 
 ---
 
@@ -164,9 +164,9 @@ UserControl                     L1     Left/Bottom, Margin 7,0,0,19
 
 Stock had the region text in inner row 0, the destination chip inside `Minimap`, the LINK/ANNA buttons in a
 `Decorator` below the inner grid (outer level), and the options list plus chat history inside `Messages` (column 1,
-right of the map). Ours keeps `Messages` (stock name, so code that looks it up still finds it, inferred) but moves its
+right of the map). Ours keeps `Messages` (stock name, so code that looks it up still finds it, my guess) but moves its
 children into the map column. `Messages` still takes 490 units of width to the right of the map; the block is
-left-anchored, so this does not move anything (inferred: an empty Grid draws nothing).
+left-anchored, so this does not move anything (guess: an empty Grid draws nothing).
 
 ### 3.2 Inside `Minimap` (L4584-4982, 460 x 660)
 
@@ -264,7 +264,7 @@ in the first 13.2 s after a boot.
 | `A_Double_MiniMap_MinDistance` / `MaxDistance` | 500 / 700 | 170 / 170 | fixed close zoom |
 | `A_Double_MiniMap_MinFOV` / `MaxFOV` | 55.0 / 55.0 | 55 / 55 | same value (text differs) |
 | `A_Double_MiniMap_MinElevation` / `MaxElevation` | 60.0 / 60.0 | 50 / 50 in this working copy (installer pick; committed 75) | camera tilt |
-| `A_Double_MiniMap_PositionInViewportY` | -0.3 | -0.5 | car further down the map (inferred from the name) |
+| `A_Double_MiniMap_PositionInViewportY` | -0.3 | -0.5 | car further down the map (guessed from the name) |
 | `A_Double_MiniMap_MaxiumProjectionSize` | 2400 | 242 | zoom-out cap = the standing view |
 
 Map outline (`A_Style_FZMaterial_MiniMapOutline`, L1968-1995) gains three triggers that colour the outline with
@@ -351,7 +351,7 @@ paths: `MapProfiles/<file>` for the two profiles, `MapProfiles/MapIncludes/<file
 
 | File | Lines changed (ours) | What |
 |---|---|---|
-| `MapProfiles/MapProfileBrioHud.xml` | 51-52, 105-106 | resource `vccc_tiles_visible_range` (all four distances 0; read as "always visible", inferred: the comment on L51 still describes an older speed-dependent range); two `tiles_fow` symbolizers inside `FogOfWar`: sort 0 level-3 art at alpha 0, sort 1 level-3 art tinted 140,140,148 at alpha 90 (working copy; 255 committed) |
+| `MapProfiles/MapProfileBrioHud.xml` | 51-52, 105-106 | resource `vccc_tiles_visible_range` (all four distances 0; read as "always visible", my guess: the comment on L51 still describes an older speed-dependent range); two `tiles_fow` symbolizers inside `FogOfWar`: sort 0 level-3 art at alpha 0, sort 1 level-3 art tinted 140,140,148 at alpha 90 (working copy; 255 committed) |
 | `MapProfiles/MapProfileBrioPause.xml` | 34 | pause-map tiles tinted 140,140,148 |
 | `MapIncludes/MapIncludeSharedResources.xml` | 27-29, 42, 745, 786-788, 802, 817-834 | `vccc_vehicle_size_2x2` / `vccc_mode_size_4x4` / `vccc_mode_size_2x2` in three groups (any profile 28/54/28 L27-29; `pause` 45/75/45 L786-788; `hud` 22/40/22 L818-820) plus `vccc_player_size_4x4` 40 (`hud`, L821); HUD icon sizes at 45 % (`all_sunrise_dynamic_size_2x2` 22 -> 9.9, `_4x4` 40 -> 18, `_4x8` and `_8x8` 80 -> 36, `milestone_icon_size_default` 65 -> 29.25); `static_icon_visible_range` 330/360 -> 50000/50030 (event icons off the minimap, L802); `color_convoy` 11,216,94 -> 138,43,226 (L42); `hud` added to the tile group restriction (L745) |
 | `MapIncludes/MapIncludeHudVehicles.xml` | 100, 262-320, 325-333, 427, 439-440, 468-530, 554-565, 671 | link-skill star alpha 0 (L100); size resource defaults to the `vccc_*` keys (L262-263); colour resources `vccc_col_pink` (201,166,255), `_silver` (163,170,179), `_grey` (120,125,132,230), `_white`, `_none` and the switching resources `vccc_friend_fill` (convoy non-friend silver, friend or convoy light purple), `vccc_friend_rim`, `vccc_other_fill` (grey unless friend/convoy), `vccc_other_rim` (L270-320); you (`vehicle_player_local_plain`): second scale step 0.18326, solid white (L325-333); drivatars (`vehicle_festival_ai_local`): x0.377778 (L439-440); `vehicle_player_remote_plain`: four arrow symbolizers sort 176-180 (others' rim 0.205284, others' fill 0.124667, friend rim 0.204531, friend fill 0.163625) using the `pos_local_player` sprite with `TransformIconOrientation` (L468-530), plus an extra `game_state` branch for any state that is not one of 9 special modes (estates, L554-565); showcase size key (L671) |
@@ -458,7 +458,7 @@ screen (`layout.md` 7.1 notes that the 16:9 value 403,2058 lands below the scree
 
 | Mod | Files | Note |
 |---|---|---|
-| `VCCC-Speedo` (+ `-Neon`, `-Minimal`) | `Controls/HUDSpeedometerControl.xaml` (+145 -183 lines vs stock) | own dial on the stock 288 x 288 analog frame (glass disc `#8C000000`, ring, L1818-1820); the root Vibration transform removed (project notes) |
+| `VCCC-Speedo` (+ `-Neon`, `-Minimal`) | `Controls/HUDSpeedometerControl.xaml` (+145 -183 lines vs stock) | own dial on the stock 288 x 288 analog frame (glass disc `#8C000000`, ring, L1818-1820); the root Vibration transform removed (my notes) |
 | `VCCC-SkillHUD` | `HUDSkillControl.xaml` (+423 -35), `HUDSkillTokenControl.xaml` (root Margin 0,37 -> 0,43, Left), `HUDSkillSongControl.xaml` (root Margin 0,-6 -> 0, Left) | left-aligned score block for the top-left column |
 | `VCCC-NameTags` (+ `-Box`, `-Silver`) | `Scenes/Anthem/AR_OpponentLabel.xaml` (+67 -20) | name tags over cars; not part of the HUD page |
 
@@ -507,11 +507,11 @@ These follow from the positions above; none was checked in game.
 
 - The region strip (y 991.4-1049.4) reaches 10 units into the LINK row's second button (y 1039.4-1062.4) where both
   span x 225-461; they overlap only when the strip shows (`IsEnteredNewRegion`) while the second button is visible
-  (inferred).
+  (guess).
 - The distance chip and the option list share their top edge (map-local 107); both can be up at once when a route is
-  set and the LINK menu is open (inferred).
+  set and the LINK menu is open (guess).
 - The radio card's bottom (y 997.4) is 40 units below the map top (957.4), so a radio card that shows would cover the
-  top of the chip column (inferred; the card's height is not computed here).
+  top of the chip column (guess; the card's height is not computed here).
 - Without a theme's A_Hud the BindingProxy values are unset (2.1), so the idle screen and trail never run.
 - `HUDProximityBlindspotControl.xaml` is missing from the retired Mono theme, and its `A_Hud.xaml` predates the
   compass dock (no `VCCC_Converter_RadarPosition_to_Margin`).
@@ -543,7 +543,7 @@ installer bake or theme rebuild; line numbers in this page move with every edit.
 4. Whether the radar code offset's Y component (-10 per unit of scale, `tools/make_radar.py`) holds; the ring
    agreement in section 7 depends on it.
 5. Whether the empty `Messages` column (490 units) or the unused `AnnaButton` width affects hit testing or the
-   ANNA menu's own placement (code reads `Messages` by name, inferred).
+   ANNA menu's own placement (code reads `Messages` by name, my guess).
 
 ---
 
@@ -553,14 +553,14 @@ installer bake or theme rebuild; line numbers in this page move with every edit.
 - Key counts re-derived twice: once by ElementTree serialisation (113 added / 41 changed / 0 removed) and once by
   `scripts/ourbuild_inventory.py` (element, attribute and text comparison): same 113 / 41. The two
   `A_Double_MiniMap_*FOV` keys count as changed only because their text is `55` instead of `55.0`.
-- Idle-screen schedule: the first draft of the script halved the keyframe list and reported a 564 s period; corrected
+- Idle-screen schedule: the first version of the script halved the keyframe list and reported a 564 s period; corrected
   to the full list, which gives 1,171 s and the same 16 start times as `VCCC_Style_SigOffline`.
 - The working copy differs from the last commit in `HUDAnnaControl.xaml` L2953-2954 (elevation 75 -> 50) and
   `MapProfileBrioHud.xml` L106 (tile alpha 255 -> 90); both are the installer's angle pick, not committed design.
 - Theme A_Hud equality checked byte for byte: the 8 retired themes' copies are identical to each other and to
   `git show HEAD:mods/VCCC-DarkMode/mediapc/UI/Scenes/Anthem/A_Hud.xaml`.
 
-### Second pass (skeptical re-check, 2026-11-21)
+### Second pass (re-check)
 
 About 70 claims were re-derived straight from the files with separate scripts and greps (not with
 `scripts/ourbuild_inventory.py`, which was only rerun to compare its output). Confirmed unchanged: the stock extract
@@ -594,7 +594,7 @@ Corrected in this pass:
   41 only adds up with 10.
 - Section 5 table paths are `MapProfiles/MapIncludes/...`; the note that `map-roads.md` 12 misses
   `MapIncludeHideSeek.xml` is out of date (it now lists all 10).
-- `vccc_tiles_visible_range` = always visible is marked inferred.
+- `vccc_tiles_visible_range` = always visible is marked as a guess.
 - 6.1 line counts are difflib numbers; GNU diff differs for three files (listed there).
 - 6.4 leaderboard: added the stock row height (36), the item margin's stock value and the leader-star tint.
 - 6.5: recorded that `tools/make_convoy_toast.py`'s docstring uses a different unit model for the notification page

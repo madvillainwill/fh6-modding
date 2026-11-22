@@ -46,23 +46,23 @@ Source checked: the 455 entries of `<game>/Content/media/UI.zip` (386 `.xaml`, 6
 | Distinct final ARGB colours in `Global_Colors.xaml` + `Global_Theme_Default.xaml` | 315 | `report.py` |
 | Stock files that are not strict XML (ElementTree fails) | 23 = 22 `.xaml` + 1 `.xml` | `scripts/strict_parse.py` (it scans `.xaml` and `.xml`); the census uses a tolerant tokenizer |
 
-The 22 non-strict XAML files (duplicate attributes, mismatched tags, an unbound prefix, a missing space) are 2 controls (`Controls/HUDMiniLeaderboardControl.xaml` line 1576, `Controls/HUDRewardRevealsControl.xaml` line 100), 4 resource dictionaries (`Resources/Anthem/Shared_Map.xaml` duplicate attribute line 614, `Shared_BucketListBlueprints.xaml` line 266, `Resources_Tombola.xaml` line 528, `Resources_SuperTombola.xaml` line 523) and 16 scenes. The 23rd file is `MapProfiles/MapIncludes/MapIncludeDebugBackgroundTileLayout.xml` (invalid token, line 4). A strict XML tool will refuse to read these; the game loads them (inferred for the debug map include).
+The 22 non-strict XAML files (duplicate attributes, mismatched tags, an unbound prefix, a missing space) are 2 controls (`Controls/HUDMiniLeaderboardControl.xaml` line 1576, `Controls/HUDRewardRevealsControl.xaml` line 100), 4 resource dictionaries (`Resources/Anthem/Shared_Map.xaml` duplicate attribute line 614, `Shared_BucketListBlueprints.xaml` line 266, `Resources_Tombola.xaml` line 528, `Resources_SuperTombola.xaml` line 523) and 16 scenes. The 23rd file is `MapProfiles/MapIncludes/MapIncludeDebugBackgroundTileLayout.xml` (invalid token, line 4). A strict XML tool will refuse to read these; the game loads them (guessed for the debug map include).
 
 ## How a key is found (lookup order)
 
 What the files show, in order of strength of evidence:
 
-1. **The runtime is WPF-shaped but not WPF.** The stock XAML uses markup extensions that do not exist in WPF: `{Roundtangle ...}` (145 uses with arguments, plus 11 bare `{Roundtangle}`), `{GlassRoundtangle ...}` (22), `{RoundtangleStroke ...}` (20), `{Convert ...}` (132), `{MathOperationConverter ...}` (114), `{NoCase ...}` (279), `{HUDDataBinding ...}` (106), `{DynamicDataBinding ...}` (69), `{Type ...}` without `x:` (638), `{Null}` (110), `{Loc ...}` / `{local:Loc ...}` (741 + 1,708 = 2,449), plus types such as `ColorAlias` (208 definitions), `CornerRadiusAlias`, `OffsetKeyTime` (238) and `Margin` as a resource (counts: `grep -o '{Name '` over all 386 files). Rules below that come from WPF semantics are therefore marked (inferred) unless the files prove them.
-2. **Application scope = App.xaml's merged list.** `App.xaml` (lines 12-82) merges 64 dictionaries; see [Dictionary load order](#dictionary-load-order). `AnthemApp.xaml` carries the same list minus `SystemResources.xaml` and minus `Shared_FestivalPass.xaml` (diff of the two `Source=` lists). Which of the two the game uses is not visible in the files; `App.xaml` is the one that includes `SystemResources.xaml`, which holds the implicit `{x:Type UserControl}` / `ContentControl` / `ItemsControl` templates (`SystemResources.xaml` lines 6-30) (inferred: App.xaml is the runtime one). `EditorApp.xaml` and `UIEditorSandboxApp.xaml` are tool apps (no merged dictionaries).
+1. **The runtime is WPF-shaped but not WPF.** The stock XAML uses markup extensions that do not exist in WPF: `{Roundtangle ...}` (145 uses with arguments, plus 11 bare `{Roundtangle}`), `{GlassRoundtangle ...}` (22), `{RoundtangleStroke ...}` (20), `{Convert ...}` (132), `{MathOperationConverter ...}` (114), `{NoCase ...}` (279), `{HUDDataBinding ...}` (106), `{DynamicDataBinding ...}` (69), `{Type ...}` without `x:` (638), `{Null}` (110), `{Loc ...}` / `{local:Loc ...}` (741 + 1,708 = 2,449), plus types such as `ColorAlias` (208 definitions), `CornerRadiusAlias`, `OffsetKeyTime` (238) and `Margin` as a resource (counts: `grep -o '{Name '` over all 386 files). Rules below that come from WPF semantics are therefore marked (guess) unless the files prove them.
+2. **Application scope = App.xaml's merged list.** `App.xaml` (lines 12-82) merges 64 dictionaries; see [Dictionary load order](#dictionary-load-order). `AnthemApp.xaml` carries the same list minus `SystemResources.xaml` and minus `Shared_FestivalPass.xaml` (diff of the two `Source=` lists). Which of the two the game uses is not visible in the files; `App.xaml` is the one that includes `SystemResources.xaml`, which holds the implicit `{x:Type UserControl}` / `ContentControl` / `ItemsControl` templates (`SystemResources.xaml` lines 6-30) (guess: App.xaml is the runtime one). `EditorApp.xaml` and `UIEditorSandboxApp.xaml` are tool apps (no merged dictionaries).
 3. **Element-tree lookup beats application scope.** The stock files rely on this on purpose:
    - `Resources/Anthem/Shared_AuctionHouse.xaml:163` (a setter in a global style) reads `{DynamicResource A_TextAlignment_BidBox_Title}`, a key that no global dictionary defines; `Scenes/Anthem/A_AuctionListings.xaml:125,134,160,167` define it as `Right` and `Scenes/Anthem/A_ViewAuction.xaml:19,26` as `Left`. The same global style lays out differently per screen.
    - `Resources/Anthem/Global_Controls.xaml:2312,2316` reads `{DynamicResource A_ControlTemplate_AutoscrollTemplate_Dynamic}`, defined only at `Scenes/Anthem/A_MessageBox.xaml:408`.
    - 61 keys contain `Dynamic` in their name and have 153 definitions between them, mostly in `Style.Resources`, `ControlTemplate.Resources` and `Page.Resources` (table in [the `_Dynamic` section](#dynamicresource-keys-and-the-_dynamic-override-pattern)). 214 of the 216 `DynamicResource` references sit inside keyed resources (an independent tag-span recount finds 213; exact figure unverified), i.e. they are written to be answered by whatever tree the style lands in.
    - Our own build: `mods/VCCC-DarkMode/mediapc/UI/Controls/HUDMiniLeaderboardControl.xaml:16` redefines `A_Double_HUDMiniLeaderboard_RowHeight` (global value 36 at `Shared_Hud.xaml:11`) as 30 in `UserControl.Resources`, and the control's own 25 `{StaticResource}` uses (stock lines 44, 173, 229, 248, 499-500, ... 1668) pick it up (the rows looked shorter in game; not tested in isolation).
 4. **A local attribute value beats a style setter.** `Scenes/Anthem/A_Hud.xaml:76-81`: `PART_LayoutRoot` uses `A_Style_FrameworkElement_LayoutRoot_HUD` (based on `A_Style_FrameworkElement_LayoutRoot`, which sets `Width`/`Height` to 1920/1080, `Global_Sizes.xaml:60-65`) but sets `Width="Auto" Height="Auto"` and `Stretch` alignment locally. In game, on a 21:9 screen, the HUD spans the full width while menus and the telemetry page stay in a centred 16:9 box (observed 2026-11-19), so the local attributes win.
-5. **Last merged dictionary wins for application-level duplicates** (inferred, WPF rule; no in-game test). 10 keys are defined twice among the merged dictionaries; 5 of the pairs are in different files (e.g. `A_MappingConverter_Instruction` in `Shared_Hud.xaml:159` and `Shared_RaceStandings.xaml:50`, merged at positions 32 and 36). See [Duplicates](#duplicates-misses-and-dead-keys).
+5. **Last merged dictionary wins for application-level duplicates** (guess, WPF rule; no in-game test). 10 keys are defined twice among the merged dictionaries; 5 of the pairs are in different files (e.g. `A_MappingConverter_Instruction` in `Shared_Hud.xaml:159` and `Shared_RaceStandings.xaml:50`, merged at positions 32 and 36). See [Duplicates](#duplicates-misses-and-dead-keys).
 6. **Duplicate keys inside one dictionary do not stop the game.** `Shared_Carousel.xaml:109-110` defines `A_Opacity_Dynamic_CarouselTile` twice in a row; `Shared_EventBlueprints.xaml` defines `A_FZRun_BOLD` (36, 758), `A_MappingConverter_BoldText` (40, 762) and `A_Style_FZTextBlock_RaceInfo_HeaderText` (666, 2982) twice; `Shared_RewardPreview.xaml` defines `A_AutoScrollSettings_RewardPreviewTitle` twice (18, 612). All three files are merged at startup by `App.xaml`. Strict WPF throws on this. Which copy wins is not determined by the files.
-7. **StaticResource misses are not fatal at dictionary load.** 9 keys are referenced but defined nowhere in the 386 files (list in [Duplicates, misses and dead keys](#duplicates-misses-and-dead-keys)): 7 through `StaticResource`, 2 through `DynamicResource` (`Shared_ForzaEvents.xaml:716`, `Shared_PostRaceCutscenes.xaml:1855`; a missing dynamic key just leaves the property unset). Two of the `StaticResource` misses sit in a globally merged dictionary (`Shared_Map.xaml:1810,1817`, inside a map-pin template) that loads at startup, so the runtime resolves at least these lazily (when the template is used) or tolerates the miss (inferred). Do not rely on this for our own keys: `tools/check_resources.py` treats a miss as a crash risk.
+7. **StaticResource misses are not fatal at dictionary load.** 9 keys are referenced but defined nowhere in the 386 files (list in [Duplicates, misses and dead keys](#duplicates-misses-and-dead-keys)): 7 through `StaticResource`, 2 through `DynamicResource` (`Shared_ForzaEvents.xaml:716`, `Shared_PostRaceCutscenes.xaml:1855`; a missing dynamic key just leaves the property unset). Two of the `StaticResource` misses sit in a globally merged dictionary (`Shared_Map.xaml:1810,1817`, inside a map-pin template) that loads at startup, so the runtime resolves at least these lazily (when the template is used) or tolerates the miss (guess). Do not rely on this for our own keys: `tools/check_resources.py` treats a miss as a crash risk.
 
 ### What this means for a loose override
 
@@ -72,9 +72,9 @@ The game reads loose files from `mediapc\UI\...` instead of the same entry in `U
 |---|---|---|
 | A global key's value everywhere | Ship the defining dictionary (e.g. `Resources/Anthem/Global_Colors.xaml`) with the value changed in place | Same key, same dictionary, same merge position; nothing else to reason about. This is what DarkMode/Silver/Neon do (`mods/VCCC-DarkMode/mediapc/UI/Resources/Anthem/`, 22 resource dictionaries). |
 | A global key's value on one screen or control | Add the key to that file's root `*.Resources` | Element-tree lookup wins (point 3). Leaves every other screen stock. |
-| A global key without shipping its big dictionary | Redefine it in a later-merged dictionary you already ship (e.g. `Shared_Hud.xaml`, merge position 32, or `Shared_HorizonPlay.xaml`, position 64, which is 1 key long) | Last merged wins (point 5, inferred). Untested: try one value first. |
+| A global key without shipping its big dictionary | Redefine it in a later-merged dictionary you already ship (e.g. `Shared_Hud.xaml`, merge position 32, or `Shared_HorizonPlay.xaml`, position 64, which is 1 key long) | Last merged wins (point 5, my guess). Untested: try one value first. |
 | Something a style sets | Set it as a local attribute on the element | Point 4. |
-| A key in `Global_Theme_Default.xaml` | Change it there, and expect it to be ignored when the player picks a colour-blind or high-contrast mode | The 4 alternative theme files carry the same keys (430; Tritanopia 427, see [Themes](#themes)); the game presumably swaps the theme dictionary (inferred). |
+| A key in `Global_Theme_Default.xaml` | Change it there, and expect it to be ignored when the player picks a colour-blind or high-contrast mode | The 4 alternative theme files carry the same keys (430; Tritanopia 427, see [Themes](#themes)); the game presumably swaps the theme dictionary (guess). |
 
 ## Dictionary load order
 
@@ -157,7 +157,7 @@ Not merged by `App.xaml`: `Global_Theme_Deuteranopia/HighContrast/Protanopia/Tri
 - **Reach files**: distinct files among reach sites. This is the best single "how much of the UI moves" number.
 - **HUD files**: reach files that belong to the HUD set: `Controls/*.xaml` except `TestControl`, `DVRControls` (replay) and `ControllerButtonControl`; `Scenes/Anthem/A_Hud.xaml`, `A_NotificationLayer.xaml`, `A_Telemetry.xaml`, the 8 `AR_*.xaml` in-world scenes; `Resources/Anthem/Shared_Hud.xaml` and `Shared_CarLabel.xaml` (56 files).
 - Line numbers in the tables are the line where the element's start tag begins (for multi-line tags the `x:Key` is on a following line).
-- Caveats: counts are XAML sites, not on-screen instances (a style used once in a list template draws many times). Reach through a style says the style is applied, not that the value is visible: for example `A_Double_FontSize_Minimum` reaches 259 files through the text styles, but most text sets `CapHeight` (530 numeric `CapHeight` attributes), which presumably overrides font size (inferred). Values set by game code or by literals in the XAML are not reached by any key.
+- Caveats: counts are XAML sites, not on-screen instances (a style used once in a list template draws many times). Reach through a style says the style is applied, not that the value is visible: for example `A_Double_FontSize_Minimum` reaches 259 files through the text styles, but most text sets `CapHeight` (530 numeric `CapHeight` attributes), which presumably overrides font size (guess). Values set by game code or by literals in the XAML are not reached by any key.
 
 ## Top knobs overall
 
@@ -1354,25 +1354,25 @@ local redefinitions of global keys (themes excluded): 173 sites, 101 keys, 87 fi
 | Key | Defined at | Value | Status |
 |---|---|---|---|
 | `H_Style_TemplatedElement_Basket` | Global_KitParts.xaml:1694 | TargetType=Control | shadowed |
-| `H_Style_TemplatedElement_Basket` | Shared_GarageMenus.xaml:630 | TargetType=Control | wins (inferred) |
+| `H_Style_TemplatedElement_Basket` | Shared_GarageMenus.xaml:630 | TargetType=Control | wins (guess) |
 | `A_Preset_CornerRadius_Divider` | Global_KitParts.xaml:2082 | 2,2,2,2 | shadowed |
-| `A_Preset_CornerRadius_Divider` | Shared_LiveTile.xaml:101 | 2,2,2,2 | wins (inferred) |
+| `A_Preset_CornerRadius_Divider` | Shared_LiveTile.xaml:101 | 2,2,2,2 | wins (guess) |
 | `A_Converter_MediaTrackToVisibility` | Shared_EventBlueprints.xaml:619 |  | shadowed |
-| `A_Converter_MediaTrackToVisibility` | Shared_BucketListBlueprints.xaml:18 |  | wins (inferred) |
+| `A_Converter_MediaTrackToVisibility` | Shared_BucketListBlueprints.xaml:18 |  | wins (guess) |
 | `A_Opacity_Dynamic_CarouselTile` | Shared_Carousel.xaml:109 | 0.3 | shadowed |
-| `A_Opacity_Dynamic_CarouselTile` | Shared_Carousel.xaml:110 | 0.3 | wins (inferred) |
+| `A_Opacity_Dynamic_CarouselTile` | Shared_Carousel.xaml:110 | 0.3 | wins (guess) |
 | `A_FZRun_BOLD` | Shared_EventBlueprints.xaml:36 | TargetType=local:FZRun | shadowed |
-| `A_FZRun_BOLD` | Shared_EventBlueprints.xaml:758 | TargetType=local:FZRun | wins (inferred) |
+| `A_FZRun_BOLD` | Shared_EventBlueprints.xaml:758 | TargetType=local:FZRun | wins (guess) |
 | `A_MappingConverter_BoldText` | Shared_EventBlueprints.xaml:40 |  | shadowed |
-| `A_MappingConverter_BoldText` | Shared_EventBlueprints.xaml:762 |  | wins (inferred) |
+| `A_MappingConverter_BoldText` | Shared_EventBlueprints.xaml:762 |  | wins (guess) |
 | `A_Style_FZTextBlock_RaceInfo_HeaderText` | Shared_EventBlueprints.xaml:666 | TargetType=local:FZTextBlock BasedOn={SR A_Style_FZTextBlock_FlyerHor… | shadowed |
-| `A_Style_FZTextBlock_RaceInfo_HeaderText` | Shared_EventBlueprints.xaml:2982 | TargetType=local:FZTextBlock BasedOn={SR A_Style_FZTextBlock_HorizonA} | wins (inferred) |
+| `A_Style_FZTextBlock_RaceInfo_HeaderText` | Shared_EventBlueprints.xaml:2982 | TargetType=local:FZTextBlock BasedOn={SR A_Style_FZTextBlock_HorizonA} | wins (guess) |
 | `A_Style_FZRun_CR_ICON` | Shared_Map.xaml:430 | TargetType={x:Type Control} BasedOn={SR H_Style_Control_CreditsIcon} | shadowed |
-| `A_Style_FZRun_CR_ICON` | Shared_EventBlueprints.xaml:792 | TargetType=Control | wins (inferred) |
+| `A_Style_FZRun_CR_ICON` | Shared_EventBlueprints.xaml:792 | TargetType=Control | wins (guess) |
 | `A_MappingConverter_Instruction` | Shared_Hud.xaml:159 |  | shadowed |
-| `A_MappingConverter_Instruction` | Shared_RaceStandings.xaml:50 |  | wins (inferred) |
+| `A_MappingConverter_Instruction` | Shared_RaceStandings.xaml:50 |  | wins (guess) |
 | `A_AutoScrollSettings_RewardPreviewTitle` | Shared_RewardPreview.xaml:18 | InitialPause=0:0:2.0 ScrollOrientation=Vertical Speed=20 ScrollSepara… | shadowed |
-| `A_AutoScrollSettings_RewardPreviewTitle` | Shared_RewardPreview.xaml:612 | InitialPause=0:0:2.0 ScrollSeparation=40 ScrollOrientation=Horizontal | wins (inferred) |
+| `A_AutoScrollSettings_RewardPreviewTitle` | Shared_RewardPreview.xaml:612 | InitialPause=0:0:2.0 ScrollSeparation=40 ScrollOrientation=Horizontal | wins (guess) |
 
 ### References with no definition in reach
 
@@ -1413,7 +1413,7 @@ Keys a reference cannot reach through its own file or the merged dictionaries. M
 
 ### Global keys nobody references in XAML
 
-499 global key definitions have zero XAML references (10 of them are the shadowed copies of duplicated keys, so 489 live keys). Some are probably read by game code (`PART_` keys are code-facing by naming convention (inferred)). Treat these as "editing does nothing visible, probably".
+499 global key definitions have zero XAML references (10 of them are the shadowed copies of duplicated keys, so 489 live keys). Some are probably read by game code (`PART_` keys are code-facing by naming convention (guess)). Treat these as "editing does nothing visible, probably".
 
 | Type | Global keys with 0 XAML references |
 |---|---|
@@ -1638,7 +1638,7 @@ Root elements: 229 `Page` scenes and 42 `UserControl` controls set no `Width`/`H
 
 ### Naming prefixes
 
-`A_` = Anthem (this game's UI set), `H_` = shared/Horizon-wide helpers, `PART_` = keys that code or templates look up by name (inferred from WPF's `PART_` convention and from `PART_UIResolutionScaler`, `PART_UISceneContext`, `PART_LayoutRoot`). The second token is the type.
+`A_` = Anthem (this game's UI set), `H_` = shared/Horizon-wide helpers, `PART_` = keys that code or templates look up by name (guessed from WPF's `PART_` convention and from `PART_UIResolutionScaler`, `PART_UISceneContext`, `PART_LayoutRoot`). The second token is the type.
 
 | Prefix | Global keys |
 |---|---|
@@ -1740,7 +1740,7 @@ Gaps filled: `HUDMajorNotificationControl.xaml:154` redefines `A_DropShadowEffec
 |---|---|
 | One shared HUD drop shadow (`Global_Theme_Default.xaml:7-13`) | Numbers hold (54 refs / 30 files, 35 HUD files). Add: the skill HUD (`A_DropShadowEffect_SkillsHud`, literal colour) and the major notification (local copy, depth 3) do not follow a depth/blur change. `Global_Theme_Default.xaml` is already shipped by every DarkMode theme, so the edit goes into each theme's copy. |
 | Dark glass from the high-contrast backings (`A_Visibility_ShowForHighContrastOnly`) | Counts hold (10 refs, 10 files, 5 HUD; `A_Color_HUDAnna_CommandGlassPanel` `#00000000` at `Global_Theme_Default.xaml:405`, `#CC2E2E2E` in HighContrast line 284). But our `VCCC-Minimap` ships its own `Controls/HUDAnnaControl.xaml` (in `mediapc/UI.zip`), which no longer contains the history-item backing (0 references to the key), so the ForzaLink history part does nothing while that mod is installed. The style setter (`Shared_EventBlueprints.xaml:386`), `Shared_ForzaEvents.xaml:507` and 3 scenes (`A_EliminatorAnnouncement.xaml:424`, `A_InGameAnnouncement.xaml:364`, `A_PostRaceBucketListStarsWithInput.xaml:237`) would also change. |
-| Matte text (`A_FZMaterialPreset_Glossy`, `Global_Material.xaml:849-852`) | Holds: Preset setter at `Global_TextStyles.xaml:63,70,77,84,91,98` (styles HorizonA-F at 59-94), 7 refs in 2 files. Visual effect of `Reflectivity` is (inferred). `Global_Material.xaml` is shipped by every DarkMode theme. |
+| Matte text (`A_FZMaterialPreset_Glossy`, `Global_Material.xaml:849-852`) | Holds: Preset setter at `Global_TextStyles.xaml:63,70,77,84,91,98` (styles HorizonA-F at 59-94), 7 refs in 2 files. Visual effect of `Reflectivity` is (guess). `Global_Material.xaml` is shipped by every DarkMode theme. |
 | Upright HUD text (`Shared_Hud.xaml:7`, -8) | Holds (feeds `A_SkewTransform_HUD_Italics`, 49 refs / 24 files; 21 HUD files reached). No mod ships `Shared_Hud.xaml` yet. |
 | Glass darkness dial (`Global_Colors.xaml:55-61`) | Holds; none of our theme copies changes the three values (all still `#33/#66/#99000000`). |
 | Button-hint bar (3 keys) | Holds: margin used at `Shared_Bars.xaml:647`, `Shared_MultiplayerLobby.xaml:102,173`, `A_Map.xaml:726`; radius at `Global_DefaultStyles.xaml:17` and `Global_Material.xaml:321`; colour setter at `Global_DefaultStyles.xaml:22`. |

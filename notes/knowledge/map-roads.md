@@ -5,7 +5,7 @@ archive `media/UI.zip` (extracted to `work/stock/UI`; all 455 entries checked by
 archive), the map tile archives `media/UI/Textures/data_bound/Map_Brio_<Season>.zip`, the icon archive
 `media/UI/Textures/(hires/)data_bound/Horizon_Map.zip`, and the VCCC-Minimap mod's `mediapc/UI.zip` (map files
 extracted to `work/knowledge_x/map-roads/mod_ui`). Paths without a prefix are relative to the `UI.zip` root
-(`MapProfiles/...`, `Controls/...`). Line numbers are 1-based. **(inferred)** marks anything not proven by a stock
+(`MapProfiles/...`, `Controls/...`). Line numbers are 1-based. **(guess)** marks anything not proven by a stock
 file or an in-game observation recorded in a tracked tool docstring.
 
 Helper scripts (read-only, in `work/knowledge_x/map-roads/`): `inventory.py` (every element/attribute count),
@@ -118,7 +118,7 @@ Symbolizer attributes: `sort_order` (349), `resource_key` (324), `type` (314), `
 `sort_group="default"`, so 277 symbolizers end up in `default` once templates are resolved), `name` (31),
 `profile_type_restriction` (25), `profile_track_restriction` (4), `wait_for_load` (4).
 
-### 3.1 Name grammar (inferred from where each variant is used)
+### 3.1 Name grammar (guessed from where each variant is used)
 
 - `line` = plain stroke; `_nocaps` = no end caps; `_outline_inward/outward_caps` = two side strokes with caps
   (bridges, raised roads).
@@ -126,11 +126,11 @@ Symbolizer attributes: `sort_order` (349), `resource_key` (324), `type` (314), `
   colours, e.g. `MapProfileAccelGraph.xml:4-8`).
 - `_fade_lr` = soft falloff across the width (used for every road **shadow** and the route shadow).
 - `_alphaonly` = writes only alpha; `_noalpha` = writes colour but not alpha. Only the HUD road set uses this split
-  (alpha pass at sort 95, colour pass at 106-130), presumably because the HUD map is composited over glass (inferred).
+  (alpha pass at sort 95, colour pass at 106-130), presumably because the HUD map is composited over glass (guess).
 - `_fow` = fog-of-war aware: takes `ColorUnrevealed` (colour inside undiscovered fog) and usually `ColorChallenge`.
-- `dots_*` = dashed version; `DashLength`/`GapLength` (values 0.5-1) are probably multiples of `Size` (inferred).
+- `dots_*` = dashed version; `DashLength`/`GapLength` (values 0.5-1) are probably multiples of `Size` (guess).
 - Colour roles on road symbolizers: `ColourPrimary` = **undiscovered** colour, `ColourSecondary` = **discovered**
-  colour (inferred from the wiring: the colour passes of trail, dirt, b, a, tunnel, freeway, shortcut, bridge and raised
+  colour (guessed from the wiring: the colour passes of trail, dirt, b, a, tunnel, freeway, shortcut, bridge and raised
   road put `color_undiscovered_road_color` in Primary and a `discovered_*` key in Secondary, e.g.
   `MapIncludeHudRoads.xml:105-106`; exceptions: touchdown ramp uses literal colours, l.229-242, and
   `bottom_layer_road` puts `discovered_double_layer_road_dot_color` in both, l.390-391).
@@ -143,29 +143,29 @@ Symbolizer attributes: `sort_order` (349), `resource_key` (324), `type` (314), `
 
 | Element | Example | What it proves |
 |---|---|---|
-| ellipse `Size`, **no factor** | photo challenge region: `photochallenge_boundary_size` = 50/100/150/250/500 when the element's `region_radius_size` tag is 50/100/150/250/500 (default 586) (`MapIncludeMainBucketList.xml:562-579`, used as ellipse `Size` at l.583) | an ellipse `Size` takes the region's radius number 1:1, so it is a **world radius** (metres inferred from the tag name; not proven) |
+| ellipse `Size`, **no factor** | photo challenge region: `photochallenge_boundary_size` = 50/100/150/250/500 when the element's `region_radius_size` tag is 50/100/150/250/500 (default 586) (`MapIncludeMainBucketList.xml:562-579`, used as ellipse `Size` at l.583) | an ellipse `Size` takes the region's radius number 1:1, so it is a **world radius** (metres guessed from the tag name; not proven) |
 | icon `TransformScale` of the same region mask | `<TransformScale order="100" factor="1" resource_key="photochallenge_boundary_size"/>` (`MapIncludeMainBucketList.xml:602`) | an icon scale needs `factor="1"` to be world-sized; without it, it is not |
 | tiles | `background_size` 22035 `factor="1"` (`MapIncludeSharedResources.xml:744`) vs view bounds z -11269..10750 = 22019 m (`MapProfileBrio.xml:51-56`) | `factor="1"` on a `TransformScale` = world metres |
-| barn finds | HUD `barn_find_boundary_size` 586 / jungle 210, both `factor="1"` (`MapIncludeHudBarnFinds.xml:3-4`), picked through the conditional `boundary_size` (l.6-11) and used as ellipse `Size` (l.16, 33). The main file defines its own 390 / 139 `factor="1"` (`MapIncludeMainBarnFinds.xml:6-7`) and uses `boundary_size` both as ellipse `Size` (l.30, 69) and as `TransformScale` (l.48, 88) | the factor sits on the resource because the same value also feeds a `TransformScale` (inferred) |
-| region outline | `expand_solid` `Size` 450 + `line` `Size` 18 around a region (`MapIncludeMainRegions.xml:3-19`) | line-family sizes describe map-space widths (inferred: 450 screen units would cover half the screen) |
-| road highlight | `line_nocaps` `Size` 11 (`ambient_route_line_size`, `MapIncludeMainAmbientGameplay.xml:229,242`) capped by end icons `TransformScale value="35" factor="1"` (l.253, 265) | the caps are world-sized, so the line they cap is world-sized too (inferred) |
-| route preview profiles | `DynamicSize value="3" factor="0"` in the two track-line templates of `map_isolated` (`MapProfileMapIsolated.xml:47,52`; the game shows the Goliath with this profile per the comment at `MapIncludeMainRoads.xml:51`); `DynamicSize value="9"` (`MapProfilePreRace.xml:48`); `DynamicSize value="3" factor="-0.75"` (`MapProfileRouteIsolated.xml:28`). The comment "These need to not be dynamic. Meaning no DynamicSize DynamicOffset etc." (`MapProfileRouteIsolated.xml:25`) sits directly above that DynamicSize, so it does not hold literally | `DynamicSize` is a view-dependent width and plain `Size` the static one (inferred). Only 6 `DynamicSize` elements exist in all map files |
+| barn finds | HUD `barn_find_boundary_size` 586 / jungle 210, both `factor="1"` (`MapIncludeHudBarnFinds.xml:3-4`), picked through the conditional `boundary_size` (l.6-11) and used as ellipse `Size` (l.16, 33). The main file defines its own 390 / 139 `factor="1"` (`MapIncludeMainBarnFinds.xml:6-7`) and uses `boundary_size` both as ellipse `Size` (l.30, 69) and as `TransformScale` (l.48, 88) | the factor sits on the resource because the same value also feeds a `TransformScale` (guess) |
+| region outline | `expand_solid` `Size` 450 + `line` `Size` 18 around a region (`MapIncludeMainRegions.xml:3-19`) | line-family sizes describe map-space widths (guess: 450 screen units would cover half the screen) |
+| road highlight | `line_nocaps` `Size` 11 (`ambient_route_line_size`, `MapIncludeMainAmbientGameplay.xml:229,242`) capped by end icons `TransformScale value="35" factor="1"` (l.253, 265) | the caps are world-sized, so the line they cap is world-sized too (guess) |
+| route preview profiles | `DynamicSize value="3" factor="0"` in the two track-line templates of `map_isolated` (`MapProfileMapIsolated.xml:47,52`; the game shows the Goliath with this profile per the comment at `MapIncludeMainRoads.xml:51`); `DynamicSize value="9"` (`MapProfilePreRace.xml:48`); `DynamicSize value="3" factor="-0.75"` (`MapProfileRouteIsolated.xml:28`). The comment "These need to not be dynamic. Meaning no DynamicSize DynamicOffset etc." (`MapProfileRouteIsolated.xml:25`) sits directly above that DynamicSize, so it does not hold literally | `DynamicSize` is a view-dependent width and plain `Size` the static one (guess). Only 6 `DynamicSize` elements exist in all map files |
 | icon sizes | HUD `all_sunrise_dynamic_size_4x4` 40, pause 75, unrestricted default 54 (used by main, which has no override) (`MapIncludeSharedResources.xml:812, 785, 29`; the default sits in the unrestricted group opened at l.6); in game, player icons did not shrink when the camera moved closer (`tools/make_minimap_43.py:69`) | icon base scale = constant screen size |
 
 ### 4.2 Rules (as far as the files show)
 
 | Element | Unit | Changes with zoom? | Confidence |
 |---|---|---|---|
-| `Size` on line, dots, ellipse, hatch, expand_solid | world metres | **yes**: closer camera = thicker on screen | high for ellipse (value copied 1:1 from a radius tag), medium-high for lines (inferred from the same element + region/highlight cases) |
+| `Size` on line, dots, ellipse, hatch, expand_solid | world metres | **yes**: closer camera = thicker on screen | high for ellipse (value copied 1:1 from a radius tag), medium-high for lines (guessed from the same element + region/highlight cases) |
 | `DynamicSize value=V factor=F` | screen-relative; F = how strongly it follows zoom (0 = constant on screen, negative = grows when zoomed out) | by F | medium (only seen on `line_coloured`, `line_fade_lr`, `icon`) |
 | `TransformScale value/resource_key` without factor | screen units | no | high |
 | `TransformScale ... factor="1"` | world-scaled | yes | high for single steps (tiles, region masks) |
 | `TransformScale` second step `value="0.5" factor="1"` (the mod's multiplier trick, `tools/make_minimap_35.py:35`) | multiplier | **unknown**: either a pure ratio, or a ratio that also follows zoom | open (see 11) |
-| `factor="0.8"` (90 uses: `sunrise_snap_size_*`, milestone offsets/sizes) | partly world-scaled (inferred) | partly | low |
+| `factor="0.8"` (90 uses: `sunrise_snap_size_*`, milestone offsets/sizes) | partly world-scaled (guess) | partly | low |
 
 Other size elements: `CapSize` (bridge 30, raised 20), `DistanceFromCenter` (0.32 / 0.4, fraction of `Size`),
 `DistanceFromSides` (0.5), `SnapSize value="60" pull="false"` (25 uses, purpose unknown), `DynamicSnapSize`
-(icons, screen-space snap/declutter radius, inferred), `BorderThickness` (ellipse border, 10), `HatchWidth`,
+(icons, screen-space snap/declutter radius, my guess), `BorderThickness` (ellipse border, 10), `HatchWidth`,
 `HatchWidthRatio`.
 
 ### 4.3 What makes the HUD roads look fat next to the car
@@ -176,7 +176,7 @@ Other size elements: `CapSize` (bridge 30, raised 20), `DistanceFromCenter` (0.3
    With the project's own rule "projection cap = 1.42 x distance gives the standing-still view"
    (`tools/make_navi_v42.py:2-6`; the ratio is carried over from builds 23-29, 262/184, rather than measured, and the
    stock cap 2400 is 4.8x its distance, so stock is not cap-limited at all), stock shows about 710 m across 300 units (~2.4 m per unit) and the mod about
-   242 m across 460-660 units (~0.37-0.53 m per unit) (inferred: which map dimension the projection size spans is
+   242 m across 460-660 units (~0.37-0.53 m per unit) (guess: which map dimension the projection size spans is
    not known). The same 11.5 m road is therefore **~4.5-6.4x thicker on screen** than in stock: about 22-31 units for
    the colour pass and 30-43 units for the 16 m shadow, against ~5 units in stock.
 2. **The player arrow was shrunk** to 40 x 0.18326 of its stock scale (mod `MapIncludeHudVehicles.xml:325-326`,
@@ -213,8 +213,8 @@ Other size elements: `CapSize` (bridge 30, raised 20), `DistanceFromCenter` (0.3
 `CloneGroup base_filter_tag="road_level" base_filter_value="level"` with `CloneEntry` lower -2, low -1, high +1,
 higher +2 (`MapIncludeHudRoads.xml:50-55`, `MapIncludeMainRoads.xml:56-61`) copies the group marked
 `<UseForCloning/>`, which is only `a roads` in both files (`MapIncludeHudRoads.xml:150`, `MapIncludeMainRoads.xml:155`),
-once per stacking level with the sort order shifted (inferred: so overpassing A-roads layer correctly). Edits to the
-`a roads` group carry into the clones (inferred).
+once per stacking level with the sort order shifted (guess: so overpassing A-roads layer correctly). Edits to the
+`a roads` group carry into the clones (guess).
 
 ### 5.2 HUD roads: `MapIncludeHudRoads.xml` (11 groups, 34 symbolizers)
 
@@ -302,7 +302,7 @@ discovered colour for all paved classes; a per-class colour needs new resource k
 | waypoint / hotspot icons | atlas 2x2 icons: route 166-167 (l.64-83), group route 164-165 (l.94-114), stunt route from 162 (l.125-) | 64-130 |
 
 The misspelled `profile_track_restruction` is probably ignored, so the second group would apply everywhere and the
-route line is 7 m in every profile (inferred; the attribute is spelled correctly 33 times elsewhere: 28
+route line is 7 m in every profile (guess; the attribute is spelled correctly 33 times elsewhere: 28
 `ResourceGroup`s, 4 `Symbolizer`s, 1 `Resource`). (unverified in game)
 
 Route colours per colour-blind mode:
@@ -341,7 +341,7 @@ Placement resources (`MapIncludeSharedResources.xml:742-759`, restricted to `mai
 `background_size` 22035 factor 1, `background_offset` x -12548 z -11281 factor 1 (covers x -12548..9487,
 z -11281..10754), `background_tiles_N` horizontal/vertical, `background_textures_N(_load_on_demand)` =
 `Data_Bound\Map_Brio_[season]\N.png` with `texture_season_replace_string` `[season]`. `.png` in the path resolves to the
-`.swatchbin` (inferred from the archive contents).
+`.swatchbin` (guessed from the archive contents).
 
 ### 7.2 Stock HUD has no map art
 
@@ -395,7 +395,7 @@ From `sort_orders.py` on `MapProfileBrioHud.xml`:
 | 605-1000 | activations, beauty spots, trailblazer ends |
 
 `group`/`priority_group` symbolizers with `LayerGroupId` gather icons with the same `sort_group` into one layer;
-`Mode ElementGroupZValue` vs `Basic` sets how they sort inside it (inferred). `SortOrderOffset` (20 uses, resource
+`Mode ElementGroupZValue` vs `Basic` sets how they sort inside it (guess). `SortOrderOffset` (20 uses, resource
 `common_sort_order_offset` = +1000 when `increase_sort_priority=true`, `MapIncludeSharedResources.xml:827-833`) lifts
 single elements.
 
@@ -423,7 +423,7 @@ Restriction attribute values seen (counted on every element; 45 `ResourceGroup`s
 replaces a value: `MapIncludeSharedResources.xml` defines `all_sunrise_dynamic_size_*` in an unrestricted group
 (l.6-14) and again in the `pause` (l.783-787) and `hud` (l.810-814) groups further down. Whether the later definition
 wins or the type-restricted one wins is not distinguishable from the files, because every override seen is both later
-and more specific (inferred).
+and more specific (guess).
 
 **VisibleRange** works on camera distance: hidden below `min_distance`, fading in to full at `min_fade_distance`;
 full up to `max_fade_distance`, gone at `max_distance`; 0 = no limit. Proof: level-2 tiles 2400/2500 min and level-3
@@ -459,7 +459,7 @@ the same brushes and style (mod l.1823-1830) and applies it to the map's `FZMate
 
 Behaviour recorded in game (tracked tool docstrings):
 - Speed blends distance between `MinDistance` (at `MinSpeed`) and `MaxDistance` (at `MaxSpeed`), speed presumably in
-  m/s (`tools/make_minimap_11.ps1:3-12`). That FOV and elevation blend the same way is inferred from the Min/Max pairs;
+  m/s (`tools/make_minimap_11.ps1:3-12`). That FOV and elevation blend the same way is guessed from the Min/Max pairs;
   no tool docstring records it.
 - `MaxiumProjectionSize` is the zoom-out limit of the game's own speed zoom "and the value that actually moves the
   view" (`tools/make_minimap_11.ps1:8-9`); with distance fixed at 170 the view still opened up to the cap (614) at
@@ -515,7 +515,7 @@ All values are world metres (section 4) and only affect the HUD if they go in `M
 ### 13.1 Road widths (HUD only). Confidence: thinner = high; exact numbers = medium
 
 About 0.25-0.3 of stock, keeping each class's internal ratios. At the current zoom (~0.37-0.53 m per UI unit,
-inferred) an A-road core of 3 m draws ~6-8 units wide instead of ~22-31.
+guessed) an A-road core of 3 m draws ~6-8 units wide instead of ~22-31.
 
 | Group | Pass | Stock | Try |
 |---|---|---|---|
@@ -531,7 +531,7 @@ inferred) an A-road core of 3 m draws ~6-8 units wide instead of ~22-31.
 | raised_road | shadow 7, core 5, outline 14 (CapSize 20) | | 3.5, 2.5, 4 (CapSize 5.7) |
 | bottom_layer_road | dots 2 | | 1 |
 | HUD track line | `symbolizer_track_route` 14 (`MapProfileBrioHud.xml:52`) | | 4 |
-| HUD route line | `route_line_size` 7 or 13 (shared) | | 3.5-4 via a new `<ResourceGroup profile_type_restriction="hud">` placed after line 24 of `MapIncludeRoutes.xml` (later and more specific, so it wins under either override rule, see 10; inferred) |
+| HUD route line | `route_line_size` 7 or 13 (shared) | | 3.5-4 via a new `<ResourceGroup profile_type_restriction="hud">` placed after line 24 of `MapIncludeRoutes.xml` (later and more specific, so it wins under either override rule, see 10; my guess) |
 
 Shadow rule of thumb: shadow = core + 1 m. For a halo-free look set the shadow `Size` equal to the core. (The alpha
 passes already equal the core in stock for every class, so only the shadow passes stick out.)
@@ -549,7 +549,7 @@ value) and point each group's `ColourSecondary` at its own key. Thin lines need 
 
 ### 13.4 Making it "dynamic"
 
-- **Gentle speed zoom only above 75 mph**: `MinSpeed` 33.5, `MaxSpeed` ~45 (m/s, inferred), `MinDistance` 170,
+- **Gentle speed zoom only above 75 mph**: `MinSpeed` 33.5, `MaxSpeed` ~45 (m/s, my guess), `MinDistance` 170,
   `MaxDistance` ~230, `MaxiumProjectionSize` ~1.42 x 230 = ~330. World-sized roads thin out as the view opens, like a
   navigation app. Risk: an earlier build "zoomed out and stayed out"; the cap is what moves the view (11.1).
   Confidence: medium-low.
@@ -614,7 +614,7 @@ Corrected:
   level-0 tiles and the far-distance level-2 tiles, not only its own level 3.
 - 3: `sort_group` counts ("default 82 incl. templates") replaced by the real figures (46 direct, 32 template
   resources, 277 effective).
-- 3.1: road colour roles have two exceptions (touchdown ramp, bottom layer); the Primary/Secondary meaning is inferred.
+- 3.1: road colour roles have two exceptions (touchdown ramp, bottom layer); the Primary/Secondary meaning is guessed.
 - 4.1: photo-challenge evidence downgraded from "proves metres" to "copies a radius tag 1:1"; barn-find row
   rewritten (the ellipse uses the conditional `boundary_size`; main values are 390/139, not 586); ambient cap lines
   are 253/265, not 256/269; the `MapProfileRouteIsolated.xml:25` comment is contradicted by the `DynamicSize` on line
@@ -628,7 +628,7 @@ Corrected:
 - 10: restriction counts are per attribute over all element kinds; "later definition wins" cannot be told apart from
   "more specific wins" in the stock files.
 - 11.1: mask lines (brushes 379-384, style 386-430), mod background colour is unchanged (#26FFFFFF), mask sizes
-  include the HiRes versions; FOV/elevation blending marked inferred; the elevation convention is now marked
+  include the HiRes versions; FOV/elevation blending marked as a guess; the elevation convention is now marked
   unverified because an in-game note (`tools/make_minimap_43.py:52`) contradicts the "from straight down" reading.
 - 12: `color_convoy` change added; "never changed" narrowed to the current mod.
 - 13.5: the opacity-mask route contradicts the comment at `tools/make_minimap_43.py:67`; the files show the mask is
@@ -636,7 +636,7 @@ Corrected:
 
 Gaps filled: only `hud` and `hud_anchored_items` are named literally in XAML (`MapProfile="..."` appears 13 times;
 the other map views bind `MapProfile` / `ActiveMapProfile`), so the mode profiles (`eliminator_hud`, ...) are picked by
-game code (inferred). There are 7 `MapViewControllerWindowed` instances in the stock XAML, more than the six files
+game code (guess). There are 7 `MapViewControllerWindowed` instances in the stock XAML, more than the six files
 listed in 11.2 (`Shared_RaceStandings.xaml`, `A_CampaignSetupRoot.xaml` and others also use it).
 
 Opportunities, sanity check:

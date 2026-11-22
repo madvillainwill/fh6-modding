@@ -18,6 +18,6 @@
 The menu music works because that bank holds one sample and the game accepts PCM16 there. This bank holds 22 Vorbis samples and FSB5 allows one codec per bank, so swapping three of them means either
 1. re-encoding our clips as FMOD Vorbis (needs FMOD's encoder or its Vorbis setup-header table), or
 2. decoding the other 19 to PCM16 and rebuilding the whole bank as PCM16 (needs a Vorbis decoder that understands FMOD's headers).
-Neither is installed here (no pip). Once one is, the installer slot is the same pattern as the menu songs: a "Countdown voice" group of mods, one per clip set, each shipping a rebuilt `UI_Notifications.assets.bank`.
+I don't have either on this PC (no pip). Once I do, the installer slot is the same pattern as the menu songs: a "Countdown voice" group of mods, one per clip set, each shipping a rebuilt `UI_Notifications.assets.bank`.
 
-What's needed from you: two short clips, 48 kHz stereo WAV: one for the digits (plays three times, about 0.6 s) and one for GO (about 1 s).
+What I still need: two short clips, 48 kHz stereo WAV: one for the digits (plays three times, about 0.6 s) and one for GO (about 1 s).

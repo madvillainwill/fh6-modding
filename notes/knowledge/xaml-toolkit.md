@@ -3,7 +3,7 @@
 A reference for building UI mods from stock evidence. Everything below was counted over the stock UI
 archive (`media/UI.zip`, extracted: 386 `.xaml` + 69 `.xml`) with comments stripped, plus
 `media/UI/Fonts.zip` and `media/UI/Effects.zip`. Paths are relative to the extracted `UI.zip` root unless
-they start with `media/`. Line numbers are 1-based. "(inferred)" marks anything not proven by a stock file
+they start with `media/`. Line numbers are 1-based. "(guess)" marks anything not proven by a stock file
 or an in-game test.
 
 Counting method: a tolerant tag/attribute tokenizer (the game's XAML is not strict XML; at least
@@ -23,7 +23,7 @@ Contents
 10. Converters
 11. Attached helpers
 12. 3D: ZPanel
-13. Limits learned in game (from the project notes)
+13. Limits learned in game (from my notes)
 14. Cookbook: patterns that work
 15. Patterns to avoid
 A. Generated tables
@@ -37,8 +37,8 @@ A. Generated tables
 | Two app roots merge the global dictionaries: `AnthemApp.xaml` (62 `ResourceDictionary Source=`) and `App.xaml` (64). | `grep -c "ResourceDictionary Source"` on both files |
 | Merge order in `AnthemApp.xaml`: DataSources, Colors, Theme_Default, Converters, Sizes, Brushes, Transitions, Material, TextStyles, Timings, Textures, KitParts, Controls, Transforms, DefaultStyles (lines 15-29), then the `Shared_*.xaml` files (e.g. `Shared_Hud.xaml` at line 47). A key used with `StaticResource` must be defined earlier in this order or locally. | `AnthemApp.xaml:15-47` |
 | Root element types: 234 `<Page>`, 70 `<ResourceDictionary>`, 43 `<UserControl>`, 4 `<Application>`, 3 `<local:HUDControl>`, plus 32 files with a scene-specific root (`<EstateMenu>` x2, `<PauseMenuTiled>` x2, `<CarSelect>`, `<ARActivation>`, ...). | root-tag count over all 386 files (first non-comment element) |
-| `Controls/` holds 46 files, all with an `x:Class`. 40 are `x:Class="ForzaUI.HUD*Control"` (e.g. `HUDAnnaControl`, `HUDSpeedometerControl`, `HUDProximityRadarControl`): 37 with a `<UserControl>` root and 3 with `<local:HUDControl>` (`HUDRivalsEverywhereControl`, `HUDSkillControl`, `HUDSkillTokenControl`). The other 6 are `ControllerButtonControl`, `DVRControls`, `NetworkCountdownControl`, `NotificationPopupControl`, `PlayerListControl`, `TestControl`. The code-behind class is fixed, so you can restyle and rearrange the XAML but not add data (inferred: there is no XAML way to add a data property). | `Controls/*.xaml` `x:Class` and root tag |
-| Key prefixes (comments stripped): 9,708 `x:Key="A_..."`, 1,005 `H_...`, 554 `PART_...` (9,714 / 1,007 / 557 if commented-out keys are counted too). `PART_` keys/names are looked up by code (inferred from the WPF convention and names such as `PART_UISceneContext`, `PART_LayoutRoot`): keep them. | key-prefix count |
+| `Controls/` holds 46 files, all with an `x:Class`. 40 are `x:Class="ForzaUI.HUD*Control"` (e.g. `HUDAnnaControl`, `HUDSpeedometerControl`, `HUDProximityRadarControl`): 37 with a `<UserControl>` root and 3 with `<local:HUDControl>` (`HUDRivalsEverywhereControl`, `HUDSkillControl`, `HUDSkillTokenControl`). The other 6 are `ControllerButtonControl`, `DVRControls`, `NetworkCountdownControl`, `NotificationPopupControl`, `PlayerListControl`, `TestControl`. The code-behind class is fixed, so you can restyle and rearrange the XAML but not add data (guess: there is no XAML way to add a data property). | `Controls/*.xaml` `x:Class` and root tag |
+| Key prefixes (comments stripped): 9,708 `x:Key="A_..."`, 1,005 `H_...`, 554 `PART_...` (9,714 / 1,007 / 557 if commented-out keys are counted too). `PART_` keys/names are looked up by code (guessed from the WPF convention and names such as `PART_UISceneContext`, `PART_LayoutRoot`): keep them. | key-prefix count |
 | Theme files are almost all colours: `Global_Theme_Default.xaml` has 430 keys = 393 `<Color>`, 26 `<ColorAlias>`, 4 `<DropShadowEffect>`, 2 `<Double>`, 2 `<String>`, 1 `<Visibility>`, 1 `<Boolean>`, 1 `<MappingConverter>`. The four colour-blind/high-contrast themes have 428-431 keys with the same names. Restyling colour = editing these keys, not the controls. | `Resources/Anthem/Global_Theme_*.xaml` |
 | Global dictionary sizes (x:Key count / lines): Colors 250/403, Converters 128/713, KitParts 217/5009, Material 188/1233, Controls 112/2441, TextStyles 57/232, Transitions 109/717, Textures 78/107, Sizes 37/118. | per-file count |
 | `Global_Material.xaml` keyed resources: 52 Style, 48 `FZMaterialPresetRoundtangle`, 35 `FZMaterialPresetGlassRoundtangle`, 18 CornerRadius, 10 `FZMaterialPresetAcrylicPanel`, 6 `FZMaterialPreset`, 5 `FZMaterialPresetGlass`, 3 `FZMaterialPresetRoundtangleStroke`, 4 `Double`, 1 each `MotionBlurEffect`, `FZMaterialPresetAlphaOnly`, `FZMaterialPresetScreenBlur`, `FZMaterialPresetPauseBackground`, `FZGeometry`, `Color`, `MappingConverter`. | keyed-element count |
@@ -74,7 +74,7 @@ Extension spellings are equally loose: `{x:Static}` 3,926 and `{Static}` 346; `{
 `{x:Null}` 419 and `{Null}` 110; `{local:Loc}` 1,701 and `{Loc}` 740. Even typos parse in stock
 (`{locacl:Loc ...}` 9x in `Resources/Anthem/Shared_Leaderboard.xaml:438`, `{local.Loc ...}` in
 `Controls/HUDMajorNotificationControl.xaml:197`, `FontFamily="Horzion_A"` x2) - the parser is lenient, so a
-typo in a mod may fail silently rather than crash (inferred).
+typo in a mod may fail silently rather than crash (guess).
 
 ## 3. Element families
 
@@ -109,7 +109,7 @@ glow, stroke, glass and blur primitive of the whole UI.
 | `Color` | Tint / fill colour (ARGB). `Color="#00000000"` + `OpacityMask` is how the minimap mask layer is drawn (`Controls/HUDAnnaControl.xaml:386-388`). Animatable: `(local:FZMaterial.Color)` 14 storyboard targets. |
 | `ImageSource` / `ImageSourceNoPreload` | Texture. `NoPreload` used for rarely shown art (`Resources/Anthem/Shared_Hud.xaml:804`). |
 | `Preset` | Material preset object (section 4.2). Can be a `StaticResource`, an inline markup preset (`{Roundtangle CornerRadius=9}`), a property element, or a `Binding` through a converter (`{Binding Rarity, Converter={StaticResource A_Converter_RarityToPreset}}`, 2x). |
-| `CaptureSubgraph="True"` | Renders the children into an offscreen layer so masks/effects apply to the whole group (inferred from use): the minimap is `FZMaterial CaptureSubgraph` > `FZMaterial Style=A_Style_FZMaterial_MapOpacity` (OpacityMask) > map (`Controls/HUDAnnaControl.xaml:1644-1648`). 22 attribute uses (19 `True` on `local:FZMaterial`, 1 `True` and 2 `False` on bare `FZMaterial`) plus 7 `Setter Property="CaptureSubgraph"`. |
+| `CaptureSubgraph="True"` | Renders the children into an offscreen layer so masks/effects apply to the whole group (guessed from use): the minimap is `FZMaterial CaptureSubgraph` > `FZMaterial Style=A_Style_FZMaterial_MapOpacity` (OpacityMask) > map (`Controls/HUDAnnaControl.xaml:1644-1648`). 22 attribute uses (19 `True` on `local:FZMaterial`, 1 `True` and 2 `False` on bare `FZMaterial`) plus 7 `Setter Property="CaptureSubgraph"`. |
 | `OpacityMask` | ImageBrush or LinearGradientBrush mask. See 4.6. |
 | `TextureWrap="True"` + `ImageTransform` | Tiles the texture; `ImageTransform` (a Transform/TransformGroup) scales or scrolls it. Animated scroll: `Resources/Anthem/Shared_Hud.xaml:797-821` (`TranslateTransform.X` 0 to 17 over 20 s, `RepeatBehavior="Forever"`). 17 `ImageTransform` uses. |
 | `GetSizeFromTexture="True"` | Element takes the texture's pixel size (`Controls/HUD321Control.xaml:136`). |
@@ -167,7 +167,7 @@ or a four-value string in element form (`<CornerRadius x:Key="H_CornerRadius_All
 ### 4.4 Glass
 
 - `FZMaterialGlassCapture` (110 uses: 65 `local:` + 45 bare) captures what is behind for glass presets to blur
-  (inferred from name and placement; project note: the pause screen's capture sits in the screen background,
+  (guessed from name and placement; project note: the pause screen's capture sits in the screen background,
   so tile glass shows the blurred world).
 - Glass presets: `FZMaterialPresetGlass` (BlurAmount, GlassColor, `HighQuality="True"` once at
   `Resources/Anthem/Global_Material.xaml:639`), `FZMaterialPresetGlassRoundtangle`, `FZMaterialPresetGlassRoundtangleStroke`,
@@ -219,7 +219,7 @@ are already redrawn at 400x380 / 800x760.
 `Texture` (shape brush), `Mask` (gradient brush), `FadeInStart`, `FadeInEnd`, `FadeOutStart`, `FadeOutEnd`, `Color`.
 The four Fade values are bindable and animatable (`(UIElement.Effect).(FadeInStart)` etc., 6 each) and drive
 gradient wipes/sheens (`Controls/HUDRaceVersusControl.xaml:86-100, 315-331`; `Resources/Anthem/Shared_Infographics.xaml:457-469`).
-Semantics (inferred): pixels whose mask value lies between FadeInStart..FadeInEnd ramp in and between
+Semantics (guess): pixels whose mask value lies between FadeInStart..FadeInEnd ramp in and between
 FadeOutStart..FadeOutEnd ramp out.
 
 ## 5. Text: FZTextBlock, FZRun, FastTextBlock, fonts
@@ -265,7 +265,7 @@ Syntax in the text, proven by `Scenes/Anthem/InlineMarkupTest.xaml:55-79`:
 - `[TAG]` alone inserts an inline control whose style is mapped to TAG (e.g. `[Button]` -> a Control template holding a ControllerButtonControl).
 - `&#x0a;` is a line break inside `Text`.
 - Outside `InlineMarkupTest.xaml` (a test page) no stock `Text="..."` literal contains `[TAG:...]` markup (regex search, 0 hits);
-  the 150 `MarkupConverter` uses get their tags from localised strings (inferred). So a literal-markup Text in a mod is
+  the 150 `MarkupConverter` uses get their tags from localised strings (guess). So a literal-markup Text in a mod is
   proven only by the test page.
 
 Stock tag names (279 `{NoCase}` uses): HIGHLIGHT 59 (+9 lowercase), BOLD 43, NUM 17, YELLOW 10, CREDITS 8,
@@ -289,8 +289,8 @@ language include block (`<Include lang="CHT|CHS|JP|KO|RU|EL|PL|*|default">`):
 
 - The `DG*` faces are in the `<Include lang="default">` block, commented "defaults, always included", all
   `preload="true"` (`fontsettings.xml` lines 128-135). No stock XAML uses them (0 hits for `DG1`..`DG5`/`Moire`);
-  they look like in-car digital display faces (LCD, seven-segment, quartz) (inferred).
-- `_tf` faces are likely tabular-figure variants (fixed-width digits) (inferred from name and use on numbers).
+  they look like in-car digital display faces (LCD, seven-segment, quartz) (guess).
+- `_tf` faces are likely tabular-figure variants (fixed-width digits) (guessed from name and use on numbers).
 - In the RU, EL and PL blocks the names `Horizon_A/B/C/D` are remapped to the RU files (`fontsettings.xml` lines 81-84 RU,
   92-95 EL, 103-106 PL; `Horizon_B` uses `Horizon_RU_A.vfont` there, fallback `Horizon_KO`, tracking 0.0195-0.025), so
   writing `Horizon_A` stays valid in every language. Those three blocks define no `_tf` names; what `Horizon_A_tf` resolves
@@ -308,7 +308,7 @@ Shader blobs in `media/UI/Effects.zip` (21 entries, `.bin.dx11`, `.dx11.pc`, `.d
 
 | Effect | occurrences | where used in stock | properties | shader in Effects.zip | status |
 |---|---:|---|---|---|---|
-| `DropShadowEffect` | 27 | real HUD/menus; theme keys in `Global_Theme_Default.xaml:8-27` | Color, BlurRadius (0 x23, 3, 5, 15), ShadowDepth (0-8) | no (native, inferred) | works in game (project: text edge = ShadowDepth 0, BlurRadius 3, black) |
+| `DropShadowEffect` | 27 | real HUD/menus; theme keys in `Global_Theme_Default.xaml:8-27` | Color, BlurRadius (0 x23, 3, 5, 15), ShadowDepth (0-8) | no (native, my guess) | works in game (project: text edge = ShadowDepth 0, BlurRadius 3, black) |
 | `MotionBlurEffect` | 14 | 9 files incl. `Global_Material.xaml`, `Global_KitParts.xaml` (`A_Style_OptInMotionBlur`, line 3478) | MotionBlurMinThreshold; attached `MotionBlurEffect.MotionBlurPositionXControl/YControl` | MotionBlur | stock in menus and in one HUD control (`Controls/HUDRewardRevealsControl.xaml:327, 355, 376`) |
 | `TextureMaskEffect` | 11 | 6 files (HUD versus, skill token, infographics) | Texture, Mask, FadeIn/OutStart/End, Color | TextureMaskEffect | stock HUD use |
 | `TintEffect` | 7 | colour-blind theme keys (`Global_Theme_Deuteranopia.xaml:91-92`) + gallery | Tint | TintShader | stock |
@@ -323,7 +323,7 @@ Shader blobs in `media/UI/Effects.zip` (21 entries, `.bin.dx11`, `.dx11.pc`, `.d
 
 `Scenes/Anthem/A_EffectGallery.xaml` is a test page that applies each effect to a Rectangle, an FZMaterial,
 a TextBlock and an FZTextBlock (lines 3-111). It proves the classes parse, not that they render in the HUD.
-Effects with a shader in `Effects.zip` are the safer bet (inferred).
+Effects with a shader in `Effects.zip` are the safer bet (guess).
 
 ## 7. Triggers and events
 
@@ -337,7 +337,7 @@ Effects with a shader in `Effects.zip` are the safer bet (inferred).
 | `EventFireTrigger` | 105 | fires a storyboard on a named game/UI event: `<local:EventFireTrigger Event="ShowRibbon"><local:EventFireTrigger.Storyboard><local:UIStoryboard>...` (`Controls/HUDEliminatorUpgradeChoiceControl.xaml:229`) |
 | `StartAudioTrigger` / `StopAudioTrigger` / `AudioEventFireTrigger` | 134 / 1 / 2 | `EventName="/Master/UI/..."` or an audio trigger name; usually placed in `UIStoryboard.TriggerAnimation` with `TriggerAnimation.KeyTime` |
 | `PlayVideoTrigger` / `StopVideoTrigger` / `PauseVideoTrigger` | 7 / 2 / 2 | target an FZMediaElement (`Scenes/Anthem/A_CampaignMilestoneReward.xaml:65`) |
-| `RaiseFzEvent` | 281 | raises a named event at a key time inside a storyboard (`EventName="PART_SelectComplete"`, `Controls/HUDAnnaControl.xaml:299`). Names starting `PART_` are read by code (inferred). |
+| `RaiseFzEvent` | 281 | raises a named event at a key time inside a storyboard (`EventName="PART_SelectComplete"`, `Controls/HUDAnnaControl.xaml:299`). Names starting `PART_` are read by code (guess). |
 | `RaiseRoutedEvent` | 8 | `RoutedEvent=` |
 | `SetProperty` | 3 | sets an attached property on an FZ event: `<SetProperty EventFireTrigger.Event="fzCollectionChanged" Property="(BlendValue.SkipInitialInputChanges)" Value=.../>` inside `EventFire.FzTriggers` (`Resources/Anthem/Global_KitParts.xaml:1153`) |
 | `CommandAction`, `RaiseEntityModelEvent` | 6 / 4 | |
@@ -372,7 +372,7 @@ RoutedEvent values used in stock (A6): `UIElement.MouseLeftButtonUp` 30, `UIElem
 | `VisualStateManager.VisualStateGroups` / `UIVisualStateGroup` | 73 / 15 | VisualState 314, VisualTransition 197 (GeneratedDuration, From, To, Storyboard) |
 | `UIPageTransitionManager` | 188 | `Preset` = `A_UIPageTransitionManagerPreset_Menu` 108, `_Popup` 40, `_TiledSubMenu` 10, `_Hud` 8, `_NoAudio` 7, `_Map`, `_NoAudio_Instant`, `_PostRace`, `_ActivityInfoPanel` 2 each, `_TiledRootMenu`, `_PauseMenu`, `_PostRaceLeaderboard` 1 each; 4 have no Preset (multi-line elements counted) |
 
-**DurationOverride time-scales a normalised timeline (inferred, strong evidence):** of 86 UIStoryboards with
+**DurationOverride time-scales a normalised timeline (guess, strong evidence):** of 86 UIStoryboards with
 `DurationOverride` and keyframes, 62 have their last KeyTime at exactly `0:0:1.0`, 16 below 1.0 and 8 above;
 without DurationOverride only 7 of 262 end at 1.0. Example: `Controls/HUDSkillTokenControl.xaml:107-110`
 (`DurationOverride="0:0:0.3"`, keyframe at `0:0:1.0`). So with DurationOverride, write KeyTimes as fractions of 1 s.
@@ -449,7 +449,7 @@ Full table: A3. The non-WPF ones:
 | `MappingConverter` (1,090 keyed + inline) | `Default`, `CheckEnumKey` (enum type name, 70), entries `MappingConverterEntry Key= Value=` (4,670; values may be property elements `<MappingConverterEntry.Value>`) | lookup table: value -> anything (Visibility, colours, styles, presets, textures, templates). `Key="{x:Null}"` / `{Null}` matches null (`Global_Converters.xaml:19-42`) |
 | `MultiConverter` (94) | `ConvertNullValues`; entries `MultiConverterEntry Converter= Parameter= TargetType=` | chain: each entry's converter runs on the previous output. `Parameter` can be a constant, a property element, or a **Binding with Source=** (`Controls/HUDHideSeekCompassControl.xaml:352-356`) |
 | `LinearTransformConverter` (78 keyed + 123 inline) | `Scale`, `Add`, `Sub`, `Round`, `CeilInput`, `CeilOutput` | `x*Scale + Add` (Sub also seen: `Scale="50" Sub="25"`, `A_EffectGallery.xaml`). No parameter = int to float (`A_IntToFloatConverter`, `Global_Converters.xaml:263`) |
-| `MathOperationConverter` (114 inline) | `Operation=Add|Subtract|Multiply|Divide|Power` (also `{Static XAMLMathOperation.Add}`) | binary op with `ConverterParameter` (or MultiConverterEntry Parameter / MultiDataConversion Parameter). `H_InvertConverter` = Multiply by -1, `H_ReciprocalConverter` = Power -1 (`Global_Converters.xaml:158-177`; Power at line 172). Power with 0.5 would give a square root (inferred, not in stock) |
+| `MathOperationConverter` (114 inline) | `Operation=Add|Subtract|Multiply|Divide|Power` (also `{Static XAMLMathOperation.Add}`) | binary op with `ConverterParameter` (or MultiConverterEntry Parameter / MultiDataConversion Parameter). `H_InvertConverter` = Multiply by -1, `H_ReciprocalConverter` = Power -1 (`Global_Converters.xaml:158-177`; Power at line 172). Power with 0.5 would give a square root (guess, not in stock) |
 | `Clamp` (15 inline) | `Min`, `Max` | clamps a number (`{Clamp Min=0, Max=1}`, `Scenes/Anthem/A_CampaignCollectionCategories.xaml:27`) |
 | `AnglePositionConverter` (2) | `Cosine` (True/False), `ResultScale` | sin or cos of an angle times scale; used to orbit the minimap north marker (`Controls/HUDAnnaControl.xaml:467-468, 1703-1704`) |
 | `CompareConverter` (4 keyed + 191 inline) | `Value`, `Equal`, `NotEqual`, `GreaterThan`, `GreaterThanOrEqual`, `LessThan`, `LessThanOrEqual`; or just `ConverterParameter` | with Value/Equal/NotEqual: returns the mapped value (speedo digits: `{CompareConverter Value=1, Equal=Visible, NotEqual=Hidden}`, `Controls/HUDSpeedometerControl.xaml:1475`); with ConverterParameter only: returns `CompareResult` |
@@ -469,7 +469,7 @@ Full list: A4 (114 distinct after merging spellings). The ones that change what 
 | Helper | Members | What it does (evidence) |
 |---|---|---|
 | `BindingProxy` | `A` (354+65), `B` (270+33), `C` (62+11), `AlwaysValidNumeric` (11), `TunnelIn`, `TunnelOut` | spare attached slots on any element to park a value and bind to it (`{Binding (local:BindingProxy.A), RelativeSource=...}`). As a **keyed resource** (`<local:BindingProxy x:Key="A_GlobalStorageValue_NotificationPopupHeight"/>`, `Resources/Anthem/Shared_Hud.xaml:231, 257-258`) it is global storage shared by different controls/scenes: one side writes `TunnelOut="{Binding A, Source={StaticResource ...}, Mode=OneWayToSource}"` with `TunnelIn` = the value (`Controls/NotificationPopupControl.xaml:72-87`, `Scenes/Anthem/A_NotificationLayer.xaml:562-563`), the other reads `{Binding A, Source={StaticResource ...}}` (`Shared_Hud.xaml:252, 279`). `AlwaysValidNumeric` = numeric slot with fallback, also the animation target in `A_EffectGallery.xaml` |
-| `MultiDataConversion` | `Value`, `Parameter`, `Converter`, `TargetType`, `Output` (first four: 23 attribute uses + 10 `Setter`s each, 33 in 20 files) | **two live inputs into one converter**: Value and Parameter are both Bindings (each may carry its own Converter, e.g. the Parameter at `HUDSpeedometerControl.xaml:2533`), Output is readable (`Controls/HUDSpeedometerControl.xaml:2527-2535`: regen ratio x bar width; `Resources/Anthem/Shared_Bars.xaml:488-499`: width / width -> tiling scale). 11 of the 33 sit inside a `DataTemplate` (e.g. `Scenes/Anthem/A_CampaignCollectionCategories.xaml:52`, `A_PropPlacementHud.xaml:219`, `A_FestivalPassScene.xaml:4775`), so per-item use is stock. One per element (inferred from the attached-property shape); chain by nesting elements |
+| `MultiDataConversion` | `Value`, `Parameter`, `Converter`, `TargetType`, `Output` (first four: 23 attribute uses + 10 `Setter`s each, 33 in 20 files) | **two live inputs into one converter**: Value and Parameter are both Bindings (each may carry its own Converter, e.g. the Parameter at `HUDSpeedometerControl.xaml:2533`), Output is readable (`Controls/HUDSpeedometerControl.xaml:2527-2535`: regen ratio x bar width; `Resources/Anthem/Shared_Bars.xaml:488-499`: width / width -> tiling scale). 11 of the 33 sit inside a `DataTemplate` (e.g. `Scenes/Anthem/A_CampaignCollectionCategories.xaml:52`, `A_PropPlacementHud.xaml:219`, `A_FestivalPassScene.xaml:4775`), so per-item use is stock. One per element (guessed from the attached-property shape); chain by nesting elements |
 | `BlendValue` | `Input`, `Output`, `Blend`, `InputChangedStoryboard`, `BlendFromPreviousOutput`, `ShouldSkipInitialInputChange`, `SkipInitialInputChanges` | smooth tweening of a changing number: when Input changes, the storyboard animates `(local:BlendValue.Blend)` 0->1 and Output moves from the old to the new value (`Resources/Anthem/Shared_Bars.xaml:330-335`, `Shared_Infographics.xaml:106-114`, `Shared_Hud.xaml:233-254`) |
 | `CompareValue` | `A`, `B`, `Result` | compares two bindings (`Global_KitParts.xaml:3577-3582`, used with `H_TrueIfEqual`) |
 | `MinValue` | `A`, `B`, `Result` | min of two values (returns double; `Global_KitParts.xaml:3475-3483` comment) |
@@ -508,9 +508,9 @@ Full list: A4 (114 distinct after merging spellings). The ones that change what 
 - A `<local:ZPanel>` container exists (`Scenes/Anthem/A_AutovistaHome.xaml:842`) but the compass and notification
   transforms work on a plain Grid/StackPanel.
 
-## 13. Limits learned in game (project notes) and how they compare with stock
+## 13. Limits learned in game (my notes) and how they compare with stock
 
-These come from in-game tests recorded in the project notes, not from stock files. Where stock evidence
+These come from in-game tests recorded in my notes, not from stock files. Where stock evidence
 contradicts or refines a note, the last column says so.
 
 | Limit / finding | Source of the finding | Stock evidence | Status |
@@ -518,14 +518,14 @@ contradicts or refines a note, the last column says so.
 | `OutlineEffect` for text outlines: avoid | project note (2026-11-17) | only in debug/test files (`PART_DEBUG_TextContrastTest_Outline`, `A_OutlineTest.xaml`, `A_BitmapTestMenu.xaml`, `A_EffectGallery.xaml`); no shader in `Effects.zip` | confirmed: avoid. Use DropShadowEffect ShadowDepth 0 BlurRadius ~3, or 8 offset black copies of the text |
 | "No opacity masks, so no centre-to-edge map fade" | project note (2026-11-17, map Opacity 0.4/0.52 instead) | **stock assigns `OpacityMask` 23 times** (47 lines mention it), including the minimap itself (`HUDAnnaControl.xaml:379-427, 1644-1648`, ImageBrush masks) and LinearGradientBrush masks (`HUDActivationControl.xaml:270-275`, `HUDRewardRevealsControl.xaml:907-917`). The project already ships edited `Minimap_OpacityMask*.swatchbin` loose | **contradicted by stock**: masks exist. An edge fade can be drawn into the mask texture or done with nested LinearGradientBrush masks. Not yet tested in game by the project |
 | Video player has no `Volume` | project note | 0 occurrences of "Volume" in all 386 XAML; `IsMuted` exists (3 files) | confirmed (only mute) |
-| "Per-car colour by distance not possible: items expose only LocationX/Y, no maths in converters" (radar) | project note (2026-11-17) | maths exists: `MathOperationConverter` (Add/Subtract/Multiply/Divide/Power), `LinearTransformConverter`, `Clamp`, `AnglePositionConverter` (sin/cos), and `MultiDataConversion` takes two live bindings | **refined**: the maths is there. x^2+y^2 fits one MultiDataConversion if each input binding squares itself (`{Binding LocationX, Converter={MathOperationConverter Operation=Power}, ConverterParameter=2}`; stock only uses Power with -1, `Global_Converters.xaml:168-177`, so exponent 2 is inferred) and the MultiDataConversion converter is Add; a CompareConverter then gives the threshold. MultiDataConversion inside a DataTemplate is stock (11 uses). Note the project's radar edits target `Controls/HUDProximityBlindspotControl.xaml` (its items template, lines 77-117, also binds LocationX/Y); stock's other radar list is `HUDProximityRadarControl.xaml:46-63`. Untested in game |
+| "Per-car colour by distance not possible: items expose only LocationX/Y, no maths in converters" (radar) | project note (2026-11-17) | maths exists: `MathOperationConverter` (Add/Subtract/Multiply/Divide/Power), `LinearTransformConverter`, `Clamp`, `AnglePositionConverter` (sin/cos), and `MultiDataConversion` takes two live bindings | **refined**: the maths is there. x^2+y^2 fits one MultiDataConversion if each input binding squares itself (`{Binding LocationX, Converter={MathOperationConverter Operation=Power}, ConverterParameter=2}`; stock only uses Power with -1, `Global_Converters.xaml:168-177`, so exponent 2 is guessed) and the MultiDataConversion converter is Add; a CompareConverter then gives the threshold. MultiDataConversion inside a DataTemplate is stock (11 uses). Note the project's radar edits target `Controls/HUDProximityBlindspotControl.xaml` (its items template, lines 77-117, also binds LocationX/Y); stock's other radar list is `HUDProximityRadarControl.xaml:46-63`. Untested in game |
 | `Saturation=0` added to shared `Global_KitParts.xaml` presets coincided with Options crashes | project note (2026-11-15) | `Saturation="0"` on Roundtangle is stock in `Shared_RewardPreview.xaml:161-176` and `Shared_TiledMenus.xaml:452` | property is valid; the crash cause was never isolated (Gaming Services crashes were found later). Still: avoid effects on widely shared presets |
 | Telemetry values blank in FZTextBlock; FastTextBlock works | project note (2026-11-17) | FastTextBlock is what `A_Telemetry.xaml` and `HUDMiniLeaderboardControl.xaml` use | confirmed |
 | Pages use a fixed 1920x1080 LayoutRoot (`A_Style_FrameworkElement_LayoutRoot`); negative margins do not leave the 16:9 box, a RenderTransform TranslateTransform does | project note (2026-11-19/20) | - | use RenderTransform to reach the side bands on ultrawide |
 | Animation beats local values (VisualStates set `ItemTemplate`, so a local edit is overwritten) | project note (Creative Hub rows) | VisualState 314 uses | edit the storyboard targets, not only the local property |
 | Speedo arc/needle/redline colour not restylable | project note | `FZMaterialPresetAnalogGauge` / `AnalogNeedle` expose no colour (`HUDSpeedometerControl.xaml:1760, 1840`) | confirmed |
-| No clock, car photo, tunnel, convoy-on-HUD data | project notes | not present in HUD bindings searched | data limits: code decides what the HUD gets |
-| Game XAML is not strict XML; non-ASCII must be `&#xNNNN;` | project notes | `HUDMiniLeaderboardControl.xaml` missing space; 0 bytes above 0x7F in all 386 stock XAML files (BOM excluded) | confirmed |
+| No clock, car photo, tunnel, convoy-on-HUD data | my notes | not present in HUD bindings searched | data limits: code decides what the HUD gets |
+| Game XAML is not strict XML; non-ASCII must be `&#xNNNN;` | my notes | `HUDMiniLeaderboardControl.xaml` missing space; 0 bytes above 0x7F in all 386 stock XAML files (BOM excluded) | confirmed |
 | Map-profile `TransformScale factor=` is ignored with `resource_key` | project note | (map XML, not XAML) | n/a here |
 | `EventTrigger Loaded` + `RepeatBehavior="Forever"` loops work in the HUD | project note (blink, recalibration screen) | `FrameworkElement.Loaded` 20 uses; `RepeatBehavior="Forever"` on 12 UIStoryboards, 9 Storyboards | confirmed |
 | `Binding.TargetUpdated` as a "value changed" hook | project note (car-change boot replay; later removed for other reasons) | 16 stock `EventTrigger RoutedEvent="Binding.TargetUpdated"`, 18 bindings with `NotifyOnTargetUpdated=True` | valid pattern |
@@ -545,7 +545,7 @@ Every snippet is shaped after a stock file (cited). Keep `x:Name`s unique per sc
 ```
 Shapes from `Resources/Anthem/Shared_Hud.xaml:537` (`{GlassRoundtangle BlurAmount=Medium, CornerRadius=1}`) and
 `Controls/HUDSkillSongControl.xaml:49` (`{RoundtangleStroke CornerRadius=2, Thickness=2}`). Glass needs a
-`FZMaterialGlassCapture` behind it in the scene to blur anything (inferred from stock placement).
+`FZMaterialGlassCapture` behind it in the scene to blur anything (guessed from stock placement).
 
 ### 14.2 Soft shadow under a panel
 
@@ -719,13 +719,13 @@ exist: `Data_Bound/PostRace/Stripe_Overlay.png` = `Stripe_Overlay.swatchbin` in 
 | Avoid | Why (evidence) |
 |---|---|
 | `OutlineEffect`, `GlowEffect`, `BlurEffect`, `RadialBlurEffect`, `GlassEffect`, `CircularProgressEffect` in shipped UI | appear only in test pages (`A_EffectGallery.xaml`, `A_OutlineTest.xaml`, `A_BitmapTestMenu.xaml`, debug key in `Global_TextStyles.xaml:232`); project note says avoid Outline. Untested in real HUD |
-| Effects or new properties on widely shared presets/styles in `Global_KitParts.xaml` | one change hits every menu that uses the preset; project notes record crashes while such edits were installed |
+| Effects or new properties on widely shared presets/styles in `Global_KitParts.xaml` | one change hits every menu that uses the preset; my notes record crashes while such edits were installed |
 | Animating a `Volume` on video | no such property in stock; only `IsMuted` |
-| Removing or renaming `PART_*` names, `PART_*` keys, or `RaiseFzEvent EventName="PART_..."` | names read by code (inferred from naming); 557 `PART_` keys in stock |
+| Removing or renaming `PART_*` names, `PART_*` keys, or `RaiseFzEvent EventName="PART_..."` | names read by code (guessed from naming); 557 `PART_` keys in stock |
 | Raw non-ASCII characters in XAML | stock uses `&#xNNNN;` only (project note) |
 | Expecting negative margins to leave a page's 1920x1080 layout box | project measurement; use RenderTransform |
 | Writing local values that a VisualState or storyboard also sets | animation wins (project note) |
-| Relying on lenient parsing | typos such as `{locacl:Loc}` and `Horzion_A` parse in stock without error, so a typo in a mod can fail silently (inferred) - validate keys with the project's resource checker |
+| Relying on lenient parsing | typos such as `{locacl:Loc}` and `Horzion_A` parse in stock without error, so a typo in a mod can fail silently (guess) - validate keys with the project's resource checker |
 | `RadialGradientBrush` | 0 uses in stock: unproven in this renderer; prefer a mask texture or Roundtangle `Softness` |
 | Adding data the code does not send (clock, car image, tunnel flag, per-player convoy on HUD) | XAML can only bind what the control's data context exposes |
 
@@ -1856,7 +1856,7 @@ Opportunity review:
 | Scrolling scanline texture | Pattern holds (`Shared_Hud.xaml:795-821`); the staged recalibration screen does stack ~40 one-unit FZMaterials (4830-4870). But `Touge/Hash_Pattern.png` is in no UI texture archive found; use `Data_Bound/PostRace/Stripe_Overlay.png` (normal-res `data_bound/PostRace.zip` only) or ship our own texture. |
 | LCD / seven-segment fonts | Faces declared (lines 129-135) and files present. Correction: the project's speedo already draws speed digits as FZTextBlock text (`tools/make_speedo.py:168-171`), so the fonts could apply there too; the stock speedo uses digit textures. Glyph coverage (`%`, degree sign) of the DG faces is (unverified). |
 | RadialBar ring gauges | Stock usage verified (HideSeek 17-21/137-141, SkillToken 609-618). AngleAmount/start-angle meaning is (unverified). |
-| Radar dots coloured by distance | Feasible on paper and better than stated: one MultiDataConversion with two squared input bindings; MultiDataConversion in a DataTemplate is stock (11 uses), not unproven. Target file in this project is `HUDProximityBlindspotControl.xaml`, not `HUDProximityRadarControl.xaml`. Stock blindspot zones already colour by `CarClosenessEnum` (`HUDProximityBlindspotControl.xaml:21-24`), but that is per zone, not per car. Power with exponent 2 is (inferred). |
+| Radar dots coloured by distance | Feasible on paper and better than stated: one MultiDataConversion with two squared input bindings; MultiDataConversion in a DataTemplate is stock (11 uses), not unproven. Target file in this project is `HUDProximityBlindspotControl.xaml`, not `HUDProximityRadarControl.xaml`. Stock blindspot zones already colour by `CarClosenessEnum` (`HUDProximityBlindspotControl.xaml:21-24`), but that is per zone, not per car. Power with exponent 2 is (guess). |
 | BlendValue tweening | Verified pattern (`Shared_Hud.xaml:233-254`, `Shared_Bars.xaml:330-336`). |
 | Global BindingProxy channel | Verified pattern: keyed proxies at `Shared_Hud.xaml:231, 257, 258`, read by another control (`HUDHideSeekCompassControl.xaml:368`). No mod overrides `Shared_Hud.xaml` today, so this would be a new loose app dictionary to keep in sync. |
 | Inline markup accents | Syntax verified, but literal `[TAG:...]` text appears only on the test page; confidence medium, not high. |

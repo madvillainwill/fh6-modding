@@ -2,7 +2,7 @@
 
 Reference for every container under `Content/media/` and for the conventions the shipped files follow, so a
 replacement file can be made to look exactly like the stock one. All counts come from scripts run over the whole
-install (not samples) unless a row says "sampled". "(inferred)" marks anything that is a reading of the evidence
+install (not samples) unless a row says "sampled". "(guess)" marks anything that is a reading of the evidence
 rather than something a file shows directly.
 
 Sources and scripts (all read-only; they live in `work/knowledge_x/packaging/`, which Git ignores):
@@ -53,7 +53,7 @@ from `backups/vanilla/media/...` instead, so the stats describe stock files. The
   declaration.
 - `media/zipmanifest.xml` is encrypted, but its size matches a plain-text list of every media zip with its central
   directory offset almost exactly (section 6.1). Files in `mediapc/` cannot be in it, which is consistent with the
-  game reading override zips' own central directories (inferred).
+  game reading override zips' own central directories (guess).
 
 ---
 
@@ -137,7 +137,7 @@ for every language that is not downloaded.
 | ForzaTech bundle | `burG` + `01 01 00 00` | 176 `.particlebin` | blob tag `BLCP` in all 176; bundle size field = file size, 1 blob |
 | Encrypted envelope A | none (random) | 166 | size = 36 + 528*k for all 166 (163 `.xml`, 1 `.txt`, 1 `.json`, 1 `.ini`); section 4.7 |
 | Encrypted, other | none (random) | `sfsdata`, `stripped/gamedbRC.slt` | size does not fit 36 + 528*k (remainders 192 and 432) |
-| Not encrypted, but high entropy | bytes `00 01 02 ...` | 2 | `tracks/brio/Compensation.dat`, `tracks/homespace02/Compensation.dat`: 65,536 bytes each, start with the byte sequence 0x00, 0x01, 0x02, ... (a lookup table, inferred) |
+| Not encrypted, but high entropy | bytes `00 01 02 ...` | 2 | `tracks/brio/Compensation.dat`, `tracks/homespace02/Compensation.dat`: 65,536 bytes each, start with the byte sequence 0x00, 0x01, 0x02, ... (a lookup table, my guess) |
 | XML / text | `<`, BOM, or text | ~3,000 | section 7 |
 | JPEG / DDS | `FFD8FFE0` / `DDS ` | 88 / 2 | |
 | Other binary | `WVAN`, `FTWO`, `FBWO`, `FWWO`, `PCWO`, `SVPF`, `PVSL`, `ANLP`, `HEXY`, `cOSP` | see 2.1 | world, traffic-route, PVS and light data; not touched by UI mods |
@@ -187,7 +187,7 @@ The set of method-22 archives and the set of central-only archives are identical
 | 22 (encrypted envelope) | 29,728 | 2,301,449,171 | 1,292,118,912 | `audio/enginesynth` 28,081; media root 1,052; `stripped` 595 |
 | 0 stored | 1,534 | 12,655,712 | same | `.txt` 1,375 (car `BuildNumber.txt` / `CarBuildTime.txt`, `TCInit.txt`), `.webp` 143, `.xml` 6 (45-byte cinematic stubs), directory entries 8, `.rsetting` 1, `_library/Textures.zip` `swatches/bluenoise.swatchbin` 1 (262,284 bytes) |
 
-Stored is used only when deflate would not shrink the entry (inferred): none of the 344,515 deflated entries outside
+Stored is used only when deflate would not shrink the entry (guess): none of the 344,515 deflated entries outside
 the zip64 archive has compressed size >= uncompressed size, and the stored ones are tiny text (median 29 bytes),
 already-compressed WebP, or a noise texture.
 
@@ -195,8 +195,8 @@ Archives per method set: 7,347 deflate only, 705 deflate + stored, 1,102 method 
 
 Deflate implementation (sampled, `deflate_id.py`): of 326 entries re-deflated with zlib (levels 1-9, memLevel 8/9),
 56 came out byte-identical (all at level 9, memLevel 8), but only 14 of the 274 entries of 4 KB or more did. The
-game's packer is not stock zlib (inferred). It does not matter for loading: `tools/fzip_repack.py` writes zlib level 9
-and its rebuilt `UI.zip` loads in game (project notes).
+game's packer is not stock zlib (guess). It does not matter for loading: `tools/fzip_repack.py` writes zlib level 9
+and its rebuilt `UI.zip` loads in game (my notes).
 
 ### 4.3 Alignment and the `0x1123` extra field
 
@@ -246,7 +246,7 @@ or an archive comment.
 
 The same folder can be spelled differently between archives and even inside one (`LiveryMasks/Back.swatchbin` vs
 `LiveryMasks/back.swatchbin` across car zips; `Textures/AO/Swatches` vs `Textures/AO/swatches` in wheel zips). The
-game's lookups are case-insensitive (inferred: stock data references the same files as `game:\media\UI`,
+game's lookups are case-insensitive (guess: stock data references the same files as `game:\media\UI`,
 `Game:\Media\UI`, `game:/Media/UI` and `game:\media\u...`, 520 references in the extracted `UI.zip`, section 7.5).
 
 ### 4.6 Entry order
@@ -267,7 +267,7 @@ frames interleaved by frame number (`Fog/0001`, `Lighting/0001`, ..., `Fog/0002`
 appended in order: 386 `.xaml` + root files (entries 0-385, `AnthemApp.xaml` ... `UIEditorSandboxApp.xaml`), 67
 `MapProfiles/**.xml` (386-452), then `credits.xml` (453) and `HUD/HUDPriorities.xml` (454).
 
-Since `UI.zip` itself is not in any single sorted order, the game cannot rely on sorted names (inferred: lookups go
+Since `UI.zip` itself is not in any single sorted order, the game cannot rely on sorted names (guess: lookups go
 through a table, not a binary search). Keeping stock order is still what `tools/fzip_repack.py` does.
 
 ### 4.7 Method 22: an encrypted envelope
@@ -287,7 +287,7 @@ envelope is used by 166 loose files (rechecked over every loose file: entropy >=
 | `cars/_library/InterVehicleEmissiveBalancing.xml` | 110,388 | exact |
 | `cars/AnimResourceConfig.txt`, `nerddata/NerdData.json` | 135,204 / 564 | exact |
 
-Reading (inferred): 512-byte plaintext blocks, each stored with 16 extra bytes, after a 36-byte header; the u32 at
+Reading (guess): 512-byte plaintext blocks, each stored with 16 extra bytes, after a 36-byte header; the u32 at
 offset 16 is probably the length of the last block. Method-22 payloads are usually smaller than the entry's
 uncompressed size (29,151 of the 29,672 entries whose u32 is in 1..512, by that reading), so the content is compressed before it is encrypted. These
 files cannot be edited or rebuilt; mods leave them alone. `sfsdata` and `gamedbRC.slt` are also high-entropy but do not
@@ -304,7 +304,7 @@ fit this size rule.
 
 | Archive | Entry dates | Made by |
 |---|---|---|
-| `WeatherTextures.zip` | 1980-01-01 (11), 2017-12-20 08:45 (2) | made-by 63 + NTFS extra (7-Zip style, inferred) |
+| `WeatherTextures.zip` | 1980-01-01 (11), 2017-12-20 08:45 (2) | made-by 63 + NTFS extra (7-Zip style, my guess) |
 | `hdrskies/Forte_Garage_01.zip` | 2025-09-24 (1), 2025-09-29 (12) | same |
 | `tracks/brio/animation.zip` | 2026-03-27 05:28 | made-by 20 |
 | `stripped/gs/brio/routedefinitions.zip` | 2026-10-30 21:05-21:06 (175 entries) | made-by 20, rebuilt for the 2026-11-03 update |
@@ -357,13 +357,13 @@ still date from 2026-08-10. A mod built against copies older than those dates is
   `<?xml version="1.0" encoding="utf-8"?>` / `<ZipFiles version="1">` /
   `<Zip version="1" path="game:\mediapc\audio\enginesynth\....zip" priority="80" dirstart="1644752" dirsize="3141" direntries="42" />`
   (priority 80 in 86 entries, 81 in 6; `dirstart`/`dirsize`/`direntries` = central directory offset, size, count).
-- Size test (inferred): writing that schema for all 9,177 media zips, with each zip's real `cd_off`/`cd_size`/`count`
+- Size test (guess): writing that schema for all 9,177 media zips, with each zip's real `cd_off`/`cd_size`/`count`
   from `zipscan.jsonl` and CRLF line ends, gives 1,549,638 (priority "0") to 1,567,992 (priority "100") bytes. The
   manifest's payload by the block reading is 1,562,719 bytes. So `zipmanifest.xml` is very likely one `<Zip>` line
   per shipped media zip, uncompressed, with its central directory location.
-- Implications (inferred):
+- Implications (guess):
   - `mediapc/` never existed when it was built, so override zips are not in it. The game demonstrably opens
-    `mediapc/UI.zip` and `mediapc/UI/Textures/Anthem.zip` (Process Monitor, project notes), so it must read an
+    `mediapc/UI.zip` and `mediapc/UI/Textures/Anthem.zip` (Process Monitor, my notes), so it must read an
     override zip's own end record and central directory.
   - Replacing a zip in `media/` in place changes its central directory offset while the manifest still holds the old
     one. Whether the game trusts the manifest there is untested. Keep whole-zip replacements in `mediapc/`.
@@ -383,16 +383,16 @@ still date from 2026-08-10. A mod built against copies older than those dates is
 
 `tracks/hendrix` does not exist in this install (`media/tracks` holds only `brio` and `homespace02`), and a stock map
 profile comment says it "is being used by Hendrix and Brio" (`MapProfiles/MapProfileHudAnchoredItems.xml:6`), so
-the file carries an entry from an earlier map (inferred). The `bin` zips hold index-named assets
+the file carries an entry from an earlier map (guess). The `bin` zips hold index-named assets
 (`tracks/brio/bin.zip`: 27,543 of 27,544 names contain `_0x%08X`, plus `AssetManifest.xml`), which is presumably
-what the seed is for (inferred). Not relevant to UI mods.
+what the seed is for (guess). Not relevant to UI mods.
 
 ### 6.3 Package files in `Content/` (read only; never edit or replace these)
 
 | File | Facts |
 |---|---|
 | `layout_*.xml` | `encoding="us-ascii"`; 68 chunks: 65 tagged `OffDisc` (this includes `Registration`, 12 FileGroups; 23 language chunks with a `Languages=` attribute; ordinary data chunks such as Id 9, which lists `zipmanifest.xml` and `ziphashseeds.xml`, and Id 109, the largest with 5,068 FileGroups; and Id 1073741823 with `Marker="Launch"`), plus `OnDisc` (Id 149), `ASL` (Id 2), `BSL` (Id 10); 16,518 `<FileGroup>` lines; no `mediapc` |
-| `hash.manifest` | 217,824 bytes = 18,152 records of 12 bytes: 8 bytes (a hash, inferred) + a u32 chunk Id. 12 records have `FFFFFFFF` (= the 12 FileGroups of `Registration`); for every other chunk the record count equals its `<FileGroup>` count in `layout_*.xml` (e.g. Id 109: 5,068, Id 59: 2,188, Id 279: 1,689), except chunk 64910 (2 FileGroups, 0 records); 1,636 records carry Id 0, which no layout chunk uses. Dated 2026-11-03 |
+| `hash.manifest` | 217,824 bytes = 18,152 records of 12 bytes: 8 bytes (a hash, my guess) + a u32 chunk Id. 12 records have `FFFFFFFF` (= the 12 FileGroups of `Registration`); for every other chunk the record count equals its `<FileGroup>` count in `layout_*.xml` (e.g. Id 109: 5,068, Id 59: 2,188, Id 279: 1,689), except chunk 64910 (2 FileGroups, 0 records); 1,636 records carry Id 0, which no layout chunk uses. Dated 2026-11-03 |
 | `Game.ChunkMeta` | 2,072 bytes, binary |
 | `Update.AlignmentChunk` | 1 byte, ASCII `0` (0x30) |
 | `MicrosoftGame.Config` | UTF-8 BOM, XML declaration, CRLF |
@@ -441,7 +441,7 @@ encoding="UTF-16"?>` (691), `<?xml version="1.0" ?>` (694), `<?xml version="1.0"
 `<?xml version="1.0"?>` (3). UI XAML never has one.
 
 Raw non-ASCII in UI files: only `credits.xml` (1 of 455). Other non-ASCII UI text is written as character references
-(project notes; `tools/fh6check/xaml.py` docstring).
+(my notes; `tools/fh6check/xaml.py` docstring).
 
 ### 7.2 Signs of the authoring tools
 
@@ -460,7 +460,7 @@ Raw non-ASCII in UI files: only `credits.xml` (1 of 455). Other non-ASCII UI tex
 | `xmlns:devonly="http://schemas.playground-games.com/xaml/devonly"` | 6 stock scenes (`A_BatchRewardsPopup.xaml`, `A_Campaign*.xaml`, `A_BucketListBlueprintCarousel.xaml`) | 6 |
 | `xmlns:local="clr-namespace:ForzaUI"` / `"clr-namespace:ForzaUI;assembly="` | stock UI | 241 / 113 |
 
-Readings (inferred): the tool-written XML (BOM, full declaration, 2-space indent, `" />"`, no final newline, CRLF)
+Readings (guess): the tool-written XML (BOM, full declaration, 2-space indent, `" />"`, no final newline, CRLF)
 matches what .NET's `XDocument.Save` / `XmlWriter` with default settings produces; the UI XAML (no declaration, mixed
 `/>` styles, trailing spaces on 6,752 lines, 4-space indent with stray tabs in 95 files) is hand-edited in Visual
 Studio/Blend; the asset pipeline builds from a Perforce workspace called `forte_main` ("Forte" is also the prefix of
@@ -507,7 +507,7 @@ By extension: `.png` 317 (4 of them sit inside a `{...}` markup extension, so a 
 archive holds `.swatchbin`: `game:\media\UI\Textures\Data_Bound\Generated\R8G8B8A8\Horizon_C_x0031.png` is entry
 `R8G8B8A8/Horizon_C_x0031.swatchbin` of `media/ui/textures/data_bound/Generated.zip` (checked with
 `tools/fzip_inspect.py`). So paths are written as if the zip were a folder, the extension is swapped for the cooked
-one, and case and slash direction do not matter (inferred from the mixed forms).
+one, and case and slash direction do not matter (guessed from the mixed forms).
 
 Car dashboards follow the same rule inside car zips: `cars/HON_CivicTypeR_07.zip!UI/HON_CivicTypeR_07.xaml` has 24
 references such as `game:/media/cars/HON_CivicTypeR_07/UI/Textures/HON_CivicTypeR_07_Temp_Graphics.png`, and the zip
@@ -530,7 +530,7 @@ default="true" preload="true" defaulttrackingadjust="0.03" />`). There is no siz
 Zip archives (whole-archive override in `mediapc/`, or a rebuilt stock archive):
 
 1. Start from the stock archive and replace entries; never add a zip made by a normal tool (a normally packed menu
-   zip crashed the game when the menus loaded; project notes).
+   zip crashed the game when the menus loaded; my notes).
 2. Keep every stock entry: a same-named zip in `mediapc/` replaces the whole archive.
 3. Game layout: first local header at 0; each local extra is exactly one `0x1123` field of zero bytes, length
    `(-(lho + 30 + name_len + 4)) mod 4096`; omit the field when `lho + 30 + name_len` is already a multiple of 4096.
@@ -538,11 +538,11 @@ Zip archives (whole-archive override in `mediapc/`, or a rebuilt stock archive):
    `tools/fh6check/zips.py` `rebuild()` follows this rule exactly (docstring and lines 158-167), while
    `tools/fzip_repack.py` `build()` always writes the field (a 4,092-byte pad where stock writes none; its docstring
    names this as the reason `Anthem.zip` comes back 4096 bytes different). Stock itself has 5 such full-size fields,
-   all in `stripped/gs/bin.zip` (4.3), so the variant is tolerated by the format (inferred).
+   all in `stripped/gs/bin.zip` (4.3), so the variant is tolerated by the format (guess).
 4. Central `0x1123` = 4-byte data offset (8 bytes only past 4 GiB) in every entry. No other extra fields.
 5. Version made-by and needed 10, flags 0, DOS time and date 0, internal and external attributes 0, no comments,
    CRC and sizes in both headers, no data descriptor.
-6. Method 8 for anything deflate shrinks, method 0 otherwise. Any deflate level loads (inferred; zlib level 9 is
+6. Method 8 for anything deflate shrinks, method 0 otherwise. Any deflate level loads (guess; zlib level 9 is
    in use by the project's tools). `tools/fzip_repack.py` `replace()` always writes method 8 for a replaced entry,
    even one that was stored.
 7. Names: `/` separators, no leading slash, no directory entries, ASCII, unique ignoring case. Keep the stock
@@ -558,7 +558,7 @@ Loose UI XAML (per-file override at `mediapc/UI/...`):
 1. No BOM, no `<?xml?>` declaration, ASCII only (write non-ASCII as `&#xNNNN;`), CRLF line ends, double quotes.
 2. Keep the root element's `x:Class` and namespaces exactly as stock.
 3. Match the stock file's indentation (4 spaces in most files) so diffs stay readable; the game does not care
-   (inferred: stock mixes tabs and spaces in 95 files).
+   (guess: stock mixes tabs and spaces in 95 files).
 4. Strict-parse what you add; stock already breaks strict XML in places, so compare against stock rather than
    requiring a clean parse (`tools/fh6check/xaml.py`).
 
@@ -586,7 +586,7 @@ Textures, videos, banks: follow the layout rules in the docstrings of `tools/fh6
   29,728 entries) but unproven.
 - Whether texture references can name a real `.png`/`.webp` in `mediapc/` instead of a `.swatchbin`
   (`OfflineThumbnails.zip` shows the game can decode WebP from inside a zip, but no stock XAML names a `.webp` or
-  that zip, so those thumbnails are loaded by code (inferred); a XAML-referenced or loose WebP was never tried).
+  that zip, so those thumbnails are loaded by code (guess); a XAML-referenced or loose WebP was never tried).
 
 ---
 

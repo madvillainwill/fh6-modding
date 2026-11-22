@@ -3,8 +3,8 @@
 Reference for placing HUD and page elements exactly. Sources are the stock UI archive `media/UI.zip`
 (extracted to `work/stock/UI`, 386 `.xaml` + 69 `.xml`), the English string table
 `media/Stripped/stringtables/EN.zip`, the project's own mod files, and in-game measurements recorded in the
-project notes and tool docstrings. Paths without a prefix are relative to the extracted `UI.zip` root; line numbers
-are 1-based. "(inferred)" marks anything not proven by a stock file or an in-game measurement.
+my notes and tool docstrings. Paths without a prefix are relative to the extracted `UI.zip` root; line numbers
+are 1-based. "(guess)" marks anything not proven by a stock file or an in-game measurement.
 
 Helper scripts used for the counts (all read-only): `work/knowledge_x/layout/root_attrs.py` (root alignment of every
 control), `work/knowledge_x/layout/layoutroot_scan.py` (every LayoutRoot-styled element).
@@ -46,9 +46,9 @@ S = k * min(W / 1920, H / 1080)          W, H = render resolution in px; k = "Us
 px = units * S          units = px / S
 ```
 
-The `min()` part is (inferred) for screens narrower than 16:9; for 16:9 and wider screens it is `H / 1080`. The whole
+The `min()` part is (guess) for screens narrower than 16:9; for 16:9 and wider screens it is `H / 1080`. The whole
 formula is fitted to measurements at a single resolution and a single UI scale (3840 x 1600, k = 0.66, section 3.2);
-other resolutions and other k values are (inferred) from it.
+other resolutions and other k values are (guess) from it.
 
 ---
 
@@ -65,7 +65,7 @@ other resolutions and other k values are (inferred) from it.
 | `A_Style_Border_ScenePadding_Opus` | `Global_Sizes.xaml:105` | Padding 78,120,78,152 (line 90) |
 | `A_Style_Border_ScenePadding_Opus_BottomAnchor` | `Global_Sizes.xaml:111` | Padding 78,120,78,102 (line 91), VerticalAlignment Bottom |
 | `A_Style_Border_ScenePadding_Playlist` | `Resources/Anthem/Shared_FestivalPass.xaml:11` | Padding 78,132,78,102 (line 9); no element in the archive uses it |
-| `A_Style_PlayerBarControl` (top bar) | `Resources/Anthem/Shared_Bars.xaml:696` | BasedOn LayoutRoot, VerticalAlignment Top, Height auto (lines 700-706), so the top bar is 1920 units wide and horizontally centred like the box, but Top-aligned in the full-screen page grid, i.e. at the screen's top edge rather than the box's (inferred from the alignment) |
+| `A_Style_PlayerBarControl` (top bar) | `Resources/Anthem/Shared_Bars.xaml:696` | BasedOn LayoutRoot, VerticalAlignment Top, Height auto (lines 700-706), so the top bar is 1920 units wide and horizontally centred like the box, but Top-aligned in the full-screen page grid, i.e. at the screen's top edge rather than the box's (guessed from the alignment) |
 | `A_ControlTemplate_ButtonBar` (bottom button hints) | `Shared_Bars.xaml:643-661` | Grid with LayoutRoot style, VerticalAlignment Bottom; inner margin `A_Thickness_Margin_ButtonBar` = 72,0,72,51 (line 10) |
 | `A_Style_Control_ScreenBackground` | `Resources/Anthem/Global_Controls.xaml:12-34` | full-screen glass (`FZMaterial` + `FZMaterialGlassCapture`, not boxed) + a boxed LayoutRoot for the loading spinner |
 | `A_Style_FrameworkElement_LayoutRoot_HUD` | `Scenes/Anthem/A_Hud.xaml:12-49` | BasedOn LayoutRoot; Opacity 1, fades to 0 (0.4 s delay, 0.75 s) while `AreRaceBordersActive` |
@@ -77,7 +77,7 @@ directly or through another style.
 Page size: `A_Style_Page_Generic` (used by `A_Hud.xaml:9`, `A_Telemetry.xaml:2`, `A_NotificationLayer.xaml:9` and
 most scenes) has two definitions. `App.xaml:84` only hides the page while `IsUIVisible` is false;
 `AnthemApp.xaml:81-96` also sets Width/Height 1920 x 1080 and a `DebugOnly/SampleBackgrounds/Hud1.png` background.
-Since the HUD spans the whole screen in game, the 1920 x 1080 page size is not what runs (inferred: the
+Since the HUD spans the whole screen in game, the 1920 x 1080 page size is not what runs (guess: the
 `AnthemApp.xaml` copy is an editor/preview setting).
 
 ### 2.2 Usage counts (all `Style="{StaticResource ...LayoutRoot|ScenePadding...}"` elements, comments stripped)
@@ -136,7 +136,7 @@ Grid                                   (page, full screen, unscaled container)
 So on a page, only backgrounds bleed to the screen edges; titles and lists sit in the centred 1920 x 1080 box. The top
 bar and the button hints use the same 1920-wide, horizontally centred box, but their styles override the vertical
 alignment (PlayerBar: Top + Height auto; button-bar Grid: Bottom, `Shared_Bars.xaml:644-646`), so on screens with a
-top/bottom band (By > 0) they sit at the screen's top and bottom edges, not the box's (inferred from the alignments;
+top/bottom band (By > 0) they sit at the screen's top and bottom edges, not the box's (guessed from the alignments;
 not measured).
 
 ### 2.4 Other scaler properties
@@ -144,8 +144,8 @@ not measured).
 | Property of `PART_UIResolutionScaler` | Uses | Where | Meaning |
 |---|---|---|---|
 | `ScaleValue` | 19 (7 files) | LayoutRoot style (`Global_Sizes.xaml:76,77,82`), separate ScaleTransforms in `Shared_CarLabel.xaml:222-223` and `Shared_TiledMenus.xaml:1233,1245`, `Global_KitParts.xaml:3765`, and `OutlineEffect UiScalerValue` in debug/test files | `S` |
-| `HorizontalScaleValue` | 1 | `A_FestivalPassScene.xaml:6651` | Used as `screenFraction = offsetUnits / 1920 * HorizontalScaleValue + 0.5` (converter at lines 6646-6656), so it equals `1920 * S / W`: the share of screen width the 1920 box covers (inferred from that formula) |
-| `IsScreenVisiblePastUISizeHorizontal` | 1 | `A_FestivalPassScene.xaml:6636` | Shows a widescreen side-gradient when the screen is wider than the box (inferred: `HorizontalScaleValue < 1`) |
+| `HorizontalScaleValue` | 1 | `A_FestivalPassScene.xaml:6651` | Used as `screenFraction = offsetUnits / 1920 * HorizontalScaleValue + 0.5` (converter at lines 6646-6656), so it equals `1920 * S / W`: the share of screen width the 1920 box covers (guessed from that formula) |
+| `IsScreenVisiblePastUISizeHorizontal` | 1 | `A_FestivalPassScene.xaml:6636` | Shows a widescreen side-gradient when the screen is wider than the box (guess: `HorizontalScaleValue < 1`) |
 | `AutoScaleValue` | 6 | `A_NotificationLayer.xaml:762,787,820` | LayoutTransform on watermark / build-info text; meaning unknown (open question) |
 
 All 28 references to `PART_UIResolutionScaler` in the archive are the definition plus the 27 uses above
@@ -153,7 +153,7 @@ All 28 references to `PART_UIResolutionScaler` in the archive are the definition
 
 The FestivalPass comments at `A_FestivalPassScene.xaml:6641-6642` call 980 units from centre "the edge of the 16:9
 area" and 1070 "past the edge ... but still within ... fullscreen bleed". Reading 980 as 960 plus a 20-unit bleed is
-(inferred).
+(guess).
 
 ---
 
@@ -164,7 +164,7 @@ area" and 1070 "past the edge ... but still within ... fullscreen bleed". Readin
 The only UI-size option string in `EN.zip` is `MyProfile.str`: "User Interface Scale" / "The scale of the User
 Interface. Use this to adjust the UI size until it best fits your setup." (`IDS_UIScale`, `IDS_UIScaleDesc`). There is
 no separate HUD-scale string (searched `MyProfile.str`, `InGame.str`, `GameOptions.str` for scale/HUD/interface/safe).
-The "HUD scale 66 %" in the project notes is therefore this option (inferred), written `k = 0.66` below. The option
+The "HUD scale 66 %" in my notes is therefore this option (guess), written `k = 0.66` below. The option
 list itself is code-driven (`A_OptionsMenu.xaml` has no per-option XAML), so the option's range is not in the files.
 
 ### 3.2 Measurements that pin `S` (3840 x 1600, k = 0.66)
@@ -172,9 +172,9 @@ list itself is code-driven (`A_OptionsMenu.xaml` has no per-option XAML), so the
 | # | Scene type | Measurement | Source | Implied S |
 |---|---|---|---|---|
 | M1 | stretched page (`A_NotificationLayer`) | stock pop-up `Margin="0,43,0,0"` sat 42 px down | `tools/make_convoy_toast.py:4-6` | 0.977 |
-| M2 | HUD | minimap root `Margin` 7 units = "6 px padding to the border" | project notes (minimap position) | ~0.9 to 1.0 (consistent with 0.978) |
+| M2 | HUD | minimap root `Margin` 7 units = "6 px padding to the border" | my notes (minimap position) | ~0.9 to 1.0 (consistent with 0.978) |
 | M1b | stretched page (`A_NotificationLayer`) | first toast try at top 635 "landed ~650 px down"; a later try at 488,935 landed "~10 px left / 17 px higher than aimed" | `tools/make_convoy_toast.py:6,9-10` | ~1.02 (rough: the banner's own inner offsets at that time are not recorded; 4.5 % off M1) |
-| M3 | boxed page (`A_Telemetry`) | table with right margin -414 / bottom -90 (inside the stock grid `Margin="72,215,82,132"`, `A_Telemetry.xaml:1378`; mod copy `mods/VCCC-DarkMode/mediapc/UI/Scenes/Anthem/A_Telemetry.xaml:1387,1417`) sat "~444 page units" from the right and "~214" up. The note's own model is "scaled to the screen height" (`tools/make_telemetry.py:193`), so it converted px with 1.4815 px/unit (inferred), i.e. ~658 px and ~317 px | `tools/make_telemetry.py:200-201` | see 3.3 |
+| M3 | boxed page (`A_Telemetry`) | table with right margin -414 / bottom -90 (inside the stock grid `Margin="72,215,82,132"`, `A_Telemetry.xaml:1378`; mod copy `mods/VCCC-DarkMode/mediapc/UI/Scenes/Anthem/A_Telemetry.xaml:1387,1417`) sat "~444 page units" from the right and "~214" up. The note's own model is "scaled to the screen height" (`tools/make_telemetry.py:193`), so it converted px with 1.4815 px/unit (guess), i.e. ~658 px and ~317 px | `tools/make_telemetry.py:200-201` | see 3.3 |
 
 ### 3.3 The telemetry measurement decides between the two models
 
@@ -190,19 +190,19 @@ The first model matches both axes within 1-2 %, provided the px figures behind M
 Independently of M3, every scene root binds the same `ScaleValue` (2.4), and M1 shows a page-type scene (the
 notification layer) at ~0.98 px per unit, not 1.48. Conclusions:
 
-1. **The UI scale applies to every scene, boxed pages included** (inferred from the shared binding plus M1 and M3).
+1. **The UI scale applies to every scene, boxed pages included** (guessed from the shared binding plus M1 and M3).
    At k = 0.66 on 3840 x 1600 the 1920 x 1080 page box is then only 1877 x 1056 px.
-2. **Negative margins do push past the 16:9 box** (inferred from the M3 fit, not seen directly). The note "negative
-   margins do NOT push past the page's 16:9 box" (project notes, telemetry entry) came from reading the result with
+2. **Negative margins do push past the 16:9 box** (guessed from the M3 fit, not seen directly). The note "negative
+   margins do NOT push past the page's 16:9 box" (my notes, telemetry entry) came from reading the result with
    S = 1.4815; with S = 0.9778 the table was ~325 px outside the box.
-3. The "336-unit band each side" in the project notes is the k = 1.0 figure. At k = 0.66 the bands are 1003.6
+3. The "336-unit band each side" in my notes is the k = 1.0 figure. At k = 0.66 the bands are 1003.6
    units (sides) and 278.2 units (top/bottom), see 4.2.
 
 ### 3.4 HUD and pages share one S
 
 The HUD root (`A_Hud.xaml:76-81`) uses the same style and the same `ScaleValue` binding as pages; it only stretches.
 M1 (a stretched page) and M2 (the HUD) give the same ~0.98 px per unit. So a stretched page and the HUD have identical
-unit grids (inferred from the shared binding, consistent with M1/M2).
+unit grids (guessed from the shared binding, consistent with M1/M2).
 
 ---
 
@@ -215,7 +215,7 @@ S  = k * min(W/1920, H/1080)
 Wu = W / S        Hu = H / S                 screen size in units (what a stretched root spans)
 Bx = (Wu - 1920) / 2                          side band around a boxed page, units
 By = (Hu - 1080) / 2                          top/bottom band, units
-HorizontalScaleValue = 1920 * S / W           (inferred)
+HorizontalScaleValue = 1920 * S / W           (guess)
 ```
 
 For any 16:9-or-wider screen, `Hu = 1080 / k` regardless of resolution, so **a bottom- or top-anchored offset in
@@ -238,7 +238,7 @@ units lands at the same fraction of screen height on every such screen** at a gi
 | 0.66 | 3440x1440 | 0.8800 | 3909.1 x 1636.4 | 994.5 | 278.2 |
 | 0.66 | 2560x1080 | 0.6600 | 3878.8 x 1636.4 | 979.4 | 278.2 |
 
-At 3840 x 1600, k = 0.66: 1 unit = 0.9778 px, 1 px = 1.0227 units (the "~0.98 px" in the project notes).
+At 3840 x 1600, k = 0.66: 1 unit = 0.9778 px, 1 px = 1.0227 units (the "~0.98 px" in my notes).
 At 16:9, k = 1.0: units = px at 1080p, px/1.333 at 1440p, px/2 at 2160p.
 
 ---
@@ -256,7 +256,7 @@ At 16:9, k = 1.0: units = px at 1080p, px/1.333 at 1440p, px/2 at 2160p.
 | 85-201 | 25 direct children (controls, grids, stack panels, 3 dummy decorators) | overlap in one Grid cell |
 
 Ultrawide behaviour: the HUD spans the whole screen width (stretched root); pages stay in the centred box. At
-default safe area the HUD edge is the screen edge (project notes, measured). A later project note (v3.9 entry) says
+default safe area the HUD edge is the screen edge (my notes, measured). A later note of mine (v3.9 entry) says
 the minimap block sits "~12 more on the left" than its root margin; whether that is the safe frame or the map's own
 inner layout is (unverified).
 
@@ -269,14 +269,14 @@ inner layout is (unverified).
 | Sliders visible | PC only (`IsPC`) | `A_HUDOptions.xaml:218-227` |
 | Value shown | `NormalizedHUDSafeFrameHorizontal/Vertical` as a percentage | `A_HUDOptions.xaml:134,143` |
 | Preview | four 64 x 64-unit `Icons/Corner.png` corners (rotated 90/0/180/270 deg) in a stretched LayoutRoot grid with `Margin="{Binding HUDSafeFrameMargin}"`; the same indicator grid also exists in `A_OptionsMenu.xaml:190,703` | `A_HUDOptions.xaml:89-99,271-297` |
-| Applied to | `AdjustableSafeFrame.Margin` (`SafeFrameMargin`) in 8 HUD-type scenes (2.2). The preview binds `HUDSafeFrameMargin`, a different property; that both give the same value is (inferred) | |
-| Default | HUD edge = screen edge | project notes (measured) |
+| Applied to | `AdjustableSafeFrame.Margin` (`SafeFrameMargin`) in 8 HUD-type scenes (2.2). The preview binds `HUDSafeFrameMargin`, a different property; that both give the same value is (guess) | |
+| Default | HUD edge = screen edge | my notes (measured) |
 
 How a slider fraction maps to a margin in units is code (unknown). Because the preview corners are 64 units and live
 in the same unit grid, a screenshot of the HUD options page with a safe-frame slider focused gives S directly
-(corner px / 64) and the margin (corner offset px / S). (inferred: corners use the same S as the HUD, and the
+(corner px / 64) and the margin (corner offset px / S). (guess: corners use the same S as the HUD, and the
 visible mark fills the whole 64-unit box. The texture is `Icons/Corner.swatchbin` in `media/UI/textures/Anthem.zip`,
-4,236 bytes, 64 x 64, format 9; read as BC3 (inferred), its alpha is a 4-texel-wide opaque L along the left and
+4,236 bytes, 64 x 64, format 9; read as BC3 (guess), its alpha is a 4-texel-wide opaque L along the left and
 bottom edges spanning all 64 texels, so the arm length of the mark is the full 64 units.)
 
 ### 5.3 Every top-level HUD element (stock)
@@ -363,10 +363,10 @@ StackPanel (`Margin 0,0,0,128`, Center) with a second `HUDRaceFinishCountdownCon
 
 Four of six options produce the same alignment and RightTop is vertically identical to RightBottom, so the real
 screen position comes from code through `LocationX/LocationY`, bound to a `TranslateTransform` on each radar item
-(inferred from the mapping plus the item templates). Measured code offset for RightBottom (HUD units, at radar scale
+(guessed from the mapping plus the item templates). Measured code offset for RightBottom (HUD units, at radar scale
 1; with a `RenderTransform` scale `s` on `HUDProximity` it is multiplied by `s`):
 
-| Date (project notes) | Anchor used | X offset | Y offset | Source |
+| Date (my notes) | Anchor used | X offset | Y offset | Source |
 |---|---|---|---|---|
 | 2026-11-17 | Right/Bottom (stock) | ~ -342 | "a few units up" | radar measured entry |
 | 2026-11-17 | Left/Bottom | ~ -347 (measured twice) | +7 | "Radar dock 930,107" entry |
@@ -375,8 +375,8 @@ screen position comes from code through `LocationX/LocationY`, bound to a `Trans
 | current tool | Left, s = 0.864 | -342 x s | -10 x s (up) | `tools/make_radar.py:36-46` |
 
 X is stable (-342 to -347 per unit of s) and the same for Left and Right anchoring, so it is a constant translate,
-not alignment-relative (inferred). The Y sign differs between notes (open question). In stock that puts the 186-unit
-radar ~342 units in from the right edge, i.e. ~54 units left of the 288-unit analog speedo (inferred).
+not alignment-relative (guess). The Y sign differs between notes (open question). In stock that puts the 186-unit
+radar ~342 units in from the right edge, i.e. ~54 units left of the 288-unit analog speedo (guess).
 
 The project's modded `A_Hud.xaml` (`mods/VCCC-DarkMode/mediapc/UI/Scenes/Anthem/A_Hud.xaml:50-73,126-134`) maps
 RightBottom to Left, adds a margin converter (`VCCC_Thickness_RadarDock` 323,0,0,31) and scales the grid 0.864 about
@@ -386,8 +386,8 @@ its bottom-left (`RenderTransformOrigin="0,1"`): ring box left = 323 - 342 x 0.8
 ### 5.5 Z order
 
 - Inside a Grid, later children draw over earlier ones. Stock `A_Hud.xaml` uses no `Panel.ZIndex` (0 hits), so
-  document order is the z order (WPF rule; inferred to hold in the game's UI runtime). The project moved the
-  `HUDProximity` grid after the minimap grid so the radar draws over the map (project notes, compass entry; the
+  document order is the z order (WPF rule; guessed to hold in the game's UI runtime). The project moved the
+  `HUDProximity` grid after the minimap grid so the radar draws over the map (my notes, compass entry; the
   modded `A_Hud.xaml` has `HUDAnnaAndSpeedometer...` at line 114 and `HUDProximity` at 126); the note records the
   change, not an explicit in-game check (unverified).
 - `Panel.ZIndex` (not counting `ZPanel.ZIndex`), comments stripped: 114 mentions in 58 files. Explicit values:
@@ -397,7 +397,7 @@ its bottom-left (`RenderTransformOrigin="0,1"`): ring box left = 323 - 342 x 0.8
 - `local:ZPanel.*` attached properties (3D panel), all mentions (attributes, setters, property paths), comments
   stripped: `Transform` 50, `ZOffset` 32, `ZIndex` 30, `DisableClipping` 28, `ClippingBias` 26, `SortByDepth` 10,
   `TransformOrigin` 4. The LayoutRoot style also scales Z by S (`Global_Sizes.xaml:80-84`).
-- Separate pages (HUD vs notification layer vs menus) are ordered by the game; not controllable from XAML (inferred).
+- Separate pages (HUD vs notification layer vs menus) are ordered by the game; not controllable from XAML (guess).
 
 ### 5.6 Things that move HUD elements without your edit
 
@@ -407,7 +407,7 @@ its bottom-left (`RenderTransformOrigin="0,1"`): ring box left = 323 - 342 x 0.8
 | Vibration | `RenderTransform` on `PART_LayoutRoot` of `HUDAnnaControl` and `HUDSpeedometerControl` (Rotate `Vibration.OffsetAngle`, Translate `Vibration.OffsetX/Y`) | shakes; replacing that `RenderTransform` removes the shake |
 | Race borders | `A_Style_FrameworkElement_LayoutRoot_HUD` (`A_Hud.xaml:16-47`) | whole HUD fades out |
 | Code offsets | radar `LocationX/Y` | see 5.4 |
-| Region priorities | `HUD/HUDPriorities.xml` (305 lines; 167 `status` entries in 32 `priority` groups, 17 of them named, plus 3 example entries in the header comment) | statuses in one named region hide each other: e.g. `LeftCenterTopScreen` = Activation, Radio, InfoFeed; `CenterTopScreen` = 9 statuses incl. Announcement, MajorNotification, Activation, WrongWay; `CenterBottomScreen` = 15; `LeftBottomScreen` = Anna. Moving an element on screen does not change its region (inferred) |
+| Region priorities | `HUD/HUDPriorities.xml` (305 lines; 167 `status` entries in 32 `priority` groups, 17 of them named, plus 3 example entries in the header comment) | statuses in one named region hide each other: e.g. `LeftCenterTopScreen` = Activation, Radio, InfoFeed; `CenterTopScreen` = 9 statuses incl. Announcement, MajorNotification, Activation, WrongWay; `CenterBottomScreen` = 15; `LeftBottomScreen` = Anna. Moving an element on screen does not change its region (guess) |
 
 ---
 
@@ -436,7 +436,7 @@ converter (`A_FestivalPassScene.xaml:6646-6656`) shows a bound `Parameter` (`Hor
 
 ## 7. Validation against the measured facts
 
-| Fact (project notes / tools) | Formula check | Result |
+| Fact (my notes / tools) | Formula check | Result |
 |---|---|---|
 | "1 UI unit = (1600/1080) x 0.66 ~ 0.98 px" | S = 0.66 x 1600/1080 = 0.9778 | consistent |
 | HUD "~1636 units tall" at 66 % (`tools/make_hud_layout.py:16`) | Hu = 1080/0.66 = 1636.4 | consistent |
@@ -473,7 +473,7 @@ The derivation in `tools/make_convoy_toast.py:4-11` assumes `units = px / (W/384
    | Safe-frame preview corner | 64 x 64 | `A_HUDOptions.xaml:94-97` |
    | Mini leaderboard row | 350 wide | `Controls/HUDMiniLeaderboardControl.xaml:23` |
    | Page title block / content inset | 78 from the box edge | `A_Thickness_ScenePadding`, `Global_Sizes.xaml:88` |
-   | Button bar | 72 from box left, 51 from the bottom of its Bottom-aligned 1080 box, i.e. the screen bottom (inferred, 2.3) | `Shared_Bars.xaml:10,644-646` |
+   | Button bar | 72 from box left, 51 from the bottom of its Bottom-aligned 1080 box, i.e. the screen bottom (guess, 2.3) | `Shared_Bars.xaml:10,644-646` |
 
    `S = measured px / units`. If it disagrees with the formula by more than ~2 %, trust the measurement and note it.
 3. **Decide which unit grid the element lives in.**
@@ -510,7 +510,7 @@ inside the box ends `Bx + R = 1003.6 + R` units from the screen's right edge; a 
 
 ## 9. Open questions
 
-1. Exact formula of `ScaleValue` for screens narrower than 16:9 (`min()` is inferred) and the range of the UI scale
+1. Exact formula of `ScaleValue` for screens narrower than 16:9 (`min()` is guessed) and the range of the UI scale
    option.
 2. Meaning of `AutoScaleValue` (used only for the notification layer's watermark/build-info text).
 3. Mapping from the safe-frame slider fraction (0..0.69 / 0..0.25) to `SafeFrameMargin` units.
@@ -561,10 +561,10 @@ Corrected:
 8. `A_Map.xaml:846` is the map pin's template root, not "map floating panels".
 9. Activation status sits in three regions, not only `LeftCenter*`.
 10. 7.1 pointed at a non-existent section 8.1.
-11. Softened to (inferred): "pages honour k" and "negative margins pass the box" rest on the M3 fit, which assumes the
+11. Softened to (guess): "pages honour k" and "negative margins pass the box" rest on the M3 fit, which assumes the
     note converted px at 1.4815; the in-game confirmation of radar-over-map z order is not explicit in the note.
 12. Top bar and button hints are not fully "in the box": both keep the 1920 width but are Top / Bottom aligned
-    (`Shared_Bars.xaml:644-646,700-706`), so vertically they follow the screen edges (inferred); 2.1, 2.3 and the
+    (`Shared_Bars.xaml:644-646,700-706`), so vertically they follow the screen edges (guess); 2.1, 2.3 and the
     recipe table updated.
 
 Gaps filled: 75 further elements with LayoutRoot-derived styles under other names; the two `A_Style_Page_Generic`
@@ -576,11 +576,11 @@ Opportunities checked:
 
 | Idea | Verdict |
 |---|---|
-| Stretch a separate telemetry container | Feasible in pattern (9 stock stretched roots, e.g. `A_NotificationLayer.xaml:828`). Correction: the table has no opacity binding today; it inherits `GeneralPanel`'s animated opacity as a child (`A_Telemetry.xaml:1415-1417` in the mod), so a sibling needs a new `Opacity="{Binding Opacity, ElementName=GeneralPanel}"`. The page root sets `DataContext="{Binding TelemData}"` on `PART_LayoutRoot` (stock line 1266), so a sibling must sit inside that Grid to keep its bindings. An earlier cluster outside `GeneralPanel` showed only the steering in game (project notes, later traced to FZTextBlock). Confidence medium, not high. |
+| Stretch a separate telemetry container | Feasible in pattern (9 stock stretched roots, e.g. `A_NotificationLayer.xaml:828`). Correction: the table has no opacity binding today; it inherits `GeneralPanel`'s animated opacity as a child (`A_Telemetry.xaml:1415-1417` in the mod), so a sibling needs a new `Opacity="{Binding Opacity, ElementName=GeneralPanel}"`. The page root sets `DataContext="{Binding TelemData}"` on `PART_LayoutRoot` (stock line 1266), so a sibling must sit inside that Grid to keep its bindings. An earlier cluster outside `GeneralPanel` showed only the steering in game (my notes, later traced to FZTextBlock). Confidence medium, not high. |
 | Toast at 277,1531 on every 16:9-or-wider screen | Arithmetic holds under the model (Hu = 1636.4 at k = 0.66; 2058 > 1636.4). Prediction, not seen in game. |
-| Interim telemetry shifts X 655 / Y 311 (21:9), X 146 / Y 311 (16:9) | Arithmetic re-done and correct; model-derived (inferred). |
-| Binding maths on `HorizontalScaleValue` | Algebra correct if `HorizontalScaleValue = 1920 S / W` (inferred from one stock formula). Only `ScaleValue`, `HorizontalScaleValue`, `IsScreenVisiblePastUISizeHorizontal` and `AutoScaleValue` are referenced in XAML; whether a vertical property exists in code is (unverified). |
+| Interim telemetry shifts X 655 / Y 311 (21:9), X 146 / Y 311 (16:9) | Arithmetic re-done and correct; model-derived (guess). |
+| Binding maths on `HorizontalScaleValue` | Algebra correct if `HorizontalScaleValue = 1920 S / W` (guessed from one stock formula). Only `ScaleValue`, `HorizontalScaleValue`, `IsScreenVisiblePastUISizeHorizontal` and `AutoScaleValue` are referenced in XAML; whether a vertical property exists in code is (unverified). |
 | Calibration overlay | Sound; plain FZMaterial rectangles only. |
-| Safe-frame preview corners for zero-mod calibration | Sound: 64-unit corners, L mark spans the texture (inferred decode). Sliders are PC-only (`A_HUDOptions.xaml:218-227`). |
+| Safe-frame preview corners for zero-mod calibration | Sound: 64-unit corners, L mark spans the texture (guessed decode). Sliders are PC-only (`A_HUDOptions.xaml:218-227`). |
 | Counter-translate the radar's code offset | `LocationX/Y` is per item inside each ItemsControl's template; a parent outside the item has no access to the panel item's data, so the counter-shift would have to go into both item templates. Confidence low is right. |
 | Split moved statuses in HUDPriorities | Region facts confirmed. Loose-file loading unverified; header line 17 points to a build step. |

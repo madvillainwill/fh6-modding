@@ -62,6 +62,6 @@ previews/
 # a look's own song (music_drift.mp3, music_retro.mp3, ...) wins over vml_music.mp3 in that window
 /scripts/music_*.mp3
 /scripts/music_*.json
-# R34 pictures cut from the user's reference sheet (someone else's art: local only)
+# R34 pictures cut from my reference sheet (someone else's art, so local only)
 /scripts/drift_cars/
 /scripts/retro_cars/

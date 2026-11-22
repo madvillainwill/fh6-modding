@@ -10,7 +10,7 @@ and map XML were read from the extracted copy of `media/UI.zip` (`work/stock/UI`
 `<game>/Content/media/UI/Textures/` without writing anything there. Paths below are relative to
 `media/UI/Textures/` (`Anthem.zip!HUD/ANNA/NorthIndicator.swatchbin` = entry `HUD/ANNA/NorthIndicator.swatchbin` of
 `media/UI/Textures/Anthem.zip`) or to the root of `media/UI.zip` (`Controls/...`, `MapProfiles/...`). Line numbers are
-1-based lines in the stock file. "(inferred)" marks anything not read directly from a file.
+1-based lines in the stock file. "(guess)" marks anything not read directly from a file.
 
 Related: `map-icons.md` (how the map draws vehicles and icons, filters, tags), `map-roads.md` (roads and the map tile
 pyramid), `packaging.md` (zip layout, swatchbin header), `cut-content-ui.md` (unreferenced and missing textures),
@@ -233,10 +233,10 @@ files), reading the swatchbin header fields named in `packaging.md` / `tools/fh6
   `hires/data_bound/ui_symbols.zip`.
 - `OfflineThumbnails.zip` holds 154 WebP images (RIFF/WEBP), not swatchbins.
 - Code 7 appears twice: `data_bound/HDRImages.zip!CalibrationBG.swatchbin` (1920x1080) and its hires twin (3840x2160).
-  16 bytes per 4x4 block; for an HDR calibration image this is most likely BC6H (inferred). Not decoded.
+  16 bytes per 4x4 block; for an HDR calibration image this is most likely BC6H (guess). Not decoded.
 - Codes 19 and 20 are one byte per pixel (`tools/fh6check/textures.py` format table): `Anthem.zip!Infographics/`
   (24 code 20, 6 code 19) and `Anthem.zip!TextureMaskGradients/` (5 code 19). They are drawn as grey here; that they
-  are single-channel masks is inferred from the names and the byte count.
+  are single-channel masks is guessed from the names and the byte count.
 
 ### 2.2 Decoder and how far it is checked
 
@@ -255,7 +255,7 @@ Checks run (`t_selftest.py`, `t_partcheck.py`):
   partition) the mean colour jump across block edges was compared with the jump inside blocks over `Anthem.zip`,
   `data_bound/Anthem.zip` and `data_bound/Horizon_Map.zip`. No partition stands out except mode 3 partitions 1, 15, 8
   and 2 (edge jump 2.2-3.3x the median of a mode whose median edge jump is only 5.8); those partitions put their
-  subset boundary on the block border, so a real edge there is expected (inferred). The decoded sheets show clean
+  subset boundary on the block border, so a real edge there is expected (guess). The decoded sheets show clean
   shapes with no block noise (sections 3-5).
 
 ### 2.3 Decode failures
@@ -300,7 +300,7 @@ with every reachable grid.
 - 8 cell positions carry their own `x_slots="1" y_slots="1"` (`mapincludeatlaslocations.xml` L8-13, L216, L233,
   e.g. `pos_prstunt_dangersign` x=1). Read literally, x=1 in a 1 x 1 grid is out of range; the art at 4x4 cell (1,0)
   is the danger sign, so the symbolizer's `AtlasSlots` wins and the position's own slot count is ignored for sheet
-  cells (inferred from the decoded art).
+  cells (guessed from the decoded art).
 - 328 `pos_*` resources are single files (`filepath=`, all with `x_slots="1" y_slots="1"`), 92 are sheet cells
   (`x=` / `y=` and no `filepath=`) and 3 are switch resources with `Value` children (`pos_reward_board`,
   `pos_collectable`, `pos_tanky`: `MapIncludeMainRewardBoards.xml` L3, L18, L33); counts per definition, including
@@ -468,11 +468,11 @@ Groups such as `vehicle_player_remote_plain` (`MapIncludeHudVehicles.xml` L413),
 (`MapIncludeMainVehicles.xml` L299) and `vehicle_player_out_of_universe` (L356) take position and grid from two switch
 resources (`remote_player_pos` with `remote_player_plain_atlas_slots` / `remote_player_atlas_slots`) whose values
 change together. Pairing every reachable position with every reachable grid therefore also lists combinations the
-game presumably never forms (inferred); they are marked "switch pairing only" in 3.4 (orange outline on the sheets).
+game presumably never forms (guess); they are marked "switch pairing only" in 3.4 (orange outline on the sheets).
 21 (sheet, grid, cell) combinations fall outside their grid, all 2x2 positions met with the 4x4 grid. They come from
 those three groups, plus the two `vehicle_player_remote_hide_seek_ping` groups (`MapIncludeHudVehicles.xml` L488,
 `MapIncludeMainVehicles.xml` L278), which fix `pos_remote_hide_seek_pinged_hider` (2x2 cell (15,2)) but take the grid
-from the same switch; in Hide & Seek that switch presumably yields the 2x2 grid (inferred):
+from the same switch; in Hide & Seek that switch presumably yields the 2x2 grid (guess):
 
 - `EliminatorMapIconSheet` `atlas_4x4` (15,0): `pos_drivatar`
 - `EliminatorMapIconSheet` `atlas_4x4` (15,2): `pos_remote_hide_seek_pinged_hider`, `pos_remote_player_friend`
@@ -627,7 +627,7 @@ the mods that ship a loose file at the same path (`mediapc/UI/Textures/Anthem/HU
 
 - The map picture itself is not here: it is the tile pyramid `data_bound/Map_Brio_<Season>.zip` (85 BC1 tiles
   1024 x 1024 per season: level 0 = 1 tile, 1 = 4, 2 = 16, 3 = 64; `map-roads.md` 8). In `Map_tiles_Summer_L3_mosaic.png`
-  tile `3-x-y` sits at column x, row y and the tiles join seamlessly, so `x` runs east and `y` south (inferred from the
+  tile `3-x-y` sits at column x, row y and the tiles join seamlessly, so `x` runs east and `y` south (guessed from the
   coastlines matching across tile borders).
 - `D-PAD_Up_Disabled` and `D_PAD_Down_Disabled` have no literal stock reference.
 - Our minimap mods ship 400 x 380 low-res masks and frame (`mod_VCCC-Minimap_textures_index.tsv` rows 21-27) where
@@ -669,7 +669,7 @@ XAML tints them). Sheet `Driverlabel_p01.png`; `#` = index in `zip_Anthem_p08/p0
 
 - 7 icons have no literal stock reference (`Away`, `Drone`, `EventSetup`, `Map`, `Pause`, `Photo`, `Upgrading`);
   `Resources/Anthem/Shared_CarLabel.xaml` names the others one by one, so these 7 are either picked by code or unused
-  (inferred).
+  (guess).
 - `CreatingChallenge_DriverLabel` is a placeholder: the art carries the pink words "creating challenge placeholder"
   over a plus-in-ring glyph, and `Shared_CarLabel.xaml` L848 references it.
 - The pointer under far-away name tags is `Arrow.swatchbin` (`Scenes/Anthem/AR_OpponentLabel.xaml` L467).
@@ -755,7 +755,7 @@ XAML tints them). Sheet `Driverlabel_p01.png`; `#` = index in `zip_Anthem_p08/p0
 | `XPBar/` | 4 | BC7 4 | 0 | 17 |
 
 `Icons/TiledMenus/` (302 entries, 15 with a literal reference) and `Icons/PauseMenu/` (80, 2) are most likely named
-through runtime-built paths (section 10.2; inferred).
+through runtime-built paths (section 10.2; my guess).
 
 ### 6.2 `HUD/` (everything except `HUD/ANNA/`)
 
@@ -1114,7 +1114,7 @@ The digit, needle and number pictures of the three speedometer styles. Per-entry
 
 The per-zip table with sheet pages is in 1.2. Summary: 12,616 of 15,123 low-res entries have no literal stock XAML or map XML reference. Zero literal references does not mean
 unused (10.2): `Upgrade_Parts` (902), `Series0-7` (808), `Aftermarket_Logos` (351), `OptionsPreview(s)` (476) and
-`CharacterCustomisation` (1,584, 7 literal) are presumably named by data-driven paths (inferred: almost none of their
+`CharacterCustomisation` (1,584, 7 literal) are presumably named by data-driven paths (guess: almost none of their
 entries is named literally, yet the menus they belong to show pictures).
 
 ## 10. How XAML names textures, and which ones
@@ -1151,7 +1151,7 @@ source file (`Resources/Anthem/Global_Colors.xaml` L71, `//woodstock_ui_art/PDLC
 ### 10.3 Full paths that name nothing shipped
 
 By folder (the PDLC folders are the bulk; their textures are not in this install's `media/UI/Textures/`; whether
-DLC content would bring them is inferred):
+DLC content would bring them is guessed):
 
 | Folder named (case folded) | References |
 |---|---|

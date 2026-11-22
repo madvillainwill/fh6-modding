@@ -192,7 +192,7 @@ for d, _, fs in os.walk(UI):
             rel = os.path.relpath(p, UI).replace('\\', '/')
             files[rel] = parse(p, rel)
 
-# merge order of App.xaml (later wins, inferred from WPF rules)
+# merge order of App.xaml (later wins, going by WPF rules)
 app_nodes, _ = files['App.xaml']
 merge = [n.a('Source') for n in app_nodes if n.ltag == 'ResourceDictionary' and n.a('Source')]
 merge_rank = {s: i for i, s in enumerate(merge)}
@@ -230,7 +230,7 @@ for rel, (nodes, _) in files.items():
 
 def resolve_global(k):
     """Definitions of a global key, winner first: App.xaml, then the last merged dictionary; dictionaries the
-    application does not merge (colour-blind themes, swapped in by code, inferred) come last."""
+    application does not merge (colour-blind themes, swapped in by code, my guess) come last."""
     ns = global_keys.get(k, [])
     return sorted(ns, key=lambda n: -merge_rank.get(n.file, -1))
 

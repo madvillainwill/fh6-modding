@@ -66,7 +66,7 @@ def table_selfcheck():
         if P3[p, A3b[p]] != 2: bad.append(('A3b', p))
         for s in (1, 2):
             if not (P3[p] == s).any(): bad.append(('P3 empty subset', p, s))
-        # spec rule (inferred from the tables): the anchor is the first pixel of its subset in a fixed scan order
+        # spec rule (my read of the tables): the anchor is the first pixel of its subset in a fixed scan order
     return bad
 
 

@@ -9,7 +9,7 @@ Reference for the driving HUD, the in-world (AR) labels and the full-screen over
 - "Size N bytes" and the catalogue's "Bytes" column are character counts after normalising line endings to LF. The extracted files use CRLF, so the size on disk is larger by one byte per line (for example `A_Hud.xaml` is 13293 bytes on disk = 13088 + 205 CRs; `A_PauseMenu.xaml` 92277 = 90924 + 1353).
 - Line numbers (`L123`) are the line where the element's start tag begins in the stock file. "Bindings" counts every `{Binding}`/`{TemplateBinding}` markup extension and element-form `<Binding>`; Path is the first positional argument or `Path=`.
 - "Source" column values: `DataContext` (no explicit source), `ElementName=x`, `Source=<resource key>`, `Ancestor=<type>` (RelativeSource AncestorType/FindAncestor), `Self`, `TemplatedParent`.
-- "(inferred)" marks anything that is a conclusion rather than something read directly in a file. The one-line purposes in the scene catalogue are inferred from names, root types, `x:Class`, screen-title string keys and content, except rows marked "(checked)", which were read in full.
+- "(guess)" marks anything that is a conclusion rather than something read directly in a file. The one-line purposes in the scene catalogue are guessed from names, root types, `x:Class`, screen-title string keys and content, except rows marked "(checked)", which were read in full.
 - Overrides: a loose file at `mediapc/UI/<path inside UI.zip>` replaces that one entry (see the workspace notes on the `mediapc` layer). Every scene and control named here is an entry of `media/UI.zip` under the same relative path (`Scenes/Anthem/...`, `Controls/...`, `HUD/HUDPriorities.xml`). The "Overridden by mods" rows list loose files only: every VCCC-Minimap variant also ships a complete `mediapc/UI.zip` (455 entries = the 386 XAML + 69 XML of the stock archive, including `Scenes/Anthem/A_Hud.xaml`, `A_NotificationLayer.xaml` and `Controls/HUD321Control.xaml`), and a loose file of the same path wins over that zip's entry.
 - Textures referenced as `/ForzaUI;component/Textures/<path>.png` are stored as `.swatchbin` inside `media/UI/textures/<first folder>.zip` (and `textures/hires/...` for 2x copies). Example: `Textures/Anthem/Icons/Corner.png` is `Icons/Corner.swatchbin` in `media/UI/textures/Anthem.zip` (64x64; 128x128 in `textures/hires/Anthem.zip`); `Textures/Anthem/Gradients/SpatialStalk.png` is `Gradients/SpatialStalk.swatchbin` in `textures/Anthem.zip` (8x64, no hires copy). Width/height read from the swatchbin header at +76/+80.
 
@@ -51,8 +51,8 @@ Default positions are in 1920x1080 scene units inside the HUD safe frame (A_Hud 
 | Full-screen title | `Controls/HUDFullscreenTitleControl.xaml` | A_NotificationLayer L946 | Center, Center | HUDStatusFullscreenTitle |
 | Subtitles, captions, "please wait", sign-language video, watermark | `Scenes/Anthem/A_NotificationLayer.xaml` | own page | see section | - |
 | Name tags over other cars | `Scenes/Anthem/AR_OpponentLabel.xaml` | own page per car | ScaleX/Y 1.3 | - |
-| Floating world labels (events, locations) | `Scenes/Anthem/AR_Activation.xaml` | own page per label | - | bundle HUDStatusARActivation / HUDStatusARLocation (inferred) |
-| Race checkpoints | `Scenes/Anthem/AR_Checkpoint.xaml` | own 192x108 page | - | bundle HUDStatusARCheckpoint (inferred) |
+| Floating world labels (events, locations) | `Scenes/Anthem/AR_Activation.xaml` | own page per label | - | bundle HUDStatusARActivation / HUDStatusARLocation (guess) |
+| Race checkpoints | `Scenes/Anthem/AR_Checkpoint.xaml` | own 192x108 page | - | bundle HUDStatusARCheckpoint (guess) |
 | Telemetry overlay | `Scenes/Anthem/A_Telemetry.xaml` | own page | 16:9 box, Margin 72,215,82,132 | - |
 | Loading screen | `Scenes/Anthem/Loading.xaml` | own page | - | - |
 | Start screen | `Scenes/Anthem/A_Splash.xaml` | own page | - | - |
@@ -64,7 +64,7 @@ Default positions are in 1920x1080 scene units inside the HUD safe frame (A_Hud 
 Two application resource files define the page base style:
 
 - `work/stock/UI/App.xaml` L84-92: `A_Style_Page_Generic` only sets `Opacity=0` when `IsUIVisible` is False. No size.
-- `work/stock/UI/AnthemApp.xaml` L81-97: the same key also sets `Width=1920`, `Height=1080` and a debug background image `Textures/Data_Bound/DebugOnly/SampleBackgrounds/Hud1.png`. Because of the debug image this looks like the designer copy; which of the two the game loads is not stated in any file (inferred: App.xaml at runtime, since a full-width HUD needs an unsized page).
+- `work/stock/UI/AnthemApp.xaml` L81-97: the same key also sets `Width=1920`, `Height=1080` and a debug background image `Textures/Data_Bound/DebugOnly/SampleBackgrounds/Hud1.png`. Because of the debug image this looks like the designer copy; which of the two the game loads is not stated in any file (guess: App.xaml at runtime, since a full-width HUD needs an unsized page).
 
 The fixed-size scene box comes from `work/stock/UI/Resources/Anthem/Global_Sizes.xaml`:
 
@@ -80,7 +80,7 @@ The fixed-size scene box comes from `work/stock/UI/Resources/Anthem/Global_Sizes
 
 `PART_UIResolutionScaler` is `<local:UIResolutionScaler>` in `work/stock/UI/Resources/Anthem/Global_DataSources.xaml` L7 (next to `PART_UISceneContext` L8 and `PART_UIPlayerData` L9). Its `ScaleValue` drives every LayoutRoot; `A_NotificationLayer.xaml` also uses a second property, `AutoScaleValue` (L762, L787, L820); `A_FestivalPassScene.xaml` uses `HorizontalScaleValue`; `A_FontTestMenu.xaml` uses `DebugForceScaleValue`.
 
-Consequence (inferred from the style): anything inside an element styled `A_Style_FrameworkElement_LayoutRoot` lives in a 1920x1080 box scaled uniformly and centred, so on a wider-than-16:9 screen it cannot reach the side bands. Scenes that override `Width="Auto" Height="Auto"` and `Stretch` alignment on that element keep the scale but fill the whole width. Overrides found:
+Consequence (guessed from the style): anything inside an element styled `A_Style_FrameworkElement_LayoutRoot` lives in a 1920x1080 box scaled uniformly and centred, so on a wider-than-16:9 screen it cannot reach the side bands. Scenes that override `Width="Auto" Height="Auto"` and `Stretch` alignment on that element keep the scale but fill the whole width. Overrides found:
 
 | Scene | Element | Line |
 |---|---|---|
@@ -94,7 +94,7 @@ Consequence (inferred from the style): anything inside an element styled `A_Styl
 
 `A_CarMeetsHud.xaml` L199 and `A_BucketListChallengeCreationHud.xaml` L44 use the plain LayoutRoot (16:9 box) around their safe frame. `A_Telemetry.xaml` puts its pages in a plain LayoutRoot Decorator (L1377) inside a Grid that has no LayoutRoot (L1266), so its content is boxed. `Loading.xaml` and `A_Splash.xaml` draw full-screen backgrounds outside the box and their text inside boxed Grids (see their sections).
 
-AR (in-world) scenes are separate small pages: `A_PageStyle_AR_Activation` (`App.xaml` L94-117) is BasedOn `A_Style_ScreenSize` and fades the page out (to 0 over 1 s, `DurationOverride` 0.3 s) while `ShownOnHUD` is True. `AR_Checkpoint.xaml` and `AR_FlagRush.xaml` set `Width=192 Height=108` on the page; `A_PreRace_Gantry.xaml` is 1920x540, `A_HallOfFameBanner.xaml` 200x540, `A_InWorldLeaderboardScene.xaml` draws a 1280x720 Grid, `A_Billboard.xaml` binds `TargetWidth`/`TargetHeight`. These pages are rendered onto textures or world-space quads by code (inferred from sizes and `ZPanel.Transform` in `A_Billboard.xaml` L19-24).
+AR (in-world) scenes are separate small pages: `A_PageStyle_AR_Activation` (`App.xaml` L94-117) is BasedOn `A_Style_ScreenSize` and fades the page out (to 0 over 1 s, `DurationOverride` 0.3 s) while `ShownOnHUD` is True. `AR_Checkpoint.xaml` and `AR_FlagRush.xaml` set `Width=192 Height=108` on the page; `A_PreRace_Gantry.xaml` is 1920x540, `A_HallOfFameBanner.xaml` 200x540, `A_InWorldLeaderboardScene.xaml` draws a 1280x720 Grid, `A_Billboard.xaml` binds `TargetWidth`/`TargetHeight`. These pages are rendered onto textures or world-space quads by code (guessed from sizes and `ZPanel.Transform` in `A_Billboard.xaml` L19-24).
 
 ### Page transition presets used by overlay scenes
 
@@ -123,11 +123,11 @@ From `work/stock/UI/Resources/Anthem/Global_Transitions.xaml`: `_Hud` L509 (all 
 
 - Root `<Hud>` (`x:Class ForzaUI.A_Hud`, DataContext = itself, L1-10). Page resources: `A_Style_FrameworkElement_LayoutRoot_HUD` (L12-49) and the two radar converters (L51-67).
 - L75 outer Grid style `A_Style_FrameworkElement_FadeOnlyTransition_0` -> L76 `PART_LayoutRoot` (full width, scaled; fades out when race borders are active) -> L82 `AdjustableSafeFrame` with `Margin="{Binding SafeFrameMargin}"`. Every HUD control sits inside `AdjustableSafeFrame`.
-- Children of `AdjustableSafeFrame` in document order (inferred: later children draw on top, standard WPF Grid z-order): 37 HUD controls plus 3 `Decorator`s that only carry a status type.
+- Children of `AdjustableSafeFrame` in document order (guess: later children draw on top, standard WPF Grid z-order): 37 HUD controls plus 3 `Decorator`s that only carry a status type.
 
 ### Hosted HUD controls (document order)
 
-`HUDData.Type` names the status the game routes to that control. Each control's own file sets its default alignment and margin on the root `UserControl`; the instance in A_Hud can override them (inferred: standard WPF, attributes on the usage win over the control's own root attributes because they are applied after the control's `InitializeComponent`). "Priority groups" come from `HUDPriorities.xml`.
+`HUDData.Type` names the status the game routes to that control. Each control's own file sets its default alignment and margin on the root `UserControl`; the instance in A_Hud can override them (guess: standard WPF, attributes on the usage win over the control's own root attributes because they are applied after the control's `InitializeComponent`). "Priority groups" come from `HUDPriorities.xml`.
 
 | # | Line | Control | HUDData.Type | Instance attrs in A_Hud | Control root attrs (Controls/*.xaml) | Priority groups |
 |---|---|---|---|---|---|---|
@@ -210,7 +210,7 @@ The "subtitle spacer" is a `Decorator` styled `A_Style_FrameworkElement_Subtitle
 
 ### Radar position converters (L51-67)
 
-`ProximityRadarPositionOptionsEnum` has six values in this file. The game setting picks one; A_Hud only maps it to the `HUDProximity` Grid alignment, the rest of the positioning is done in code through each radar item's `LocationX`/`LocationY` (inferred from `HUDProximityRadarControl.xaml`/`HUDProximityBlindspotControl.xaml` binding those paths).
+`ProximityRadarPositionOptionsEnum` has six values in this file. The game setting picks one; A_Hud only maps it to the `HUDProximity` Grid alignment, the rest of the positioning is done in code through each radar item's `LocationX`/`LocationY` (guessed from `HUDProximityRadarControl.xaml`/`HUDProximityBlindspotControl.xaml` binding those paths).
 
 | Enum value | HorizontalAlignment | VerticalAlignment |
 |---|---|---|
@@ -237,14 +237,14 @@ The "subtitle spacer" is a `Decorator` styled `A_Style_FrameworkElement_Subtitle
 | Subtitles on / size / background | `SubtitlesEnabled`, `SubtitlesFontCapHeight`, `SubtitlesLineCount`, `SubtitlesBackgroundOpacity`, `SubtitlesLineHeight` on `DialogueControl` | `A_NotificationLayer.xaml` L547-630, L921-948 | Subtitle panel; the panel height is written to `A_GlobalStorageValue_SubtitlesHeight` (L562) which lifts HUD items |
 | Subtitle/please-wait position | `DialoguePosition` (enum `DialogueSubtitlePosition`: HudAnalogSpeedometer, HudDigitalSpeedometer, HudNoSpeedometer, Normal) | `A_NotificationLayer.xaml` L457-536, L714-733, L904 | "Please wait" panel TranslateY -305 / -152 / -40 / 0 |
 | Sign-language video size / position / background | `Video.VideoSize` (Small 400, Medium 500, Large 600; backgrounds 428x430 / 528x530 / 628x630), `Video.PositionOnScreen` (BottomLeft, CenterLeft, CenterRight, BottomRight; default Right/Bottom), `Video.BackgroundColor` | `A_NotificationLayer.xaml` L14-110, L846-880 | Sign-language video element |
-| Other HUD options in `A_HUDOptions.xaml` L190-260 (Camera, Map, Anna, Convertible, QuickChat, Timers, WrongWay, Names, Ghosts, RaceFeats, MinorNotifications, ActivityInviteNotifications, Drivatar/Player liveries, PartyPrivacy, DriftHead*, HorizonPromoCarLabel, HideInactiveMouseOnHUD, LensEffects, OnlineFreeroamRewindMode, TelemetryDataOut*) | `SpinnerControl SelectedIndex="{Binding <Name>}"` | No HUD scene or control binds these names | Applied by code: they decide whether a HUD status is raised at all (inferred). The Speedometer option is commented out twice: its `TileMenuDataItem` at L27 and its `SpinnerControl` at L198 |
-| HUD scale | none | No XAML binding contains a HUD-scale property (searched every `.xaml` for bindings whose path contains `Scale`; only the resolution scaler, transform `ScaleX/ScaleY` element bindings and livery/photo properties exist) | Applied by code (inferred) |
+| Other HUD options in `A_HUDOptions.xaml` L190-260 (Camera, Map, Anna, Convertible, QuickChat, Timers, WrongWay, Names, Ghosts, RaceFeats, MinorNotifications, ActivityInviteNotifications, Drivatar/Player liveries, PartyPrivacy, DriftHead*, HorizonPromoCarLabel, HideInactiveMouseOnHUD, LensEffects, OnlineFreeroamRewindMode, TelemetryDataOut*) | `SpinnerControl SelectedIndex="{Binding <Name>}"` | No HUD scene or control binds these names | Applied by code: they decide whether a HUD status is raised at all (guess). The Speedometer option is commented out twice: its `TileMenuDataItem` at L27 and its `SpinnerControl` at L198 |
+| HUD scale | none | No XAML binding contains a HUD-scale property (searched every `.xaml` for bindings whose path contains `Scale`; only the resolution scaler, transform `ScaleX/ScaleY` element bindings and livery/photo properties exist) | Applied by code (guess) |
 
-`A_OptionsMenu.xaml` (root `OptionsMenu`) is data-driven: categories and options come from code (`Categories`, `CurrentCategory.Options`, `SelectedOption.*`), so the newer settings pages (including HUD scale and radar) have no per-option XAML (inferred from L600-664).
+`A_OptionsMenu.xaml` (root `OptionsMenu`) is data-driven: categories and options come from code (`Categories`, `CurrentCategory.Options`, `SelectedOption.*`), so the newer settings pages (including HUD scale and radar) have no per-option XAML (guessed from L600-664).
 
 ## HUD status routing (HUDPriorities.xml)
 
-The file comment (L1-18) says: a priority with a single status is for statuses shown unconditionally, multi-instance statuses (spatials) are `<bundle>`s, and changes need "Build UI Scenes" from "the launcher" and a reboot. That statuses in one `<priority>` compete with the first listed winning is inferred from the comment's example (to make activation prompts appear instead of the radio, `HUDStatusActivation` is listed before `HUDStatusRadio`, L5-8); the comment does not state the rule outright. 7 bundles (L23-29): HideSeekStatusPickupActivation, HUDStatusARActivation, HUDStatusARLocation, HUDStatusARCheckpoint, HUDStatusARFlagRushFlag, HUDStatusEliminatorLootActivation, HUDStatusARBullseye. 169 status entries, 117 unique ids. Two entries are spelled `<statud ...>` (L45 and L84, both `HUDStatusScheduledEventConfirmation`).
+The file comment (L1-18) says: a priority with a single status is for statuses shown unconditionally, multi-instance statuses (spatials) are `<bundle>`s, and changes need "Build UI Scenes" from "the launcher" and a reboot. That statuses in one `<priority>` compete with the first listed winning is guessed from the comment's example (to make activation prompts appear instead of the radio, `HUDStatusActivation` is listed before `HUDStatusRadio`, L5-8); the comment does not state the rule outright. 7 bundles (L23-29): HideSeekStatusPickupActivation, HUDStatusARActivation, HUDStatusARLocation, HUDStatusARCheckpoint, HUDStatusARFlagRushFlag, HUDStatusEliminatorLootActivation, HUDStatusARBullseye. 169 status entries, 117 unique ids. Two entries are spelled `<statud ...>` (L45 and L84, both `HUDStatusScheduledEventConfirmation`).
 
 | Priority name | Line | Entries | Order (first wins; [x] = inside priority_group) |
 |---|---|---|---|
@@ -283,7 +283,7 @@ The file comment (L1-18) says: a priority with a single status is for statuses s
 
 ## AR scenes (in-world labels)
 
-All eight `AR_*` pages have no transition preset and no LayoutRoot box. Named storyboards prefixed `PART_` are started by code (inferred from the naming convention shared with `PART_` element names):
+All eight `AR_*` pages have no transition preset and no LayoutRoot box. Named storyboards prefixed `PART_` are started by code (guessed from the naming convention shared with `PART_` element names):
 
 | Scene | `PART_` storyboards |
 |---|---|
@@ -291,7 +291,7 @@ All eight `AR_*` pages have no transition preset and no LayoutRoot box. Named st
 | AR_Billboard | PART_A_Storyboard_AR_Appear, PART_A_Storyboard_AR_Abandon |
 | AR_Checkpoint | PART_A_Storyboard_AR_Appear, PART_A_Storyboard_AR_FastAppear, PART_A_Storyboard_AR_Abandon |
 | AR_FlagRush | PART_A_Storyboard_AR_Appear, PART_A_Storyboard_AR_Abandon |
-| AR_HideSeekPickupActivation | none: its storyboards are keyed `A_Storyboard_AR_Appear` (L60-61), `A_Storyboard_AR_Abandon` (L113), `A_Storyboard_AR_Discover` (L126) without the prefix, unlike its near-copy AR_LootActivation (L54-55, L107) (inferred: code may not find them) |
+| AR_HideSeekPickupActivation | none: its storyboards are keyed `A_Storyboard_AR_Appear` (L60-61), `A_Storyboard_AR_Abandon` (L113), `A_Storyboard_AR_Discover` (L126) without the prefix, unlike its near-copy AR_LootActivation (L54-55, L107) (guess: code may not find them) |
 | AR_LootActivation | PART_A_Storyboard_AR_Appear, PART_A_Storyboard_AR_Abandon, PART_A_Storyboard_AR_Discover |
 | AR_OpponentLabel | PART_ShowCarLabel, PART_HideCarLabel, PART_DetailedCarLabel, PART_SimpleCarLabel |
 | AR_RaceEncounterActivation | PART_TransitionIn, PART_Focus, PART_Blur, PART_Activated, PART_A_Storyboard_AR_Abandon |
@@ -518,7 +518,7 @@ Flag Rush flag/zone marker. `A_Style_HideWhenClose` (L104-119) hides when `ARDis
 
 ### AR_OpponentLabel (player name tags)
 
-Root Page Opacity 0 (shown by code storyboards). `PART_LayoutRoot` (L275) Opacity = `OpacityOverride`, RenderTransform ScaleX/ScaleY 1.3 (L278-281). The first child Grid collapses when `CarLabelSessionMode` = Rivals (L286-297). `DetailedOpacity` collapses when `HideSeekShowIconOnly`. Text box: `UserProfile.FormattedGamertag` (L509, L517), badge `UserProfile.BadgeId` (L525); status pill `StatusText` (L452); quick chat `ChatText` (L456, Collapsed in markup, shown by the `NewChat` EventFire storyboard L571); far-player pointer `Icons/Spatial/Driverlabel/Arrow.png` 164x164 at Margin 0,0,0,-80 (L463). `IsLightweightLabelFeatureEnabled` inverts `DepthTest` on four inline `FZMaterialPreset`s (L495, L504, L514, L520), so the light-weight label draws without depth testing (inferred from the property name); the `LightweightBackground` material (L482-483) instead uses a fixed preset named `A_FZMaterialPresetGlass_LightweightCarLabelBackground_WithoutDepthTest`.
+Root Page Opacity 0 (shown by code storyboards). `PART_LayoutRoot` (L275) Opacity = `OpacityOverride`, RenderTransform ScaleX/ScaleY 1.3 (L278-281). The first child Grid collapses when `CarLabelSessionMode` = Rivals (L286-297). `DetailedOpacity` collapses when `HideSeekShowIconOnly`. Text box: `UserProfile.FormattedGamertag` (L509, L517), badge `UserProfile.BadgeId` (L525); status pill `StatusText` (L452); quick chat `ChatText` (L456, Collapsed in markup, shown by the `NewChat` EventFire storyboard L571); far-player pointer `Icons/Spatial/Driverlabel/Arrow.png` 164x164 at Margin 0,0,0,-80 (L463). `IsLightweightLabelFeatureEnabled` inverts `DepthTest` on four inline `FZMaterialPreset`s (L495, L504, L514, L520), so the light-weight label draws without depth testing (guessed from the property name); the `LightweightBackground` material (L482-483) instead uses a fixed preset named `A_FZMaterialPresetGlass_LightweightCarLabelBackground_WithoutDepthTest`.
 
 | Fact | Value |
 |---|---|
@@ -946,7 +946,7 @@ Root `<PauseMenuTiled>` with `AttachedTileMenu.TileMenuNavigationManager` (L14).
 
 ### Tile grid (column, row, span) per tab
 
-Tiles sharing a cell (Campaign c0 RestartEvent/CampaignProgress, c4 QuitEvent/FestivalPass; Online c3 r6 HorizonOnline/HorizonSolo) are alternatives: their `TileState` comes from `CanQuitEvent`, `CanRestartEvent`, `IsInMultiplayerOrMatchmaking` through `A_Converter_BooleanToTileState(_Inverse)` (inferred: the hidden one is collapsed by state).
+Tiles sharing a cell (Campaign c0 RestartEvent/CampaignProgress, c4 QuitEvent/FestivalPass; Online c3 r6 HorizonOnline/HorizonSolo) are alternatives: their `TileState` comes from `CanQuitEvent`, `CanRestartEvent`, `IsInMultiplayerOrMatchmaking` through `A_Converter_BooleanToTileState(_Inverse)` (guess: the hidden one is collapsed by state).
 
 | Tab scope (line) | Tile | Col | Row | ColSpan | RowSpan | Style | Command |
 |---|---|---|---|---|---|---|---|
@@ -996,7 +996,7 @@ Tiles sharing a cell (Campaign c0 RestartEvent/CampaignProgress, c4 QuitEvent/Fe
 | | PART_Button_Store_TreasureMap | 4 | 6 | 1 | 1 | H_Style_MultiLineTextTile | TreasureMapCommand |
 | | PART_Button_Store_SeasonPass | 4 | 0 | 1 | 4 | H_Style_ImageTile | SeasonPassCommand |
 
-Spans of 1 and row 0 in the table are XAML defaults where the attribute is absent. `PART_Button_Campaign_Settings` (L613) gets its RowSpan from its element style: 4, 3 when `IsPC` or `IsPlayFabInProcUploadingOnly` is True, 2 when both are True (L622-635). A `PART_Button_Campaign_SaveAndSync` tile (L510-533) is commented out in stock. `MessagesLiveTile` and `MarketplaceFeaturedLiveTile` are tile elements of their own type (not `FZButton`). The tile positions are plain `Grid.Column/Row/Span` attributes, so moving or resizing tiles is a markup edit (inferred); which tiles exist and their enabled state is driven by the page's commands and `TileMenuNavigationManager.LockState` (L84, L284, L293).
+Spans of 1 and row 0 in the table are XAML defaults where the attribute is absent. `PART_Button_Campaign_Settings` (L613) gets its RowSpan from its element style: 4, 3 when `IsPC` or `IsPlayFabInProcUploadingOnly` is True, 2 when both are True (L622-635). A `PART_Button_Campaign_SaveAndSync` tile (L510-533) is commented out in stock. `MessagesLiveTile` and `MarketplaceFeaturedLiveTile` are tile elements of their own type (not `FZButton`). The tile positions are plain `Grid.Column/Row/Span` attributes, so moving or resizing tiles is a markup edit (guess); which tiles exist and their enabled state is driven by the page's commands and `TileMenuNavigationManager.LockState` (L84, L284, L293).
 
 | Fact | Value |
 |---|---|
@@ -1533,7 +1533,7 @@ Notes:
 | `A_GlobalStorageValue_SubtitlesHeight` | `Shared_Hud.xaml` L257 | written by `A_NotificationLayer.xaml` L562; read by every subtitle spacer |
 | `A_GlobalStorageValue_SubtitlesHeight_BlendValue` | `Shared_Hud.xaml` L258 | written by the spacer style (TunnelOut); read by `HUDHideSeekCompassControl.xaml` (2) |
 
-The three `A_GlobalStorageValue_*` proxies live in `Shared_Hud.xaml`, which is merged into the application resources (`App.xaml` L49, `AnthemApp.xaml` L47), so one page writes and another page reads the same object: `A_NotificationLayer` writes `A_GlobalStorageValue_SubtitlesHeight` (L562-563) and `A_Hud`'s subtitle spacers read it; `A_NotificationLayer` writes `A_GlobalStorageValue_NotificationPopupHeight` (L794) and `A_PropPlacementHud`/`A_RouteBlueprintHud`/`A_RouteBlueprintCheckpointEditor` read it. No other cross-page channel between the notification layer and the HUD was found in the XAML (inferred: the game may pass more through code).
+The three `A_GlobalStorageValue_*` proxies live in `Shared_Hud.xaml`, which is merged into the application resources (`App.xaml` L49, `AnthemApp.xaml` L47), so one page writes and another page reads the same object: `A_NotificationLayer` writes `A_GlobalStorageValue_SubtitlesHeight` (L562-563) and `A_Hud`'s subtitle spacers read it; `A_NotificationLayer` writes `A_GlobalStorageValue_NotificationPopupHeight` (L794) and `A_PropPlacementHud`/`A_RouteBlueprintHud`/`A_RouteBlueprintCheckpointEditor` read it. No other cross-page channel between the notification layer and the HUD was found in the XAML (guess: the game may pass more through code).
 
 ## Scene catalogue (all 266 scenes)
 
@@ -1904,7 +1904,7 @@ DataContext `HUDData.Data` = `{Binding (HUDData.Data), RelativeSource={RelativeS
 - **HUDWarningToastControl** (7 data paths): `Categories`, `HasListMarker`, `Items`, `Items.Count`, `Text`, `Title`, `ToastType`
 - **NotificationPopupControl** (41 data paths): `AcceptedText`, `ActivateCommand`, `ActivateDescription`, `BottomText`, `CanBeActivated`, `Countdown`, `InputBlockedText`, `InputDisplayOverride`, `IsBucketListEvent`, `IsChallenge`, `IsConvoy`, `IsDeepLink`, `IsDrivatar`, `IsEliminator`, `IsEventInvitation`, `IsHorizonChaseHelicopter`, `IsHorizonPlay`, `IsInfectedEvent`, `IsInputBlocked`, `IsKingEvent`, `IsNetworkIssue`, `IsRaceEvent`, `IsSeasonal`, `IsStuntParty`, `IsSyncIssue`, `IsSyncing`, `PlayerHasAccepted`, `Season`, `Show`, `ShowCountdown`, `ShowGamerpic`, `ShowSpinner`, `Title`, `TitleScreenReader`, `TopText`, `UnsupportedAutoDriveMessage`, `UserProfile`, `UserProfile.FormattedGamertag`, `XAMLCarRestrictions.CarClassRestriction`, `XAMLCarRestrictions.CarPIMaxRestriction`, `XAMLCarRestrictions.CarPIMinRestriction`; other sources: `A [Source=A_GlobalStorageValue_NotificationPopupHeight]`, `LangStr [Source=PART_UISceneContext]`
 
-`HUDNetworkStatusControl.xaml` has 22 visual states named after network statuses (`PART_RaceStarting`, `PART_PlayerLeft`, `PART_PlayerJoined`, `PART_LatencyWarning`, `PART_ConvoySynchronizing`, `PART_QuickChatPartyState`, ...), which matches the `HUDStatusNetwork*` ids in HUDPriorities.xml that no XAML names as a `HUDData.Type` (inferred: one control renders all of them). `NotificationPopupControl.xaml` switches its look through flags on its data (`IsConvoy`, `IsStuntParty`, `IsEliminator`, `IsSeasonal`, `IsChallenge`, `IsEventInvitation`, `IsSyncIssue`, `IsNetworkIssue`, `IsDeepLink`, `IsDrivatar`, ... L35-372) rather than by status type.
+`HUDNetworkStatusControl.xaml` has 22 visual states named after network statuses (`PART_RaceStarting`, `PART_PlayerLeft`, `PART_PlayerJoined`, `PART_LatencyWarning`, `PART_ConvoySynchronizing`, `PART_QuickChatPartyState`, ...), which matches the `HUDStatusNetwork*` ids in HUDPriorities.xml that no XAML names as a `HUDData.Type` (guess: one control renders all of them). `NotificationPopupControl.xaml` switches its look through flags on its data (`IsConvoy`, `IsStuntParty`, `IsEliminator`, `IsSeasonal`, `IsChallenge`, `IsEventInvitation`, `IsSyncIssue`, `IsNetworkIssue`, `IsDeepLink`, `IsDrivatar`, ... L35-372) rather than by status type.
 
 ## Appendix B: HUDData.Type cross-index
 
@@ -1970,20 +1970,20 @@ Corrections made in place:
 - `Global_Sizes.xaml` line numbers were one low for most keys: scene size L55-56, `A_Style_ScreenSize` L60-63, LayoutRoot ends L85, paddings L88-91, padding border styles L93-117.
 - `HUDProximityBlindspotControl.xaml` does not bind `SafeFrameMargin`: the only occurrence (L66) is inside an XML comment.
 - A_HUDOptions L27 is a commented-out Speedometer `TileMenuDataItem`, not a spinner (the spinner is L198).
-- HUDPriorities.xml: "first listed wins" is now marked as inferred from the comment's example; the comment says "the launcher", not "developer launcher".
+- HUDPriorities.xml: "first listed wins" is now marked as a guess from the comment's example; the comment says "the launcher", not "developer launcher".
 - AR_OpponentLabel: `DepthTest` is bound on four presets (L495, L504, L514, L520), not three.
 - A_PauseMenu: `H_Template_WorldMapTile` spans L76-153 (was L77-140); tab video sources carry the `game:` prefix; the 5x8 definitions are local to each scope and the tile grid is 1440x576 (288x72 per cell); `PART_Button_Campaign_Settings` RowSpan is 4/3/2 from its element style (was 1); the table lacked `PART_Button_MyHorizon_MessageCenter` and `PART_Button_Store_Upsell` (both non-`FZButton` tile types); map-tile distance values added (650 default, 400 for ExpansionTwo).
-- Shared binding sources: `PART_UISceneContext` path counts were wrong or incomplete (missing IsInPlayerHouse 7, IsE3Sled 1; InSplash is 4, not 1; IsPC and IsPlayFabInProcUploadingOnly counts included a commented-out tile). Added `A_RouteBlueprintCheckpointEditor` as a reader of the popup-height proxy. The "only stock mechanism" sentence is now marked inferred.
+- Shared binding sources: `PART_UISceneContext` path counts were wrong or incomplete (missing IsInPlayerHouse 7, IsE3Sled 1; InSplash is 4, not 1; IsPC and IsPlayFabInProcUploadingOnly counts included a commented-out tile). Added `A_RouteBlueprintCheckpointEditor` as a reader of the popup-height proxy. The "only stock mechanism" sentence is now marked as a guess.
 - A_Splash `PART_List` start tag is L303 (L304 is its `x:Name` line).
 - Added: texture `.png` paths resolve to `.swatchbin` entries in `media/UI/textures/*.zip`; every VCCC-Minimap variant's complete `UI.zip` also contains the stock scenes.
 
-Opportunity review (the list handed in with this page):
+Opportunity review (my list of ideas, checked against the files):
 - Full-screen loading video: already done in this repository. `VCCC-LoadingScreens`'s `Loading.xaml` has no `Height="692"` and no LayoutRoot wrapper on either background (L379, L725). Note for any future edit: setting `Height="1080"` alone would not reach the side bands on a wider-than-16:9 screen, because the Decorator stays inside a LayoutRoot box (1920x1080 scaled and centred); only removing the wrapper fills the screen.
 - Pause-menu map tile camera: lines and values confirmed (L364-375; distance converter L56-59). Medium confidence stands: whether `MapViewControllerTracking` honours non-zero elevation on this tile is unverified.
-- Rearranging pause tiles: placements are plain attributes, and the navigation manager reads the grid size from the definition counts (Global_KitParts L4353-4357), which supports a grid-based focus order (inferred). Cells are 288x72 units. State-driven spans (Settings) and shared cells (RestartEvent/CampaignProgress, QuitEvent/FestivalPass, HorizonOnline/HorizonSolo) must be kept consistent. Medium risk stands.
+- Rearranging pause tiles: placements are plain attributes, and the navigation manager reads the grid size from the definition counts (Global_KitParts L4353-4357), which supports a grid-based focus order (guess). Cells are 288x72 units. State-driven spans (Settings) and shared cells (RestartEvent/CampaignProgress, QuitEvent/FestivalPass, HorizonOnline/HorizonSolo) must be kept consistent. Medium risk stands.
 - Race-border fade: confirmed as one storyboard on `PART_LayoutRoot` (L17-47); when the game sets `AreRaceBordersActive` is unverified.
 - Cross-page BindingProxy: the "unknown whether pages share one dictionary instance" risk is largely answered by stock usage. `Shared_Hud.xaml` is merged at application level (App.xaml L49), and stock already writes a proxy on one page and reads it on another (subtitles height: A_NotificationLayer to A_Hud; popup height: A_NotificationLayer to A_PropPlacementHud and others). The remaining risk is the loose override of the shared dictionary itself.
-- HUD items outside the safe frame: supported by stock; A_NotificationLayer hosts HUD-status controls (L833-847) directly in a LayoutRoot Grid with no `AdjustableSafeFrame`. With the default safe area the margin is presumably zero, so the visible gain is limited to users with a non-zero safe frame (inferred).
+- HUD items outside the safe frame: supported by stock; A_NotificationLayer hosts HUD-status controls (L833-847) directly in a LayoutRoot Grid with no `AdjustableSafeFrame`. With the default safe area the margin is presumably zero, so the visible gain is limited to users with a non-zero safe frame (guess).
 - Subtitle lift: the stock mechanism is confirmed (spacers at A_Hud L166, L184, L195; style Shared_Hud L272-286).
 - World-marker fade distance: confirmed. AR_Checkpoint compares against the data value `MinDistance` (no constant to edit, only the -1 trigger and the 0.3 s ShowMe/HideMe storyboards, L16-27); AR_FlagRush uses the constant 50 (L107). The stalk texture is an 8x64 swatchbin, so restyling it is a texture edit in `textures/Anthem.zip`.
 - Hide & Seek pickup storyboards: facts confirmed (L60-61, L113, L126 without `PART_`); whether code looks them up is unverified, so low confidence stands.

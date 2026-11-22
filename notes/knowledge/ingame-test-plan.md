@@ -84,7 +84,7 @@ left out.
 | Item | Why | Source |
 |---|---|---|
 | Screen 3840 x 1600, "User Interface Scale" 0.66 (66 %), default safe area | every prediction below uses `S = 0.66 x 1600/1080 = 0.9778 px per unit`; read the real UI scale in step D and redo the numbers with `--scale` if it differs | `layout.md` 1, 3.1, 4.2 |
-| HDR off (Windows and in game) | the colour swatches (Q12) need an SDR PNG; an HDR capture is tone-mapped | (inferred) |
+| HDR off (Windows and in game) | the colour swatches (Q12) need an SDR PNG; an HDR capture is tone-mapped | (guess) |
 | Daytime in game, headlights off for every screenshot | the installed theme sets the whole safe-frame grid `AdjustableSafeFrame` (every HUD control, the probe plants included) to opacity 0.7 while `AreHeadlightsOn` is true; that would spoil the colour readings and the effect row | deployed `<game>/Content/mediapc/UI/Scenes/Anthem/A_Hud.xaml:89-91` (VCCC-DarkMode-Silver) |
 | Radio on (any station) | step H shows the effect row on the radio card, which appears only when the station changes (`HasChangedStation`) | stock `Controls/HUDRadioControl.xaml:240` |
 | Screenshots as lossless PNG at native size (Xbox Game Bar: Win+Alt+PrtScn), one 20 s clip (Win+Alt+R) | pixel measurements; the clip times the speed blend | |
@@ -92,7 +92,7 @@ left out.
 | Network unplugged or disabled **before** launch | Process Monitor must never run online: with it running online the game closed itself (exit 200) right after an online check | `tools/capture_crash.ps1` header, lines 22-23 |
 | Double-click `Capture-Crash.cmd` first (admin prompt once) and leave its window open | it runs in watch mode: recording starts when the game process appears, so only the game's first second or two is missed (lines 8-14). The first `mediapc` access came ~7.8 s after the first recorded event in the 2026-11-15 capture (12:40:45.06 -> 12:40:52.84, a `QueryOpen` of `mediapc\hash.manifest`), so the probe files must be in place before launch and the capture must already be watching | `tools/capture_crash.ps1` lines 8-14; `work/procmon/session_2026-11-15_124044_fh6.csv` (computed) |
 | If the game refuses to start without a connection: stop | the capture must not run online; settle Q14-Q16 and Q26-Q27 another time and run the rest without the capture | |
-| Launch rule: choose Accessibility first and let "Syncing data..." finish | a Continue mid-sync can crash even a clean build | project notes (launch for testing) |
+| Launch rule: choose Accessibility first and let "Syncing data..." finish | a Continue mid-sync can crash even a clean build | my notes (launch for testing) |
 
 ---
 
@@ -153,7 +153,7 @@ the two `AudioEvent`s stay last). `PART_LayoutRoot` has no row definitions (its 
 render transform, one Grid and the two `AudioEvent`s; the history row and the map row belong to that inner Grid), so
 the panel cannot be put in the map row with `Grid.Row`; it sits at the top of `PART_LayoutRoot`, which is the top of
 the chat-history row above the map: 6 units above the map top while no history card is listed (`VCCC_History`,
-deployed L4535, `Margin="-2,0,0,6"`; inferred from Auto row sizing), about y 930 px, and higher while chat cards
+deployed L4535, `Margin="-2,0,0,6"`; guessed from Auto row sizing), about y 930 px, and higher while chat cards
 show. A render shift places it so nothing else moves (`layout.md` 6), right of the map block (474 units from the
 root's left edge; the root is at 7, so about x 470 px; the inner Grid is 950 units wide with the empty `Messages`
 column, so the panel stays inside it):
@@ -209,7 +209,7 @@ Syntax precedents in the same deployed file: `VCCC_Preset_Square` and `FZMateria
 
 Only one `DataContext` change exists between `PART_LayoutRoot` and the stock `Header` grid (deployed L5246,
 `DataContext="{Binding Header}"`; scripted scan of L4504-5256), so `Header.CarShortName` from the panel resolves
-against the same data object (inferred from the scan). A texture name that does not exist does not break a page:
+against the same data object (guessed from the scan). A texture name that does not exist does not break a page:
 stock XAML holds 187 live references to textures that are not shipped (`cut-content-ui.md`, "Referenced but not
 shipped"), so the two new names can at worst draw nothing.
 
@@ -271,7 +271,7 @@ Colour switch shape: `vccc_friend_fill`, deployed L276-293. Value syntax for a s
     `sort_order="169"`.
 
   `vccc_probe_missing` is a made-up key no element carries, so it answers "unknown or absent key"; whether a real
-  key that is merely absent behaves the same is (inferred).
+  key that is merely absent behaves the same is (guess).
 
 **P7. Dirt road** (`MapProfiles/MapIncludes/MapIncludeHudRoads.xml`, deployed L104, the `line_coloured_noalpha_fow`
 colour pass of group `dirt roads`): `<Size value="11.5" />` -> `<DynamicSize value="11.5" factor="0"/>` (the stock
@@ -373,7 +373,7 @@ done. Installs are outside the game.
 |---|---|---|---|
 | Install 1 | before | Installer: minimap row -> VCCC-Minimap-Probe (switch) -> Apply. Unplug network. Start `Capture-Crash.cmd`. Daytime, headlights off. Launch, Accessibility first | |
 | A. Standing | 0:00-1:30 | Stop on a straight paved road, car pointing along it. Wait ~6 s for the boot screen to finish (fade-out ends at 5.15 s, `tools/make_navi_v40.py:5-6`). Take the shots within 40 s of stopping: the first idle "SIGNAL RECALIBRATING" screen covers the map 45 s after you stop (`tools/make_navi_v40.py:7,35`); if it appears, roll a few metres and stop again. If a dirt road is in view, good (Q24) | **S01** full screen (also read the second LINK-row button, Q29). **S02** the same after opening the ForzaLink (ANNA) menu once and closing it (Q19) |
-| B. Drivatars | 1:30-4:00 | Wait for or drive towards a drivatar (AI car). Keep it on the minimap while it turns. Then let it pass close (5-15 m) and drop back to ~100 m. **Fallback** if no drivatar disc shows on the minimap within 90 s (with P5 it is tinted red, green or blue; the atlas cell itself is grey, mean 154 of 255 over its opaque texels): the drivatar group admits only cars without `is_in_world_car` (deployed `MapIncludeHudVehicles.xml` L462), and open-world traffic drew nothing in an earlier test (`map-icons.md` 5.1), so start the nearest road-race event and take S03-S05 on the grid and first straight (race opponents carry `game_state` `race`, admitted at L452), then quit the event. Adds ~2 min | **S03** minimap with a drivatar turning (Q5-Q7). **S04** drivatar close: name tag + radar readout. **S05** the same drivatar ~100 m away: name tag + radar readout |
+| B. Drivatars | 1:30-4:00 | Wait for or drive towards a drivatar (NPC car). Keep it on the minimap while it turns. Then let it pass close (5-15 m) and drop back to ~100 m. **Fallback** if no drivatar disc shows on the minimap within 90 s (with P5 it is tinted red, green or blue; the atlas cell itself is grey, mean 154 of 255 over its opaque texels): the drivatar group admits only cars without `is_in_world_car` (deployed `MapIncludeHudVehicles.xml` L462), and open-world traffic drew nothing in an earlier test (`map-icons.md` 5.1), so start the nearest road-race event and take S03-S05 on the grid and first straight (race opponents carry `game_state` `race`, admitted at L452), then quit the event. Adds ~2 min | **S03** minimap with a drivatar turning (Q5-Q7). **S04** drivatar close: name tag + radar readout. **S05** the same drivatar ~100 m away: name tag + radar readout |
 | C. Speed ramp | 4:00-5:00 | On a straight road: start the clip (Win+Alt+R), accelerate steadily from 0 to ~70 mph over ~15 s, hold 70 mph ~5 s, stop the clip | **clip C**, and **S06** at a steady 60-70 mph |
 | D. Settings | 5:00-7:30 | Pause -> Settings -> the HUD options page (the one with "HUD Safe Frame" sliders; `A_HUDOptions.xaml`). Note the "User Interface Scale" value. Focus the horizontal safe-frame slider: corner marks appear | **S07** page with corners at 0 %. Press Right 4 times, note the % shown -> **S08**. Resume to free roam -> **S09** HUD with that safe frame. Back to the slider, Left 4 times until it reads 0 %, resume |
 | E. Telemetry | 7:30-8:00 | Open the telemetry overlay on its General page (the game hides the HUD while it is open) | **S10** |
@@ -396,9 +396,9 @@ diameter `P` (px), and the map element's size in px (it is 460 x 660 units, depl
 | Q | Computation | Reading |
 |---|---|---|
 | Q1 world-sized roads | `R/E` in S01 vs S06 | equal -> road width follows zoom (world-sized). `R/E` changing with `R` constant -> screen-sized |
-| Q1 full or half width | metres per px `m = 50 / E` (if the ellipse `Size` is a radius); road width = `R x m` vs its `Size` (A-road colour pass 11.5, deployed `MapIncludeHudRoads.xml` L165) | `R x m` ~ 11.5 -> `Size` is the full width; ~ 23 -> half width. The radius reading of the ellipse is itself inferred (`map-roads.md` 4.1); the cross-check is the map art: 2.69 world units per level-3 texel (`map-roads.md` 7.1; 22035 / 8192), measured on any painted feature you can find in the decoded tile |
+| Q1 full or half width | metres per px `m = 50 / E` (if the ellipse `Size` is a radius); road width = `R x m` vs its `Size` (A-road colour pass 11.5, deployed `MapIncludeHudRoads.xml` L165) | `R x m` ~ 11.5 -> `Size` is the full width; ~ 23 -> half width. The radius reading of the ellipse is itself a guess (`map-roads.md` 4.1); the cross-check is the map art: 2.69 world units per level-3 texel (`map-roads.md` 7.1; 22035 / 8192), measured on any painted feature you can find in the decoded tile |
 | Q2 projection extent | visible world width `460 x u`, height `660 x u`, diagonal, with `u = m x 0.9778` world units per UI unit, from S01 (top-down) | whichever is closest to 242 (the deployed standing cap, `HUDAnnaControl.xaml` L2957; 1.42 x 170) is what `MaxiumProjectionSize` measures; none close -> it is not a visible extent (record the ratios) |
-| Q3 icon units | `P / (0.625 x 40)` px per icon unit (the disc fills 40 of the cell's 64 texels: decoded from the deployed sheet, cell (15,0), alpha >= 128) | expected ~0.98 if icon units are UI units at `S` (inferred). Same check from the arrow: drawn width / (0.594 x 40 x 0.18326) (arrow cell (5,0) is 76 x 101 of 128 texels) |
+| Q3 icon units | `P / (0.625 x 40)` px per icon unit (the disc fills 40 of the cell's 64 texels: decoded from the deployed sheet, cell (15,0), alpha >= 128) | expected ~0.98 if icon units are UI units at `S` (guess). Same check from the arrow: drawn width / (0.594 x 40 x 0.18326) (arrow cell (5,0) is 76 x 101 of 128 texels) |
 | Q4 chained factor | `Aw` in S01 vs S06, and `Aw/E` | `Aw` constant -> the second `TransformScale ... factor="1"` is a pure ratio (icons stay screen-sized); `Aw/E` constant -> it makes the icon world-sized. `P` (no factor) is the control and should stay constant |
 | Q24 DynamicSize | dirt-road colour band px in S01 vs S06 | constant while paved roads shrink -> honoured on `line_coloured_noalpha_fow`; dirt colour pass missing -> not supported there |
 | Q25 alpha-only passes | zoom into S01 at a road edge | dark band = the alpha pass darkens the glass; a see-through band = it cuts the glass |
@@ -407,7 +407,7 @@ diameter `P` (px), and the map element's size in px (it is 460 x 660 units, depl
 | Q7 missing tag | S03: halos | yellow halo -> `NotFilter` on a missing tag is true (the assumption behind `map-icons.md` 8 holds, and NotFilter-only branches admit elements without the tag). No yellow halo -> `NotFilter` on a missing tag is false. Big white disc -> `Filter` on a missing tag is true (unexpected) |
 | Q9 elevation | S01 | top-down (no perspective; road you stand on equally wide near and far) -> elevation is measured from the horizon, 89 = straight down, the installer's "Top down" is right. Edge-on view of the map -> measured from straight down |
 | Q11 estate | S11: ellipse colour and `E` vs S01 | colour = the local car's `game_state` there (magenta = none of the six listed states, or no tag). `E` smaller than in S01 -> the game zooms the minimap out in estates by itself (our camera values are fixed while standing) |
-| Q28 car position | S01: `box` on the map frame and on your arrow; arrow centre y relative to the map's top edge (map 660 units tall, deployed L32, so its centre is 330 units down; the VCCC trail starts 515 down, deployed L5002) | arrow below the centre -> `PositionInViewportY` -0.5 lowers the car, and `(arrow y - 330) / 330` is the fraction of the half-height it moves (0.5 expected if the key is a fraction of the half-height, inferred). Arrow at the centre -> the key does not move the car (or moves the map instead) |
+| Q28 car position | S01: `box` on the map frame and on your arrow; arrow centre y relative to the map's top edge (map 660 units tall, deployed L32, so its centre is 330 units down; the VCCC trail starts 515 down, deployed L5002) | arrow below the centre -> `PositionInViewportY` -0.5 lowers the car, and `(arrow y - 330) / 330` is the fraction of the half-height it moves (0.5 expected if the key is a fraction of the half-height, my guess). Arrow at the centre -> the key does not move the car (or moves the map instead) |
 | Q30 left inset | S01: `box` on the map frame; its left margin in units vs the root margin 7 (`layout.md` 5.1, 7) | ~7 -> no extra inset. ~19 at 0 % safe frame -> the 12 units come from the control's own layout (host margin or inner grid), not the safe frame. The S09 shift (Q22) shows how much the safe frame adds on top |
 
 ### 5.2 Speed blend (clip C, S06)
@@ -420,14 +420,14 @@ the speedometer reading at the frame where the view starts to tilt away from top
 | ~22 mph to ~45 mph (36 to 72 km/h) | m/s (the assumption in `tools/make_minimap_11.ps1:3-12`) |
 | ~10 to ~20 mph | mph |
 | ~6 to ~12 mph (10 to 20 km/h) | km/h |
-| no tilt at all, view only zooms | elevation does not blend with speed (FOV probably not either, inferred); speed units stay open, because the game's own speed zoom up to the cap also opens the view (`map-roads.md` 11.1) |
+| no tilt at all, view only zooms | elevation does not blend with speed (FOV probably not either, my guess); speed units stay open, because the game's own speed zoom up to the cap also opens the view (`map-roads.md` 11.1) |
 
 ### 5.3 Layout model (S07, S08, S09, S10, S01)
 
 | Q | Measure | Model A: UI scale applies to pages (`layout.md` 3.3) | Model B: pages ignore it (S = 1.4815) |
 |---|---|---|---|
 | Q8 telemetry | S10: gap from the table's right edge to the screen's right edge, and from its bottom edge to the screen bottom (the table is right/bottom aligned, so its 1.5625 scale, deployed `A_Telemetry.xaml:1418`, does not move these edges) | right ~239 px (244.6 units), bottom ~113 px (115.2 units) (`layout.md` 7.1) | right ~25 px, bottom ~13 px (the measured 658 / 317 px before the shift, minus 427 / 205 page units at 1.4815) |
-| Q8 stock page element | S07: left edge of the page title (78 units inside the box: `A_Thickness_ScenePadding` 78, `Global_Sizes.xaml:88`; that the title sits on this padding is inferred) | ~1057 px from the left (`px2u 1057 100 --boxed` gives 77.4) | ~614 px (`px2u 614 100 --boxed --scale 1` gives 78.5) |
+| Q8 stock page element | S07: left edge of the page title (78 units inside the box: `A_Thickness_ScenePadding` 78, `Global_Sizes.xaml:88`; that the title sits on this padding is guessed) | ~1057 px from the left (`px2u 1057 100 --boxed` gives 77.4) | ~614 px (`px2u 614 100 --boxed --scale 1` gives 78.5) |
 | Q8 box clipping | S10 | box right edge at x 2859 px (band 981 px), table right edge at ~3601 px: ~742 px of the table lie outside the box; if that part is drawn, render shifts are not clipped at the box | box right edge at x 3342 px (band 498 px), table at ~3815 px: ~473 px outside, same reading |
 
 Model A also means the margin note behind the installer's shift ("the page won't let a margin push it out of its
@@ -443,7 +443,7 @@ Model A also means the margin note behind the installer's shift ("the page won't
 
 | Q | Where | Reading |
 |---|---|---|
-| Q12 colours | S01, the five swatches: read one pixel in the middle of each (command in section 6) | `#808080` -> (128,128,128) means colours pass through unchanged. Values near 55 or 188 mean a linear/sRGB conversion. The 50 % white over black: 128 -> blending in sRGB space; ~188 -> blending in linear space (a stock `LinearToSRGBEffect` exists, `xaml-toolkit.md` 6, which hints at linear work somewhere, inferred). Pink (255,43,214) checks channel accuracy |
+| Q12 colours | S01, the five swatches: read one pixel in the middle of each (command in section 6) | `#808080` -> (128,128,128) means colours pass through unchanged. Values near 55 or 188 mean a linear/sRGB conversion. The 50 % white over black: 128 -> blending in sRGB space; ~188 -> blending in linear space (a stock `LinearToSRGBEffect` exists, `xaml-toolkit.md` 6, which hints at linear work somewhere, my guess). Pink (255,43,214) checks channel accuracy |
 | Q13 fonts | S01, the eight rows | height of the "H" in px / 20 = px per `CapHeight` unit (expected 0.9778 if `CapHeight` is in UI units). The `FastTextBlock` row gives the `FontSize`-to-cap ratio. `%` and the degree sign: drawn, blank or a box, per face |
 | Q19 Header | S01, S02 | car name and PI shown in S01 -> `Header` is filled outside the menu. Blank in S01 but shown in S02 -> filled once the menu has opened. Blank in both -> menu-only (or never in free roam) |
 | Q26 textures | S01, the three 32-unit squares; the amber disc on the map | left (existing `NorthIndicator`) drawn and middle drawn -> new swatchbin names load from `mediapc`. Right drawn -> a loose WebP decodes from a XAML path. Amber disc under your arrow -> new map texture names load. Cross-check in the capture: opened or not |
@@ -473,8 +473,8 @@ for row in r:
 | Q | Opened from `mediapc` | Only the `media` twin opened | Neither |
 |---|---|---|---|
 | Q14 (each data file) | that area honours `mediapc` overrides: mods can stop replacing `media` files | not honoured: keep replacing in `media` via Deploy-Mod | not read in this session (for example `Presets_Island.xml`, never opened in the 2026-11-15 capture) |
-| Q15 `UI/HUD/HUDPriorities.xml` | read at runtime: HUD status routing is moddable as a loose file | | built into the scenes ("Build UI Scenes", its header line 17): not moddable loose (inferred) |
-| Q16 `UI/App.xaml` / `UI/AnthemApp.xaml` | the one opened is the runtime root (`hud-scenes.md` says App.xaml, inferred) | | both read from inside the archive only, or neither: still open |
+| Q15 `UI/HUD/HUDPriorities.xml` | read at runtime: HUD status routing is moddable as a loose file | | built into the scenes ("Build UI Scenes", its header line 17): not moddable loose (guess) |
+| Q16 `UI/App.xaml` / `UI/AnthemApp.xaml` | the one opened is the runtime root (`hud-scenes.md` says App.xaml, my guess) | | both read from inside the archive only, or neither: still open |
 | Q26 `VCCC_Probe*` | the loader looks up new names | | not looked up |
 | Q27 RosySunsets' `mediapc/TimeOfDay/*.xml` | read later (photo mode or Homespace) | | still never read: RosySunsets can be trimmed to its LUTs (`cut-content-data.md` opportunities) |
 | Q31 loose over a `mediapc` archive | `mediapc\ui\scenes\anthem\a_hud.xaml` opened while `mediapc\ui.zip` is open (again; see below) | | |
@@ -490,7 +490,7 @@ Q31 is already answered by that capture: `mediapc\ui.zip` (then the minimap arch
 (`work/procmon/session_2026-11-15_124044_report.txt` lines 158 and 169; the report's `xN` counts `CreateFile`,
 `QueryOpen`, `ReadFile` and `CreateFileMapping` events together, `tools/procmon_crash_report.py` line 160; the
 `CreateFile` counts are from the session CSV). The game looked the loose file up although
-the archive it had open contains the same entry. That the loose copy then wins is inferred from what has been seen in
+the archive it had open contains the same entry. That the loose copy then wins is guessed from what has been seen in
 game since (the theme's radar dock and layout edits, which live only in the loose `A_Hud.xaml`), not from the
 capture. `mod-file-matrix.md` 8 and its open question 1 can cite this for the lookup. The new capture repeats the
 observation for free.
@@ -549,7 +549,7 @@ bottom-left (deployed `A_Hud.xaml:130-131`).
 2. Write each answer into the open-question section of the doc it came from (`map-roads.md` 14, `map-icons.md` 15,
    `layout.md` 9, `cut-content-data.md` open questions, `packaging.md` 9, `xaml-toolkit.md` 6 and 13,
    `hud-controls.md` opportunities, `our-build.md` open questions, `mod-file-matrix.md` 16) with the screenshot
-   number and the measured px, and turn the matching "(inferred)" marks into facts or corrections. The README's "Open" paragraph and its "Corrections" table follow.
+   number and the measured px, and turn the matching "(guess)" marks into facts or corrections. The README's "Open" paragraph and its "Corrections" table follow.
 3. If Q8 confirms model A, the telemetry shift and the 16:9 pop-up banner position in `scripts/Mod-Menu.ps1`
    (lines 695, 698) need the values from `layout.md` 7.1; if model B, `layout.md` 3.3 and 7.1 are wrong and get
    rewritten.
@@ -582,7 +582,7 @@ bottom-left (deployed `A_Hud.xaml:130-131`).
 
 ## 10. Fact-check notes
 
-Second pass, 2026-11-21: 62 claims re-derived with separate scripts against the deployed archive
+Second pass: 62 claims re-derived with separate scripts against the deployed archive
 (`<game>/Content/mediapc/UI.zip`, SHA-256 and size matched, its 74 extracted entries byte-equal to the copy in
 `work/knowledge_x/test-plan/deployed/`), the stock `media/UI.zip`, the install records, the tools and the 2026-11-15
 capture.
@@ -628,7 +628,7 @@ Corrected in place:
   the `.pml` rule is `capture_crash.ps1` L13 with L19-20; `our-build.md` open questions are L526-538.
 - Filled in the missing byte sizes (distant-tree templates, weather files, HiRes icon sheet).
 
-Still inferred or unverified: that the page title sits on the 78-unit scene padding (Q8 prediction); that
+Still a guess or unverified: that the page title sits on the 78-unit scene padding (Q8 prediction); that
 `tools/validate.py` accepts or rejects a loose `.webp` (unverified; the validator modules have no WebP handling);
-that the FX bake leaves the probe's copied files unchanged (inferred: the deployed copy already carries the current
+that the FX bake leaves the probe's copied files unchanged (guess: the deployed copy already carries the current
 pick); every "expected" reading in section 5 is a hypothesis for the session to test.

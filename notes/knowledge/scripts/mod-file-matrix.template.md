@@ -4,7 +4,7 @@ Every deployable file of every folder in `mods/`, listed per mod and then invert
 more than one mod, which mods ship it, whether the copies are identical, and which tools in `tools/` (and
 `scripts/`) name the file. Paths are relative to the game's `Content` folder (`<game>/Content`), the same way
 `scripts/Deploy-Mod.ps1` lays them out. All numbers come from [scripts/modfiles.py](scripts/modfiles.py) reading every file (section 15);
-nothing is sampled. "(inferred)" marks anything not proven by a file.
+nothing is sampled. "(guess)" marks anything not proven by a file.
 
 State covered: the `mods/` working tree on 2026-11-21 (after commit `2763354`, `VERSION` 4.8), stock UI archive
 `media/UI.zip` dated 2026-11-03 (455 entries). Six deployable files in that working tree carried uncommitted
@@ -52,7 +52,7 @@ every folder (section 16).
 |---|---|
 | `zip entry` | `mediapc/<X>/<entry>` where `media/<X>.zip` holds `<entry>` (the zip-to-folder rule in `packaging.md`): a loose per-file override of one archive entry |
 | `media loose` | the same relative path exists loose under `media/` and is in the Xbox package list (`Content/layout_*.xml`, parsed the way `Get-PackageFiles` in `FH6.Common.ps1` lines 354-379 does). For a `media/...` mod path this is the file Deploy-Mod replaces in place; for a `mediapc/...` path it is the stock copy the override shadows |
-| `whole archive` | `mediapc/UI.zip`: a same-named archive replaces all of `media/UI.zip` (project notes, 2026-11-14 capture; `packaging.md`) |
+| `whole archive` | `mediapc/UI.zip`: a same-named archive replaces all of `media/UI.zip` (my notes, 2026-11-14 capture; `packaging.md`) |
 | `new entry` | under the folder of an existing stock archive, but that archive has no such entry (VCCC-MapHD's level-4 map tiles) |
 | `content root` | a package file in the `Content` root (VCCC-Splash's two splash images) |
 | `new` | no stock counterpart: not in the package list, not an archive entry |
@@ -161,7 +161,7 @@ same 93 paths, 86 of them byte-identical across all 12. The 7 that differ among 
 versions: `Global_KitParts.xaml` 12, `A_PauseMenu.xaml` 6, `Global_Colors.xaml` 5, `Global_Theme_Default.xaml` 3,
 `A_Hud.xaml` 2, `Shared_OptionsScreens.xaml` 2, `Shared_TextMenus.xaml` 2 (the last two only in GlassArt and
 GlassArt-Chase). `A_Hud.xaml`'s two versions split exactly by the event-score bake (section 12). Mono differs from the
-base in 22 files and lacks the two files every other theme has, so it is a copy of an older base (inferred).
+base in 22 files and lacks the two files every other theme has, so it is a copy of an older base (guess).
 
 **Practical rule.** A change to any of the 86 identical files is one edit in `VCCC-DarkMode` followed by a rebuild of
 the chain (6.1), or the same bytes copied into the 11 other non-Mono folders. A change to one of the 7 differing files
@@ -183,7 +183,7 @@ has to go into the base and then be re-derived, because each version is a patche
 | At install | `tools/set_event_score.py`, `Update-ScreenLayout` | the installed theme's `A_Hud.xaml` / `A_Telemetry.xaml` | section 12 |
 
 So the order after a base change is: base patches -> Dim -> Silver and Neon -> Glass (and its `--light` / `--tinted`
-runs) -> GlassArt (`--chase` too), matching the rebuild order in the project notes (hud_layout -> radar -> dim ->
+runs) -> GlassArt (`--chase` too), matching the rebuild order in my notes (hud_layout -> radar -> dim ->
 silver -> glass). Files not named by any tool (for example `A_EstateMenu.xaml`, `Global_Converters.xaml`, the 12
 blank festival/discover videos) reach the variants only through these whole-folder copies.
 
@@ -197,7 +197,7 @@ Yesterday (R), and the retired stand-alone `VCCC-CarArrow`. Only `VCCC-Minimap` 
 {{MATRIX_MINIMAP}}
 
 Loose textures: the 57 `HUD/ANNA` textures (28 normal, 29 `HiRes`) are identical in the seven builds that ship them;
-`NaviLink` ships none, so with it installed the map would draw with the stock masks and list rows (inferred from
+`NaviLink` ships none, so with it installed the map would draw with the stock masks and list rows (guessed from
 `tools/sync_minimap_textures.py`'s docstring, which gives that reason for copying them). `NorthIndicator.swatchbin`
 (the boot-screen bunny) is in five builds, matching `tools/make_boot_logo.py` line 27 (`MODS = [...]`, Classic,
 NaviLink and Yesterday not in it). `List_Item_Any.swatchbin` is shipped only in the `HiRes` folder by every build; the
@@ -227,13 +227,13 @@ include `Scenes/Anthem/A_LiveryVinylSelect.xaml`, which differs from stock by on
 
 ## 8. Shadowing: archive entries that a loose file in another mod replaces
 
-The game opens a loose file under `mediapc/UI/...` instead of the matching archive entry (project notes, Process Monitor
-capture of 2026-11-14; that capture had the stock `media/UI.zip`, so loose-over-`mediapc/UI.zip` is inferred to work
+The game opens a loose file under `mediapc/UI/...` instead of the matching archive entry (my notes, Process Monitor
+capture of 2026-11-14; that capture had the stock `media/UI.zip`, so loose-over-`mediapc/UI.zip` is guessed to work
 the same way). Every build's archive changes these entries, and another mod ships the same entry loose:
 
 {{SHADOW}}
 
-With the loose mod installed, the archive's copy of these 9 entries is never read (inferred, as above). How much of
+With the loose mod installed, the archive's copy of these 9 entries is never read (guess, as above). How much of
 the archive's edit the loose copy carries, measured on `VCCC-Minimap` against one representative loose copy (lines
 added relative to stock in the archive copy, and how many of those lines appear verbatim in the loose copy):
 
@@ -250,7 +250,7 @@ added relative to stock in the archive copy, and how many of those lines appear 
 | `MapProfiles/MapProfileBrioHud.xml` | `VCCC-MapHD` | 4 | 3 | the art layer line (alpha 90 in the working-tree archive, an install bake) |
 
 No file in `tools/` contains `B277ED`, so the `A_Color_Anna_Activated` value comes from an older build carried in
-the archive (inferred). Three loose files are generated **from** the archive copy, so an edit to that archive entry
+the archive (guess). Three loose files are generated **from** the archive copy, so an edit to that archive entry
 needs these rebuilds afterwards: `Loading.xaml` (`tools/make_loadingscreens_xaml.ps1` lines 158-159, reads
 `VCCC-Minimap/mediapc/UI.zip`), `Shared_LoadingScreens.xaml` (`tools/make_loadinglogo_xaml.ps1` lines 30-31) and
 `A_Splash.xaml` (`tools/make_splash_xaml.py` lines 27-29). `tools/make_map_hd.py` line 46 likewise reads the minimap
@@ -339,9 +339,9 @@ Where each ignored payload comes from:
 | `AtmosphereMax/media`, `AtmosphereMax-BloomOff/media`, `AM-DynamicPost/media` | `tools/make_atmospheremax.py` (outputs dict, lines 700-753) | rebased from the third-party archive onto current stock |
 | `AtmosphereMax-Lite/media` | `tools/make_atmospheremax_lite.py` (copies AtmosphereMax, lines 27-28) | `make_atmosphere_calm.py` and `make_atmosphere_clean.py` then patch both AtmosphereMax and Lite |
 | `BrakeHeat/mediapc` | none (third-party file; mod retired) | |
-| `Revolusound/*` | none (third-party pack copied in as shipped) | `.gitignore` line 21 keeps third-party payloads out of Git; the pack's licence also forbids redistribution (project notes) |
+| `Revolusound/*` | none (third-party pack copied in as shipped) | `.gitignore` line 21 keeps third-party payloads out of Git; the pack's licence also forbids redistribution (my notes) |
 | `VCCC-LoadingScreens/**/*.bk2` | `tools/stage_theme.ps1` (hard links from rendered theme output; renders by `tools/render_theme.ps1`) | 12 files, 4.4 GB |
-| `VCCC-StartScreenVideo/**/*.bk2` | `tools/encode_welcome.ps1` writes to an output folder; placed in the mod by hand (inferred) | |
+| `VCCC-StartScreenVideo/**/*.bk2` | `tools/encode_welcome.ps1` writes to an output folder; placed in the mod by hand (guess) | |
 | `VCCC-StartScreenVideo-NowPlaying/**/*.bk2` | installer `Sync-NowPlayingVideos` (hard links from StartScreenVideo) | byte-identical copies |
 | `VCCC-MapHD/**/*.swatchbin` | `tools/make_map_hd.py` (lines 43-44) | mod retired |
 | `VCCC-MapIcons-Mono/mediapc` | `tools/make_map_icons_mono.py` (line 26) | mod retired |
@@ -401,7 +401,7 @@ Second pass, done after the tables were generated:
 Open questions:
 
 1. Loose `mediapc/UI/...` over a `mediapc/UI.zip` entry: the per-file override was captured with the stock archive;
-   with both a `mediapc` archive and a loose file present it is inferred, not captured. If it did not hold, the
+   with both a `mediapc` archive and a loose file present it is guessed, not captured. If it did not hold, the
    minimap's 9 shadowed entries (section 8) would win over DarkMode, LoadingLogo, LoadingScreens, StartScreenVideo and
    MapHD.
 2. `A_LiveryVinylSelect.xaml` in `VCCC-Minimap`'s archive has one line more than stock
