@@ -15,7 +15,7 @@ LINES = ('<local:HUDStuntPartyProgressControl HUDData.Type="HUDStatusStuntPartyP
          '<local:HUDRivalsEverywhereControl HUDData.Type="HUDStatusRivalsEverywhere"/>',
          '<local:HUDStagedAmbientEventControl HUDData.Type="HUDStatusStagedAmbientEvent"/>')
 MARK = '<!-- VCCC event score: moved to the top-left column (installer setting) -->'
-SLOT_TOP, SCALE, FEED_DROP = 232, 0.6, 50   # under the skill block; the feed moves down by the box's height
+SLOT_TOP, SCALE, FEED_DROP = 284, 0.6, 50   # under the skill block (0.95x: 36 + 260 x 0.95 = 283); the feed moves down by the box's height
 
 
 def to_topleft(t, nl):

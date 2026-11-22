@@ -110,9 +110,9 @@
                 <!--Always On-->
                 <local:HUDRadioControl HUDData.Type="HUDStatusRadio" />
 
-                <local:HUDInfoFeedControl HUDData.Type="HUDStatusInfoFeed" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,250,0,0" RenderTransformOrigin="0,0"><local:HUDInfoFeedControl.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:HUDInfoFeedControl.RenderTransform></local:HUDInfoFeedControl> <!-- VCCC layout: info feed top-left -->
+                <local:HUDInfoFeedControl HUDData.Type="HUDStatusInfoFeed" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,302,0,0" RenderTransformOrigin="0,0"><local:HUDInfoFeedControl.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:HUDInfoFeedControl.RenderTransform></local:HUDInfoFeedControl> <!-- VCCC layout: info feed top-left -->
 
-                <Grid x:Name="HUDSkill" HorizontalAlignment="Left" VerticalAlignment="Top" Height="260" Margin="80,36,0,0" RenderTransformOrigin="0,0"> <!-- VCCC layout: skill feed box, top-left feed --><Grid.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></Grid.RenderTransform>
+                <Grid x:Name="HUDSkill" HorizontalAlignment="Left" VerticalAlignment="Top" Height="260" Margin="80,36,0,0" RenderTransformOrigin="0,0"> <!-- VCCC layout: skill feed box, top-left feed --><Grid.RenderTransform><ScaleTransform ScaleX="0.95" ScaleY="0.95"/></Grid.RenderTransform>
                     <local:HUDSkillControl HUDData.Type="HUDStatusSkill" />
                     <local:HUDSkillTokenControl HUDData.Type="HUDStatusSkillToken" Visibility="Collapsed"/> <!-- VCCC layout: skill token hidden -->
                     <local:HUDSkillSongControl HUDData.Type="HUDStatusSkillSong"/>
