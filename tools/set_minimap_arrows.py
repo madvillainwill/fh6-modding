@@ -31,9 +31,9 @@ ENTRY = 'MapProfiles/MapIncludes/MapIncludeHudVehicles.xml'
 SCALES = [('0.18326', '0.24255'),      # you
           ('0.377778', '0.5'),         # drivatars
           ('0.256605', '0.339625'),    # dot under everyone else's arrow (colour none now)
-          ('0.155834', '0.20625'),     # everyone else
+          ('0.311668', '0.4125'),      # everyone else (2x since v4.9y)
           ('0.255664', '0.338379'),    # friend rim (colour none)
-          ('0.204531', '0.270703')]    # friends / convoy
+          ('0.409062', '0.541406')]    # friends / convoy (2x since v4.9y)
 # alpha edits: (regex with the alpha as group 2, Standard, Snake)
 ALPHAS = [(r'(<Resource Key="vccc_col_pink" r="201" g="166" b="255" a=")(\d+)(")', '255', '200'),
           (r'(<Resource Key="vccc_col_violet" r="166" g="107" b="255" a=")(\d+)(")', '255', '200'),
