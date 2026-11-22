@@ -1,4 +1,4 @@
-"""VCCC-CarArrow: the minimap/pause-map player arrow, redrawn. Default: a chunky shaded chevron (--shape chevron_bold)
+"""VCCC-CarArrow: the minimap/pause-map player arrow, redrawn. Default: the bold chevron folded like paper (--shape chevron_fold)
 that the game tints per player group; everyone's arrow uses the same sprite. The other shapes: chevron3d (the old
 tall shaded one), chevron (flat), dart, arrow (wide and white) and car (top-down).
 
@@ -18,7 +18,7 @@ the car's heading; TransformIconOrientation does the turning.
 --preview DIR writes car_<size>.png there (needs ffmpeg): the re-encoded cell decoded
 again and tinted white, black and neon pink over a map-ish green.
 
-python -I tools/make_car_arrow.py [--shape chevron_bold|chevron3d|chevron|dart|arrow|car] [--preview work/cararrow]
+python -I tools/make_car_arrow.py [--shape chevron_fold|chevron_bold|chevron3d|chevron|dart|arrow|car] [--preview work/cararrow]
 """
 import os
 import struct
@@ -168,6 +168,25 @@ def draw_chevron_bold(size):
     rgb[body & (np.abs(x - 0.5) < 0.012) & (y < 0.52)] = 255.0           # spine from the tip to the notch
     return finish(rgb, a, size)
 
+def draw_chevron_fold(size):
+    """The bold chevron folded like paper so it reads 3D at minimap size: the left arm catches the light (bright,
+    fading a little toward its outer end), the right arm sits in shade, a crisp bright spine runs down the fold, plus
+    the hairline black edge and soft drop shadow. The tint multiplies it, so amber / violet / grey all keep the fold."""
+    n = size * SS
+    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
+    chev = sd_polygon(x, y, CHEV_BOLD)
+    shadow = sd_polygon(x - 0.03, y - 0.05, CHEV_BOLD)
+    rgb = np.zeros((n, n, 3))
+    a = np.clip(1 - np.maximum(shadow, 0) / 0.04, 0, 1) * 0.55          # a slightly deeper shadow than bold
+    a[chev < 0.014] = 1.0
+    body = chev < 0
+    left = x < 0.5
+    out = np.abs(x - 0.5) / 0.5                                          # 0 at the fold, 1 at the arm tips
+    rgb[body & left] = (255.0 - 40 * out[body & left])[:, None]          # lit face
+    rgb[body & ~left] = (150.0 - 30 * out[body & ~left])[:, None]        # shaded face
+    rgb[body & (np.abs(x - 0.5) < 0.016) & (y < 0.54)] = 255.0           # the fold line
+    return finish(rgb, a, size)
+
 
 def draw_dart(size):
     """A thin dart, nose up: white at the tip fading to dark silver at the tail, thin black outline.
@@ -247,8 +266,8 @@ def splice(sheet, cell, size):
 
 def main():
     prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
-    shape = sys.argv[sys.argv.index('--shape') + 1] if '--shape' in sys.argv else 'chevron_bold'
-    drawer = {'chevron_bold': draw_chevron_bold, 'chevron3d': draw_chevron3d, 'chevron': draw_chevron, 'dart': draw_dart, 'arrow': draw_arrow, 'car': draw}[shape]
+    shape = sys.argv[sys.argv.index('--shape') + 1] if '--shape' in sys.argv else 'chevron_fold'
+    drawer = {'chevron_fold': draw_chevron_fold, 'chevron_bold': draw_chevron_bold, 'chevron3d': draw_chevron3d, 'chevron': draw_chevron, 'dart': draw_dart, 'arrow': draw_arrow, 'car': draw}[shape]
     for zpath, rel, size in SHEETS:
         stock = zipfile.ZipFile(zpath).read(ENTRY)
         if '--colour' not in sys.argv:

@@ -41,7 +41,7 @@ ALPHAS = [(r'(<Resource Key="vccc_col_pink" r="201" g="166" b="255" a=")(\d+)(")
           (r'(<Resource Key="vccc_col_smoke" r="0" g="0" b="0" a=")(\d+)(")', '150', '125'),
           (r'(<ColourPrimary r="255" g="176" b="0" a=")(\d+)(" /> <!-- you: amber -->)', '255', '220')]
 PICKS = {'Standard': 0, 'Snake': 1}
-SHAPE = {'Standard': 'chevron_bold', 'Snake': 'chevron'}
+SHAPE = {'Standard': 'chevron_fold', 'Snake': 'chevron'}
 
 
 def state(t):
@@ -62,8 +62,8 @@ def state(t):
 
 
 # the sheets each style produces from today's stock map icon sheets (cell size -> sha256); a match skips the slow redraw
-KNOWN = {'Standard': {128: '59d0d767a23aee8657d1d747db7383949f91b81bf50451047f90225396f8b9f7',
-                      256: '369c2103a4d149808e0341b4e1f62622ef49ddbf09f6760e2527c6867c4b9652'},
+KNOWN = {'Standard': {128: '3fb158e62844eb491481dacd9fecd02a4d27c466ea52bdbe7bcaf220a35d0aad',
+                      256: '7c51522546b6d29e7548188444aeafe0fdea5926b089fff57f6c226c8629d8d0'},
          'Snake': {128: '3d63ecc0a7ea74e5585d124b305bbd1bf4ce9ebbf463a63047ec72c47c6fa052',
                    256: 'cc6bd4d4921de56f8408cf4a4135c00b9b6afff2043e2f8a530dbbde2a94f03f'}}
 REL = {128: os.path.join('mediapc', 'UI', 'Textures', 'data_bound', 'Horizon_Map', 'icons', 'MapIcons', 'ForteMapIconSheet.swatchbin'),
@@ -83,7 +83,7 @@ def sprites(mod, pick):
     if sprites_ok(mod, pick):
         return 0
     import make_car_arrow as m
-    drawer = {'chevron_bold': m.draw_chevron_bold, 'chevron3d': m.draw_chevron3d, 'chevron': m.draw_chevron}[SHAPE[pick]]
+    drawer = {'chevron_fold': m.draw_chevron_fold, 'chevron_bold': m.draw_chevron_bold, 'chevron3d': m.draw_chevron3d, 'chevron': m.draw_chevron}[SHAPE[pick]]
     changed = 0
     for zpath, rel, size in m.SHEETS:
         stock = zipfile.ZipFile(zpath).read(m.ENTRY)
