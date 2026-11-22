@@ -1457,7 +1457,7 @@
                         </Grid>
                         <Grid Margin="5.21,4.47,5.21,4.47">
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                            <local:FZTextBlock Text="REAL TiME MEASUREMENTS" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.08" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                            <local:FZTextBlock Text="LiVE DATA" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.08" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Right" VerticalAlignment="Top"/>
                             <Grid Grid.Row="1" Height="112" Margin="0,8,0,0">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="112"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                 <Grid Width="112" Height="112" HorizontalAlignment="Left" VerticalAlignment="Center" x:Name="Grid_SteeringIndicatorContainer">

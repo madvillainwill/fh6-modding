@@ -248,7 +248,7 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
             + f'{S}    </Grid>\n'
             f'{S}    <Grid Margin="{f(ix)},{f(iy)},{f(ix)},{f(iy)}">\n'
             f'{S}        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>\n'
-            f'{S}        <local:FZTextBlock Text="REAL TiME MEASUREMENTS" {head} HorizontalAlignment="Right" VerticalAlignment="Top"/>\n'
+            f'{S}        <local:FZTextBlock Text="LiVE DATA" {head} HorizontalAlignment="Right" VerticalAlignment="Top"/>\n'
             f'{S}        <Grid Grid.Row="1" Height="{HERO_H}" Margin="0,{HERO_TOP},0,0">\n'
             f'{S}            <Grid.ColumnDefinitions><ColumnDefinition Width="{WHEEL_CELL}"/><ColumnDefinition Width="{HERO_GAP}"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>\n'
             + wheel + gate
