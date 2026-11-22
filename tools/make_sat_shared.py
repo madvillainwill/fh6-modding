@@ -26,6 +26,7 @@ import make_sat_sequence as seq  # noqa: E402
 HUD = 'Controls/HUDAnnaControl.xaml'
 MARK = 'sat shared row'
 OLD_ZONE = '<!-- sat sequence: five satellites, lit one at a time -->'
+OPACITY = [0.25, 0.44, 0.63, 0.81, 1.0]   # each satellite a bit more solid than the one before
 PROX = 'RelativeSource={RelativeSource AncestorType=local:HUDAnnaControl}'
 
 
@@ -111,7 +112,7 @@ def row():
     I = ' ' * 28
     icons = ''
     for k in range(seq.N):
-        icons += (f'{I}    <Grid Width="16" Height="12" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="{k * seq.ICON_GAP / seq.ICON_SCALE:g},0,0,0" RenderTransformOrigin="0.5,0.5">\n'
+        icons += (f'{I}    <Grid Width="16" Height="12" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="{k * seq.ICON_GAP / seq.ICON_SCALE:g},0,0,0" RenderTransformOrigin="0.5,0.5" Opacity="{OPACITY[k]:g}">\n'
                   f'{I}        <Grid.RenderTransform><RotateTransform Angle="{seq.TUMBLE[k]}"/></Grid.RenderTransform>\n'
                   f'{I}        <Grid Style="{{StaticResource VCCC_Style_SatRowDim}}">\n' + seq.sat('SatViolet', I + '            ') + f'{I}        </Grid>\n'
                   f'{I}        <Grid Style="{{StaticResource VCCC_Style_SatRow{k}Col}}">\n' + seq.sat(seq.COLOURS[k], I + '            ') + f'{I}        </Grid>\n'
