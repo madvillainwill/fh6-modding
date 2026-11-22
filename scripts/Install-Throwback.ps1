@@ -285,7 +285,8 @@ $scale = [Math]::Min(1.0, [Math]::Min(($work.Width - 40) / $BaseW, ($work.Height
 $win.Width = [Math]::Round($BaseW * $scale); $win.Height = [Math]::Round($BaseH * $scale)
 $ui = @{}
 foreach ($n in 'Stage', 'Letters', 'Band', 'Header', 'Sub', 'BtnMin', 'BtnClose') { $ui[$n] = $win.FindName($n) }
-$icon = Join-Path $Root 'tools\launcher\vibecheck.ico'
+$icon = Join-Path $Root 'tools\launcher\vibecheck_throwback.ico'   # its own icon (tools\make_loader_icons.py)
+if (-not (Test-Path -LiteralPath $icon)) { $icon = Join-Path $Root 'tools\launcher\vibecheck.ico' }
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
 $VmlName = 'throwback'
