@@ -960,8 +960,8 @@
                                VerticalAlignment="Bottom"
                                Text="{Binding Subtitles.Subtitle}" />
 
-            <!-- vibeLiNK fps: inside the minimap, right of ViBELiNK, over the version line (on the telemetry page: right of TELEMETRY) -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="146.4,0,0,831" IsHitTestVisible="False">
+            <!-- vibeLiNK fps: on the version line, right after "v5.0 (build N)", same small lettering; shrinks rather than run past the GPS bar (plain binding: a converter on this text hung the start screen) -->
+            <Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="264.8,0,0,813" MaxWidth="65" StretchDirection="DownOnly" IsHitTestVisible="False">
             <local:FZTextBlock
                 Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                 Text="{Binding VideoStats.FPS}"
@@ -970,10 +970,10 @@
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Left"
                 IsHitTestVisible="False"
-                FontFamily="Horizon_A" CapHeight="12" TrackingAdjust="0.12" Color="#B3FFFFFF"> <!-- same white as the version line --> <!-- vibeLiNK corner: bigger, easier to read -->
+                FontFamily="Horizon_A" CapHeight="10.2" TrackingAdjust="0.06" Color="#B3FFFFFF"> <!-- the version line's size (6.5 x 1.5625) and white -->
                 <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
             </local:FZTextBlock>
-            </Grid>
+            </Viewbox>
         </Grid>
         <DockPanel x:Name="FlightingWatermark" Opacity="0.2" Visibility="{Binding ShowWatermark, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
             <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_WatermarkBuildInfo}" DockPanel.Dock="Bottom" />
