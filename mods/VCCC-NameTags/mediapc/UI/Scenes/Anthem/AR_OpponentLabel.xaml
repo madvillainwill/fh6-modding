@@ -285,7 +285,7 @@
         </Grid.RowDefinitions>
         <Grid Opacity="1.0"> <!-- VCCC-NameTags: pulled down so the tag sits just over the roof -->
             <Grid.RenderTransform>
-                <TranslateTransform Y="215" /> <!-- closer to the roof (was 140) -->
+                <TranslateTransform Y="260" /> <!-- closer to the roof (was 215, 140 before that) -->
             </Grid.RenderTransform>
             <FrameworkElement.Style>
                 <Style TargetType="Grid">
