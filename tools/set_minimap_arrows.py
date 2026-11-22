@@ -41,6 +41,8 @@ ALPHAS = [(r'(<Resource Key="vccc_col_pink" r="201" g="166" b="255" a=")(\d+)(")
           (r'(<Resource Key="vccc_col_smoke" r="0" g="0" b="0" a=")(\d+)(")', '150', '125'),
           (r'(<ColourPrimary r="255" g="176" b="0" a=")(\d+)(" /> <!-- you: amber -->)', '255', '220')]
 PICKS = {'Standard': 0, 'Snake': 1}
+FAR = re.compile(r'(<Symbolizer name="vccc_you_far_\d+"[^>]*> <!-- v4\.9s: bigger copy for distance ~(\d+) -->\s*'
+                 r'<TransformScale order="100"[^>]*/>\s*<TransformScale order="101" value=")[^"]+')
 SHAPE = {'Standard': 'chevron_fold', 'Snake': 'chevron'}
 
 
@@ -49,8 +51,8 @@ def state(t):
     al = []
     for pat, *_ in ALPHAS:
         m = re.findall(pat, t)
-        if len(m) != 1:
-            raise SystemExit(f'{ENTRY}: arrow colour line found {len(m)} times ({pat[:40]}...)')
+        if not m or len({x[1] for x in m}) != 1:   # your arrow has a copy per zoom layer (v4.9s): all must agree
+            raise SystemExit(f'{ENTRY}: arrow colour line found {len(m)} times or differing ({pat[:40]}...)')
         al.append(m[0][1])
     for pick, i in PICKS.items():
         want = [s[i] for s in SCALES]
@@ -125,6 +127,8 @@ def main():
         t = t.replace(a, f'<TransformScale order="101" value="{s[j]}"')
     for pat, *vals in ALPHAS:
         t = re.sub(pat, lambda m_: m_.group(1) + vals[j] + m_.group(3), t)
+    # the bigger zoomed-out copies of your arrow (v4.9s) follow your arrow's size
+    t = FAR.sub(lambda m_: m_.group(1) + f'{float(SCALES[0][j]) * int(m_.group(2)) / 170:.5f}', t)
     tmp = tempfile.mkdtemp()
     p = os.path.join(tmp, 'MapIncludeHudVehicles.xml')
     open(p, 'wb').write((b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8'))
