@@ -1,4 +1,4 @@
-"""The Retro look's two cars, from the user's line drawings: a Supra seen from behind (going into the city) and an
+"""The Retro look's two cars, from the line drawings I dropped in: a Supra seen from behind (going into the city) and an
 RX-7 head-on (coming out). Each gets a see-through background, its factory colour painted in under the line work
 (Supra Renaissance Red, RX-7 Competition Yellow), and the bits a drawing doesn't have: the Supra loses its badge
 and the Japanese text, the RX-7 gets dark glass and its pop-up headlights flipped up and lit.

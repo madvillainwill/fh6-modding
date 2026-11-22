@@ -1,4 +1,4 @@
-"""Cuts the two R34 rows (blue and silver: front, side, rear) out of the reference sheet the user supplied and
+"""Cuts the two R34 rows (blue and silver: front, side, rear) out of the reference sheet I dropped in and
 saves them as see-through PNGs for the Drift installer's scene. That sheet is someone else's pixel art,
 so the PNGs stay local (scripts/drift_cars/ is gitignored) and the window falls back to our own drawn cars
 without them.

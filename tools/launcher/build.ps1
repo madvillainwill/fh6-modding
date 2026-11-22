@@ -1,5 +1,5 @@
 # Builds VML.exe, VML-Drift.exe, VML-Retro.exe and VML-Throwback.exe (repo root) from Launcher.cs with Windows' own C# compiler. The icon is the bunny from
-# tools/make_installer_icon.py (run that first if vibecheck.ico is missing); this script no longer draws one.
+# tools/make_installer_icon.py (run that first if vibecheck.ico is missing); this script doesn't draw one.
 # The exe is local only (gitignored). powershell -File tools\launcher\build.ps1
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
