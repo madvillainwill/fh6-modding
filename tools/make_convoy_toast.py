@@ -45,7 +45,7 @@ BANNER_SCALE = 0.6      # 0.5 was readable but small
 WARN_ROW = 35           # the themes' empty auto-drive warning row under the banner body
 RING_GAP = 7            # how close a long banner may get to the ring
 FPS_LEFT = 44.5          # 24.4 (the map's visible left edge) + 20.1 (the telemetry table's label inset)
-FPS_BOTTOM_INSET = 26.5  # 7.5 up off the map's bottom frame line, still under the telemetry's E-BRAKE row (39.1 up)
+FPS_BOTTOM_INSET = 28    # 9 up off the map's bottom frame line, just under the telemetry's E-BRAKE row (39.1 up)
 EDGE = '<DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>'
 GLOW = '<DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#59C9A6FF"/>'   # soft light violet, low alpha
 
