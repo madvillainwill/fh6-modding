@@ -89,10 +89,41 @@ def main():
         letters = np.minimum(a.letters - 1, (ranks * a.letters).astype(int))
     else:
         letters = []
-    cues = {'start': a.start, 'notes': [[t(i), int(l)] for i, l in zip(note_i, letters)], 'kicks': [t(i) for i in kick_i]}
+    notes = [(t(i), int(l)) for i, l in zip(note_i, letters)]
+    kicks = [t(i) for i in kick_i]
+    # the beat grid: the song's tempo from the kicks' usual gap, the phase that puts the most kicks within 30 ms of a
+    # beat. Then everything snaps to it: kicks to the nearest beat (within 70 ms, else they were claps or off-beat
+    # bass), notes to the nearest eighth (within 50 ms, else they were vocals or pads); the window adds a steady pulse
+    # on every beat, so the logo keeps time even where the drums drop out
+    beat = None
+    if len(kicks) > 16:
+        d = np.diff(kicks)
+        p0 = float(np.median(d[(d > 0.25) & (d < 1.0)]))
+        k = np.array(kicks)
+        # tempo and phase together: a tiny tempo error drifts by a beat over a whole song, so search both
+        best, period, hits = 0.0, p0, -1
+        for p in np.arange(p0 * 0.99, p0 * 1.01, 0.00002):
+            for ph in np.arange(0, p, 0.004):
+                h = int(np.sum(np.abs(((k - ph + p / 2) % p) - p / 2) < 0.025))
+                if h > hits:
+                    best, period, hits = ph, p, h
+        beat = {'period': round(float(period), 6), 'phase': round(float(best), 4)}
+
+        def snap(x, step, tol):
+            m = round((x - best) / step)
+            y = best + m * step
+            return round(y, 3) if abs(x - y) <= tol else None
+        kicks = sorted({s for s in (snap(x, period, 0.07) for x in kicks) if s is not None})
+        seen, snapped = set(), []
+        for (x, l) in notes:
+            s = snap(x, period / 2, 0.05)
+            if s is not None and (s, l) not in seen:
+                seen.add((s, l)); snapped.append((s, l))
+        notes = sorted(snapped)
+    cues = {'start': a.start, 'beat': beat, 'notes': [[x, l] for x, l in notes], 'kicks': kicks}
     with open(out, 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(cues, fh, separators=(',', ':'))
-    print('wrote %s: %d notes, %d kicks, start %.1f s' % (out, len(cues['notes']), len(cues['kicks']), a.start))
+    print('wrote %s: %d notes, %d kicks, start %.1f s, beat %s' % (out, len(cues['notes']), len(cues['kicks']), a.start, beat))
     return 0
 
 

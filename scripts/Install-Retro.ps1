@@ -346,8 +346,9 @@ public class CityCruise {
         }
     }
     // the song and its cues (times in song seconds); letters = which letter each note bounces
-    public void SetMusic(MediaPlayer p, double[] notes, int[] letters, double[] kicks) {
-        player = p; noteT = notes ?? new double[0]; noteL = letters ?? new int[0]; kickT = kicks ?? new double[0];
+    double beatP = 0, beatPh = 0;   // the song's beat grid (seconds a beat, where the first one falls)
+    public void SetMusic(MediaPlayer p, double[] notes, int[] letters, double[] kicks, double period, double phase) {
+        player = p; noteT = notes ?? new double[0]; noteL = letters ?? new int[0]; kickT = kicks ?? new double[0]; beatP = period; beatPh = phase;
     }
 
     public void Start() { CompositionTarget.Rendering += OnFrame; }
@@ -526,11 +527,20 @@ public class CityCruise {
             int l = Math.Min(n - 1, Math.Max(0, noteL[k]));
             amp[l] = Math.Max(amp[l], Bounce(song - noteT[k]));
         }
+        // the steady pulse: every beat bounces the next letter along (a wave in time) and bobs the whole logo a little,
+        // so it keeps time where the drums drop out; a kick makes the whole logo jump properly
+        double onBeat = 0;
+        if (beatP > 0.1) {
+            double b = Math.Floor((song - beatPh) / beatP), sinceBeat = song - (beatPh + b * beatP);
+            int wl = (int)(((b % n) + n) % n);
+            onBeat = Bounce(sinceBeat);
+            amp[wl] = Math.Max(amp[wl], 0.55 * onBeat);
+        }
         for (int i = 0; i < n; i++) letterMove[i].Y = -11 * amp[i];
         double jump = 0;
         int q = Array.BinarySearch(kickT, song); if (q < 0) q = ~q;
         if (q > 0) jump = Bounce(song - kickT[q - 1]);
-        logoJump.Y = -8 * jump;
+        logoJump.Y = -8 * Math.Max(jump, 0.3 * onBeat);
     }
 }
 '@
@@ -819,8 +829,9 @@ function Read-MusicCues {
     $cf = Join-Path $PSScriptRoot 'music_retro.json'
     if (-not $S.MusicCues -and (Test-Path -LiteralPath $cf)) { try { $S.MusicCues = Get-Content -LiteralPath $cf -Raw | ConvertFrom-Json } catch { } }
     $c = $S.MusicCues
-    $script:CueNotes = [double[]]@(); $script:CueLetters = [int[]]@(); $script:CueKicks = [double[]]@()
+    $script:CueNotes = [double[]]@(); $script:CueLetters = [int[]]@(); $script:CueKicks = [double[]]@(); $script:CueBeatP = 0.0; $script:CueBeatPh = 0.0
     if (-not $c) { return }
+    if ($c.beat) { $script:CueBeatP = [double]$c.beat.period; $script:CueBeatPh = [double]$c.beat.phase }
     $script:CueNotes = [double[]]@($c.notes | ForEach-Object { $_[0] })
     $script:CueLetters = [int[]]@($c.notes | ForEach-Object { $_[1] })
     $script:CueKicks = [double[]]@($c.kicks)
@@ -828,7 +839,7 @@ function Read-MusicCues {
 function On-MusicStarted {
     if ($S.TunePath -notlike '*music_retro.mp3') { return }   # the cues belong to this look's own song
     Read-MusicCues
-    $fx.SetMusic($S.Player, $script:CueNotes, $script:CueLetters, $script:CueKicks)
+    $fx.SetMusic($S.Player, $script:CueNotes, $script:CueLetters, $script:CueKicks, $script:CueBeatP, $script:CueBeatPh)
 }
 $fx = New-Object CityCruise $ui.Scene, 880, 300, 190, (Read-Pic 'supra_rear.png'), (Read-Pic 'rx7_front.png')
 $fx.BuildLogo($ui.Logo, 'ViBECHECK', 'Arial Black', 82, 440, 22)
@@ -859,7 +870,7 @@ if ($SelfTestPng) {
     if ($ConfirmTest) { Show-Confirm (T 'gui_confirm_title') ("+  " + (T 'plan_install') + "  Minimap`n~  " + (T 'plan_switch') + "  VCCC-DarkMode  ->  VCCC-DarkMode-Silver`n-  " + (T 'plan_remove') + "  VCCC-SkillHUD") '#FF2BD6' { } }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze -Close }
     $fx.Frame($(if ($SceneAt) { [double]$SceneAt } else { 3.0 }), 0)
-    if ($SongAt) { Read-MusicCues; $fx.SetMusic($null, $script:CueNotes, $script:CueLetters, $script:CueKicks); $fx.DanceAt([double]$SongAt) }
+    if ($SongAt) { Read-MusicCues; $fx.SetMusic($null, $script:CueNotes, $script:CueLetters, $script:CueKicks, $script:CueBeatP, $script:CueBeatPh); $fx.DanceAt([double]$SongAt) }
     [void](Use-Headless 880 880)
     Save-Png $ui.Stage 880 880 $SelfTestPng
     "rendered $SelfTestPng"
