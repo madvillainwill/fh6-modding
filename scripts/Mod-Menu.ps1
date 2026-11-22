@@ -219,7 +219,8 @@ $English = @{
     opt_angle_top_down       = 'Straight down, flat like a paper map.'
     opt_angle_75             = 'Mostly overhead with a slight lean.'
     opt_angle_google         = 'Tilted to 50 for more road ahead.'
-    opt_angle_google_40      = 'The most tilt: the Google Maps navigation look.'
+    opt_angle_google_40      = 'Tilted to 40: the Google Maps navigation look.'
+    opt_angle_google_30      = 'The most tilt (30): low and far ahead, like a driving game map.'
     opt_roads_stock          = 'The game''s own road width.'
     opt_roads_snug           = 'Roads at three quarters width.'
     opt_roads_balanced       = 'Roads at half width.'
@@ -758,7 +759,7 @@ $Screens = [ordered]@{ '3840x1600' = '-986.2,278.2'; '16:9' = '-477.1,278.2' }  
 # The pop-up banner (convoy joins, invites) flush in the minimap's bottom-right corner, mirroring the bottom-left: its right edge
 # from the screen left, and its bottom, in HUD units (tools\make_convoy_toast.py). That page stretches like the HUD and the map
 # is anchored bottom-left, so every screen gets the same spot; kept per screen so a measured nudge can go in.
-$ToastPos = [ordered]@{ '3840x1600' = '573.7,745'; '16:9' = '573.7,745' }   # top-right of the map, under the FPS
+$ToastPos = [ordered]@{ '3840x1600' = '573.7,745'; '16:9' = '573.7,745' }   # top-right of the map, under the frame line
 # Car select stats card pushed out to the far left (tools\set_carselect_panel.py): X in page units per screen, so the
 # card sits 24.4 from the screen edge like the minimap (page box band at UI scale 66% + the card's own 76, minus 24.4).
 $CarSelectX = [ordered]@{ '3840x1600' = '-1055.2'; '16:9' = '-546.1' }
@@ -822,8 +823,8 @@ function Update-MenuLogo($mod) {
 # Minimap angle (the window's second dropdown): baked into the minimap's UI.zip right before it goes in.
 # Kept per PC in <BackupRoot>\angle.json. The value is the camera elevation in degrees. Google = 50 with the map
 # picture faint under the game's crisp roads.
-$Angles = [ordered]@{ 'Vanilla' = 60; 'Top down' = 89; '75' = 75; 'Google' = 50; 'Google 40' = 40 }   # '50' dropped: same tilt as Google
-$RoadsOnly = @('Google', 'Google 40', 'Vanilla', '75', 'Top down')   # every angle keeps the map picture faint (see-through) since 2026-11-22
+$Angles = [ordered]@{ 'Vanilla' = 60; 'Top down' = 89; '75' = 75; 'Google' = 50; 'Google 40' = 40; 'Google 30' = 30 }   # '50' dropped: same tilt as Google
+$RoadsOnly = @('Google', 'Google 40', 'Google 30', 'Vanilla', '75', 'Top down')   # every angle keeps the map picture faint (see-through) since 2026-11-22
 # Road width (next to the angle): tools\set_minimap_roads.py scales the HUD map's road lines; kept in <BackupRoot>\roads.json.
 $RoadWidths = @('Stock', 'Snug', 'Balanced', 'Thin')
 function Get-Roads {

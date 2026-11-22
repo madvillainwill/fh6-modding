@@ -175,7 +175,7 @@
                     <local:HUDEliminatorCarGradeControl HUDData.Type="HUDStatusEliminatorCarGrade" />
                 </StackPanel>
                 <!-- VCCC layout: player list on the left, above the ForzaLink/minimap block, growing upward (tools\make_hud_layout.py) -->
-                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="19.7,0,0,871" RenderTransformOrigin="0,1"> <!-- vibeLiNK corner: convoy over the bigger map, lined up with the GPS boxes -->
+                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="19.7,0,0,886" RenderTransformOrigin="0,1"> <!-- vibeLiNK corner: convoy over the bigger map (and the FPS line), lined up with the GPS boxes -->
                     <local:HUDMiniLeaderboardControl.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></local:HUDMiniLeaderboardControl.RenderTransform> <!-- VCCC layout: bigger text -->
                 </local:HUDMiniLeaderboardControl>
 

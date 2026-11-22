@@ -830,7 +830,7 @@
               VerticalAlignment="Stretch"
               Height="Auto"
               Width="Auto">
-            <!-- vibeLiNK toast: top-right of the minimap, in a two-bar space right under the FPS line -->
+            <!-- vibeLiNK toast: top-right of the minimap, in a two-bar space under the frame line -->
             <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="573.7" Margin="0,0,0,745">
                 <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
                                                 HorizontalAlignment="Right"
@@ -960,15 +960,15 @@
                                VerticalAlignment="Bottom"
                                Text="{Binding Subtitles.Subtitle}" />
 
-            <!-- vibeLiNK fps: top-right of the minimap, same padding as the ViBELiNK tag -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="573.7" Margin="0,0,0,822" IsHitTestVisible="False">
+            <!-- vibeLiNK fps: left, just over the minimap frame, lined up with the ViBELiNK letters (on the telemetry page: over the TELEMETRY title) -->
+            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="16.4,0,0,861" IsHitTestVisible="False">
             <local:FZTextBlock
                 Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                 Text="{Binding VideoStats.FPS}"
                 Style="{StaticResource A_Style_Text_Dialogue}"
                 Margin="0"
                 VerticalAlignment="Bottom"
-                HorizontalAlignment="Right"
+                HorizontalAlignment="Left"
                 IsHitTestVisible="False"
                 FontFamily="Horizon_A" CapHeight="15" TrackingAdjust="0.12" Color="#FFFFFFFF"> <!-- vibeLiNK corner: bigger, easier to read -->
                 <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
