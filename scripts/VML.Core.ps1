@@ -91,9 +91,9 @@ function New-Anim([double[]]$Values, [double[]]$Times) {
     }
     $a
 }
-# always this casing: ViBECHECK MOD LOADER v4.9 (build 393); version from the VERSION file, build = commit count
+# always this casing: ViBECHECK MOD LOADER (VML) v4.9 (build 393) (the (VML) teaches the short name); version from the VERSION file, build = commit count
 function Get-LoaderName {
-    $t = 'ViBECHECK MOD LOADER v' + [string]$S.Data.version
+    $t = 'ViBECHECK MOD LOADER (VML) v' + [string]$S.Data.version
     if ($S.Data.build) { $t += ' (build ' + $S.Data.build + ')' }
     $t
 }
@@ -271,8 +271,8 @@ function Get-Settings {
     $list += @{ Key = 'angle'; Label = T 'gui_angle'; Tip = T 'gui_angle_tip'; Mode = '-SetAngle'; Values = @($d.angles); Current = [string]$d.angle
                 Show = { param($v) if ($v -match '^\d+$') { $v + [char]0x00B0 } else { $v } } }
     $list += @{ Key = 'roads'; Label = T 'gui_roads'; Tip = T 'gui_roads_tip'; Mode = '-SetRoads'; Values = @($d.roadWidths); Current = [string]$d.roads; Show = { param($v) $v } }
-    $list += @{ Key = 'arrows'; Label = T 'gui_arrows'; Tip = T 'gui_arrows_tip'; Mode = '-SetArrows'; Values = @($d.arrowStyles); Current = [string]$d.arrows
-                Show = { param($v) $n = @{ 'Standard' = '3D'; 'Snake' = 'Snake (flat)' }[$v]; if ($n) { $n } else { $v } } }
+    $list += @{ Key = 'marker'; Label = T 'gui_marker'; Tip = T 'gui_marker_tip'; Mode = '-SetMarker'; Values = @($d.markers); Current = [string]$d.marker; Show = { param($v) $v } }
+    $list += @{ Key = 'night'; Label = T 'gui_night'; Tip = T 'gui_night_tip'; Mode = '-SetNight'; Values = @($d.nightModes); Current = [string]$d.night; Show = { param($v) $v } }
     $list += @{ Key = 'fx'; Label = T 'gui_fx'; Tip = T 'gui_fx_tip'; Mode = '-SetFx'; Values = @($d.fxPacks); Current = [string]$d.fx
                 Show = { param($v) $v + $(if ($v -in 'Signal', 'Glint') { ' (' + (T 'gui_experimental') + ')' } else { '' }) } }
     if ($null -ne $d.fxIntensity) {

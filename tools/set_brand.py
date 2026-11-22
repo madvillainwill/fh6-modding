@@ -92,6 +92,14 @@ def main():
         if r.returncode == 0 and not r.stdout.startswith(('arrows: Standard', 'arrows: n/a')):
             raise SystemExit(f'{zpath} has a per-PC arrow style baked in ({r.stdout.strip()}); '
                              'run set_minimap_arrows.py <mod folder> Standard first, or pass --any-angle')
+        r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'set_minimap_marker.py'), zpath, '--show'], capture_output=True, text=True)
+        if r.returncode == 0 and not r.stdout.startswith(('marker: Car day/night', 'marker: legacy')):
+            raise SystemExit(f'{zpath} has a per-PC marker baked in ({r.stdout.strip()}); '
+                             'run set_minimap_marker.py <zip> "Car day/night" first, or pass --any-angle')
+        r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'set_minimap_night.py'), zpath, '--show'], capture_output=True, text=True)
+        if r.returncode == 0 and not r.stdout.startswith('night map: off'):
+            raise SystemExit(f'{zpath} has the map at night switch baked on ({r.stdout.strip()}); '
+                             'run set_minimap_night.py <zip> off first, or pass --any-angle')
     ver = open(os.path.join(ROOT, 'VERSION')).read().strip()
     if build is None:
         build = int(subprocess.run(['git', '-C', ROOT, 'rev-list', '--count', 'HEAD'], capture_output=True, text=True).stdout.strip()) + 1

@@ -1,1 +1,1 @@
-{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Chevrons (sized), arrow", "summary": "Same as Chevrons (sized), but your marker is the amber chevron instead of the car."}
+{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Chevrons (sized), arrow", "summary": "Same as Chevrons (sized), but your marker is the amber chevron instead of the car.", "retired": true, "retiredWhy": "replaced by the Marker setting"}

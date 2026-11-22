@@ -156,7 +156,6 @@
   "pick_option": "{0}：どれにしますか？ {1}（X = 削除、Enter = キャンセル）",
   "hints": {
     "VCCC-DarkMode-Dim": "タイルがまだ明るすぎる？ Black Ice か Glass を試してください。",
-    "VCCC-DarkMode-Silver": "ポーズ画面をダークガラスにしたい？ Glass + chase を試して。",
     "VCCC-DarkMode-Glass": "暗すぎる？ Glass-Light を。ポーズ画面が真っ黒なら Black Ice に戻してください。",
     "VCCC-DarkMode-Glass-Light": "まだ暗すぎる？ Black Ice はゲーム本来のポーズ背景のままです。",
     "AtmosphereMax": "FPS が落ちる？ Atmosphere-Lite を試してください。"
@@ -209,6 +208,12 @@
   "gui_arrows": "矢印",
   "gui_arrows_tip": "ミニマップのプレイヤー矢印。3D は陰影つきの 3D シェブロン。Snake (flat) は火曜の夜の見た目: 明るい色から暗い色へのグラデーションのフラットなシェブロン。少し大きく半透明で、一列のコンボイがヘビのように見えます。",
   "gui_arrows_set": "矢印を {0} にしました。",
+  "gui_marker": "マーカー",
+  "gui_marker_tip": "ミニマップ上の自分のマーカー。Vanilla はゲーム標準の矢印（傾きでつぶれ、エステートでは小さくなります）。Chevron はアンバーの矢印、Car は小さなアンバーのスポーツカー、Car glow はアンダーグローとヘッドライトの光付き、Car day/night はライト点灯中だけ光を表示します。",
+  "gui_marker_set": "マーカーを {0} にしました。",
+  "gui_night": "夜のマップ",
+  "gui_night_tip": "オン：ミニマップ下の暗いガラスが昼は明るく、ライト点灯中（夜・悪天候）は暗くなります。オフ：常に同じです。",
+  "gui_night_set": "夜のマップを {0} にしました。",
   "gui_fx": "FX",
   "gui_fx_tip": "HUD のアニメーション効果（ミニマップ、LINK ボタン、スキルスコア、スピードメーター）。Off ですべてオフ。",
   "gui_fx_set": "FX を {0} に設定しました。",

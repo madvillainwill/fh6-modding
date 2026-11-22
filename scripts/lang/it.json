@@ -156,7 +156,6 @@
   "pick_option": "{0}: quale? {1} (X = rimuovi, Invio = annulla)",
   "hints": {
     "VCCC-DarkMode-Dim": "Riquadri ancora troppo luminosi? Prova Black Ice o Glass.",
-    "VCCC-DarkMode-Silver": "Vuoi il menu di pausa in vetro scuro? Prova Glass + chase.",
     "VCCC-DarkMode-Glass": "Troppo scuro? Prova Glass-Light. Pausa tutta nera? Torna a Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Ancora troppo scuro? Black Ice mantiene lo sfondo di pausa del gioco.",
     "AtmosphereMax": "Calo di FPS? Prova Atmosphere-Lite."
@@ -209,6 +208,12 @@
   "gui_arrows": "Frecce",
   "gui_arrows_tip": "Frecce dei giocatori sulla minimappa. 3D è il chevron 3D sfumato. Snake (flat) è il look del martedì sera: chevron piatti sfumati da chiaro a scuro, un po’ più grandi e trasparenti, così un convoglio in fila sembra un serpente.",
   "gui_arrows_set": "Frecce impostate su {0}.",
+  "gui_marker": "Indicatore",
+  "gui_marker_tip": "Il tuo indicatore sulla minimappa. Vanilla è la freccia del gioco (si schiaccia con l'inclinazione e si rimpicciolisce nelle tenute). Chevron è una freccia ambra, Car una piccola sportiva ambra, Car glow aggiunge luci sottoscocca e fasci dei fari, Car day/night mostra i fasci solo a luci accese.",
+  "gui_marker_set": "Indicatore impostato su {0}.",
+  "gui_night": "Mappa di notte",
+  "gui_night_tip": "Attivo: il vetro scuro sotto la minimappa è più chiaro di giorno e più scuro a luci accese (notte, maltempo). Disattivo: resta sempre uguale.",
+  "gui_night_set": "Mappa di notte impostata su {0}.",
   "gui_fx": "FX",
   "gui_fx_tip": "Effetti animati nel HUD: minimappa, tasto LINK, punti abilità, tachimetro. Off li spegne tutti.",
   "gui_fx_set": "FX impostato su {0}.",

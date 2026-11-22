@@ -24,7 +24,9 @@ param(
     [string]$SetScreen,         # screen preset by name (the window's screen dropdown)
     [string]$SetAngle,          # minimap camera angle by name (the window's angle dropdown)
     [string]$SetRoads,          # minimap road width by name (the window's road dropdown)
-    [string]$SetArrows,         # minimap arrow style by name (the window's arrows dropdown)
+    [string]$SetArrows,         # minimap arrow style by name (no longer shown: the vanilla player file has no arrow styles)
+    [string]$SetMarker,         # minimap marker by name (the window's marker dropdown)
+    [string]$SetNight,          # map at night On/Off (the window's switch)
     [string]$SetFx,             # HUD effects pack by name (the window's FX dropdown)
     [string]$SetFxIntensity,    # HUD effects strength 0-100 (the window's slider)
     [string]$SetEventScore,     # where the event score box sits, by name (the window's dropdown)
@@ -204,6 +206,12 @@ $English = @{
     gui_arrows           = 'Arrows'
     gui_arrows_tip       = 'Player arrows on the minimap. 3D is the shaded 3D chevron. Snake (flat) is the Tuesday-night look: flat chevrons fading from bright to dark, a bit bigger and see-through, so a convoy in a line reads like one snake.'
     gui_arrows_set       = 'Arrows set to {0}.'
+    gui_marker           = 'Marker'
+    gui_marker_tip       = 'Your marker on the minimap. Vanilla is the game''s own arrow (it squashes with the tilt and shrinks in estates). Chevron is an amber arrow, Car a little amber sports car, Car glow adds an underglow and headlight beams, Car day/night shows the beams only while your headlights are on.'
+    gui_marker_set       = 'Marker set to {0}.'
+    gui_night            = 'Map at night'
+    gui_night_tip        = 'On: the dark glass under the minimap is lighter by day and darker while your headlights are on (night, bad weather). Off: it stays the same all the time.'
+    gui_night_set        = 'Map at night set to {0}.'
     gui_fx               = 'FX'
     gui_fx_tip           = 'Animated effects on the HUD: minimap, LINK button, skill score, speedo. Off turns them all off.'
     gui_fx_set           = 'FX set to {0}.'
@@ -805,6 +813,22 @@ function Get-Arrows {
     try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).arrows } catch { }
     if ($ArrowStyles -contains $r) { $r } else { 'Standard' }
 }
+# Marker and map at night (next to the arrows): tools\set_minimap_marker.py / set_minimap_night.py bake them into the
+# minimap's UI.zip like the angle; kept per PC in <BackupRoot>\marker.json / night.json.
+$Markers = @('Vanilla', 'Chevron', 'Car', 'Car glow', 'Car day/night')
+function Get-Marker {
+    $f = Join-Path $cfg.BackupRoot 'marker.json'
+    $r = ''
+    try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).marker } catch { }
+    if ($Markers -contains $r) { $r } else { 'Car day/night' }
+}
+$NightModes = @('Off', 'On')
+function Get-Night {
+    $f = Join-Path $cfg.BackupRoot 'night.json'
+    $r = ''
+    try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).night } catch { }
+    if ($NightModes -contains $r) { $r } else { 'Off' }
+}
 function Get-Angle {
     $f = Join-Path $cfg.BackupRoot 'angle.json'
     $a = ''
@@ -824,6 +848,8 @@ function Update-MinimapAngle($mod) {
         Angle  = (Invoke-PyBake 'the minimap angle' $a)
         Roads  = (Invoke-PyBake 'the minimap road width' @((Join-Path $repoRoot 'tools\set_minimap_roads.py'), $zip, (Get-Roads)))
         Arrows = (Invoke-PyBake 'the minimap arrows' @((Join-Path $repoRoot 'tools\set_minimap_arrows.py'), $mod.Path, (Get-Arrows)))
+        Marker = (Invoke-PyBake 'the minimap marker' @((Join-Path $repoRoot 'tools\set_minimap_marker.py'), $zip, (Get-Marker)))
+        Night  = (Invoke-PyBake 'the map at night' @((Join-Path $repoRoot 'tools\set_minimap_night.py'), $zip, (Get-Night).ToLower()))
     }
 }
 # HUD effects (the window's FX dropdown and intensity slider): baked into the HUD mods right before they go in,
@@ -1095,7 +1121,7 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 }
 
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
-if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetArrows -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore) {
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetArrows -or $SetMarker -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $mods = @(Get-ModList)
     function Write-JsonResult([string]$Json) {
@@ -1130,6 +1156,10 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             roadWidths = @($RoadWidths)
             arrows   = Get-Arrows
             arrowStyles = @($ArrowStyles)
+            marker   = Get-Marker
+            markers  = @($Markers)
+            night    = Get-Night
+            nightModes = @($NightModes)
             fx       = (Get-Fx).Pack
             fxPacks  = @($FxPacks)
             fxIntensity = (Get-Fx).Intensity
@@ -1236,6 +1266,42 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
         Exit-Job
     }
+    if ($SetMarker) {
+        if ($Markers -notcontains $SetMarker) { Write-Host "Unknown marker: $SetMarker"; exit 1 }
+        $f = Join-Path $cfg.BackupRoot 'marker.json'
+        $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
+        [IO.File]::WriteAllText($f, ([ordered]@{ marker = $SetMarker } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        $mm = $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' } | Select-Object -First 1
+        $was = $script:Trouble
+        $r = if ($mm) { Update-MinimapAngle $mm } else { $null }
+        if ($r -and -not $r.Marker) {
+            # same as the angle: a bake that didn't go in keeps the old pick
+            if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
+            Exit-Job
+        }
+        $script:Trouble = $was -or $script:Trouble
+        Write-Host (L 'gui_marker_set' $SetMarker)
+        Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
+        Exit-Job
+    }
+    if ($SetNight) {
+        if ($NightModes -notcontains $SetNight) { Write-Host "Unknown map at night value: $SetNight"; exit 1 }
+        $f = Join-Path $cfg.BackupRoot 'night.json'
+        $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
+        [IO.File]::WriteAllText($f, ([ordered]@{ night = $SetNight } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        $mm = $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' } | Select-Object -First 1
+        $was = $script:Trouble
+        $r = if ($mm) { Update-MinimapAngle $mm } else { $null }
+        if ($r -and -not $r.Night) {
+            # same as the angle: a bake that didn't go in keeps the old pick
+            if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
+            Exit-Job
+        }
+        $script:Trouble = $was -or $script:Trouble
+        Write-Host (L 'gui_night_set' $SetNight)
+        Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
+        Exit-Job
+    }
     if ($SetArrows) {
         if ($ArrowStyles -notcontains $SetArrows) { Write-Host "Unknown arrow style: $SetArrows"; exit 1 }
         $f = Join-Path $cfg.BackupRoot 'arrows.json'
@@ -1275,7 +1341,7 @@ while ($true) {
     $verFile = Join-Path (Split-Path $PSScriptRoot -Parent) 'VERSION'
     $ver = if (Test-Path -LiteralPath $verFile) { (Get-Content -LiteralPath $verFile -TotalCount 1).Trim() } else { '?' }
     $bld = Get-Build
-    Write-Host ('   ' + (L 'tagline') + '  //  ViBECHECK MOD LOADER v' + $ver + $(if ($bld) { " (build $bld)" })) -ForegroundColor DarkGray
+    Write-Host ('   ' + (L 'tagline') + '  //  ViBECHECK MOD LOADER (VML) v' + $ver + $(if ($bld) { " (build $bld)" })) -ForegroundColor DarkGray
     Write-Host ('   ' + (L 'game_path' $cfg.GamePath)) -ForegroundColor DarkGray
     if ($running) { Write-Host (L 'game_running') -ForegroundColor Yellow }
     Write-Host ''

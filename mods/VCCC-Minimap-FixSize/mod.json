@@ -1,1 +1,1 @@
-{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Fix size", "summary": "Test fix: other players at the vanilla dot size, map picture back at every zoom."}
+{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Fix size", "summary": "Test fix: other players at the vanilla dot size, map picture back at every zoom.", "retired": true, "retiredWhy": "estate test, answered (close camera)"}

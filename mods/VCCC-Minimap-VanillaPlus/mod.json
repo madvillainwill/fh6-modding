@@ -1,1 +1,1 @@
-{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Vanilla plus", "summary": "The game's own minimap, untouched, with the ViBELiNK tag, chips and corner brackets laid over it."}
+{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Vanilla plus", "summary": "The game's own minimap, untouched, with the ViBELiNK tag, chips and corner brackets laid over it.", "retired": true, "retiredWhy": "test candidate, superseded by the standard minimap"}

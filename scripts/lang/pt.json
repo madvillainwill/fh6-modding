@@ -156,7 +156,6 @@
   "pick_option": "{0}: qual? {1} (X = remover, Enter = cancelar)",
   "hints": {
     "VCCC-DarkMode-Dim": "Blocos ainda claros demais? Experimente Black Ice ou Glass.",
-    "VCCC-DarkMode-Silver": "Quer a tela de pausa em vidro escuro? Experimente Glass + chase.",
     "VCCC-DarkMode-Glass": "Escuro demais? Experimente Glass-Light. Pausa toda preta? Volte para Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Ainda escuro demais? Black Ice mantém o fundo de pausa do jogo.",
     "AtmosphereMax": "FPS caiu? Experimente Atmosphere-Lite."
@@ -209,6 +208,12 @@
   "gui_arrows": "Setas",
   "gui_arrows_tip": "Setas dos jogadores no minimapa. 3D é o chevron 3D sombreado. Snake (flat) é o visual da terça à noite: chevrons planos em degradê do claro ao escuro, um pouco maiores e translúcidos, para um comboio em fila parecer uma cobra.",
   "gui_arrows_set": "Setas: {0}.",
+  "gui_marker": "Marcador",
+  "gui_marker_tip": "Seu marcador no minimapa. Vanilla é a seta do jogo (achata com a inclinação e encolhe nas propriedades). Chevron é uma seta âmbar, Car um pequeno esportivo âmbar, Car glow adiciona luz neon por baixo e fachos dos faróis, Car day/night mostra os fachos só com os faróis ligados.",
+  "gui_marker_set": "Marcador definido como {0}.",
+  "gui_night": "Mapa à noite",
+  "gui_night_tip": "Ligado: o vidro escuro sob o minimapa fica mais claro de dia e mais escuro com os faróis ligados (noite, mau tempo). Desligado: fica sempre igual.",
+  "gui_night_set": "Mapa à noite definido como {0}.",
   "gui_fx": "FX",
   "gui_fx_tip": "Efeitos animados no HUD: minimapa, botão LINK, pontos de habilidade, velocímetro. Off desliga todos.",
   "gui_fx_set": "FX definido como {0}.",

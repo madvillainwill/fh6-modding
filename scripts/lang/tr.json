@@ -156,7 +156,6 @@
   "pick_option": "{0}: hangisi? {1} (X = kaldır, Enter = iptal)",
   "hints": {
     "VCCC-DarkMode-Dim": "Kutucuklar hâlâ çok mu parlak? Black Ice veya Glass'ı deneyin.",
-    "VCCC-DarkMode-Silver": "Duraklatma ekranı koyu cam olsun mu? Glass + chase'i dene.",
     "VCCC-DarkMode-Glass": "Çok mu karanlık? Glass-Light'ı deneyin. Duraklatma ekranı siyah mı? Black Ice'a dönün.",
     "VCCC-DarkMode-Glass-Light": "Hâlâ çok mu karanlık? Black Ice oyunun kendi duraklatma arka planını korur.",
     "AtmosphereMax": "FPS mi düştü? Atmosphere-Lite'ı deneyin."
@@ -209,6 +208,12 @@
   "gui_arrows": "Oklar",
   "gui_arrows_tip": "Mini haritadaki oyuncu okları. 3D gölgeli 3D chevron. Snake (flat) salı gecesi görünümü: açıktan koyuya geçişli düz chevronlar, biraz daha büyük ve yarı saydam; sıradaki konvoy yılan gibi görünür.",
   "gui_arrows_set": "Oklar {0} olarak ayarlandı.",
+  "gui_marker": "İşaretçi",
+  "gui_marker_tip": "Mini haritadaki işaretçin. Vanilla oyunun kendi oku (eğimle basıklaşır, malikânelerde küçülür). Chevron kehribar bir ok, Car küçük kehribar bir spor araba, Car glow alt neon ve far ışıkları ekler, Car day/night ışıkları yalnızca farlar açıkken gösterir.",
+  "gui_marker_set": "İşaretçi {0} olarak ayarlandı.",
+  "gui_night": "Gece haritası",
+  "gui_night_tip": "Açık: mini haritanın altındaki koyu cam gündüz daha açık, farlar açıkken (gece, kötü hava) daha koyu olur. Kapalı: hep aynı kalır.",
+  "gui_night_set": "Gece haritası {0} olarak ayarlandı.",
   "gui_fx": "FX",
   "gui_fx_tip": "HUD üzerinde hareketli efektler: mini harita, LINK düğmesi, beceri puanı, hız göstergesi. Off hepsini kapatır.",
   "gui_fx_set": "FX {0} olarak ayarlandı.",

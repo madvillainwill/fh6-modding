@@ -156,7 +156,6 @@
   "pick_option": "{0}：选哪个？{1}（X = 移除，回车 = 取消）",
   "hints": {
     "VCCC-DarkMode-Dim": "磁贴还是太亮？试试 Black Ice 或 Glass。",
-    "VCCC-DarkMode-Silver": "想让暂停界面变成暗色玻璃？试试 Glass + chase。",
     "VCCC-DarkMode-Glass": "太暗？试试 Glass-Light。暂停界面全黑？换回 Black Ice。",
     "VCCC-DarkMode-Glass-Light": "还是太暗？Black Ice 保留游戏原本的暂停背景。",
     "AtmosphereMax": "帧数下降？试试 Atmosphere-Lite。"
@@ -209,6 +208,12 @@
   "gui_arrows": "箭头",
   "gui_arrows_tip": "小地图上的玩家箭头。3D 是带阴影的 3D 箭头。Snake (flat) 是周二晚上的样子：从亮到暗渐变的扁平箭头，稍大一点并且半透明，排成一列的车队看起来像一条蛇。",
   "gui_arrows_set": "箭头已设为 {0}。",
+  "gui_marker": "标记",
+  "gui_marker_tip": "你在小地图上的标记。Vanilla 是游戏自带箭头（会随倾斜被压扁，在庄园里会变小）。Chevron 是琥珀色箭头，Car 是一辆琥珀色小跑车，Car glow 加上底盘灯和车灯光束，Car day/night 只在开着车灯时显示光束。",
+  "gui_marker_set": "标记已设为 {0}。",
+  "gui_night": "夜间地图",
+  "gui_night_tip": "开：小地图下方的暗色玻璃白天更亮，开着车灯时（夜间、恶劣天气）更暗。关：始终不变。",
+  "gui_night_set": "夜间地图已设为 {0}。",
   "gui_fx": "FX",
   "gui_fx_tip": "HUD 上的动画效果：小地图、LINK 按钮、技巧分数、速度表。Off 全部关闭。",
   "gui_fx_set": "FX 已设为 {0}。",

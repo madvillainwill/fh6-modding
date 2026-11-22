@@ -156,7 +156,6 @@
   "pick_option": "{0}: ¿cuál? {1} (X = quitar, Enter = cancelar)",
   "hints": {
     "VCCC-DarkMode-Dim": "¿Las casillas siguen muy brillantes? Prueba Black Ice o Glass.",
-    "VCCC-DarkMode-Silver": "¿Quieres la pantalla de pausa en cristal oscuro? Prueba Glass + chase.",
     "VCCC-DarkMode-Glass": "¿Muy oscuro? Prueba Glass-Light. ¿Pausa en negro? Vuelve a Black Ice.",
     "VCCC-DarkMode-Glass-Light": "¿Sigue muy oscuro? Black Ice mantiene el fondo de pausa del juego.",
     "AtmosphereMax": "¿Bajan los FPS? Prueba Atmosphere-Lite."
@@ -209,6 +208,12 @@
   "gui_arrows": "Flechas",
   "gui_arrows_tip": "Flechas de jugadores en el minimapa. 3D es el chevron 3D sombreado. Snake (flat) es el look del martes por la noche: chevrons planos con degradado de claro a oscuro, algo más grandes y translúcidos, para que un convoy en fila parezca una serpiente.",
   "gui_arrows_set": "Flechas: {0}.",
+  "gui_marker": "Marcador",
+  "gui_marker_tip": "Tu marcador en el minimapa. Vanilla es la flecha del juego (se aplana con la inclinación y encoge en las fincas). Chevron es una flecha ámbar, Car un pequeño deportivo ámbar, Car glow añade luz de bajos y haces de faros, Car day/night muestra los haces solo con las luces encendidas.",
+  "gui_marker_set": "Marcador: {0}.",
+  "gui_night": "Mapa de noche",
+  "gui_night_tip": "Activado: el cristal oscuro bajo el minimapa es más claro de día y más oscuro con las luces encendidas (noche, mal tiempo). Desactivado: siempre igual.",
+  "gui_night_set": "Mapa de noche: {0}.",
   "gui_fx": "FX",
   "gui_fx_tip": "Efectos animados en el HUD: minimapa, botón LINK, puntos de habilidad, velocímetro. Off los apaga todos.",
   "gui_fx_set": "FX: {0}.",

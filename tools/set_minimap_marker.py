@@ -1,0 +1,136 @@
+"""Your minimap marker, per PC (the installer's "Marker" pick), baked into a minimap UI.zip:
+
+  Vanilla        the game's own arrow (a map icon: it squashes with the tilt and shrinks when the game zooms out)
+  Chevron        amber chevron drawn by the HUD, in a soft round glow
+  Car            amber top-down sports car, no glow
+  Car glow       sports car with an amber underglow and headlight beams, always on
+  Car day/night  sports car with the underglow; beams only while your headlights are on (night, bad weather)
+
+The HUD-drawn markers sit where the vanilla car spot is (glow centre 426) and never get squashed; the map turns with
+the car, so up is always right. Everything is filled shapes (no strokes, no negative coordinates: a stroked outline once
+drew a line right across the screen). Swaps one block in Controls/HUDAnnaControl.xaml (between the marker comment and
+the navi stack) and, for Vanilla, the see-through line on the game's own arrow in MapIncludeHudVehicles.xml.
+
+python -I tools/set_minimap_marker.py <zip> <pick>        (--show prints the current pick)
+"""
+import os
+import re
+import sys
+import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_minimap_vanilla_variants as mv  # noqa: E402
+import make_hud_car as car  # noqa: E402
+
+PICKS = ['Vanilla', 'Chevron', 'Car', 'Car glow', 'Car day/night']
+DEFAULT = 'Car day/night'          # what committed zips carry
+TAG = 'vibeLiNK marker'
+HEAD = ('                <!-- v4.9u: my arrow lives here now (the map\'s own arrow shrank and blinked under the estate zoom); '
+        'the map turns with the car, so up is always right -->\n')
+STACK = '                <!-- navi v4.9: the whole navi stack 1.25x'
+GRID = ('                <Grid Grid.Column="0" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,398,0,0" '
+        'Width="56" Height="56" IsHitTestVisible="False"{vis}> <!-- {tag}: {pick} -->\n')
+ROUND_GLOW = ('                    <local:FZMaterial Preset="{Roundtangle CornerRadius=28}" Width="56" Height="56" Color="#14FFB000"/>\n'
+              '                    <local:FZMaterial Preset="{Roundtangle CornerRadius=20}" Width="40" Height="40" Color="#1CFFB000"/>\n')
+UNDERGLOW = ('                    <local:FZMaterial Preset="{Roundtangle CornerRadius=17}" Width="34" Height="52" Color="#26FFB000"/>\n'
+             '                    <local:FZMaterial Preset="{Roundtangle CornerRadius=14}" Width="28" Height="46" Color="#3DFFB000"/>\n')
+CHEVRON = ('                    <Grid Width="36" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center">\n'
+           '                        <Path Data="M0,26 L18,0 L36,26 L18,18 Z" Fill="#C0000000"/>\n'          # silhouette = the edge
+           '                        <Path Data="M1.4,24.6 L18,1.6 L18,16.4 Z" Fill="#FFFFC233"/>\n'
+           '                        <Path Data="M18,1.6 L34.6,24.6 L18,16.4 Z" Fill="#FFDB9600"/>\n'
+           '                    </Grid>\n')
+VEH_HIDDEN = '<ColourPrimary r="255" g="255" b="255" a="0" /> <!-- v4.9zb: see-through, the HUD draws my arrow -->'
+VEH_SHOWN = '<ColourPrimary r="255" g="255" b="255" a="255" /> <!-- vibeLiNK marker: Vanilla, the game draws my arrow -->'
+LIGHTS = ('<Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>'
+          '<DataTrigger Binding="{Binding (local:BindingProxy.C), RelativeSource={RelativeSource AncestorType=local:HUDAnnaControl}}" Value="True">'
+          '<Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Grid.Style>')
+DX, DY = 2, 14
+BEAMS = [[(4.6, 1.6), (8.2, 1.6), (10.4, -13), (1.4, -13)], [(13.8, 1.6), (17.4, 1.6), (20.6, -13), (11.6, -13)]]
+
+
+def _poly(pts, fill, ind):
+    d = 'M' + ' L'.join(f'{x + DX:g},{y + DY:g}' for x, y in pts) + ' Z'
+    return f'{ind}<Path Data="{d}" Fill="{fill}"/>\n'
+
+
+def _rect(x, y, w, h, r, fill, ind):
+    return (f'{ind}<Rectangle HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{x + DX:g},{y + DY:g},0,0" '
+            f'Width="{w:g}" Height="{h:g}" RadiusX="{r:g}" RadiusY="{r:g}" Fill="{fill}"/>\n')
+
+
+def car_grid(beams):
+    """beams: None, 'always' or 'lights'."""
+    ind = ' ' * 24
+    out = '                    <Grid Width="26" Height="68" HorizontalAlignment="Center" VerticalAlignment="Center">\n'
+    if beams:
+        out += f'{ind}<Grid>' + (LIGHTS if beams == 'lights' else '') + '\n'
+        out += ''.join(_poly(b, '#38FFF4C8', ind + '    ') for b in BEAMS)
+        out += f'{ind}</Grid>\n'
+    for s in car.SHAPES[:4]:
+        out += _rect(*s[1:7], ind)
+    cx, cy = 11, 20
+    out += _poly([(cx + (x - cx) * 1.075, cy + (y - cy) * 1.04) for x, y in car.BODY], car.EDGE, ind)
+    for s in car.SHAPES[4:]:
+        out += _rect(*s[1:7], ind) if s[0] == 'rect' else _poly(s[1], s[2], ind)
+    return out + '                    </Grid>\n'
+
+
+def block(pick):
+    vis = ' Visibility="Collapsed"' if pick == 'Vanilla' else ''
+    body = {'Vanilla': ROUND_GLOW + CHEVRON, 'Chevron': ROUND_GLOW + CHEVRON, 'Car': car_grid(None),
+            'Car glow': UNDERGLOW + car_grid('always'), 'Car day/night': UNDERGLOW + car_grid('lights')}[pick]
+    return HEAD + GRID.format(vis=vis, tag=TAG, pick=pick) + body + '                </Grid>\n\n'
+
+
+def span(t):
+    a = t.find(HEAD)
+    if a < 0 or t.count(HEAD) != 1:
+        raise SystemExit('marker block not found once')
+    b = t.index(STACK, a)
+    return a, t.rindex('\n', 0, b) + 1
+
+
+def current(t):
+    a, b = span(t)
+    m = re.search(TAG + r': ([^>]*?) -->', t[a:b])
+    return m.group(1) if m else 'legacy'
+
+
+def main():
+    args = [x for x in sys.argv[1:] if x != '--show']
+    zpath = args[0]
+    with zipfile.ZipFile(zpath) as f:
+        hud_raw, veh_raw = f.read(mv.HUD), f.read(mv.VEH)
+    t = hud_raw.decode('utf-8-sig').replace('\r\n', '\n')
+    now = current(t)
+    if '--show' in sys.argv:
+        print(f'marker: {now}')
+        return
+    pick = args[1] if len(args) > 1 else ''
+    if pick not in PICKS:
+        raise SystemExit('pick one of: ' + ', '.join(PICKS))
+    v = veh_raw.decode('utf-8-sig')
+    want_v = VEH_SHOWN if pick == 'Vanilla' else VEH_HIDDEN
+    other_v = VEH_HIDDEN if pick == 'Vanilla' else VEH_SHOWN
+    if now == pick and want_v in v:
+        print(f'marker already {pick}')
+        return
+    entries = {}
+    if now != pick:
+        a, b = span(t)
+        t = t[:a] + block(pick) + t[b:]
+        hbom = hud_raw.startswith(b'\xef\xbb\xbf')
+        nl = '\r\n' if b'\r\n' in hud_raw else '\n'
+        entries[mv.HUD] = (b'\xef\xbb\xbf' if hbom else b'') + t.replace('\n', nl).encode('utf-8')
+    if want_v not in v:
+        if v.count(other_v) != 1:
+            raise SystemExit('the game arrow line not found once in the player file (not a v4.9zb player file?)')
+        v = v.replace(other_v, want_v)
+        vbom = veh_raw.startswith(b'\xef\xbb\xbf')
+        entries[mv.VEH] = (b'\xef\xbb\xbf' if vbom else b'') + v.encode('utf-8')
+    mv.repack(zpath, zpath, entries)
+    print(f'marker {now} -> {pick}')
+
+
+if __name__ == '__main__':
+    main()

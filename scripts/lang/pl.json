@@ -156,7 +156,6 @@
   "pick_option": "{0}: który? {1} (X = usuń, Enter = anuluj)",
   "hints": {
     "VCCC-DarkMode-Dim": "Kafelki wciąż za jasne? Spróbuj Black Ice albo Glass.",
-    "VCCC-DarkMode-Silver": "Chcesz ekran pauzy z ciemnego szkła? Spróbuj Glass + chase.",
     "VCCC-DarkMode-Glass": "Za ciemno? Spróbuj Glass-Light. Czarny ekran pauzy? Wróć do Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Wciąż za ciemno? Black Ice zostawia oryginalne tło pauzy.",
     "AtmosphereMax": "Spadek FPS? Spróbuj Atmosphere-Lite."
@@ -209,6 +208,12 @@
   "gui_arrows": "Strzałki",
   "gui_arrows_tip": "Strzałki graczy na minimapie. 3D to cieniowany chevron 3D. Snake (flat) to wygląd z wtorkowej nocy: płaskie chevrony z przejściem od jasnego do ciemnego, trochę większe i przezroczyste, żeby konwój w rzędzie wyglądał jak wąż.",
   "gui_arrows_set": "Strzałki: {0}.",
+  "gui_marker": "Znacznik",
+  "gui_marker_tip": "Twój znacznik na minimapie. Vanilla to strzałka z gry (spłaszcza się przy pochyleniu i maleje w posiadłościach). Chevron to bursztynowa strzałka, Car mały bursztynowy sportowiec, Car glow dodaje podświetlenie podwozia i snopy reflektorów, Car day/night pokazuje snopy tylko przy włączonych światłach.",
+  "gui_marker_set": "Znacznik ustawiony na {0}.",
+  "gui_night": "Mapa nocą",
+  "gui_night_tip": "Wł.: ciemne szkło pod minimapą jest jaśniejsze w dzień i ciemniejsze przy włączonych światłach (noc, zła pogoda). Wył.: zawsze takie samo.",
+  "gui_night_set": "Mapa nocą ustawiona na {0}.",
   "gui_fx": "FX",
   "gui_fx_tip": "Animowane efekty w HUD: minimapa, przycisk LINK, punkty umiejętności, prędkościomierz. Off wyłącza wszystkie.",
   "gui_fx_set": "FX ustawione na {0}.",

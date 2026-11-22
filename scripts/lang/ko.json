@@ -156,7 +156,6 @@
   "pick_option": "{0}: 어느 것? {1} (X = 제거, Enter = 취소)",
   "hints": {
     "VCCC-DarkMode-Dim": "타일이 아직 너무 밝나요? Black Ice 나 Glass 를 써 보세요.",
-    "VCCC-DarkMode-Silver": "일시 정지 화면을 어두운 유리로? Glass + chase를 써 보세요.",
     "VCCC-DarkMode-Glass": "너무 어둡나요? Glass-Light 를 써 보세요. 일시정지 화면이 검으면 Black Ice 로 돌아가세요.",
     "VCCC-DarkMode-Glass-Light": "아직도 어둡나요? Black Ice 는 게임 원래의 일시정지 배경을 유지합니다.",
     "AtmosphereMax": "FPS 가 떨어지나요? Atmosphere-Lite 를 써 보세요."
@@ -209,6 +208,12 @@
   "gui_arrows": "화살표",
   "gui_arrows_tip": "미니맵의 플레이어 화살표. 3D는 음영이 들어간 3D 셰브론. Snake (flat)는 화요일 밤 스타일: 밝은 색에서 어두운 색으로 그라데이션되는 평평한 셰브론, 조금 더 크고 반투명해서 줄지은 컨보이가 뱀처럼 보입니다.",
   "gui_arrows_set": "화살표를 {0}(으)로 설정했습니다.",
+  "gui_marker": "마커",
+  "gui_marker_tip": "미니맵의 내 마커. Vanilla는 게임 기본 화살표(기울기에 납작해지고 저택에서는 작아짐). Chevron은 앰버 화살표, Car는 작은 앰버 스포츠카, Car glow는 언더글로와 헤드라이트 빛 추가, Car day/night는 헤드라이트를 켰을 때만 빛을 표시합니다.",
+  "gui_marker_set": "마커를 {0}(으)로 설정했습니다.",
+  "gui_night": "야간 지도",
+  "gui_night_tip": "켜기: 미니맵 아래 어두운 유리가 낮에는 밝고 헤드라이트를 켜면(밤, 악천후) 어두워집니다. 끄기: 항상 같습니다.",
+  "gui_night_set": "야간 지도를 {0}(으)로 설정했습니다.",
   "gui_fx": "FX",
   "gui_fx_tip": "HUD 애니메이션 효과: 미니맵, LINK 버튼, 스킬 점수, 속도계. Off는 모두 끕니다.",
   "gui_fx_set": "FX를 {0}(으)로 설정했습니다.",

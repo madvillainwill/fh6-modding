@@ -156,7 +156,6 @@
   "pick_option": "{0} : lequel ? {1} (X = retirer, Entrée = annuler)",
   "hints": {
     "VCCC-DarkMode-Dim": "Tuiles encore trop lumineuses ? Essayez Black Ice ou Glass.",
-    "VCCC-DarkMode-Silver": "Tu veux l'écran de pause en verre sombre ? Essaie Glass + chase.",
     "VCCC-DarkMode-Glass": "Trop sombre ? Essayez Glass-Light. Écran de pause noir ? Revenez à Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Toujours trop sombre ? Black Ice garde le fond de pause du jeu.",
     "AtmosphereMax": "Chute de FPS ? Essayez Atmosphere-Lite."
@@ -209,6 +208,12 @@
   "gui_arrows": "Flèches",
   "gui_arrows_tip": "Flèches des joueurs sur la minicarte. 3D = chevron 3D ombré. Snake (flat) = le look du mardi soir : chevrons plats en dégradé clair vers foncé, un peu plus grands et translucides, pour qu’un convoi en file ressemble à un serpent.",
   "gui_arrows_set": "Flèches : {0}.",
+  "gui_marker": "Marqueur",
+  "gui_marker_tip": "Ton marqueur sur la mini-carte. Vanilla est la flèche du jeu (elle s'écrase avec l'inclinaison et rétrécit dans les domaines). Chevron est une flèche ambre, Car une petite sportive ambre, Car glow ajoute un néon de bas de caisse et des faisceaux de phares, Car day/night n'affiche les faisceaux que phares allumés.",
+  "gui_marker_set": "Marqueur réglé sur {0}.",
+  "gui_night": "Carte de nuit",
+  "gui_night_tip": "Activé : le verre sombre sous la mini-carte est plus clair le jour et plus sombre phares allumés (nuit, mauvais temps). Désactivé : il reste identique.",
+  "gui_night_set": "Carte de nuit réglée sur {0}.",
   "gui_fx": "FX",
   "gui_fx_tip": "Effets animés dans le HUD : mini-carte, bouton LINK, score de figures, compteur. Off les coupe tous.",
   "gui_fx_set": "FX réglé sur {0}.",

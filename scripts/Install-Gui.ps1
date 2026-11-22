@@ -217,6 +217,7 @@ $xaml = @'
       </Grid.RowDefinitions>
       <DockPanel Grid.Row="0">
         <StackPanel x:Name="HeadButtons" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Hidden">
+          <Button x:Name="BtnMusic" Margin="0,0,8,0"/>
           <ComboBox x:Name="Looks" Width="130" Margin="0,0,8,0" VerticalAlignment="Center"/>
           <Button x:Name="BtnRefresh" Margin="0,0,8,0"/>
           <Button x:Name="BtnText"/>
@@ -277,9 +278,13 @@ $xaml = @'
           <TextBlock x:Name="RoadsLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
           <ComboBox x:Name="Roads" Width="110"/>
         </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,24,6">
+          <TextBlock x:Name="MarkerLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <ComboBox x:Name="Marker" Width="130"/>
+        </StackPanel>
         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-          <TextBlock x:Name="ArrowsLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-          <ComboBox x:Name="Arrows" Width="110"/>
+          <TextBlock x:Name="NightLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <ComboBox x:Name="Night" Width="70"/>
         </StackPanel>
       </WrapPanel>
     </Grid>
@@ -397,7 +402,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Arrows', 'ArrowsLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'Looks', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
 # real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
 # (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
 function Get-Ink($tb) {
@@ -567,7 +572,7 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $timer.Start()
 }
 function Set-Busy([bool]$On, [string]$What) {
-    foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Looks', 'Profiles', 'Screen', 'Angle', 'Roads', 'Arrows', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
+    foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Looks', 'Profiles', 'Screen', 'Angle', 'Roads', 'Marker', 'Night', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
     # a row's version dropdown only wakes up again when its switch is on
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On -and -not ($c.Tag -is [hashtable] -and $c.Tag.Switch -and -not $c.Tag.Switch.IsChecked) }
     if ($On) { Set-BusyText $What } else { Set-BusyText ''; Update-Buttons }
@@ -582,9 +587,9 @@ function New-Anim([double[]]$Values, [double[]]$Times) {
     }
     $a
 }
-# the one title line: "ViBECHECK MOD LOADER v4.8 (build 368)"; the build is the repo's commit count (none outside Git)
+# the one title line: "ViBECHECK MOD LOADER (VML) v4.8 (build 368)"; the build is the repo's commit count (none outside Git)
 function Get-AppTitle {
-    $t = 'ViBECHECK MOD LOADER v' + $S.Data.version
+    $t = 'ViBECHECK MOD LOADER (VML) v' + $S.Data.version
     if ($S.Data.build) { $t += ' (build ' + $S.Data.build + ')' }
     $t
 }
@@ -981,18 +986,24 @@ function Fill-Screens {
         [void]$ui.Roads.Items.Add($it)
         if ($rw -eq $S.Data.roads) { $ui.Roads.SelectedItem = $it }
     }
-    # arrow style next to it (same guard)
-    $ui.ArrowsLabel.Text = T 'gui_arrows'
-    $ui.ArrowsLabel.ToolTip = T 'gui_arrows_tip'; $ui.Arrows.ToolTip = T 'gui_arrows_tip'
-    $ui.Arrows.Items.Clear()
-    foreach ($ar in @($S.Data.arrowStyles)) {
+    # marker and map at night next to it (same guard); the arrows dropdown is gone (the vanilla player file has no styles)
+    $ui.MarkerLabel.Text = T 'gui_marker'
+    $ui.MarkerLabel.ToolTip = T 'gui_marker_tip'; $ui.Marker.ToolTip = T 'gui_marker_tip'
+    $ui.Marker.Items.Clear()
+    foreach ($mk in @($S.Data.markers)) {
         $it = New-Object Windows.Controls.ComboBoxItem
-        # nicer names in the window; the installer and tools keep Standard / Snake
-        $it.Content = @{ 'Standard' = '3D'; 'Snake' = 'Snake (flat)' }[[string]$ar]
-        if (-not $it.Content) { $it.Content = [string]$ar }
-        $it.Tag = [string]$ar
-        [void]$ui.Arrows.Items.Add($it)
-        if ($ar -eq $S.Data.arrows) { $ui.Arrows.SelectedItem = $it }
+        $it.Content = [string]$mk; $it.Tag = [string]$mk
+        [void]$ui.Marker.Items.Add($it)
+        if ($mk -eq $S.Data.marker) { $ui.Marker.SelectedItem = $it }
+    }
+    $ui.NightLabel.Text = T 'gui_night'
+    $ui.NightLabel.ToolTip = T 'gui_night_tip'; $ui.Night.ToolTip = T 'gui_night_tip'
+    $ui.Night.Items.Clear()
+    foreach ($nm in @($S.Data.nightModes)) {
+        $it = New-Object Windows.Controls.ComboBoxItem
+        $it.Content = [string]$nm; $it.Tag = [string]$nm
+        [void]$ui.Night.Items.Add($it)
+        if ($nm -eq $S.Data.night) { $ui.Night.SelectedItem = $it }
     }
     $ui.HudOptionsLabel.Text = T 'gui_hud_options'
     $ui.PreviewLabel.Text = T 'gui_previews'
@@ -1150,11 +1161,17 @@ $ui.Roads.Add_SelectionChanged({
     if ($pick -eq [string]$S.Data.roads) { return }
     Start-Mode "-SetRoads `"$pick`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
 })
-$ui.Arrows.Add_SelectionChanged({
-    if ($S.ScreenLoading -or -not $ui.Arrows.SelectedItem) { return }
-    $pick = [string]$ui.Arrows.SelectedItem.Tag
-    if ($pick -eq [string]$S.Data.arrows) { return }
-    Start-Mode "-SetArrows `"$pick`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
+$ui.Marker.Add_SelectionChanged({
+    if ($S.ScreenLoading -or -not $ui.Marker.SelectedItem) { return }
+    $pick = [string]$ui.Marker.SelectedItem.Tag
+    if ($pick -eq [string]$S.Data.marker) { return }
+    Start-Mode "-SetMarker `"$pick`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
+})
+$ui.Night.Add_SelectionChanged({
+    if ($S.ScreenLoading -or -not $ui.Night.SelectedItem) { return }
+    $pick = [string]$ui.Night.SelectedItem.Tag
+    if ($pick -eq [string]$S.Data.night) { return }
+    Start-Mode "-SetNight `"$pick`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
 })
 $ui.Screen.Add_SelectionChanged({
     if ($S.ScreenLoading -or -not $ui.Screen.SelectedItem) { return }
@@ -1163,7 +1180,42 @@ $ui.Screen.Add_SelectionChanged({
     Start-Mode "-SetScreen `"$($S.ScreenPick)`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
 })
 # the other looks (Install-Retro / -Arcade / -Logo.ps1): same jobs, same back end; this window closes so only one installer runs
+# ---- music: the installers' lo-fi 8-bit tune on loop, quiet (tools\make_retro_tune.py --style glitch builds it
+# the first time); one mute switch for every installer window, kept in backups\retro.json ----
+$Tune = Join-Path $PSScriptRoot 'retro_glitch.wav'
+$MusicPrefs = Join-Path $Root 'backups\retro.json'
+$S.Muted = $false
+try { $S.Muted = [bool](Get-Content -LiteralPath $MusicPrefs -Raw | ConvertFrom-Json).muted } catch { }
+function Set-MusicLabel {
+    $k = if ($S.Muted) { 'retro_music_off' } else { 'retro_music_on' }
+    $ui.BtnMusic.Content = if ($S.Text[$k]) { $S.Text[$k] } elseif ($S.Muted) { 'Music: off' } else { 'Music: on' }
+}
+function Start-Music {
+    if ($S.Player -or -not (Test-Path -LiteralPath $Tune)) { return }
+    $p = New-Object Windows.Media.MediaPlayer
+    $p.Volume = 0.11
+    $p.Add_MediaEnded({ $S.Player.Position = [TimeSpan]::Zero; $S.Player.Play() })
+    $p.Open([Uri]$Tune)
+    $S.Player = $p
+    if (-not $S.Muted) { $p.Play() }
+}
+$tuneTimer = New-Object Windows.Threading.DispatcherTimer
+$tuneTimer.Interval = [TimeSpan]::FromMilliseconds(300)
+$tuneTimer.Add_Tick({ if ($S.TuneBuild -and $S.TuneBuild.Finished) { $tuneTimer.Stop(); if ($S.TuneBuild.Code -eq 0) { Start-Music }; $S.TuneBuild = $null } })
+function Initialize-Music {
+    if (Test-Path -LiteralPath $Tune) { Start-Music; return }
+    # no tune yet: build it in the background (needs Python + numpy); no Python = no music, nothing else changes
+    try { $S.TuneBuild = New-Object VibeChild 'python', ("-I `"" + (Join-Path $Root 'tools\make_retro_tune.py') + "`" --style glitch --out `"$Tune`""); $tuneTimer.Start() } catch { }
+}
+$ui.BtnMusic.Add_Click({
+    $S.Muted = -not $S.Muted
+    try { New-Item -ItemType Directory -Force (Split-Path $MusicPrefs) | Out-Null; [IO.File]::WriteAllText($MusicPrefs, (@{ muted = $S.Muted } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false)) } catch { }
+    if ($S.Player) { if ($S.Muted) { $S.Player.Pause() } else { $S.Player.Play() } }
+    Set-MusicLabel
+})
+$win.Add_Closing({ if ($S.Player) { try { $S.Player.Stop(); $S.Player.Close() } catch { } } })
 function Fill-Looks {
+    Set-MusicLabel
     $S.LooksLoading = $true
     $ui.Looks.Items.Clear()
     foreach ($l in @(@('gui_looks', $null), @('gui_retro', 'Install-Retro.ps1'), @('gui_arcade', 'Install-Arcade.ps1'), @('gui_logo', 'Install-Logo.ps1'))) {
@@ -1263,5 +1315,5 @@ $gameWatch.Add_Tick({
     }
 })
 $gameWatch.Start()
-$win.Add_ContentRendered({ Load-Data })
+$win.Add_ContentRendered({ Initialize-Music; Load-Data })
 [void]$win.ShowDialog()

@@ -1,1 +1,1 @@
-{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Chevrons 1.5x", "summary": "The standard minimap with other players' chevrons at 33 instead of 22 (bigger when the game zooms out)."}
+{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Chevrons 1.5x", "summary": "The standard minimap with other players' chevrons at 33 instead of 22 (bigger when the game zooms out).", "retired": true, "retiredWhy": "superseded by the sized chevrons"}

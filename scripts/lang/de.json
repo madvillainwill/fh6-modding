@@ -156,7 +156,6 @@
   "pick_option": "{0}: welche? {1} (X = entfernen, Enter = abbrechen)",
   "hints": {
     "VCCC-DarkMode-Dim": "Kacheln noch zu hell? Probier Black Ice oder Glass.",
-    "VCCC-DarkMode-Silver": "Pausenmenü lieber als dunkles Glas? Probier Glass + chase.",
     "VCCC-DarkMode-Glass": "Zu dunkel? Probier Glass-Light. Pausenbildschirm schwarz? Zurück zu Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Immer noch zu dunkel? Black Ice behält den Pausenhintergrund des Spiels.",
     "AtmosphereMax": "FPS-Einbruch? Probier Atmosphere-Lite."
@@ -209,6 +208,12 @@
   "gui_arrows": "Pfeile",
   "gui_arrows_tip": "Spielerpfeile auf der Minimap. 3D ist der schattierte 3D-Chevron. Snake (flat) ist der Look vom Dienstagabend: flache Chevrons mit Verlauf von hell nach dunkel, etwas größer und durchscheinend, damit ein Konvoi in einer Reihe wie eine Schlange aussieht.",
   "gui_arrows_set": "Pfeile auf {0} gestellt.",
+  "gui_marker": "Markierung",
+  "gui_marker_tip": "Deine Markierung auf der Minikarte. Vanilla ist der Pfeil des Spiels (wird durch die Neigung gestaucht und schrumpft auf Anwesen). Chevron ist ein bernsteinfarbener Pfeil, Car ein kleiner bernsteinfarbener Sportwagen, Car glow mit Unterbodenleuchten und Scheinwerferkegeln, Car day/night zeigt die Kegel nur bei eingeschaltetem Licht.",
+  "gui_marker_set": "Markierung auf {0} gestellt.",
+  "gui_night": "Karte bei Nacht",
+  "gui_night_tip": "An: das dunkle Glas unter der Minikarte ist tagsüber heller und bei eingeschaltetem Licht dunkler (Nacht, schlechtes Wetter). Aus: es bleibt immer gleich.",
+  "gui_night_set": "Karte bei Nacht auf {0} gestellt.",
   "gui_fx": "FX",
   "gui_fx_tip": "Animierte Effekte im HUD: Minimap, LINK-Taste, Skill-Punkte, Tacho. Off schaltet alle ab.",
   "gui_fx_set": "FX auf {0} gestellt.",

@@ -1,1 +1,1 @@
-{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Vanilla map", "summary": "Test: our frame and HUD arrow over the game's own map files (vanilla dots, roads, icons)."}
+{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Vanilla map", "summary": "Test: our frame and HUD arrow over the game's own map files (vanilla dots, roads, icons).", "retired": true, "retiredWhy": "estate test, answered"}
