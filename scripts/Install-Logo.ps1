@@ -5,7 +5,7 @@
   Everything around the letters is see-through and clicks go through it; drag the window by the letters.
   Same jobs and back end as the normal window (Install-Gui.ps1): Mod-Menu.ps1's non-interactive modes, so every
   install still goes through Deploy-Mod.ps1 / Restore-Vanilla.ps1 with backups, records and checks.
-  Engine: scripts\VML.Core.ps1, menu: scripts\VML.Panel.ps1, tune: the arcade window's (make_retro_tune.py --style genesis).
+  Engine: scripts\VML.Core.ps1, menu: scripts\VML.Panel.ps1, tune: make_retro_tune.py --style glitch (shared by every installer window).
   Keys: Up/Down pick, Space/Enter switch, Left/Right version, Q/E section, A apply, F fix, X remove all,
   P profile, R refresh, T text menu, N normal window, M music, V previews, L log, Esc quit.
   Pure ASCII on purpose (Windows PowerShell 5.1 reads BOM-less scripts as ANSI).
@@ -19,6 +19,7 @@ param(
     [string]$SelfTestPng,      # render the window with live data to this PNG and exit (no window, no music)
     [string]$ToastTest,        # with -SelfTestPng: show the done card ('ok' / 'fail')
     [switch]$ConfirmTest,      # with -SelfTestPng: show the confirm card with a sample plan
+    [switch]$BusyTest,         # with -SelfTestPng: show the checking-mods screen (with the disable-music button)
     [string]$Tab,              # with -SelfTestPng: open this tab (0 = first)
     [string]$TestKeys          # dummy-folder test: no window, press these keys/tokens, print the log
 )
@@ -227,6 +228,7 @@ $xaml = @'
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                   <TextBlock x:Name="BusyText" FontSize="26" FontWeight="Bold" Foreground="#FF2BD6" HorizontalAlignment="Center"/>
                   <TextBlock x:Name="BusyHint" FontSize="13" Foreground="#7D8590" HorizontalAlignment="Center" Margin="0,10,0,0" TextWrapping="Wrap" MaxWidth="620" TextAlignment="Center"/>
+                  <Button x:Name="BusyMusic" Style="{StaticResource Primary}" HorizontalAlignment="Center" Margin="0,22,0,0" Visibility="Collapsed"/>
                 </StackPanel>
               </Border>
             </Grid>
@@ -398,6 +400,7 @@ if ($SelfTestPng) {
     if ($Tab) { Show-Tab $S.TabList[[int]$Tab].Key }
     if ($Pnl.Rows.Count -gt 1) { Select-PanelRow 1 }
     Add-Log 'Self-test render.'
+    if ($BusyTest) { $S.Muted = $false; Set-Busy $true 'LOADING...' }
     if ($ConfirmTest) { Show-Confirm (T 'gui_confirm_title') ("+  " + (T 'plan_install') + "  Minimap`n~  " + (T 'plan_switch') + "  VCCC-DarkMode  ->  VCCC-DarkMode-Silver`n-  " + (T 'plan_remove') + "  VCCC-SkillHUD") '#FF2BD6' { } }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze -Close }
     $drift.X = 0.2; $sheenMove.X = -0.25; $edge.Color = New-Color '#FFC2F1'
@@ -408,5 +411,5 @@ if ($SelfTestPng) {
 }
 if ($TestKeys) { Start-TestKeys $BaseW $BaseH; return }
 Start-GameWatch
-$win.Add_ContentRendered({ Start-LetterFx $true; Initialize-Music (Join-Path $PSScriptRoot 'arcade_tune.wav') 'genesis'; Load-Data })
+$win.Add_ContentRendered({ Start-LetterFx $true; Initialize-Music (Join-Path $PSScriptRoot 'retro_glitch.wav') 'glitch'; Load-Data })
 [void]$win.ShowDialog()

@@ -60,11 +60,11 @@ Forza Horizon 6 on PC (Xbox app / Game Pass). Every file in a release gets check
 4. Open a section, set what you want (a dropdown where a mod comes in versions, a switch where it doesn't), then **Apply**. It shows the plan and asks once. The game has to be closed.
 
 Want a different look? Same mods, same safety checks, pick one from **Looks** in the window or double-click:
-- `Install-Retro.cmd` / `VML-Retro.exe`: a 90s trainer with a starfield, raster bars, a sine scroller and a chiptune
+- `Install-Retro.cmd` / `VML-Retro.exe`: a 90s trainer with an 8-bit tandem drift up top, a starfield and a sine scroller
 - `Install-Arcade.cmd` / `VML-Arcade.exe`: an arcade racer's attract screen (sunset, road, chrome logo, 16-bit FM tune) with big checkboxes and dropdowns
 - `Install-Logo.cmd` / `VML-Logo.exe`: a window shaped like the word ViBECHECK; drag it by the letters
 
-M mutes the music in all of them.
+Every window plays music (quiet; the big Disable music button on the loading screen or M turns it off for good). Drop your own mp3 at `scriptsml_music.mp3` and they all play that instead.
 
 It finds the game by itself and shows the folder at the top. If it picks the wrong one, put your path in `GamePath` in `fh6.config.psd1`.
 

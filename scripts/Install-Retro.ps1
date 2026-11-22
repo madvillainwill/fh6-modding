@@ -1,14 +1,15 @@
 <#
 .SYNOPSIS
-  The vibecheck mod installer dressed up as an old-school game trainer: starfield, raster bars, a bobbing
-  pixel logo, a sine scroller along the bottom and a chiptune on loop (M mutes it). Same jobs as the normal
+  The vibecheck mod installer dressed up as an old-school game trainer: an 8-bit tandem drift up top (two
+  R34-style coupes sliding through a sunset, tyre smoke and all), a bobbing pixel logo, a sine scroller along the bottom and a chiptune on loop (M mutes it). Same jobs as the normal
   window (Install-Gui.ps1), same back end: Mod-Menu.ps1's non-interactive modes (-ListJson / -PlanJson /
   -ApplySelection / -Fix / -RemoveAll / -Set*), so every install still goes through Deploy-Mod.ps1 and
   Restore-Vanilla.ps1 with backups, records and checks.
   Keys: Up/Down pick a row, Space/Enter switch a mod on or off (or step a setting), Left/Right pick the
   version or the setting's value, A apply, F fix, X remove all, P profile, R refresh, T text menu,
   N normal window, M music, L log, Esc quit. The mouse works too.
-  The tune is built by tools\make_retro_tune.py into scripts\retro_tune.wav (gitignored) on first launch.
+  The tune (the same one every installer window plays) is built by tools\make_retro_tune.py --style glitch into
+  scripts\retro_glitch.wav (gitignored) on first launch.
   The engine (Mod-Menu runs, data, settings, music, tests) is shared with the other looks: scripts\VML.Core.ps1.
   Pure ASCII on purpose (Windows PowerShell 5.1 reads BOM-less scripts as ANSI); words come from
   Mod-Menu.ps1's text table, translated through scripts\lang.
@@ -22,6 +23,8 @@ param(
     [string]$SelfTestPng,      # render the window with live data to this PNG and exit (no clicks, no installs, no music)
     [string]$ToastTest,        # with -SelfTestPng: show the done card ('ok' / 'fail')
     [switch]$ConfirmTest,      # with -SelfTestPng: show the confirm card with a sample plan
+    [switch]$BusyTest,         # with -SelfTestPng: show the checking-mods screen (with the disable-music button)
+    [string]$GifOut,           # render the header animation (4 s) to this GIF with ffmpeg and exit (no window, no music)
     [string]$TestKeys          # dummy-folder test: run off screen, press these keys ('Down,Space,A,Return'; 'Wait' = a beat), print the log, close
 )
 $ErrorActionPreference = 'Stop'
@@ -225,6 +228,289 @@ public class RetroFx {
 '@
 }
 
+# The header scene: an 8-bit tandem drift at sunset. Everything sits on a 3-pixel grid like an old console:
+# banded sky, a striped sun, mountains and palms sliding past at their own speeds, a guardrail and a road rushing
+# by, and two R34-style coupes (our own pixel drawing from tools\make_retro_sprites.py, a ViBECHECK box sticker
+# on the doors) sliding sideways in tandem, wheels spinning, bodies rolling, tyre smoke pouring off the rears.
+if (-not ('RetroDrift' -as [type])) {
+    $refs = @([Windows.Window].Assembly.Location, [Windows.Media.Brush].Assembly.Location, [Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location)
+    Add-Type -ReferencedAssemblies $refs -IgnoreWarnings -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
+public class RetroDrift {
+    const double P = 3;                        // one "console pixel"
+    Canvas scene; double W, H, horizon;
+    Rectangle[] sunRows; double[] sunRowY;
+    Rectangle[] stars; double[] starPhase;
+    Polygon far1, near1; double mountW;
+    Canvas palms, rail, dashes; double palmGap = 230, postGap = 48, dashGap = 66;
+    Car[] cars;
+    double last = -1;
+    Stopwatch sw = Stopwatch.StartNew();
+    double roadTop, groundTop;
+
+    class Car {
+        public Canvas Body; public Canvas[] WheelA = new Canvas[2], WheelB = new Canvas[2];
+        public TranslateTransform Move; public RotateTransform Roll;
+        public double BaseX, Phase; public int Z;
+        public Rectangle[] Smoke; public double[] Age, X, Y, Vx, Vy, Size; public double Clock;
+    }
+
+    static string[] CarSide = {
+        "................................................................",
+        "................................................................",
+        "................................................................",
+        "................................................................",
+        "...........................KKKKKKKKKKKKKKKKK..................KK",
+        ".........................KKGGGGGGHGBGGGGGGHGKK.....KKKKKKKKKKKLK",
+        ".......................KKHGGGGGGGGHBGGGGGGGHGGKK.......K....K.KK",
+        ".....................KKBGGGGGGGGGGGBGGGGGGGGGGGGKKKK...K....K...",
+        ".............KKKKKKKKKBBBBBBBBBBBBBBBKBBBBBBBBBBBBBBKKKBKKKKBKK.",
+        "...KKKKKKKKKKLLLLLLLLKLLLLLLLLLLLLLLLKLLLLLLLLLLLLLLLLLLLLBBBRRK",
+        ".KKBBBBBBBBKKKKBBBBBBKBBBBBBBBBBBBBBBKBBBBBBBBBBBBKKKKBBBBBBBRRK",
+        ".KYYYBBBBBK....KBBBBBKBBBBBBBBBBBBBBBKBBBBBBBBBBBK....KBBBBBBBBK",
+        ".KBBBBBBBK......KBBBBKBBBBBBBBBBBBBBBKBBBBBBBBBBK......KBBBBBBBK",
+        ".KDDDDDDDK......KDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDK......KDDDDDDDK",
+        ".KKKKKKKKK......KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK......KKKKKKKK.",
+        "................................................................"
+    };
+    static string[] WheelA = {
+        "...TTT...",
+        ".TTTTTTT.",
+        ".TwWWwWT.",
+        "TTwwWWWTT",
+        "TTWWhwwTT",
+        "TTwwwWWTT",
+        ".TwWwwWT.",
+        ".TTTTTTT.",
+        "...TTT..."
+    };
+    static string[] WheelB = {
+        "...TTT...",
+        ".TTTTTTT.",
+        ".TWwwWwT.",
+        "TTWWwwwTT",
+        "TTwwhWWTT",
+        "TTWWWwwTT",
+        ".TWwWWwT.",
+        ".TTTTTTT.",
+        "...TTT..."
+    };
+    static string[] Palm = {
+        "...PP.....PP...",
+        ".PPPPP..PPPPP..",
+        "PP..PPPPPP..PP.",
+        "P....PPPP....PP",
+        ".....PPPP......",
+        "......PP.......",
+        "......PP.......",
+        ".....PP........",
+        ".....PP........",
+        "....PP.........",
+        "....PP.........",
+        "....PP.........",
+        "...PP..........",
+        "...PP..........",
+        "...PP..........",
+        "..PPPP........."
+    };
+
+    static Color C(string hex) { return (Color)ColorConverter.ConvertFromString(hex); }
+    static SolidColorBrush B(string hex) { var b = new SolidColorBrush(C(hex)); b.Freeze(); return b; }
+    static double Snap(double v) { return Math.Round(v / P) * P; }
+    Rectangle Rect(Canvas into, double x, double y, double w, double h, Brush b) {
+        var r = new Rectangle(); r.Width = w; r.Height = h; r.Fill = b; Canvas.SetLeft(r, x); Canvas.SetTop(r, y); into.Children.Add(r); return r;
+    }
+    static Canvas Sprite(string[] rows, Dictionary<char, Brush> map, double px) {
+        var c = new Canvas();
+        for (int y = 0; y < rows.Length; y++) for (int x = 0; x < rows[y].Length; x++) {
+            Brush b; if (!map.TryGetValue(rows[y][x], out b)) continue;
+            var r = new Rectangle(); r.Width = px; r.Height = px; r.Fill = b; Canvas.SetLeft(r, x * px); Canvas.SetTop(r, y * px); c.Children.Add(r);
+        }
+        return c;
+    }
+
+    public RetroDrift(Canvas scene, double w, double h, double horizon) {
+        this.scene = scene; W = w; H = h; this.horizon = horizon;
+        groundTop = horizon; roadTop = Snap(h - 46);
+        RenderOptions.SetEdgeMode(scene, EdgeMode.Aliased);
+        // sky in flat bands, darkest at the top
+        string[] bands = { "#140A30", "#1E0C44", "#2C0F58", "#43146C", "#64187A", "#8E1F7C", "#BC2E72", "#E2456A", "#F86A58", "#FC9C50" };
+        double[] cuts = { 0, 0.22, 0.38, 0.5, 0.6, 0.69, 0.77, 0.84, 0.9, 0.95, 1.0 };
+        for (int i = 0; i < bands.Length; i++) {
+            double y0 = Snap(horizon * cuts[i]), y1 = Snap(horizon * cuts[i + 1]);
+            Rect(scene, 0, y0, W, y1 - y0, B(bands[i]));
+        }
+        var rnd = new Random(34);
+        stars = new Rectangle[18]; starPhase = new double[18];
+        for (int i = 0; i < stars.Length; i++) {
+            stars[i] = Rect(scene, Snap(rnd.NextDouble() * W), Snap(rnd.NextDouble() * horizon * 0.4), P, P, Brushes.White);
+            starPhase[i] = rnd.NextDouble() * 6.28;
+        }
+        // the sun: one bar per pixel row, yellow at the top to magenta at the horizon; the low rows blink into stripes
+        string[] sunCols = { "#FCE4A0", "#FCD078", "#FCB858", "#FC9C48", "#FC7848", "#F85868", "#E83C84", "#D02898" };
+        double r = 31 * P, cx = W / 2;
+        int nRows = (int)(r / P);
+        sunRows = new Rectangle[nRows]; sunRowY = new double[nRows];
+        for (int i = 0; i < nRows; i++) {
+            double y = horizon - r + i * P, dy = (horizon - y) - P / 2;
+            double half = Snap(Math.Sqrt(Math.Max(0, r * r - dy * dy)));
+            sunRows[i] = Rect(scene, cx - half, y, half * 2, P, B(sunCols[Math.Min(sunCols.Length - 1, i * sunCols.Length / nRows)]));
+            sunRowY[i] = i / (double)nRows;
+        }
+        // stepped mountains (periodic, so they can slide forever)
+        mountW = W;
+        far1 = Range(rnd, 13, C("#3A1458")); near1 = Range(rnd, 8, C("#24093C"));
+        // the verge between the horizon and the road, then palms, the guardrail and the road
+        Rect(scene, 0, groundTop, W, roadTop - groundTop, B("#1E0A30"));
+        Rect(scene, 0, groundTop, W, P, B("#5A1E5E"));
+        palms = new Canvas(); scene.Children.Add(palms);
+        var palmMap = new Dictionary<char, Brush> { { 'P', B("#0E0418") } };
+        for (double x = -palmGap; x < W + palmGap * 2; x += palmGap) {
+            var p = Sprite(Palm, palmMap, P * 1.34);
+            Canvas.SetLeft(p, Snap(x)); Canvas.SetTop(p, roadTop - 8 - Palm.Length * P * 1.34); palms.Children.Add(p);
+        }
+        palms.RenderTransform = new TranslateTransform();
+        rail = new Canvas(); scene.Children.Add(rail);
+        Rect(scene, 0, roadTop - 9, W, P, B("#B8B0C8"));          // the rail itself
+        for (double x = -postGap; x < W + postGap * 2; x += postGap) {
+            Rect(rail, Snap(x), roadTop - 12, P * 2, 12, B("#E8E2F0"));
+            Rect(rail, Snap(x), roadTop - 12, P * 2, P, B("#E40058"));
+        }
+        rail.RenderTransform = new TranslateTransform();
+        Rect(scene, 0, roadTop, W, H - roadTop, B("#2E2A40"));
+        Rect(scene, 0, roadTop, W, P, B("#5C566E"));
+        Rect(scene, 0, H - P * 2, W, P * 2, B("#221E30"));
+        dashes = new Canvas(); scene.Children.Add(dashes);
+        for (double x = -dashGap; x < W + dashGap * 2; x += dashGap) Rect(dashes, Snap(x), Snap(roadTop + 22), 30, P, B("#E8E2F0"));
+        dashes.RenderTransform = new TranslateTransform();
+        // the two cars: blue leads, gunmetal chases, both sliding
+        cars = new Car[2];
+        cars[0] = MakeCar("#2B5BD7", "#6E9BFF", "#1A3A9A", 250, 0.0, 30);
+        cars[1] = MakeCar("#5A5F6A", "#8E949F", "#3A3E46", 560, 1.9, 10);
+    }
+    Car MakeCar(string body, string light, string shade, double baseX, double phase, int z) {
+        var car = new Car(); car.BaseX = baseX; car.Phase = phase; car.Z = z;
+        var map = new Dictionary<char, Brush> {
+            {'K', B("#08080E")}, {'B', B(body)}, {'L', B(light)}, {'D', B(shade)}, {'S', B("#141418")},
+            {'G', B("#12162A")}, {'H', B("#6F8FC8")}, {'Y', B("#FCF0B0")}, {'R', B("#FF2E2E")}
+        };
+        car.Body = Sprite(CarSide, map, P);
+        // the ViBECHECK sticker on the doors: a red box with white leaning letters
+        var sticker = new Border(); sticker.Background = B("#E21B2A"); sticker.Padding = new Thickness(2, 0, 2, 0);
+        var tb = new TextBlock(); tb.Text = "ViBECHECK"; tb.FontFamily = new FontFamily("Arial Black"); tb.FontStyle = FontStyles.Italic;
+        tb.FontSize = 7.5; tb.Foreground = Brushes.White; tb.Margin = new Thickness(0, -1, 0, 0);
+        TextOptions.SetTextRenderingMode(tb, TextRenderingMode.Grayscale);
+        sticker.Child = tb;
+        Canvas.SetLeft(sticker, 23 * P); Canvas.SetTop(sticker, 10 * P - 1);
+        car.Body.Children.Add(sticker);
+        var wmap = new Dictionary<char, Brush> { {'T', B("#101014")}, {'W', B("#C8CDD6")}, {'w', B("#5E6470")}, {'h', B("#2A2C34")} };
+        double[] wx = { 13, 52 };
+        for (int i = 0; i < 2; i++) {
+            car.WheelA[i] = Sprite(WheelA, wmap, P); car.WheelB[i] = Sprite(WheelB, wmap, P);
+            foreach (var wcv in new[] { car.WheelA[i], car.WheelB[i] }) {
+                Canvas.SetLeft(wcv, (wx[i] - 4) * P); Canvas.SetTop(wcv, (14.6 - 4) * P);
+                car.Body.Children.Add(wcv);
+            }
+        }
+        car.Move = new TranslateTransform(); car.Roll = new RotateTransform(0, 52 * P, 15 * P);
+        var tg = new TransformGroup(); tg.Children.Add(car.Roll); tg.Children.Add(car.Move);
+        car.Body.RenderTransform = tg;
+        Canvas.SetLeft(car.Body, Snap(baseX)); Canvas.SetTop(car.Body, Snap(H - 15.2 * P - 9 * P));
+        Panel.SetZIndex(car.Body, z);
+        scene.Children.Add(car.Body);
+        int n = 34;
+        car.Smoke = new Rectangle[n]; car.Age = new double[n]; car.X = new double[n]; car.Y = new double[n]; car.Vx = new double[n]; car.Vy = new double[n]; car.Size = new double[n];
+        var smokeBrush = B("#ECE6F4");
+        for (int i = 0; i < n; i++) {
+            car.Smoke[i] = Rect(scene, 0, 0, P, P, smokeBrush); car.Smoke[i].Opacity = 0; car.Age[i] = 9;
+            Panel.SetZIndex(car.Smoke[i], z + 5);
+        }
+        return car;
+    }
+    Polygon Range(Random rnd, int cells, Color c) {
+        var pg = new Polygon(); pg.Fill = new SolidColorBrush(c);
+        var pts = new PointCollection();
+        int cols = (int)(W / P / 4);
+        double[] ht = new double[cols]; double hgt = cells * 0.5;
+        for (int i = 0; i < cols; i++) { hgt += rnd.Next(-1, 2) * 0.9; hgt = Math.Max(1, Math.Min(cells, hgt)); ht[i] = Math.Round(hgt) * P; }
+        pts.Add(new Point(-W, horizon));
+        for (int rep = -1; rep < 2; rep++)
+            for (int i = 0; i < cols; i++) {
+                double x0 = (rep * cols + i) * 4 * P;
+                pts.Add(new Point(x0, horizon - ht[i])); pts.Add(new Point(x0 + 4 * P, horizon - ht[i]));
+            }
+        pts.Add(new Point(2 * cols * 4 * P, horizon));
+        pg.Points = pts; pg.RenderTransform = new TranslateTransform();
+        scene.Children.Add(pg);
+        return pg;
+    }
+
+    public void Start() { CompositionTarget.Rendering += OnFrame; }
+    public void Stop() { CompositionTarget.Rendering -= OnFrame; }
+    void OnFrame(object s, EventArgs e) {
+        double t = sw.Elapsed.TotalSeconds;
+        double dt = last < 0 ? 0 : Math.Min(0.1, t - last); last = t;
+        Frame(t, dt);
+    }
+    static double Wrap(double v, double period) { v %= period; if (v < 0) v += period; return v; }
+
+    public void Frame(double t, double dt) {
+        for (int i = 0; i < stars.Length; i++) stars[i].Opacity = (Math.Sin(t * 1.7 + starPhase[i]) > 0.2) ? 1 : 0.25;
+        double off = (t * 4) % 1.0;
+        for (int i = 0; i < sunRows.Length; i++) {
+            double f = sunRowY[i];
+            if (f < 0.45) { sunRows[i].Opacity = 1; continue; }
+            double ph = ((f - 0.45) * 14 - off); ph -= Math.Floor(ph);
+            sunRows[i].Opacity = (ph < (f - 0.45) * 1.8) ? 0 : 1;
+        }
+        // the world slides right (the cars head left), near things faster
+        ((TranslateTransform)far1.RenderTransform).X = Snap(Wrap(t * 14, mountW));
+        ((TranslateTransform)near1.RenderTransform).X = Snap(Wrap(t * 36, mountW));
+        ((TranslateTransform)palms.RenderTransform).X = Snap(Wrap(t * 260, palmGap));
+        ((TranslateTransform)rail.RenderTransform).X = Snap(Wrap(t * 420, postGap));
+        ((TranslateTransform)dashes.RenderTransform).X = Snap(Wrap(t * 460, dashGap));
+        foreach (var car in cars) {
+            // a slow tandem dance: closing in and dropping back, the body rolling as it slides; springs bob
+            double sway = Math.Sin(t * 0.8 + car.Phase);
+            car.Move.X = Snap(sway * 22);
+            car.Move.Y = ((int)(t * 9 + car.Phase * 3) % 2 == 0) ? 0 : -P;
+            car.Roll.Angle = -2.2 - Math.Sin(t * 1.6 + car.Phase) * 1.2;   // nose up, rear squatting
+            bool fa = ((int)(t * 22) % 2) == 0;
+            for (int i = 0; i < 2; i++) { car.WheelA[i].Visibility = fa ? Visibility.Visible : Visibility.Hidden; car.WheelB[i].Visibility = fa ? Visibility.Hidden : Visibility.Visible; }
+            // tyre smoke: puffs from the rear tyre, blown back and growing as they fade
+            car.Clock += dt;
+            double rx = Canvas.GetLeft(car.Body) + car.Move.X + 50 * P, ry = Canvas.GetTop(car.Body) + car.Move.Y + 17 * P;
+            while (car.Clock > 0.035) {
+                car.Clock -= 0.035;
+                for (int i = 0; i < car.Smoke.Length; i++) if (car.Age[i] > 1.3) {
+                    car.Age[i] = 0; car.X[i] = rx + (i * 7 % 11); car.Y[i] = ry - (i * 5 % 7);
+                    car.Vx[i] = 230 + (i * 37 % 90); car.Vy[i] = -18 - (i * 13 % 26); car.Size[i] = 2 + (i % 3);
+                    break;
+                }
+            }
+            for (int i = 0; i < car.Smoke.Length; i++) {
+                car.Age[i] += dt;
+                var sm = car.Smoke[i];
+                if (car.Age[i] > 1.3) { sm.Opacity = 0; continue; }
+                double a = car.Age[i];
+                car.X[i] += car.Vx[i] * dt * (1 - a * 0.45); car.Y[i] += car.Vy[i] * dt;
+                double size = Snap(P * (car.Size[i] + a * 7));
+                sm.Width = size; sm.Height = size;
+                Canvas.SetLeft(sm, Snap(car.X[i] - size / 2)); Canvas.SetTop(sm, Snap(car.Y[i] - size / 2));
+                sm.Opacity = 0.85 * (1 - a / 1.3);
+            }
+        }
+    }
+}
+'@
+}
+
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -234,7 +520,7 @@ $xaml = @'
   <Viewbox Stretch="Uniform">
     <Grid x:Name="Stage" Width="960" Height="680" ClipToBounds="True" Background="#000000">
       <Grid.RowDefinitions>
-        <RowDefinition Height="136"/>
+        <RowDefinition Height="230"/>
         <RowDefinition Height="*"/>
         <RowDefinition Height="22"/>
         <RowDefinition Height="22"/>
@@ -243,7 +529,8 @@ $xaml = @'
         <RowDefinition Height="46"/>
       </Grid.RowDefinitions>
       <Canvas x:Name="Stars" Grid.RowSpan="7"/>
-      <Canvas x:Name="Bars" Grid.Row="0"/>
+      <Canvas x:Name="Scene" Grid.Row="0" ClipToBounds="True"/>
+      <Canvas x:Name="Bars" Grid.Row="0" Visibility="Collapsed"/>
       <Canvas x:Name="Logo" Grid.Row="0"/>
       <!-- the menu: a double frame, pink outside, violet inside -->
       <Border Grid.Row="1" Margin="30,0,30,4" BorderBrush="#FF2BD6" BorderThickness="2" Background="#D8000004">
@@ -262,6 +549,7 @@ $xaml = @'
               <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock x:Name="BusyText" FontSize="24" Foreground="#FF2BD6" HorizontalAlignment="Center"/>
                 <TextBlock x:Name="BusyHint" FontSize="13" FontWeight="Normal" Foreground="#8C939C" HorizontalAlignment="Center" Margin="0,12,0,0" TextWrapping="Wrap" MaxWidth="640" TextAlignment="Center"/>
+                <TextBlock x:Name="BusyMusic" FontSize="18" Foreground="#000000" Background="#FF2BD6" Padding="14,5" HorizontalAlignment="Center" Margin="0,20,0,0" Cursor="Hand" Visibility="Collapsed"/>
               </StackPanel>
             </Border>
           </Grid>
@@ -314,7 +602,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'Stage', 'Stars', 'Bars', 'Logo', 'Scroller', 'Rows', 'Log', 'BusyShade', 'BusyText', 'BusyHint', 'Info', 'Status', 'Bar', 'Keys', 'ScrollCanvas', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmNo', 'ConfirmYes', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt', 'PreviewBox', 'PreviewImg') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'Stage', 'Stars', 'Scene', 'Bars', 'Logo', 'Scroller', 'Rows', 'Log', 'BusyShade', 'BusyText', 'BusyHint', 'Info', 'Status', 'Bar', 'Keys', 'ScrollCanvas', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmNo', 'ConfirmYes', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt', 'PreviewBox', 'PreviewImg', 'BusyMusic') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck.ico'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
@@ -325,20 +613,21 @@ $S.Rows = @(); $S.Cur = -1; $S.CurKey = $null
 
 # ---- the demo bits ----
 $fx = New-Object RetroFx $ui.Stars, $ui.Bars, $ui.ScrollCanvas, 960, 680, 66, 32
+$road = New-Object RetroDrift $ui.Scene, 960, 230, 156
 function Draw-Logo([string]$Version, [string]$Build) {
     if ($S.LogoFor -eq "$Version/$Build") { return }   # a reload doesn't redraw (or restart) the logo
     $S.LogoFor = "$Version/$Build"
     $fx.ClearLogo($ui.Logo)
-    # reads top to bottom: madvillainwill presents / ViBECHECK / MOD LOADER v4.9 (build 393)
+    # reads top to bottom: madvillainwill presents / ViBECHECK / MOD LOADER (VML) v4.9 (build 393)
     $top = 'madvillainwill presents'
     $w0 = [RetroFx]::PixelWidth($top, 3)
-    [void]$fx.DrawPixelText($ui.Logo, $top, 3, [Math]::Round((960 - $w0) / 2), 3, $false, (Brush '#A66BFF'), (Brush '#2A0A3A'))
-    $px = 10; $word = 'ViBECHECK'
+    [void]$fx.DrawPixelText($ui.Logo, $top, 3, [Math]::Round((960 - $w0) / 2), 3, $false, (Brush '#FFC2F1'), (Brush '#1A0830'))
+    $px = 8; $word = 'ViBECHECK'
     $w = [RetroFx]::PixelWidth($word, $px)
-    [void]$fx.DrawPixelText($ui.Logo, $word, $px, [Math]::Round((960 - $w) / 2), 34, $true, $null, (Brush '#2A0A3A'))
+    [void]$fx.DrawPixelText($ui.Logo, $word, $px, [Math]::Round((960 - $w) / 2), 28, $true, $null, (Brush '#1A0830'))
     $sub = (Get-LoaderName) -replace '^ViBECHECK ', ''
-    $w2 = [RetroFx]::PixelWidth($sub, 3)
-    [void]$fx.DrawPixelText($ui.Logo, $sub, 3, [Math]::Round((960 - $w2) / 2), 112, $false, (Brush '#E9EBEE'), (Brush '#3A0F4F'))
+    $w2 = [RetroFx]::PixelWidth($sub, 2)
+    [void]$fx.DrawPixelText($ui.Logo, $sub, 2, [Math]::Round((960 - $w2) / 2), 94, $false, (Brush '#FCFCFC'), (Brush '#1A0830'))
 }
 function Set-Scroller {
     $t = '          ' + (T 'retro_scroll' $Creators (Get-LoaderName)) + '          '
@@ -371,6 +660,7 @@ function Set-Busy([bool]$On, [string]$What) {
     $ui.BusyText.Text = $What
     $ui.BusyHint.Text = if ($What -and $What -eq (T 'gui_working')) { T 'gui_patience' } else { '' }
     if ($On) { $blink.Start() } else { $blink.Stop() }
+    Update-NoMusic
     Update-Buttons
 }
 
@@ -392,13 +682,19 @@ function Close-Confirm([bool]$Yes) {
     if ($Yes -and $go) { & $go }
 }
 $ui.ConfirmYes.Add_MouseLeftButtonUp({ Close-Confirm $true })
+# the big disable-music button on the checking screen (M does the same)
+function Update-NoMusic {
+    $ui.BusyMusic.Text = '[M] ' + (Get-NoMusicLabel).ToUpper()
+    $ui.BusyMusic.Visibility = if ($S.Busy -and -not $S.Muted) { 'Visible' } else { 'Collapsed' }
+}
+$ui.BusyMusic.Add_MouseLeftButtonUp({ param($sender, $e) $e.Handled = $true; Disable-Music; Update-NoMusic })
 $ui.ConfirmNo.Add_MouseLeftButtonUp({ Close-Confirm $false })
 
 function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze, [switch]$Close) {
     $ui.ToastText.Text = if ($Ok) { T 'gui_success' } else { T 'gui_check_log' }
     $ui.ToastSub.Text = $Sub
     $ui.ToastSub.Visibility = if ($Sub) { 'Visible' } else { 'Collapsed' }
-    $stay = $Ok -and $Close   # after apply / fix / remove all: right click closes, left click or Esc returns
+    $stay = $Ok -and $Close   # after apply / fix / remove all: left click closes, right click or Esc returns
     $ui.ToastHint.Text = T 'gui_click_close'
     $ui.ToastHint.Visibility = if ($stay) { 'Visible' } else { 'Collapsed' }
     $ui.ToastArt.Text = $DoneArt
@@ -715,12 +1011,12 @@ $win.Add_PreviewMouseDown({
     param($sender, $e)
     if (-not $S.DoneClose) { return }
     $e.Handled = $true
-    if ($e.ChangedButton -eq 'Right') { Close-Window } else { Hide-DoneCard }
+    if ($e.ChangedButton -eq 'Left') { Close-Window } else { Hide-DoneCard }   # same as the normal window: left closes, right goes back
 })
 $win.Add_Closing({
     param($sender, $e)
     if ($S.Child) { $e.Cancel = $true; return }   # never walk away from a running install
-    $fx.Stop()
+    $fx.Stop(); $road.Stop()
     if ($S.Player) { try { $S.Player.Stop(); $S.Player.Close() } catch { } }
 })
 
@@ -748,16 +1044,39 @@ if ($SelfTestPng) {
     Use-Data $d
     Move-Cursor 1 9
     Add-Log 'Self-test render.'
+    if ($BusyTest) { $S.Muted = $false; Set-Busy $true 'LOADING...' }
     $fx.SetScrollPos(40)
     if ($ConfirmTest) { Show-Confirm (T 'gui_confirm_title') ("+  " + (T 'plan_install') + "  Minimap`n~  " + (T 'plan_switch') + "  VCCC-DarkMode  ->  VCCC-DarkMode-Silver`n-  " + (T 'plan_remove') + "  VCCC-SkillHUD") '#FF2BD6' { } }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze -Close }
     $fx.Frame(1.7, 0)
+    for ($i = 0; $i -lt 60; $i++) { $road.Frame(3 + $i / 30, 1 / 30) }   # a couple of seconds in, so the smoke is up
     [void](Use-Headless 960 680)
     Save-Png $ui.Stage 960 680 $SelfTestPng
     "rendered $SelfTestPng"
     return
 }
+if ($GifOut) {
+    # the header as a looping GIF: 15 frames a second for 4 s, drawn off screen, glued together by ffmpeg
+    $d = Get-ListNow
+    if ($d) { Use-Data $d }
+    [void](Use-Headless 960 680)
+    $dir = Join-Path $env:TEMP ('vibecheck_gif_' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    for ($i = 0; $i -lt 30; $i++) { $road.Frame($i / 30, 1 / 30) }   # let the smoke build up first
+    for ($i = 0; $i -lt 60; $i++) {
+        $t = 1 + $i / 15
+        $fx.Frame($t, 1 / 15)
+        $road.Frame($t, 1 / 15)
+        Save-Png $ui.Stage 960 680 (Join-Path $dir ('f{0:D3}.png' -f $i))
+    }
+    $vf = 'crop=960:230:0:0,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none'
+    & ffmpeg -v error -y -framerate 15 -i (Join-Path $dir 'f%03d.png') -vf $vf -loop 0 $GifOut
+    $ok = $LASTEXITCODE -eq 0
+    Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
+    if ($ok) { "rendered $GifOut" } else { 'GIF FAILED (is ffmpeg on the PATH?)' }
+    return
+}
 if ($TestKeys) { Start-TestKeys 960 680; return }
 Start-GameWatch
-$win.Add_ContentRendered({ $fx.Start(); Initialize-Music (Join-Path $PSScriptRoot 'retro_tune.wav') 'retro'; Load-Data })
+$win.Add_ContentRendered({ $fx.Start(); $road.Start(); Initialize-Music (Join-Path $PSScriptRoot 'retro_glitch.wav') 'glitch'; Load-Data })
 [void]$win.ShowDialog()

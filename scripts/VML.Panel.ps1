@@ -16,7 +16,7 @@
 $Pnl = @{ Tab = $null; Rows = @(); Cur = -1; Quiet = $false }
 $PanelNames = 'Tabs', 'List', 'ListScroll', 'Info', 'Status', 'Log', 'BusyShade', 'BusyText', 'BusyHint', 'PreviewBox', 'PreviewImg',
     'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnProfile', 'BtnRefresh', 'BtnText', 'BtnNormal', 'BtnMusic', 'BtnPreviews', 'BtnLog', 'BtnQuit', 'Keys',
-    'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmYes', 'ConfirmNo', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt'
+    'BusyMusic', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmYes', 'ConfirmNo', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt'
 foreach ($n in $PanelNames) { if (-not $ui[$n]) { $ui[$n] = $win.FindName($n) } }
 function Res([string]$Key) { $win.FindResource($Key) }
 
@@ -39,6 +39,7 @@ function Set-Busy([bool]$On, [string]$What) {
     $ui.BusyText.Opacity = 1
     $ui.BusyHint.Text = if ($What -and $What -eq (T 'gui_working')) { T 'gui_patience' } else { '' }
     if ($On) { $panelBlink.Start() } else { $panelBlink.Stop() }
+    Update-NoMusic
     if (Get-Command On-LookBusy -ErrorAction SilentlyContinue) { On-LookBusy $On }
     Update-Buttons
 }
@@ -59,12 +60,18 @@ function Close-Confirm([bool]$Yes) {
     if ($Yes -and $go) { & $go }
 }
 $ui.ConfirmYes.Add_Click({ Close-Confirm $true })
+function Update-NoMusic {
+    $ui.BusyMusic.Content = Get-NoMusicLabel
+    $ui.BusyMusic.Visibility = if ($S.Busy -and -not $S.Muted) { 'Visible' } else { 'Collapsed' }
+}
+$ui.BusyMusic.Focusable = $false
+$ui.BusyMusic.Add_Click({ Disable-Music; Update-NoMusic })
 $ui.ConfirmNo.Add_Click({ Close-Confirm $false })
 function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze, [switch]$Close) {
     $ui.ToastText.Text = if ($Ok) { T 'gui_success' } else { T 'gui_check_log' }
     $ui.ToastSub.Text = $Sub
     $ui.ToastSub.Visibility = if ($Sub) { 'Visible' } else { 'Collapsed' }
-    $stay = $Ok -and $Close   # after apply / fix / remove all: right click closes, left click or Esc returns
+    $stay = $Ok -and $Close   # after apply / fix / remove all: left click closes, right click or Esc returns
     $ui.ToastHint.Text = T 'gui_click_close'
     $ui.ToastHint.Visibility = if ($stay) { 'Visible' } else { 'Collapsed' }
     $ui.ToastArt.Text = $DoneArt
@@ -364,7 +371,7 @@ $win.Add_PreviewMouseDown({
     param($sender, $e)
     if (-not $S.DoneClose) { return }
     $e.Handled = $true
-    if ($e.ChangedButton -eq 'Right') { Close-Window } else { Hide-DoneCard }
+    if ($e.ChangedButton -eq 'Left') { Close-Window } else { Hide-DoneCard }   # same as the normal window: left closes, right goes back
 })
 
 # ---- the tests' hooks (-TestKeys): 'Tab:<n>', 'Check:<mod>', 'Pick:<mod>:<i>', 'Set:<setting>:<i>', 'Btn:<name>', 'Hover:<row>' ----

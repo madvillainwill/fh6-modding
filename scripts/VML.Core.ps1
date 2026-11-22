@@ -127,6 +127,9 @@ function Start-Music {
     $S.Player = $p
     if (-not $S.Muted) { $p.Play() }
 }
+# the big button on the checking-mods screen: one click and every installer window stays quiet
+function Get-NoMusicLabel { $t = T 'gui_music_disable'; if ($t -eq 'gui_music_disable') { 'Disable music' } else { $t } }
+function Disable-Music { if (-not $S.Muted) { Switch-Music } }
 function Switch-Music {
     $S.Muted = -not $S.Muted
     Save-Prefs
@@ -142,6 +145,9 @@ $tuneTimer.Add_Tick({
     $S.TuneBuild = $null
 })
 function Initialize-Music([string]$Path, [string]$Style = 'retro') {
+    # your own song wins: scripts\vml_music.mp3 (local, gitignored) plays in every installer window
+    $mine = Join-Path $PSScriptRoot 'vml_music.mp3'
+    if (Test-Path -LiteralPath $mine) { $Path = $mine }
     $S.TunePath = $Path
     if ($S0Headless) { return }
     if (Test-Path -LiteralPath $Path) { Start-Music; return }
