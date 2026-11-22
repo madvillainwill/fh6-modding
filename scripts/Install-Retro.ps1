@@ -103,7 +103,14 @@ public class RetroFx {
         {'6', "..##.|.#...|#....|####.|#...#|#...#|.###."}, {'7', "#####|....#|...#.|..#..|.#...|.#...|.#..."},
         {'8', ".###.|#...#|#...#|.###.|#...#|#...#|.###."}, {'9', ".###.|#...#|#...#|.####|....#|...#.|.##.."},
         {'.', ".....|.....|.....|.....|.....|.##..|.##.."}, {'(', "...#.|..#..|.#...|.#...|.#...|..#..|...#."},
-        {')', ".#...|..#..|...#.|...#.|...#.|..#..|.#..."}
+        {')', ".#...|..#..|...#.|...#.|...#.|..#..|.#..."},
+        {'a', ".....|.....|.###.|....#|.####|#...#|.####"}, {'b', "#....|#....|####.|#...#|#...#|#...#|####."},
+        {'d', "....#|....#|.####|#...#|#...#|#...#|.####"}, {'e', ".....|.....|.###.|#...#|#####|#....|.###."},
+        {'l', ".##..|..#..|..#..|..#..|..#..|..#..|.###."}, {'m', ".....|.....|##.#.|#.#.#|#.#.#|#.#.#|#.#.#"},
+        {'n', ".....|.....|####.|#...#|#...#|#...#|#...#"}, {'p', ".....|.....|####.|#...#|####.|#....|#...."},
+        {'r', ".....|.....|#.##.|##..#|#....|#....|#...."}, {'s', ".....|.....|.####|#....|.###.|....#|####."},
+        {'t', ".#...|.#...|####.|.#...|.#...|.#..#|..##."}, {'u', ".....|.....|#...#|#...#|#...#|#..##|.##.#"},
+        {'w', ".....|.....|#...#|#...#|#.#.#|#.#.#|.#.#."}
     };
 
     static Color C(string hex) { return (Color)ColorConverter.ConvertFromString(hex); }
@@ -329,6 +336,26 @@ $S = @{ Data = $null; Text = @{}; Sel = @{}; Pick = @{}; Theme = $null; Child = 
 $PrefsFile = Join-Path $Root 'backups\retro.json'
 try { $S.Muted = [bool](Get-Content -LiteralPath $PrefsFile -Raw | ConvertFrom-Json).muted } catch { }
 
+# the tests never put a window on screen: the stage comes out of the window and gets laid out on its own
+$S0Headless = [bool]($SelfTestPng -or $TestKeys)
+function Use-Headless {
+    $vb = $win.Content
+    $win.Content = $null
+    # what the window passed down (font, colour, crisp text) goes on the stage itself
+    [Windows.Documents.TextElement]::SetFontFamily($vb, $win.FontFamily)
+    [Windows.Documents.TextElement]::SetFontSize($vb, $win.FontSize)
+    [Windows.Documents.TextElement]::SetFontWeight($vb, $win.FontWeight)
+    [Windows.Documents.TextElement]::SetForeground($vb, $win.Foreground)
+    [Windows.Media.TextOptions]::SetTextFormattingMode($vb, 'Display')
+    [Windows.Media.TextOptions]::SetTextRenderingMode($vb, 'Aliased')
+    $vb.Measure((New-Object Windows.Size 960, 680))
+    $vb.Arrange((New-Object Windows.Rect 0, 0, 960, 680))
+    $vb.UpdateLayout()
+    $vb
+}
+function Close-Window {
+    if ($S0Headless) { [Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShutdown() } else { $win.Close() }
+}
 function T([string]$Key) {
     $s = $S.Text[$Key]
     if ($null -eq $s) { return $Key }
@@ -345,24 +372,32 @@ function New-Anim([double[]]$Values, [double[]]$Times) {
 }
 
 # ---- the demo bits ----
-$fx = New-Object RetroFx $ui.Stars, $ui.Bars, $ui.ScrollCanvas, 960, 680, 52, 34
+$fx = New-Object RetroFx $ui.Stars, $ui.Bars, $ui.ScrollCanvas, 960, 680, 66, 32
+# always this casing: ViBECHECK MOD LOADER v4.9 (build 393); version from the VERSION file, build = commit count
+function Get-LoaderName {
+    $t = 'ViBECHECK MOD LOADER v' + [string]$S.Data.version
+    if ($S.Data.build) { $t += ' (build ' + $S.Data.build + ')' }
+    $t
+}
 function Draw-Logo([string]$Version, [string]$Build) {
     if ($S.LogoFor -eq "$Version/$Build") { return }   # a reload doesn't redraw (or restart) the logo
     $S.LogoFor = "$Version/$Build"
     $fx.ClearLogo($ui.Logo)
-    $px = 11; $word = 'ViBECHECK'
+    # reads top to bottom: madvillainwill presents / ViBECHECK / MOD LOADER v4.9 (build 393)
+    $top = 'madvillainwill presents'
+    $w0 = [RetroFx]::PixelWidth($top, 3)
+    [void]$fx.DrawPixelText($ui.Logo, $top, 3, [Math]::Round((960 - $w0) / 2), 3, $false, (Brush '#A66BFF'), (Brush '#2A0A3A'))
+    $px = 10; $word = 'ViBECHECK'
     $w = [RetroFx]::PixelWidth($word, $px)
-    [void]$fx.DrawPixelText($ui.Logo, $word, $px, [Math]::Round((960 - $w) / 2), 16, $true, $null, (Brush '#2A0A3A'))
-    $sub = 'MOD LOADER v' + $Version
-    if ($Build) { $sub += ' (BUILD ' + $Build + ')' }
-    $sub = (($sub.ToCharArray() | ForEach-Object { if ($_ -eq 'v' -or $_ -eq 'i') { [string]$_ } else { ([string]$_).ToUpper() } }) -join '')
+    [void]$fx.DrawPixelText($ui.Logo, $word, $px, [Math]::Round((960 - $w) / 2), 34, $true, $null, (Brush '#2A0A3A'))
+    $sub = (Get-LoaderName) -replace '^ViBECHECK ', ''
     $w2 = [RetroFx]::PixelWidth($sub, 3)
-    [void]$fx.DrawPixelText($ui.Logo, $sub, 3, [Math]::Round((960 - $w2) / 2), 108, $false, (Brush '#E9EBEE'), (Brush '#3A0F4F'))
+    [void]$fx.DrawPixelText($ui.Logo, $sub, 3, [Math]::Round((960 - $w2) / 2), 112, $false, (Brush '#E9EBEE'), (Brush '#3A0F4F'))
 }
 # the scroller: credits for the creators some of these mods grew out of (same names as the README)
 $Creators = 'HUUSTL3R, Extressado, MikeSaito, Bigdaddy2I42, TheBlackHand666, TigerHix, MadMERCY, RevoluSound Team'
 function Set-Scroller {
-    $t = '          ' + (T 'retro_scroll' $Creators) + '          '
+    $t = '          ' + (T 'retro_scroll' $Creators (Get-LoaderName)) + '          '
     if ($S.ScrollText -eq $t) { return }   # same text after a reload: keep it rolling where it is
     $S.ScrollText = $t
     $fx.SetScroll($t, 22)
@@ -371,6 +406,7 @@ function Set-Scroller {
 # ---- music: scripts\retro_tune.wav on loop, quiet; built by tools\make_retro_tune.py the first time ----
 $Tune = Join-Path $PSScriptRoot 'retro_tune.wav'
 function Save-Prefs {
+    if ($S0Headless) { return }
     try {
         New-Item -ItemType Directory -Force (Split-Path $PrefsFile) | Out-Null
         [IO.File]::WriteAllText($PrefsFile, (@{ muted = $S.Muted } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
@@ -379,7 +415,7 @@ function Save-Prefs {
 function Start-Music {
     if ($S.Player -or -not (Test-Path -LiteralPath $Tune)) { return }
     $p = New-Object Windows.Media.MediaPlayer
-    $p.Volume = if ($TestKeys) { 0 } else { 0.22 }
+    $p.Volume = if ($TestKeys) { 0 } else { 0.11 }
     if ($TestKeys) { $p.Add_MediaOpened({ Add-Log ('Music: opened, ' + [Math]::Round($S.Player.NaturalDuration.TimeSpan.TotalSeconds, 1) + ' s') }) }
     $p.Add_MediaEnded({ $S.Player.Position = [TimeSpan]::Zero; $S.Player.Play() })
     $p.Add_MediaFailed({ param($sender, $e) [void]$S.LogLines.Add('Music: ' + $e.ErrorException.Message); $ui.Log.AppendText('Music: ' + $e.ErrorException.Message + [Environment]::NewLine) })
@@ -875,6 +911,7 @@ function Use-Data($Data) {
     $S.Text = @{}
     foreach ($p in $S.Data.text.PSObject.Properties) { $S.Text[$p.Name] = [string]$p.Value }
     Draw-Logo ([string]$S.Data.version) ([string]$S.Data.build)
+    $win.Title = Get-LoaderName
     Set-Scroller
     $ui.Keys.Text = T 'retro_keys'
     $S.Sel = @{}
@@ -951,11 +988,11 @@ function Invoke-Hotkey([string]$Key) {
             Add-Log (T 'gui_profile_loaded' $p.name)
         }
         'R' { $S.SetPending.Clear(); Load-Data }
-        'T' { Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`"$Pass" }
-        'N' { Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'Install-Gui.ps1')`"$Pass"; $win.Close() }
+        'T' { if ($S0Headless) { Add-Log 'test: text menu'; return }; Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`"$Pass" }
+        'N' { if ($S0Headless) { Add-Log 'test: normal window'; return }; Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'Install-Gui.ps1')`"$Pass"; $win.Close() }
         'M' { Switch-Music }
         'L' { Show-Log ($ui.Log.Visibility -ne 'Visible') }
-        'ESC' { if ($ui.Log.Visibility -eq 'Visible') { Show-Log $false } else { $win.Close() } }
+        'ESC' { if ($ui.Log.Visibility -eq 'Visible') { Show-Log $false } else { Close-Window } }
     }
 }
 
@@ -996,7 +1033,7 @@ $win.Add_PreviewMouseDown({
     param($sender, $e)
     if (-not $S.DoneClose) { return }
     $e.Handled = $true
-    if ($e.ChangedButton -eq 'Right') { $win.Close() } else { Hide-DoneCard }
+    if ($e.ChangedButton -eq 'Right') { Close-Window } else { Hide-DoneCard }
 })
 $win.Add_Closing({
     param($sender, $e)
@@ -1018,17 +1055,16 @@ if ($SelfTestPng) {
     $fx.SetScrollPos(40)
     if ($ConfirmTest) { Show-Confirm (T 'gui_confirm_title') ("+  " + (T 'plan_install') + "  Minimap`n~  " + (T 'plan_switch') + "  VCCC-DarkMode  ->  VCCC-DarkMode-Silver`n-  " + (T 'plan_remove') + "  VCCC-SkillHUD") '#FF2BD6' { } }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze -Close }
-    $win.Left = -10000; $win.ShowInTaskbar = $false; $win.Show()
     $fx.Frame(1.7, 0)
-    $win.UpdateLayout()
+    $vb = Use-Headless
     [Windows.Threading.Dispatcher]::CurrentDispatcher.Invoke([Action] {}, [Windows.Threading.DispatcherPriority]::ApplicationIdle)
+    $vb.UpdateLayout()
     $st = $ui.Stage
     $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap 960, 680, 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
     $bmp.Render($st)
     $enc = New-Object Windows.Media.Imaging.PngBitmapEncoder
     $enc.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($bmp))
     $fs = [IO.File]::Create($SelfTestPng); $enc.Save($fs); $fs.Close()
-    $win.Close()
     "rendered $SelfTestPng"
     return
 }
@@ -1044,7 +1080,7 @@ $gameWatch.Add_Tick({
         Update-Buttons
     }
 })
-$gameWatch.Start()
+if (-not $S0Headless) { $gameWatch.Start() }   # tests use the config's own game process (via Mod-Menu), not the real game
 if ($TestKeys) {
     # feed one key every 300 ms whenever the window is free; when they're all in, print the log and close
     $S.Keys = New-Object System.Collections.Queue
@@ -1052,17 +1088,21 @@ if ($TestKeys) {
     $feed = New-Object Windows.Threading.DispatcherTimer
     $feed.Interval = [TimeSpan]::FromMilliseconds(300)
     $feed.Add_Tick({
-        if ($S.Child -or $S.TuneBuild -or -not $S.Data -or $setTimer.IsEnabled) { return }
+        if ($S.Child -or -not $S.Data -or $setTimer.IsEnabled) { return }
         if ($S.Keys.Count) { $k = $S.Keys.Dequeue(); if ($k -ne 'Wait') { [void](Invoke-Key $k); [void]$S.LogLines.Add(('key {0} -> row {1} ({2})' -f $k, $S.Cur, $S.Rows[$S.Cur].Key)) }; return }
         $feed.Stop()
         foreach ($l in $S.LogLines) { [Console]::Out.WriteLine($l) }
         [Console]::Out.WriteLine('TOAST: ' + $(if ($ui.Toast.Visibility -eq 'Visible') { $ui.ToastText.Text } else { '-' }))
         [Console]::Out.WriteLine('MUTED: ' + $S.Muted)
         $S.DoneClose = $false
-        $win.Close()
+        Close-Window
     })
-    $win.Left = -10000; $win.ShowInTaskbar = $false; $win.ShowActivated = $false
-    $win.Add_ContentRendered({ $feed.Start() })
+    # no window and no music here: the tune gets checked as a file (python -I tools/make_retro_tune.py --out <wav>)
+    [void](Use-Headless)
+    $feed.Start()
+    Load-Data
+    [Windows.Threading.Dispatcher]::Run()
+    return
 }
 $win.Add_ContentRendered({ $fx.Start(); Initialize-Music; Load-Data })
 [void]$win.ShowDialog()

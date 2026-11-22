@@ -232,7 +232,7 @@
   "retro_music_off": "Música: no",
   "retro_quit": "Salir",
   "retro_keys": "ARRIBA/ABAJO elegir   ESPACIO/INTRO activar   IZQ/DER versión o ajuste   el ratón también vale",
-  "retro_scroll": "ViBECHECK CAR CLUB PRESENTA EL MOD LOADER   ***   ELIGE TUS MODS, PULSA A Y DEJA EL JUEGO CERRADO MIENTRAS TRABAJA   ***   RESPETO A LOS CREADORES DE LOS QUE SALIERON ALGUNOS DE ESTOS MODS: {0}   ***   SALUDOS A CADA PILOTO DEL CONVOY Y A LA CREW DE TÁNDEM   ***   NOS VEMOS EN LA CARRETERA   ***",
+  "retro_scroll": "madvillainwill PRESENTA {1}   ***   ELIGE TUS MODS, PULSA A Y DEJA EL JUEGO CERRADO MIENTRAS TRABAJA   ***   RESPETO A LOS CREADORES DE LOS QUE SALIERON ALGUNOS DE ESTOS MODS: {0}   ***   SALUDOS A CADA PILOTO DEL CONVOY Y A LA CREW DE TÁNDEM   ***   NOS VEMOS EN LA CARRETERA   ***",
   "bake_failed": "No se pudo aplicar {0}: {1}",
   "python_missing": "No se encontró Python, así que {0} no se aplicó.",
   "set_pending": "Guardado. Forza está abierto, así que se aplicará cuando cierres el juego y pulses Fix."

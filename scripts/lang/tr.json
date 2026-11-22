@@ -232,7 +232,7 @@
   "retro_music_off": "Müzik: kapalı",
   "retro_quit": "Çıkış",
   "retro_keys": "YUKARI/AŞAĞI seç   BOŞLUK/ENTER aç/kapat   SOL/SAĞ sürüm ya da ayar   fare de çalışır",
-  "retro_scroll": "ViBECHECK CAR CLUB SUNAR: MOD LOADER   ***   MODLARINI SEÇ, A'YA BAS, ÇALIŞIRKEN OYUNU KAPALI TUT   ***   BU MODLARIN BAZILARININ ÇIKTIĞI YARATICILARA SAYGILAR: {0}   ***   KONVOYDAKİ HER SÜRÜCÜYE VE TANDEM EKİBİNE SELAM   ***   YOLDA GÖRÜŞÜRÜZ   ***",
+  "retro_scroll": "madvillainwill SUNAR: {1}   ***   MODLARINI SEÇ, A'YA BAS, ÇALIŞIRKEN OYUNU KAPALI TUT   ***   BU MODLARIN BAZILARININ ÇIKTIĞI YARATICILARA SAYGILAR: {0}   ***   KONVOYDAKİ HER SÜRÜCÜYE VE TANDEM EKİBİNE SELAM   ***   YOLDA GÖRÜŞÜRÜZ   ***",
   "bake_failed": "{0} uygulanamadı: {1}",
   "python_missing": "Python bulunamadı, bu yüzden {0} uygulanmadı.",
   "set_pending": "Kaydedildi. Forza açık; oyunu kapatıp Fix'e basınca uygulanacak."

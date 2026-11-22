@@ -232,7 +232,7 @@
   "retro_music_off": "音乐：关",
   "retro_quit": "退出",
   "retro_keys": "上/下 选择   空格/回车 开/关   左/右 版本或设置   也可以用鼠标",
-  "retro_scroll": "ViBECHECK CAR CLUB 呈现：模组加载器   ***   选好模组，按 A，运行时保持游戏关闭   ***   向部分模组的原作者致敬：{0}   ***   问候车队里的每一位车手和双车漂移组   ***   路上见   ***",
+  "retro_scroll": "madvillainwill 呈现：{1}   ***   选好模组，按 A，运行时保持游戏关闭   ***   向部分模组的原作者致敬：{0}   ***   问候车队里的每一位车手和双车漂移组   ***   路上见   ***",
   "bake_failed": "无法应用{0}：{1}",
   "python_missing": "找不到 Python，所以{0}没有应用。",
   "set_pending": "已保存。Forza 正在运行，关闭游戏并按 Fix 后生效。"

@@ -1,4 +1,5 @@
 // VML.exe (ViBECHECK Mod Loader): double-click launcher for the mod installer window (scripts\Install-Gui.ps1), same as Install-Mods.cmd.
+// Built with /define:RETRO it's VML-Retro.exe instead: the trainer-style window (scripts\Install-Retro.ps1), same as Install-Retro.cmd.
 // No console of its own: starts Windows PowerShell hidden, in STA mode for WPF; ExecutionPolicy Bypass is for this one run only.
 // The text menu (scripts\Mod-Menu.ps1) is one click away inside the window.
 using System;
@@ -11,11 +12,16 @@ class Launcher
     [STAThread]
     static int Main()
     {
+#if RETRO
+        const string script = "Install-Retro.ps1", exe = "VML-Retro.exe";
+#else
+        const string script = "Install-Gui.ps1", exe = "VML.exe";
+#endif
         string root = AppDomain.CurrentDomain.BaseDirectory;
-        string gui = Path.Combine(root, "scripts", "Install-Gui.ps1");
+        string gui = Path.Combine(root, "scripts", script);
         if (!File.Exists(gui))
         {
-            MessageBox.Show(@"Can't find scripts\Install-Gui.ps1 next to VML.exe. Keep the exe in the mod pack folder.", "VML");
+            MessageBox.Show(@"Can't find scripts\" + script + " next to " + exe + ". Keep the exe in the mod pack folder.", "VML");
             return 1;
         }
         var psi = new ProcessStartInfo("powershell.exe",
