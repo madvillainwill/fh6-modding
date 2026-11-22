@@ -37,11 +37,11 @@ MARK = 'VCCC radar'
 # scale), so the dock sits 342 x SCALE to the right of where the ring should land. Thanks, Forza.
 MAP_LEFT, MAP_BOTTOM = 7, 19   # the minimap block's root margin (HUDAnnaControl)
 CORNER = 21    # inset for stuff in the map's bottom corners: the ring's left edge, the FPS counter, the pop-up banner
-FPS_CAP, FPS_GAP = 10, 7       # the FPS counter sits in the bottom-left corner, the ring goes 7 above it
+FPS_CAP, FPS_GAP = 9, 7        # the FPS counter sits in the bottom-left corner, the ring goes above it
 # the ring lines up with the telemetry's E-BRAKE row: same 20 in from the map's left (HUD units; the frame adds the
 # rest on screen), and its bottom sits just above the FPS counter, which takes E-BRAKE's spot
 RING_LEFT = MAP_LEFT + 20                                  # 27
-RING_BOTTOM = 41                                           # FPS text (bottom 23) ends ~36 up, 5 under the ring
+RING_BOTTOM = 45                                           # FPS text (bottom 26.5, cap 9) ends ~39 up, 6 under the ring
 SCALE = 0.864  # ring 186 x 0.864 = ~161 units (a fifth smaller so it clears your arrow)
 FADE = 0.8     # the whole panel a bit see-through (disc 8C, ring B3, ticks D9 / 73 before the fade)
 
