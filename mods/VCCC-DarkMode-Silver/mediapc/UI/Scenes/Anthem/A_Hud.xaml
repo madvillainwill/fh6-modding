@@ -127,7 +127,7 @@
                             <local:HUDWaitSpinnerControl HUDData.Type="HUDStatusWaitSpinner" HorizontalAlignment="Right"/>
                             <local:HUDConvertibleControl HUDData.Type="HUDStatusConvertible" VerticalAlignment="Bottom" HorizontalAlignment="Right"/>
                         </StackPanel>
-                        <local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" x:Name="VCCC_Speedo" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,0,0" RenderTransformOrigin="1,1" Visibility="{Binding IsSpeedoVisible, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><local:HUDSpeedometerControl.RenderTransform><ScaleTransform ScaleX="1.2" ScaleY="1.2"/></local:HUDSpeedometerControl.RenderTransform></local:HUDSpeedometerControl> <!-- VCCC layout: speedo size -->
+                        <local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" x:Name="VCCC_Speedo" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,-12.2,9.4" RenderTransformOrigin="1,1" Visibility="{Binding IsSpeedoVisible, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><local:HUDSpeedometerControl.RenderTransform><ScaleTransform ScaleX="1.2" ScaleY="1.2"/></local:HUDSpeedometerControl.RenderTransform></local:HUDSpeedometerControl> <!-- VCCC layout: speedo size -->
                     </StackPanel>
                 </Grid>
 

@@ -69,7 +69,10 @@ def main():
     ap.add_argument('--minor-top', type=int, default=120, help='minor notifications: units from the top')
     ap.add_argument('--major-top', type=int, default=200, help='major notifications: units from the top')
     ap.add_argument('--announce-scale', type=float, default=0.75, help='announcement size')
-    ap.add_argument('--speedo-in', type=int, default=0, help='speedometer: extra units in from the right edge (0 = in the corner)')
+    # the speed readout sits 19.2 in from the speedo's right edge and 9.6 up (x1.2), and the HUD frame keeps ~17 on the
+    # side; these put its visible gaps at the minimap's (24.4 from the edge, 19 from the bottom)
+    ap.add_argument('--speedo-in', type=float, default=-12.2, help='speedometer: units in from the right edge (negative = toward the edge)')
+    ap.add_argument('--speedo-up', type=float, default=9.4, help='speedometer: units up from the bottom edge')
     ap.add_argument('--speedo-scale', type=float, default=1.2, help='speedometer size, grown from its bottom-right corner (1 = stock)')
     ap.add_argument('--skill-top', type=int, default=36, help='skill feed at the top-left, this far from the top (-1 = bottom-anchored box instead)')
     ap.add_argument('--skill-scale', type=float, default=0.75, help='skill feed size when at the top-left')
@@ -145,7 +148,7 @@ def main():
             t = t[:mj.end()] + '\n' + t[line:mj.start()] + el + t[mj.end():]
         # speedometer bigger, scaled from its bottom-right corner so it stays in the corner
         sp = ('<local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" x:Name="VCCC_Speedo" VerticalAlignment="Bottom" HorizontalAlignment="Right" '
-              f'Margin="0,0,{a.speedo_in},0" '
+              f'Margin="0,0,{a.speedo_in:g},{a.speedo_up:g}" '
               f'RenderTransformOrigin="1,1" Visibility="{{Binding IsSpeedoVisible, RelativeSource={{RelativeSource AncestorType=Page}}, '
               'Converter={StaticResource A_FZBooleanToVisibilityConverter}}">'
               f'<local:HUDSpeedometerControl.RenderTransform><ScaleTransform ScaleX="{a.speedo_scale:g}" ScaleY="{a.speedo_scale:g}"/>'
