@@ -39,7 +39,7 @@ if ($ModsPath) { $Pass += " -ModsPath `"$ModsPath`"" }
 # The Retro look's scene: a night cruise towards a neon city, 30 s, repeating exactly. The camera chases the red
 # Supra (from behind) while the skyline rises out of the horizon; both roll to a stop, the turbo spools (the car
 # shakes, a few puffs), it backfires and launches off into the city lights. A glint at the far end, and the yellow
-# RX-7 comes out of the city towards us (pop-ups up) while a pixel dude on the kerb waves wattup at both of them.
+# RX-7 comes out of the city towards us (pop-ups up).
 # The camera backs up with the RX-7 for a while (the city sinks again), the RX-7 takes off past us, and the Supra
 # rolls back in from behind as the camera turns forward again. Every part is a function of the time in the loop
 # (the camera travels as far forward as back), so a 30 s GIF loops seamlessly. They drive on the left.
@@ -61,7 +61,6 @@ public class CityCruise {
     public const double Loop = 30;
     const double V = 1.0;                       // camera cruising speed (depth units a second)
     const double U = 7.75 / 7.25;               // its reversing speed: as far back as forward each loop
-    const double DUDE_Z = 8.35;                 // where the dude stands (1.6 ahead of the camera once it stops)
     Canvas scene; double W, H, horizon, baseY;
     Rectangle[] stars; double[] starPh;
     List<Rectangle> windows = new List<Rectangle>(); List<int> winSeed = new List<int>();
@@ -73,7 +72,6 @@ public class CityCruise {
     Ellipse aGlowL, aGlowR, bPool, bLampL, bLampR, glintGlow;
     Canvas flame; ScaleTransform flameScale; Rectangle[] puffs = new Rectangle[4];
     Polygon glint; ScaleTransform glintScale;
-    Canvas dude; Canvas[] dudeFrames = new Canvas[3]; ScaleTransform dudeScale; Border bubble; double dudeW, dudeH;
     List<TranslateTransform> letterMove = new List<TranslateTransform>(); TranslateTransform logoJump = new TranslateTransform();
     SolidColorBrush edge; TranslateTransform shine; double logoW; Color[] cycle;
     MediaPlayer player; double[] noteT = new double[0]; int[] noteL = new int[0]; double[] kickT = new double[0];
@@ -103,19 +101,6 @@ public class CityCruise {
         "...........KKKKKKKKK", "..........KGGGGGGGGG", ".........KGHGGGGGGGG", "........KGGHGGGGGGGG", ".......KBBBBBBBBBBBB",
         ".....KKBBBBBBBBBBBBB", "KKKKKBLLLLLLLLLLLLLL", "KYYYKBBBBBBBBBBBBBBB", "KYWYKBBBKKKKKKKKKKKK", "KYYYKBBBKSKSKSKSKSKS",
         "KBBBBBBBKKKKKKKKKKKK", "KSSSSSSSSSSSSSSSSSSS", "KSSOOOSSSSSSSSKKKKKK", ".KDDDDKKKKKKKKKWWWWW", ".KDDDD..............", "..DDD..............." };
-    // the dude: standing, then two waving frames (the hand bobs)
-    static string[] DudeIdle = {
-        ".....KKKKK.....", "....KCCCCCK....", "....KCCCCCCCK..", "....KSSSSSK....", "....KSKSKSK....", "....KSSSSSK....",
-        ".....KSSSK.....", "...KKHHHHHKK...", "..KHHHHHHHHHK..", "..KHKHHHHHKHK..", "..KHKHHHHHKHK..", "..KSKHHHHHKSK..",
-        "...K.KHHHK.K...", ".....KJJJK.....", ".....KJKJK.....", ".....KJKJK.....", ".....KJKJK.....", "....KWWKWWK...." };
-    static string[] DudeWaveA = {
-        ".....KKKKK.....", "....KCCCCCK.KK.", "....KCCCCCCKSSK", "....KSSSSSK.KSK", "....KSKSKSK.KHK", "....KSSSSSK.KHK",
-        ".....KSSSK..KHK", "...KKHHHHHKKHK.", "..KHHHHHHHHHK..", "..KHKHHHHHHHK..", "..KHKHHHHHHHK..", "..KSKHHHHHHHK..",
-        "...K.KHHHHHK...", ".....KJJJK.....", ".....KJKJK.....", ".....KJKJK.....", ".....KJKJK.....", "....KWWKWWK...." };
-    static string[] DudeWaveB = {
-        ".....KKKKK.KSK.", "....KCCCCCK.KSK", "....KCCCCCCCKHK", "....KSSSSSK.KHK", "....KSKSKSK.KHK", "....KSSSSSK.KHK",
-        ".....KSSSK..KHK", "...KKHHHHHKKHK.", "..KHHHHHHHHHK..", "..KHKHHHHHHHK..", "..KHKHHHHHHHK..", "..KSKHHHHHHHK..",
-        "...K.KHHHHHK...", ".....KJJJK.....", ".....KJKJK.....", ".....KJKJK.....", ".....KJKJK.....", "....KWWKWWK...." };
     static Canvas Pixels(string[] rows, Dictionary<char, Brush> map, double px, bool mirror) {
         var c = new Canvas(); int w = 0;
         for (int y = 0; y < rows.Length; y++) {
@@ -202,17 +187,6 @@ public class CityCruise {
         // the glint far down the road before the RX-7 shows up
         glintGlow = Glow(Color.FromArgb(200, 255, 250, 230));
         glint = Star(0, 0, 18, 2.2, 4, B("#FFFFFF")); glintScale = new ScaleTransform(1, 1); glint.RenderTransform = glintScale; scene.Children.Add(glint);
-        // the dude on the kerb
-        var dm = new Dictionary<char, Brush> { {'K', B("#08080E")}, {'C', B("#FF2BD6")}, {'S', B("#C68642")}, {'H', B("#00B8AA")}, {'J', B("#2B4C8C")}, {'W', B("#F2F2F2")} };
-        dude = new Canvas();
-        string[][] frames = { DudeIdle, DudeWaveA, DudeWaveB };
-        for (int i = 0; i < 3; i++) { dudeFrames[i] = Pixels(frames[i], dm, 4, false); dude.Children.Add(dudeFrames[i]); }
-        dudeW = dudeFrames[0].Width; dudeH = dudeFrames[0].Height;
-        dudeScale = new ScaleTransform(1, 1); dude.RenderTransform = dudeScale; scene.Children.Add(dude);
-        bubble = new Border(); bubble.Background = B("#F4F1FF"); bubble.BorderBrush = B("#08080E"); bubble.BorderThickness = new Thickness(2);
-        bubble.Padding = new Thickness(5, 1, 5, 1);
-        var bt = new TextBlock(); bt.Text = "WATTUP!"; bt.FontFamily = new FontFamily("Consolas"); bt.FontWeight = FontWeights.Bold; bt.FontSize = 12; bt.Foreground = B("#08080E");
-        bubble.Child = bt; scene.Children.Add(bubble);
     }
     Dictionary<char, Brush> Map(string body, string light) {
         return new Dictionary<char, Brush> { {'K', B("#08080E")}, {'B', B(body)}, {'L', B(light)}, {'G', B("#121626")}, {'H', B("#6F8FC8")}, {'S', B("#141418")},
@@ -404,20 +378,6 @@ public class CityCruise {
             Canvas.SetLeft(bLampR, x + bW * s * 0.75 - lw / 2); Canvas.SetTop(bLampR, yb - bH * s * 0.68 - lh / 2);
             int zi = (int)(2000 - zb * 100); Panel.SetZIndex(bPool, zi - 1); Panel.SetZIndex(carB, zi); Panel.SetZIndex(bLampL, zi + 1); Panel.SetZIndex(bLampR, zi + 1);
         } else carB.Visibility = bPool.Visibility = bLampL.Visibility = bLampR.Visibility = Visibility.Hidden;
-        // ---- the dude on the left kerb: waves while one car leaves and the other comes in
-        double zd = DUDE_Z - travel;
-        if (zd > 0.5 && zd < 30) {
-            double s = 1 / zd, x = W / 2 - 375 * s - dudeW * s / 2, yb = Y(zd);
-            dudeScale.ScaleX = dudeScale.ScaleY = s;
-            Canvas.SetLeft(dude, x); Canvas.SetTop(dude, yb - dudeH * s);
-            int fr = (c >= 10 && c < 17.5) ? 1 + (int)Math.Floor(c / 0.22) % 2 : 0;
-            for (int i = 0; i < 3; i++) dudeFrames[i].Visibility = i == fr ? Visibility.Visible : Visibility.Hidden;
-            dude.Opacity = Clamp((30 - zd) / 4); dude.Visibility = Visibility.Visible; Panel.SetZIndex(dude, (int)(2000 - zd * 100));
-            if (c >= 11 && c < 15.5) {
-                bubble.Visibility = Visibility.Visible; bubble.Opacity = Math.Min(1, Math.Min(c - 11, 15.5 - c) * 5);
-                Canvas.SetLeft(bubble, x + dudeW * s * 0.55); Canvas.SetTop(bubble, yb - dudeH * s - 26); Panel.SetZIndex(bubble, 2100);
-            } else bubble.Visibility = Visibility.Hidden;
-        } else { dude.Visibility = Visibility.Hidden; bubble.Visibility = Visibility.Hidden; }
         // ---- the logo: edge colours cycle, a shine every 6 s; letters dance to the song (or ripple without one)
         if (edge != null) {
             double p = Wrap(c, cycle.Length); int a = (int)p;   // 5 s round the colours: divides the 30 s loop
