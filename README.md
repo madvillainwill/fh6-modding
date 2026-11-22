@@ -60,9 +60,9 @@ Forza Horizon 6 on PC (Xbox app / Game Pass). Every file in a release gets check
 4. Open a section, set what you want (a dropdown where a mod comes in versions, a switch where it doesn't), then **Apply**. It shows the plan and asks once. The game has to be closed.
 
 Want a different look? Same mods, same safety checks, pick one from **Looks** in the window or double-click:
-- `Install-Retro.cmd` / `VML-Retro.exe`: a 90s trainer with an 8-bit tandem drift up top, a starfield and a sine scroller
-- `Install-Arcade.cmd` / `VML-Arcade.exe`: an arcade racer's attract screen (sunset, road, chrome logo, 16-bit FM tune) with big checkboxes and dropdowns
-- `Install-Logo.cmd` / `VML-Logo.exe`: a window shaped like the word ViBECHECK; drag it by the letters
+- `Install-Drift.cmd` / `VML-Drift.exe`: a 90s trainer with an 8-bit tandem drift up top, a starfield and a sine scroller
+- `Install-Retro.cmd` / `VML-Retro.exe`: a slow night cruise towards a neon city (one car drives into the lights, another comes out of them) with big checkboxes and dropdowns
+- `Install-Throwback.cmd` / `VML-Throwback.exe`: a window shaped like the word ViBECHECK; drag it by the letters
 
 Every window plays music (quiet; the big Disable music button on the loading screen or M turns it off for good). Drop your own mp3 at `scriptsml_music.mp3` and they all play that instead.
 
@@ -183,7 +183,7 @@ The creators whose mods some of this grew out of are listed at the top, with lin
 
 ## What's in here
 - `Install-Mods.cmd` → `scripts\Install-Gui.ps1`: the installer window; `scripts\Mod-Menu.ps1` does the work underneath and is the text menu
-- `Install-Retro.cmd` / `Install-Arcade.cmd` / `Install-Logo.cmd` → `scripts\Install-Retro.ps1` / `Install-Arcade.ps1` / `Install-Logo.ps1`: the extra looks, all on one shared engine (`scripts\VML.Core.ps1`, plus `VML.Panel.ps1` for the checkbox menus); tunes from `tools\make_retro_tune.py`
+- `Install-Drift.cmd` / `Install-Retro.cmd` / `Install-Throwback.cmd` → `scripts\Install-Drift.ps1` / `Install-Retro.ps1` / `Install-Throwback.ps1`: the extra looks, all on one shared engine (`scripts\VML.Core.ps1`, plus `VML.Panel.ps1` for the checkbox menus); tunes from `tools\make_retro_tune.py`
 - `scripts\`: deploy, restore, snapshot, compare, check
 - `tools\`: generators for every mod, the zip repacker, video and music pipelines, the checkers (resources, duplicate keys, zip layout, comment-only diffs), crash capture
 - `tools\validate.py`: checks every changed mod and installer file against the game's own before it goes anywhere (`--all` for the lot); runs before every commit

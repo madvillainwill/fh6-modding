@@ -469,7 +469,7 @@ function Show-DoneArt([bool]$On) {
 
 # ---- loading text: each letter zooms in and out, one after the other, violet to teal ----
 # the progress bar: Mod-Menu -Progress prints '@@progress n/total'; the letters light up left to right as it climbs
-# (a job that sends none keeps them all lit, as before)
+# (they start dark and creep along even for a job that sends none)
 function Set-BusyProgress([double]$Frac) {
     $kids = @($ui.Busy.Children)
     $n = $kids.Count
@@ -480,9 +480,24 @@ function Set-BusyProgress([double]$Frac) {
         $t.Foreground = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromRgb([byte]($d.R + ($c.R - $d.R) * $lit), [byte]($d.G + ($c.G - $d.G) * $lit), [byte]($d.B + ($c.B - $d.B) * $lit)))
     }
 }
+# the bar starts dark and fills smoothly: it eases towards the last real progress tick, and while it waits for the next
+# one it creeps a little further (up to 15% past it), so a long step still looks alive; it never goes backwards
+$S.FillTarget = 0.0; $S.FillShown = 0.0; $S.FillTick = [DateTime]::Now
+$fillTimer = New-Object Windows.Threading.DispatcherTimer
+$fillTimer.Interval = [TimeSpan]::FromMilliseconds(40)
+$fillTimer.Add_Tick({
+    $since = ([DateTime]::Now - $S.FillTick).TotalSeconds
+    $goal = if ($S.FillTarget -ge 1) { 1.0 } else { [Math]::Min(0.99, $S.FillTarget + 0.15 * (1 - [Math]::Exp(-$since / 1.5))) }
+    $S.FillShown = [Math]::Max($S.FillShown, $S.FillShown + ($goal - $S.FillShown) * 0.25)
+    if ($ui.Busy.Children.Count) { Set-BusyProgress $S.FillShown }
+})
+function Reset-Fill([bool]$On) {
+    $S.FillTarget = 0.0; $S.FillShown = 0.0; $S.FillTick = [DateTime]::Now
+    if ($On) { $fillTimer.Start() } else { $fillTimer.Stop() }
+}
 function Read-Progress([string]$Line) {
     if ($Line -notmatch '^@@progress (\d+)/(\d+)$') { return $false }
-    if ([int]$Matches[2] -gt 0) { Set-BusyProgress ([int]$Matches[1] / [int]$Matches[2]) }
+    if ([int]$Matches[2] -gt 0) { $S.FillTarget = [Math]::Max($S.FillTarget, [int]$Matches[1] / [int]$Matches[2]); $S.FillTick = [DateTime]::Now }
     $true
 }
 function Set-BusyText([string]$Text) {
@@ -490,6 +505,7 @@ function Set-BusyText([string]$Text) {
     # installs and removals can take a while: say so under the letters
     $ui.BusyHint.Text = T 'gui_patience'
     $ui.BusyHint.Visibility = if ($Text -and $Text -eq (T 'gui_working')) { 'Visible' } else { 'Collapsed' }
+    Reset-Fill ([bool]$Text)
     if (-not $Text) { return }
     $a = [Windows.Media.Color]::FromRgb(0xA6, 0x6B, 0xFF); $b = [Windows.Media.Color]::FromRgb(0x00, 0xD1, 0xC1)
     $n = [Math]::Max(1, $Text.Length - 1)
@@ -516,6 +532,7 @@ function Set-BusyText([string]$Text) {
         $o.BeginTime = $z.BeginTime
         $t.BeginAnimation([Windows.UIElement]::OpacityProperty, $o)
     }
+    Set-BusyProgress 0   # dark until the job gets going
 }
 
 # ---- our own yes/no card instead of the stock Windows box: dark glass, glowing edge, window dimmed behind ----
@@ -1205,7 +1222,7 @@ $ui.Screen.Add_SelectionChanged({
     if ($S.ScreenPick -eq [string]$S.Data.screen) { return }
     Start-Mode "-SetScreen `"$($S.ScreenPick)`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
 })
-# the other looks (Install-Retro / -Arcade / -Logo.ps1): same jobs, same back end; this window closes so only one installer runs
+# the other looks (Install-Drift / -Retro / -Throwback.ps1): same jobs, same back end; this window closes so only one installer runs
 # ---- music: the installers' lo-fi 8-bit tune on loop, quiet (tools\make_retro_tune.py --style glitch builds it
 # the first time); one mute switch for every installer window, kept in backups\retro.json ----
 $Tune = Join-Path $PSScriptRoot 'retro_glitch.wav'
@@ -1255,10 +1272,10 @@ function Fill-Looks {
     Set-MusicLabel
     $S.LooksLoading = $true
     $ui.Looks.Items.Clear()
-    foreach ($l in @(@('gui_looks', $null), @('gui_retro', 'Install-Retro.ps1'), @('gui_arcade', 'Install-Arcade.ps1'), @('gui_logo', 'Install-Logo.ps1'))) {
+    foreach ($l in @(@('gui_looks', $null), @('gui_drift', 'Install-Drift.ps1'), @('gui_retro', 'Install-Retro.ps1'), @('gui_throwback', 'Install-Throwback.ps1'))) {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = T $l[0]; $it.Tag = $l[1]
-        if (-not $S.Text[$l[0]]) { $it.Content = @{ gui_looks = 'Looks'; gui_retro = 'Retro'; gui_arcade = 'Arcade'; gui_logo = 'Logo' }[$l[0]] }
+        if (-not $S.Text[$l[0]]) { $it.Content = @{ gui_looks = 'Looks'; gui_drift = 'Drift'; gui_retro = 'Retro'; gui_throwback = 'Throwback' }[$l[0]] }
         if ($l[1]) { Set-OptTip $it 'looks' ($l[0] -replace '^gui_') }
         [void]$ui.Looks.Items.Add($it)
     }

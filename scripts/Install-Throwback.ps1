@@ -10,7 +10,7 @@
   P profile, R refresh, T text menu, N normal window, M music, V previews, L log, Esc quit.
   Pure ASCII on purpose (Windows PowerShell 5.1 reads BOM-less scripts as ANSI).
 .EXAMPLE
-  powershell -NoProfile -ExecutionPolicy Bypass -STA -File scripts\Install-Logo.ps1
+  powershell -NoProfile -ExecutionPolicy Bypass -STA -File scripts\Install-Throwback.ps1
 #>
 [CmdletBinding()]
 param(
@@ -288,7 +288,7 @@ foreach ($n in 'Stage', 'Letters', 'Band', 'Header', 'Sub', 'BtnMin', 'BtnClose'
 $icon = Join-Path $Root 'tools\launcher\vibecheck.ico'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
-$VmlName = 'logo'
+$VmlName = 'throwback'
 . (Join-Path $PSScriptRoot 'VML.Core.ps1')
 . (Join-Path $PSScriptRoot 'VML.Panel.ps1')
 
@@ -389,7 +389,7 @@ function On-LookData { $ui.Sub.Text = Get-LoaderName }
 $win.Add_Closing({
     param($sender, $e)
     if ($S.Child) { $e.Cancel = $true; return }   # never walk away from a running install
-    if ($S.Player) { try { $S.Player.Stop(); $S.Player.Close() } catch { } }
+    # the music fades out after the window is gone (Wait-MusicFade)
 })
 
 $ui.Keys.Text = ''
@@ -400,7 +400,7 @@ if ($SelfTestPng) {
     if ($Tab) { Show-Tab $S.TabList[[int]$Tab].Key }
     if ($Pnl.Rows.Count -gt 1) { Select-PanelRow 1 }
     Add-Log 'Self-test render.'
-    if ($BusyTest) { $S.Muted = $false; Set-Busy $true 'LOADING...' }
+    if ($BusyTest) { $S.Muted = $false; Set-Busy $true 'Checking your mods...'; On-Progress 0.45 }   # the loading bar part way
     if ($ConfirmTest) { Show-Confirm (T 'gui_confirm_title') ("+  " + (T 'plan_install') + "  Minimap`n~  " + (T 'plan_switch') + "  VCCC-DarkMode  ->  VCCC-DarkMode-Silver`n-  " + (T 'plan_remove') + "  VCCC-SkillHUD") '#FF2BD6' { } }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze -Close }
     $drift.X = 0.2; $sheenMove.X = -0.25; $edge.Color = New-Color '#FFC2F1'
@@ -413,3 +413,4 @@ if ($TestKeys) { Start-TestKeys $BaseW $BaseH; return }
 Start-GameWatch
 $win.Add_ContentRendered({ Start-LetterFx $true; Initialize-Music (Join-Path $PSScriptRoot 'retro_glitch.wav') 'glitch'; Load-Data })
 [void]$win.ShowDialog()
+Wait-MusicFade

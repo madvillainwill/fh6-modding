@@ -1,9 +1,9 @@
 """Cuts the two R34 rows (blue and silver: front, side, rear) out of the reference sheet the user supplied and
-saves them as see-through PNGs for the retro installer's drift scene. That sheet is someone else's pixel art,
-so the PNGs stay local (scripts/retro_cars/ is gitignored) and the window falls back to our own drawn cars
+saves them as see-through PNGs for the Drift installer's scene. That sheet is someone else's pixel art,
+so the PNGs stay local (scripts/drift_cars/ is gitignored) and the window falls back to our own drawn cars
 without them.
 
-    python -I tools/make_retro_cars.py --sheet <path to the sheet image>
+    python -I tools/make_drift_cars.py --sheet <path to the sheet image>
 
 The white page is removed by flood fill from each crop's edges, so white highlights inside a car survive.
 """
@@ -62,7 +62,7 @@ def write_png(rgba, path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--sheet', required=True)
-    ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'scripts', 'retro_cars'))
+    ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'scripts', 'drift_cars'))
     args = ap.parse_args()
     img = read_rgb(args.sheet)
     if img.shape[:2] != (460, 498):

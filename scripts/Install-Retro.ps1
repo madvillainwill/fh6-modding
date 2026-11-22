@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
-  The vibecheck mod installer as a 90s arcade racer's attract screen: a striped sunset sun, mountains drifting
-  with the bends, a road rushing at you with kerbs and lamp posts, a chrome ViBECHECK with a palette-cycling
-  edge, and the installers' lo-fi 8-bit tune (M mutes it). Square window, easy to read: section tabs, a checkbox per
+  The vibecheck mod installer as a slow night cruise towards a neon city (the Retro look): a lit skyline, sodium
+  lamps, a red Supra pulling away into the lights and a yellow RX-7 coming out of them, a chrome ViBECHECK with a
+  palette-cycling edge, and music (M mutes it). Square window, easy to read: section tabs, a checkbox per
   mod, a dropdown for its version, settings as dropdowns.
   Same jobs and back end as the normal window (Install-Gui.ps1): Mod-Menu.ps1's non-interactive modes, so every
   install still goes through Deploy-Mod.ps1 / Restore-Vanilla.ps1 with backups, records and checks.
@@ -11,7 +11,7 @@
   P profile, R refresh, T text menu, N normal window, M music, V previews, L log, Esc quit.
   Pure ASCII on purpose (Windows PowerShell 5.1 reads BOM-less scripts as ANSI).
 .EXAMPLE
-  powershell -NoProfile -ExecutionPolicy Bypass -STA -File scripts\Install-Arcade.ps1
+  powershell -NoProfile -ExecutionPolicy Bypass -STA -File scripts\Install-Retro.ps1
 #>
 [CmdletBinding()]
 param(
@@ -22,7 +22,10 @@ param(
     [switch]$ConfirmTest,      # with -SelfTestPng: show the confirm card with a sample plan
     [switch]$BusyTest,         # with -SelfTestPng: show the checking-mods screen (with the disable-music button)
     [string]$Tab,              # with -SelfTestPng: open this tab (0 = first)
-    [string]$TestKeys          # dummy-folder test: no window, press these keys/tokens, print the log
+    [string]$TestKeys,         # dummy-folder test: no window, press these keys/tokens, print the log
+    [string]$SceneAt,          # with -SelfTestPng: the moment of the 30 s loop to draw (seconds)
+    [string]$SongAt,           # with -SelfTestPng: dance the logo to the song's cues at this song time (seconds)
+    [string]$GifOut            # render the 30 s night cruise as a seamlessly looping GIF and exit (no window, no music)
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
@@ -33,10 +36,16 @@ $Pass = ''
 if ($ConfigPath) { $Pass += " -ConfigPath `"$ConfigPath`"" }
 if ($ModsPath) { $Pass += " -ModsPath `"$ModsPath`"" }
 
-# The attract-screen scene runs every frame, so it lives in C#. A pseudo-3D road like the old arcade racers:
-# each 2-pixel strip below the horizon gets a depth, and alternating segments of road, kerb and verge slide
-# towards you; the road bends with a slow sine and the mountains drift the other way.
-if (-not ('ArcadeFx' -as [type])) {
+# The Retro look's scene: a night cruise towards a neon city, 30 s, repeating exactly. The camera chases the red
+# Supra (from behind) while the skyline rises out of the horizon; both roll to a stop, the turbo spools (the car
+# shakes, a few puffs), it backfires and launches off into the city lights. A glint at the far end, and the yellow
+# RX-7 comes out of the city towards us (pop-ups up) while a pixel dude on the kerb waves wattup at both of them.
+# The camera backs up with the RX-7 for a while (the city sinks again), the RX-7 takes off past us, and the Supra
+# rolls back in from behind as the camera turns forward again. Every part is a function of the time in the loop
+# (the camera travels as far forward as back), so a 30 s GIF loops seamlessly. They drive on the left.
+# The ViBECHECK letters dance to the song when it has cues (tools\make_music_cues.py): each synth note bounces a
+# letter (low notes left, high right), each kick drum makes the whole logo jump; without cues they ripple gently.
+if (-not ('CityCruise' -as [type])) {
     $refs = @([Windows.Window].Assembly.Location, [Windows.Media.Brush].Assembly.Location, [Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location)
     Add-Type -ReferencedAssemblies $refs -IgnoreWarnings -TypeDefinition @'
 using System;
@@ -46,182 +55,407 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
-public class ArcadeFx {
-    Canvas scene; double W, H, horizon, hr;
-    Ellipse sun; double sunR = 112, sunX, sunY;
-    Polygon far1, near1; double farW, mountShift;
-    Rectangle[] ground, road, kerbL, kerbR, line; int rows;
-    Rectangle[] poles; Ellipse[] glows; double[] postZ; int[] postSide;
-    Ellipse[] stars; double[] starPhase;
-    SolidColorBrush edge; TranslateTransform shine;
-    Color[] cycle;
-    double travel, last = -1, curve, curveAcc;
-    Stopwatch sw = Stopwatch.StartNew();
-    const double Focal = 900;
+public class CityCruise {
+    public const double Loop = 30;
+    const double V = 1.0;                       // camera cruising speed (depth units a second)
+    const double U = 7.75 / 7.25;               // its reversing speed: as far back as forward each loop
+    const double DUDE_Z = 8.35;                 // where the dude stands (1.6 ahead of the camera once it stops)
+    Canvas scene; double W, H, horizon, baseY;
+    Rectangle[] stars; double[] starPh;
+    List<Rectangle> windows = new List<Rectangle>(); List<int> winSeed = new List<int>();
+    List<Rectangle> neon = new List<Rectangle>(); Rectangle beacon, cityGlow;
+    Canvas farCity, midCity; ScaleTransform farScale, midScale; TranslateTransform farMove, midMove;
+    Rectangle[] road, edgeL, edgeR, dash, ground; int rows;
+    Canvas[] lamps; int[] lampSide; const int LAMPS = 8; const double LAMP_GAP = 1.5, LAMP_FAR = LAMPS * 1.5;
+    Canvas carA, carB; ScaleTransform aScale, bScale; double aW, aH, bW, bH;
+    Ellipse aGlowL, aGlowR, bPool, bLampL, bLampR, glintGlow;
+    Canvas flame; ScaleTransform flameScale; Rectangle[] puffs = new Rectangle[4];
+    Polygon glint; ScaleTransform glintScale;
+    Canvas dude; Canvas[] dudeFrames = new Canvas[3]; ScaleTransform dudeScale; Border bubble; double dudeW, dudeH;
+    List<TranslateTransform> letterMove = new List<TranslateTransform>(); TranslateTransform logoJump = new TranslateTransform();
+    SolidColorBrush edge; TranslateTransform shine; double logoW; Color[] cycle;
+    MediaPlayer player; double[] noteT = new double[0]; int[] noteL = new int[0]; double[] kickT = new double[0];
+    double lastPos = -1, lastMoved = -10;
+    Stopwatch sw = Stopwatch.StartNew(); double last = -1;
 
     static Color C(string hex) { return (Color)ColorConverter.ConvertFromString(hex); }
-    static Color Lerp(Color a, Color b, double f) {
-        if (f < 0) f = 0; if (f > 1) f = 1;
-        return Color.FromRgb((byte)(a.R + (b.R - a.R) * f), (byte)(a.G + (b.G - a.G) * f), (byte)(a.B + (b.B - a.B) * f));
+    static SolidColorBrush B(string hex) { var b = new SolidColorBrush(C(hex)); b.Freeze(); return b; }
+    static Color Lerp(Color a, Color b, double f) { if (f < 0) f = 0; if (f > 1) f = 1; return Color.FromRgb((byte)(a.R + (b.R - a.R) * f), (byte)(a.G + (b.G - a.G) * f), (byte)(a.B + (b.B - a.B) * f)); }
+    Rectangle Rect(Canvas into, double x, double y, double w, double h, Brush b) { var r = new Rectangle(); r.Width = w; r.Height = h; r.Fill = b; Canvas.SetLeft(r, x); Canvas.SetTop(r, y); into.Children.Add(r); return r; }
+    static int Hash(int a, int b) { unchecked { int h = a * 73856093 ^ b * 19349663; h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15; return h & 0x7fffffff; } }
+    static double Wrap(double v, double p) { v %= p; if (v < 0) v += p; return v; }
+    static double Clamp(double v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+    static double Ease(double f) { f = Clamp(f); return f * f * (3 - 2 * f); }
+    static double Hermite(double x, double p0, double p1, double m0, double m1) {
+        double x2 = x * x, x3 = x2 * x;
+        return (2 * x3 - 3 * x2 + 1) * p0 + (x3 - 2 * x2 + x) * m0 + (-2 * x3 + 3 * x2) * p1 + (x3 - x2) * m1;
     }
-    static SolidColorBrush B(Color c) { return new SolidColorBrush(c); }
-    Color haze = C("#FF8A5B");
 
-    public ArcadeFx(Canvas scene, double w, double h, double horizon) {
-        this.scene = scene; W = w; H = h; this.horizon = horizon; hr = h - horizon;
-        var rnd = new Random(21);
-        // stars in the upper sky
-        stars = new Ellipse[28]; starPhase = new double[28];
-        for (int i = 0; i < stars.Length; i++) {
-            var e = new Ellipse(); e.Width = e.Height = (i % 4 == 0) ? 2 : 1.4; e.Fill = Brushes.White;
-            Canvas.SetLeft(e, rnd.NextDouble() * W); Canvas.SetTop(e, rnd.NextDouble() * horizon * 0.55);
-            starPhase[i] = rnd.NextDouble() * 6.28; scene.Children.Add(e); stars[i] = e;
+    // our own fallback cars (pixel grids, mirrored halves) for when the picture cars aren't there
+    static string[] RearHalf = {
+        "...........KKKKKKKKK", "..........KBBBBBBBBB", ".........KBGHGGGGGGG", "........KBGGHGGGGGGG", ".......KBBGGGGGGGGGG",
+        "KKKKKKKKKKKKKKKKKKKK", "KSSSSSSSSSSSSSSSSSSS", "KKKKKBKKKKKKKKKKKKKK", ".KLLLLLLLLLLLLLLLLLL", "KBrRRrBrRRrBBBBBBBBB",
+        "KBRWRRBRWRRBBBKKKKKK", "KBRRRRBRRRRBBBKWWWWW", "KBrRRrBrRRrBBBKWWWWW", "KBBBBBBBBBBBBBKKKKKK", "KSSSSSSSSSSSSSSSSSSS",
+        "KSSSEEESSSSSSSSSSSSS", ".KDDDDKKKKKKKKKKKKKK", ".KDDDD..............", "..DDD..............." };
+    static string[] FrontHalf = {
+        "...........KKKKKKKKK", "..........KGGGGGGGGG", ".........KGHGGGGGGGG", "........KGGHGGGGGGGG", ".......KBBBBBBBBBBBB",
+        ".....KKBBBBBBBBBBBBB", "KKKKKBLLLLLLLLLLLLLL", "KYYYKBBBBBBBBBBBBBBB", "KYWYKBBBKKKKKKKKKKKK", "KYYYKBBBKSKSKSKSKSKS",
+        "KBBBBBBBKKKKKKKKKKKK", "KSSSSSSSSSSSSSSSSSSS", "KSSOOOSSSSSSSSKKKKKK", ".KDDDDKKKKKKKKKWWWWW", ".KDDDD..............", "..DDD..............." };
+    // the dude: standing, then two waving frames (the hand bobs)
+    static string[] DudeIdle = {
+        ".....KKKKK.....", "....KCCCCCK....", "....KCCCCCCCK..", "....KSSSSSK....", "....KSKSKSK....", "....KSSSSSK....",
+        ".....KSSSK.....", "...KKHHHHHKK...", "..KHHHHHHHHHK..", "..KHKHHHHHKHK..", "..KHKHHHHHKHK..", "..KSKHHHHHKSK..",
+        "...K.KHHHK.K...", ".....KJJJK.....", ".....KJKJK.....", ".....KJKJK.....", ".....KJKJK.....", "....KWWKWWK...." };
+    static string[] DudeWaveA = {
+        ".....KKKKK.....", "....KCCCCCK.KK.", "....KCCCCCCKSSK", "....KSSSSSK.KSK", "....KSKSKSK.KHK", "....KSSSSSK.KHK",
+        ".....KSSSK..KHK", "...KKHHHHHKKHK.", "..KHHHHHHHHHK..", "..KHKHHHHHHHK..", "..KHKHHHHHHHK..", "..KSKHHHHHHHK..",
+        "...K.KHHHHHK...", ".....KJJJK.....", ".....KJKJK.....", ".....KJKJK.....", ".....KJKJK.....", "....KWWKWWK...." };
+    static string[] DudeWaveB = {
+        ".....KKKKK.KSK.", "....KCCCCCK.KSK", "....KCCCCCCCKHK", "....KSSSSSK.KHK", "....KSKSKSK.KHK", "....KSSSSSK.KHK",
+        ".....KSSSK..KHK", "...KKHHHHHKKHK.", "..KHHHHHHHHHK..", "..KHKHHHHHHHK..", "..KHKHHHHHHHK..", "..KSKHHHHHHHK..",
+        "...K.KHHHHHK...", ".....KJJJK.....", ".....KJKJK.....", ".....KJKJK.....", ".....KJKJK.....", "....KWWKWWK...." };
+    static Canvas Pixels(string[] rows, Dictionary<char, Brush> map, double px, bool mirror) {
+        var c = new Canvas(); int w = 0;
+        for (int y = 0; y < rows.Length; y++) {
+            string row = rows[y];
+            if (mirror) { char[] rev = row.ToCharArray(); Array.Reverse(rev); row = row + new string(rev); }
+            w = Math.Max(w, row.Length);
+            for (int x = 0; x < row.Length; x++) { Brush b; if (!map.TryGetValue(row[x], out b)) continue; var r = new Rectangle(); r.Width = px + 0.02; r.Height = px + 0.02; r.Fill = b; Canvas.SetLeft(r, x * px); Canvas.SetTop(r, y * px); c.Children.Add(r); }
         }
-        // the sun: yellow to pink, sliced by stripes that drift down
-        sunX = W / 2; sunY = horizon - 6;
-        sun = new Ellipse(); sun.Width = sun.Height = sunR * 2;
-        var sg = new LinearGradientBrush(); sg.StartPoint = new Point(0, 0); sg.EndPoint = new Point(0, 1);
-        sg.GradientStops.Add(new GradientStop(C("#FFE66B"), 0)); sg.GradientStops.Add(new GradientStop(C("#FF9A4D"), 0.32));
-        sg.GradientStops.Add(new GradientStop(C("#FF2BD6"), 0.55)); sg.GradientStops.Add(new GradientStop(C("#B0179E"), 0.7));
-        sun.Fill = sg;
-        Canvas.SetLeft(sun, sunX - sunR); Canvas.SetTop(sun, sunY - sunR);
-        scene.Children.Add(sun);
-        // two mountain ranges, made periodic so they can drift forever
-        far1 = Range(rnd, 26, 46, C("#3B145E")); near1 = Range(rnd, 18, 26, C("#220B3D"));
-        farW = W;
-        scene.Children.Add(far1); scene.Children.Add(near1);
-        // the road, one set of strips per 2 px below the horizon
-        rows = (int)(hr / 2);
-        ground = new Rectangle[rows]; road = new Rectangle[rows]; kerbL = new Rectangle[rows]; kerbR = new Rectangle[rows]; line = new Rectangle[rows];
-        for (int i = 0; i < rows; i++) {
-            ground[i] = Strip(); road[i] = Strip(); kerbL[i] = Strip(); kerbR[i] = Strip(); line[i] = Strip();
-            ground[i].Width = W; Canvas.SetLeft(ground[i], 0);
-        }
-        // lamp posts with pink glows, both sides
-        int np = 8; poles = new Rectangle[np]; glows = new Ellipse[np]; postZ = new double[np]; postSide = new int[np];
-        for (int i = 0; i < np; i++) {
-            var p = new Rectangle(); p.Fill = B(C("#1A0F2E")); scene.Children.Add(p); poles[i] = p;
-            var g = new Ellipse();
-            var rg = new RadialGradientBrush(); rg.GradientStops.Add(new GradientStop(C("#FFFFE3F7"), 0)); rg.GradientStops.Add(new GradientStop(C("#CCFF2BD6"), 0.35)); rg.GradientStops.Add(new GradientStop(C("#00FF2BD6"), 1));
-            g.Fill = rg; scene.Children.Add(g); glows[i] = g;
-            postZ[i] = 40 + i * (Focal / 1.2 / np); postSide[i] = (i % 2 == 0) ? -1 : 1;
-        }
+        c.Width = w * px; c.Height = rows.Length * px;
+        return c;
+    }
+
+    public CityCruise(Canvas scene, double w, double h, double horizon, BitmapSource supra, BitmapSource rx7) {
+        this.scene = scene; W = w; H = h; this.horizon = horizon; baseY = h - 8;
         cycle = new Color[] { C("#FF2BD6"), C("#FFB347"), C("#FFF07A"), C("#00D1C1"), C("#A66BFF") };
+        string[] sky = { "#04030C", "#07051A", "#0C0826", "#130B33", "#1C0E40", "#2A104C", "#3B1258", "#521663" };
+        for (int i = 0; i < sky.Length; i++) Rect(scene, 0, Math.Round(horizon * i / sky.Length), W, Math.Ceiling(horizon / sky.Length) + 1, B(sky[i]));
+        var rnd = new Random(2077);
+        stars = new Rectangle[40]; starPh = new double[40];
+        for (int i = 0; i < stars.Length; i++) { double s = (i % 5 == 0) ? 2 : 1; stars[i] = Rect(scene, Math.Round(rnd.NextDouble() * W), Math.Round(rnd.NextDouble() * horizon * 0.55), s, s, Brushes.White); starPh[i] = rnd.Next(8); }
+        var halo = new Ellipse(); halo.Width = halo.Height = 90;
+        var hb = new RadialGradientBrush(); hb.GradientStops.Add(new GradientStop(Color.FromArgb(70, 230, 200, 255), 0)); hb.GradientStops.Add(new GradientStop(Color.FromArgb(0, 230, 200, 255), 1)); halo.Fill = hb;
+        Canvas.SetLeft(halo, 70); Canvas.SetTop(halo, 14); scene.Children.Add(halo);
+        var moon = new Ellipse(); moon.Width = moon.Height = 34; moon.Fill = B("#F2E8FF"); Canvas.SetLeft(moon, 98); Canvas.SetTop(moon, 42); scene.Children.Add(moon);
+        var bite = new Ellipse(); bite.Width = bite.Height = 30; bite.Fill = B("#0C0826"); Canvas.SetLeft(bite, 108); Canvas.SetTop(bite, 36); scene.Children.Add(bite);
+        cityGlow = new Rectangle(); cityGlow.Width = W; cityGlow.Height = 70;
+        var gb = new LinearGradientBrush(); gb.StartPoint = new Point(0, 0); gb.EndPoint = new Point(0, 1);
+        gb.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 60, 170), 0)); gb.GradientStops.Add(new GradientStop(Color.FromArgb(120, 255, 60, 170), 1));
+        cityGlow.Fill = gb; Canvas.SetTop(cityGlow, horizon - 70); scene.Children.Add(cityGlow);
+        // the skyline in two layers; they rise out of the horizon as the camera nears (the near one more)
+        farCity = new Canvas(); midCity = new Canvas(); scene.Children.Add(farCity); scene.Children.Add(midCity);
+        Skyline(farCity, rnd, B("#21163F"), 26, 96, 16, 40, new[] { "#6E54A8", "#5A4890" }, 0.18, 2);
+        Skyline(midCity, rnd, B("#0E0A22"), 30, 120, 22, 54, new[] { "#FF6FD8", "#5EF2FF", "#FFE07A", "#C9A6FF" }, 0.3, 3);
+        var tower = new Polygon(); tower.Fill = B("#0A0718");
+        double tx = W * 0.66;
+        tower.Points = new PointCollection { new Point(tx - 14, horizon), new Point(tx - 6, horizon - 120), new Point(tx - 2, horizon - 150), new Point(tx + 2, horizon - 150), new Point(tx + 6, horizon - 120), new Point(tx + 14, horizon) };
+        midCity.Children.Add(tower);
+        for (int i = 0; i < 6; i++) Rect(midCity, tx - 5 + i % 2 * 6, horizon - 110 + i * 16, 4, 2, B("#5EF2FF"));
+        beacon = Rect(midCity, tx - 2, horizon - 156, 4, 4, B("#FF2A3A"));
+        farScale = new ScaleTransform(1, 1, W / 2, horizon); farMove = new TranslateTransform();
+        midScale = new ScaleTransform(1, 1, W / 2, horizon); midMove = new TranslateTransform();
+        var fg = new TransformGroup(); fg.Children.Add(farScale); fg.Children.Add(farMove); farCity.RenderTransform = fg;
+        var mg = new TransformGroup(); mg.Children.Add(midScale); mg.Children.Add(midMove); midCity.RenderTransform = mg;
+        // the boulevard (drawn over the bottom of the city, so a sinking skyline goes behind it)
+        rows = (int)((H - horizon) / 2);
+        ground = new Rectangle[rows]; road = new Rectangle[rows]; edgeL = new Rectangle[rows]; edgeR = new Rectangle[rows]; dash = new Rectangle[rows];
+        for (int i = 0; i < rows; i++) {
+            double y = horizon + i * 2;
+            ground[i] = Rect(scene, 0, y, W, 2.2, null); road[i] = Rect(scene, 0, y, 0, 2.2, null);
+            edgeL[i] = Rect(scene, 0, y, 0, 2.2, B("#C9C2E6")); edgeR[i] = Rect(scene, 0, y, 0, 2.2, B("#C9C2E6")); dash[i] = Rect(scene, 0, y, 0, 2.2, B("#E8E2F6"));
+        }
+        lamps = new Canvas[LAMPS]; lampSide = new int[LAMPS];
+        for (int i = 0; i < LAMPS; i++) {
+            var c = new Canvas();
+            var pole = new Rectangle(); pole.Width = 6; pole.Height = 170; pole.Fill = B("#0A0816"); Canvas.SetLeft(pole, -3); Canvas.SetTop(pole, -170); c.Children.Add(pole);
+            var arm = new Rectangle(); arm.Width = 34; arm.Height = 5; arm.Fill = B("#0A0816"); Canvas.SetTop(arm, -170); c.Children.Add(arm);
+            var lg = new Ellipse(); lg.Width = 70; lg.Height = 46;
+            var rg = new RadialGradientBrush(); rg.GradientStops.Add(new GradientStop(Color.FromArgb(240, 255, 214, 140), 0)); rg.GradientStops.Add(new GradientStop(Color.FromArgb(110, 255, 150, 60), 0.35)); rg.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 120, 40), 1));
+            lg.Fill = rg; Canvas.SetTop(lg, -188); c.Children.Add(lg);
+            lampSide[i] = (i % 2 == 0) ? -1 : 1;
+            if (lampSide[i] < 0) { Canvas.SetLeft(arm, 0); Canvas.SetLeft(lg, 0); } else { Canvas.SetLeft(arm, -34); Canvas.SetLeft(lg, -70); }
+            c.RenderTransform = new ScaleTransform(1, 1);
+            scene.Children.Add(c); lamps[i] = c;
+        }
+        // the cars: the pictures when we have them, else our pixel ones
+        if (supra != null) carA = Pic(supra, out aW, out aH);
+        else { carA = Pixels(RearHalf, Map("#B0121E", "#E0303C"), 4, true); aW = carA.Width; aH = carA.Height; }
+        if (rx7 != null) carB = Pic(rx7, out bW, out bH);
+        else { carB = Pixels(FrontHalf, Map("#F6C412", "#FFE070"), 4, true); bW = carB.Width; bH = carB.Height; }
+        aGlowL = Glow(Color.FromArgb(200, 255, 40, 50)); aGlowR = Glow(Color.FromArgb(200, 255, 40, 50));
+        bPool = new Ellipse();
+        var pb = new RadialGradientBrush(); pb.GradientStops.Add(new GradientStop(Color.FromArgb(150, 255, 240, 190), 0)); pb.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 230, 160), 1)); bPool.Fill = pb;
+        scene.Children.Add(bPool);
+        bLampL = Glow(Color.FromArgb(230, 255, 250, 220)); bLampR = Glow(Color.FromArgb(230, 255, 250, 220));
+        aScale = new ScaleTransform(1, 1); carA.RenderTransform = aScale; scene.Children.Add(carA);
+        bScale = new ScaleTransform(1, 1); carB.RenderTransform = bScale; scene.Children.Add(carB);
+        // the backfire: an orange burst with a yellow middle and a blue-white core, 100 px across at scale 1
+        flame = new Canvas();
+        flame.Children.Add(Star(50, 50, 50, 22, 10, B("#FF6A1A")));
+        flame.Children.Add(Star(50, 50, 32, 15, 8, B("#FFD23A")));
+        flame.Children.Add(Star(50, 50, 13, 7, 6, B("#DDF4FF")));
+        flameScale = new ScaleTransform(1, 1, 50, 50); flame.RenderTransform = flameScale; scene.Children.Add(flame);
+        for (int i = 0; i < puffs.Length; i++) { puffs[i] = new Rectangle(); puffs[i].Fill = B("#9A93B0"); scene.Children.Add(puffs[i]); }
+        // the glint far down the road before the RX-7 shows up
+        glintGlow = Glow(Color.FromArgb(200, 255, 250, 230));
+        glint = Star(0, 0, 18, 2.2, 4, B("#FFFFFF")); glintScale = new ScaleTransform(1, 1); glint.RenderTransform = glintScale; scene.Children.Add(glint);
+        // the dude on the kerb
+        var dm = new Dictionary<char, Brush> { {'K', B("#08080E")}, {'C', B("#FF2BD6")}, {'S', B("#C68642")}, {'H', B("#00B8AA")}, {'J', B("#2B4C8C")}, {'W', B("#F2F2F2")} };
+        dude = new Canvas();
+        string[][] frames = { DudeIdle, DudeWaveA, DudeWaveB };
+        for (int i = 0; i < 3; i++) { dudeFrames[i] = Pixels(frames[i], dm, 4, false); dude.Children.Add(dudeFrames[i]); }
+        dudeW = dudeFrames[0].Width; dudeH = dudeFrames[0].Height;
+        dudeScale = new ScaleTransform(1, 1); dude.RenderTransform = dudeScale; scene.Children.Add(dude);
+        bubble = new Border(); bubble.Background = B("#F4F1FF"); bubble.BorderBrush = B("#08080E"); bubble.BorderThickness = new Thickness(2);
+        bubble.Padding = new Thickness(5, 1, 5, 1);
+        var bt = new TextBlock(); bt.Text = "WATTUP!"; bt.FontFamily = new FontFamily("Consolas"); bt.FontWeight = FontWeights.Bold; bt.FontSize = 12; bt.Foreground = B("#08080E");
+        bubble.Child = bt; scene.Children.Add(bubble);
     }
-    Polygon Range(Random rnd, int peaks, double amp, Color c) {
-        var pg = new Polygon(); pg.Fill = B(c);
-        var pts = new PointCollection();
-        double[] hts = new double[peaks];
-        for (int i = 0; i < peaks; i++) hts[i] = amp * (0.35 + rnd.NextDouble() * 0.65);
-        pts.Add(new Point(0, horizon + 1));
-        for (int rep = 0; rep < 3; rep++)
-            for (int i = 0; i < peaks; i++) {
-                double x = (rep * peaks + i) * (W / peaks);
-                pts.Add(new Point(x, horizon - hts[i]));
-                pts.Add(new Point(x + W / peaks / 2, horizon - hts[i] * (0.45 + 0.2 * ((i * 7) % 3))));
-            }
-        pts.Add(new Point(3 * W, horizon - hts[0])); pts.Add(new Point(3 * W, horizon + 1));
-        pg.Points = pts; pg.RenderTransform = new TranslateTransform();
-        return pg;
+    Dictionary<char, Brush> Map(string body, string light) {
+        return new Dictionary<char, Brush> { {'K', B("#08080E")}, {'B', B(body)}, {'L', B(light)}, {'G', B("#121626")}, {'H', B("#6F8FC8")}, {'S', B("#141418")},
+            {'R', B("#FF2E2E")}, {'r', B("#7A0A14")}, {'W', B("#FCFCFC")}, {'E', B("#33343C")}, {'D', B("#121216")}, {'Y', B("#FFF6C8")}, {'O', B("#FFB347")} };
     }
-    Rectangle Strip() { var r = new Rectangle(); r.Height = 2.6; scene.Children.Add(r); return r; }
+    static Polygon Star(double cx, double cy, double rOut, double rIn, int points, Brush fill) {
+        var p = new Polygon(); p.Fill = fill; var pc = new PointCollection();
+        for (int i = 0; i < points * 2; i++) { double r = (i % 2 == 0) ? rOut : rIn, a = Math.PI * i / points - Math.PI / 2; pc.Add(new Point(cx + r * Math.Cos(a), cy + r * Math.Sin(a))); }
+        p.Points = pc; return p;
+    }
+    Canvas Pic(BitmapSource b, out double w, out double h) {
+        var c = new Canvas(); var im = new Image(); im.Source = b; im.Width = b.PixelWidth; im.Height = b.PixelHeight; im.Stretch = Stretch.Fill;
+        RenderOptions.SetBitmapScalingMode(im, BitmapScalingMode.HighQuality);
+        c.Children.Add(im); w = b.PixelWidth; h = b.PixelHeight; c.Width = w; c.Height = h; return c;
+    }
+    Ellipse Glow(Color col) {
+        var e = new Ellipse(); var g = new RadialGradientBrush();
+        g.GradientStops.Add(new GradientStop(col, 0)); g.GradientStops.Add(new GradientStop(Color.FromArgb(0, col.R, col.G, col.B), 1));
+        e.Fill = g; scene.Children.Add(e); return e;
+    }
+    void Skyline(Canvas into, Random rnd, Brush body, double minH, double maxH, double minW, double maxW, string[] lit, double density, double win) {
+        double x = -40;
+        while (x < W + 40) {
+            double bw = Math.Round(minW + rnd.NextDouble() * (maxW - minW)), bh = Math.Round(minH + rnd.NextDouble() * (maxH - minH));
+            Rect(into, x, horizon - bh, bw + 1, bh, body);
+            for (double wy = horizon - bh + 4; wy < horizon - 3; wy += win + 3)
+                for (double wx = x + 3; wx < x + bw - 2; wx += win + 2)
+                    if (rnd.NextDouble() < density) { var r = Rect(into, wx, wy, win, win, B(lit[rnd.Next(lit.Length)])); windows.Add(r); winSeed.Add(rnd.Next(100000)); }
+            if (rnd.NextDouble() < 0.18 && bh > 50) { var n = Rect(into, x + bw - 2, horizon - bh + 10, 4, Math.Min(30, bh - 20), B(lit[rnd.Next(lit.Length)])); neon.Add(n); }
+            x += bw + Math.Round(rnd.NextDouble() * 6);
+        }
+    }
 
-    // the chrome logo: shadow, chrome fill, a palette-cycling edge and a shine band that sweeps across
+    // the chrome logo, one letter at a time so each can bounce: shadow, chrome fill, palette-cycling edge, a shine sweep
     public void BuildLogo(Canvas into, string text, string fontFamily, double size, double x, double y) {
-        into.Children.Clear();
+        into.Children.Clear(); letterMove.Clear();
         var tf = new Typeface(new FontFamily(fontFamily), FontStyles.Italic, FontWeights.Black, FontStretches.Normal);
-        var ft = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, size, Brushes.White, 1.0);
-        var geo = ft.BuildGeometry(new Point(0, 0));
-        double w = ft.WidthIncludingTrailingWhitespace;
-        var skew = new SkewTransform(-14, 0); // racing lean
-        var shadow = new Path(); shadow.Data = geo; shadow.Fill = B(C("#1A0533")); shadow.RenderTransform = skew;
-        Canvas.SetLeft(shadow, x - w / 2 + 5); Canvas.SetTop(shadow, y + 5);
-        var chrome = new LinearGradientBrush(); chrome.StartPoint = new Point(0, 0); chrome.EndPoint = new Point(0, 1);
+        Func<string, FormattedText> F = s => new FormattedText(s, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, size, Brushes.White, 1.0);
+        var whole = F(text); logoW = whole.WidthIncludingTrailingWhitespace;
+        var bounds = whole.BuildGeometry(new Point(0, 0)).Bounds;
+        var chrome = new LinearGradientBrush(); chrome.MappingMode = BrushMappingMode.Absolute; chrome.StartPoint = new Point(0, bounds.Top); chrome.EndPoint = new Point(0, bounds.Bottom);
         chrome.GradientStops.Add(new GradientStop(C("#FFFFFF"), 0)); chrome.GradientStops.Add(new GradientStop(C("#CDE7FF"), 0.38));
         chrome.GradientStops.Add(new GradientStop(C("#3A2C8C"), 0.5)); chrome.GradientStops.Add(new GradientStop(C("#8A5CFF"), 0.66));
         chrome.GradientStops.Add(new GradientStop(C("#FF8AE8"), 1));
-        edge = B(cycle[0]);
-        var body = new Path(); body.Data = geo; body.Fill = chrome; body.Stroke = edge; body.StrokeThickness = 3; body.StrokeLineJoin = PenLineJoin.Round; body.RenderTransform = skew;
-        Canvas.SetLeft(body, x - w / 2); Canvas.SetTop(body, y);
-        var sh = new LinearGradientBrush(); sh.StartPoint = new Point(0, 0); sh.EndPoint = new Point(1, 0.3);
-        sh.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 255, 255), 0.40)); sh.GradientStops.Add(new GradientStop(Color.FromArgb(200, 255, 255, 255), 0.5));
-        sh.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 255, 255), 0.60));
-        shine = new TranslateTransform(-1.2, 0); sh.RelativeTransform = shine;
-        var gloss = new Path(); gloss.Data = geo; gloss.Fill = sh; gloss.RenderTransform = skew;
-        Canvas.SetLeft(gloss, x - w / 2); Canvas.SetTop(gloss, y);
-        into.Children.Add(shadow); into.Children.Add(body); into.Children.Add(gloss);
+        edge = new SolidColorBrush(cycle[0]);
+        shine = new TranslateTransform(-1.2 * logoW, 0);
+        var all = new Canvas(); all.RenderTransform = logoJump; into.Children.Add(all);
+        double x0 = x - logoW / 2;
+        for (int i = 0; i < text.Length; i++) {
+            double lx = F(text.Substring(0, i)).WidthIncludingTrailingWhitespace;
+            var geo = F(text.Substring(i, 1)).BuildGeometry(new Point(0, 0));
+            var move = new TranslateTransform(); letterMove.Add(move);
+            var tg = new TransformGroup(); tg.Children.Add(new SkewTransform(-14, 0)); tg.Children.Add(move);
+            var shadow = new Path(); shadow.Data = geo; shadow.Fill = B("#1A0533"); shadow.RenderTransform = tg;
+            Canvas.SetLeft(shadow, x0 + lx + 5); Canvas.SetTop(shadow, y + 5);
+            var body = new Path(); body.Data = geo; body.Fill = chrome; body.Stroke = edge; body.StrokeThickness = 3; body.StrokeLineJoin = PenLineJoin.Round; body.RenderTransform = tg;
+            Canvas.SetLeft(body, x0 + lx); Canvas.SetTop(body, y);
+            var sh = new LinearGradientBrush(); sh.MappingMode = BrushMappingMode.Absolute; sh.StartPoint = new Point(0, 0); sh.EndPoint = new Point(logoW, logoW * 0.3);
+            sh.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 255, 255), 0.40)); sh.GradientStops.Add(new GradientStop(Color.FromArgb(200, 255, 255, 255), 0.5));
+            sh.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 255, 255), 0.60));
+            var st = new TransformGroup(); st.Children.Add(shine); st.Children.Add(new TranslateTransform(-lx, 0)); sh.Transform = st;
+            var gloss = new Path(); gloss.Data = geo; gloss.Fill = sh; gloss.RenderTransform = tg;
+            Canvas.SetLeft(gloss, x0 + lx); Canvas.SetTop(gloss, y);
+            all.Children.Add(shadow); all.Children.Add(body); all.Children.Add(gloss);
+        }
+    }
+    // the song and its cues (times in song seconds); letters = which letter each note bounces
+    public void SetMusic(MediaPlayer p, double[] notes, int[] letters, double[] kicks) {
+        player = p; noteT = notes ?? new double[0]; noteL = letters ?? new int[0]; kickT = kicks ?? new double[0];
     }
 
     public void Start() { CompositionTarget.Rendering += OnFrame; }
     public void Stop() { CompositionTarget.Rendering -= OnFrame; }
-    void OnFrame(object s, EventArgs e) {
-        double t = sw.Elapsed.TotalSeconds;
-        double dt = last < 0 ? 0 : Math.Min(0.1, t - last); last = t;
-        Frame(t, dt);
-    }
+    void OnFrame(object s, EventArgs e) { double t = sw.Elapsed.TotalSeconds; double dt = last < 0 ? 0 : Math.Min(0.1, t - last); last = t; Frame(t, dt); }
 
-    double RoadX(double dy) { return W / 2 + curve * Math.Pow(1 - dy / hr, 2.2) * 260; }
+    // distance covered in [t0, min(c, t0+T)] while the speed eases from a to b
+    static double Seg(double c, double t0, double T, double a, double b) {
+        double x = Clamp((c - t0) / T);
+        return T * (a * x + (b - a) * (x * x * x - x * x * x * x / 2));
+    }
+    // how far the camera is down the road: cruise 0-6, stop 6-7.5, still, back up with the RX-7 19-28, forward 28-30
+    static double Travel(double c) {
+        return Seg(c, 0, 6, V, V) + Seg(c, 6, 1.5, V, 0) + Seg(c, 19, 1.5, 0, -U) + Seg(c, 20.5, 5.5, -U, -U) + Seg(c, 26, 2, -U, 0) + Seg(c, 28, 2, 0, V);
+    }
+    double Y(double z) { return horizon + (baseY - horizon) / z; }
+    static double Pop(double c, double t0, double len) { double d = c - t0; return (d < 0 || d > len) ? 0 : Math.Sin(Math.PI * d / len); }
+    static double Bounce(double d) { if (d < 0 || d > 0.45) return 0; return d < 0.05 ? d / 0.05 : Math.Exp(-(d - 0.05) / 0.09); }
 
     public void Frame(double t, double dt) {
-        travel += dt * 95;
-        curve = Math.Sin(t * 0.21) * 0.9 + Math.Sin(t * 0.07) * 0.35;
-        curveAcc += curve * dt * 22;
-        // sky bits
-        for (int i = 0; i < stars.Length; i++) stars[i].Opacity = 0.35 + 0.65 * Math.Abs(Math.Sin(t * 1.3 + starPhase[i]));
-        // the sun's stripes: thicker towards the horizon, drifting down
-        var stripes = new GeometryGroup();
-        double spacing = 13, off = (t * 9) % spacing;
-        for (double yy = sunR * 0.92 + off; yy < sunR * 2; yy += spacing) {
-            double k = (yy - sunR * 0.9) / (sunR * 1.1);
-            stripes.Children.Add(new RectangleGeometry(new Rect(0, yy, sunR * 2, 1 + k * 7)));
-        }
-        var visible = new RectangleGeometry(new Rect(0, 0, sunR * 2, sunR + 6));
-        sun.Clip = new CombinedGeometry(GeometryCombineMode.Exclude, visible, stripes);
-        // mountains drift against the bend (near ones faster)
-        double fs = -(curveAcc * 0.6) % W; if (fs > 0) fs -= W;
-        double ns = -(curveAcc * 1.2) % W; if (ns > 0) ns -= W;
-        ((TranslateTransform)far1.RenderTransform).X = fs;
-        ((TranslateTransform)near1.RenderTransform).X = ns;
+        double c = Wrap(t, Loop), travel = Travel(c);
+        int beat = (int)Math.Floor(c / 1.5);   // 20 beats a loop: twinkles and flickers change on the beat
+        for (int i = 0; i < stars.Length; i++) stars[i].Opacity = ((beat + (int)starPh[i]) % 4 == 0) ? 0.3 : 1;
+        for (int i = 0; i < windows.Count; i++) windows[i].Opacity = (Hash(winSeed[i], beat) % 9 == 0) ? 0.15 : 1;
+        for (int i = 0; i < neon.Count; i++) neon[i].Opacity = (Hash(i, (int)Math.Floor(c * 4)) % 7 == 0) ? 0.25 : 1;
+        beacon.Opacity = (Wrap(c, 1.5) < 0.4) ? 1 : 0.15;
+        // the city rises as the camera nears it and sinks as it backs off (the near layer moves more)
+        double rise = Ease((travel + 1) / 7.75), sway = Math.Sin(c * Math.PI * 2 / 6);
+        midScale.ScaleX = midScale.ScaleY = 0.9 + 0.14 * rise; midMove.X = Math.Round(-sway * 3); midMove.Y = Math.Round((1 - rise) * 95);
+        farScale.ScaleX = farScale.ScaleY = 0.95 + 0.06 * rise; farMove.X = Math.Round(-sway * 1.5); farMove.Y = Math.Round((1 - rise) * 45);
+        cityGlow.Opacity = 0.45 + 0.55 * rise;
         // the road
-        Color gA = C("#1C0C33"), gB = C("#150928"), rA = C("#2E2645"), rB = C("#272040");
-        Color kA = C("#FF2BD6"), kB = C("#F4F1FF");
+        Color gA = C("#0C0A16"), gB = C("#0E0B1A"), rA = C("#1A1626"), rB = C("#1E192C"), haze = C("#3B1258");
         for (int i = 0; i < rows; i++) {
-            double dy = (i + 1) * 2;
-            double z = Focal / dy;
-            bool odd = (Math.Floor((z + travel) / 5) % 2) == 0;
-            double fog = Math.Min(1, 6 / dy);            // the far end melts into the horizon haze
-            double y = horizon + dy - 2;
-            double hw = 470 * dy / hr, cx = RoadX(dy), kw = Math.Max(1, hw * 0.09);
-            ground[i].Fill = B(Lerp(odd ? gA : gB, haze, fog * 0.8)); Canvas.SetTop(ground[i], y);
-            road[i].Fill = B(Lerp(odd ? rA : rB, haze, fog * 0.7)); road[i].Width = hw * 2; Canvas.SetLeft(road[i], cx - hw); Canvas.SetTop(road[i], y);
-            var kc = B(Lerp(odd ? kA : kB, haze, fog * 0.6));
-            kerbL[i].Fill = kc; kerbL[i].Width = kw; Canvas.SetLeft(kerbL[i], cx - hw - kw * 0.5); Canvas.SetTop(kerbL[i], y);
-            kerbR[i].Fill = kc; kerbR[i].Width = kw; Canvas.SetLeft(kerbR[i], cx + hw - kw * 0.5); Canvas.SetTop(kerbR[i], y);
-            double lw = Math.Max(0.6, hw * 0.022);
-            line[i].Fill = B(Lerp(C("#FFFFFF"), haze, fog));
-            line[i].Width = lw; line[i].Opacity = odd ? 0.85 : 0; Canvas.SetLeft(line[i], cx - lw / 2); Canvas.SetTop(line[i], y);
+            double dy = (i + 1) * 2, z = (baseY - horizon) / dy;
+            bool odd = (Math.Floor((z + travel) / 0.5) % 2) == 0;
+            double fog = Math.Min(1, 0.06 * z), hw = 300 / z, cx = W / 2;
+            ground[i].Fill = new SolidColorBrush(Lerp(odd ? gA : gB, haze, fog));
+            road[i].Fill = new SolidColorBrush(Lerp(odd ? rA : rB, haze, fog)); road[i].Width = hw * 2; Canvas.SetLeft(road[i], cx - hw);
+            double ew = Math.Max(0.8, 6 / z);
+            edgeL[i].Width = ew; Canvas.SetLeft(edgeL[i], cx - hw); edgeL[i].Opacity = 1 - fog;
+            edgeR[i].Width = ew; Canvas.SetLeft(edgeR[i], cx + hw - ew); edgeR[i].Opacity = 1 - fog;
+            double dw = Math.Max(0.6, 5 / z);
+            dash[i].Width = odd ? dw : 0; Canvas.SetLeft(dash[i], cx - dw / 2); dash[i].Opacity = 1 - fog;
         }
-        // lamp posts come at you, far ones drawn first
-        for (int i = 0; i < poles.Length; i++) {
-            postZ[i] -= dt * 95;
-            if (postZ[i] < 7) { postZ[i] += Focal / 1.2; postSide[i] = -postSide[i]; }
-            double dy = Focal / postZ[i];
-            if (dy > hr + 40 || dy < 1) { poles[i].Opacity = 0; glows[i].Opacity = 0; continue; }
-            double sc = dy / hr, hw = 470 * sc, x = RoadX(Math.Min(dy, hr)) + postSide[i] * hw * 1.32;
-            double ph = 210 * sc, pw = Math.Max(1, 7 * sc), gr = 26 * sc + 2;
-            double yb = horizon + dy;
-            poles[i].Opacity = Math.Min(1, sc * 3); glows[i].Opacity = poles[i].Opacity;
-            poles[i].Width = pw; poles[i].Height = ph; Canvas.SetLeft(poles[i], x - pw / 2); Canvas.SetTop(poles[i], yb - ph);
-            glows[i].Width = glows[i].Height = gr * 2; Canvas.SetLeft(glows[i], x - gr); Canvas.SetTop(glows[i], yb - ph - gr * 0.6);
-            Panel.SetZIndex(poles[i], (int)dy + 2000); Panel.SetZIndex(glows[i], (int)dy + 2001);
+        for (int i = 0; i < LAMPS; i++) {
+            double z = 0.55 + Wrap(i * LAMP_GAP - travel, LAMP_FAR);
+            double s = 1 / z, x = W / 2 + lampSide[i] * 340 * s;
+            var st = (ScaleTransform)lamps[i].RenderTransform; st.ScaleX = s; st.ScaleY = s;
+            Canvas.SetLeft(lamps[i], x); Canvas.SetTop(lamps[i], Y(z));
+            lamps[i].Opacity = Math.Max(0, Math.Min(1, (LAMP_FAR - z) / 2));
+            Panel.SetZIndex(lamps[i], (int)(2000 - z * 100));
         }
-        // the logo's edge cycles through the palette; the shine sweeps every few seconds
+        // ---- the Supra: chased 0-6, both stop 6-7.5, turbo spools 7.5-9, backfires and launches 9-16.5, back from behind 28-30
+        double za = -1, shakeX = 0, shakeY = 0;
+        if (c < 6) za = 1;
+        else if (c < 7.5) za = 1 + 0.15 * Ease((c - 6) / 1.5);
+        else if (c < 9) { za = 1.15; double amp = 1.6 * Ease((c - 7.5) / 1.5); shakeX = amp * Math.Sin(c * 97); shakeY = amp * 0.6 * Math.Sin(c * 131); }
+        else if (c < 16.5) { double f = (c - 9) / 7.5; za = 1.15 + 45 * Math.Pow(f, 2.2); shakeY = 2.5 * Pop(c, 9, 0.35); }
+        else if (c >= 28) { double f = (c - 28) / 2; za = 1 - 0.55 * Math.Pow(1 - f, 3); }
+        if (za > 0) {
+            double s = 0.47 / za, lat = -120 / za + (c < 6 ? sway * 5 / za : 0);
+            double x = W / 2 + lat - aW * s / 2 + shakeX, yb = Y(za) + shakeY;
+            aScale.ScaleX = s; aScale.ScaleY = s;
+            Canvas.SetLeft(carA, x); Canvas.SetTop(carA, yb - aH * s);
+            double vis = Clamp((34 - za) / 4);
+            carA.Opacity = vis; carA.Visibility = Visibility.Visible;
+            double brake = (c >= 6 && c < 9) ? 1 : 0.6;
+            double gw = aW * s * 0.32 * (0.8 + 0.3 * brake), gh = aH * s * 0.28 * (0.8 + 0.3 * brake);
+            foreach (var g in new[] { aGlowL, aGlowR }) { g.Width = gw; g.Height = gh; g.Opacity = Math.Min(1, vis * 1.3) * brake; g.Visibility = Visibility.Visible; }
+            Canvas.SetLeft(aGlowL, x + aW * s * 0.26 - gw / 2); Canvas.SetTop(aGlowL, yb - aH * s * 0.62);
+            Canvas.SetLeft(aGlowR, x + aW * s * 0.74 - gw / 2); Canvas.SetTop(aGlowR, yb - aH * s * 0.62);
+            int zi = (int)(2000 - za * 100); Panel.SetZIndex(carA, zi); Panel.SetZIndex(aGlowL, zi + 1); Panel.SetZIndex(aGlowR, zi + 1);
+            // exhaust: spool puffs, then the backfire pops (two at launch, one at each shift)
+            double ex = x + aW * s * 0.195, ey = yb - aH * s * 0.21;
+            double fp = Math.Max(Math.Max(Pop(c, 9.0, 0.14), 0.8 * Pop(c, 9.17, 0.12)), Math.Max(0.9 * Pop(c, 10.6, 0.14), 0.9 * Pop(c, 11.9, 0.14)));
+            if (fp > 0) {
+                double fsz = aW * s * 0.34 * (0.6 + 0.4 * fp) / 100;
+                flameScale.ScaleX = flameScale.ScaleY = fsz; flame.Opacity = vis * Math.Min(1, fp * 1.6); flame.Visibility = Visibility.Visible;
+                Canvas.SetLeft(flame, ex - 50); Canvas.SetTop(flame, ey - 50); Panel.SetZIndex(flame, zi + 2);
+            } else flame.Visibility = Visibility.Hidden;
+            for (int k = 0; k < puffs.Length; k++) {
+                double l = c - 7.6 - k * 0.33;
+                if (l >= 0 && l < 0.9 && c < 9.3) {
+                    double ps = (5 + 9 * l) * s * 2;
+                    puffs[k].Width = puffs[k].Height = Math.Round(ps); puffs[k].Opacity = 0.5 * (1 - l / 0.9);
+                    Canvas.SetLeft(puffs[k], ex - ps / 2 + (k % 2 == 0 ? -1 : 1) * 10 * l * s * 2); Canvas.SetTop(puffs[k], ey - ps / 2 - 28 * l * s * 2);
+                    Panel.SetZIndex(puffs[k], zi + 1); puffs[k].Visibility = Visibility.Visible;
+                } else puffs[k].Visibility = Visibility.Hidden;
+            }
+        } else {
+            carA.Visibility = aGlowL.Visibility = aGlowR.Visibility = flame.Visibility = Visibility.Hidden;
+            foreach (var p in puffs) p.Visibility = Visibility.Hidden;
+        }
+        // ---- the glint, then the RX-7: out of the city 12.3-19, the camera backs up with it 19-26, it takes off past us
+        double gp = Pop(c, 11.9, 0.9);
+        if (gp > 0) {
+            double gx = W / 2 + 120 / 38.0, gy = Y(38) - 2;
+            glintScale.ScaleX = glintScale.ScaleY = gp; Canvas.SetLeft(glint, gx); Canvas.SetTop(glint, gy);
+            glintGlow.Width = glintGlow.Height = 30 * gp; Canvas.SetLeft(glintGlow, gx - 15 * gp); Canvas.SetTop(glintGlow, gy - 15 * gp);
+            glint.Visibility = glintGlow.Visibility = Visibility.Visible; Panel.SetZIndex(glint, 1900); Panel.SetZIndex(glintGlow, 1899);
+        } else glint.Visibility = glintGlow.Visibility = Visibility.Hidden;
+        double zb = -1, bx = 0, flash = 0;
+        if (c >= 12.3 && c < 19) zb = Hermite((c - 12.3) / 6.7, 40, 1 + 0.75 * U, -10 * 6.7, -U * 6.7);
+        else if (c >= 19 && c < 20.5) { double x = (c - 19) / 1.5; zb = 1 + 0.75 * U - U * 1.5 * (x - (x * x * x - x * x * x * x / 2)); }
+        else if (c >= 20.5 && c < 26) { double ph = Math.Sin(2 * Math.PI * (c - 20.5) / 5.5); zb = 1 + 0.05 * ph; bx = 6 * ph; }
+        else if (c >= 26 && c < 27.7) { double f = (c - 26) / 1.7; zb = 1 - 0.68 * f * f; bx = 80 * f * f; flash = Pop(c, 26, 0.5); }
+        if (zb > 0) {
+            double s = 0.47 / zb, lat = 120 / zb + bx;
+            double x = W / 2 + lat - bW * s / 2, yb = Y(zb);
+            bScale.ScaleX = s; bScale.ScaleY = s;
+            Canvas.SetLeft(carB, x); Canvas.SetTop(carB, yb - bH * s);
+            double vis = Clamp((34 - zb) / 4);
+            carB.Opacity = vis; carB.Visibility = Visibility.Visible;
+            double pw = bW * s * 1.5, ph = bH * s * 0.5;
+            bPool.Width = pw; bPool.Height = ph; Canvas.SetLeft(bPool, x + bW * s / 2 - pw / 2); Canvas.SetTop(bPool, yb - ph * 0.35); bPool.Opacity = vis; bPool.Visibility = Visibility.Visible;
+            double lw = bW * s * 0.38 * (1 + 0.8 * flash), lh = bH * s * 0.3 * (1 + 0.8 * flash);
+            foreach (var g in new[] { bLampL, bLampR }) { g.Width = lw; g.Height = lh; g.Opacity = vis; g.Visibility = Visibility.Visible; }
+            Canvas.SetLeft(bLampL, x + bW * s * 0.25 - lw / 2); Canvas.SetTop(bLampL, yb - bH * s * 0.68 - lh / 2);
+            Canvas.SetLeft(bLampR, x + bW * s * 0.75 - lw / 2); Canvas.SetTop(bLampR, yb - bH * s * 0.68 - lh / 2);
+            int zi = (int)(2000 - zb * 100); Panel.SetZIndex(bPool, zi - 1); Panel.SetZIndex(carB, zi); Panel.SetZIndex(bLampL, zi + 1); Panel.SetZIndex(bLampR, zi + 1);
+        } else carB.Visibility = bPool.Visibility = bLampL.Visibility = bLampR.Visibility = Visibility.Hidden;
+        // ---- the dude on the left kerb: waves while one car leaves and the other comes in
+        double zd = DUDE_Z - travel;
+        if (zd > 0.5 && zd < 30) {
+            double s = 1 / zd, x = W / 2 - 375 * s - dudeW * s / 2, yb = Y(zd);
+            dudeScale.ScaleX = dudeScale.ScaleY = s;
+            Canvas.SetLeft(dude, x); Canvas.SetTop(dude, yb - dudeH * s);
+            int fr = (c >= 10 && c < 17.5) ? 1 + (int)Math.Floor(c / 0.22) % 2 : 0;
+            for (int i = 0; i < 3; i++) dudeFrames[i].Visibility = i == fr ? Visibility.Visible : Visibility.Hidden;
+            dude.Opacity = Clamp((30 - zd) / 4); dude.Visibility = Visibility.Visible; Panel.SetZIndex(dude, (int)(2000 - zd * 100));
+            if (c >= 11 && c < 15.5) {
+                bubble.Visibility = Visibility.Visible; bubble.Opacity = Math.Min(1, Math.Min(c - 11, 15.5 - c) * 5);
+                Canvas.SetLeft(bubble, x + dudeW * s * 0.55); Canvas.SetTop(bubble, yb - dudeH * s - 26); Panel.SetZIndex(bubble, 2100);
+            } else bubble.Visibility = Visibility.Hidden;
+        } else { dude.Visibility = Visibility.Hidden; bubble.Visibility = Visibility.Hidden; }
+        // ---- the logo: edge colours cycle, a shine every 6 s; letters dance to the song (or ripple without one)
         if (edge != null) {
-            double p = (t * 1.6) % cycle.Length; int a = (int)p;
+            double p = Wrap(c, cycle.Length); int a = (int)p;   // 5 s round the colours: divides the 30 s loop
             edge.Color = Lerp(cycle[a], cycle[(a + 1) % cycle.Length], p - a);
-            shine.X = -1.2 + ((t % 4.5) / 1.1) * 2.4;
+            shine.X = (-1.2 + (Wrap(c, 6) / 1.4) * 2.4) * logoW;
+            Dance(t, c);
         }
+    }
+    void Dance(double t, double c) {
+        int n = letterMove.Count;
+        double song = -1;
+        if (player != null && noteT.Length > 0) {
+            double pos = player.Position.TotalSeconds;
+            if (Math.Abs(pos - lastPos) > 0.0001) lastMoved = t;
+            lastPos = pos;
+            if (t - lastMoved < 0.5) song = pos;     // playing (muted = paused = it stops moving)
+        }
+        if (song < 0) {
+            for (int i = 0; i < n; i++) letterMove[i].Y = -2.5 * (1 + Math.Sin(2 * Math.PI * (c / 2 - i / (double)n)));
+            logoJump.Y = 0;
+            return;
+        }
+        ApplySong(song);
+    }
+    public void DanceAt(double song) { if (letterMove.Count > 0) ApplySong(song); }
+    void ApplySong(double song) {
+        int n = letterMove.Count;
+        var amp = new double[n];
+        int j = Array.BinarySearch(noteT, song); if (j < 0) j = ~j;
+        for (int k = j - 1; k >= 0 && song - noteT[k] < 0.45; k--) {
+            int l = Math.Min(n - 1, Math.Max(0, noteL[k]));
+            amp[l] = Math.Max(amp[l], Bounce(song - noteT[k]));
+        }
+        for (int i = 0; i < n; i++) letterMove[i].Y = -11 * amp[i];
+        double jump = 0;
+        int q = Array.BinarySearch(kickT, song); if (q < 0) q = ~q;
+        if (q > 0) jump = Bounce(song - kickT[q - 1]);
+        logoJump.Y = -8 * jump;
     }
 }
 '@
@@ -390,16 +624,7 @@ $xaml = @'
       </Grid.RowDefinitions>
       <!-- the attract screen -->
       <Canvas x:Name="Scene" Grid.Row="0" ClipToBounds="True">
-        <Canvas.Background>
-          <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#0B0420" Offset="0"/>
-            <GradientStop Color="#2A0C52" Offset="0.3"/>
-            <GradientStop Color="#7A1A7E" Offset="0.48"/>
-            <GradientStop Color="#E0457A" Offset="0.56"/>
-            <GradientStop Color="#FF8A5B" Offset="0.6"/>
-            <GradientStop Color="#150928" Offset="0.61"/>
-          </LinearGradientBrush>
-        </Canvas.Background>
+        <Canvas.Background><SolidColorBrush Color="#04030C"/></Canvas.Background>
       </Canvas>
       <Canvas x:Name="Logo" Grid.Row="0"/>
       <TextBlock x:Name="Presents" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0" FontSize="13" FontStyle="Italic" Foreground="#FFC2F1" Text="madvillainwill presents"/>
@@ -502,12 +727,34 @@ foreach ($n in 'Stage', 'Scene', 'Logo', 'Presents', 'Sub', 'Select') { $ui[$n] 
 $icon = Join-Path $Root 'tools\launcher\vibecheck.ico'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
-$VmlName = 'arcade'
+$VmlName = 'retro'
 . (Join-Path $PSScriptRoot 'VML.Core.ps1')
 . (Join-Path $PSScriptRoot 'VML.Panel.ps1')
 
 # ---- the attract screen ----
-$fx = New-Object ArcadeFx $ui.Scene, 880, 300, 183
+# the two cars: the pictures from tools\make_retro_cars.py when they're there (local only), else our pixel ones
+function Read-Pic([string]$Name) {
+    $f = Join-Path (Join-Path $PSScriptRoot 'retro_cars') $Name
+    if (-not (Test-Path -LiteralPath $f)) { return $null }
+    try { $bi = New-Object Windows.Media.Imaging.BitmapImage; $bi.BeginInit(); $bi.UriSource = New-Object Uri $f; $bi.CacheOption = 'OnLoad'; $bi.EndInit(); $bi.Freeze(); $bi } catch { $null }
+}
+# the song's cues (scripts\music_retro.json, tools\make_music_cues.py): the logo dances to them once the music plays
+function Read-MusicCues {
+    $cf = Join-Path $PSScriptRoot 'music_retro.json'
+    if (-not $S.MusicCues -and (Test-Path -LiteralPath $cf)) { try { $S.MusicCues = Get-Content -LiteralPath $cf -Raw | ConvertFrom-Json } catch { } }
+    $c = $S.MusicCues
+    $script:CueNotes = [double[]]@(); $script:CueLetters = [int[]]@(); $script:CueKicks = [double[]]@()
+    if (-not $c) { return }
+    $script:CueNotes = [double[]]@($c.notes | ForEach-Object { $_[0] })
+    $script:CueLetters = [int[]]@($c.notes | ForEach-Object { $_[1] })
+    $script:CueKicks = [double[]]@($c.kicks)
+}
+function On-MusicStarted {
+    if ($S.TunePath -notlike '*music_retro.mp3') { return }   # the cues belong to this look's own song
+    Read-MusicCues
+    $fx.SetMusic($S.Player, $script:CueNotes, $script:CueLetters, $script:CueKicks)
+}
+$fx = New-Object CityCruise $ui.Scene, 880, 300, 190, (Read-Pic 'supra_rear.png'), (Read-Pic 'rx7_front.png')
 $fx.BuildLogo($ui.Logo, 'ViBECHECK', 'Arial Black', 82, 440, 22)
 # SELECT YOUR MODS blinks like an insert-coin line
 $selBlink = New-Object Windows.Threading.DispatcherTimer
@@ -515,13 +762,13 @@ $selBlink.Interval = [TimeSpan]::FromMilliseconds(600)
 $selBlink.Add_Tick({ $ui.Select.Opacity = if ($ui.Select.Opacity -gt 0.5) { 0.15 } else { 1 } })
 function On-LookData {
     $ui.Sub.Text = (Get-LoaderName) -replace '^ViBECHECK ', ''
-    $ui.Select.Text = T 'arcade_select'
+    $ui.Select.Visibility = 'Collapsed'   # the road belongs to the cars now
 }
 $win.Add_Closing({
     param($sender, $e)
     if ($S.Child) { $e.Cancel = $true; return }   # never walk away from a running install
     $fx.Stop()
-    if ($S.Player) { try { $S.Player.Stop(); $S.Player.Close() } catch { } }
+    # the music fades out after the window is gone (Wait-MusicFade)
 })
 
 $ui.Keys.Text = ''
@@ -532,16 +779,37 @@ if ($SelfTestPng) {
     if ($Tab) { Show-Tab $S.TabList[[int]$Tab].Key }
     if ($Pnl.Rows.Count -gt 1) { Select-PanelRow 1 }
     Add-Log 'Self-test render.'
-    if ($BusyTest) { $S.Muted = $false; Set-Busy $true 'LOADING...' }
+    if ($BusyTest) { $S.Muted = $false; Set-Busy $true 'Checking your mods...'; On-Progress 0.45 }   # the loading bar part way
     if ($ConfirmTest) { Show-Confirm (T 'gui_confirm_title') ("+  " + (T 'plan_install') + "  Minimap`n~  " + (T 'plan_switch') + "  VCCC-DarkMode  ->  VCCC-DarkMode-Silver`n-  " + (T 'plan_remove') + "  VCCC-SkillHUD") '#FF2BD6' { } }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze -Close }
-    $fx.Frame(2.4, 0.5)
+    $fx.Frame($(if ($SceneAt) { [double]$SceneAt } else { 3.0 }), 0)
+    if ($SongAt) { Read-MusicCues; $fx.SetMusic($null, $script:CueNotes, $script:CueLetters, $script:CueKicks); $fx.DanceAt([double]$SongAt) }
     [void](Use-Headless 880 880)
     Save-Png $ui.Stage 880 880 $SelfTestPng
     "rendered $SelfTestPng"
     return
 }
+if ($GifOut) {
+    # the whole 30 s loop, 20 frames a second; the scene is a pure function of time, so the last frame runs into the first
+    $d = Get-ListNow
+    if ($d) { Use-Data $d }
+    [void](Use-Headless 880 880)
+    $dir = Join-Path $env:TEMP ('vibecheck_gif_' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    $fps = 20
+    for ($i = 0; $i -lt [CityCruise]::Loop * $fps; $i++) {
+        $fx.Frame($i / $fps, 1 / $fps)
+        Save-Png $ui.Stage 880 880 (Join-Path $dir ('f{0:D4}.png' -f $i))
+    }
+    $vf = 'crop=880:300:0:0,split[a][b];[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=4'
+    & ffmpeg -v error -y -framerate $fps -i (Join-Path $dir 'f%04d.png') -vf $vf -loop 0 $GifOut
+    $ok = $LASTEXITCODE -eq 0
+    Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
+    if ($ok) { "rendered $GifOut" } else { 'GIF FAILED (is ffmpeg on the PATH?)' }
+    return
+}
 if ($TestKeys) { Start-TestKeys 880 880; return }
 Start-GameWatch
-$win.Add_ContentRendered({ $fx.Start(); $selBlink.Start(); Initialize-Music (Join-Path $PSScriptRoot 'retro_glitch.wav') 'glitch'; Load-Data })
+$win.Add_ContentRendered({ $fx.Start(); Initialize-Music (Join-Path $PSScriptRoot 'retro_glitch.wav') 'glitch'; Load-Data })
 [void]$win.ShowDialog()
+Wait-MusicFade

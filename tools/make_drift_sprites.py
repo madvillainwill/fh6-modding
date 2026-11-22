@@ -1,10 +1,10 @@
-"""Draws the retro installer's pixel cars: a side-on R34-style coupe (our own drawing, no badges), facing left,
+"""Draws the Drift installer's pixel cars: a side-on R34-style coupe (our own drawing, no badges), facing left,
 plus two frames of a spinning five-spoke wheel. The shapes are polygons and circles in pixel units; each pixel
 takes the colour letter of whatever covers its centre, then every body pixel touching the outside becomes outline.
 
-Prints the grids (car, wheels, banner plane, beach buggy) as C# string arrays for Install-Retro.ps1's RetroDrift class
+Prints the grids (car, wheels, banner plane, beach buggy) as C# string arrays for Install-Drift.ps1's RetroDrift class
 (paste over the old ones):
-    python -I tools/make_retro_sprites.py
+    python -I tools/make_drift_sprites.py
 
 Letters: K outline, B body, L body highlight, D body shade, G glass, H glass glint, Y headlight, R tail light,
 S skirt/lip, T tyre, W rim, w spoke, h hub, '.' see-through. The paint (blue / gunmetal) is picked in C#.

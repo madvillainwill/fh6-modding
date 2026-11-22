@@ -1,7 +1,7 @@
-"""The retro launcher's icon: a 32x32 pixel picture in an old console's style, a sunset with a striped sun, the
+"""The Drift launcher's icon: a 32x32 pixel picture in an old console's style, a sunset with a striped sun, the
 road, and a little blue coupe drifting with tyre smoke behind it. Blown up pixel-for-pixel to every icon size.
 
-    python -I tools/make_retro_icon.py      -> tools/launcher/vibecheck_retro.ico (+ a 256 px preview png, local)
+    python -I tools/make_drift_icon.py      -> tools/launcher/vibecheck_drift.ico (+ a 256 px preview png, local)
 
 No image libraries needed: the PNGs and the ICO are written by hand.
 """
@@ -13,8 +13,8 @@ import zlib
 
 N = 32
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT_ICO = os.path.join(HERE, 'launcher', 'vibecheck_retro.ico')
-OUT_PNG = os.path.join(HERE, 'launcher', 'vibecheck_retro_256.png')
+OUT_ICO = os.path.join(HERE, 'launcher', 'vibecheck_drift.ico')
+OUT_PNG = os.path.join(HERE, 'launcher', 'vibecheck_drift_256.png')
 
 
 def hexc(h):

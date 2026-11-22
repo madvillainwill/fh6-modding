@@ -5,7 +5,7 @@ a fast 12.5% pulse arpeggio, a 4-bit stepped triangle bass and noise drums. 150 
 (38.4 s), and the tails wrap round so the end runs straight back into the start.
 
 The melody comes out of a seeded random walk over the chords, so the same seed always gives the same tune.
-Output is 44.1 kHz 16-bit mono, gitignored; Install-Retro.ps1 builds it on first launch if it's missing.
+Output is 44.1 kHz 16-bit mono, gitignored; the installer windows build it on first launch if it's missing (unless you've dropped in your own mp3).
 
     python -I tools/make_retro_tune.py [--seed 1337] [--out scripts/retro_tune.wav]
 """

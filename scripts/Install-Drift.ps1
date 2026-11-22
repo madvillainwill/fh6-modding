@@ -14,7 +14,7 @@
   Pure ASCII on purpose (Windows PowerShell 5.1 reads BOM-less scripts as ANSI); words come from
   Mod-Menu.ps1's text table, translated through scripts\lang.
 .EXAMPLE
-  powershell -NoProfile -ExecutionPolicy Bypass -STA -File scripts\Install-Retro.ps1
+  powershell -NoProfile -ExecutionPolicy Bypass -STA -File scripts\Install-Drift.ps1
 #>
 [CmdletBinding()]
 param(
@@ -239,7 +239,7 @@ public class RetroFx {
 
 # The header scene: an 8-bit tandem drift at sunset. Everything sits on a 3-pixel grid like an old console:
 # banded sky, a striped sun, mountains and palms sliding past at their own speeds, a guardrail and a road rushing
-# by, and two R34-style coupes (our own pixel drawing from tools\make_retro_sprites.py, a ViBECHECK box sticker
+# by, and two R34-style coupes (our own pixel drawing from tools\make_drift_sprites.py, a ViBECHECK box sticker
 # on the doors) sliding sideways in tandem, wheels spinning, bodies rolling, tyre smoke pouring off the rears.
 if (-not ('RetroDrift' -as [type])) {
     $refs = @([Windows.Window].Assembly.Location, [Windows.Media.Brush].Assembly.Location, [Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location)
@@ -384,7 +384,7 @@ public class RetroDrift {
     }
 
     public RetroDrift(Canvas scene, double w, double h, double horizon) : this(scene, w, h, horizon, null) { }
-    // photos = blue side, rear, front, then silver side, rear, front (tools\make_retro_cars.py); null = our drawn cars
+    // photos = blue side, rear, front, then silver side, rear, front (tools\make_drift_cars.py); null = our drawn cars
     public RetroDrift(Canvas scene, double w, double h, double horizon, BitmapSource[] photos) {
         this.scene = scene; W = w; H = h; this.horizon = horizon;
         groundTop = horizon; roadTop = Snap(h - 46);
@@ -944,20 +944,20 @@ $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height 
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
 foreach ($n in 'Stage', 'Stars', 'Scene', 'Bars', 'Logo', 'Scroller', 'Rows', 'Log', 'BusyShade', 'BusyText', 'BusyHint', 'Info', 'Status', 'Bar', 'Keys', 'ScrollCanvas', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmNo', 'ConfirmYes', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt', 'PreviewBox', 'PreviewImg', 'BusyMusic') { $ui[$n] = $win.FindName($n) }
-$icon = Join-Path $Root 'tools\launcher\vibecheck_retro.ico'   # the pixel sunset drift icon (tools\make_retro_icon.py)
+$icon = Join-Path $Root 'tools\launcher\vibecheck_drift.ico'   # the pixel sunset drift icon (tools\make_drift_icon.py)
 if (-not (Test-Path -LiteralPath $icon)) { $icon = Join-Path $Root 'tools\launcher\vibecheck.ico' }
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
 # the engine all the extra looks share: Mod-Menu runs, data rules, settings, music, previews, tests
-$VmlName = 'retro'
+$VmlName = 'drift'
 . (Join-Path $PSScriptRoot 'VML.Core.ps1')
 $S.Rows = @(); $S.Cur = -1; $S.CurKey = $null
 
 # ---- the demo bits ----
 $fx = New-Object RetroFx $ui.Stars, $ui.Bars, $ui.ScrollCanvas, 960, 680, 66, 32
-# the drift cars: the R34 pictures from tools\make_retro_cars.py when they're there (local only), else our drawn ones
+# the drift cars: the R34 pictures from tools\make_drift_cars.py when they're there (local only), else our drawn ones
 $carPics = $null
-$carDir = Join-Path $PSScriptRoot 'retro_cars'
+$carDir = Join-Path $PSScriptRoot 'drift_cars'
 $carNames = 'blue_side', 'blue_rear', 'blue_front', 'silver_side', 'silver_rear', 'silver_front'
 if (@($carNames | Where-Object { -not (Test-Path -LiteralPath (Join-Path $carDir "$_.png")) }).Count -eq 0) {
     try {
@@ -1003,13 +1003,19 @@ $blink = New-Object Windows.Threading.DispatcherTimer
 $blink.Interval = [TimeSpan]::FromMilliseconds(420)
 $blink.Add_Tick({
     $script:cursorOn = -not $script:cursorOn
-    if ($S.Busy) { $ui.BusyText.Text = $S.BusyWhat + $(if ($script:cursorOn) { ' ' + [char]0x2588 } else { '  ' }) }
+    if ($S.Busy) { Show-BusyText }
 })
-function On-Progress([double]$Frac) { if ($S.Busy) { $S.BusyWhat = $S.BusyBase + ' ' + [int][Math]::Round($Frac * 100) + '%' } }
+# the loading bar: once Mod-Menu reports progress the letters fill violet to teal (the blinking block rides along)
+function On-Progress([double]$Frac) { if ($S.Busy) { $S.BusyFrac = $Frac; Show-BusyText } }
+function Show-BusyText {
+    $cur = if ($script:cursorOn) { ' ' + [char]0x2588 } else { '  ' }
+    if ($S.BusyFrac -lt 0) { $ui.BusyText.Text = $S.BusyBase + $cur } else { Set-FillText $ui.BusyText ($S.BusyBase + $cur) $S.BusyFrac }
+}
 function Set-Busy([bool]$On, [string]$What) {
     $S.Busy = $On
     $S.BusyWhat = $What
     $S.BusyBase = $What
+    $S.BusyFrac = -1
     $ui.BusyShade.Visibility = if ($On) { 'Visible' } else { 'Collapsed' }
     $ui.BusyText.Text = $What
     $ui.BusyHint.Text = if ($What -and $What -eq (T 'gui_working')) { T 'gui_patience' } else { '' }
@@ -1371,7 +1377,7 @@ $win.Add_Closing({
     param($sender, $e)
     if ($S.Child) { $e.Cancel = $true; return }   # never walk away from a running install
     $fx.Stop(); $road.Stop()
-    if ($S.Player) { try { $S.Player.Stop(); $S.Player.Close() } catch { } }
+    # the music fades out after the window is gone (Wait-MusicFade)
 })
 
 # ---- the tests' hooks (-TestKeys): mouse stand-ins and what to print ----
@@ -1398,7 +1404,7 @@ if ($SelfTestPng) {
     Use-Data $d
     Move-Cursor 1 9
     Add-Log 'Self-test render.'
-    if ($BusyTest) { $S.Muted = $false; Set-Busy $true 'LOADING...' }
+    if ($BusyTest) { $S.Muted = $false; Set-Busy $true 'Checking your mods...'; On-Progress 0.45 }   # the loading bar part way
     $fx.SetScrollPos(40)
     if ($ConfirmTest) { Show-Confirm (T 'gui_confirm_title') ("+  " + (T 'plan_install') + "  Minimap`n~  " + (T 'plan_switch') + "  VCCC-DarkMode  ->  VCCC-DarkMode-Silver`n-  " + (T 'plan_remove') + "  VCCC-SkillHUD") '#FF2BD6' { } }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze -Close }
@@ -1439,3 +1445,4 @@ if ($TestKeys) { Start-TestKeys 960 680; return }
 Start-GameWatch
 $win.Add_ContentRendered({ $fx.Start(); $road.Start(); Initialize-Music (Join-Path $PSScriptRoot 'retro_glitch.wav') 'glitch'; Load-Data })
 [void]$win.ShowDialog()
+Wait-MusicFade

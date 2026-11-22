@@ -1,5 +1,5 @@
 <#
-  The shared engine behind the extra installer looks (Install-Retro.ps1, Install-Arcade.ps1, Install-Logo.ps1).
+  The shared engine behind the extra installer looks (Install-Drift.ps1, Install-Retro.ps1, Install-Throwback.ps1).
   Dot-source it after the window is built: it expects $Root, $Menu, $Pass, $VmlName, $win and the window's
   -SelfTestPng / -TestKeys params to exist. Everything that touches the game goes through Mod-Menu.ps1's
   non-interactive modes, exactly like the normal window (Install-Gui.ps1).
@@ -117,15 +117,63 @@ function Save-Prefs {
         [IO.File]::WriteAllText($PrefsFile, (@{ muted = $S.Muted } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
     } catch { }
 }
+# every song fades in over 5 s at the start (and again after each loop and after un-muting) and out over the last
+# 5 s before it loops; closing the window fades it out quickly (Wait-MusicFade). The songs are all matched to about
+# -16 LUFS, so 0.11 is the same steady, quiet level in every look. A look's own song can come with cues
+# (scripts\music_<look>.json from tools\make_music_cues.py): "start" = where it begins and loops back to (Retro's
+# fades in right before the vocals), plus beat cues the window can dance to (On-MusicStarted hands it the player).
+$MusicVolume = 0.11
+$MusicFade = 5.0
+$S.FadeInAt = [DateTime]::Now
+$S.MusicStart = 0.0
+$S.MusicCues = $null
+$fadeTimer = New-Object Windows.Threading.DispatcherTimer
+$fadeTimer.Interval = [TimeSpan]::FromMilliseconds(50)
+$fadeTimer.Add_Tick({ if ($S.Player) { $S.Player.Volume = $MusicVolume * (Get-MusicGain) } })
+function Get-MusicGain {
+    $p = $S.Player
+    $pos = $p.Position.TotalSeconds
+    $g = [Math]::Min(1.0, [Math]::Min($pos - $S.MusicStart, ([DateTime]::Now - $S.FadeInAt).TotalSeconds) / $MusicFade)
+    if ($p.NaturalDuration.HasTimeSpan) {
+        $dur = $p.NaturalDuration.TimeSpan.TotalSeconds
+        if ($dur -gt 2 * $MusicFade) { $g = [Math]::Min($g, ($dur - $pos) / $MusicFade) }
+    }
+    [Math]::Max(0.0, $g)
+}
+# after the window closes (call it right after ShowDialog): a quick fade, then the player is stopped for good. The
+# fade runs on a timer inside a dispatcher frame, because the player only takes volume changes and Stop() while the
+# dispatcher runs (a plain sleep loop left the music going until the process ended)
+function Wait-MusicFade {
+    $p = $S.Player
+    if (-not $p) { return }
+    $fadeTimer.Stop()
+    $S.CloseFrom = $p.Volume
+    $S.CloseAt = [DateTime]::Now
+    $S.CloseFrame = New-Object Windows.Threading.DispatcherFrame
+    $ct = New-Object Windows.Threading.DispatcherTimer
+    $ct.Interval = [TimeSpan]::FromMilliseconds(30)
+    $ct.Add_Tick({
+        $f = ([DateTime]::Now - $S.CloseAt).TotalSeconds / 0.8
+        if ($S.Muted -or $f -ge 1) { $S.Player.Volume = 0; $S.Player.Stop(); $S.Player.Close(); $this.Stop(); $S.CloseFrame.Continue = $false }
+        else { $S.Player.Volume = $S.CloseFrom * (1 - $f) }
+    })
+    $ct.Start()
+    [Windows.Threading.Dispatcher]::PushFrame($S.CloseFrame)
+    $S.Player = $null
+}
 function Start-Music {
     if ($S0Headless -or $S.Player -or -not $S.TunePath -or -not (Test-Path -LiteralPath $S.TunePath)) { return }
     $p = New-Object Windows.Media.MediaPlayer
-    $p.Volume = 0.11
-    $p.Add_MediaEnded({ $S.Player.Position = [TimeSpan]::Zero; $S.Player.Play() })
+    $p.Volume = 0
+    $S.FadeInAt = [DateTime]::Now
+    $fadeTimer.Start()
+    if ($S.MusicStart -gt 0) { $p.Add_MediaOpened({ $S.Player.Position = [TimeSpan]::FromSeconds($S.MusicStart) }) }
+    $p.Add_MediaEnded({ $S.Player.Position = [TimeSpan]::FromSeconds($S.MusicStart); $S.Player.Play() })
     $p.Add_MediaFailed({ param($sender, $e) Add-Log ('Music: ' + $e.ErrorException.Message) })
     $p.Open([Uri]$S.TunePath)
     $S.Player = $p
     if (-not $S.Muted) { $p.Play() }
+    if (Get-Command On-MusicStarted -ErrorAction SilentlyContinue) { On-MusicStarted }
 }
 # the big button on the checking-mods screen: one click and every installer window stays quiet
 function Get-NoMusicLabel { $t = T 'gui_music_disable'; if ($t -eq 'gui_music_disable') { 'Disable music' } else { $t } }
@@ -133,7 +181,7 @@ function Disable-Music { if (-not $S.Muted) { Switch-Music } }
 function Switch-Music {
     $S.Muted = -not $S.Muted
     Save-Prefs
-    if ($S.Player) { if ($S.Muted) { $S.Player.Pause() } else { $S.Player.Play() } }
+    if ($S.Player) { if ($S.Muted) { $S.Player.Pause() } else { $S.FadeInAt = [DateTime]::Now; $S.Player.Volume = 0; $S.Player.Play() } }
     Update-Buttons
 }
 $tuneTimer = New-Object Windows.Threading.DispatcherTimer
@@ -145,9 +193,14 @@ $tuneTimer.Add_Tick({
     $S.TuneBuild = $null
 })
 function Initialize-Music([string]$Path, [string]$Style = 'retro') {
-    # your own song wins: scripts\vml_music.mp3 (local, gitignored) plays in every installer window
-    $mine = Join-Path $PSScriptRoot 'vml_music.mp3'
-    if (Test-Path -LiteralPath $mine) { $Path = $mine }
+    # your own songs win (local, gitignored): this look's scripts\music_<look>.mp3 first, else scripts\vml_music.mp3
+    foreach ($mine in @((Join-Path $PSScriptRoot "music_$VmlName.mp3"), (Join-Path $PSScriptRoot 'vml_music.mp3'))) {
+        if (Test-Path -LiteralPath $mine) { $Path = $mine; break }
+    }
+    $cueFile = [IO.Path]::ChangeExtension($Path, '.json')
+    if ($Path -like '*.mp3' -and (Test-Path -LiteralPath $cueFile)) {
+        try { $S.MusicCues = Get-Content -LiteralPath $cueFile -Raw | ConvertFrom-Json; $S.MusicStart = [double]$S.MusicCues.start } catch { $S.MusicCues = $null }
+    }
     $S.TunePath = $Path
     if ($S0Headless) { return }
     if (Test-Path -LiteralPath $Path) { Start-Music; return }
@@ -323,6 +376,7 @@ $timer.Add_Tick({
         $done = $S.OnDone; $out = $S.Out
         $cel = $S.Celebrate; $jl = $S.JobLines; $close = $S.CloseOnSuccess
         $S.OnDone = $null; $S.Out = $null; $S.JobLines = $null
+        Reset-Fill $false
         Set-Busy $false
         if ($done) { & $done $c.Code $out }
         if ($cel) {
@@ -339,13 +393,44 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $S.Celebrate = -not $Capture -and $ModeArgs -notmatch '^-(ListJson|PlanJson|SetTheme)\b'
     $S.JobLines = if ($S.Celebrate) { New-Object System.Collections.ArrayList } else { $null }
     Set-Busy $true $BusyText
+    Reset-Fill $true
     $S.Child = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" $ModeArgs$Pass -Progress"
     $timer.Start()
 }
+# the loading bar every look shares with VML: the busy text's letters light up violet to teal, left to right, as far as
+# the job has got (Frac 0..1); the letter at the edge fades in
+function Set-FillText($Tb, [string]$Text, [double]$Frac) {
+    $Tb.Inlines.Clear()
+    $n = $Text.Length
+    $a = [Windows.Media.Color]::FromRgb(0xA6, 0x6B, 0xFF); $b = [Windows.Media.Color]::FromRgb(0x00, 0xD1, 0xC1); $d = [Windows.Media.Color]::FromRgb(0x3A, 0x3F, 0x46)
+    for ($i = 0; $i -lt $n; $i++) {
+        $f = if ($n -gt 1) { $i / ($n - 1) } else { 0 }
+        $lit = [Math]::Max(0, [Math]::Min(1, $Frac * $n - $i))
+        $c = [Windows.Media.Color]::FromRgb([byte]($a.R + ($b.R - $a.R) * $f), [byte]($a.G + ($b.G - $a.G) * $f), [byte]($a.B + ($b.B - $a.B) * $f))
+        $run = New-Object Windows.Documents.Run ([string]$Text[$i])
+        $run.Foreground = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromRgb([byte]($d.R + ($c.R - $d.R) * $lit), [byte]($d.G + ($c.G - $d.G) * $lit), [byte]($d.B + ($c.B - $d.B) * $lit)))
+        [void]$Tb.Inlines.Add($run)
+    }
+}
 # Mod-Menu -Progress lines ('@@progress n/total'): the window's On-Progress (if it has one) shows them; never logged
+# the bar starts dark and fills smoothly: it eases towards the last real progress tick, and while it waits for the next
+# one it creeps a little further (up to 15% past it), so a long step still looks alive; it never goes backwards
+$S.FillTarget = 0.0; $S.FillShown = 0.0; $S.FillTick = [DateTime]::Now
+$fillTimer = New-Object Windows.Threading.DispatcherTimer
+$fillTimer.Interval = [TimeSpan]::FromMilliseconds(40)
+$fillTimer.Add_Tick({
+    $since = ([DateTime]::Now - $S.FillTick).TotalSeconds
+    $goal = if ($S.FillTarget -ge 1) { 1.0 } else { [Math]::Min(0.99, $S.FillTarget + 0.15 * (1 - [Math]::Exp(-$since / 1.5))) }
+    $S.FillShown = [Math]::Max($S.FillShown, $S.FillShown + ($goal - $S.FillShown) * 0.25)
+    if ($S.Busy -and (Get-Command On-Progress -ErrorAction SilentlyContinue)) { On-Progress $S.FillShown }
+})
+function Reset-Fill([bool]$On) {
+    $S.FillTarget = 0.0; $S.FillShown = 0.0; $S.FillTick = [DateTime]::Now
+    if ($On) { $fillTimer.Start() } else { $fillTimer.Stop() }
+}
 function Read-Progress([string]$Line) {
     if ($Line -notmatch '^@@progress (\d+)/(\d+)$') { return $false }
-    if ([int]$Matches[2] -gt 0 -and (Get-Command On-Progress -ErrorAction SilentlyContinue)) { On-Progress ([int]$Matches[1] / [int]$Matches[2]) }
+    if ([int]$Matches[2] -gt 0) { $S.FillTarget = [Math]::Max($S.FillTarget, [int]$Matches[1] / [int]$Matches[2]); $S.FillTick = [DateTime]::Now }
     $true
 }
 function Test-Locked { [bool]($S.Child -or $S.Confirm -or $S.DoneClose -or -not $S.Data) }
