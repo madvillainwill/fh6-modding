@@ -8,6 +8,11 @@ v4.9zb), so they only differ where named:
   VCCC-Minimap-VanillaMap  our frame, chips, compass, HUD arrow and camera, but EVERY map file (MapProfiles/*) is the
                            game's own: vanilla icon sizes, roads, colours. If players still blink in this one, our map
                            files aren't the cause.
+  VCCC-Minimap-FixSize     the fix if VanillaMap shows them: other players drawn at the vanilla dot size (22) instead of
+                           our shared third-size (7.4); map picture back at every zoom.
+  VCCC-Minimap-FixCamera   the fix if VanillaMap doesn't: zoom cap back to vanilla 2400 (ours 213; the cap may cut what
+                           the map draws); map picture back at every zoom.
+  Chevrons also gets the map picture back.
 
 Pick either in VML (they're versions of the Minimap row). Per-PC picks (angle, road width) are applied by VML on install.
 
@@ -28,7 +33,7 @@ import game_path  # noqa: E402
 
 BASE = os.path.join(ROOT, 'mods', 'VCCC-Minimap')
 VEH = 'MapProfiles/MapIncludes/MapIncludeHudVehicles.xml'
-SIZE = '14'          # chevron size (vanilla dot is 22 at vanilla zoom; ours 7.4)
+SIZE = '22'          # chevron size = the vanilla dot size (our shared file shrinks HUD icons to a third)
 DOT_OLD = '''            <TransformScale order="100" resource_key="remote_player_plain_dynamic_size"/>
             <TransformViewOrientation />
             <TransformIconPosition order="10000"/>
@@ -55,6 +60,27 @@ TINT = '''
             <Value resource_key="vccc_chev_violet"><Filter tag="car_state" value="convoy" /></Value>
             <Value resource_key="vccc_chev_violet"><Filter tag="car_state" value="convoy_race_opponent" /></Value>
         </Resource>'''
+
+
+TILES = re.compile(r'<Resource key="vccc_tiles_visible_range" min_distance="0" min_fade_distance="0" max_distance="280" '
+                   r'max_fade_distance="220" /> <!-- v4\.9z:[^>]*-->')
+TILES_ON = '<Resource key="vccc_tiles_visible_range" min_distance="0" min_fade_distance="0" max_distance="0" max_fade_distance="0" /> <!-- map picture at every zoom -->'
+PROFILE = 'MapProfiles/MapProfileBrioHud.xml'
+HUD = 'Controls/HUDAnnaControl.xaml'
+
+
+def edit(zf, name, fn):
+    raw = zf.read(name)
+    bom = raw.startswith(b'\xef\xbb\xbf')
+    t = fn(raw.decode('utf-8-sig'))
+    return (b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8')
+
+
+def picture_on(t):
+    t, n = TILES.subn(TILES_ON, t)
+    if n != 1:
+        raise SystemExit(f'v4.9z picture range found {n} times')
+    return t
 
 
 def repack(src, dst, entries):
@@ -103,7 +129,9 @@ def chevrons():
     t = t[:j] + TINT + t[j:]
     if crlf:
         t = t.replace('\n', '\r\n')
-    repack(z, z, {VEH: (b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8')})
+    with zipfile.ZipFile(z) as f:
+        prof = edit(f, PROFILE, picture_on)
+    repack(z, z, {VEH: (b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8'), PROFILE: prof})
     print('built mods/VCCC-Minimap-Chevrons')
 
 
@@ -131,6 +159,41 @@ def vanilla_map():
     print(f'built mods/VCCC-Minimap-VanillaMap ({len(entries)} map files from the game)')
 
 
+def fix_size():
+    z = fresh('VCCC-Minimap-FixSize', {'order': 20, 'variantOf': 'VCCC-Minimap', 'title': 'Minimap - Fix size',
+                                       'summary': 'Test fix: other players at the vanilla dot size, map picture back at every zoom.'})
+
+    def size(t):
+        n = t.count('resource_key="all_sunrise_dynamic_size_2x2"')
+        if n != 3:
+            raise SystemExit(f'2x2 size refs: {n}, want 3')
+        t = t.replace('resource_key="all_sunrise_dynamic_size_2x2"', 'resource_key="vccc_vanilla_size_2x2"')
+        i = t.index('<ResourceGroup')
+        j = t.index('>', i) + 1
+        return t[:j] + '\n        <Resource key="vccc_vanilla_size_2x2" value="22" /> <!-- vanilla HUD 2x2 size; our shared file has 7.425 -->' + t[j:]
+    with zipfile.ZipFile(z) as f:
+        entries = {VEH: edit(f, VEH, size), PROFILE: edit(f, PROFILE, picture_on)}
+    repack(z, z, entries)
+    print('built mods/VCCC-Minimap-FixSize')
+
+
+def fix_camera():
+    z = fresh('VCCC-Minimap-FixCamera', {'order': 20, 'variantOf': 'VCCC-Minimap', 'title': 'Minimap - Fix camera',
+                                         'summary': 'Test fix: zoom cap back to vanilla 2400, map picture back at every zoom.'})
+
+    def cap(t):
+        a = '<System:Double x:Key="A_Double_MiniMap_MaxiumProjectionSize">213</System:Double>'
+        if t.count(a) != 1:
+            raise SystemExit('zoom cap 213 not found once')
+        return t.replace(a, a.replace('>213<', '>2400<'))
+    with zipfile.ZipFile(z) as f:
+        entries = {HUD: edit(f, HUD, cap), PROFILE: edit(f, PROFILE, picture_on)}
+    repack(z, z, entries)
+    print('built mods/VCCC-Minimap-FixCamera')
+
+
 if __name__ == '__main__':
     chevrons()
     vanilla_map()
+    fix_size()
+    fix_camera()
