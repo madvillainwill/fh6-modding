@@ -254,11 +254,11 @@ public class RetroDrift {
     double last = -1;
     Stopwatch sw = Stopwatch.StartNew();
     double roadTop, groundTop;
-    // the banner plane: crosses the sky band behind the mountains every 15-25 s, alternating direction and height
+    // the banner plane: drifts across the sky behind the mountains every 15-25 s, always left to right (against the cars)
     const string BannerText = "vibecheckcarclub.net";
     Canvas planeLayer, planeSprite, planeProp, banner; Line rope;
     Rectangle[] cloth; TextBlock[] letters; double[] letterX;
-    double planeNext = 4, planeDir = 1, planeY = 110, bannerW, planeSpeed = 170;
+    double planeNext = 4, planeDir = 1, planeY = 96, bannerW, planeSpeed = 95;   // slow and always left to right: a far layer drifting with the scenery
     Random planeRnd = new Random(77);
     // the beach and its buggy: every 6-18 s a baja buggy blasts along the sand behind the rail, either way
     Canvas buggy, sandSpecks; double buggyNext = 3, buggyStart = -1, buggyDir = 1, sandY;
@@ -538,7 +538,7 @@ public class RetroDrift {
         if (run > W + span + 20) {
             // done: next one in 15-25 s, the other way, at the other height
             planeStart = -1; planeNext = t + 15 + planeRnd.NextDouble() * 10;
-            planeDir = -planeDir; planeY = (planeY > 111) ? 110 : 116;   // under the logo's text, behind the palms and peaks
+            planeY = (planeY > 97) ? 96 : 102;   // just under the logo, above the palm tops
             planeLayer.Visibility = Visibility.Hidden; return;
         }
         planeLayer.Visibility = Visibility.Visible;
@@ -919,16 +919,13 @@ function Draw-Logo([string]$Version, [string]$Build) {
     if ($S.LogoFor -eq "$Version/$Build") { return }   # a reload doesn't redraw (or restart) the logo
     $S.LogoFor = "$Version/$Build"
     $fx.ClearLogo($ui.Logo)
-    # reads top to bottom: madvillainwill presents / ViBECHECK / MOD LOADER (VML) v4.9 (build 393)
+    # madvillainwill presents / ViBECHECK (the full name and version are in the title bar and the scroller)
     $top = 'madvillainwill presents'
     $w0 = [RetroFx]::PixelWidth($top, 3)
     [void]$fx.DrawPixelText($ui.Logo, $top, 3, [Math]::Round((960 - $w0) / 2), 3, $false, (Brush '#FFC2F1'), (Brush '#1A0830'))
     $px = 8; $word = 'ViBECHECK'
     $w = [RetroFx]::PixelWidth($word, $px)
     [void]$fx.DrawPixelText($ui.Logo, $word, $px, [Math]::Round((960 - $w) / 2), 28, $true, $null, (Brush '#1A0830'))
-    $sub = (Get-LoaderName) -replace '^ViBECHECK ', ''
-    $w2 = [RetroFx]::PixelWidth($sub, 2)
-    [void]$fx.DrawPixelText($ui.Logo, $sub, 2, [Math]::Round((960 - $w2) / 2), 94, $false, (Brush '#FCFCFC'), (Brush '#1A0830'))
 }
 function Set-Scroller {
     $t = '          ' + (T 'retro_scroll' $Creators (Get-LoaderName)) + '          '
