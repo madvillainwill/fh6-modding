@@ -88,8 +88,8 @@ def _gate_style():
 
 RESOURCES = (
     f'        <DropShadowEffect x:Key="VCCC_Effect_TeleEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- {MARK} resources -->\n'
-    # the wheel turns twice as far as the game's own pointer (Scale 91): a 540-degree wheel reads like 1080
-    f'        <local:LinearTransformConverter x:Key="VCCC_Converter_TeleWheel" Scale="182"/>\n'
+    # the wheel turns 4x the game's own pointer (Scale 91): at 2x it still matched a 540-degree wheel, 4x reads like 1080
+    f'        <local:LinearTransformConverter x:Key="VCCC_Converter_TeleWheel" Scale="364"/>\n'
     f'        <{P_} x:Key="VCCC_Preset_TeleGlass" CornerRadius="0" GradientAngle="-90" GradientColorA="#B3000000" GradientColorB="#66000000"/>\n'
     f'        <{P_} x:Key="VCCC_Preset_TeleSquare" CornerRadius="0"/>\n'
     f'        <{P_} x:Key="VCCC_Preset_TeleRule" CornerRadius="0" GradientAngle="0" GradientColorA="#80FFFFFF" GradientColorB="#00FFFFFF"/>\n'

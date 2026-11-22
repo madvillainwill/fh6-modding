@@ -16,7 +16,7 @@
       IsPC="{Binding IsPC, Source={StaticResource PART_UISceneContext}}">
     <Page.Resources>
         <DropShadowEffect x:Key="VCCC_Effect_TeleEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- vibeLiNK telemetry resources -->
-        <local:LinearTransformConverter x:Key="VCCC_Converter_TeleWheel" Scale="182"/>
+        <local:LinearTransformConverter x:Key="VCCC_Converter_TeleWheel" Scale="364"/>
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_TeleGlass" CornerRadius="0" GradientAngle="-90" GradientColorA="#B3000000" GradientColorB="#66000000"/>
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_TeleSquare" CornerRadius="0"/>
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_TeleRule" CornerRadius="0" GradientAngle="0" GradientColorA="#80FFFFFF" GradientColorB="#00FFFFFF"/>
