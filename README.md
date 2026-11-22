@@ -59,6 +59,8 @@ Forza Horizon 6 on PC (Xbox app / Game Pass). Every file in a release gets check
 3. Double-click `Install-Mods.cmd` (or `VML.exe` if you built the launcher). If Windows says it protected your PC: **More info → Run anyway**.
 4. Open a section, set what you want (a dropdown where a mod comes in versions, a switch where it doesn't), then **Apply**. It shows the plan and asks once. The game has to be closed.
 
+Feeling old school? `Install-Retro.cmd` (or `VML-Retro.exe`) opens the same installer as a 90s trainer: starfield, raster bars, a sine scroller and a chiptune (M mutes it). Arrow keys and Enter, or the mouse. Same mods, same safety checks.
+
 It finds the game by itself and shows the folder at the top. If it picks the wrong one, put your path in `GamePath` in `fh6.config.psd1`.
 
 The menu talks in your PC's display language: English, 简体中文, Español, Português, Français, Deutsch, Русский, 日本語, 한국어, Italiano, Türkçe or Polski, and the loading-screen tips follow along. Want a different one? Set `Language` in `fh6.config.psd1` (`'de'`, `'ja'`...).
@@ -176,6 +178,7 @@ The creators whose mods some of this grew out of are listed at the top, with lin
 
 ## What's in here
 - `Install-Mods.cmd` → `scripts\Install-Gui.ps1`: the installer window; `scripts\Mod-Menu.ps1` does the work underneath and is the text menu
+- `Install-Retro.cmd` → `scripts\Install-Retro.ps1`: the same installer dressed as an old-school trainer; its tune comes from `tools\make_retro_tune.py`
 - `scripts\`: deploy, restore, snapshot, compare, check
 - `tools\`: generators for every mod, the zip repacker, video and music pipelines, the checkers (resources, duplicate keys, zip layout, comment-only diffs), crash capture
 - `tools\validate.py`: checks every changed mod and installer file against the game's own before it goes anywhere (`--all` for the lot); runs before every commit

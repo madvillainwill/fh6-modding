@@ -277,6 +277,10 @@ $xaml = @'
             <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Hidden" Focusable="False" Margin="6,6,6,6">
               <StackPanel x:Name="Rows"/>
             </ScrollViewer>
+            <Border x:Name="PreviewBox" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,10" Visibility="Collapsed"
+                    Background="#000004" BorderBrush="#A66BFF" BorderThickness="1" Padding="3" IsHitTestVisible="False">
+              <Image x:Name="PreviewImg" Width="320" Stretch="Uniform"/>
+            </Border>
             <TextBox x:Name="Log" Visibility="Collapsed" Background="#F2000004" Foreground="#E9EBEE" BorderThickness="0" IsReadOnly="True"
                      FontFamily="Consolas" FontSize="13" FontWeight="Normal" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="10,8" Focusable="False"/>
             <Border x:Name="BusyShade" Background="#C0000004" Visibility="Collapsed">
@@ -315,6 +319,14 @@ $xaml = @'
           <TextBlock x:Name="ToastText" FontSize="34" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
           <TextBlock x:Name="ToastSub" FontSize="13" FontWeight="Normal" Foreground="#B3FFFFFF" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="560"/>
           <TextBlock x:Name="ToastHint" FontSize="13" Foreground="#FFFFFF" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+          <TextBlock x:Name="ToastArt" FontSize="9" FontWeight="Normal" TextOptions.TextRenderingMode="Grayscale" HorizontalAlignment="Center" Margin="0,12,0,0" Visibility="Collapsed">
+            <TextBlock.Foreground>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#A66BFF" Offset="0"/>
+                <GradientStop Color="#00D1C1" Offset="1"/>
+              </LinearGradientBrush>
+            </TextBlock.Foreground>
+          </TextBlock>
         </StackPanel>
       </Border>
     </Grid>
@@ -327,7 +339,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'Stage', 'Stars', 'Bars', 'Logo', 'Scroller', 'Rows', 'Log', 'BusyShade', 'BusyText', 'BusyHint', 'Info', 'Status', 'Bar', 'Keys', 'ScrollCanvas', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmNo', 'ConfirmYes', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'Stage', 'Stars', 'Bars', 'Logo', 'Scroller', 'Rows', 'Log', 'BusyShade', 'BusyText', 'BusyHint', 'Info', 'Status', 'Bar', 'Keys', 'ScrollCanvas', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmNo', 'ConfirmYes', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt', 'PreviewBox', 'PreviewImg') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck.ico'
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
@@ -335,6 +347,11 @@ $S = @{ Data = $null; Text = @{}; Sel = @{}; Pick = @{}; Theme = $null; Child = 
         Rows = @(); Cur = -1; CurKey = $null; SetPending = [ordered]@{}; Confirm = $null; DoneClose = $false; Player = $null; Muted = $false; Busy = $false; ProfileIdx = 0; LogLines = (New-Object System.Collections.ArrayList) }
 $PrefsFile = Join-Path $Root 'backups\retro.json'
 try { $S.Muted = [bool](Get-Content -LiteralPath $PrefsFile -Raw | ConvertFrom-Json).muted } catch { }
+# previews: the same switch and pictures as the normal window (previews\<mod>.png or .jpg, a version falls back to its base)
+$UiPrefs = Join-Path $Root 'backups\ui.json'
+$PreviewDir = Join-Path $Root 'previews'
+$S.Previews = $false
+try { $S.Previews = [bool](Get-Content -LiteralPath $UiPrefs -Raw | ConvertFrom-Json).previews } catch { }
 
 # the tests never put a window on screen: the stage comes out of the window and gets laid out on its own
 $S0Headless = [bool]($SelfTestPng -or $TestKeys)
@@ -524,6 +541,14 @@ function Close-Confirm([bool]$Yes) {
 $ui.ConfirmYes.Add_MouseLeftButtonUp({ Close-Confirm $true })
 $ui.ConfirmNo.Add_MouseLeftButtonUp({ Close-Confirm $false })
 
+# what the normal window's log turns into when a job goes through; here it sits on the success card
+$DoneArt = @'
+__   __                                       _          _  _  _  _                                         _
+\ \ / / ___  __ _  __ _  __ _  __ _  __ _    | |__  ___ (_)(_)(_)(_)   __ __ __  ___     __ _  ___  ___  __| |
+ \ V / / -_)/ _` |/ _` |/ _` |/ _` |/ _` |   | '_ \/ _ \| || || || |   \ V  V / / -_)   / _` |/ _ \/ _ \/ _` |
+  |_|  \___|\__,_|\__,_|\__,_|\__,_|\__,_|   |_.__/\___/|_||_||_||_|    \_/\_/  \___|   \__, |\___/\___/\__,_|
+                                                                                        |___/
+'@
 function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze, [switch]$Close) {
     $ui.ToastText.Text = if ($Ok) { T 'gui_success' } else { T 'gui_check_log' }
     $ui.ToastSub.Text = $Sub
@@ -531,6 +556,8 @@ function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze, [switch]$Close) {
     $stay = $Ok -and $Close   # after apply / fix / remove all: right click closes, left click or Esc returns
     $ui.ToastHint.Text = T 'gui_click_close'
     $ui.ToastHint.Visibility = if ($stay) { 'Visible' } else { 'Collapsed' }
+    $ui.ToastArt.Text = $DoneArt.Replace("`r", '')
+    $ui.ToastArt.Visibility = if ($Ok) { 'Visible' } else { 'Collapsed' }
     $ui.Toast.Visibility = 'Visible'
     $ui.Toast.BeginAnimation([Windows.UIElement]::OpacityProperty, $null); $ui.Toast.Opacity = 1
     if ($stay) { $ui.Shade.Visibility = 'Visible' }
@@ -815,6 +842,33 @@ function Select-Row([int]$i, [bool]$Scroll) {
         'setting' { $r.Setting.Tip }
         default { '' }
     }
+    Update-Preview $r
+}
+function Get-PreviewPath($r) {
+    if ($r.Kind -ne 'mod') { return $null }
+    $names = @()
+    if ($r.Options.Count -gt 1 -and -not $r.Themes) { $names += [string]$S.Pick[$r.Key] }
+    $names += $r.Base.name
+    foreach ($n in $names) { foreach ($ext in '.png', '.jpg') { $f = Join-Path $PreviewDir ($n + $ext); if (Test-Path -LiteralPath $f) { return $f } } }
+    $null
+}
+function Update-Preview($r) {
+    $f = if ($S.Previews -and $r) { Get-PreviewPath $r } else { $null }
+    if (-not $f) { $ui.PreviewBox.Visibility = 'Collapsed'; return }
+    try {
+        $bi = New-Object Windows.Media.Imaging.BitmapImage
+        $bi.BeginInit(); $bi.UriSource = New-Object Uri $f; $bi.CacheOption = 'OnLoad'; $bi.DecodePixelWidth = 320; $bi.EndInit()
+        $ui.PreviewImg.Source = $bi
+        $ui.PreviewBox.Visibility = 'Visible'
+    } catch { $ui.PreviewBox.Visibility = 'Collapsed' }
+}
+function Switch-Previews {
+    $S.Previews = -not $S.Previews
+    if (-not $S0Headless) {
+        try { New-Item -ItemType Directory -Force (Split-Path $UiPrefs) | Out-Null; [IO.File]::WriteAllText($UiPrefs, (@{ previews = $S.Previews } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false)) } catch { }
+    }
+    if ($S.Cur -ge 0) { Update-Preview $S.Rows[$S.Cur] }
+    Update-Buttons
 }
 function Move-Cursor([int]$Dir, [int]$Steps = 1) {
     $i = $S.Cur
@@ -862,7 +916,7 @@ function Invoke-Row($r, [string]$What) {
 }
 
 # ---- the hotkey bar ----
-$BarKeys = 'A', 'F', 'X', 'P', 'R', 'T', 'N', 'M', 'L', 'ESC'
+$BarKeys = 'A', 'F', 'X', 'P', 'R', 'T', 'N', 'M', 'V', 'L', 'ESC'
 $S.BarItems = @{}
 foreach ($k in $BarKeys) {
     $tb = New-Tb '#E9EBEE' 13
@@ -893,6 +947,7 @@ function Update-Buttons {
     Set-BarItem 'T' (T 'gui_advanced') $true
     Set-BarItem 'N' (T 'retro_normal') (-not $S.Child)
     Set-BarItem 'M' $(if ($S.Muted) { T 'retro_music_off' } else { T 'retro_music_on' }) $true
+    Set-BarItem 'V' ((T 'gui_previews') + $(if ($S.Previews) { ' [X]' } else { ' [ ]' })) $true
     Set-BarItem 'L' (T 'gui_log') $true
     Set-BarItem 'ESC' (T 'retro_quit') (-not $S.Child)
     if ($running) { $ui.Status.Text = T 'gui_game_running'; $ui.Status.Foreground = Brush '#FF2A2A' }
@@ -992,6 +1047,7 @@ function Invoke-Hotkey([string]$Key) {
         'N' { if ($S0Headless) { Add-Log 'test: normal window'; return }; Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'Install-Gui.ps1')`"$Pass"; $win.Close() }
         'M' { Switch-Music }
         'L' { Show-Log ($ui.Log.Visibility -ne 'Visible') }
+        'V' { Switch-Previews }
         'ESC' { if ($ui.Log.Visibility -eq 'Visible') { Show-Log $false } else { Close-Window } }
     }
 }
@@ -1003,6 +1059,7 @@ function Invoke-Key([string]$k) {
     if ($S.DoneClose) { if ($k -eq 'Escape' -or $k -eq 'Return' -or $k -eq 'Space') { Hide-DoneCard }; return $true }
     if ($k -eq 'M') { Switch-Music; return $true }
     if ($k -eq 'L') { Invoke-Hotkey 'L'; return $true }
+    if ($k -eq 'V') { Switch-Previews; return $true }
     if ($ui.Log.Visibility -eq 'Visible' -and $k -eq 'Escape') { Show-Log $false; return $true }
     if ($S.Child -or -not $S.Data) { return $true }
     $cur = if ($S.Cur -ge 0) { $S.Rows[$S.Cur] } else { $null }
@@ -1084,16 +1141,31 @@ if (-not $S0Headless) { $gameWatch.Start() }   # tests use the config's own game
 if ($TestKeys) {
     # feed one key every 300 ms whenever the window is free; when they're all in, print the log and close
     $S.Keys = New-Object System.Collections.Queue
+    # mouse stand-ins: the same routed events a real click raises, on a row, its version column or a bar item
+    function Send-TestMouse([string]$Token) {
+        $what, $arg = $Token -split ':', 2
+        $el = switch ($what) { 'Bar' { $S.BarItems[$arg] } 'Ver' { $S.Rows[[int]$arg].Parts[2] } 'RVer' { $S.Rows[[int]$arg].Parts[2] } default { $S.Rows[[int]$arg].Border } }
+        if ($what -eq 'Hover') {
+            $a = New-Object Windows.Input.MouseEventArgs ([Windows.Input.Mouse]::PrimaryDevice), 0
+            $a.RoutedEvent = [Windows.UIElement]::MouseEnterEvent
+        } else {
+            $btn = if ($what -eq 'RVer') { [Windows.Input.MouseButton]::Right } else { [Windows.Input.MouseButton]::Left }
+            $a = New-Object Windows.Input.MouseButtonEventArgs ([Windows.Input.Mouse]::PrimaryDevice), 0, $btn
+            $a.RoutedEvent = if ($what -eq 'RVer') { [Windows.UIElement]::MouseRightButtonUpEvent } else { [Windows.UIElement]::MouseLeftButtonUpEvent }
+        }
+        $el.RaiseEvent($a)
+    }
     foreach ($k in ($TestKeys -split ',')) { if ($k.Trim()) { $S.Keys.Enqueue($k.Trim()) } }
     $feed = New-Object Windows.Threading.DispatcherTimer
     $feed.Interval = [TimeSpan]::FromMilliseconds(300)
     $feed.Add_Tick({
         if ($S.Child -or -not $S.Data -or $setTimer.IsEnabled) { return }
-        if ($S.Keys.Count) { $k = $S.Keys.Dequeue(); if ($k -ne 'Wait') { [void](Invoke-Key $k); [void]$S.LogLines.Add(('key {0} -> row {1} ({2})' -f $k, $S.Cur, $S.Rows[$S.Cur].Key)) }; return }
+        if ($S.Keys.Count) { $k = $S.Keys.Dequeue(); if ($k -match ':') { Send-TestMouse $k } elseif ($k -ne 'Wait') { [void](Invoke-Key $k) }; if ($k -ne 'Wait') { [void]$S.LogLines.Add(('key {0} -> row {1} ({2})' -f $k, $S.Cur, $S.Rows[$S.Cur].Key)) }; return }
         $feed.Stop()
         foreach ($l in $S.LogLines) { [Console]::Out.WriteLine($l) }
         [Console]::Out.WriteLine('TOAST: ' + $(if ($ui.Toast.Visibility -eq 'Visible') { $ui.ToastText.Text } else { '-' }))
         [Console]::Out.WriteLine('MUTED: ' + $S.Muted)
+        [Console]::Out.WriteLine('PREVIEW: ' + $ui.PreviewBox.Visibility)
         $S.DoneClose = $false
         Close-Window
     })
