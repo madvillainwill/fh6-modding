@@ -7,7 +7,9 @@ Both sit in the Content root and belong to the Xbox package, so Deploy-Mod only 
 whose mod.json says "packageSplash": true. A Verify/Repair puts the stock ones back; F reinstalls.
 Sources are 3840x1600 shots from work/club_shots (local only), so the output is gitignored too.
 
-    python -I tools/make_splash_images.py [--big c0702 --big-x 300] [--small c0175]
+    python -I tools/make_splash_images.py [--big c0067 --big-x 300] [--small c0015 --small-x 0]
+
+The GReddy 180SX pair big, the same car mid-slide small.
 """
 import argparse
 import os
@@ -25,9 +27,10 @@ def ffmpeg(args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--big', default='c0702', help='shot for SplashScreen.png')
+    ap.add_argument('--big', default='c0067', help='shot for SplashScreen.png')
     ap.add_argument('--big-x', type=int, default=300, help='left edge of the 16:9 crop in the 3840-wide shot')
-    ap.add_argument('--small', default='c0175', help='shot for AppWindowSplash.bmp')
+    ap.add_argument('--small', default='c0015', help='shot for AppWindowSplash.bmp')
+    ap.add_argument('--small-x', type=int, default=0, help='left edge of the small crop (3224 wide = 620:300 at full height)')
     a = ap.parse_args()
 
     big = os.path.join(OUT, 'SplashScreen.png')
@@ -35,9 +38,9 @@ def main():
     ffmpeg(['-i', os.path.join(SHOTS, a.big + '.png'),
             '-vf', f'crop=2844:1600:{a.big_x}:0,scale=1920:1080:flags=lanczos', '-frames:v', '1', big])
     small = os.path.join(OUT, 'AppWindowSplash.bmp')
-    # whole frame (minus the top 40 px, where a perf overlay can sit), letterboxed in black
+    # fills the window: a 620:300 slice (minus the top 40 px, where a perf overlay can sit)
     ffmpeg(['-i', os.path.join(SHOTS, a.small + '.png'),
-            '-vf', 'crop=3840:1560:0:40,scale=620:252:flags=lanczos,pad=620:300:0:24:black',
+            '-vf', f'crop=3224:1560:{a.small_x}:40,scale=620:300:flags=lanczos',
             '-pix_fmt', 'bgr24', '-frames:v', '1', small])
 
     w, h = struct.unpack('>II', open(big, 'rb').read(24)[16:24])

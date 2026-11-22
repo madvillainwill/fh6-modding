@@ -747,7 +747,9 @@ function Reset-Picks {
     if ($S.Data.theme) { $S.Pick['VCCC-LoadingScreens'] = [string]$S.Data.theme }
 }
 function Get-ThemeName([string]$name) {
-    # 'club-colors' -> 'Club Colors'
+    # 'club-colors' -> 'Club Colors'; the four seasonal themes go by their season (pick by game or real-life season)
+    $season = @{ 'mexico' = 'Summer'; 'golden-hour' = 'Autumn'; 'snowline' = 'Winter'; 'sakura' = 'Spring' }[$name]
+    if ($season) { return $season }
     (($name -split '-') | ForEach-Object { if ($_) { $_.Substring(0, 1).ToUpper() + $_.Substring(1) } }) -join ' '
 }
 function Test-ThemeChange {

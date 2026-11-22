@@ -239,7 +239,7 @@ function Get-ShortTitle($m, $base) {
     if ($base -and $m.title.StartsWith($base.title + '-')) { return (Get-Nice $m.title.Substring($base.title.Length + 1)) }
     Get-Nice $m.title
 }
-function Get-ThemeName([string]$name) { (($name -split '-') | ForEach-Object { if ($_) { $_.Substring(0, 1).ToUpper() + $_.Substring(1) } }) -join ' ' }
+function Get-ThemeName([string]$name) { $season = @{ 'mexico' = 'Summer'; 'golden-hour' = 'Autumn'; 'snowline' = 'Winter'; 'sakura' = 'Spring' }[$name]; if ($season) { return $season }; (($name -split '-') | ForEach-Object { if ($_) { $_.Substring(0, 1).ToUpper() + $_.Substring(1) } }) -join ' ' }
 function Set-RowSelection([string]$Key, [bool]$Themes, [string]$Base) {
     if ($Themes) { $S.Sel[$Key] = 'VCCC-LoadingScreens'; if ($S.Pick[$Key]) { $S.Theme = $S.Pick[$Key] } }
     else { $S.Sel[$Key] = if ($S.Pick[$Key]) { $S.Pick[$Key] } elseif ($Base) { $Base } else { $Key } }

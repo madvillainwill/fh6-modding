@@ -961,7 +961,7 @@
                                Text="{Binding Subtitles.Subtitle}" />
 
             <!-- vibeLiNK fps: inside the minimap, right of ViBELiNK, over the version line (on the telemetry page: right of TELEMETRY) -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="149.3,0,0,831" IsHitTestVisible="False">
+            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="144.2,0,0,831" IsHitTestVisible="False">
             <local:FZTextBlock
                 Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                 Text="{Binding VideoStats.FPS}"
@@ -970,7 +970,7 @@
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Left"
                 IsHitTestVisible="False"
-                FontFamily="Horizon_A" CapHeight="12" TrackingAdjust="0.12" Color="#FFFFFFFF"> <!-- vibeLiNK corner: bigger, easier to read -->
+                FontFamily="Horizon_A" CapHeight="12" TrackingAdjust="0.12" Color="#B3FFFFFF"> <!-- same white as the version line --> <!-- vibeLiNK corner: bigger, easier to read -->
                 <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
             </local:FZTextBlock>
             </Grid>

@@ -55,7 +55,7 @@ BOTTOM = round(RING_BOTTOM - 10 * SCALE)
 THEME = {
     'A_Color_RadarCarType_Player': 'FFFFFFFF',
     'A_Color_RadarCarType_Friendly': 'FFA66BFF',            # violet, like friends on the map
-    'A_Color_RadarCarType_Opponent': 'FFA66BFF',            # violet too: the radar is the steady way to see players in estates
+    'A_Color_RadarCarType_Opponent': 'FF78FFC8',            # mint, like everyone else on the map (the radar only knows friend / not friend: convoy-only players are mint too)
     'A_Color_RadarCarType_Traffic': 'FF5A6068',
     'A_Color_RadarCarCloseness_Close': 'B3FFFFFF',          # close: soft white
     'A_Color_RadarCarCloseness_ReallyClose': 'FFC9A6FF',    # really close: light purple (the map's friend colour)
