@@ -242,6 +242,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Windows.Media.Imaging;
 public class RetroDrift {
     const double P = 3;                        // one "console pixel"
     Canvas scene; double W, H, horizon;
@@ -259,6 +260,7 @@ public class RetroDrift {
         public TranslateTransform Move; public RotateTransform Roll;
         public double BaseX, Phase; public int Z;
         public Rectangle[] Smoke; public double[] Age, X, Y, Vx, Vy, Size; public double Clock;
+        public Canvas[] Frames; public double RearX = 150, RearY = 51;   // picture cars: side, corner, rear, front corner
     }
 
     static string[] CarSide = {
@@ -335,7 +337,9 @@ public class RetroDrift {
         return c;
     }
 
-    public RetroDrift(Canvas scene, double w, double h, double horizon) {
+    public RetroDrift(Canvas scene, double w, double h, double horizon) : this(scene, w, h, horizon, null) { }
+    // photos = blue side, rear, front, then silver side, rear, front (tools\make_retro_cars.py); null = our drawn cars
+    public RetroDrift(Canvas scene, double w, double h, double horizon, BitmapSource[] photos) {
         this.scene = scene; W = w; H = h; this.horizon = horizon;
         groundTop = horizon; roadTop = Snap(h - 46);
         RenderOptions.SetEdgeMode(scene, EdgeMode.Aliased);
@@ -391,8 +395,13 @@ public class RetroDrift {
         dashes.RenderTransform = new TranslateTransform();
         // the two cars: blue leads, gunmetal chases, both sliding
         cars = new Car[2];
-        cars[0] = MakeCar("#2B5BD7", "#6E9BFF", "#1A3A9A", 250, 0.0, 30);
-        cars[1] = MakeCar("#5A5F6A", "#8E949F", "#3A3E46", 560, 1.9, 10);
+        if (photos != null && photos.Length == 6) {
+            cars[0] = MakePhotoCar(photos[0], photos[1], photos[2], 250, 0.0, 30);
+            cars[1] = MakePhotoCar(photos[3], photos[4], photos[5], 560, 1.1, 10);
+        } else {
+            cars[0] = MakeCar("#2B5BD7", "#6E9BFF", "#1A3A9A", 250, 0.0, 30);
+            cars[1] = MakeCar("#5A5F6A", "#8E949F", "#3A3E46", 560, 1.9, 10);
+        }
     }
     Car MakeCar(string body, string light, string shade, double baseX, double phase, int z) {
         var car = new Car(); car.BaseX = baseX; car.Phase = phase; car.Z = z;
@@ -424,6 +433,10 @@ public class RetroDrift {
         Canvas.SetLeft(car.Body, Snap(baseX)); Canvas.SetTop(car.Body, Snap(H - 15.2 * P - 9 * P));
         Panel.SetZIndex(car.Body, z);
         scene.Children.Add(car.Body);
+        AddSmoke(car, z);
+        return car;
+    }
+    void AddSmoke(Car car, int z) {
         int n = 34;
         car.Smoke = new Rectangle[n]; car.Age = new double[n]; car.X = new double[n]; car.Y = new double[n]; car.Vx = new double[n]; car.Vy = new double[n]; car.Size = new double[n];
         var smokeBrush = B("#ECE6F4");
@@ -431,7 +444,69 @@ public class RetroDrift {
             car.Smoke[i] = Rect(scene, 0, 0, P, P, smokeBrush); car.Smoke[i].Opacity = 0; car.Age[i] = 9;
             Panel.SetZIndex(car.Smoke[i], z + 5);
         }
+    }
+
+    // ---- the picture cars: like an old kart racer, the car snaps between views to turn: side, a corner view
+    // (the side squeezed with the rear stitched on), straight rear at the peak of the slide, and a front corner ----
+    static Image Pic(BitmapSource b) {
+        var im = new Image(); im.Source = b; im.Width = b.PixelWidth; im.Height = b.PixelHeight; im.Stretch = Stretch.Fill;
+        RenderOptions.SetBitmapScalingMode(im, BitmapScalingMode.NearestNeighbor);
+        return im;
+    }
+    Canvas SideWithSticker(BitmapSource side) {
+        var c = new Canvas(); c.Width = side.PixelWidth; c.Height = side.PixelHeight;
+        c.Children.Add(Pic(side));
+        var sticker = new Border(); sticker.Background = B("#E21B2A"); sticker.Padding = new Thickness(2, 0, 2, 0);
+        var tb = new TextBlock(); tb.Text = "ViBECHECK"; tb.FontFamily = new FontFamily("Arial Black"); tb.FontStyle = FontStyles.Italic;
+        tb.FontSize = 7; tb.Foreground = Brushes.White; tb.Margin = new Thickness(0, -1, 0, 0);
+        TextOptions.SetTextRenderingMode(tb, TextRenderingMode.Grayscale);
+        sticker.Child = tb;
+        Canvas.SetLeft(sticker, side.PixelWidth * 0.39); Canvas.SetTop(sticker, side.PixelHeight * 0.52);
+        c.Children.Add(sticker);
+        return c;
+    }
+    Car MakePhotoCar(BitmapSource side, BitmapSource rear, BitmapSource front, double baseX, double phase, int z) {
+        var car = new Car(); car.BaseX = baseX; car.Phase = phase; car.Z = z;
+        double W0 = side.PixelWidth, H0 = side.PixelHeight;
+        car.Body = new Canvas(); car.Body.Width = W0; car.Body.Height = H0;
+        car.Frames = new Canvas[4];
+        // 0: side
+        var f0 = new Canvas(); f0.Children.Add(SideWithSticker(side));
+        // 1: corner (rear swinging out towards us): squeezed side, the rear tucked on its end
+        var f1 = new Canvas();
+        var sq1 = SideWithSticker(side); sq1.RenderTransform = new ScaleTransform(0.56, 1);
+        double sqW = W0 * 0.56, rw = rear.PixelWidth * H0 / rear.PixelHeight;
+        double total1 = sqW + rw - 8, off1 = (W0 - total1) / 2;
+        Canvas.SetLeft(sq1, off1); f1.Children.Add(sq1);
+        var r1 = Pic(rear); r1.Height = H0; r1.Width = rw; Canvas.SetLeft(r1, off1 + sqW - 8); f1.Children.Add(r1);
+        // 2: straight rear, the full slide
+        var f2 = new Canvas();
+        var r2 = Pic(rear); r2.Height = H0; r2.Width = rw * 1.05; Canvas.SetLeft(r2, (W0 - rw * 1.05) / 2 + 20); f2.Children.Add(r2);
+        // 3: front corner (the flick the other way): the nose towards us, the side squeezed behind it
+        var f3 = new Canvas();
+        double fw = front.PixelWidth * H0 / front.PixelHeight;
+        double total3 = fw + sqW - 8, off3 = (W0 - total3) / 2;
+        var sq3 = SideWithSticker(side); sq3.RenderTransform = new ScaleTransform(0.56, 1);
+        Canvas.SetLeft(sq3, off3 + fw - 8); f3.Children.Add(sq3);
+        var fr = Pic(front); fr.Height = H0; fr.Width = fw; Canvas.SetLeft(fr, off3); f3.Children.Add(fr);
+        car.Frames[0] = f0; car.Frames[1] = f1; car.Frames[2] = f2; car.Frames[3] = f3;
+        foreach (var f in car.Frames) { f.Visibility = Visibility.Hidden; car.Body.Children.Add(f); }
+        f0.Visibility = Visibility.Visible;
+        car.RearX = W0 * 0.8; car.RearY = H0 - 2;
+        car.Move = new TranslateTransform(); car.Roll = new RotateTransform(0, W0 / 2, H0);
+        var tg = new TransformGroup(); tg.Children.Add(car.Roll); tg.Children.Add(car.Move);
+        car.Body.RenderTransform = tg;
+        Canvas.SetLeft(car.Body, Snap(baseX)); Canvas.SetTop(car.Body, H - H0 - 5);
+        Panel.SetZIndex(car.Body, z);
+        scene.Children.Add(car.Body);
+        AddSmoke(car, z);
         return car;
+    }
+    // where a picture car is in its drift: 0 side, 1 corner, 2 rear, 3 front corner (a 2.4 s loop)
+    static int DriftFrame(double c) {
+        c = c % 2.4; if (c < 0) c += 2.4;
+        if (c < 0.6) return 0; if (c < 0.78) return 1; if (c < 1.23) return 2; if (c < 1.41) return 1;
+        if (c < 1.91) return 0; if (c < 2.09) return 3; return 0;
     }
     Polygon Range(Random rnd, int cells, Color c) {
         var pg = new Polygon(); pg.Fill = new SolidColorBrush(c);
@@ -480,14 +555,22 @@ public class RetroDrift {
             double sway = Math.Sin(t * 0.8 + car.Phase);
             car.Move.X = Snap(sway * 22);
             car.Move.Y = ((int)(t * 9 + car.Phase * 3) % 2 == 0) ? 0 : -P;
-            car.Roll.Angle = -2.2 - Math.Sin(t * 1.6 + car.Phase) * 1.2;   // nose up, rear squatting
-            bool fa = ((int)(t * 22) % 2) == 0;
-            for (int i = 0; i < 2; i++) { car.WheelA[i].Visibility = fa ? Visibility.Visible : Visibility.Hidden; car.WheelB[i].Visibility = fa ? Visibility.Hidden : Visibility.Visible; }
+            double every = 0.035;
+            if (car.Frames != null) {
+                int fi = DriftFrame(t + car.Phase);
+                for (int k = 0; k < 4; k++) car.Frames[k].Visibility = (k == fi) ? Visibility.Visible : Visibility.Hidden;
+                if (fi == 1 || fi == 2) every = 0.02;   // more smoke while it's really sliding
+                car.Move.Y = ((int)(t * 9 + car.Phase * 3) % 2 == 0) ? 0 : -1;
+            } else {
+                car.Roll.Angle = -2.2 - Math.Sin(t * 1.6 + car.Phase) * 1.2;   // nose up, rear squatting
+                bool fa = ((int)(t * 22) % 2) == 0;
+                for (int i = 0; i < 2; i++) { car.WheelA[i].Visibility = fa ? Visibility.Visible : Visibility.Hidden; car.WheelB[i].Visibility = fa ? Visibility.Hidden : Visibility.Visible; }
+            }
             // tyre smoke: puffs from the rear tyre, blown back and growing as they fade
             car.Clock += dt;
-            double rx = Canvas.GetLeft(car.Body) + car.Move.X + 50 * P, ry = Canvas.GetTop(car.Body) + car.Move.Y + 17 * P;
-            while (car.Clock > 0.035) {
-                car.Clock -= 0.035;
+            double rx = Canvas.GetLeft(car.Body) + car.Move.X + car.RearX, ry = Canvas.GetTop(car.Body) + car.Move.Y + car.RearY;
+            while (car.Clock > every) {
+                car.Clock -= every;
                 for (int i = 0; i < car.Smoke.Length; i++) if (car.Age[i] > 1.3) {
                     car.Age[i] = 0; car.X[i] = rx + (i * 7 % 11); car.Y[i] = ry - (i * 5 % 7);
                     car.Vx[i] = 230 + (i * 37 % 90); car.Vy[i] = -18 - (i * 13 % 26); car.Size[i] = 2 + (i % 3);
@@ -503,7 +586,7 @@ public class RetroDrift {
                 double size = Snap(P * (car.Size[i] + a * 7));
                 sm.Width = size; sm.Height = size;
                 Canvas.SetLeft(sm, Snap(car.X[i] - size / 2)); Canvas.SetTop(sm, Snap(car.Y[i] - size / 2));
-                sm.Opacity = 0.85 * (1 - a / 1.3);
+                sm.Opacity = 0.62 * (1 - a / 1.3);
             }
         }
     }
@@ -613,7 +696,18 @@ $S.Rows = @(); $S.Cur = -1; $S.CurKey = $null
 
 # ---- the demo bits ----
 $fx = New-Object RetroFx $ui.Stars, $ui.Bars, $ui.ScrollCanvas, 960, 680, 66, 32
-$road = New-Object RetroDrift $ui.Scene, 960, 230, 156
+# the drift cars: the R34 pictures from tools\make_retro_cars.py when they're there (local only), else our drawn ones
+$carPics = $null
+$carDir = Join-Path $PSScriptRoot 'retro_cars'
+$carNames = 'blue_side', 'blue_rear', 'blue_front', 'silver_side', 'silver_rear', 'silver_front'
+if (@($carNames | Where-Object { -not (Test-Path -LiteralPath (Join-Path $carDir "$_.png")) }).Count -eq 0) {
+    try {
+        $carPics = [Windows.Media.Imaging.BitmapSource[]]@($carNames | ForEach-Object {
+            $bi = New-Object Windows.Media.Imaging.BitmapImage
+            $bi.BeginInit(); $bi.UriSource = New-Object Uri (Join-Path $carDir "$_.png"); $bi.CacheOption = 'OnLoad'; $bi.EndInit(); $bi.Freeze(); $bi })
+    } catch { $carPics = $null }
+}
+$road = New-Object RetroDrift $ui.Scene, 960, 230, 156, $carPics
 function Draw-Logo([string]$Version, [string]$Build) {
     if ($S.LogoFor -eq "$Version/$Build") { return }   # a reload doesn't redraw (or restart) the logo
     $S.LogoFor = "$Version/$Build"

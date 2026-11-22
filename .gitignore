@@ -59,3 +59,5 @@ previews/
 /scripts/retro_glitch.wav
 # your own installer song (any mp3 copied here plays in every installer window)
 /scripts/vml_music.mp3
+# R34 pictures cut from the user's reference sheet (someone else's art: local only)
+/scripts/retro_cars/
