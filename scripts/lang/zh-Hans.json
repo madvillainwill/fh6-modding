@@ -78,7 +78,7 @@
   "n_undone": "游戏修复或更新撤销了 {0} 个文件",
   "legend_number": "编号 = 安装 / 移除 / 重装该模组；1B = 模组 1 的选项 B",
   "legend_all": "A = 安装所有未安装的（跳过可选版本）    A! = 同上，不再询问    U = 全部移除    Q = 退出",
-  "legend_profiles": "P = 预设（best / everything / performance / known-good / vanilla）    K = 回到 known-good",
+  "legend_profiles": "P = 预设（best / everything / performance / known-good）    K = 回到 known-good",
   "legend_theme": "T = 下一个加载主题（当前：{0}）",
   "legend_fix": "F = 重装/更新需要处理的 {0} 个    F! = 同上，不再询问",
   "prompt_choice": "选择",

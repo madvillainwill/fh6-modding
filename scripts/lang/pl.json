@@ -78,7 +78,7 @@
   "n_undone": "plików cofniętych przez naprawę lub aktualizację gry: {0}",
   "legend_number": "numer = zainstaluj / usuń / przeinstaluj moda;  1B = opcja B moda 1",
   "legend_all": "A = zainstaluj wszystkie brakujące (bez opcji)    A! = to samo, bez pytań    U = usuń wszystkie    Q = wyjście",
-  "legend_profiles": "P = profile (best / everything / performance / known-good / vanilla)    K = powrót do known-good",
+  "legend_profiles": "P = profile (best / everything / performance / known-good)    K = powrót do known-good",
   "legend_theme": "T = następny motyw ładowania (teraz: {0})",
   "legend_fix": "F = reinstaluj/aktualizuj te, które tego wymagają ({0})    F! = to samo, bez pytań",
   "prompt_choice": "Wybór",

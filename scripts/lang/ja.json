@@ -78,7 +78,7 @@
   "n_undone": "ゲームの修復かアップデートで {0} 個のファイルが元に戻りました",
   "legend_number": "番号 = MODのインストール / 削除 / 再インストール;  1B = MOD 1 のオプションB",
   "legend_all": "A = 未導入をすべて導入（オプション除く）    A! = 同じく確認なし    U = すべて削除    Q = 終了",
-  "legend_profiles": "P = プロファイル（best / everything / performance / known-good / vanilla）    K = known-good に戻す",
+  "legend_profiles": "P = プロファイル（best / everything / performance / known-good）    K = known-good に戻す",
   "legend_theme": "T = 次のロードテーマ（現在: {0}）",
   "legend_fix": "F = 要対応の {0} 個を再導入/更新    F! = 同じく確認なし",
   "prompt_choice": "選択",

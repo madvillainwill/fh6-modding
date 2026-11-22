@@ -78,7 +78,7 @@
   "n_undone": "oyun onarımı ya da güncellemesi {0} dosyayı geri aldı",
   "legend_number": "numara = modu kur / kaldır / yeniden kur;  1B = 1. modun B seçeneği",
   "legend_all": "A = kurulu olmayanların hepsini kur (seçenekler hariç)    A! = aynısı, sorusuz    U = hepsini kaldır    Q = çık",
-  "legend_profiles": "P = profiller (best / everything / performance / known-good / vanilla)    K = known-good'a dön",
+  "legend_profiles": "P = profiller (best / everything / performance / known-good)    K = known-good'a dön",
   "legend_theme": "T = sonraki yükleme teması (şu an: {0})",
   "legend_fix": "F = bekleyen {0} modu yeniden kur/güncelle    F! = aynısı, sorusuz",
   "prompt_choice": "Seçim",

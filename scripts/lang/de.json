@@ -78,7 +78,7 @@
   "n_undone": "{0} Datei(en) von einer Reparatur oder einem Update des Spiels zurückgesetzt",
   "legend_number": "Nummer = Mod installieren / entfernen / neu installieren;  1B = Option B von Mod 1",
   "legend_all": "A = alle fehlenden installieren (ohne Optionen)    A! = dasselbe ohne Rückfragen    U = alle entfernen    Q = beenden",
-  "legend_profiles": "P = Profile (best / everything / performance / known-good / vanilla)    K = zurück zu known-good",
+  "legend_profiles": "P = Profile (best / everything / performance / known-good)    K = zurück zu known-good",
   "legend_theme": "T = nächstes Ladethema (aktuell: {0})",
   "legend_fix": "F = die {0} betroffenen neu installieren/aktualisieren    F! = dasselbe ohne Rückfragen",
   "prompt_choice": "Auswahl",
