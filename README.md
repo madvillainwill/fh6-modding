@@ -176,7 +176,7 @@ A satnav-style map of FH6 in any browser, fed by the game's built-in Data Out te
 - Testing tip: pick Accessibility first and let "Syncing data…" finish before you hit Continue.
 
 ## How long this took
-Somewhere around 85 hours over eight days in November 2026, about 480 commits. A good 40 of those hours were just me in the game: close Forza, install, launch, sit through "Syncing data…", drive to the spot, squint at the minimap, grab a screenshot, change one number, go again. Probably a hundred laps of that. The estate minimap alone ate most of a night. No regrets.
+As of v5.0: 486 commits over eight days (Nov 14-22, 2026), about 76 hours of active work going by the commit times. The build number is the commit count, so that's build 486. Roughly 35-50 of those hours were me in the game: close Forza, install, launch, sit through "Syncing data…", drive to the spot, check it, screenshot it, change one number, go again.
 
 ## A big thank you
 To the original designers, and everyone who put the scripts, ideas and groundwork out there for the rest of us to learn from: none of this exists without you. I've been at this for a while (I ran my own personal, never-released version of this setup back on Forza Horizon 5), and every one of those first experiments started from something someone else was generous enough to share. This pack is my way of paying that forward. Thank you.
