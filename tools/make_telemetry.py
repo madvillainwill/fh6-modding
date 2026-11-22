@@ -1,4 +1,4 @@
-"""Telemetry, General page: one neat table on a dark glass panel, sitting exactly where the minimap is.
+"""Telemetry, General page: one dark glass panel where the minimap sits: MOMO-style wheel (gear on the horn button), pedal text rows, H-pattern gear gate, readouts.
 
     TELEMETRY
     [steering: the game's range arc + pointer, white]
@@ -47,45 +47,42 @@ TAG_IN_X = 10.9375     # the ViBELiNK tag / GPS chips sit 7 x 1.25 x 1.25 in fro
 TAG_IN_Y = 9.375       # ...and 6 x 1.25 x 1.25 down from its top: the title and rows use the same insets
 BRACKET_LEN = 22.5     # the map's white corner brackets: 18 x 2 map units, x 1.25
 BRACKET_TH = 2.5
-WHEEL = 132            # steering wheel diameter (table units)
+WHEEL = 128            # steering wheel diameter (table units)
+WHEEL_CELL = 128       # the wheel's column
+RIM = 11               # rim thickness
+HUB = 43.5             # horn button diameter
 HERO_TOP = 8           # gap under the title
-HERO_H = 196           # wheel + four meters
-HERO_GAP = 10          # wheel to meters (meter text needs ~88 for 'E-BRAKE 100.0%'; this leaves ~98)
-METER_H = 49           # one pedal meter row
-METER_PAD = 8
-ICON = 18              # pedal icon box
-ICON_GAP = 5
+HERO_H = 196           # wheel + four pedal rows
+HERO_GAP = 10          # wheel column to pedal rows
+METER_H = 34           # one pedal row (four of them, then the gear gate)
+GATE_H = 56            # H-pattern gate under the pedal rows (4 x 34 + 4 + 56 = 196)
 ROW_H = 22             # SPEED / RPM / ... rows
 MAP_W = 460            # the minimap's width in HUD units (A_Double_Map_Width in the staged HUDAnnaControl; height 660)
 P_ = 'local:FZMaterialPresetRoundtangle'
 PS_ = 'local:FZMaterialPresetRoundtangleStroke'
 
 
-def _bar_style(key, fill):
-    return (f'        <Style x:Key="{key}" TargetType="{{x:Type ProgressBar}}">\n'
-            '            <Setter Property="Focusable" Value="False"/>\n'
-            '            <Setter Property="Minimum" Value="0"/>\n'
-            '            <Setter Property="Maximum" Value="100"/>\n'
-            '            <Setter Property="Height" Value="6"/>\n'
-            '            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type ProgressBar}"><Grid>'
-            '<Border Background="{TemplateBinding Background}" x:Name="PART_Track"/>'
-            f'<Grid HorizontalAlignment="Left" x:Name="PART_Indicator" ClipToBounds="True"><local:FZMaterial Preset="{{StaticResource {fill}}}" Color="#FFFFFFFF" HorizontalAlignment="Left" Width="{{Binding ActualWidth, ElementName=PART_Track}}"/></Grid>'
-            '</Grid></ControlTemplate></Setter.Value></Setter>\n'
+GATE_X0, GATE_DX = 7, 20
+GATE_TOP, GATE_MID, GATE_BOT = 8, 26, 44
+
+
+def _gate_spots():
+    spots = {'R': (GATE_X0, GATE_TOP), 'N': (GATE_X0 + 2.5 * GATE_DX, GATE_MID)}
+    for g in range(1, 11):
+        col = (g + 1) // 2
+        spots[str(g)] = (GATE_X0 + col * GATE_DX, GATE_TOP if g % 2 else GATE_BOT)
+    return spots
+
+
+def _gate_style():
+    # the amber ring sits on whichever gate spot matches the gear text (plain string compares; hidden for anything else)
+    trig = ''.join(f'                <DataTrigger Binding="{{Binding Gear}}" Value="{g}"><Setter Property="Opacity" Value="1"/>'
+                   f'<Setter Property="Margin" Value="{x - 7.5:g},{y - 7.5:g},0,0"/></DataTrigger>\n' for g, (x, y) in _gate_spots().items())
+    return ('        <Style x:Key="VCCC_Style_TeleGateKnob" TargetType="{x:Type Grid}"> <!-- gear gate: ring on the current gear -->\n'
+            '            <Setter Property="Opacity" Value="0"/>\n'
+            '            <Style.Triggers>\n' + trig +
+            '            </Style.Triggers>\n'
             '        </Style>\n')
-
-
-def _pct_chains():
-    # "45.0%" -> 45. Stock never does this exact thing, so four chains: the % swapped for nothing or for a space (in
-    # case an empty Replace counts as null), times TargetType on its own entry after the strip or on the strip entry
-    # itself (stock doesn't settle whether TargetType converts an entry's input or its output).
-    out = []
-    for key, rep in (('Strip', ''), ('StripSp', ' ')):
-        out.append(f'        <local:StringSubstitutionConverter x:Key="VCCC_Converter_{key}"><local:StringSubstitution Find="%" Replace="{rep}"/></local:StringSubstitutionConverter>\n')
-    for n, (key, after) in enumerate((('Strip', True), ('Strip', False), ('StripSp', True), ('StripSp', False))):
-        first = f'<MultiConverterEntry Converter="{{StaticResource VCCC_Converter_{key}}}"' + ('/>' if after else ' TargetType="Double"/>')
-        mid = '<MultiConverterEntry Converter="{LinearTransformConverter Scale=1}" TargetType="Double"/>' if after else ''
-        out.append(f'        <MultiConverter x:Key="VCCC_Converter_Pct{n}">{first}{mid}<MultiConverterEntry Converter="{{Clamp Min=0, Max=100}}"/></MultiConverter>\n')
-    return out
 
 
 RESOURCES = (
@@ -93,19 +90,16 @@ RESOURCES = (
     f'        <{P_} x:Key="VCCC_Preset_TeleGlass" CornerRadius="0" GradientAngle="-90" GradientColorA="#B3000000" GradientColorB="#66000000"/>\n'
     f'        <{P_} x:Key="VCCC_Preset_TeleSquare" CornerRadius="0"/>\n'
     f'        <{P_} x:Key="VCCC_Preset_TeleRule" CornerRadius="0" GradientAngle="0" GradientColorA="#80FFFFFF" GradientColorB="#00FFFFFF"/>\n'
-    f'        <{P_} x:Key="VCCC_Preset_TeleSpoke" CornerRadius="2" GradientAngle="-90" GradientColorA="#FFB9BEC5" GradientColorB="#FF6B7178"/>\n'
-    f'        <{PS_} x:Key="VCCC_Preset_TeleRim" CornerRadius="{WHEEL / 2:g}" Thickness="{round(WHEEL * 0.093, 2):g}" GradientAngle="-90" GradientColorA="#FFF2F4F6" GradientColorB="#FF6B7178"/>\n'
-    f'        <{P_} x:Key="VCCC_Preset_TeleHub" CornerRadius="{round(WHEEL * 0.18, 2):g}"/>\n'
-    f'        <{PS_} x:Key="VCCC_Preset_TeleHubRing" CornerRadius="{round(WHEEL * 0.18, 2):g}" Thickness="1.5"/>\n'
-    f'        <{PS_} x:Key="VCCC_Preset_TeleIconRing" CornerRadius="{ICON / 2:g}" Thickness="1.6"/>\n'
-    f'        <{P_} x:Key="VCCC_Preset_TeleIconDisc" CornerRadius="4"/>\n'
-    f'        <{P_} x:Key="VCCC_Preset_TeleIconDot" CornerRadius="1.5"/>\n'
-    f'        <{P_} x:Key="VCCC_Preset_TeleFillLight" CornerRadius="0" GradientAngle="0" GradientColorA="#FF6B7178" GradientColorB="#FFFFFFFF"/>\n'
-    f'        <{P_} x:Key="VCCC_Preset_TeleFillRed" CornerRadius="0" GradientAngle="0" GradientColorA="#FF7A1414" GradientColorB="#FFFF3B3B"/>\n'
-    + _bar_style('VCCC_Style_TeleMeterLight', 'VCCC_Preset_TeleFillLight')
-    + _bar_style('VCCC_Style_TeleMeterRed', 'VCCC_Preset_TeleFillRed')
-    # pedal text "45.0%" -> 45: drop the %, then to a number. Two chains (see meter() in table()).
-    + ''.join(_pct_chains())
+    # the wheel, MOMO style: black leather rim with a stitch line, brushed silver spokes with drilled holes, black horn button
+    f'        <{PS_} x:Key="VCCC_Preset_TeleRim" CornerRadius="{WHEEL / 2:g}" Thickness="{RIM}" GradientAngle="-90" GradientColorA="#FF3A3C41" GradientColorB="#FF0B0C0E"/>\n'
+    f'        <{PS_} x:Key="VCCC_Preset_TeleStitch" CornerRadius="{WHEEL / 2 - RIM + 1.6:g}" Thickness="0.7"/>\n'
+    f'        <{P_} x:Key="VCCC_Preset_TeleSpoke" CornerRadius="1.5" GradientAngle="-90" GradientColorA="#FFE6E9ED" GradientColorB="#FF878D94"/>\n'
+    f'        <{P_} x:Key="VCCC_Preset_TeleHole" CornerRadius="1.7"/>\n'
+    f'        <{P_} x:Key="VCCC_Preset_TeleHub" CornerRadius="{HUB / 2:g}" GradientAngle="-90" GradientColorA="#FF26282C" GradientColorB="#FF0B0C0E"/>\n'
+    f'        <{PS_} x:Key="VCCC_Preset_TeleHubRing" CornerRadius="{HUB / 2:g}" Thickness="1.5"/>\n'
+    f'        <{P_} x:Key="VCCC_Preset_TeleGateDot" CornerRadius="6.5"/>\n'
+    f'        <{PS_} x:Key="VCCC_Preset_TeleGateRing" CornerRadius="7.5" Thickness="1.6"/>\n'
+    + _gate_style()
     + f'        <!-- /{MARK} -->\n')
 
 
@@ -136,7 +130,7 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
     br_len, br_th = BRACKET_LEN / scale, BRACKET_TH / scale
     edge = 'Effect="{StaticResource VCCC_Effect_TeleEdge}"'
     lab = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#B3FFFFFF" VerticalAlignment="Center" {edge}'
-    head = f'FontFamily="Horizon_A" CapHeight="10" TrackingAdjust="0.08" Color="#FFFFFFFF" {edge}'
+    head = f'FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.08" Color="#FFFFFFFF" {edge}'   # ends before the FPS line (x ~146 px)
     val = f'Style="{{StaticResource A_Style_TextBlock_TelemetryDefault}}" FontSize="15" TextAlignment="Right" FontFamily="Horizon_A" Color="#FFFFFFFF" {edge}'
     gear = f'Style="{{StaticResource A_Style_TextBlock_TelemetryDefault}}" FontSize="27" TextAlignment="Center" FontFamily="Horizon_A" Color="#FFFFFFFF" {edge}'
     # the game's own rows put the value in Tag and show it through the template (TemplateBinding); a plain Text binding
@@ -157,70 +151,63 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
                 f'{I}    {v}\n'
                 f'{I}</Grid>\n')
 
-    # ---- the wheel: rim (stroke ring with a top-lit gradient), three spokes, hub, amber 12 o'clock stripe.
-    # It turns with SteeringAngle through the game's own converter (the old pointer's route: proven). Gear sits on the
-    # hub and doesn't turn.
-    D = WHEEL
-    rim = D * 0.093
+    # ---- the wheel, JDM MOMO style. It all turns with SteeringAngle through the game's own converter (the old pointer's route: proven). The gear
+    # sits on the horn button and doesn't turn.
+    D, C = WHEEL, WHEEL_CELL
+    mid = C / 2
     centred = 'HorizontalAlignment="Center" VerticalAlignment="Center"'
-    top_right = 'HorizontalAlignment="Right" VerticalAlignment="Top"'
-    wheel = (f'{J}<Grid Width="{D}" Height="{D}" HorizontalAlignment="Left" VerticalAlignment="Center" x:Name="Grid_SteeringIndicatorContainer">\n'   # the stock name: the page's code may look it up
+    sq = 'Preset="{StaticResource VCCC_Preset_TeleSquare}"'
+    at = lambda x, y, w_, h_: f'Width="{f(w_)}" Height="{f(h_)}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="{f(x)},{f(y)},0,0"'
+
+    r_in = D / 2 - RIM                       # spokes run from the hub to the rim's inner edge
+    sw, bw = D * 0.075, D * 0.09             # side spoke height, bottom spoke width
+    holes = ''
+    for r in (HUB / 2 + 6.5, HUB / 2 + 13, HUB / 2 + 19.5):
+        if r + 2 < r_in:
+            for (x, y) in ((mid - r, mid), (mid + r, mid), (mid, mid + r)):
+                holes += f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleHole}}" Color="#FF0B0C0E" {at(x - 1.7, y - 1.7, 3.4, 3.4)}/>\n'
+    wheel = (f'{J}<Grid Width="{C}" Height="{C}" HorizontalAlignment="Left" VerticalAlignment="Center" x:Name="Grid_SteeringIndicatorContainer">\n'   # the stock name: the page's code may look it up
              f'{J}    <Grid RenderTransformOrigin="0.5,0.5">\n'
              f'{J}        <Grid.RenderTransform><RotateTransform Angle="{{Binding SteeringAngle, Converter={{StaticResource A_Converter_TelemetrySteering}}}}"/></Grid.RenderTransform>\n'
-             f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleSpoke}}" Color="#FFFFFFFF" Width="{f(D - 2 * rim + 2)}" Height="{f(D * 0.085)}" HorizontalAlignment="Center" VerticalAlignment="Center"/>\n'
-             f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleSpoke}}" Color="#FFFFFFFF" Width="{f(D * 0.1)}" Height="{f(D / 2 - rim + 1)}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,{f(rim - 1)}"/>\n'
-             f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleRim}}" Color="#FFFFFFFF"/>\n'
-             f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleSquare}}" Color="#FFFFB000" Width="{f(D * 0.06)}" Height="{f(rim)}" HorizontalAlignment="Center" VerticalAlignment="Top"/>\n'
-             f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleHub}}" Color="#FF16181B" Width="{f(D * 0.36)}" Height="{f(D * 0.36)}" HorizontalAlignment="Center" VerticalAlignment="Center"/>\n'
-             f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleHubRing}}" Color="#66FFFFFF" Width="{f(D * 0.36)}" Height="{f(D * 0.36)}" HorizontalAlignment="Center" VerticalAlignment="Center"/>\n'
+             + f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleSpoke}}" Color="#FFFFFFFF" {at(mid - r_in - 0.5, mid - sw / 2, 2 * r_in + 1, sw)}/>\n'
+             f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleSpoke}}" Color="#FFFFFFFF" {at(mid - bw / 2, mid, bw, r_in + 0.5)}/>\n'
+             + holes
+             + f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleRim}}" Color="#FFFFFFFF" {at(mid - D / 2, mid - D / 2, D, D)}/>\n'
+             f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleStitch}}" Color="#59FFFFFF" {at(mid - r_in - 1.6, mid - r_in - 1.6, 2 * r_in + 3.2, 2 * r_in + 3.2)}/>\n'
+             f'{J}        <local:FZMaterial {sq} Color="#FFFFB000" {at(mid - 3, mid - D / 2, 6, RIM)}/>\n'
+             f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleHub}}" Color="#FFFFFFFF" {at(mid - HUB / 2, mid - HUB / 2, HUB, HUB)}/>\n'
+             f'{J}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleHubRing}}" Color="#99C9CED4" {at(mid - HUB / 2, mid - HUB / 2, HUB, HUB)}/>\n'
              f'{J}    </Grid>\n'
              f'{J}    {live("Gear", centred, "VCCC_Template_TeleGear")}\n'
              f'{J}</Grid>\n')
 
-    # ---- pedal meters: little icon, name + value, a bar under them. The pedal values come from the game as finished
-    # text ("45.0%"), so each bar is drawn four times, through the four chains in _pct_chains(). The bars are opaque and
-    # identical, so if several work you just see one; if none does, the bar stays empty and the number still shows.
-    def ring(inner):
-        return (f'<Grid Width="{ICON}" Height="{ICON}">'
-                f'<local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleIconRing}}" Color="#E6FFFFFF"/>{inner}</Grid>')
-
-    letter = lambda ch: (f'<local:FZTextBlock Text="{ch}" FontFamily="Horizon_A" CapHeight="8" Color="#E6FFFFFF" '
-                         f'HorizontalAlignment="Center" VerticalAlignment="Center"/>')
-    sq = 'Preset="{StaticResource VCCC_Preset_TeleSquare}"'
-    icons = {
-        # fuel pump: body, dark window, hose up the right side, nozzle hook
-        'gas': (f'<Grid Width="{ICON}" Height="{ICON}">'
-                f'<local:FZMaterial {sq} Color="#E6FFFFFF" Width="9" Height="14" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="2,0,0,1"/>'
-                f'<local:FZMaterial {sq} Color="#FF16181B" Width="5" Height="4" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="4,0,0,9"/>'
-                f'<local:FZMaterial {sq} Color="#E6FFFFFF" Width="1.6" Height="9" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="13.5,0,0,4"/>'
-                f'<local:FZMaterial {sq} Color="#E6FFFFFF" Width="3.6" Height="1.6" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="11.5,0,0,12.4"/>'
-                f'<local:FZMaterial {sq} Color="#E6FFFFFF" Width="3" Height="1.6" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="11,0,0,4"/>'
-                f'</Grid>'),
-        'brake': ring(letter('!')),                     # brake warning (!)
-        # clutch plate: ring, inner disc, dark centre
-        'clutch': ring(f'<local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleIconDisc}}" Color="#E6FFFFFF" Width="8" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center"/>'
-                       f'<local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleIconDot}}" Color="#FF16181B" Width="3" Height="3" HorizontalAlignment="Center" VerticalAlignment="Center"/>'),
-        'ebrake': ring(letter('P')),                    # parking brake (P)
-    }
-
-    def meter(name, b, icon, style):
-        bar = lambda conv, bg: (f'<ProgressBar Style="{{StaticResource {style}}}" Background="{bg}" '
-                                f'Value="{{Binding {b}, Converter={{StaticResource {conv}}}}}" VerticalAlignment="Bottom"/>')
+    # ---- pedals: the game's own text, one row each (the bars never filled in game: the values are text, not numbers)
+    def meter(name, b):
         return (f'{K}<Grid Height="{METER_H}">\n'
-                f'{K}    <Grid.ColumnDefinitions><ColumnDefinition Width="{ICON + ICON_GAP}"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>\n'
-                f'{K}    <Grid VerticalAlignment="Center" HorizontalAlignment="Left">{icons[icon]}</Grid>\n'
-                f'{K}    <Grid Grid.Column="1" Margin="0,{METER_PAD},0,{METER_PAD}">\n'
-                f'{K}        <local:FZTextBlock Text="{name}" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.08" Color="#B3FFFFFF" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,3,0,0" {edge}/>\n'
-                f'{K}        {live(b, top_right)}\n'
-                + ''.join(f'{K}        {bar("VCCC_Converter_Pct" + str(n), "#26FFFFFF" if n == 0 else "Transparent")}\n' for n in range(4)) +
-                f'{K}    </Grid>\n'
+                f'{K}    <local:FZTextBlock Text="{name}" {lab} HorizontalAlignment="Left"/>\n'
+                f'{K}    {live(b, 'HorizontalAlignment="Right" VerticalAlignment="Center"')}\n'
                 f'{K}</Grid>\n')
 
+    # ---- H-pattern gate: R | 1-2 | 3-4 | 5-6 | 7-8 | 9-10, N mid-bar; an amber ring marks the gear
+    gate_w = GATE_X0 * 2 + 5 * GATE_DX
+    line = lambda x, y, w_, h_: f'{K}    <local:FZMaterial {sq} Color="#59FFFFFF" {at(x, y, w_, h_)}/>\n'
+    gate = (f'{K}<Grid Width="{gate_w:g}" Height="{GATE_H}" HorizontalAlignment="Left" Margin="0,4,0,0">\n'
+            + line(GATE_X0, GATE_MID - 0.7, 5 * GATE_DX, 1.4)
+            + line(GATE_X0 - 0.7, GATE_TOP, 1.4, GATE_MID - GATE_TOP)
+            + ''.join(line(GATE_X0 + c * GATE_DX - 0.7, GATE_TOP, 1.4, GATE_BOT - GATE_TOP) for c in range(1, 6)))
+    for g, (x, y) in _gate_spots().items():
+        gate += (f'{K}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleGateDot}}" Color="#FF141517" {at(x - 6.5, y - 6.5, 13, 13)}/>\n'
+                 f'{K}    <Grid {at(x - 6.5, y - 6.5, 13, 13)}><local:FZTextBlock Text="{g}" FontFamily="Horizon_A" CapHeight="{5.5 if len(g) > 1 else 6.5}" Color="#CCFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid>\n')
+    gate += (f'{K}    <Grid Width="15" Height="15" HorizontalAlignment="Left" VerticalAlignment="Top" Style="{{StaticResource VCCC_Style_TeleGateKnob}}">\n'
+             f'{K}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleGateRing}}" Color="#FFFFB000"/>\n'
+             f'{K}        <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleGateRing}}" Color="#40FFB000" Margin="2"/>\n'
+             f'{K}    </Grid>\n'
+             f'{K}</Grid>\n')
+
     meters = (f'{J}<StackPanel Grid.Column="2" VerticalAlignment="Center">\n'
-              + meter('GAS', 'AccelMeter', 'gas', 'VCCC_Style_TeleMeterLight')
-              + meter('BRAKE', 'BrakeMeter', 'brake', 'VCCC_Style_TeleMeterRed')
-              + meter('CLUTCH', 'ClutchMeter', 'clutch', 'VCCC_Style_TeleMeterLight')
-              + meter('E-BRAKE', 'HandBrakeMeter', 'ebrake', 'VCCC_Style_TeleMeterRed')
+              + meter('THROTTLE', 'AccelMeter') + meter('BRAKE FORCE', 'BrakeMeter')
+              + meter('CLUTCH', 'ClutchMeter') + meter('E-BRAKE', 'HandBrakeMeter')
+              + gate
               + f'{J}</StackPanel>\n')
 
     bracket = lambda h, v: (f'{I}<local:FZMaterial {sq} Color="#FFFFFFFF" Width="{f(br_len)}" Height="{f(br_th)}" HorizontalAlignment="{h}" VerticalAlignment="{v}"/>\n'
@@ -249,7 +236,7 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
             f'{S}        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>\n'
             f'{S}        <local:FZTextBlock Text="TELEMETRY" {head} HorizontalAlignment="Left" VerticalAlignment="Top"/>\n'
             f'{S}        <Grid Grid.Row="1" Height="{HERO_H}" Margin="0,{HERO_TOP},0,0">\n'
-            f'{S}            <Grid.ColumnDefinitions><ColumnDefinition Width="{WHEEL}"/><ColumnDefinition Width="{HERO_GAP}"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>\n'
+            f'{S}            <Grid.ColumnDefinitions><ColumnDefinition Width="{WHEEL_CELL}"/><ColumnDefinition Width="{HERO_GAP}"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>\n'
             + wheel + meters
             + f'{S}        </Grid>\n'
             f'{S}        <StackPanel Grid.Row="3">\n'

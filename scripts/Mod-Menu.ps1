@@ -188,8 +188,8 @@ $English = @{
     retro_keys           = 'UP/DOWN pick   SPACE/ENTER on/off   LEFT/RIGHT version or setting   mouse works too'
     retro_scroll         = 'madvillainwill PRESENTS {1}   ***   PICK YOUR MODS, HIT A, KEEP THE GAME CLOSED WHILE IT WORKS   ***   RESPECT TO THE CREATORS SOME OF THESE MODS GREW OUT OF: {0}   ***   GREETINGS TO EVERY DRIVER IN THE CONVOY AND THE TANDEM CREW   ***   SEE YOU ON THE ROAD   ***'
     gui_looks            = 'Looks'
-    gui_arcade           = 'Arcade'
-    gui_logo             = 'Logo'
+    gui_drift            = 'Drift'
+    gui_throwback        = 'Throwback'
     look_keys            = 'UP/DOWN pick   SPACE on/off   LEFT/RIGHT version   Q/E section   mouse works too'
     arcade_select        = 'SELECT YOUR MODS'
     gui_music_disable    = 'Disable music'
@@ -776,7 +776,7 @@ $Screens = [ordered]@{ '3840x1600' = '-986.2,278.2'; '16:9' = '-477.1,278.2' }  
 # The pop-up banner (convoy joins, invites) flush in the minimap's bottom-right corner, mirroring the bottom-left: its right edge
 # from the screen left, and its bottom, in HUD units (tools\make_convoy_toast.py). That page stretches like the HUD and the map
 # is anchored bottom-left, so every screen gets the same spot; kept per screen so a measured nudge can go in.
-$ToastPos = [ordered]@{ '3840x1600' = '573.7,745'; '16:9' = '573.7,745' }   # top-right of the map, under the frame line
+$ToastPos = [ordered]@{ '3840x1600' = '569.6,715.3'; '16:9' = '569.6,715.3' }   # top-right of the map, level with the GPS / COMMS bars
 # Car select stats card pushed out to the far left (tools\set_carselect_panel.py): X in page units per screen, so the
 # card sits 24.4 from the screen edge like the minimap (page box band at UI scale 66% + the card's own 76, minus 24.4).
 $CarSelectX = [ordered]@{ '3840x1600' = '-1055.2'; '16:9' = '-546.1' }
