@@ -1,4 +1,4 @@
-"""Bottom-left corner 1.1x (on top of the in-game HUD scale, now 80%): the minimap block (chips, chat, map, HUD arrow) and the drift radar scale together from the
+"""Bottom-left corner 1.25x (in-game HUD scale 66%): the minimap block (chips, chat, map, HUD arrow) and the drift radar scale together from the
 screen's bottom-left corner; the convoy list keeps its size and sits just above the bigger map; the FPS counter and the
 pop-up banner follow the map; the skill score moves right so long scores don't run off the screen. Layout only:
 nothing here touches the map camera or the player rules. Refuses to run twice.
@@ -15,7 +15,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-S = 1.1                  # with the in-game HUD scale at 80% (user, 2026-11-22) on top
+S = 1.25                 # in-game HUD scale 66% (user keeps it there, 2026-11-22)
 MARK = 'vibeLiNK corner'
 THEMES = ['VCCC-DarkMode', 'VCCC-DarkMode-Silver', 'VCCC-DarkMode-GlassArt', 'VCCC-DarkMode-GlassArt-Chase']
 MAP_TOP = 689            # map frame top over the screen bottom now (measured in game, HUD units)

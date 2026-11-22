@@ -1414,10 +1414,10 @@
                       Opacity="0"
                       x:Name="GeneralPanel">
                     <!-- vibeLiNK telemetry: one table on dark glass, right where the minimap sits (tools\make_telemetry.py) -->
-                    <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-65,0,0,-113" IsHitTestVisible="False">
+                    <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-63.25,0,0,-108.25" IsHitTestVisible="False">
                         <Grid.RenderTransform><TranslateTransform X="-986.2" Y="278.2"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->
                     <Grid>
-                        <Grid.LayoutTransform><ScaleTransform ScaleX="1.6788" ScaleY="1.6788"/></Grid.LayoutTransform>
+                        <Grid.LayoutTransform><ScaleTransform ScaleX="2.0985" ScaleY="2.0985"/></Grid.LayoutTransform>
                         <Grid.Resources>
                             <ControlTemplate x:Key="VCCC_Template_TeleValue" TargetType="ContentControl">
                                 <local:FastTextBlock Text="{TemplateBinding Tag}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" FontFamily="Horizon_A" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>

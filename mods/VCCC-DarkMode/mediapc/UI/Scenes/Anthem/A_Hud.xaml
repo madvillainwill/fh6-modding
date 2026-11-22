@@ -68,7 +68,7 @@
 
         <!-- VCCC radar --> <!-- RightBottom docks the radar as a compass in the minimap's bottom-left (tools\make_radar.py) -->
         <Thickness x:Key="VCCC_Thickness_Zero">0</Thickness>
-        <Thickness x:Key="VCCC_Thickness_RadarDock">354.2,0,0,39.6</Thickness> <!-- vibeLiNK corner -->
+        <Thickness x:Key="VCCC_Thickness_RadarDock">402.5,0,0,45</Thickness> <!-- vibeLiNK corner -->
         <local:MappingConverter x:Key="VCCC_Converter_RadarPosition_to_Margin" Default="{StaticResource VCCC_Thickness_Zero}">
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{StaticResource VCCC_Thickness_RadarDock}"/>
         </local:MappingConverter> <!-- /VCCC radar -->
@@ -120,7 +120,7 @@
 
 
                 <Grid x:Name="HUDAnnaAndSpeedometerAndConvertibleAndLoadingSpinner">
-                    <local:HUDAnnaControl HUDData.Type="HUDStatusAnna" local:BindingProxy.A="{Binding DataContext.SpeedLessOrEqualOne, ElementName=VCCC_Speedo}" local:BindingProxy.B="{Binding DataContext.RPMGaugeNumbers, ElementName=VCCC_Speedo}" local:BindingProxy.C="{Binding DataContext.GaugeRedlineAmount, ElementName=VCCC_Speedo}" x:Name="VCCC_Anna" RenderTransformOrigin="0,1"><local:HUDAnnaControl.RenderTransform><ScaleTransform ScaleX="1.1" ScaleY="1.1"/></local:HUDAnnaControl.RenderTransform></local:HUDAnnaControl> <!-- vibeLiNK corner: minimap block 1.1x from the bottom-left --> <!-- VCCC layout: map knows when the car is stopped / changed -->
+                    <local:HUDAnnaControl HUDData.Type="HUDStatusAnna" local:BindingProxy.A="{Binding DataContext.SpeedLessOrEqualOne, ElementName=VCCC_Speedo}" local:BindingProxy.B="{Binding DataContext.RPMGaugeNumbers, ElementName=VCCC_Speedo}" local:BindingProxy.C="{Binding DataContext.GaugeRedlineAmount, ElementName=VCCC_Speedo}" x:Name="VCCC_Anna" RenderTransformOrigin="0,1"><local:HUDAnnaControl.RenderTransform><ScaleTransform ScaleX="1.25" ScaleY="1.25"/></local:HUDAnnaControl.RenderTransform></local:HUDAnnaControl> <!-- vibeLiNK corner: minimap block 1.25x from the bottom-left --> <!-- VCCC layout: map knows when the car is stopped / changed -->
                     <StackPanel x:Name="HUDSpeedometerAndHUDStatusConvertible" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
                         <!-- pivot should be right aligned so that we can specify the correct right margin without having to think about the width-->
                         <StackPanel x:Name="ConvertibleAndLoadingSpinner" Orientation="Vertical" VerticalAlignment="Bottom" HorizontalAlignment="Right">
@@ -136,7 +136,7 @@
                       VerticalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_VerticalAlignment}}"
                       Margin="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Margin}}"
                       RenderTransformOrigin="0,1">
-                    <Grid.RenderTransform><ScaleTransform ScaleX="0.9504" ScaleY="0.9504"/></Grid.RenderTransform> <!-- VCCC radar scale (vibeLiNK corner) -->
+                    <Grid.RenderTransform><ScaleTransform ScaleX="1.08" ScaleY="1.08"/></Grid.RenderTransform> <!-- VCCC radar scale (vibeLiNK corner) -->
                     <local:HUDProximityBlindspotControl HUDData.Type="HUDStatusProximityBlindspot"/>
                     <local:HUDProximityRadarControl HUDData.Type="HUDStatusProximityRadar"/>
                 </Grid>
@@ -175,7 +175,7 @@
                     <local:HUDEliminatorCarGradeControl HUDData.Type="HUDStatusEliminatorCarGrade" />
                 </StackPanel>
                 <!-- VCCC layout: player list on the left, above the ForzaLink/minimap block, growing upward (tools\make_hud_layout.py) -->
-                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="17.3,0,0,768" RenderTransformOrigin="0,1"> <!-- vibeLiNK corner: convoy over the bigger map, lined up with the GPS boxes -->
+                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="19.7,0,0,871" RenderTransformOrigin="0,1"> <!-- vibeLiNK corner: convoy over the bigger map, lined up with the GPS boxes -->
                     <local:HUDMiniLeaderboardControl.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></local:HUDMiniLeaderboardControl.RenderTransform> <!-- VCCC layout: bigger text -->
                 </local:HUDMiniLeaderboardControl>
 

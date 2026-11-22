@@ -22,15 +22,15 @@
             <QuadraticEase x:Key="A_EasingFunction_EaseIn" EasingMode="EaseIn"/>
 
             <System:Double x:Key="A_Double_MiniLeaderboard_IconSize">36</System:Double>
-            <System:Double x:Key="A_Double_MiniLeaderboard_RowWidth">261.2</System:Double>
-            <System:Double x:Key="A_Double_MiniLeaderboard_ConvoyRowWidth">261.2</System:Double>
+            <System:Double x:Key="A_Double_MiniLeaderboard_RowWidth">296.9</System:Double>
+            <System:Double x:Key="A_Double_MiniLeaderboard_ConvoyRowWidth">296.9</System:Double>
             <System:Double x:Key="A_Double_MiniLeaderboard_Score_RowWidth">328</System:Double>
             <System:Double x:Key="A_Double_MiniLeaderboard_Time_RowWidth">340</System:Double>
 
             <System:Double x:Key="A_Double_MiniLeaderboard_ScoreWidth">68</System:Double>
             <System:Double x:Key="A_Double_MiniLeaderboard_TimeWidth">70</System:Double>
             <System:Double x:Key="A_Double_MiniLeaderboard_SplitTimeWidth">116</System:Double>
-            <System:Double x:Key="A_Double_MiniLeaderboard_TextWidth">183.2</System:Double>
+            <System:Double x:Key="A_Double_MiniLeaderboard_TextWidth">218.9</System:Double>
             <System:Double x:Key="A_Double_MiniLeaderboard_TextWidth_WithScore">180</System:Double>
             <System:Double x:Key="A_Double_MiniLeaderboard_TextWidth_WithTime">164</System:Double>
 
