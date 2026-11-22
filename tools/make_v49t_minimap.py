@@ -59,7 +59,9 @@ def main():
         raise SystemExit(f'v4.9s range block found {n} times')
     # the group: main arrow + vccc_you_far_1..4, all built from s.SYM_HEAD / s.SYM_REST
     a = t.index(s.SYM_HEAD)
-    b = t.index('</Group>', a)
+    b = t.index('        <AndFilter>', a)        # keep the group's filter (it limits all this to your car)
+    if b > t.index('</Group>', a):
+        raise SystemExit('local arrow group has no filter')
     body = t[a:b]
     if body.count('<Symbolizer ') != 5 or body.count('vccc_you_far_') != 4:
         raise SystemExit('local arrow group is not the v4.9s layout')
