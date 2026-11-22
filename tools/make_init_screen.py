@@ -1,6 +1,6 @@
 """Minimap HUD-load flow, simplified (refuses to run twice):
-- the loading chase round the frame (v4.9n) is off;
-- the long boot / hold / connect sequence that replayed on every HUD load (v4.9o, unpause included) is gone (its
+- the loading chase round the frame is off;
+- the long boot / hold / connect sequence that replayed on every HUD load (unpause included) is gone (its
   Loaded triggers and the 'moving = skip to the end' seeks), so the chips just show their normal state;
 - instead a quick see-through black screen reads "ViBELiNK v<ver> (build <n>)  iNiTiALiZiNG" and fades away to the map
   (full for 0.7 s, gone by 1.1 s). The version text is bound to the tag (VCCC_BrandText), so a rebrand updates it too.

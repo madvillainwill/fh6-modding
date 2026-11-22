@@ -27,7 +27,7 @@ EDITS = [
 
 # cheers under the banked score: small white, one at a time, cycling all the time behind the
 # hidden score panel, so whichever is up when a chain banks shows with it
-LINES = ['YEAH!', 'DAMN SON!', 'MATHEMATICAL!', 'SPLENDID!', 'SWEET!', 'OHSHiT!']   # short and loud (user 2026-11-21)
+LINES = ['YEAH!', 'DAMN SON!', 'MATHEMATICAL!', 'SPLENDID!', 'SWEET!', 'OHSHiT!']   # short and loud
 LINE_SECS = 2.2
 SPARKS = [(-34, 0.00), (-18, 0.36), (-4, 0.72), (12, 0.18), (28, 0.54), (44, 0.90), (60, 0.27), (76, 0.63), (92, 0.99), (108, 0.45)]
 SPARK_PERIOD = 1.2

@@ -15,13 +15,13 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-S = 1.25                 # in-game HUD scale 66% (user keeps it there, 2026-11-22)
+S = 1.25                 # for an in-game HUD scale of 66%, where I keep it
 MARK = 'vibeLiNK corner'
 THEMES = ['VCCC-DarkMode', 'VCCC-DarkMode-Silver', 'VCCC-DarkMode-GlassArt', 'VCCC-DarkMode-GlassArt-Chase']
-MAP_TOP = 689            # map frame top over the screen bottom now (measured in game, HUD units)
+MAP_TOP = 689            # map frame top over the screen bottom (measured in game, HUD units)
 CONVOY_GAP = 10          # convoy list bottom over the new map top
-SKILL_LEFT = 80          # skill feed left margin (was 7; long scores ran off the left edge)
-CONVOY_SCALE = 1.0       # convoy list size (was 1.2; 'pretty big already')
+SKILL_LEFT = 80          # skill feed left margin (any tighter and long scores run off the left edge)
+CONVOY_SCALE = 1.0       # convoy list size (1.2 was way too big)
 CHIP_LEFT = 7 * 1.25     # GPS/COMMS boxes' left inset inside the map (7, navi stack 1.25x)
 CHIP_W = 190 * 1.25      # GPS/COMMS box width in map units (navi stack 1.25x)
 

@@ -1,5 +1,5 @@
 """My minimap marker as a little top-down sports car (old-school GTA style) instead of the amber chevron. Refuses to run
-twice. The marker is drawn by the HUD (v4.9u), so it never gets squashed by the map's tilt and always faces up (the
+twice. The marker is drawn by the HUD, so it never gets squashed by the map's tilt and always faces up (the
 map turns with the car). Amber body like the route, darker right-hand flank for a bit of depth, tapered nose and wide rear haunches, bonnet
 vents, black outline, dark windscreen and rear window, lighter roof, headlights, red tail lights, black tyres. 22 x 40 units, centred
 in the existing glow.

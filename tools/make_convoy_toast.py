@@ -2,7 +2,7 @@
 
 - Pop-up banner ("X Has Joined the Convoy", invites...): flush in the minimap's bottom-right corner, the mirror image
   of the bottom-left one (FPS counter, compass ring above it): same 21-unit corner inset from the map's right and
-  bottom edges (make_radar.CORNER, the ring's left inset). 0.6x (was 0.5, a bit small to read). The themes' banner
+  bottom edges (make_radar.CORNER, the ring's left inset). 0.6x (0.5 was a bit small to read). The themes' banner
   keeps an empty 35-unit row under the body for the auto-drive warning, so the box drops by that row and the body's
   bottom sits on the inset. It's right-aligned in a box that ends at that spot, so a long name grows the banner to the
   left, into the map; MaxWidth stops it 7 short of the ring, so it never covers the ring or the N. A soft violet glow
