@@ -733,6 +733,10 @@ public class RetroDrift {
         if (yaw >= 0) {
             Canvas.SetLeft(car.Side, x0);
             car.Rear.Width = Math.Max(1, endW); Canvas.SetLeft(car.Rear, x0 + sideW - overlap);
+            // the rear view leans forward at the top: its roof and rear screen sit over the side's rear pillar
+            // (about 27% of the length in from the tail), the way a real three-quarter view looks, not glued on the end
+            double lean = car.W0 * 0.27 * c * Math.Min(1, sn * 1.6);   // grows with the turn, so the first sliver doesn't smear
+            car.Rear.RenderTransform = new SkewTransform(Math.Atan(lean / car.H0) * 180 / Math.PI, 0, 0, car.H0);
         } else {
             car.Front.Width = Math.Max(1, endW); Canvas.SetLeft(car.Front, x0);
             Canvas.SetLeft(car.Side, x0 + endW - overlap);
@@ -1407,7 +1411,7 @@ if ($SelfTestPng) {
 }
 if ($GifOut) {
     # the header as a GIF that loops exactly: 16 s (every layer repeats on that beat: two runs of the pair, one pass
-    # of the plane, off screen at the seam), 20 frames a second, recorded after one silent lap; glued together by ffmpeg
+    # of the plane, off screen at the seam), 50 frames a second, recorded after one silent lap; glued together by ffmpeg
     $d = Get-ListNow
     if ($d) { Use-Data $d }
     [void](Use-Headless 960 680)
@@ -1416,15 +1420,16 @@ if ($GifOut) {
     $road.SetRunCycle(8)
     $road.SetPlaneCrossing(16, 16)   # one crossing per loop, entering as the clip starts and gone as it ends
     $road.SetBuggyStart(21.0)        # and the beach buggy blasts past mid-loop
-    for ($i = 0; $i -lt 320; $i++) { $road.Frame($i / 20, 1 / 20) }   # a silent lap first
-    for ($i = 0; $i -lt 320; $i++) {
-        $t = 16 + $i / 20
-        $fx.Frame($t, 1 / 20)
-        $road.Frame($t, 1 / 20)
-        Save-Png $ui.Stage 960 680 (Join-Path $dir ('f{0:D3}.png' -f $i))
+    $fps = 50   # as smooth as GIFs go (frame times are in hundredths of a second)
+    for ($i = 0; $i -lt 16 * $fps; $i++) { $road.Frame($i / $fps, 1 / $fps) }   # a silent lap first, same step size
+    for ($i = 0; $i -lt 16 * $fps; $i++) {
+        $t = 16 + $i / $fps
+        $fx.Frame($t, 1 / $fps)
+        $road.Frame($t, 1 / $fps)
+        Save-Png $ui.Stage 960 680 (Join-Path $dir ('f{0:D4}.png' -f $i))
     }
     $vf = 'crop=960:230:0:0,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none'
-    & ffmpeg -v error -y -framerate 20 -i (Join-Path $dir 'f%03d.png') -vf $vf -loop 0 $GifOut
+    & ffmpeg -v error -y -framerate $fps -i (Join-Path $dir 'f%04d.png') -vf $vf -loop 0 $GifOut
     $ok = $LASTEXITCODE -eq 0
     Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
     if ($ok) { "rendered $GifOut" } else { 'GIF FAILED (is ffmpeg on the PATH?)' }
