@@ -2,7 +2,7 @@
 plus two frames of a spinning five-spoke wheel. The shapes are polygons and circles in pixel units; each pixel
 takes the colour letter of whatever covers its centre, then every body pixel touching the outside becomes outline.
 
-Prints the grids (car, wheels, banner plane) as C# string arrays for Install-Retro.ps1's RetroDrift class
+Prints the grids (car, wheels, banner plane, beach buggy) as C# string arrays for Install-Retro.ps1's RetroDrift class
 (paste over the old ones):
     python -I tools/make_retro_sprites.py
 
@@ -129,6 +129,23 @@ PLANE = [
 ]
 
 
+# the beach buggy: a little baja buggy side-on, facing right; O orange body, W helmet, T tyres, H hubs
+BUGGY = [
+    ".....KKKKKKKK.........",
+    "....K.......KK........",
+    "...K...WW.....K.......",
+    "..K....WW......K......",
+    ".KOOOOOOOOOOOOOOK.....",
+    "KOOOOOOOOOOOOOOOOKKK..",
+    "KOOOOOOOOOOOOOOOOOOOK.",
+    ".KKTTTKKKKKKKKTTTKKK..",
+    "..TTTTT......TTTTT....",
+    "..TTHTT......TTHTT....",
+    "..TTTTT......TTTTT....",
+    "...TTT........TTT.....",
+]
+
+
 def cs(name, rows):
     return 'static string[] %s = {\n%s\n};' % (name, ',\n'.join('    "%s"' % r for r in rows))
 
@@ -138,3 +155,4 @@ if __name__ == '__main__':
     print(cs('WheelA', wheel_grid(0)))
     print(cs('WheelB', wheel_grid(36)))
     print(cs('Plane', PLANE))
+    print(cs('Buggy', BUGGY))

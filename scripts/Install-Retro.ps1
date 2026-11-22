@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   The vibecheck mod installer dressed up as an old-school game trainer: an 8-bit tandem drift up top (two
-  R34s sliding through a sunset, tyre smoke and all, and a banner plane now and then), a bobbing pixel logo, a sine scroller along the bottom and a chiptune on loop (M mutes it). Same jobs as the normal
+  R34s sliding through a sunset, tyre smoke and all, a banner plane and a beach buggy now and then), a bobbing pixel logo, a sine scroller along the bottom and a chiptune on loop (M mutes it). Same jobs as the normal
   window (Install-Gui.ps1), same back end: Mod-Menu.ps1's non-interactive modes (-ListJson / -PlanJson /
   -ApplySelection / -Fix / -RemoveAll / -Set*), so every install still goes through Deploy-Mod.ps1 and
   Restore-Vanilla.ps1 with backups, records and checks.
@@ -260,6 +260,10 @@ public class RetroDrift {
     Rectangle[] cloth; TextBlock[] letters; double[] letterX;
     double planeNext = 4, planeDir = 1, planeY = 110, bannerW, planeSpeed = 170;
     Random planeRnd = new Random(77);
+    // the beach and its buggy: every 6-18 s a baja buggy blasts along the sand behind the rail, either way
+    Canvas buggy, sandSpecks; double buggyNext = 3, buggyStart = -1, buggyDir = 1, sandY;
+    Rectangle[] dust; double[] dustAge, dustX, dustY; double dustClock;
+    Random buggyRnd = new Random(55);
 
     class Car {
         public Canvas Body; public Canvas[] WheelA = new Canvas[2], WheelB = new Canvas[2];
@@ -321,6 +325,20 @@ public class RetroDrift {
         ".KRRRRRRRRRRRRRRRK.Y",
         "..KKKKKRRRRRRRKKK...",
         ".......KKKKKKKK....."
+    };
+    static string[] Buggy = {
+        ".....KKKKKKKK.........",
+        "....K.......KK........",
+        "...K...WW.....K.......",
+        "..K....WW......K......",
+        ".KOOOOOOOOOOOOOOK.....",
+        "KOOOOOOOOOOOOOOOOKKK..",
+        "KOOOOOOOOOOOOOOOOOOOK.",
+        ".KKTTTKKKKKKKKTTTKKK..",
+        "..TTTTT......TTTTT....",
+        "..TTHTT......TTHTT....",
+        "..TTTTT......TTTTT....",
+        "...TTT........TTT....."
     };
     static string[] Palm = {
         "...PP.....PP...",
@@ -392,7 +410,22 @@ public class RetroDrift {
         far1 = Range(rnd, 13, C("#3A1458")); near1 = Range(rnd, 8, C("#24093C"));
         // the verge between the horizon and the road, then palms, the guardrail and the road
         Rect(scene, 0, groundTop, W, roadTop - groundTop, B("#1E0A30"));
-        Rect(scene, 0, groundTop, W, P, B("#5A1E5E"));
+        // a strip of sunset beach along the horizon, sand ripples drifting past, and the buggy's lane on it
+        sandY = groundTop + 12;
+        Rect(scene, 0, groundTop, W, 12, B("#C97A58"));
+        Rect(scene, 0, groundTop, W, P, B("#F2A878"));
+        Rect(scene, 0, groundTop + 12, W, P, B("#7A3A4C"));
+        sandSpecks = new Canvas(); scene.Children.Add(sandSpecks);
+        var specks = B("#A85E4C");
+        for (double x = -120; x < W + 240; x += 40) Rect(sandSpecks, Snap(x + (x * 7 % 23)), groundTop + 5 + ((int)x % 3) * 2, 6, 2, specks);
+        sandSpecks.RenderTransform = new TranslateTransform();
+        dust = new Rectangle[18]; dustAge = new double[18]; dustX = new double[18]; dustY = new double[18];
+        var dustBrush = B("#F0B890");
+        for (int i = 0; i < dust.Length; i++) { dust[i] = Rect(scene, 0, 0, 2, 2, dustBrush); dust[i].Opacity = 0; dustAge[i] = 9; }
+        buggy = Sprite(Buggy, new Dictionary<char, Brush> { {'K', B("#0A0A14")}, {'O', B("#FC8C2C")}, {'W', B("#F4F4F8")}, {'T', B("#141418")}, {'H', B("#9AA0A8")} }, 2);
+        buggy.RenderTransform = new ScaleTransform(1, 1, 22, 0);
+        buggy.Visibility = Visibility.Hidden;
+        scene.Children.Add(buggy);
         palms = new Canvas(); scene.Children.Add(palms);
         var palmMap = new Dictionary<char, Brush> { { 'P', B("#0E0418") } };
         for (double x = -palmGap; x < W + palmGap * 2; x += palmGap) {
@@ -460,6 +493,39 @@ public class RetroDrift {
             letterX[i] = pad + i * charW; Canvas.SetLeft(tb, letterX[i]); banner.Children.Add(tb); letters[i] = tb;
         }
         planeLayer.Children.Add(rope); planeLayer.Children.Add(banner); planeLayer.Children.Add(planeSprite);
+    }
+    public void SetBuggyStart(double t) { buggyNext = t; }
+    void FrameBuggy(double t, double dt) {
+        ((TranslateTransform)sandSpecks.RenderTransform).X = Snap(Wrap(t * 120, 40));
+        if (buggyStart < 0 && t >= buggyNext) { buggyStart = t; buggyDir = buggyRnd.NextDouble() < 0.5 ? 1 : -1; }
+        double bw = 44;   // 22 columns at 2
+        if (buggyStart >= 0) {
+            double run = (t - buggyStart) * 640;
+            if (run > W + bw * 2) { buggyStart = -1; buggyNext = t + 6 + buggyRnd.NextDouble() * 12; buggy.Visibility = Visibility.Hidden; }
+            else {
+                double x = buggyDir > 0 ? -bw + run : W - run;
+                double hop = ((int)(t * 14) % 3 == 0) ? -1.5 : 0;   // bouncing over the sand
+                buggy.Visibility = Visibility.Visible;
+                ((ScaleTransform)buggy.RenderTransform).ScaleX = buggyDir;
+                Canvas.SetLeft(buggy, Math.Round(x)); Canvas.SetTop(buggy, sandY - 24 + hop);
+                // a spray of sand off the back wheel
+                dustClock += dt;
+                while (dustClock > 0.012) {
+                    dustClock -= 0.012;
+                    for (int i = 0; i < dust.Length; i++) if (dustAge[i] > 0.5) {
+                        dustAge[i] = 0; dustX[i] = x + (buggyDir > 0 ? 4 : bw - 4); dustY[i] = sandY - 4; break;
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < dust.Length; i++) {
+            dustAge[i] += dt;
+            if (dustAge[i] > 0.5) { dust[i].Opacity = 0; continue; }
+            double a = dustAge[i], sz = 2 + a * 10;
+            dust[i].Width = sz; dust[i].Height = sz;
+            Canvas.SetLeft(dust[i], Math.Round(dustX[i] - buggyDir * a * 60 - sz / 2)); Canvas.SetTop(dust[i], Math.Round(dustY[i] - a * 14 - sz / 2));
+            dust[i].Opacity = 0.8 * (1 - a / 0.5);
+        }
     }
     // start the next pass at time t (the GIF uses it so the plane is in shot)
     public void SetPlaneStart(double t) { planeNext = t; }
@@ -661,6 +727,7 @@ public class RetroDrift {
             sunRows[i].Opacity = (ph < (f - 0.45) * 1.8) ? 0 : 1;
         }
         FramePlane(t);
+        FrameBuggy(t, dt);
         // the world slides right (the cars head left), near things faster
         ((TranslateTransform)far1.RenderTransform).X = Snap(Wrap(t * 14, mountW));
         ((TranslateTransform)near1.RenderTransform).X = Snap(Wrap(t * 36, mountW));
@@ -1279,6 +1346,7 @@ if ($GifOut) {
     $dir = Join-Path $env:TEMP ('vibecheck_gif_' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force $dir | Out-Null
     $road.SetPlaneStart(1.2)   # so the banner plane crosses during the clip
+    $road.SetBuggyStart(3.0)   # and the beach buggy blasts past once
     for ($i = 0; $i -lt 30; $i++) { $road.Frame($i / 30, 1 / 30) }   # let the smoke build up first
     for ($i = 0; $i -lt 150; $i++) {
         $t = 1 + $i / 25
