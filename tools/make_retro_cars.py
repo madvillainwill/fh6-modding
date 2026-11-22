@@ -78,8 +78,13 @@ def supra(path):
     cmap[...] = SUPRA_RED
     cmap[440 - oy:506 - oy, 262:494] = (232, 232, 236)   # the number plate
     cmap[535 - oy:626 - oy, 100:192] = (200, 204, 212)   # the exhaust tip
+    # the tyres stay rubber, not body colour: both bottom corners
+    yy, xx = np.mgrid[0:h, 0:w]
+    tyres = ((xx < 70) & (yy > 390)) | ((xx < 28) & (yy > 290)) | ((xx > w - 70) & (yy > 390)) | ((xx > w - 28) & (yy > 290))
+    cmap[tyres] = (34, 34, 38)
+    cmap[yy > 462] = (34, 34, 38)   # and everything under the bumper (inner tyres, the gap to the road)
     out = paint(img, cmap)
-    out[red] = img[red]
+    out[red] = np.clip(img[red] * 1.08 + np.array([28, 6, 6]), 0, 255)   # the tail lights keep their red, a touch hotter
     alpha = np.where(bg, 0, 255)
     save(out, alpha, os.path.join(OUT, 'supra_rear.png'), 320)
 
@@ -99,8 +104,18 @@ def rx7(path):
     cmap = np.zeros_like(img)
     cmap[...] = RX7_YELLOW
     cmap[glass] = GLASS
+    yy, xx = np.mgrid[0:h, 0:w]
+    cmap[(xx >= 135) & (xx <= 200) & (yy >= 72) & (yy <= 100) & ~glass] = (40, 42, 54)   # the steering wheel is inside the car, not paint
+    cmap[(xx >= 221) & (xx <= 279) & (yy >= 38) & (yy <= 62) & ~glass] = (40, 42, 54)    # so is the rear-view mirror
     out = paint(img, cmap)
     out[glass] = np.maximum(out[glass], 18)
+    # someone behind the wheel (right-hand drive: the seat on our left), only just showing through the tint
+    head = 1 - np.clip(np.hypot((xx - (172 - ox + 30)) / 13.0, (yy - (162 - oy)) / 16.0) - 0.75, 0, 0.25) / 0.25
+    body = 1 - np.clip(np.hypot((xx - (172 - ox + 30)) / 36.0, (yy - (202 - oy)) / 24.0) - 0.75, 0, 0.25) / 0.25
+    inside = (glass | (lum < 70)) & (yy > 140 - oy) & (yy < 200 - oy) & (xx > 140 - ox) & (xx < 420 - ox)
+    fig = np.maximum(head, body) * inside * 0.62
+    for c in range(3):
+        out[..., c] = out[..., c] * (1 - fig) + (64, 68, 94)[c] * fig
     # the pop-up headlights, flipped up: a yellow pod on each hood corner with a lit lens facing us
     cx = 280 - ox
     for (x0, x1) in ((92 - ox, 166 - ox), (2 * cx - (166 - ox), 2 * cx - (92 - ox))):
