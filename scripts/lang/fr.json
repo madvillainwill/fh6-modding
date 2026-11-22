@@ -229,7 +229,7 @@
   "gui_preview_click": "Clique sur le nom pour l'agrandir.",
   "gui_success": "RÉUSSI !",
   "gui_check_log": "VOIR LE JOURNAL",
-  "gui_click_close": "Clic droit n’importe où pour fermer, clic gauche pour revenir au menu",
+  "gui_click_close": "Clic gauche n’importe où pour fermer, clic droit pour revenir au menu",
   "gui_retro": "Rétro",
   "retro_normal": "Fenêtre normale",
   "retro_settings": "Réglages",

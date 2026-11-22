@@ -229,7 +229,7 @@
   "gui_preview_click": "Kliknij nazwę, by powiększyć.",
   "gui_success": "SUKCES!",
   "gui_check_log": "SPRAWDŹ LOG",
-  "gui_click_close": "Prawy klik gdziekolwiek, aby zamknąć, lewy klik, aby wrócić do menu",
+  "gui_click_close": "Lewy klik gdziekolwiek, aby zamknąć, prawy klik, aby wrócić do menu",
   "gui_retro": "Retro",
   "retro_normal": "Zwykłe okno",
   "retro_settings": "Ustawienia",

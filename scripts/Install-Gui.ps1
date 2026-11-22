@@ -303,6 +303,7 @@ $xaml = @'
           <StackPanel x:Name="Busy" Orientation="Horizontal" HorizontalAlignment="Center"/>
           <TextBlock x:Name="BusyHint" HorizontalAlignment="Center" Margin="0,10,0,0" Foreground="{StaticResource Dim}" FontSize="12" Visibility="Collapsed"/>
         </StackPanel>
+        <Button x:Name="BtnNoMusic" Style="{StaticResource Primary}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,120,0,0" Visibility="Collapsed"/>
       </Grid>
       <DockPanel Grid.Row="1" Margin="0,10,0,4">
         <Button x:Name="BtnApply" DockPanel.Dock="Right" Style="{StaticResource Primary}" MinWidth="170" VerticalAlignment="Top"/>
@@ -402,7 +403,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
 # real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
 # (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
 function Get-Ink($tb) {
@@ -576,6 +577,7 @@ function Set-Busy([bool]$On, [string]$What) {
     # a row's version dropdown only wakes up again when its switch is on
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On -and -not ($c.Tag -is [hashtable] -and $c.Tag.Switch -and -not $c.Tag.Switch.IsChecked) }
     if ($On) { Set-BusyText $What } else { Set-BusyText ''; Update-Buttons }
+    Update-NoMusic $On
 }
 
 # ---- "it's done" card: SUCCESS! with a pop, a shine sweep and sparks; CHECK THE LOG in red when a job stopped part way ----
@@ -610,8 +612,8 @@ function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze, [switch]$Close) {
         $ui.Toast.Opacity = 1
         if ($stay) { $ui.DoneShade.Opacity = 1 }
     } else {
-        # after an apply / fix / remove all, success stays up: right click closes the window (so it's gone before
-        # Forza starts), left click or Esc keeps it open. Setting changes and CHECK THE LOG fade so you can carry on.
+        # after an apply / fix / remove all, success stays up: left click closes the window (so it's gone before
+        # Forza starts), right click or Esc keeps it open. Setting changes and CHECK THE LOG fade so you can carry on.
         $S.DoneClose = $stay
         $fade = if ($stay) { New-Anim @(0, 1) @(0, 0.12) } else { New-Anim @(0, 1, 1, 0) @(0, 0.12, 2.6, 3.1) }
         $ui.Toast.BeginAnimation([Windows.UIElement]::OpacityProperty, $fade)
@@ -643,7 +645,7 @@ function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze, [switch]$Close) {
     }
 }
 
-# success card up: right click closes the window, left click (or Esc) drops the card and you're back in the menu
+# success card up: left click closes the window, right click (or Esc) drops the card and you're back in the menu
 function Hide-DoneCard {
     $S.DoneClose = $false
     $ui.Toast.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Anim @($ui.Toast.Opacity, 0) @(0, 0.3)))
@@ -653,7 +655,7 @@ $win.Add_PreviewMouseDown({
     param($sender, $e)
     if (-not $S.DoneClose) { return }
     $e.Handled = $true
-    if ($e.ChangedButton -eq 'Right') { $win.Close() } else { Hide-DoneCard }
+    if ($e.ChangedButton -eq 'Left') { $win.Close() } else { Hide-DoneCard }
 })
 $win.Add_PreviewKeyDown({
     param($sender, $e)
@@ -1203,10 +1205,20 @@ $tuneTimer = New-Object Windows.Threading.DispatcherTimer
 $tuneTimer.Interval = [TimeSpan]::FromMilliseconds(300)
 $tuneTimer.Add_Tick({ if ($S.TuneBuild -and $S.TuneBuild.Finished) { $tuneTimer.Stop(); if ($S.TuneBuild.Code -eq 0) { Start-Music }; $S.TuneBuild = $null } })
 function Initialize-Music {
+    # your own song wins: scripts\vml_music.mp3 (local, gitignored) plays in every installer window
+    $mine = Join-Path $PSScriptRoot 'vml_music.mp3'
+    if (Test-Path -LiteralPath $mine) { $script:Tune = $mine }
     if (Test-Path -LiteralPath $Tune) { Start-Music; return }
     # no tune yet: build it in the background (needs Python + numpy); no Python = no music, nothing else changes
     try { $S.TuneBuild = New-Object VibeChild 'python', ("-I `"" + (Join-Path $Root 'tools\make_retro_tune.py') + "`" --style glitch --out `"$Tune`""); $tuneTimer.Start() } catch { }
 }
+# the big disable-music button while it checks your mods (the Music button up top does the same, both ways)
+function Update-NoMusic([bool]$Busy) {
+    $t = T 'gui_music_disable'; if ($t -eq 'gui_music_disable') { $t = 'Disable music' }
+    $ui.BtnNoMusic.Content = $t
+    $ui.BtnNoMusic.Visibility = if ($Busy -and -not $S.Muted) { 'Visible' } else { 'Collapsed' }
+}
+$ui.BtnNoMusic.Add_Click({ if (-not $S.Muted) { $ui.BtnMusic.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent))) }; Update-NoMusic $false })
 $ui.BtnMusic.Add_Click({
     $S.Muted = -not $S.Muted
     try { New-Item -ItemType Directory -Force (Split-Path $MusicPrefs) | Out-Null; [IO.File]::WriteAllText($MusicPrefs, (@{ muted = $S.Muted } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false)) } catch { }

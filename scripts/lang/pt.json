@@ -229,7 +229,7 @@
   "gui_preview_click": "Clique no nome para ver em tamanho maior.",
   "gui_success": "SUCESSO!",
   "gui_check_log": "VEJA O REGISTRO",
-  "gui_click_close": "Clique direito em qualquer lugar para fechar, clique esquerdo para voltar ao menu",
+  "gui_click_close": "Clique esquerdo em qualquer lugar para fechar, clique direito para voltar ao menu",
   "gui_retro": "Retrô",
   "retro_normal": "Janela normal",
   "retro_settings": "Configurações",

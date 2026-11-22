@@ -229,7 +229,7 @@
   "gui_preview_click": "名前をクリックすると大きく表示します。",
   "gui_success": "成功！",
   "gui_check_log": "ログを確認",
-  "gui_click_close": "右クリックで閉じる、左クリックでメニューに戻る",
+  "gui_click_close": "左クリックで閉じる、右クリックでメニューに戻る",
   "gui_retro": "レトロ",
   "retro_normal": "通常ウィンドウ",
   "retro_settings": "設定",

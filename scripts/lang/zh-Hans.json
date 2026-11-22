@@ -229,7 +229,7 @@
   "gui_preview_click": "点击名称查看大图。",
   "gui_success": "成功！",
   "gui_check_log": "查看日志",
-  "gui_click_close": "在任意位置右键关闭，左键返回菜单",
+  "gui_click_close": "在任意位置左键关闭，右键返回菜单",
   "gui_retro": "复古",
   "retro_normal": "普通窗口",
   "retro_settings": "设置",

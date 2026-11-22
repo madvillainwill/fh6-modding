@@ -229,7 +229,7 @@
   "gui_preview_click": "이름을 클릭하면 크게 볼 수 있습니다.",
   "gui_success": "성공!",
   "gui_check_log": "로그 확인",
-  "gui_click_close": "아무 곳이나 우클릭하면 닫히고, 좌클릭하면 메뉴로 돌아갑니다",
+  "gui_click_close": "아무 곳이나 좌클릭하면 닫히고, 우클릭하면 메뉴로 돌아갑니다",
   "gui_retro": "레트로",
   "retro_normal": "일반 창",
   "retro_settings": "설정",
