@@ -1414,7 +1414,7 @@
                       Opacity="0"
                       x:Name="GeneralPanel">
                     <!-- vibeLiNK telemetry: one table on dark glass, right where the minimap sits (tools\make_telemetry.py) -->
-                    <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-63.25,0,0,-108.25" IsHitTestVisible="False">
+                    <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-82.25,0,0,-103.25" IsHitTestVisible="False">
                         <Grid.RenderTransform><TranslateTransform X="-986.2" Y="278.2"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->
                     <Grid>
                         <Grid.LayoutTransform><ScaleTransform ScaleX="2.0985" ScaleY="2.0985"/></Grid.LayoutTransform>

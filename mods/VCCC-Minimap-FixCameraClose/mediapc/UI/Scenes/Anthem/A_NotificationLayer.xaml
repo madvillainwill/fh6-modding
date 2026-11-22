@@ -830,14 +830,14 @@
               VerticalAlignment="Stretch"
               Height="Auto"
               Width="Auto">
-            <!-- vibeLiNK toast: flush in the minimap's bottom-right corner, mirrors the bottom-left (tools\make_convoy_toast.py) -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="557.5" Margin="0,0,0,23.75">
+            <!-- vibeLiNK toast: top-right of the minimap, in a two-bar space right under the FPS line -->
+            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="573.7" Margin="0,0,0,745">
                 <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
                                                 HorizontalAlignment="Right"
                                                 VerticalAlignment="Bottom"
-                                                MaxWidth="418"
+                                                MaxWidth="390"
                                                 Style="{StaticResource A_Style_FrameworkElement_NotificationPopupControl}">
-                    <local:NotificationPopupControl.LayoutTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:NotificationPopupControl.LayoutTransform> <!-- vibeLiNK corner -->
+                    <local:NotificationPopupControl.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></local:NotificationPopupControl.LayoutTransform> <!-- vibeLiNK corner: fits right of the chips -->
                     <local:NotificationPopupControl.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#59C9A6FF"/></local:NotificationPopupControl.Effect>
                 </local:NotificationPopupControl>
             </Grid>
@@ -960,18 +960,20 @@
                                VerticalAlignment="Bottom"
                                Text="{Binding Subtitles.Subtitle}" />
 
-            <!-- vibeLiNK fps: just right of the compass ring (the N marker ran through it inside the ring) -->
+            <!-- vibeLiNK fps: top-right of the minimap, same padding as the ViBELiNK tag -->
+            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="573.7" Margin="0,0,0,815" IsHitTestVisible="False">
             <local:FZTextBlock
                 Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                 Text="{Binding VideoStats.FPS}"
                 Style="{StaticResource A_Style_Text_Dialogue}"
-                Margin="262,0,0,35"
+                Margin="0"
                 VerticalAlignment="Bottom"
-                HorizontalAlignment="Left"
+                HorizontalAlignment="Right"
                 IsHitTestVisible="False"
-                FontFamily="Horizon_A" CapHeight="11.25" TrackingAdjust="0.08" Color="#E6FFFFFF"> <!-- vibeLiNK corner -->
+                FontFamily="Horizon_A" CapHeight="15" TrackingAdjust="0.12" Color="#FFFFFFFF"> <!-- vibeLiNK corner: bigger, easier to read -->
                 <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
             </local:FZTextBlock>
+            </Grid>
         </Grid>
         <DockPanel x:Name="FlightingWatermark" Opacity="0.2" Visibility="{Binding ShowWatermark, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
             <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_WatermarkBuildInfo}" DockPanel.Dock="Bottom" />
