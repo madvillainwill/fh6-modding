@@ -1,0 +1,82 @@
+# Changelog
+
+What changed between versions, newest first. Build number = commit count, so every commit is a build. Hours are active time going by the commit timestamps; the in-game testing between commits runs on top of that.
+
+## 6.0 (in progress, from build 504)
+Started Nov 22. This one's about looks and tidying: cleaning out stuff that doesn't earn its spot and reorganizing the loader menus so the plain on/off mods sit apart from the ones with options.
+
+## 5.0 (builds 463-503)
+**Four loaders, a livelier GPS chip, and a telemetry wheel glow-up**
+41 commits, Nov 22, about 1.5 hours of commit time (most of the art and testing happened between commits).
+
+- The installer comes in four looks now: VML, Drift (the tandem drift trainer), Retro (a night cruise into a neon city) and Throwback (the word-shaped window). Each has its own icon and can have its own song, the music fades in and out properly and actually stops when you close it. Retro's intro got a lot of love: the Supra spools up, backfires and launches, the RX-7 comes out of the city, tyres roll, dust kicks up, exhaust pops on the shifts.
+- VML runs on the same engine as the other three now, so a fix lands in all four at once. Mod previews pop up as a glass card next to your mouse in every loader with the picture, the name and what it does.
+- The GPS chip on the minimap does more. After every idle screen and when you pull away, five satellite dishes light up one at a time (red, yellow, yellow, yellow, green), then all but one fade and the violet dish sweeps slowly like it's scanning. The ViBELiNK wordmark fades white to violet, and the FPS line moved inside the map above the version text. (I tried relabelling the FPS text and it hung the start screen, so that went straight back out.)
+- The minimap boot animation no longer replays every time you unpause or close telemetry. The idle screen waits a minute after you stop, then shows every 3 minutes. Other players' arrows lost the skill star and flash, friends and convoy get a soft white glow underneath, and on the radar non-friends are mint like on the map, with an amber N. The angle setting is just Vanilla now, because the game sets the tilt itself and the other picks did nothing.
+- Telemetry got a proper steering wheel: the MOMO wordmark on the horn button, an H-gate beside it laid out like my 7-speed, and the pedals in their own block with amber percentages. The wheel turns further than the game's own pointer so a 540 wheel reads like 1080.
+- Smaller stuff: name tags sit closer to the roof with no pointer under them, the banked skill score twinkles and the cheers sit beside it at an angle, skill text is bigger, loading themes are listed as Summer / Autumn / Winter / Spring, the launch splash is the GReddy 180SX pair, and the Now Playing card is as wide as the vibecheck badge. Code comments and notes got rewritten so they read like me.
+
+## 4.6 - 4.9 (builds 360-462)
+**New VML installer, and estates finally behave**
+103 commits, Nov 21 early morning to Nov 22 afternoon, about 14 hours of commit time.
+
+- The installer got rebuilt as VML (ViBECHECK MOD LOADER): its own confirm card, a progress bar that lights up mod by mod, a success card at the end, and hover text on every dropdown option in all 12 languages. Plus extra looks on the same engine: a trainer-style Retro window with two R34s tandem drifting across a pixel sunset, an Arcade attract screen and a big see-through Logo window.
+- New minimap settings: Road width (Stock / Snug / Balanced / Thin, so roads stop looking fat up close), a Marker pick (vanilla arrow, chevron, or a little amber top-down car whose headlights come on with yours), and an opt-in Map at night switch that darkens the map when your lights are on.
+- Estates were a mess: other players vanished, my own arrow shrank and blinked, the map zoomed way out. After a pile of test versions it turned out my close camera was what made the game drop players in there. Back on the vanilla camera it's fixed, and your marker is drawn by the HUD at a fixed spot so it never shrinks or blinks. Players show up in estates and stay there.
+- The navi corner got bigger and busier: GPS and COMMS run a connect sequence, the LINK row reads [V] FORZALiNK: ACTiVE, OFFLINE is readable now (text used to bleed through), a quick iNiTiALiZiNG screen plays when the HUD comes up, and the recalibrating screen pops up while you're parked. The whole bottom-left block is 1.25x so it fits a 66% HUD.
+- Colours and icons: friends and convoy violet, everyone else mint like the pause map, folded 3D chevrons on the map, players bigger so they don't turn into slivers, map icons smoky grey. Name tags lost the green trim.
+- The telemetry page got dressed up (wheel, gear gate, pedal rows, the map's glass and brackets), the speedo sits the same distance from the edges as the minimap, the pause menu mouse works again, and the Black Ice picture tiles sit under an 80% black layer.
+- Cleanup: 15 test and broken versions retired, the chevron version folded into the standard minimap so every setting reaches it, and dead options dropped (duplicate screen picks, FX packs nobody ever saw in game, the vanilla profile).
+
+## 4.0 - 4.5 (builds 347-359)
+**Navi screen cleanup, zoom fixed for real**
+13 commits, one evening (Nov 20-21), about 1.5 hours of commit time.
+
+- The chip stack on the minimap became one column: GPS on top, COMMS with signal bars and 5G under it, LINK on its own row at the same width, with the LINK / CHAT options opening right under it. The GPS chip got a little satellite icon.
+- The idle "signal recalibrating" screen comes in later and less often, and while it's up the signal actually drops: GPS reads OFFLINE in blinking red and the COMMS bars fade out. It also keeps clear of the boot screen so they don't pile up.
+- The map kept zooming back out when you drove. The game's own speed zoom was still opening it up to the old limit, so I capped it at the standing-still view. It holds close now, which is what you want for tandems.
+- Easier to read: event, dealer and activity icons faded back so players stand out, AI drivers and far-off players get their own sizes, and your arrow leaves a short fading violet trail while you move.
+- Small stuff: the compass N stays inside the ring with a black outline, the tag sparks don't clip, the skill cheers are short and loud now (DAMN SON!, OHSHiT!).
+- Installer: its own icon (a hot pink bunny head), and if something goes wrong (a setting didn't apply, Python missing, Forza still running) it ends on CHECK THE LOG instead of claiming success.
+
+## 3.4 - 3.9 (builds 334-346)
+**Navi screen rework and a friendlier installer**
+13 commits, one evening (Nov 20), about 1.7 hours of commit time.
+
+- The navi stack got a full pass: ViBELiNK tag up top with just an underline and the version, a wider GPS chip with a 5G badge, a new COMMS: ACTiVE chip with LiNK beside it, and the ForzaLink options inside the map. Signal bars dip now and then so it doesn't look frozen.
+- Zoom locked close, player icons resized to match: you solid white, strangers and edge arrows mid grey.
+- The boot screen plays on a fresh HUD load, not every unpause, and clears about a second after you drive off.
+- Convoy and invite banners were landing in the wrong spot (that layer stretches across the whole screen, not the usual 16:9 box). They're small and tucked into the map's corner now, and the installer sets the spot for your screen shape. Name tags sit closer to the roof.
+- The installer shows a SUCCESS! card when a job goes through, or CHECK THE LOG in red if something stopped part way. The header got laid out properly and a dead button went.
+
+## 3.0 - 3.3 (builds 236-333)
+**A proper installer window, and a lot of minimap back-and-forth**
+98 commits, Nov 19-20, about 15.5 hours of commit time.
+
+- The installer is a real window now: folding sections, an on/off switch per mod plus a dropdown for its version or loading theme, and one Apply that shows the plan before doing anything. The old text menu is still there underneath. Early on Apply quietly handed over an empty selection and did nothing; fixed. Then: resizable window, a drag bar for the log, it notices when the game opens or closes, per-PC dropdowns (screen size, minimap angle, FX, event score) and hover previews.
+- Players kept popping in and out or vanishing in estates, so I rolled back to the build that had run fine all night and added only the estate rule and new colours on top. Friends and convoy violet, everyone else smaller, your arrow white, the shaded 3D chevron built in, routes in the group colours, the N on the radar ring.
+- The speedo became its own mod (mono, neon and numbers-only), all held still with no shake, with a steady shift light instead of a strobe. Telemetry turned into one compact dark-glass table that reaches into the ultrawide side band and finally updates live.
+- Four more menu songs at half the old volume, a Now Playing strip above the bunny badge, a spinning bunny and the stacked club logo on the boot screen. Name tags lost their bar for plain white lettering, violet for friends and convoy.
+- Safety: the installer only backs up the game's own files, so mod-added files always come out on uninstall, and the install record survives a failed install. A validator now checks every mod file against the game's own before anything gets committed.
+
+## 2.0 - 2.1 (builds 179-235)
+**The ViBELiNK navi screen gets built out properly**
+57 commits, Nov 17-19, about 6.5 hours of commit time.
+
+- The minimap became a shorter see-through navi panel with a fixed close view (the speed zoom kept zooming out and staying out, so it's off). LINK / CHAT got their own row, chat cards sit inside the map in the LINK lettering, and the version shows on the map tag and boot screen.
+- Arrows instead of dots: your own purple, friends light purple, non-friend convoy silver, everyone else small dark arrows. Map icons at half opacity, thinner see-through routes.
+- The radar settled as a round compass in the navi's bottom-left: dark glass, bezel ticks, the north marker riding the ring, blindspot warnings white when close and red when someone's right on you.
+- Telemetry's General page became a slim cluster above the speedo (the values came up blank at first, so they use the game's own text now). The banked skill score is pink with sparks and cheers, and the HUD dims at night when your headlights are on.
+- I put players back on the map in estates, but they popped in and out, so that got pulled again. Same with a car-change boot replay that kept firing in estates.
+- Atmosphere has bloom fully off and the extra fog back to stock, car select tiles are bigger, VIBECHECK marks show in car select, tuning, Creative Hub and the pause menu, and mods are grouped into categories in the installer.
+
+## 1.x (builds 1-178, before version numbers)
+**First three days: installer, minimap, dark menus**
+178 commits, Nov 14-17, about 34 hours of commit time.
+
+- Built the installer from scratch: a menu of every mod with its status, install one or everything, and every original backed up so uninstalling puts the game back exactly. It finds the game by itself, flags mods a game update or repair undid so one key reinstalls them, and has profiles, a known-good preset and 11 languages.
+- Took the VCCC minimap through something like 40 versions into a tall dark-glass GPS-style map: crisp roads, signal and route chips, a boot screen, ForzaLink messages as alert cards, and speed zoom only above 75 mph so tandems keep a close view.
+- Players kept dropping off the map, worst in estates. My custom player icons were the cause, so I went back to the stock player setup. The minimap and dark mode also got rebuilt on the current game files, because the old ones predated Drift Attack and were hiding the rivals HUD and some roads.
+- Menus and HUD: dark mode with Dim, Silver and glass options, toned-down pink, see-through name tags, the score feed in the left column, a proximity radar, more rows in car select and the Creative Hub. Two Options-screen crashes only happened with my greyscale menu experiments installed, so those got pulled.
+- Loading and start screen: themed loading videos made from club shots, vibecheck tips, club splash images at launch, my own start-menu tracks, and a fast-startup option. Atmosphere got a calmer rebuild without the bloom glare and lens flares.
+- Side tools: vibecheckGPS (a browser map of the game fed by Data Out) and a one-click crash recorder for offline testing, which is how I found most early start-screen crashes were Gaming Services falling over, not the mods.
