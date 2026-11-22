@@ -225,9 +225,56 @@ def fix_camera_all():
     print('built mods/VCCC-Minimap-FixCameraAll')
 
 
+def fix_camera_close():
+    """Next step if FixCameraAll shows players: everything vanilla EXCEPT our close fixed zoom (distance 150, speed
+    zoom off). Players show here too = the close zoom is fine and the cap/tilt/position was it; they vanish = the zoom."""
+    z = fresh('VCCC-Minimap-FixCameraClose', {'order': 20, 'variantOf': 'VCCC-Minimap', 'title': 'Minimap - Fix camera (close zoom)',
+                                              'summary': "Test fix: vanilla camera and map files, but our close fixed zoom."})
+    cam_vals = dict(STOCK_CAM, MinSpeed='999', MaxSpeed='1000', MinDistance='150', MaxDistance='150')
+
+    def cam(t):
+        for k, v in cam_vals.items():
+            t, n = re.subn(rf'(<System:Double x:Key="A_Double_MiniMap_{k}">)[^<]+(</System:Double>)', rf'\g<1>{v}\g<2>', t)
+            if n != 1:
+                raise SystemExit(f'{k} found {n} times')
+        return t
+    with zipfile.ZipFile(game_path.media('UI.zip')) as s, zipfile.ZipFile(z) as f:
+        entries = {n: s.read(n) for n in f.namelist() if n.startswith('MapProfiles/')}
+        entries[HUD] = edit(f, HUD, cam)
+    entries[VEH] = hide_my_vanilla_arrow(entries[VEH])
+    repack(z, z, entries)
+    print('built mods/VCCC-Minimap-FixCameraClose')
+
+
+def vanilla_control():
+    """Diagnostic if FixCameraAll does NOT show players: the game's own minimap control and map files, delivered through
+    our mod (so our theme's HUD page still hosts it). Players show = something in our minimap control/frame; they don't =
+    our theme's HUD page (A_Hud) is the cause. No ViBELiNK frame or HUD arrow in this one."""
+    z = fresh('VCCC-Minimap-VanillaControl', {'order': 20, 'variantOf': 'VCCC-Minimap', 'title': 'Minimap - Vanilla control (test)',
+                                              'summary': "Test: the game's own minimap control and map files, no ViBELiNK frame."})
+    with zipfile.ZipFile(game_path.media('UI.zip')) as s, zipfile.ZipFile(z) as f:
+        entries = {n: s.read(n) for n in f.namelist() if n.startswith('MapProfiles/')}
+        entries[HUD] = s.read(HUD)
+    repack(z, z, entries)
+    print('built mods/VCCC-Minimap-VanillaControl')
+
+
+def hide_my_vanilla_arrow(raw):
+    v = raw.replace(b'\r\n', b'\n')
+    old = b'            <Texture resource_key="atlas_texture" />\n            <animation event="hide" animation="ghost" />'
+    if v.count(old) != 1:
+        raise SystemExit('vanilla local arrow block not found once')
+    v = v.replace(old, b'            <Texture resource_key="atlas_texture" />\n'
+                       b'            <ColourPrimary r="255" g="255" b="255" a="0" /> <!-- see-through, the HUD draws my arrow -->\n'
+                       b'            <animation event="hide" animation="ghost" />')
+    return v.replace(b'\n', b'\r\n') if b'\r\n' in raw else v
+
+
 if __name__ == '__main__':
     chevrons()
     vanilla_map()
     fix_size()
     fix_camera()
     fix_camera_all()
+    fix_camera_close()
+    vanilla_control()
