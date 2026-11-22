@@ -129,7 +129,7 @@
     "VCCC-Speedo-Neon": "Tachimetro notte neon: quadrante nero, anello rosa acceso con bagliore, lancetta bianca. Non trema.",
     "VCCC-StartScreenVideo-NowPlaying": "Il video di benvenuto più una scheda Now Playing in alto a sinistra: artista e titolo della canzone del menu, un secondo dopo il caricamento, fino a Continua.",
     "VCCC-MapIcons-Mono": "Icone fumé: tutte le icone di eventi, concessionari e collezionabili in scala di grigi su entrambe le mappe, così il tuo percorso e i giocatori risaltano. Si abbina alla tinta grigio scuro delle icone della minimappa.",
-    "VCCC-Minimap-EstateTest": "Versione di prova: la minimappa normale con la telecamera alla distanza originale, così le tenute non si ingrandiscono. Controlla anche le icone in giro libero, poi torna indietro."
+    "VCCC-Minimap-EstateTest": "Versione di prova: la minimappa normale con tutti i valori della telecamera originali, per capire cosa rompe le tenute. In giro libero zoom originale. Poi torna indietro."
   },
   "tip_label": "CONSIGLIO ViBECHECK",
   "tips": [

@@ -1,22 +1,20 @@
-"""VCCC-Minimap-EstateTest: the staged minimap with the camera put back at the stock distance (700, ours is 170), to
-test the estate fix before it goes in the regular minimap.
+"""VCCC-Minimap-EstateTest ("Estate test 3"): the staged minimap with EVERY camera value put back to stock, to find
+out whether our camera numbers are what breaks estates.
 
-Round 1 of this test (the game's view context unhooked) is in the regular minimap since v4.9e; it stopped the estate
-zooming OUT, but driving deeper into an estate still made the map blow up (zoom IN). MaxiumProjectionSize (242) is
-what really sets the zoom, as long as the camera's own view is bigger than it. At distance 170 the camera's view only
-just reaches 242, so anywhere the camera ends up closer to the map (lower ground, estates) the view drops under the
-cap and the map magnifies. At 700 the view is far bigger than the cap everywhere, so the cap holds the zoom.
+What we know: the stock minimap keeps the arrow and a steady view deep into an estate; ours shows blown-up map art,
+a fat route line (routes are drawn in metres, so: zoomed way in) and loses my arrow, with or without the game's view
+context (v4.9e unhook, v4.9p back). Earlier tests: only the distance changed (700) didn't fix it. So this one resets
+the lot: speed zoom 2-50, distance 500-700, FOV 55, elevation 60, screen position -0.3, zoom cap 2400.
 
-What to check in game: free roam should look the same (you already see the cap there), and an estate shouldn't blow
-up. The risk: map icons are said to scale with camera distance, so arrows and icons may come out bigger. If they do,
-this doesn't go in as is.
+In game: free roam will look like the stock zoom (farther out, speed zoom back). Drive into an estate. If it behaves,
+it's one of these numbers and the next test narrows it down; if not, the cause is somewhere else.
 
-Copies mods/VCCC-Minimap/mediapc as it is right now (your per-PC angle/roads/arrows picks included; the installer
-doesn't re-bake this variant). Payload is local only (gitignored). Rerun after every minimap change.
+Copies mods/VCCC-Minimap/mediapc as it is right now. Payload is local only (gitignored). Rerun after every minimap change.
 
-python -I tools/make_minimap_estate_test.py [--distance 700]
+python -I tools/make_minimap_estate_test.py
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -27,11 +25,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'mods', 'VCCC-Minimap', 'mediapc')
 DST = os.path.join(ROOT, 'mods', 'VCCC-Minimap-EstateTest', 'mediapc')
 HUD = 'Controls/HUDAnnaControl.xaml'
-KEYS = ('A_Double_MiniMap_MinDistance', 'A_Double_MiniMap_MaxDistance')
+STOCK = {'MinSpeed': '2.0', 'MaxSpeed': '50.0', 'MinDistance': '500.0', 'MaxDistance': '700.0', 'MinFOV': '55.0',
+         'MaxFOV': '55.0', 'MinElevation': '60.0', 'MaxElevation': '60.0', 'PositionInViewportY': '-0.3',
+         'PositionInViewportX': '0.0', 'MaxiumProjectionSize': '2400'}
 
 
 def main():
-    dist = float(sys.argv[sys.argv.index('--distance') + 1]) if '--distance' in sys.argv else 700.0
     if os.path.isdir(DST):
         shutil.rmtree(DST)
     shutil.copytree(SRC, DST)
@@ -39,11 +38,10 @@ def main():
     raw = zipfile.ZipFile(zpath).read(HUD)
     bom = raw.startswith(b'\xef\xbb\xbf')
     t = raw.decode('utf-8-sig')
-    for k in KEYS:
-        a = f'<System:Double x:Key="{k}">170</System:Double>'
-        if t.count(a) != 1:
-            raise SystemExit(f'{k} = 170 found {t.count(a)} times')
-        t = t.replace(a, f'<System:Double x:Key="{k}">{dist:g}</System:Double> <!-- estate test: stock distance, the cap holds the zoom -->')
+    for k, v in STOCK.items():
+        t, n = re.subn(rf'(x:Key="A_Double_MiniMap_{k}">)[^<]+(<)', rf'\g<1>{v}\g<2>', t)
+        if n != 1:
+            raise SystemExit(f'{k} found {n} times')
     tmp = tempfile.mkdtemp()
     p = os.path.join(tmp, 'HUDAnnaControl.xaml')
     open(p, 'wb').write((b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8'))
@@ -53,7 +51,7 @@ def main():
         sys.exit(r.stdout + r.stderr)
     shutil.move(out, zpath)
     shutil.rmtree(tmp, ignore_errors=True)
-    print(f'built {os.path.relpath(DST, ROOT)} (camera distance {dist:g})')
+    print(f'built {os.path.relpath(DST, ROOT)} (all camera values stock)')
 
 
 if __name__ == '__main__':
