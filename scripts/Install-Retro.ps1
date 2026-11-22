@@ -24,7 +24,7 @@ param(
     [string]$ToastTest,        # with -SelfTestPng: show the done card ('ok' / 'fail')
     [switch]$ConfirmTest,      # with -SelfTestPng: show the confirm card with a sample plan
     [switch]$BusyTest,         # with -SelfTestPng: show the checking-mods screen (with the disable-music button)
-    [string]$GifOut,           # render 6 s of the header animation to this GIF with ffmpeg and exit (no window, no music)
+    [string]$GifOut,           # render one 8 s run of the header animation to this GIF with ffmpeg and exit (no window, no music)
     [string]$TestKeys          # dummy-folder test: run off screen, press these keys ('Down,Space,A,Return'; 'Wait' = a beat), print the log, close
 )
 $ErrorActionPreference = 'Stop'
@@ -571,6 +571,17 @@ public class RetroDrift {
     }
     double Wave(double t, double d) { return Math.Sin(t * 9 - d * 0.09) * (1 + 3 * d / bannerW); }
     static double Snap2(double v) { return Math.Round(v / 2) * 2; }
+    // every RunCycle seconds the pair floors it off the left edge, then rolls back in from the right
+    double runCycle = 24;
+    public void SetRunCycle(double seconds) { runCycle = seconds; }
+    double RunOffset(double t) {
+        double c = t % runCycle; if (c < 0) c += runCycle;
+        double enter = 1.8, exit = 1.6, gone = 0.7, far = W + 500;
+        if (c < enter) { double f = c / enter; return Math.Pow(1 - f, 3) * (W + 300); }          // easing in from the right
+        if (c < runCycle - exit - gone) return 0;                                                 // the tandem
+        if (c < runCycle - gone) { double f = (c - (runCycle - exit - gone)) / exit; return -f * f * far; }   // flooring it
+        return -far;                                                                              // gone, smoke clearing
+    }
     Car MakeCar(string body, string light, string shade, double baseX, double phase, int z, string text) {
         var car = new Car(); car.BaseX = baseX; car.Phase = phase; car.Z = z;
         var map = new Dictionary<char, Brush> {
@@ -633,10 +644,16 @@ public class RetroDrift {
         sticker.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         double sw = sticker.DesiredSize.Width, sh = sticker.DesiredSize.Height;
         if (angle != 0) {
-            // centred on the rear quarter, turned about its middle
+            // a long diagonal band: from the front wheel (low, at the nose end) up through the trunk lid
+            double x0 = side.PixelWidth * 0.17, y0 = side.PixelHeight * 0.86, x1 = side.PixelWidth * 0.92, y1 = side.PixelHeight * 0.18;
+            double len = Math.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)), deg = Math.Atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+            sticker = Sticker(text, 9);   // a slim band: the letters stretch along it rather than growing tall
+            sticker.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            sw = sticker.DesiredSize.Width; sh = sticker.DesiredSize.Height;
             sticker.RenderTransformOrigin = new Point(0.5, 0.5);
-            sticker.RenderTransform = new RotateTransform(angle);
-            Canvas.SetLeft(sticker, side.PixelWidth * 0.62 - sw / 2); Canvas.SetTop(sticker, side.PixelHeight * 0.56 - sh / 2);
+            var tgS = new TransformGroup(); tgS.Children.Add(new ScaleTransform((len - 4) / sw, 1)); tgS.Children.Add(new RotateTransform(deg));
+            sticker.RenderTransform = tgS;
+            Canvas.SetLeft(sticker, (x0 + x1) / 2 - sw / 2); Canvas.SetTop(sticker, (y0 + y1) / 2 - sh / 2);
         } else {
             Canvas.SetLeft(sticker, side.PixelWidth * 0.39); Canvas.SetTop(sticker, side.PixelHeight * 0.52);
         }
@@ -740,7 +757,7 @@ public class RetroDrift {
         double gap = 60 + 170 * (0.5 + 0.5 * Math.Sin(t * 0.55 + 1.2));
         foreach (var car in cars) {
             bool chasing = car.Lane == 1;
-            car.Move.X = Snap(chasing ? leadX + gap : leadX);
+            car.Move.X = Snap((chasing ? leadX + gap : leadX) + RunOffset(chasing ? t - 0.25 : t));   // the chase leaves and arrives a beat behind
             car.Move.Y = ((int)(t * 9 + car.Phase * 3) % 2 == 0) ? 0 : -P;
             double every = 0.035;
             if (car.Side != null) {
@@ -875,7 +892,8 @@ $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height 
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
 foreach ($n in 'Stage', 'Stars', 'Scene', 'Bars', 'Logo', 'Scroller', 'Rows', 'Log', 'BusyShade', 'BusyText', 'BusyHint', 'Info', 'Status', 'Bar', 'Keys', 'ScrollCanvas', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmNo', 'ConfirmYes', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt', 'PreviewBox', 'PreviewImg', 'BusyMusic') { $ui[$n] = $win.FindName($n) }
-$icon = Join-Path $Root 'tools\launcher\vibecheck.ico'
+$icon = Join-Path $Root 'tools\launcher\vibecheck_retro.ico'   # the pixel sunset drift icon (tools\make_retro_icon.py)
+if (-not (Test-Path -LiteralPath $icon)) { $icon = Join-Path $Root 'tools\launcher\vibecheck.ico' }
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
 
 # the engine all the extra looks share: Mod-Menu runs, data rules, settings, music, previews, tests
@@ -1339,17 +1357,19 @@ if ($SelfTestPng) {
     return
 }
 if ($GifOut) {
-    # the header as a GIF: 25 frames a second for 6 s (the two cars drift at different speeds), drawn off screen, glued together by ffmpeg
+    # the header as a GIF: one 8 s run (in from the right, tandem, off to the left) at 25 frames a second, so it loops
+    # with the cars off screen at the seam; drawn off screen, glued together by ffmpeg
     $d = Get-ListNow
     if ($d) { Use-Data $d }
     [void](Use-Headless 960 680)
     $dir = Join-Path $env:TEMP ('vibecheck_gif_' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force $dir | Out-Null
-    $road.SetPlaneStart(1.2)   # so the banner plane crosses during the clip
-    $road.SetBuggyStart(3.0)   # and the beach buggy blasts past once
-    for ($i = 0; $i -lt 30; $i++) { $road.Frame($i / 30, 1 / 30) }   # let the smoke build up first
-    for ($i = 0; $i -lt 150; $i++) {
-        $t = 1 + $i / 25
+    $road.SetRunCycle(8)
+    $road.SetPlaneStart(8.6)   # so the banner plane crosses during the clip
+    $road.SetBuggyStart(11.0)  # and the beach buggy blasts past once
+    for ($i = 0; $i -lt 30; $i++) { $road.Frame(7 + $i / 30, 1 / 30) }
+    for ($i = 0; $i -lt 200; $i++) {
+        $t = 8 + $i / 25
         $fx.Frame($t, 1 / 25)
         $road.Frame($t, 1 / 25)
         Save-Png $ui.Stage 960 680 (Join-Path $dir ('f{0:D3}.png' -f $i))
