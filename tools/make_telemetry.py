@@ -62,15 +62,15 @@ P_ = 'local:FZMaterialPresetRoundtangle'
 PS_ = 'local:FZMaterialPresetRoundtangleStroke'
 
 
-GATE_X0, GATE_DX = 7, 20
+GATE_X0, GATE_DX = 8, 26
 GATE_TOP, GATE_MID, GATE_BOT = 8, 26, 44
+GATE_COLS = 4          # my 7-speed: 1 3 5 7 over 2 4 6 R
 
 
 def _gate_spots():
-    spots = {'R': (GATE_X0, GATE_TOP), 'N': (GATE_X0 + 2.5 * GATE_DX, GATE_MID)}
-    for g in range(1, 11):
-        col = (g + 1) // 2
-        spots[str(g)] = (GATE_X0 + col * GATE_DX, GATE_TOP if g % 2 else GATE_BOT)
+    spots = {'N': (GATE_X0 + 1.5 * GATE_DX, GATE_MID), 'R': (GATE_X0 + 3 * GATE_DX, GATE_BOT)}
+    for g in range(1, 8):
+        spots[str(g)] = (GATE_X0 + (g - 1) // 2 * GATE_DX, GATE_TOP if g % 2 else GATE_BOT)
     return spots
 
 
@@ -188,13 +188,12 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
                 f'{K}    {live(b, 'HorizontalAlignment="Right" VerticalAlignment="Center"')}\n'
                 f'{K}</Grid>\n')
 
-    # ---- H-pattern gate: R | 1-2 | 3-4 | 5-6 | 7-8 | 9-10, N mid-bar; an amber ring marks the gear
-    gate_w = GATE_X0 * 2 + 5 * GATE_DX
+    # ---- H-pattern gate: 1 3 5 7 over 2 4 6 R, N mid-bar; an amber ring marks the gear (8+ gears: no ring)
+    gate_w = GATE_X0 * 2 + (GATE_COLS - 1) * GATE_DX
     line = lambda x, y, w_, h_: f'{K}    <local:FZMaterial {sq} Color="#59FFFFFF" {at(x, y, w_, h_)}/>\n'
     gate = (f'{K}<Grid Width="{gate_w:g}" Height="{GATE_H}" HorizontalAlignment="Left" Margin="0,4,0,0">\n'
-            + line(GATE_X0, GATE_MID - 0.7, 5 * GATE_DX, 1.4)
-            + line(GATE_X0 - 0.7, GATE_TOP, 1.4, GATE_MID - GATE_TOP)
-            + ''.join(line(GATE_X0 + c * GATE_DX - 0.7, GATE_TOP, 1.4, GATE_BOT - GATE_TOP) for c in range(1, 6)))
+            + line(GATE_X0, GATE_MID - 0.7, (GATE_COLS - 1) * GATE_DX, 1.4)
+            + ''.join(line(GATE_X0 + c * GATE_DX - 0.7, GATE_TOP, 1.4, GATE_BOT - GATE_TOP) for c in range(GATE_COLS)))
     for g, (x, y) in _gate_spots().items():
         gate += (f'{K}    <local:FZMaterial Preset="{{StaticResource VCCC_Preset_TeleGateDot}}" Color="#FF141517" {at(x - 6.5, y - 6.5, 13, 13)}/>\n'
                  f'{K}    <Grid {at(x - 6.5, y - 6.5, 13, 13)}><local:FZTextBlock Text="{g}" FontFamily="Horizon_A" CapHeight="{5.5 if len(g) > 1 else 6.5}" Color="#CCFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid>\n')
