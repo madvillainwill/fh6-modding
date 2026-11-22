@@ -34,7 +34,7 @@ python -I (Join-Path $PSScriptRoot 'make_nametags.py') | Out-Null
 "VCCC-NameTags-Silver built"
 
 # loading logo: same spinner video, silver ring and message spinner
-$ll = New-Variant 'VCCC-LoadingLogo' 'VCCC-LoadingLogo-Silver' 'The spinning vibecheck logo, top-left, black disc with a silver ring.' 110
+$ll = New-Variant 'VCCC-LoadingLogo' 'VCCC-LoadingLogo-Silver' 'The spinning vibecheck logo, bottom-right, black disc with a silver ring.' 110
 & (Join-Path $PSScriptRoot 'make_loadinglogo_xaml.ps1') -RingColor $Silver -SpinnerColor $Silver | Out-Null
 $rel = 'mediapc\UI\Resources\Anthem\Shared_LoadingScreens.xaml'
 New-Item -ItemType Directory -Force (Split-Path (Join-Path $ll $rel)) | Out-Null

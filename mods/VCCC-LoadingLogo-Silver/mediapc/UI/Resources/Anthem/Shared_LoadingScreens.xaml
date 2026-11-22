@@ -336,9 +336,9 @@
     <Style
         x:Key="A_Style_ContentControl_VideoLoadingSpinnerWithMessage"
         TargetType="{Type ContentControl}">
-        <Setter Property="HorizontalAlignment" Value="Left"/>
-        <Setter Property="VerticalAlignment" Value="Top"/> <!-- VCCC-LoadingLogo: TopLeft corner -->
-        <Setter Property="Margin" Value="-9.81,-9.81,0,0"/> <!-- ~4 px from the edges at 1600p (1 unit = 1.48 px) -->
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="VerticalAlignment" Value="Bottom"/> <!-- VCCC-LoadingLogo: BottomRight corner -->
+        <Setter Property="Margin" Value="0,0,-9.81,-9.81"/> <!-- ~4 px from the edges at 1600p (1 unit = 1.48 px) -->
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{Type ContentControl}">
@@ -352,7 +352,7 @@
                             </Border.Background>
                         </Border>
                         <DockPanel>
-                        <Grid DockPanel.Dock="Left" Width="169" Height="169"> <!-- VCCC-LoadingLogo: #FFD8DCE1 ring + black disc (0.82 of the video) behind the logo -->
+                        <Grid DockPanel.Dock="Right" Width="169" Height="169"> <!-- VCCC-LoadingLogo: #FFD8DCE1 ring + black disc (0.82 of the video) behind the logo -->
                             <FZMaterial Margin="12.51" Preset="{Roundtangle CornerRadius=71.99}" Color="#FFD8DCE1" />
                             <FZMaterial Margin="15.21" Preset="{Roundtangle CornerRadius=69.29}" Color="#FF000000" />
                             <MediaElement Width="169" Height="169" Stretch="Uniform" StretchDirection="Both" Loop="True" Source="game:/Media/UI/Videos/Loading_Spinner.bk2">
@@ -366,7 +366,7 @@
                         </Grid>
                         <Decorator Style="{StaticResource A_Style_FrameworkElement_StatContainer}">
                             <FZTextBlock Style="{StaticResource A_Style_FZTextBlock_SpinnerLoadingMessage}"
-                                Margin="20,0,0,0"/>
+                                Margin="0,0,20,0"/>
                         </Decorator>
                     </DockPanel>
                     </Grid>

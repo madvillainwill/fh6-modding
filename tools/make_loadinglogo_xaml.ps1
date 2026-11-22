@@ -3,7 +3,7 @@
   Builds mods\VCCC-LoadingLogo\mediapc\UI\Resources\Anthem\Shared_LoadingScreens.xaml from the copy
   inside VCCC-Minimap's UI.zip (the VCCC version: 300x300 logo spinner, black glow hidden) and
   restyles the loading-screen logo spinner (A_Style_ContentControl_VideoLoadingSpinnerWithMessage):
-    - -Corner TopLeft (default) or TopRight, -MarginPx from both edges. On the loading page
+    - -Corner BottomRight (default), BottomLeft, TopLeft or TopRight, -MarginPx from both edges. On the loading page
       1 UI unit = ScreenHeight/1080 px, so pixel values are converted with -ScreenHeight.
     - -Size UI units for the video (default 169: two 25% cuts from VCCC's 300, 300 -> 225 -> 169)
     - a solid black disc behind it at -DiscScale of the video's width, with a sharp -RingColor
@@ -12,14 +12,14 @@
     - -SpinnerColor for the small dot spinner next to loading messages (stock: the game's
       yellow-green accent)
   powershell -File tools\make_loadinglogo_xaml.ps1 [-MarginPx 4] [-Size 169] [-DiscScale 0.82]
-      [-Corner TopLeft|TopRight] [-RingColor '#FFFF2BD6'] [-RingPx 4] [-ScreenHeight 1600]
+      [-Corner BottomRight|BottomLeft|TopLeft|TopRight] [-RingColor '#FFFF2BD6'] [-RingPx 4] [-ScreenHeight 1600]
       [-SpinnerColor '#FFFF2BD6']
 #>
 param([double]$MarginPx = 4, [double]$Size = 169,
       # black disc (and the video's round crop) as a share of the video's width, so the ring
       # hugs the artwork rather than the empty frame around it
       [ValidateRange(0.4, 1.0)][double]$DiscScale = 0.82,
-      [ValidateSet('TopLeft', 'TopRight')][string]$Corner = 'TopLeft', [string]$RingColor = '#FFFF2BD6', [double]$RingPx = 4, [double]$ScreenHeight = 1600,
+      [ValidateSet('BottomRight', 'BottomLeft', 'TopLeft', 'TopRight')][string]$Corner = 'BottomRight', [string]$RingColor = '#FFFF2BD6', [double]$RingPx = 4, [double]$ScreenHeight = 1600,
       # the small dot spinner next to loading messages (stock: the game's yellow-green accent)
       [string]$SpinnerColor = '#FFFF2BD6')
 $ErrorActionPreference = 'Stop'
@@ -42,17 +42,20 @@ $disc = [math]::Round($Size * $DiscScale, 2)
 $outer = $disc + 2 * $ring
 $inset = [math]::Round(($Size - $outer) / 2, 2)
 $fade = [math]::Round($DiscScale * 0.97, 3)
-$left = $Corner -eq 'TopLeft'
+$left = $Corner -like '*Left'
+$top = $Corner -like 'Top*'
 $t = Read-GameText $out
 $nl = Get-NewLine $t
 $t = Edit-InBlock $t '(?s)x:Key="A_Style_ContentControl_VideoLoadingSpinnerWithMessage".*?</ControlTemplate>' {
     param($b)
-    $b = Edit-Exact $b '<Setter Property="VerticalAlignment" Value="Bottom"/>' "<Setter Property=`"VerticalAlignment`" Value=`"Top`"/> <!-- VCCC-LoadingLogo: $Corner corner -->"
+    # stock sits bottom-right; only the top corners need the vertical flip
+    $vert = if ($top) { 'Top' } else { 'Bottom' }
+    $b = Edit-Exact $b '<Setter Property="VerticalAlignment" Value="Bottom"/>' "<Setter Property=`"VerticalAlignment`" Value=`"$vert`"/> <!-- VCCC-LoadingLogo: $Corner corner -->"
     if ($left) { $b = Edit-Exact $b '<Setter Property="HorizontalAlignment" Value="Right"/>' '<Setter Property="HorizontalAlignment" Value="Left"/>' }
     # Offset by the inset so the ring, not the bigger video frame, sits ~MarginPx from the
     # edges. With the defaults this goes negative: the empty part of the frame hangs off-screen.
     $e = [math]::Round($u - $inset, 2)
-    $m = if ($left) { "$e,$e,0,0" } else { "0,$e,$e,0" }
+    $m = '{0},{1},{2},{3}' -f $(if ($left) { $e } else { 0 }), $(if ($top) { $e } else { 0 }), $(if ($left) { 0 } else { $e }), $(if ($top) { 0 } else { $e })
     $b = Edit-Exact $b '<Setter Property="Margin" Value="10,10"/>' "<Setter Property=`"Margin`" Value=`"$m`"/> <!-- ~$MarginPx px from the edges at ${ScreenHeight}p (1 unit = $([math]::Round($px,2)) px) -->"
     $dock = if ($left) { 'Left' } else { 'Right' }
     # the bare 300x300 MediaElement becomes a grid: ring, black disc, then the video cropped round to the disc
