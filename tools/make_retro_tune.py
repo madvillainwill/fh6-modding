@@ -1,4 +1,4 @@
-"""Builds the retro installer's loop: a short chiptune, written from scratch and generated from a seed.
+"""Builds the retro installer's loop: a short chiptune, written from scratch and played out from a seed.
 
 Four old-school channels, like a home computer sound chip: a 25% pulse lead (with its own quieter echo),
 a fast 12.5% pulse arpeggio, a 4-bit stepped triangle bass and noise drums. 150 BPM in A minor, 24 bars
