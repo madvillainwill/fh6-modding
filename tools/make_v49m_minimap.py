@@ -1,7 +1,7 @@
 """v4.9m on the staged VCCC-Minimap UI.zip (or a zip passed in): the parked-only idle screen (SIGNAL RECALIBRATING and
-the OFFLINE dropouts that ride along on every other one) comes round more often. First screen after 10 s parked
-(was 45), and the gaps between screens 7x shorter (a random 9-13 s instead of 60-90). Each screen plays exactly as
-before; only when they start moves. Moving still resets the clock, and nothing fires on an unpause unless you then sit
+the OFFLINE dropouts that ride along on every other one) comes round more often. First screen after 10 s parked,
+and the gaps between screens a random 9-13 s (about 7x shorter). Each screen plays exactly the same; only when they
+start moves. Moving still resets the clock, and nothing fires on an unpause unless you then sit
 still for 10 s. Refuses to run twice.
 
 python -I tools/make_v49m_minimap.py [zip]

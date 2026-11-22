@@ -1,6 +1,6 @@
 """v4.9zc on the staged VCCC-Minimap UI.zip (or a zip passed in): the estate fix. Refuses to run twice.
 
-Tested in game 2026-11-22: other players show inside estates only with the game's own camera values (Fix camera, all
+Tested in game: other players show inside estates only with the game's own camera values (Fix camera, all
 vanilla); our close camera (distance 150, speed zoom off, cap 213, car at -0.5) hid them, while our map files did not
 matter. So:
 - camera: vanilla speed zoom 2-50, distance 500-700, FOV 55, car position -0.3, zoom cap 2400 (the tilt stays the

@@ -1,12 +1,12 @@
 """Set the minimap arrow style inside the VCCC-Minimap mod folder (the installer's "Arrows" pick).
 
-  Standard  today's look: chunky shaded chevron (squat, fat arms, notch at the back), current sizes, solid colours
-  Snake     the Tuesday-night look (build 712f019): flat chevron fading white -> silver at the arms (the game tints it,
-            so friends get a violet gradient), Tuesday sizes (x1.3235 on every player's second scale step), and every
+  Standard  the current look: chunky shaded chevron (squat, fat arms, notch at the back), current sizes, solid colours
+  Snake     the older look from commit 712f019: flat chevron fading white -> silver at the arms (the game tints it,
+            so friends get a violet gradient), its bigger sizes (x1.3235 on every player's second scale step), and every
             chevron a bit see-through so a convoy in a line reads as one snake and you can slide in
 
-Colour rules stay: you amber, friends and convoy bright violet, everyone else light grey (no dot under it any more). The arrow sprite is
-shared by every player icon (and the pause map), so all of them change together.
+Colour rules stay: you amber, friends and convoy bright violet, everyone else light grey, no dot under it. The arrow
+sprite is shared by every player icon (and the pause map), so all of them change together.
 
 Edits: MapIncludeHudVehicles.xml inside mediapc/UI.zip (six TransformScale values, four alphas; repacked with
 fzip_repack.py so everything else stays byte for byte) and the two loose ForteMapIconSheet.swatchbin files (rebuilt
@@ -63,7 +63,7 @@ def state(t):
     return None
 
 
-# the sheets each style produces from today's stock map icon sheets (cell size -> sha256); a match skips the slow redraw
+# the sheets each style produces from the current stock map icon sheets (cell size -> sha256); a match skips the slow redraw
 KNOWN = {'Standard': {128: '3fb158e62844eb491481dacd9fecd02a4d27c466ea52bdbe7bcaf220a35d0aad',
                       256: '7c51522546b6d29e7548188444aeafe0fdea5926b089fff57f6c226c8629d8d0'},
          'Snake': {128: '3d63ecc0a7ea74e5585d124b305bbd1bf4ce9ebbf463a63047ec72c47c6fa052',

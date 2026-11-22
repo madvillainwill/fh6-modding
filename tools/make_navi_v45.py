@@ -1,4 +1,4 @@
-"""v4.5: fixes from the full re-analysis, on the staged VCCC-Minimap UI.zip (or a zip passed in). Refuses to run twice.
+"""v4.5: cleanup pass, on the staged VCCC-Minimap UI.zip (or a zip passed in). Refuses to run twice.
 
 HUDAnnaControl.xaml
 - LINK (AnnaButton) moves into the chip-width column; CHAT goes to the second column. v4.0 had widened column 0
@@ -9,7 +9,7 @@ HUDAnnaControl.xaml
 - NOW ENTERING strip and region name move right of the chip column (they were drawn under the chips).
 - OFFLINE / bar drop now respect the 13 s hold after a boot: the online pieces always show, and OFFLINE is an overlay
   (held like the idle screen) that covers the GPS chip; the COMMS bars get a dimming overlay.
-- Idle loop: the wrap gap after the 16th screen is 75 s (was 108.5), so every gap is 60-90 s.
+- Idle loop: the wrap gap after the 16th screen is 75 s, so every gap is 60-90 s.
 - ForzaLink options: top pinned right under LINK (107) whatever the number of options, left edge and width matched
   to the chip column (row backing x 7..211).
 Map profiles (values and keys only)

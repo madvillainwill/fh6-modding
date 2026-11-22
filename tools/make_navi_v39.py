@@ -9,9 +9,9 @@ Stack inside the map, all 2 units apart (tag -> GPS chip -> COMMS chip -> ForzaL
 - Options list top right under the COMMS chip.
 - Signal bars: the top bar dips now and then, sometimes two bars, GPS and COMMS on different clocks.
 Boot screen:
-- Plays on a fresh HUD load (FrameworkElement.Loaded) and on a car change, no longer whenever the map re-shows
-  (that was every unpause, and it stacked on the idle screen).
-- Fades 0.1 s after you start moving (was 0.4).
+- Plays on a fresh HUD load (FrameworkElement.Loaded) and on a car change, not every time the map re-shows
+  (that meant every unpause, stacked on top of the idle screen).
+- Fades 0.1 s after you start moving.
 Map block: bottom margin 7 -> 19, so it sits as far from the bottom as from the left (the HUD keeps ~12 units on
 the left that the bottom doesn't get).
 

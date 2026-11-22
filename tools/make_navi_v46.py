@@ -1,4 +1,4 @@
-"""v4.6: fixes from the first in-game look at v4.5, on the staged VCCC-Minimap UI.zip (or a zip passed in). Refuses
+"""v4.6: fixes after my first drive with v4.5, on the staged VCCC-Minimap UI.zip (or a zip passed in). Refuses
 to run twice.
 
 HUDAnnaControl.xaml
@@ -11,8 +11,8 @@ HUDAnnaControl.xaml
   (the dimming overlay only greyed them).
 - ForzaLink option rows match the chip column: the stock row template's MinWidth 377 beat the list width, so every
   row poked out ~20 units past the chips. And the per-row slide-in stopped part way in game (rows 3-4 stepped left
-  like a staircase), so the rows don't slide on their own any more; the whole list still fades in. Row text gets the
-  empty stock 73-unit left gap back (13), so phrases fit like before.
+  like a staircase, very retro, not on purpose), so the rows don't slide on their own; the whole list still fades in.
+  Row text gets the empty stock 73-unit left gap back (13), so phrases fit again.
 
 python -I tools/make_navi_v46.py [zip]
 """

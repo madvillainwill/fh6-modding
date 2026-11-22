@@ -7,7 +7,7 @@ read it too) from the stock values:
 
   Stock     1.0   the game's widths
   Snug      0.75  a bit slimmer, soft edge kept
-  Balanced  0.5   about the Tuesday-build road-to-arrow look at today's zoom, soft edge kept
+  Balanced  0.5   about the old Snake-era road-to-arrow look at the current zoom, soft edge kept
   Thin      0.3   Google style: thin crisp roads, no soft shadow (shadow = core width)
 
 Nothing goes under 1 m (hairlines shimmer). Values are always worked out from the stock list below, so picks can be

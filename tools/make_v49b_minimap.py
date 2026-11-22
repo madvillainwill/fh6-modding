@@ -5,7 +5,7 @@ HUDAnnaControl.xaml
 - Connect sequence about twice as fast and a lot calmer. GPS: lost 0-1.6 s (one slow pulse), hunting 1.6-3.2 s (yellow
   satellite, one slow pulse), found 3.2-4.2 s (steady), then ACTiVE. COMMS runs the same beats a bit behind and a bit
   longer (2.2 / 3.95 / 5.0), so the two never flip together. The hunting dots lose their fast blink.
-- The hold after a car change is 5.2 s now (was 13.2): the boot screen is gone by 5.15 and COMMS is ACTiVE at 5.0, so
+- The hold after a car change is 5.2 s: the boot screen is gone by 5.15 and COMMS is ACTiVE at 5.0, so
   nothing in that window gets cut.
 - Idle OFFLINE dropouts only on every other SIGNAL RECALIBRATING screen (1st, 3rd, 5th...), on the same beat: GPS out
   for 1.6 s with one slow pulse, COMMS bars out 0.6 s later for 1.75 s. The red OFFLINE dot loses its fast blink too.

@@ -2,7 +2,7 @@
 own (vanilla MapIncludeHudVehicles.xml from media/UI.zip). The only change on top: the vanilla arrow for your car is
 see-through, since the HUD draws yours (v4.9u). Refuses to run twice.
 
-Vanilla shows other players steadily inside estates (user's screenshots, 2026-11-22); ours, with its rewritten player
+Vanilla shows other players steadily inside estates (my screenshots prove it); ours, with its rewritten player
 rules, kept dropping them. So the rules go back to vanilla word for word and other players draw as the game's own dots.
 Frame, chips, compass, zoom and every other map file stay ours.
 

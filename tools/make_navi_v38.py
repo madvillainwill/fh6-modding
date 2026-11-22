@@ -6,12 +6,12 @@ HUDAnnaControl.xaml:
   the button row's own slide animation keeps its TranslateTransform).
 - ForzaLink option list moves into the map under the stack (same 0.7 size), left edge on the chips' edge.
 - Route distance chip steps down to make room (14,92).
-- Chat cards: left edge on the map frame's line, straight on top of the map (no LINK row under them any more).
-- Fixed zoom: camera distance 170 near and far (was 225 / 450 with a speed zoom). Map icons are sized in world
-  units, so they'd grow ~1.32x with the closer camera; every player icon size is scaled by 170/225 to match.
-- Boot screen fades after 0.4 s of moving (was 1.2 s).
+- Chat cards: left edge on the map frame's line, straight on top of the map (no LINK row under them).
+- Fixed zoom: the 225 / 450 speed zoom -> 170 near and far. Map icons are sized in world units, so they'd grow
+  ~1.32x with the closer camera; every player icon size is scaled by 170/225 to match.
+- Boot screen fades after 0.4 s of moving.
 Map files (values only):
-- You: solid white. Everyone not a friend or convoy: mid grey that shows on the dark map (was near-black).
+- You: solid white. Everyone not a friend or convoy: mid grey that actually shows on the dark map.
 - Edge arrows (players off the minimap): white / light purple -> the same mid grey, 60% size.
 
 python -I tools/make_navi_v38.py [zip]

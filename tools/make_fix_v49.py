@@ -2,7 +2,7 @@
 make_maybes_v49.py. Keeps the per-PC bakes (angle, roads, arrows). Refuses to run twice.
 
 Player map files, back to value edits only (filtered colour resources on player groups are what made people pop and
-vanish before). Only does anything on a zip built with the old make_map_v49.py; today's one is already value-only.
+vanish before). Only does anything on a zip built with the old make_map_v49.py; the current one is already value-only.
 - Minimap: the "convoy, not a friend" colour is the violet now, with the old filters (friends stay light purple).
 - Pause / world map players: plain white again. Edge arrows: one plain grey again.
 
