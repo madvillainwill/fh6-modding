@@ -70,7 +70,9 @@ public class CityCruise {
     Canvas[] lamps; int[] lampSide; const int LAMPS = 8; const double LAMP_GAP = 1.5, LAMP_FAR = LAMPS * 1.5;
     Canvas carA, carB; ScaleTransform aScale, bScale; double aW, aH, bW, bH;
     Ellipse aGlowL, aGlowR, aHaloL, aHaloR, aUnder, bPool, bLampL, bLampR, glintGlow;
-    Canvas flame; ScaleTransform flameScale; Rectangle[] puffs = new Rectangle[4];
+    Canvas flame; ScaleTransform flameScale; Rectangle[] puffs = new Rectangle[4]; Rectangle[] dust = new Rectangle[12];
+    class Tread { public Rectangle[] L; public double Sp; }
+    List<Tread> treadA = new List<Tread>(), treadB = new List<Tread>(); double bFix = 1;
     Polygon glint; ScaleTransform glintScale;
     List<TranslateTransform> letterMove = new List<TranslateTransform>(); TranslateTransform logoJump = new TranslateTransform();
     SolidColorBrush edge; TranslateTransform shine; double logoW; Color[] cycle;
@@ -181,7 +183,10 @@ public class CityCruise {
         scene.Children.Add(bPool);
         bLampL = Glow(Color.FromArgb(230, 255, 250, 220)); bLampR = Glow(Color.FromArgb(230, 255, 250, 220));
         if (supra != null) WavyDecal(carA, aW, aH);   // vibe / check / car / club, white, on the rear window
-        if (rx7 != null) Banner(carB, bW, bH);         // the club's site across the top of the windscreen
+        if (supra != null) { treadA.Add(AddTread(carA, supra, 0.0, 0.77, 0.09, 0.995)); treadA.Add(AddTread(carA, supra, 0.91, 0.77, 1.0, 0.995)); }
+        if (rx7 != null) { treadB.Add(AddTread(carB, rx7, 0.03, 0.66, 0.085, 0.95)); treadB.Add(AddTread(carB, rx7, 0.915, 0.66, 0.97, 0.95)); }
+        if (supra != null && rx7 != null) bFix = (aW / bW) * 0.97;   // same real-world size as the Supra (an FD is a hair narrower)
+        if (rx7 != null) Banner(carB, bW, bH);         // the club's site on the front bumper
         aScale = new ScaleTransform(1, 1); carA.RenderTransform = aScale; scene.Children.Add(carA);
         bScale = new ScaleTransform(1, 1); carB.RenderTransform = bScale; scene.Children.Add(carB);
         // the backfire: an orange burst with a yellow middle and a blue-white core, 100 px across at scale 1
@@ -191,6 +196,7 @@ public class CityCruise {
         flame.Children.Add(Star(50, 50, 13, 7, 6, B("#DDF4FF")));
         flameScale = new ScaleTransform(1, 1, 50, 50); flame.RenderTransform = flameScale; scene.Children.Add(flame);
         for (int i = 0; i < puffs.Length; i++) { puffs[i] = new Rectangle(); puffs[i].Fill = B("#9A93B0"); scene.Children.Add(puffs[i]); }
+        for (int i = 0; i < dust.Length; i++) { dust[i] = new Rectangle(); dust[i].Fill = B("#A396B4"); dust[i].RadiusX = dust[i].RadiusY = 3; scene.Children.Add(dust[i]); }
         // the glint far down the road before the RX-7 shows up
         glintGlow = Glow(Color.FromArgb(200, 255, 250, 230));
         glint = Star(0, 0, 18, 2.2, 4, B("#FFFFFF")); glintScale = new ScaleTransform(1, 1); glint.RenderTransform = glintScale; scene.Children.Add(glint);
@@ -218,28 +224,65 @@ public class CityCruise {
         }
         return outG;
     }
+    // the sticker: four wavy lines stacked, tilted across the rear window so it can be big
     void WavyDecal(Canvas car, double w, double h) {
         string[] lines = { "vibe", "check", "car", "club" };
-        double top = h * 0.128, size = h * 0.047, step = size * 0.8;
+        double size = h * 0.064, step = size * 0.78;
+        var stk = new Canvas();
         for (int i = 0; i < lines.Length; i++) {
             double lw; var g = Wavy(lines[i], size, size * 0.12, 1.5, i * 0.9, out lw);
-            var path = new Path(); path.Data = g; path.Fill = B("#F4F4F8"); path.Opacity = 0.93;
-            path.RenderTransform = new ScaleTransform(1.6, 1);   // chunky, wide letters
-            Canvas.SetLeft(path, w * 0.5 - lw * 0.8); Canvas.SetTop(path, top + i * step - size * 0.18);
-            car.Children.Add(path);
+            var path = new Path(); path.Data = g; path.Fill = B("#F4F4F8"); path.Opacity = 0.94;
+            path.RenderTransform = new ScaleTransform(1.5, 1);   // chunky, wide letters
+            Canvas.SetLeft(path, -lw * 0.75); Canvas.SetTop(path, -2 * step + i * step - size * 0.62);
+            stk.Children.Add(path);
         }
+        var tg = new TransformGroup(); tg.Children.Add(new RotateTransform(-13)); tg.Children.Add(new TranslateTransform(w * 0.5, h * 0.2));
+        stk.RenderTransform = tg;
+        car.Children.Add(stk);
     }
+    // the club's site on the front bumper's lip: white letters with a black outline
     void Banner(Canvas car, double w, double h) {
-        double x0 = w * 0.225, x1 = w * 0.775, y0 = h * 0.112, y1 = h * 0.152;
-        var band = new Rectangle(); band.Width = x1 - x0; band.Height = y1 - y0; band.Fill = B("#F00A0A10");
-        Canvas.SetLeft(band, x0); Canvas.SetTop(band, y0); car.Children.Add(band);
-        var tf = new Typeface(new FontFamily("Arial"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+        double x0 = w * 0.2, x1 = w * 0.8, y0 = h * 0.846, y1 = h * 0.892;
+        var tf = new Typeface(new FontFamily("Arial"), FontStyles.Normal, FontWeights.Black, FontStretches.Normal);
         var ft = new FormattedText("www.vibecheckcarclub.net", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 40, Brushes.White, 1.0);
         var g = ft.BuildGeometry(new Point(0, 0)); var bb = g.Bounds;
-        double k = Math.Min((x1 - x0) * 0.92 / bb.Width, (y1 - y0) * 0.72 / bb.Height);
+        double k = Math.Min((x1 - x0) / bb.Width, (y1 - y0) / bb.Height);
         var tg = new TransformGroup(); tg.Children.Add(new TranslateTransform(-bb.Left, -bb.Top)); tg.Children.Add(new ScaleTransform(k, k));
         tg.Children.Add(new TranslateTransform((x0 + x1) / 2 - bb.Width * k / 2, (y0 + y1) / 2 - bb.Height * k / 2));
-        var path = new Path(); path.Data = g; path.Fill = B("#F4F4F8"); path.RenderTransform = tg; car.Children.Add(path);
+        var path = new Path(); path.Data = g; path.Fill = B("#FFFFFF"); path.Stroke = B("#08080E"); path.StrokeThickness = 0.8 / k;
+        path.StrokeLineJoin = PenLineJoin.Round; path.RenderTransform = tg; car.Children.Add(path);
+    }
+    // tread lines over a tyre that scroll as the car rolls; the picture's own alpha masks them to the rubber
+    Tread AddTread(Canvas car, BitmapSource pic, double fx0, double fy0, double fx1, double fy1) {
+        double w = car.Width, h = car.Height, x0 = w * fx0, y0 = h * fy0, tw = w * (fx1 - fx0), th = h * (fy1 - fy0);
+        var c = new Canvas(); c.Width = tw; c.Height = th; c.ClipToBounds = true;
+        var mask = new ImageBrush(pic); mask.ViewboxUnits = BrushMappingMode.Absolute; mask.Stretch = Stretch.Fill;
+        mask.Viewbox = new Rect(x0 * pic.PixelWidth / w, y0 * pic.PixelHeight / h, tw * pic.PixelWidth / w, th * pic.PixelHeight / h);
+        c.OpacityMask = mask;
+        var t = new Tread(); t.Sp = Math.Max(3, th / 7); int n = (int)Math.Ceiling(th / t.Sp) + 2; t.L = new Rectangle[n * 2];
+        for (int i = 0; i < n; i++) {
+            var dark = new Rectangle(); dark.Width = tw; dark.Height = t.Sp * 0.38; dark.Fill = new SolidColorBrush(Color.FromArgb(150, 0, 0, 0)); c.Children.Add(dark);
+            var lite = new Rectangle(); lite.Width = tw; lite.Height = t.Sp * 0.14; lite.Fill = new SolidColorBrush(Color.FromArgb(45, 255, 255, 255)); c.Children.Add(lite);
+            t.L[i * 2] = dark; t.L[i * 2 + 1] = lite;
+        }
+        Canvas.SetLeft(c, x0); Canvas.SetTop(c, y0); car.Children.Add(c);
+        return t;
+    }
+    static void Roll(List<Tread> ts, double phase) {
+        double f = phase - Math.Floor(phase);
+        foreach (var t in ts)
+            for (int i = 0; i < t.L.Length / 2; i++) {
+                double top = (i - 1) * t.Sp + (1 - f) * t.Sp;   // phase up = the lines climb (a rear face rolling away); down = they fall (a front face coming at us)
+                Canvas.SetTop(t.L[i * 2], top); Canvas.SetTop(t.L[i * 2 + 1], top + t.Sp * 0.5);
+            }
+    }
+    // a dust puff at a tyre: grows, drifts out and up, fades over a second
+    void Puff(Rectangle r, double age, double tx, double ty, double side, double s, int z) {
+        if (age < 0 || age >= 1) { r.Visibility = Visibility.Hidden; return; }
+        double sz = (5 + 16 * age) * s * 2.2;
+        r.Width = r.Height = Math.Round(sz); r.Opacity = 0.32 * (1 - age) * Math.Min(1, age * 8);
+        Canvas.SetLeft(r, tx - sz / 2 + side * (4 + 34 * age) * s * 2.2); Canvas.SetTop(r, ty - sz / 2 - (2 + 16 * age) * s * 2.2);
+        Panel.SetZIndex(r, z); r.Visibility = Visibility.Visible;
     }
     static Polygon Star(double cx, double cy, double rOut, double rIn, int points, Brush fill) {
         var p = new Polygon(); p.Fill = fill; var pc = new PointCollection();
@@ -389,7 +432,8 @@ public class CityCruise {
             Panel.SetZIndex(aHaloL, zi + 1); Panel.SetZIndex(aHaloR, zi + 1); Panel.SetZIndex(aGlowL, zi + 2); Panel.SetZIndex(aGlowR, zi + 2);
             // exhaust: spool puffs, then the backfire pops (two at launch, one at each shift)
             double ex = x + aW * s * 0.195, ey = yb - aH * s * 0.21;
-            double fp = Math.Max(Math.Max(Pop(c, 9.0, 0.14), 0.8 * Pop(c, 9.17, 0.12)), Math.Max(0.9 * Pop(c, 10.6, 0.14), 0.9 * Pop(c, 11.9, 0.14)));
+            double fp = Math.Max(Math.Max(Pop(c, 9.0, 0.14), 0.8 * Pop(c, 9.17, 0.12)), Math.Max(Math.Max(0.45 * Pop(c, 10.6, 0.1), 0.42 * Pop(c, 11.9, 0.1)), 0.4 * Pop(c, 13.2, 0.1)));
+            Roll(treadA, (travel + za) * 3 + 2.5 * Ease((c - 9) / 0.6) * (c >= 9 ? 1 : 0) * (c < 16.5 ? 1 : 0));   // a little wheelspin off the line
             if (fp > 0) {
                 double fsz = aW * s * 0.34 * (0.6 + 0.4 * fp) / 100;
                 flameScale.ScaleX = flameScale.ScaleY = fsz; flame.Opacity = vis * Math.Min(1, fp * 1.6); flame.Visibility = Visibility.Visible;
@@ -404,9 +448,14 @@ public class CityCruise {
                     Panel.SetZIndex(puffs[k], zi + 1); puffs[k].Visibility = Visibility.Visible;
                 } else puffs[k].Visibility = Visibility.Hidden;
             }
+            for (int k = 0; k < dust.Length; k++) {   // the launch kicks up dust at both rear tyres
+                double side = (k % 2 == 0) ? -1 : 1;
+                Puff(dust[k], (c - 9 - k * 0.28) / 1.0, x + aW * s * (side < 0 ? 0.05 : 0.95), yb - aH * s * 0.03, side, s, zi + 1);
+            }
         } else {
             carA.Visibility = aGlowL.Visibility = aGlowR.Visibility = aHaloL.Visibility = aHaloR.Visibility = aUnder.Visibility = flame.Visibility = Visibility.Hidden;
             foreach (var p in puffs) p.Visibility = Visibility.Hidden;
+            if (c < 26) foreach (var d in dust) d.Visibility = Visibility.Hidden;
         }
         // ---- the glint, then the RX-7: out of the city 12.3-19, the camera backs up with it 19-26, it takes off past us
         double gp = Pop(c, 11.9, 0.9);
@@ -422,7 +471,7 @@ public class CityCruise {
         else if (c >= 20.5 && c < 26) { double ph = Math.Sin(2 * Math.PI * (c - 20.5) / 5.5); zb = 1 + 0.05 * ph; bx = 6 * ph; }
         else if (c >= 26 && c < 27.7) { double f = (c - 26) / 1.7; zb = 1 - 0.68 * f * f; bx = 80 * f * f; flash = Pop(c, 26, 0.5); }
         if (zb > 0) {
-            double s = 0.47 / zb, lat = 120 / zb + bx;
+            double s = 0.47 * bFix / zb, lat = 120 / zb + bx;
             double x = W / 2 + lat - bW * s / 2, yb = Y(zb);
             bScale.ScaleX = s; bScale.ScaleY = s;
             Canvas.SetLeft(carB, x); Canvas.SetTop(carB, yb - bH * s);
@@ -435,7 +484,15 @@ public class CityCruise {
             Canvas.SetLeft(bLampL, x + bW * s * 0.25 - lw / 2); Canvas.SetTop(bLampL, yb - bH * s * 0.68 - lh / 2);
             Canvas.SetLeft(bLampR, x + bW * s * 0.75 - lw / 2); Canvas.SetTop(bLampR, yb - bH * s * 0.68 - lh / 2);
             int zi = (int)(2000 - zb * 100); Panel.SetZIndex(bPool, zi - 1); Panel.SetZIndex(carB, zi); Panel.SetZIndex(bLampL, zi + 1); Panel.SetZIndex(bLampR, zi + 1);
-        } else carB.Visibility = bPool.Visibility = bLampL.Visibility = bLampR.Visibility = Visibility.Hidden;
+            Roll(treadB, (travel + zb) * 3);
+            if (c >= 26) for (int k = 0; k < dust.Length; k++) {   // dust off its tyres as it takes off past us
+                double side = (k % 2 == 0) ? -1 : 1;
+                Puff(dust[k], (c - 26 - k * 0.12) / 0.8, x + bW * s * (side < 0 ? 0.06 : 0.94), yb - bH * s * 0.05, side, s, zi + 1);
+            }
+        } else {
+            carB.Visibility = bPool.Visibility = bLampL.Visibility = bLampR.Visibility = Visibility.Hidden;
+            if (c >= 26) foreach (var d in dust) d.Visibility = Visibility.Hidden;
+        }
         // ---- the logo: edge colours cycle, a shine every 6 s; letters dance to the song (or ripple without one)
         if (edge != null) {
             double p = Wrap(c, cycle.Length); int a = (int)p;   // 5 s round the colours: divides the 30 s loop
