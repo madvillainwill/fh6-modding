@@ -68,7 +68,8 @@ GATE_COLS = 4          # my 7-speed: 1 3 5 7 over 2 4 6 R
 
 
 def _gate_spots():
-    spots = {'N': (GATE_X0 + 1.5 * GATE_DX, GATE_MID), 'R': (GATE_X0 + 3 * GATE_DX, GATE_BOT)}
+    # no N: the game's gear text only shows N for a blink mid-shift, never while you sit in neutral
+    spots = {'R': (GATE_X0 + 3 * GATE_DX, GATE_BOT)}
     for g in range(1, 8):
         spots[str(g)] = (GATE_X0 + (g - 1) // 2 * GATE_DX, GATE_TOP if g % 2 else GATE_BOT)
     return spots
@@ -206,7 +207,7 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
              + f'{J}    </Grid>\n'
              f'{J}</Grid>\n')
 
-    # ---- H-pattern gate: 1 3 5 7 over 2 4 6 R, N mid-bar; an amber ring marks the gear (8+ gears: no ring)
+    # ---- H-pattern gate: 1 3 5 7 over 2 4 6 R; an amber ring marks the gear (8+ gears: no ring)
     gate_w = GATE_X0 * 2 + (GATE_COLS - 1) * GATE_DX
     line = lambda x, y, w_, h_: f'{K}    <local:FZMaterial {sq} Color="#59FFFFFF" {at(x, y, w_, h_)}/>\n'
     gate = (f'{J}<Grid Grid.Column="2" Width="{gate_w:g}" Height="{GATE_H}" HorizontalAlignment="Center" VerticalAlignment="Center">\n'

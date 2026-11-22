@@ -31,7 +31,6 @@
         <Style x:Key="VCCC_Style_TeleGateKnob" TargetType="{x:Type Grid}"> <!-- gear gate: ring on the current gear -->
             <Setter Property="Opacity" Value="0"/>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding Gear}" Value="N"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="39.5,18.5,0,0"/></DataTrigger>
                 <DataTrigger Binding="{Binding Gear}" Value="R"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="78.5,36.5,0,0"/></DataTrigger>
                 <DataTrigger Binding="{Binding Gear}" Value="1"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="0.5,0.5,0,0"/></DataTrigger>
                 <DataTrigger Binding="{Binding Gear}" Value="2"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="0.5,36.5,0,0"/></DataTrigger>
@@ -1508,8 +1507,6 @@
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#59FFFFFF" Width="1.4" Height="36" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="33.3,8,0,0"/>
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#59FFFFFF" Width="1.4" Height="36" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="59.3,8,0,0"/>
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#59FFFFFF" Width="1.4" Height="36" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="85.3,8,0,0"/>
-                                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleGateDot}" Color="#FF141517" Width="13" Height="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="40.5,19.5,0,0"/>
-                                        <Grid Width="13" Height="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="40.5,19.5,0,0"><local:FZTextBlock Text="N" FontFamily="Horizon_A" CapHeight="6.5" Color="#CCFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid>
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleGateDot}" Color="#FF141517" Width="13" Height="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="79.5,37.5,0,0"/>
                                         <Grid Width="13" Height="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="79.5,37.5,0,0"><local:FZTextBlock Text="R" FontFamily="Horizon_A" CapHeight="6.5" Color="#CCFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid>
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleGateDot}" Color="#FF141517" Width="13" Height="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="1.5,1.5,0,0"/>
