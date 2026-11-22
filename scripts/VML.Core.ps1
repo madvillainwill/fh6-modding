@@ -91,7 +91,7 @@ function New-Anim([double[]]$Values, [double[]]$Times) {
     }
     $a
 }
-# always this casing: ViBECHECK MOD LOADER (VML) v4.9 (build 393) (the (VML) teaches the short name); version from the VERSION file, build = commit count
+# always this casing: ViBECHECK MOD LOADER (VML) v<version> (build <n>) (the (VML) teaches the short name); version from the VERSION file, build = commit count
 function Get-LoaderName {
     $t = 'ViBECHECK MOD LOADER (VML) v' + [string]$S.Data.version
     if ($S.Data.build) { $t += ' (build ' + $S.Data.build + ')' }
@@ -109,7 +109,7 @@ __   __                                       _          _  _  _  _             
 '@
 $DoneArt = $DoneArt.Replace("`r", '')
 
-# ---- music: a generated tune on loop, quiet; tools\make_retro_tune.py builds it the first time ----
+# ---- music: our own little tune on loop, quiet; tools\make_retro_tune.py builds it the first time ----
 function Save-Prefs {
     if ($S0Headless) { return }
     try {
