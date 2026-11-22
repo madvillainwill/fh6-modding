@@ -50,6 +50,19 @@ function Set-PreviewCard($Card, [string]$File, [string]$Title, [string]$Text, [s
     $p.Hint.Text = $Hint; $p.Hint.Visibility = if ($Hint) { 'Visible' } else { 'Collapsed' }
 }
 $script:Pop = $null
+$script:PopShown = $null
+# the card is a little window of its own; made click-through so the mouse goes straight past it to the row
+# underneath (otherwise the row thinks the mouse left, hides the card, sees it again, shows it... and it flashes)
+if (-not ('VmlPopHwnd' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class VmlPopHwnd {
+    [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
+    [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int i, int v);
+    public static void ClickThrough(IntPtr h) { SetWindowLong(h, -20, GetWindowLong(h, -20) | 0x20 | 0x80000 | 0x08000000); }
+}
+'@
+}
 function Show-PreviewPop($Target, [string]$File, [string]$Title, [string]$Text, [switch]$AtMouse, [string]$Hint) {
     if (-not $File -or -not $Target) { Hide-PreviewPop; return }
     if (-not $script:Pop) {
@@ -58,12 +71,17 @@ function Show-PreviewPop($Target, [string]$File, [string]$Title, [string]$Text, 
         $script:Pop.Child = New-PreviewCard
     }
     $pop = $script:Pop
+    $key = "$($Target.GetHashCode())|$File"
+    if ($pop.IsOpen -and $script:PopShown -eq $key) { return }   # already showing this one: leave it be
     try { Set-PreviewCard $pop.Child $File $Title $Text $Hint } catch { Hide-PreviewPop; return }
     $pop.IsOpen = $false
     $pop.PlacementTarget = $Target
-    if ($AtMouse) { $pop.Placement = 'MousePoint'; $pop.HorizontalOffset = 10; $pop.VerticalOffset = 10 }
+    if ($AtMouse) { $pop.Placement = 'MousePoint'; $pop.HorizontalOffset = 18; $pop.VerticalOffset = 16 }
     else { $pop.Placement = 'Right'; $pop.HorizontalOffset = 4; $pop.VerticalOffset = -14 }
     $pop.IsOpen = $true
+    $script:PopShown = $key
+    $src = [Windows.PresentationSource]::FromVisual($pop.Child)
+    if ($src -is [Windows.Interop.HwndSource]) { try { [VmlPopHwnd]::ClickThrough($src.Handle) } catch { } }
     # a quick pop: grows from 0.9 and fades in
     $st = $pop.Child.RenderTransform
     $grow = New-Object Windows.Media.Animation.DoubleAnimation 0.9, 1, ([Windows.Duration][TimeSpan]::FromMilliseconds(140))
@@ -72,4 +90,4 @@ function Show-PreviewPop($Target, [string]$File, [string]$Title, [string]$Text, 
     $st.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty, $grow)
     $pop.Child.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Object Windows.Media.Animation.DoubleAnimation 0, 1, ([Windows.Duration][TimeSpan]::FromMilliseconds(140))))
 }
-function Hide-PreviewPop { if ($script:Pop) { $script:Pop.IsOpen = $false } }
+function Hide-PreviewPop { $script:PopShown = $null; if ($script:Pop) { $script:Pop.IsOpen = $false } }

@@ -610,6 +610,7 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $timer.Start()
 }
 function Set-Busy([bool]$On, [string]$What) {
+    Hide-PreviewPop
     foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Looks', 'Profiles', 'Screen', 'Angle', 'Roads', 'Marker', 'Night', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
     # a row's version dropdown only wakes up again when its switch is on
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On -and -not ($c.Tag -is [hashtable] -and $c.Tag.Switch -and -not $c.Tag.Switch.IsChecked) }
@@ -814,7 +815,7 @@ function Get-RowPreview($d) {
 function Add-RowPreview($Row, $key, $members, $base) {
     $Row.Background = [Windows.Media.Brushes]::Transparent   # so the gaps between the parts count as the row too
     $Row.Resources['vmlrow'] = @{ Key = $key; Members = $members; Base = $base }
-    $Row.Add_MouseEnter({ param($sender) $p = Get-RowPreview $sender.Resources['vmlrow']; if ($p) { Show-PreviewPop $sender $p.File $p.Title $p.Text -AtMouse -Hint (T 'gui_preview_click') } })
+    $Row.Add_MouseEnter({ param($sender) if ($S.Child) { return }; $p = Get-RowPreview $sender.Resources['vmlrow']; if ($p) { Show-PreviewPop $sender $p.File $p.Title $p.Text -AtMouse -Hint (T 'gui_preview_click') } })
     $Row.Add_MouseLeave({ Hide-PreviewPop })
 }
 function Show-PreviewWindow([string]$Path) {
