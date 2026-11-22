@@ -132,22 +132,22 @@
     <!-- VCCC-DarkMode-Dim: dark layers and white text for the featured live tiles -->
     <Style x:Key="VCCC_Style_FeaturedDim" TargetType="{Type FZMaterial}">
         <Setter Property="Preset" Value="{Roundtangle CornerRadius=8}" />
-        <Setter Property="Color" Value="#A0000000" />
+        <Setter Property="Color" Value="#FF000000" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=FZButton}, FallbackValue=False}" Value="True">
-                <Setter Property="Color" Value="#88000000" />
+                <Setter Property="Color" Value="#FF000000" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
     <!-- square, like the featured items' pictures and title strip -->
     <Style x:Key="VCCC_Style_FeaturedItemDim" TargetType="{x:Type local:FZMaterial}">
         <Setter Property="Preset" Value="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" />
-        <Setter Property="Color" Value="#A0000000" />
+        <Setter Property="Color" Value="#FF000000" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType={x:Type local:FZButton}}, FallbackValue=False}" Value="True">
-                <Setter Property="Color" Value="#88000000" />
+                <Setter Property="Color" Value="#FF000000" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
