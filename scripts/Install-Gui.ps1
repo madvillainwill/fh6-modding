@@ -438,6 +438,8 @@ if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.Bit
 
 $S = @{ Data = $null; Text = @{}; Sel = @{}; Child = $null; OnDone = $null; Out = $null; Celebrate = $false; JobLines = $null; Expanded = $null; Controls = @(); ScreenLoading = $false; ScreenPick = $null; AnglePick = $null; FxTimer = $null; Previews = $false }
 try { $S.Previews = [bool](Get-Content -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'backups\ui.json') -Raw | ConvertFrom-Json).previews } catch { }
+. (Join-Path $PSScriptRoot 'VML.Preview.ps1')   # the preview pop-out on hover (shared with the other looks)
+$win.Add_Deactivated({ Hide-PreviewPop })
 
 function T([string]$Key) {
     $s = $S.Text[$Key]
@@ -762,7 +764,7 @@ function Get-Tip($m) {
     if ($m.details) { $t += "`n`n" + $m.details }
     $t
 }
-# ---- preview pictures: previews\<mod folder>.png (or .jpg), shown in the hover tip when the switch is on ----
+# ---- preview pictures: previews\<mod folder>.png (or .jpg); with the switch on they pop out on hover (VML.Preview.ps1) ----
 # The pictures stay out of Git for now (previews\ is ignored). A version without its own picture uses its base's.
 $PreviewDir = Join-Path $Root 'previews'
 $UiPrefs = Join-Path $Root 'backups\ui.json'
@@ -785,25 +787,35 @@ function New-Bitmap([string]$Path, [int]$Width) {
     $bi
 }
 function New-Tip($m, $base, [string]$Prefix) {
-    # plain text, or with the switch on and a picture there: the picture above the text
     $text = Get-Tip $m
     if ($Prefix) { $text = $Prefix + "`n" + $text }
-    $img = if ($S.Previews) { Get-PreviewPath $m $base } else { $null }
-    if (-not $img) { return $text }
-    $sp = New-Object Windows.Controls.StackPanel
-    $sp.MaxWidth = 440
-    $im = New-Object Windows.Controls.Image
-    try { $im.Source = New-Bitmap $img 440 } catch { return $text }
-    $im.Width = 440; $im.Stretch = 'Uniform'; $im.Margin = '0,0,0,8'
-    [void]$sp.Children.Add($im)
-    $tb = New-Object Windows.Controls.TextBlock
-    $tb.Text = $text + "`n`n" + (T 'gui_preview_click'); $tb.TextWrapping = 'Wrap'
-    [void]$sp.Children.Add($tb)
-    $sp
+    $text
 }
+# a version in a dropdown with a picture pops it out beside the item; the rest get the plain tip
 function Set-Tip($Element, $m, $base, [string]$Prefix) {
+    $pv = if ($S.Previews) { Get-PreviewPath $m $base } else { $null }
+    if ($pv) {
+        $Element.Resources['vmlpop'] = @{ File = $pv; Title = (Get-Nice $m.title); Text = (New-Tip $m $base $Prefix) }
+        $Element.Add_MouseEnter({ param($sender) $d = $sender.Resources['vmlpop']; Show-PreviewPop $sender $d.File $d.Title $d.Text })
+        $Element.Add_MouseLeave({ Hide-PreviewPop })
+        return
+    }
     $Element.ToolTip = New-Tip $m $base $Prefix
-    [Windows.Controls.ToolTipService]::SetShowDuration($Element, 60000)   # long enough to look at a picture
+    [Windows.Controls.ToolTipService]::SetShowDuration($Element, 60000)
+}
+# the whole row: the picture of the version picked in its dropdown (or the mod's own) pops out next to the mouse
+function Get-RowPreview($d) {
+    $pick = $S.Pick[$d.Key]
+    $m = @($d.Members | Where-Object { $_.name -eq $pick })[0]
+    if (-not $m) { $m = $d.Base }
+    $f = Get-PreviewPath $m $d.Base
+    if ($f) { @{ File = $f; Title = (Get-Nice $m.title); Text = (Get-Tip $m) } } else { $null }
+}
+function Add-RowPreview($Row, $key, $members, $base) {
+    $Row.Background = [Windows.Media.Brushes]::Transparent   # so the gaps between the parts count as the row too
+    $Row.Resources['vmlrow'] = @{ Key = $key; Members = $members; Base = $base }
+    $Row.Add_MouseEnter({ param($sender) $p = Get-RowPreview $sender.Resources['vmlrow']; if ($p) { Show-PreviewPop $sender $p.File $p.Title $p.Text -AtMouse -Hint (T 'gui_preview_click') } })
+    $Row.Add_MouseLeave({ Hide-PreviewPop })
 }
 function Show-PreviewWindow([string]$Path) {
     # the big view: dark window over the installer, picture fitted to it; click or Esc closes it
@@ -860,6 +872,7 @@ function New-Pill([string]$Text, [string]$Colour) {
 }
 
 function Build-List {
+    Hide-PreviewPop
     $ui.Sections.Children.Clear()
     $S.Controls = @()
     $groups = Get-Groups
@@ -894,9 +907,10 @@ function Build-List {
             $dot.Fill = Brush (Get-StateColour $inst)
             $dot.ToolTip = Get-StateText $inst
             $name = New-Text (Get-Nice $base.title) '#E9EBEE' 13 'SemiBold'
-            Set-Tip $name $base $base ''
             # with a picture: click the name for the big view
             $pv = if ($S.Previews) { Get-PreviewPath $base $base } else { $null }
+            if ($S.Previews) { Add-RowPreview $row $g.Key $members $base }
+            if (-not $pv) { $name.ToolTip = New-Tip $base $base ''; [Windows.Controls.ToolTipService]::SetShowDuration($name, 60000) }
             if ($pv) {
                 $name.Cursor = 'Hand'; $name.Tag = $pv
                 $name.Add_MouseLeftButtonUp({ param($sender) if ($sender.Tag) { Show-PreviewWindow ([string]$sender.Tag) } })
@@ -941,6 +955,7 @@ function Build-List {
                 for ($i = 0; $i -lt $cb.Items.Count; $i++) { if ($cb.Items[$i].Tag -eq $S.Pick[$key]) { $cb.SelectedIndex = $i } }
                 $cb.IsEnabled = [bool]$sw.IsChecked
                 $cb.Tag = @{ Key = $key; Switch = $sw; Themes = [bool]$themes }
+                $cb.Add_DropDownClosed({ Hide-PreviewPop })
                 $cb.Add_SelectionChanged({
                     param($sender)
                     $k = $sender.Tag.Key
@@ -1334,12 +1349,15 @@ if ($SelfTestPng) {
         $S.Previews = $true
         $m = @($S.Data.mods | Where-Object name -eq $TipFor)[0]
         $b = if ($m.variantOf) { @($S.Data.mods | Where-Object name -eq $m.variantOf)[0] } else { $m }
-        $tip = New-Object Windows.Controls.Border   # a ToolTip can't sit in a window, so draw its content on a tip-like card
-        $tip.Background = Brush '#F0202024'; $tip.BorderBrush = Brush '#40FFFFFF'; $tip.BorderThickness = '1'; $tip.Padding = '10'
-        $c = New-Tip $m $b ''
-        if ($c -is [string]) { $tb = New-Text $c '#E9EBEE' 12; $tb.TextWrapping = 'Wrap'; $tb.MaxWidth = 440; $c = $tb }
-        else { foreach ($x in $c.Children) { if ($x -is [Windows.Controls.TextBlock]) { $x.Foreground = Brush '#E9EBEE' } } }
-        $tip.Child = $c
+        # a popup can't be captured in a window shot, so draw the pop-out card itself (or the plain tip without a picture)
+        $f = Get-PreviewPath $m $b
+        if ($f) { $tip = New-PreviewCard; Set-PreviewCard $tip $f (Get-Nice $m.title) (Get-Tip $m) (T 'gui_preview_click') }
+        else {
+            $tip = New-Object Windows.Controls.Border
+            $tip.Background = Brush '#F0202024'; $tip.BorderBrush = Brush '#40FFFFFF'; $tip.BorderThickness = '1'; $tip.Padding = '10'
+            $tb = New-Text (New-Tip $m $b '') '#E9EBEE' 12; $tb.TextWrapping = 'Wrap'; $tb.MaxWidth = 440; $tip.Child = $tb
+        }
+        $win.Background = Brush '#1A1A1E'
         $win.Content = $tip
         $win.SizeToContent = 'WidthAndHeight'
     }

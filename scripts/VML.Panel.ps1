@@ -47,6 +47,7 @@ function Set-Busy([bool]$On, [string]$What) {
 }
 function Show-Confirm([string]$Title, [string]$Body, [string]$Accent, [scriptblock]$OnYes) {
     $S.Confirm = $OnYes
+    Hide-RowPreview
     $ui.ConfirmHead.Text = $Title
     $ui.ConfirmBody.Text = $Body
     $ui.ConfirmNo.Content = (T 'gui_cancel') + '  [ESC]'
@@ -171,6 +172,7 @@ function New-PanelRow($r) {
     $b.Padding = '10,4,10,4'; $b.Margin = '0,0,0,2'; $b.Background = Brush '#00000000'; $b.Tag = $r
     $r.Border = $b; $r.Index = $Pnl.Rows.Count
     $b.Add_MouseEnter({ param($sender) if (-not (Test-Locked)) { Select-PanelRow $sender.Tag.Index } })
+    $b.Add_MouseLeave({ Hide-RowPreview })
     if ($r.Kind -eq 'mod') {
         $g = New-ColGrid @(-1, 0, 250, 160)
         $cb = New-Object Windows.Controls.CheckBox
@@ -256,12 +258,7 @@ function Select-PanelRow([int]$i) {
     $ui.Info.Text = if ($r.Kind -eq 'mod') { Get-Tip (Get-RowMod $r) } else { $r.Setting.Tip }
     Update-PanelPreview
 }
-function Update-PanelPreview {
-    $r = if ($Pnl.Cur -ge 0) { $Pnl.Rows[$Pnl.Cur] } else { $null }
-    $f = Get-PreviewFile $r
-    if (-not $f) { $ui.PreviewBox.Visibility = 'Collapsed'; return }
-    try { $ui.PreviewImg.Source = New-PreviewBitmap $f 300; $ui.PreviewBox.Visibility = 'Visible' } catch { $ui.PreviewBox.Visibility = 'Collapsed' }
-}
+function Update-PanelPreview { Show-RowPreview $(if ($Pnl.Cur -ge 0) { $Pnl.Rows[$Pnl.Cur] } else { $null }) }   # the pop-out (VML.Preview.ps1)
 function Step-PanelRow($r, [int]$Dir) {
     # Left/Right: the next version (or setting value), same as picking it from the dropdown
     if (-not $r -or -not $r.Combo) { return }
@@ -392,6 +389,6 @@ function Send-TestToken([string]$Token) {
 function Get-TestState([string]$When) {
     if ($When -eq 'where') { return ('tab {0} row {1} ({2})' -f $Pnl.Tab, $Pnl.Cur, $(if ($Pnl.Cur -ge 0) { $Pnl.Rows[$Pnl.Cur].Key })) }
     'TOAST: ' + $(if ($ui.Toast.Visibility -eq 'Visible') { $ui.ToastText.Text } else { '-' })
-    'PREVIEW: ' + $ui.PreviewBox.Visibility
+    'PREVIEW: ' + $(if ($S.PopFile) { Split-Path $S.PopFile -Leaf } else { 'none' })
     'TABS: ' + (@($ui.Tabs.Children | ForEach-Object { $_.Content }) -join ' | ')
 }

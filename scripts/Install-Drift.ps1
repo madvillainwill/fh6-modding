@@ -1027,6 +1027,7 @@ function Set-Busy([bool]$On, [string]$What) {
 # ---- the cards ----
 function Show-Confirm([string]$Title, [string]$Body, [string]$Accent, [scriptblock]$OnYes) {
     $S.Confirm = $OnYes
+    Hide-RowPreview
     $ui.ConfirmHead.Text = $Title
     $ui.ConfirmBody.Text = $Body
     $ui.ConfirmNo.Text = '[ESC] ' + (T 'gui_cancel')
@@ -1116,6 +1117,7 @@ function New-Row([string]$Kind) {
     $r = @{ Kind = $Kind; Border = $b; Parts = $parts; Index = $S.Rows.Count }
     $b.Tag = $r
     $b.Add_MouseEnter({ param($sender) if ($sender.Tag.Kind -ne 'header' -and -not (Test-Locked)) { Select-Row $sender.Tag.Index $false } })
+    $b.Add_MouseLeave({ Hide-RowPreview })
     $b.Add_MouseLeftButtonUp({ param($sender) if (-not (Test-Locked)) { Invoke-Row $sender.Tag 'toggle' } })
     # the version / value column: left click steps forward, right click back
     $parts[2].Add_MouseLeftButtonUp({ param($sender, $e) $e.Handled = $true; if (-not (Test-Locked)) { Invoke-Row $sender.Parent.Parent.Tag 'next' } })
@@ -1223,11 +1225,7 @@ function Select-Row([int]$i, [bool]$Scroll) {
     $ui.Info.Text = switch ($r.Kind) { 'mod' { Get-Tip (Get-RowMod $r) } 'setting' { $r.Setting.Tip } default { '' } }
     Update-Preview $r
 }
-function Update-Preview($r) {
-    $f = Get-PreviewFile $r
-    if (-not $f) { $ui.PreviewBox.Visibility = 'Collapsed'; return }
-    try { $ui.PreviewImg.Source = New-PreviewBitmap $f 320; $ui.PreviewBox.Visibility = 'Visible' } catch { $ui.PreviewBox.Visibility = 'Collapsed' }
-}
+function Update-Preview($r) { Show-RowPreview $r }   # the pop-out (VML.Preview.ps1)
 function Move-Cursor([int]$Dir, [int]$Steps = 1) {
     $i = $S.Cur
     for ($k = 0; $k -lt $Steps; $k++) {
@@ -1394,7 +1392,7 @@ function Send-TestToken([string]$Token) {
 function Get-TestState([string]$When) {
     if ($When -eq 'where') { return ('row {0} ({1})' -f $S.Cur, $S.Rows[$S.Cur].Key) }
     'TOAST: ' + $(if ($ui.Toast.Visibility -eq 'Visible') { $ui.ToastText.Text } else { '-' })
-    'PREVIEW: ' + $ui.PreviewBox.Visibility
+    'PREVIEW: ' + $(if ($S.PopFile) { Split-Path $S.PopFile -Leaf } else { 'none' })
 }
 
 $ui.Keys.Text = ''

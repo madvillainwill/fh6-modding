@@ -392,6 +392,7 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     $S.Out = if ($Capture) { New-Object System.Collections.ArrayList } else { $null }
     $S.Celebrate = -not $Capture -and $ModeArgs -notmatch '^-(ListJson|PlanJson|SetTheme)\b'
     $S.JobLines = if ($S.Celebrate) { New-Object System.Collections.ArrayList } else { $null }
+    Hide-RowPreview
     Set-Busy $true $BusyText
     Reset-Fill $true
     $S.Child = New-Object VibeChild 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$Menu`" $ModeArgs$Pass -Progress"
@@ -561,6 +562,20 @@ function Get-PreviewFile($r) {
     foreach ($n in $names) { foreach ($ext in '.png', '.jpg') { $f = Join-Path $PreviewDir ($n + $ext); if (Test-Path -LiteralPath $f) { return $f } } }
     $null
 }
+# the pop-out: hovered with the mouse it opens next to the pointer, picked with the keys it opens beside the row.
+# Headless runs only note which picture it would show ($S.PopFile), since a popup is a window of its own.
+. (Join-Path $PSScriptRoot 'VML.Preview.ps1')
+$S.PopFile = $null
+$win.Add_Deactivated({ Hide-PreviewPop })
+function Show-RowPreview($r) {
+    $f = if ($r -and -not (Test-Locked)) { Get-PreviewFile $r } else { $null }
+    $S.PopFile = $f
+    if (-not $f) { Hide-PreviewPop; return }
+    if ($S0Headless) { return }
+    $m = Get-RowMod $r
+    Show-PreviewPop $r.Border $f (Get-Nice $m.title) (Get-Tip $m) -AtMouse:([bool]$r.Border.IsMouseOver)
+}
+function Hide-RowPreview { $S.PopFile = $null; Hide-PreviewPop }
 function New-PreviewBitmap([string]$Path, [int]$Width) {
     $bi = New-Object Windows.Media.Imaging.BitmapImage
     $bi.BeginInit(); $bi.UriSource = New-Object Uri $Path; $bi.CacheOption = 'OnLoad'; $bi.DecodePixelWidth = $Width; $bi.EndInit()
