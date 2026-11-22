@@ -961,7 +961,7 @@
                                Text="{Binding Subtitles.Subtitle}" />
 
             <!-- vibeLiNK fps: inside the minimap, right of ViBELiNK, over the version line (on the telemetry page: right of TELEMETRY) -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="144.2,0,0,831" IsHitTestVisible="False">
+            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="146.4,0,0,831" IsHitTestVisible="False">
             <local:FZTextBlock
                 Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                 Text="{Binding VideoStats.FPS}"
