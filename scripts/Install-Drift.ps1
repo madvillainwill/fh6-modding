@@ -975,7 +975,7 @@ function Draw-Logo([string]$Version, [string]$Build) {
     $top = 'madvillainwill presents'
     $w0 = [RetroFx]::PixelWidth($top, 2)
     [void]$fx.DrawWavyText($ui.Logo, $top, 2, [Math]::Round((960 - $w0) / 2), 7, (Brush '#D8B8F0'), (Brush '#1A0830'))
-    # the plane's banner carries the name and version: ViBECHECK MOD LOADER v4.9 (build 456)
+    # the plane's banner carries the name and version: ViBECHECK MOD LOADER v<version> (build <n>)
     $road.SetBannerText(('ViBECHECK MOD LOADER v' + $Version + $(if ($Build) { ' (build ' + $Build + ')' } else { '' })))
     $px = 8; $word = 'ViBECHECK'
     $w = [RetroFx]::PixelWidth($word, $px)
