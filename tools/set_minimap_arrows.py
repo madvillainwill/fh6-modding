@@ -5,8 +5,8 @@
             so friends get a violet gradient), Tuesday sizes (x1.3235 on every player's second scale step), and every
             chevron a bit see-through so a convoy in a line reads as one snake and you can slide in
 
-Colour rules stay: you amber, convoy violet (friend or not), friends outside the convoy light purple, everyone else
-grey. The arrow sprite is shared by every player icon (and the pause map), so all of them change together.
+Colour rules stay: you amber, friends and convoy bright violet, everyone else light grey on a see-through black dot. The arrow sprite is
+shared by every player icon (and the pause map), so all of them change together.
 
 Edits: MapIncludeHudVehicles.xml inside mediapc/UI.zip (six TransformScale values, four alphas; repacked with
 fzip_repack.py so everything else stays byte for byte) and the two loose ForteMapIconSheet.swatchbin files (rebuilt
@@ -30,14 +30,15 @@ ENTRY = 'MapProfiles/MapIncludes/MapIncludeHudVehicles.xml'
 # (Standard, Snake): second-step scales, in the order they sit in the file
 SCALES = [('0.18326', '0.24255'),      # you
           ('0.377778', '0.5'),         # drivatars
-          ('0.205284', '0.2717'),      # rim dot layer (colour none)
-          ('0.124667', '0.165'),       # everyone else
-          ('0.204531', '0.270703'),    # friend rim (colour none)
-          ('0.163625', '0.216562')]    # friends / convoy
+          ('0.256605', '0.339625'),    # dot under everyone else's arrow
+          ('0.155834', '0.20625'),     # everyone else
+          ('0.255664', '0.338379'),    # friend rim (colour none)
+          ('0.204531', '0.270703')]    # friends / convoy
 # alpha edits: (regex with the alpha as group 2, Standard, Snake)
 ALPHAS = [(r'(<Resource Key="vccc_col_pink" r="201" g="166" b="255" a=")(\d+)(")', '255', '200'),
-          (r'(<Resource Key="vccc_col_violet" r="128" g="125" b="207" a=")(\d+)(")', '255', '200'),
-          (r'(<Resource Key="vccc_col_grey" r="120" g="125" b="132" a=")(\d+)(")', '230', '190'),
+          (r'(<Resource Key="vccc_col_violet" r="166" g="107" b="255" a=")(\d+)(")', '255', '200'),
+          (r'(<Resource Key="vccc_col_grey" r="200" g="204" b="210" a=")(\d+)(")', '230', '190'),
+          (r'(<Resource Key="vccc_col_smoke" r="0" g="0" b="0" a=")(\d+)(")', '150', '125'),
           (r'(<ColourPrimary r="255" g="176" b="0" a=")(\d+)(" /> <!-- you: amber -->)', '255', '220')]
 PICKS = {'Standard': 0, 'Snake': 1}
 SHAPE = {'Standard': 'chevron3d', 'Snake': 'chevron'}

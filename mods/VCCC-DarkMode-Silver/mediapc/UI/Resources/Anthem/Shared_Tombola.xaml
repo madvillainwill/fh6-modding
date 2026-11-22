@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:ForzaUI;assembly="
                     xmlns:System="clr-namespace:System;assembly=mscorlib">
+    <!-- Black Ice: menu panels darkened -->
 
     <local:UIStoryboard x:Key="A_Storyboard_TombolaInfiniteFlash" RepeatBehavior="Forever">
         <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Opacity)">
@@ -323,7 +324,7 @@
               Height="137">
             <FZMaterial x:Name="CounterBackground"
                         ImageSource="/ForzaUI;component/Textures/Anthem/Tombola/Counter_BottomLayer.png"
-                        Color="#CC000000"
+                        Color="#D9000000"
                         Width="178"
                         Height="137"/>
             <Grid ClipToBounds="True">

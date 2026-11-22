@@ -8,6 +8,7 @@
       mc:Ignorable="d"
       Style="{StaticResource A_Style_Page_Generic}"
       DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <!-- Black Ice: menu panels darkened -->
 
     <local:UIPageTransitionManager.TransitionManager>
         <local:UIPageTransitionManager Preset="{StaticResource A_UIPageTransitionManagerPreset_Menu}"/>
@@ -315,7 +316,7 @@
                            TargetType="local:FZMaterial"
                            BasedOn="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_ItemTitleBackground}">
                         <Setter Property="Color"
-                                Value="#66000000" />
+                                Value="#8C000000" />
                     </Style>
                 </DataTemplate.Resources>
                 <Grid>

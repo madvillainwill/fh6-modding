@@ -8,13 +8,14 @@
       xmlns:local="clr-namespace:ForzaUI"
       Style="{StaticResource A_Style_Page_Generic}"
       DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <!-- Black Ice: menu panels darkened -->
 
     <local:UIPageTransitionManager.TransitionManager>
         <local:UIPageTransitionManager Preset="{StaticResource A_UIPageTransitionManagerPreset_Menu}"/>
     </local:UIPageTransitionManager.TransitionManager>
 
     <Page.Resources>
-        <Color x:Key="A_Color_Background">#CC000000</Color>
+        <Color x:Key="A_Color_Background">#D9000000</Color>
         <Color x:Key="A_Color_WhiteLineDivider">#30F5F5F5</Color>
 
         <!-- Do not change the names of these Duration & EasingFunction resources; they are accessed directly from the scene. -->

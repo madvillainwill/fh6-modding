@@ -6,6 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"    
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d" >
+    <!-- Black Ice: menu panels darkened -->
     <System:Double x:Key="A_Double_CreationButton_ListItem_Height">50</System:Double>
     <System:Double x:Key="A_Double_CreationButton_ListItem_Width">512</System:Double>
     <Size x:Key="A_Size_Creation_GamerPicSizeParams">128,128</Size>
@@ -284,7 +285,7 @@
                                   BindingProxy.A="{StaticResource A_Color_StarEmptyBackground}"
                                   BindingProxy.B="{StaticResource A_Color_StarFullBackground}"/>
             </FZMaterial>
-            <FZMaterial Height="50" Color="#66000000" Preset="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_Top_1px}, BlurAmount=Medium}"
+            <FZMaterial Height="50" Color="#8C000000" Preset="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_Top_1px}, BlurAmount=Medium}"
                         Visibility="{Binding IsPopularityEnabled, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
                         DockPanel.Dock="Bottom"
                         Margin="0,8,0,0">

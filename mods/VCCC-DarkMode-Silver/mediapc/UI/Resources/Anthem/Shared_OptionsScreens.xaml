@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:ForzaUI;assembly="
                     xmlns:System="clr-namespace:System;assembly=mscorlib">
+    <!-- Black Ice: menu panels darkened -->
 
     <local:NumUnitConverter x:Key="A_NumUnitConverter_Percent" FractionDigits="0" ShowUnit="False" />
 
@@ -416,7 +417,7 @@
     <DataTemplate DataType="{Type OptionsMenuHeaderOption}">
         <Grid>
             <FZMaterial x:Name="HeaderBackground"
-                Color="#CC000000"
+                Color="#D9000000"
                 Preset="{FZMaterialPresetGlassRoundtangle CornerRadius=2, BlurAmount=Medium}" />
             <local:FZTextBlock x:Name="HeaderText"
                 Text="{Binding Title}"

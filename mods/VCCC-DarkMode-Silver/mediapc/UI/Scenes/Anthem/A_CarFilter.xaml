@@ -3,6 +3,7 @@
                 x:Class="ForzaUI.Scenes.Anthem.A_CarFilter"
                 Style="{StaticResource A_Style_Page_Generic}"
                 DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <!-- Black Ice: menu panels darkened -->
     <PopupCarFilter.Resources>
         <ResourceDictionary>
             <MappingConverter
@@ -179,7 +180,7 @@
                 BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_HeaderPill_Green}">
                 <Setter
                     Property="Color"
-                    Value="#CC000000" />
+                    Value="#D9000000" />
                 <Setter
                     Property="Preset"
                     Value="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_All_1px}, BlurAmount=Medium}" />

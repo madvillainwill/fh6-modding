@@ -9,6 +9,7 @@
       x:Name="page"
       Style="{StaticResource A_Style_Page_Generic}"
       DataContext="{Binding RelativeSource={x:Static RelativeSource.Self}}">
+    <!-- Black Ice: menu panels darkened -->
     <Page.Resources>
         <ControlTemplate x:Key="H_Slider_CollectionProgress" TargetType="ProgressBar">
             <FZMaterial Height="54" Color="{StaticResource H_Color_Primary_Black}"
@@ -199,7 +200,7 @@
             TargetType="FZMaterial">
             <Setter
                 Property="Color"
-                Value="#66000000" />
+                Value="#8C000000" />
             <Setter
                 Property="Preset"
                 Value="{FZMaterialPresetGlassRoundtangle CornerRadius=3, BlurAmount=Medium}" />
@@ -348,7 +349,7 @@
                         <FZMaterial DockPanel.Dock="Right"
                                     Width="98"
                                     Style="{StaticResource A_Style_FZMaterial_RewardBacking_Banner}" />
-                        <FZMaterial Color="#66000000"
+                        <FZMaterial Color="#8C000000"
                                     Preset="{FZMaterialPresetGlassRoundtangle CornerRadius={CornerRadius TopLeft=45, BottomLeft=45}, BlurAmount=Medium}" />
                     </DockPanel>
                     <DockPanel>

@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="clr-namespace:ForzaUI;assembly="
     xmlns:System="clr-namespace:System;assembly=mscorlib">
+    <!-- Black Ice: menu panels darkened -->
 
         
     <CornerRadius x:Key="A_CornerRadius_FlyerBorderCornerRadius">3</CornerRadius>
@@ -1768,7 +1769,7 @@
         <MappingConverterEntry Key="{NoCase HIGHLIGHT}" Value="{StaticResource A_FZRun_EventAdditionalInfo_HIGHLIGHT}" />
     </MappingConverter>
 
-    <MappingConverter x:Key="A_MappingConverter_RaceCompletionState_To_ItemBackgroundColor" Default="#66000000">
+    <MappingConverter x:Key="A_MappingConverter_RaceCompletionState_To_ItemBackgroundColor" Default="#8C000000">
         <MappingConverterEntry Key="{x:Static AVUIRaceCompletionState.Completed}" Value="{StaticResource H_Color_Glass_Purple_40pc}"/>
         <MappingConverterEntry Key="{x:Static AVUIRaceCompletionState.InProgress}" Value="{StaticResource H_Color_Glass_Purple_40pc}"/>
     </MappingConverter>
@@ -3043,7 +3044,7 @@
                 Margin="-24"
                 Style="{StaticResource H_Style_FZMaterial_ShadowBase_ForSubgraph}"/>
 
-            <FZMaterial Color="#CC000000"
+            <FZMaterial Color="#D9000000"
                         Preset="{StaticResource A_Preset_AdditionalInfoPanel_Background_Glass}"
                         HorizontalAlignment="Left">
                 <StackPanel HorizontalAlignment="Right"

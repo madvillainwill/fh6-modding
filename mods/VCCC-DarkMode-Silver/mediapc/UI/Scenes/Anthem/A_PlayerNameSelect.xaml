@@ -9,6 +9,7 @@
       Style="{StaticResource A_Style_Page_Generic}"
       DataContext="{Binding RelativeSource={RelativeSource Self}}"
       ForzaScene.SelectCommand="{Binding SelectedItem.SelectCommand, ElementName=PART_List}">
+    <!-- Black Ice: menu panels darkened -->
     <local:UIPageTransitionManager.TransitionManager>
         <local:UIPageTransitionManager Preset="{StaticResource A_UIPageTransitionManagerPreset_Menu}"/>
     </local:UIPageTransitionManager.TransitionManager>
@@ -43,7 +44,7 @@
                 TargetType="{x:Type local:FZMaterial}"
                 BasedOn="{StaticResource A_Style_FZMaterial_FlatPanel_Tile}">
                 <Setter Property="Visibility" Value="{Binding IsCurrent, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"/>
-                <Setter Property="Color" Value="#B3000000"/>
+                <Setter Property="Color" Value="#C6000000"/>
                 <Setter Property="Preset" Value="{FZMaterialPresetGlassRoundtangle CornerRadius=1, BlurAmount=Medium}"/>
                 <Setter Property="local:ScreenReader.Event" Value="OnChange"/>
                 <Setter Property="local:ScreenReader.ControlType" Value="Button"/>
@@ -72,7 +73,7 @@
                 <Setter Property="Width" Value="{StaticResource A_Double_CurrentName_Width}" />
                 <Setter Property="Height" Value="68" />
                 <Setter Property="Margin" Value="0,2,0,0"/>
-                <Setter Property="Color" Value="#CC000000" />
+                <Setter Property="Color" Value="#D9000000" />
                 <Setter Property="HorizontalAlignment" Value="Left" />
                 <Setter Property="Preset" Value="{FZMaterialPresetGlassRoundtangle CornerRadius=2, BlurAmount=Medium}" />
             </Style>

@@ -9,6 +9,7 @@
       x:Name="Page"
       Style="{StaticResource A_Style_Page_Generic}"
       DataContext="{Binding RelativeSource={x:Static RelativeSource.Self}}">
+    <!-- Black Ice: menu panels darkened -->
     <Page.Resources>
         <AutoScrollSettings x:Key="H_AutoScrollSettings_Debug" 
             ScrollSeparation="50"
@@ -156,7 +157,7 @@
         <Thickness x:Key="H_Thickness_ItemMarginScale">0.5,0.5,0.5,0.5</Thickness>
         <Style x:Key="H_Style_CollectionCategory_ItemBacking_Glass"
             TargetType="FZMaterial">
-            <Setter Property="Color" Value="#66000000" />
+            <Setter Property="Color" Value="#8C000000" />
             <Setter Property="Preset" Value="{FZMaterialPresetGlassRoundtangle CornerRadius=8, BlurAmount=Medium}" />
         </Style>
         <Style x:Key="H_ContainerStyle_CollectionCategory"
@@ -326,7 +327,7 @@
 
         <ControlTemplate x:Key="H_Template_Wristband">
             <Grid>
-                <FZMaterial Color="#66000000" Preset="{FZMaterialPresetGlass BlurAmount=Medium}"/>
+                <FZMaterial Color="#8C000000" Preset="{FZMaterialPresetGlass BlurAmount=Medium}"/>
                 <FZMaterial x:Name="image" GetSizeFromTexture="True" HorizontalAlignment="Right" VerticalAlignment="Bottom" ImageSource="{Binding Id, Converter={StaticResource H_MilestoneIdToTexture}}" />
                 <FZTextBlock Color="{StaticResource H_Color_Primary_White}"
                     CapHeight="37"

@@ -1,4 +1,5 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Black Ice: menu panels darkened -->
 
     <FZMaterialPresetRoundtangle
         CornerRadius="{StaticResource H_CornerRadius_All_1px}"
@@ -143,7 +144,7 @@
         x:Key="H_Style_Container_PopUp_Heading">
         <Setter
             Property="Color"
-            Value="#CC000000" />
+            Value="#D9000000" />
         <Setter
             Property="Height"
             Value="72" />
@@ -478,7 +479,7 @@
             Value="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_All_1px}, BlurAmount=Medium}" />
         <Setter
             Property="Color"
-            Value="#CC000000" />
+            Value="#D9000000" />
     </Style>
     <Style
         x:Key="A_Style_FZMaterial_FlatPanel_YellowPillInner"

@@ -49,3 +49,4 @@ mods/VCCC-MapIcons-Mono/mediapc/
 mods/VCCC-MenuMusic-*/media/
 # mod preview screenshots for the installer tooltips: local until the repo goes public
 previews/
+/mods/VCCC-Minimap-EstateTest/mediapc/

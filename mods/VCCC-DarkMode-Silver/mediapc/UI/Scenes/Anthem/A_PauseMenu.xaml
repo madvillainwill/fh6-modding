@@ -75,30 +75,32 @@
 
             <DataTemplate x:Key="H_Template_WorldMapTile">
                 <Grid>
-                    <FZMaterial x:Name="MapCaptureMaterial">
-                        <FZMaterial.Style>
-                            <Style TargetType="FZMaterial">
-                                <Setter Property="CaptureSubgraph" Value="True"/>
-                                <Setter Property="Preset" Value="{Roundtangle CornerRadius=8}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding (local:TileMenuNavigationManager.LockState), RelativeSource={RelativeSource AncestorType=Button}}" Value="{x:Static local:LockState.Locked}">
-                                        <Setter Property="Color" Value="White"/>
-                                        <Setter Property="Preset" Value="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_Desaturated_Pause_Menu}"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </FZMaterial.Style>
-                        <MapCustomRenderElement
-                            Alpha="1.0"
-                            ClipToBounds="True"
-                            MapId="default"
-                            MapProfile="{Binding ActiveMapProfile, RelativeSource={RelativeSource AncestorType=Page}}"
-                            Roll="{Binding ActiveMapRotation, RelativeSource={RelativeSource AncestorType=Page}}"
-                            MapView="{Binding ActiveMapView, RelativeSource={RelativeSource AncestorType=Page}}"/>
-                    </FZMaterial>
-                    <FZMaterial ImageSource="/ForzaUI;component/Textures/Data_Bound/PauseMenu_Images/Map_Vignette.png"
-                        Preset="{Roundtangle CornerRadius=8}"/>
                     <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+                    <Grid Style="{StaticResource VCCC_Style_Art_TileDim}" IsHitTestVisible="False"> <!-- picture on top of the black base; clicks go through to the tile -->
+                        <FZMaterial x:Name="MapCaptureMaterial">
+                            <FZMaterial.Style>
+                                <Style TargetType="FZMaterial">
+                                    <Setter Property="CaptureSubgraph" Value="True"/>
+                                    <Setter Property="Preset" Value="{Roundtangle CornerRadius=8}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding (local:TileMenuNavigationManager.LockState), RelativeSource={RelativeSource AncestorType=Button}}" Value="{x:Static local:LockState.Locked}">
+                                            <Setter Property="Color" Value="White"/>
+                                            <Setter Property="Preset" Value="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_Desaturated_Pause_Menu}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </FZMaterial.Style>
+                            <MapCustomRenderElement
+                                Alpha="1.0"
+                                ClipToBounds="True"
+                                MapId="default"
+                                MapProfile="{Binding ActiveMapProfile, RelativeSource={RelativeSource AncestorType=Page}}"
+                                Roll="{Binding ActiveMapRotation, RelativeSource={RelativeSource AncestorType=Page}}"
+                                MapView="{Binding ActiveMapView, RelativeSource={RelativeSource AncestorType=Page}}"/>
+                        </FZMaterial>
+                        <FZMaterial ImageSource="/ForzaUI;component/Textures/Data_Bound/PauseMenu_Images/Map_Vignette.png"
+                            Preset="{Roundtangle CornerRadius=8}"/>
+                    </Grid>
                     <DockPanel
                         Style="{StaticResource H_Style_ImageTile_ContentsPanel}">
                         <FZTextBlock
@@ -205,8 +207,10 @@
 
             <DataTemplate x:Key="H_Template_SocialTile">
                 <Grid>
-                    <FZMaterial Style="{StaticResource A_Style_SocialTile_Background}" />
                     <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+                    <Grid Style="{StaticResource VCCC_Style_Art_TileDim}" IsHitTestVisible="False"> <!-- picture on top of the black base; clicks go through to the tile -->
+                        <FZMaterial Style="{StaticResource A_Style_SocialTile_Background}" />
+                    </Grid>
                     <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
                     <FZMaterial Height="200" Width="200" VerticalAlignment="Top" Margin="0,35" Preset="{Roundtangle CornerRadius=100}">
                         <local:FZMaterial.Style>
@@ -278,9 +282,11 @@
 
             <DataTemplate x:Key="H_Template_FestivalPassTile">
                 <Grid>
-                    <FZMaterial Style="{StaticResource H_Style_Tile_Background}" />
-                    <FZMaterial Style="{StaticResource A_Style_ImageTile_LockBackground}" />
                     <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+                    <Grid Style="{StaticResource VCCC_Style_Art_TileDim}" IsHitTestVisible="False"> <!-- picture on top of the black base; clicks go through to the tile -->
+                        <FZMaterial Style="{StaticResource H_Style_Tile_Background}" />
+                        <FZMaterial Style="{StaticResource A_Style_ImageTile_LockBackground}" />
+                    </Grid>
                     <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
                     <DockPanel Style="{StaticResource H_Style_ImageTile_ContentsPanel}" LastChildFill="False">
                         <FZTextBlock Style="{StaticResource VCCC_Style_ImageTile_HeadingText_White}" DockPanel.Dock="Top"/>
@@ -327,9 +333,11 @@
 
            <DataTemplate x:Key="H_Template_SyncAndExitTile">
                 <Grid>
-                    <FZMaterial
-                        Style="{StaticResource H_Style_Tile_Background}" />
                     <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+                    <Grid Style="{StaticResource VCCC_Style_Art_TileDim}" IsHitTestVisible="False"> <!-- picture on top of the black base; clicks go through to the tile -->
+                        <FZMaterial
+                            Style="{StaticResource H_Style_Tile_Background}" />
+                    </Grid>
                     <DockPanel
                         Style="{StaticResource H_Style_ImageTile_ContentsPanel}">
                         <FZTextBlock
@@ -386,6 +394,7 @@
           <MappingConverterResourcePreloader Converter="{StaticResource A_Converter_BooleanToToggleIconImageSource}" ValueType="BitmapImage" />
         <!--Main Tile Content -->
         <Control Style="{StaticResource A_Style_Control_ScreenBackground}" />
+        <FZMaterial Color="#8C000000" IsHitTestVisible="False" /> <!-- pause dim: the world behind the menu darker; the game's backdrop above stays as it is -->
         
         <!-- Bars -->
         <Decorator Style="{StaticResource A_Style_FrameworkElement_TiledMenuTransition_0}">
@@ -1365,7 +1374,7 @@
                         <local:FZMaterial Color="#FFFF2BD6" RenderTransformOrigin="0,0.5"><local:FZMaterial.RenderTransform><ScaleTransform ScaleX="0" ScaleY="1"/></local:FZMaterial.RenderTransform><local:FZMaterial.Style><Style TargetType="{x:Type local:FZMaterial}"><Style.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><local:BeginUIStoryboard><local:UIStoryboard RepeatBehavior="Forever"><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"><DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/><DiscreteDoubleKeyFrame KeyTime="0:0:00.18" Value="0"/><LinearDoubleKeyFrame KeyTime="0:0:01.08" Value="1"/><DiscreteDoubleKeyFrame KeyTime="0:0:01.09" Value="0"/><DiscreteDoubleKeyFrame KeyTime="0:0:03.00" Value="0"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard></EventTrigger></Style.Triggers></Style></local:FZMaterial.Style></local:FZMaterial>
                     </Grid>
                 </StackPanel>
-                <local:FZTextBlock Text="v4.8 (build 367)" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.2" Color="#B3FFFFFF" HorizontalAlignment="Right" Margin="0,7,0,0"><local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect></local:FZTextBlock> <!-- vibecheck logo: version -->
+                <local:FZTextBlock Text="v4.9 (build 368)" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.2" Color="#B3FFFFFF" HorizontalAlignment="Right" Margin="0,7,0,0"><local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect></local:FZTextBlock> <!-- vibecheck logo: version -->
             </StackPanel>
         </Grid> <!-- /VCCC menu logo -->
     </Grid>

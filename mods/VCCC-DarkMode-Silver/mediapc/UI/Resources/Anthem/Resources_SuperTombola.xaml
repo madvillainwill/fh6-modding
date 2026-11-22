@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:ForzaUI;assembly="
                     xmlns:System="clr-namespace:System;assembly=mscorlib">
+    <!-- Black Ice: menu panels darkened -->
 
     <System:Double x:Key="A_Double_TombolaSpinnerHeight">611</System:Double>
     <System:Double x:Key="A_Double_TombolaSpinnerWidth">426</System:Double>
@@ -419,10 +420,10 @@
     <ControlTemplate x:Key="A_Template_TombolaPrizeBorder" TargetType="ContentControl">
         <Grid>
             <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetRoundtangle_TombolaGlassInnerBorder}"
-                              Color="#80000000"
+                              Color="#A0000000"
                               Margin="9"/>
             <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetRoundtangle_TombolaOuterBorder}"
-                              Color="#CC000000"/>
+                              Color="#D9000000"/>
             <ContentPresenter/>
         </Grid>
     </ControlTemplate>

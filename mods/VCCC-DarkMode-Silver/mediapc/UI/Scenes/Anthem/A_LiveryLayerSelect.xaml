@@ -9,6 +9,7 @@
     mc:Ignorable="d"
     Style="{StaticResource A_Style_Page_Generic}"
     DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <!-- Black Ice: menu panels darkened -->
     
     <Page.Resources>
         <ResourceDictionary>
@@ -73,7 +74,7 @@
                 <Style.Resources>
                     <CornerRadius x:Key="A_CornerRadius_Dynamic_CarouselTile">0</CornerRadius>
                 </Style.Resources>
-                <Setter Property="Color" Value="#66000000" />
+                <Setter Property="Color" Value="#8C000000" />
                 <Setter Property="Preset" Value="{FZMaterialPresetGlassRoundtangle CornerRadius=0, BlurAmount=Medium}" />
             </Style>
 

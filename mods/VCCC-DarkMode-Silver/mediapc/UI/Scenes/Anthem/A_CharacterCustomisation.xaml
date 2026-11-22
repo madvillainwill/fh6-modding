@@ -8,6 +8,7 @@
       xmlns:local="clr-namespace:ForzaUI;assembly="
       Style="{StaticResource A_Style_Page_Generic}"
       DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <!-- Black Ice: menu panels darkened -->
 
     <local:UIPageTransitionManager.TransitionManager>
         <local:UIPageTransitionManager Preset="{StaticResource A_UIPageTransitionManagerPreset_Menu}"/>
@@ -124,7 +125,7 @@
                 <Grid Margin="6"
                       x:Name="Internals">
                     <local:FZMaterial x:Name="ImageBg"
-                        Color="#66000000"
+                        Color="#8C000000"
                         ImageSource="{Binding Rarity, Converter={StaticResource A_Converter_RarityToBgImage}, FallbackValue={StaticResource A_BitmapImage_RarityBg_Common}}">
                         <Grid>
                             <Decorator ClipToBounds="True">

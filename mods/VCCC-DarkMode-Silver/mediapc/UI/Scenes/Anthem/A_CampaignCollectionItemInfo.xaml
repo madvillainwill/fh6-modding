@@ -9,6 +9,7 @@
       x:Name="page"
       Style="{StaticResource A_Style_Page_Generic}"
       DataContext="{Binding RelativeSource={x:Static RelativeSource.Self}}">
+    <!-- Black Ice: menu panels darkened -->
     <Page.Resources>
         <AutoScrollSettings x:Key="A_AutoScrollSettings_Collection"
                             ScrollSeparation="100"
@@ -30,7 +31,7 @@
                   local:ScreenReader.Line="{Binding (local:MultiStringFormatter.Output), RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_TrimInlineMarkup}}"
                   local:ScreenReader.LineType="SelectedItem"
                   local:ScreenReader.Event="OnChange">
-                <FZMaterial Color="#66000000"
+                <FZMaterial Color="#8C000000"
                             Preset="{FZMaterialPresetGlassRoundtangle CornerRadius=5, BlurAmount=Medium}" />
                 <DockPanel>
                     <Grid Width="372"

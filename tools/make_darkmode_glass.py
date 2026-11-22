@@ -106,6 +106,10 @@ def main():
     a.tint, a.tint_focused = a.tint or tint, a.tint_focused or focused
     if a.out:
         DST = os.path.join(ROOT, 'mods', a.out)
+    # Black Ice now puts a black base under the tile pictures (picture on top), dims the pause world and darkens the
+    # menu panels. Glass still expects the old picture-then-layer order, so stop here instead of building a mess.
+    if 'VCCC_Style_Art_TileDim' in open(os.path.join(SRC, 'UI', 'Resources', 'Anthem', 'Global_KitParts.xaml'), encoding='utf-8-sig').read():
+        raise SystemExit('Silver has the flipped tiles now; Glass (and GlassArt after it) needs updating for that first')
     keep = {'README.md', 'mod.json'}
     if os.path.isdir(DST):
         for n in os.listdir(DST):

@@ -8,6 +8,7 @@
       xmlns:local="clr-namespace:ForzaUI"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Black Ice: menu panels darkened -->
     <local:UIPageTransitionManager.TransitionManager>
         <local:UIPageTransitionManager Preset="{StaticResource A_UIPageTransitionManagerPreset_Menu}" />
     </local:UIPageTransitionManager.TransitionManager>
@@ -476,7 +477,7 @@
             </DataTemplate>
             <DataTemplate DataType="{x:Type local:TuningHeader}">
                 <Grid>
-                    <local:FZMaterial Color="#CC000000" Preset="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_All_2px}, BlurAmount=Medium}"/>
+                    <local:FZMaterial Color="#D9000000" Preset="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_All_2px}, BlurAmount=Medium}"/>
                     <DockPanel Style="{StaticResource A_Style_DockPanel_1x3_TuningSpaced}">
                         <Grid Style="{StaticResource A_Style_TuningValueColumn}">
                             <local:FZTextBlock HorizontalAlignment="Right"
@@ -1000,7 +1001,7 @@
                         <local:FZMaterial Color="#FFFF2BD6" RenderTransformOrigin="0,0.5"><local:FZMaterial.RenderTransform><ScaleTransform ScaleX="0" ScaleY="1"/></local:FZMaterial.RenderTransform><local:FZMaterial.Style><Style TargetType="{x:Type local:FZMaterial}"><Style.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><local:BeginUIStoryboard><local:UIStoryboard RepeatBehavior="Forever"><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"><DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/><DiscreteDoubleKeyFrame KeyTime="0:0:00.18" Value="0"/><LinearDoubleKeyFrame KeyTime="0:0:01.08" Value="1"/><DiscreteDoubleKeyFrame KeyTime="0:0:01.09" Value="0"/><DiscreteDoubleKeyFrame KeyTime="0:0:03.00" Value="0"/></DoubleAnimationUsingKeyFrames></local:UIStoryboard></local:BeginUIStoryboard></EventTrigger></Style.Triggers></Style></local:FZMaterial.Style></local:FZMaterial>
                     </Grid>
                 </StackPanel>
-                <local:FZTextBlock Text="v4.8 (build 367)" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.2" Color="#B3FFFFFF" HorizontalAlignment="Right" Margin="0,7,0,0"><local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect></local:FZTextBlock> <!-- vibecheck logo: version -->
+                <local:FZTextBlock Text="v4.9 (build 368)" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.2" Color="#B3FFFFFF" HorizontalAlignment="Right" Margin="0,7,0,0"><local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect></local:FZTextBlock> <!-- vibecheck logo: version -->
             </StackPanel>
         </Grid> <!-- /VCCC menu logo -->
     </Grid>

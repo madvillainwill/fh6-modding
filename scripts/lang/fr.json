@@ -101,12 +101,12 @@
     "VCCC-LoadingScreens": "Onze vidéos de chargement à thème tirées des images du club, plus des astuces ; choisis le thème dans la fenêtre de l'installateur (T dans le menu texte).",
     "VCCC-MenuMusic-Phonk": "Drift phonk vibecheck sur le menu titre (original ; le jeu le coupe en fondu quand tu fais Continuer).",
     "VCCC-MenuMusic-Trance": "Thème synth-trance vibecheck sur le menu titre (original ; s'estompe sur Continuer).",
-    "VCCC-Minimap": "Mini-carte GPS ViBELiNK sur verre sombre : zoom rapproché, toi en ambre, ton convoi en violet, amis en violet clair, les autres en petites flèches grises ; chat dans la carte.",
+    "VCCC-Minimap": "Mini-carte GPS ViBELiNK sur verre sombre : zoom rapproché, toi en ambre, amis et convoi en violet, les autres en flèches noires translucides ; chat dans la carte.",
     "VCCC-Minimap-NorthUp": "La même minicarte avec le nord fixé en haut.",
     "VCCC-NameTags": "Des noms blancs tout simples au-dessus des voitures, sans barre ni cadre ; les joueurs éloignés ont de petits pointeurs, violets pour les amis et ton convoi.",
     "VCCC-SkillHUD": "La chaîne de figures passe à gauche, façon fil d'actu : elle reste en place et fond d'une entrée à l'autre.",
     "VCCC-StartScreenVideo": "Vidéo de bienvenue vibecheck sur l'écran titre, Continuer/Options rangés dans le coin.",
-    "VCCC-DarkMode-Silver": "Tout en monochrome : accents argent sur verre noir, tuiles atténuées, barres de rareté et de classe grises ; 4 rangées de voitures.",
+    "VCCC-DarkMode-Silver": "Tout en monochrome : accents argent sur verre noir, tuiles sombres, écran de pause assombri, barres de rareté et de classe grises ; 4 rangées de voitures.",
     "VCCC-Minimap-Silver": "La même minicarte, en argent là où la normale flashe en rose (démarrage, alertes, ROUTE SET, NOW ENTERING).",
     "VCCC-NameTags-Silver": "Pseudos comme VCCC-NameTags, avec une ligne argentée.",
     "VCCC-LoadingLogo-Silver": "Le logo vibecheck qui tourne, en haut à gauche, disque noir et anneau argenté.",
@@ -128,7 +128,8 @@
     "VCCC-Speedo-Minimal": "Juste les chiffres et l’aiguille : régime, aiguille blanche, rapport et vitesse, sans cadran. Ne tremble pas.",
     "VCCC-Speedo-Neon": "Compteur néon : cadran noir, anneau rose vif lumineux, aiguille blanche. Ne tremble pas.",
     "VCCC-StartScreenVideo-NowPlaying": "La vidéo d’accueil plus une carte Now Playing en haut à gauche : artiste et titre de ta musique du menu, une seconde après le chargement, jusqu’à Continuer.",
-    "VCCC-MapIcons-Mono": "Icônes fumées : toutes les icônes d'événements, de concessions et d'objets à collecter en niveaux de gris sur les deux cartes, pour que ton itinéraire et les joueurs ressortent. Va avec la teinte gris foncé des icônes de la mini-carte."
+    "VCCC-MapIcons-Mono": "Icônes fumées : toutes les icônes d'événements, de concessions et d'objets à collecter en niveaux de gris sur les deux cartes, pour que ton itinéraire et les joueurs ressortent. Va avec la teinte gris foncé des icônes de la mini-carte.",
+    "VCCC-Minimap-EstateTest": "Version de test : la minicarte normale sans le lien de vue de carte du jeu, pour voir si ça arrête le dézoom dans le domaine. Reviens à la normale si quelque chose cloche sur la carte."
   },
   "tip_label": "ASTUCE ViBECHECK",
   "tips": [

@@ -6,6 +6,7 @@
       x:Name="Page"
       Style="{StaticResource A_Style_Page_Generic}"
       DataContext="{Binding RelativeSource={x:Static RelativeSource.Self}}">
+    <!-- Black Ice: menu panels darkened -->
     <Page.Resources>
 
         <Style x:Key="A_Style_FZMaterial_RaiseFocusItemBackground_Dynamic"
@@ -96,7 +97,7 @@
                     <FZMaterial GetSizeFromTexture="True" Stretch="UniformToFill" VerticalAlignment="Bottom" ImageSource="{Binding Id, Converter={StaticResource H_Converter_CampaignToJournalTitleBlock}}"
                                     x:Name="image" />
 
-                    <FZMaterial VerticalAlignment="Bottom" Margin="0,0,0,145" Height="110" Color="#66000000" Preset="{FZMaterialPresetGlass BlurAmount=Medium}"/>
+                    <FZMaterial VerticalAlignment="Bottom" Margin="0,0,0,145" Height="110" Color="#8C000000" Preset="{FZMaterialPresetGlass BlurAmount=Medium}"/>
 
                     <!--this thing isn't quite the same dimensions as the one in the categories screen but the structure of it is the same :(-->
                     <ProgressBar DataContext="{Binding SelectedMilestone}" Template="{StaticResource H_Template_Milestone}" Maximum="{Binding Total, Converter={LinearTransformConverter}}" Value="{Binding Progress, Converter={LinearTransformConverter}}"
@@ -129,7 +130,7 @@
                             <RowDefinition Height="18" />
                             <RowDefinition Height="32" />
                         </Grid.RowDefinitions>
-                        <FZMaterial Grid.RowSpan="5" Margin="-28,0" Color="#66000000" Preset="{FZMaterialPresetGlassRoundtangle CornerRadius=0, BlurAmount=Medium}"/>
+                        <FZMaterial Grid.RowSpan="5" Margin="-28,0" Color="#8C000000" Preset="{FZMaterialPresetGlassRoundtangle CornerRadius=0, BlurAmount=Medium}"/>
                         <DockPanel
                             Grid.Row="1">
                             <FZTextBlock Color="{StaticResource H_Color_Primary_White}"

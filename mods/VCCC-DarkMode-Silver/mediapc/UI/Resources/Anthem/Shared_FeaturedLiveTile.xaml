@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="clr-namespace:ForzaUI"
     xmlns:System="clr-namespace:System;assembly=mscorlib">
+    <!-- Black Ice: menu panels darkened -->
 
     <Thickness x:Key="A_Thickness_FeaturedPaintCarImageMargin">50,-40,50,35</Thickness>
 
@@ -128,25 +129,43 @@
         <Setter Property="MarkupConverter" Value="{StaticResource A_MappingConverter_FeaturedDescriptionText}" />
     </Style>
 
-    <!-- VCCC-DarkMode-Dim: dark layers and white text for the featured live tiles -->
+    <!-- solid black under the tile picture (glass preset at full black: the one that draws in a tile) -->
     <Style x:Key="VCCC_Style_FeaturedDim" TargetType="{Type FZMaterial}">
-        <Setter Property="Preset" Value="{Roundtangle CornerRadius=8}" />
-        <Setter Property="Color" Value="#80000000" />
+        <Setter Property="Preset" Value="{GlassRoundtangle CornerRadius=8, BlurAmount=Medium}" />
+        <Setter Property="Color" Value="#FF000000" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=FZButton}, FallbackValue=False}" Value="True">
-                <Setter Property="Color" Value="#80000000" />
+                <Setter Property="Color" Value="#FF000000" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
-    <!-- square, like the featured items' pictures and title strip -->
+    <Style x:Key="VCCC_Style_Art_FeaturedDim" TargetType="{Type Grid}"> <!-- the picture, see-through over the black base -->
+        <Setter Property="Opacity" Value="0.373" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=FZButton}, FallbackValue=False}" Value="True">
+                <Setter Property="Opacity" Value="0.467" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- solid black under the tile picture (glass preset at full black: the one that draws in a tile) -->
     <Style x:Key="VCCC_Style_FeaturedItemDim" TargetType="{x:Type local:FZMaterial}">
-        <Setter Property="Preset" Value="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" />
-        <Setter Property="Color" Value="#80000000" />
+        <Setter Property="Preset" Value="{GlassRoundtangle CornerRadius=0, BlurAmount=Medium}" />
+        <Setter Property="Color" Value="#FF000000" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType={x:Type local:FZButton}}, FallbackValue=False}" Value="True">
-                <Setter Property="Color" Value="#80000000" />
+                <Setter Property="Color" Value="#FF000000" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="VCCC_Style_Art_FeaturedItemDim" TargetType="{x:Type Grid}"> <!-- the picture, see-through over the black base -->
+        <Setter Property="Opacity" Value="0.373" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType={x:Type local:FZButton}}, FallbackValue=False}" Value="True">
+                <Setter Property="Opacity" Value="0.467" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -168,9 +187,11 @@
     </Style>
     <DataTemplate x:Key="H_Template_FeaturedImageTile">
         <Grid>
-            <FZMaterial Style="{StaticResource H_Style_Tile_Background}" />
-            <FZMaterial Style="{StaticResource A_Style_ImageTile_LockBackground}" />
             <FZMaterial Style="{StaticResource VCCC_Style_FeaturedDim}" />
+            <Grid Style="{StaticResource VCCC_Style_Art_FeaturedDim}" IsHitTestVisible="False"> <!-- picture on top of the black base; clicks go through to the tile -->
+                <FZMaterial Style="{StaticResource H_Style_Tile_Background}" />
+                <FZMaterial Style="{StaticResource A_Style_ImageTile_LockBackground}" />
+            </Grid>
             <FZMaterial Style="{StaticResource A_Style_ImageTile_LockMaterial}" />
             <DockPanel
                 Style="{StaticResource H_Style_ImageTile_ContentsPanel}">
@@ -207,15 +228,17 @@
     <DataTemplate DataType="{x:Type local:FeaturedPaintLiveTileItem}">
         <Grid x:Name="Root"
             Style="{StaticResource A_Style_FrameworkElement_LiveTileItemRoot}">
-            <local:FZMaterial ImageSourceNoPreload="/ForzaUI;component/Textures/Anthem/TileBackgrounds/MyDesignsGrid.png"
-                Stretch="Uniform"
-                StretchDirection="DownOnly"
-                Opacity="1"/>
-            <local:FZMaterial x:Name="CarImageMaterial"
-                              ImageSource="{Binding CarImageSource}" 
-                              Stretch="Uniform"
-                              Margin="{StaticResource A_Thickness_FeaturedPaintCarImageMargin}"/>
             <local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+            <Grid Style="{StaticResource VCCC_Style_Art_FeaturedItemDim}" IsHitTestVisible="False"> <!-- picture on top of the black base; clicks go through to the tile -->
+                <local:FZMaterial ImageSourceNoPreload="/ForzaUI;component/Textures/Anthem/TileBackgrounds/MyDesignsGrid.png"
+                    Stretch="Uniform"
+                    StretchDirection="DownOnly"
+                    Opacity="1"/>
+                <local:FZMaterial x:Name="CarImageMaterial"
+                                  ImageSource="{Binding CarImageSource}" 
+                                  Stretch="Uniform"
+                                  Margin="{StaticResource A_Thickness_FeaturedPaintCarImageMargin}"/>
+            </Grid>
             <ContentControl Style="{StaticResource A_Style_ContentControl_TileTitlePanel_NoCorners}">
                 <Grid>
                     <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_FeaturedLiveTileTitle}"
@@ -245,16 +268,18 @@
     <DataTemplate DataType="{x:Type local:FeaturedPhotoLiveTileItem}">
         <Grid x:Name="Root"
             Style="{StaticResource A_Style_FrameworkElement_LiveTileItemRoot}">
-            <Decorator ClipToBounds="True">
-                <local:FZMaterial ImageSource="{Binding ImageSource}" 
-                    Stretch="UniformToFill"
-                    GreedyMeasure="True"
-                    VerticalAlignment="Center"
-                    HorizontalAlignment="Center"/>
-            </Decorator>
-            <local:FZMaterial ImageSourceNoPreload="/ForzaUI;component/Textures/Anthem/TileBackgrounds/Vignette.png"
-                Opacity="0.7"/>
             <local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+            <Grid Style="{StaticResource VCCC_Style_Art_FeaturedItemDim}" IsHitTestVisible="False"> <!-- picture on top of the black base; clicks go through to the tile -->
+                <Decorator ClipToBounds="True">
+                    <local:FZMaterial ImageSource="{Binding ImageSource}" 
+                        Stretch="UniformToFill"
+                        GreedyMeasure="True"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"/>
+                </Decorator>
+                <local:FZMaterial ImageSourceNoPreload="/ForzaUI;component/Textures/Anthem/TileBackgrounds/Vignette.png"
+                    Opacity="0.7"/>
+            </Grid>
             <ContentControl Style="{StaticResource A_Style_ContentControl_TileTitlePanel_NoCorners}">
                 <Grid>
                     <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_FeaturedLiveTileTitle}"
@@ -288,13 +313,15 @@
         <local:FZMaterial x:Name="Root"
             Style="{StaticResource A_Style_FrameworkElement_LiveTileItemRoot}">
             <Grid ClipToBounds="True">
-                <local:FZMaterial x:Name="GamerPicMaterial"
-                    Style="{StaticResource A_Style_FZMaterial_LockableImageTileBackground_NoCorners}"
-                    ImageSource="{Binding UserProfile, Converter={StaticResource A_GamerPicConverter}, ConverterParameter={StaticResource A_Size_JoinFriendGamerPicSizeParams}}"
-                    Stretch="UniformToFill"
-                    VerticalAlignment="Center"
-                    Visibility="{Binding Downloaded, RelativeSource={RelativeSource Self}, Converter={StaticResource A_FZBooleanToVisibilityConverter_UseHidden}}"/>
                 <local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+                <Grid Style="{StaticResource VCCC_Style_Art_FeaturedItemDim}" IsHitTestVisible="False"> <!-- picture on top of the black base; clicks go through to the tile -->
+                    <local:FZMaterial x:Name="GamerPicMaterial"
+                        Style="{StaticResource A_Style_FZMaterial_LockableImageTileBackground_NoCorners}"
+                        ImageSource="{Binding UserProfile, Converter={StaticResource A_GamerPicConverter}, ConverterParameter={StaticResource A_Size_JoinFriendGamerPicSizeParams}}"
+                        Stretch="UniformToFill"
+                        VerticalAlignment="Center"
+                        Visibility="{Binding Downloaded, RelativeSource={RelativeSource Self}, Converter={StaticResource A_FZBooleanToVisibilityConverter_UseHidden}}"/>
+                </Grid>
                 <ProgressBar Style="{StaticResource A_Style_ProgressBar_WaitSpinner}"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
@@ -322,12 +349,14 @@
     <DataTemplate DataType="{x:Type local:FeaturedAuctionLiveTileItem}">
         <Grid x:Name="Root"
             Style="{StaticResource A_Style_FrameworkElement_LiveTileItemRoot}">
-            <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetRoundtangle_FeaturedAuctionBackground}"/>
-            <local:FZMaterial x:Name="CarImageMaterial"
-                              ImageSource="{Binding CarImageSource}" 
-                              Stretch="Uniform"
-                              Margin="0,-50,0,65"/>
             <local:FZMaterial Style="{StaticResource VCCC_Style_FeaturedItemDim}" />
+            <Grid Style="{StaticResource VCCC_Style_Art_FeaturedItemDim}" IsHitTestVisible="False"> <!-- picture on top of the black base; clicks go through to the tile -->
+                <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetRoundtangle_FeaturedAuctionBackground}"/>
+                <local:FZMaterial x:Name="CarImageMaterial"
+                                  ImageSource="{Binding CarImageSource}" 
+                                  Stretch="Uniform"
+                                  Margin="0,-50,0,65"/>
+            </Grid>
             <ContentControl Style="{StaticResource A_Style_ContentControl_TileTitlePanel_NoCorners}">
                 <Grid>
                     <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_FeaturedLiveTileTitle}"

@@ -9,6 +9,7 @@
     mc:Ignorable="d"
     Style="{StaticResource A_Style_Page_Generic}"
     DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <!-- Black Ice: menu panels darkened -->
         
     <Page.Resources>
         <ResourceDictionary>            
@@ -101,7 +102,7 @@
                                                       Preset="{StaticResource A_FZMaterialPreset_Unlit}"
                                                       Visibility="{Binding HasStripe, Converter={StaticResource A_FZBooleanToVisibilityConverter}}" />
                                       
-                                        <local:FZMaterial Color="#66000000"
+                                        <local:FZMaterial Color="#8C000000"
                                                           Preset="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_All_2px}, BlurAmount=Medium}"
                                                           Visibility="{Binding IsClearColor, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"
                                                           ClipToBounds="True">
@@ -223,7 +224,7 @@
                                        IsEnabled="false">
                               </Control>
                                 <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_FlatPanel_Tile}"
-                                                  Color="#66000000"
+                                                  Color="#8C000000"
                                                   Preset="{StaticResource H_Roundtangle_Outer_2px}"/>
                                 <Grid Margin="12,18,12,11"> 
                                     <local:FZTextBlock Text="{TemplateBinding Tag, Converter={StaticResource A_StringToUpper}}"
@@ -319,7 +320,7 @@
                               VerticalAlignment="Top"
                               HorizontalAlignment="Left"
                               Margin="0,19,0,0"
-                              Color="#66000000"
+                              Color="#8C000000"
                               Preset="{StaticResource H_GlassRoundtangle_1px}" >
 
                         <StackPanel Orientation="Vertical" Grid.Column="1" Margin="7.5, 0, 7.5, 7.5"  KeyboardNavigation.DirectionalNavigation="Contained">

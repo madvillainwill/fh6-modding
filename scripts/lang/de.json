@@ -101,12 +101,12 @@
     "VCCC-LoadingScreens": "Elf Ladevideos mit Themen aus den eigenen Aufnahmen des Clubs, dazu Tipps; das Thema wählst du im Installer-Fenster (T im Textmenü).",
     "VCCC-MenuMusic-Phonk": "vibecheck Drift-Phonk im Startmenü (Eigenproduktion; das Spiel blendet ihn bei Weiter aus).",
     "VCCC-MenuMusic-Trance": "vibecheck Synth-Trance-Theme im Startmenü (Eigenproduktion; blendet bei Weiter aus).",
-    "VCCC-Minimap": "ViBELiNK-GPS-Minimap auf dunklem Glas: naher Zoom, du in Bernstein, dein Konvoi in Violett, Freunde in Hellviolett, alle anderen kleine graue Pfeile; Chat in der Karte.",
+    "VCCC-Minimap": "ViBELiNK-GPS-Minimap auf dunklem Glas: naher Zoom, du in Bernstein, Freunde und Konvoi in Violett, alle anderen durchsichtige schwarze Pfeile; Chat in der Karte.",
     "VCCC-Minimap-NorthUp": "Dieselbe Minimap, Norden fest oben.",
     "VCCC-NameTags": "Schlichte weiße Namen über den Autos, keine Balken oder Kästen; weit entfernte Spieler bekommen kleine Zeiger, violett für Freunde und deinen Konvoi.",
     "VCCC-SkillHUD": "Die Skill-Kette sitzt links im Feed-Stil: bleibt an einer Stelle und blendet über.",
     "VCCC-StartScreenVideo": "vibecheck-Willkommensvideo im Startbildschirm, Weiter/Optionen in die Ecke gerückt.",
-    "VCCC-DarkMode-Silver": "Alles monochrom: silberne Akzente auf schwarzem Glas, gedimmte Kacheln, graue Seltenheits- und Klassenbalken; 4 Reihen Autos.",
+    "VCCC-DarkMode-Silver": "Alles monochrom: silberne Akzente auf schwarzem Glas, dunkle Kacheln, abgedunkelter Pausebildschirm, graue Seltenheits- und Klassenbalken; 4 Reihen Autos.",
     "VCCC-Minimap-Silver": "Dieselbe Minimap, silbern wo die normale pink aufblitzt (Startbildschirm, Meldungen, ROUTE SET, NOW ENTERING).",
     "VCCC-NameTags-Silver": "Namensschilder wie bei VCCC-NameTags, mit silberner Linie.",
     "VCCC-LoadingLogo-Silver": "Das drehende vibecheck-Logo oben links, schwarze Scheibe mit silbernem Ring.",
@@ -128,7 +128,8 @@
     "VCCC-Speedo-Minimal": "Nur Zahlen und Nadel: Drehzahlzahlen, weiße Nadel, Gang und Tempo, kein Ziffernblatt. Wackelt nicht.",
     "VCCC-Speedo-Neon": "Neon-Nacht-Tacho: schwarzes Ziffernblatt, pinker Ring mit Glühen, weiße Nadel. Wackelt nicht.",
     "VCCC-StartScreenVideo-NowPlaying": "Das Begrüßungsvideo plus eine Now-Playing-Karte oben links: Künstler und Titel deines Menüsongs, eine Sekunde nach dem Laden, bis Weiter.",
-    "VCCC-MapIcons-Mono": "Rauchige Kartensymbole: alle Event-, Händler- und Sammel-Symbole in Graustufen auf beiden Karten, damit deine Route und die Spieler herausstechen. Passt zur dunkelgrauen Symbolfarbe der Minimap."
+    "VCCC-MapIcons-Mono": "Rauchige Kartensymbole: alle Event-, Händler- und Sammel-Symbole in Graustufen auf beiden Karten, damit deine Route und die Spieler herausstechen. Passt zur dunkelgrauen Symbolfarbe der Minimap.",
+    "VCCC-Minimap-EstateTest": "Testversion: die normale Minimap ohne die Kartenansicht-Anbindung des Spiels, um zu sehen, ob das das Herauszoomen im Anwesen stoppt. Zurückwechseln, falls auf der Karte etwas komisch wirkt."
   },
   "tip_label": "ViBECHECK-TIPP",
   "tips": [

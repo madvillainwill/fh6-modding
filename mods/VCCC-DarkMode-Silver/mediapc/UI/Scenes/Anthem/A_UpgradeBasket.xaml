@@ -9,6 +9,7 @@
       Style="{StaticResource A_Style_Page_Generic}"
       DataContext="{Binding RelativeSource={RelativeSource Self}}"
       >
+    <!-- Black Ice: menu panels darkened -->
 
     <local:UIPageTransitionManager.TransitionManager>
         <local:UIPageTransitionManager Preset="{StaticResource A_UIPageTransitionManagerPreset_Popup}"/>
@@ -71,7 +72,7 @@
                                                         RoutedEventCommand.Action="{Binding ElementName=MouseLeftButtonUpCommand}"
                                                         Style="{StaticResource A_Style_FZMaterial_FlatPanel_Tile}"
                                                         Preset="{StaticResource H_Roundtangle_Outer_1px}"
-                                                        Color="#66000000"
+                                                        Color="#8C000000"
                                                         Margin="{StaticResource A_Margin_Index_BoxSpacing}">
 
                                                 <StrokeHighlightControl Style="{StaticResource H_Style_StrokeHighlight_Instant_TextMenu}"

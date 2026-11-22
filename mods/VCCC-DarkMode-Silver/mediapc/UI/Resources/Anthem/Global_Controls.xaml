@@ -1,4 +1,5 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Black Ice: menu panels darkened -->
     <Double
         x:Key="A_Double_LoadingSpinner_Height">59</Double>
     <Double 
@@ -2207,7 +2208,7 @@
                     <FZMaterial DockPanel.Dock="Right"
                                 Width="98"
                                 Style="{StaticResource A_Style_FZMaterial_RewardBacking_Banner}" />
-                    <FZMaterial Color="#CC000000"
+                    <FZMaterial Color="#D9000000"
                                 Preset="{FZMaterialPresetGlassRoundtangle CornerRadius={CornerRadius TopLeft=45, BottomLeft=45}, BlurAmount=Medium}" />
                 </DockPanel>
                 <DockPanel>

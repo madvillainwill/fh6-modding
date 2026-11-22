@@ -101,12 +101,12 @@
     "VCCC-LoadingScreens": "클럽이 직접 찍은 영상으로 만든 11가지 테마 로딩 영상과 팁. 테마는 설치 프로그램 창에서 선택(텍스트 메뉴에서는 T).",
     "VCCC-MenuMusic-Phonk": "시작 메뉴에 vibecheck 드리프트 폰크 (오리지널; 계속하기를 누르면 게임이 음악을 페이드아웃).",
     "VCCC-MenuMusic-Trance": "시작 메뉴에 vibecheck 신스 트랜스 테마 (오리지널; 계속하기에서 페이드아웃).",
-    "VCCC-Minimap": "어두운 유리 위의 ViBELiNK GPS 미니맵: 가까운 줌, 나는 호박색, 내 컨보이는 보라색, 친구는 연보라색, 나머지는 작은 회색 화살표; 채팅은 지도 안에.",
+    "VCCC-Minimap": "어두운 유리 위의 ViBELiNK GPS 미니맵: 가까운 줌, 나는 호박색, 친구와 컨보이는 보라색, 나머지는 반투명 검은 화살표; 채팅은 지도 안에.",
     "VCCC-Minimap-NorthUp": "같은 미니맵, 북쪽이 항상 위.",
     "VCCC-NameTags": "차 위에 단순한 흰색 이름, 막대나 상자 없음; 멀리 있는 플레이어는 작은 포인터, 친구와 내 컨보이는 보라색.",
     "VCCC-SkillHUD": "스킬 체인이 왼쪽 열에 피드처럼 표시됩니다. 제자리에서 크로스페이드.",
     "VCCC-StartScreenVideo": "시작 화면에 vibecheck 환영 영상, 계속하기/옵션은 구석으로.",
-    "VCCC-DarkMode-Silver": "모두 흑백: 검은 유리 위 은색 포인트, 어두운 타일, 회색 희귀도·클래스 막대; 자동차 4줄 표시.",
+    "VCCC-DarkMode-Silver": "모두 흑백: 검은 유리 위 은색 포인트, 어두운 타일, 어둡게 한 일시정지 화면, 회색 희귀도·클래스 막대; 자동차 4줄 표시.",
     "VCCC-Minimap-Silver": "같은 미니맵에서 기본판이 분홍으로 번쩍이는 부분을 은색으로 (부팅 화면, 알림, ROUTE SET, NOW ENTERING).",
     "VCCC-NameTags-Silver": "VCCC-NameTags와 같은 이름표, 실버 연결선.",
     "VCCC-LoadingLogo-Silver": "왼쪽 위에서 도는 vibecheck 로고, 실버 링이 있는 검은 원판.",
@@ -128,7 +128,8 @@
     "VCCC-Speedo-Minimal": "숫자와 바늘만: 회전수, 흰 바늘, 기어와 속도, 다이얼 없음. 흔들리지 않음.",
     "VCCC-Speedo-Neon": "네온 나이트 속도계: 검은 다이얼, 빛나는 핫핑크 링, 흰 바늘. 흔들리지 않음.",
     "VCCC-StartScreenVideo-NowPlaying": "환영 영상과 왼쪽 위 Now Playing 카드: 메뉴 곡의 아티스트와 제목, 화면이 뜨고 1초 뒤 나타나 계속하기까지 유지.",
-    "VCCC-MapIcons-Mono": "스모키 지도 아이콘: 이벤트, 딜러, 수집품 아이콘을 두 지도 모두 흑백으로 바꿔 경로와 플레이어가 돋보입니다. 미니맵의 짙은 회색 아이콘 색과 잘 어울립니다."
+    "VCCC-MapIcons-Mono": "스모키 지도 아이콘: 이벤트, 딜러, 수집품 아이콘을 두 지도 모두 흑백으로 바꿔 경로와 플레이어가 돋보입니다. 미니맵의 짙은 회색 아이콘 색과 잘 어울립니다.",
+    "VCCC-Minimap-EstateTest": "테스트 버전: 게임의 지도 보기 연결을 뺀 일반 미니맵으로, 저택에서 지도가 멀어지는 게 멈추는지 확인용입니다. 지도가 이상하면 원래대로 돌리세요."
   },
   "tip_label": "ViBECHECK 팁",
   "tips": [

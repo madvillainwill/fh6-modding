@@ -18,6 +18,9 @@ HUDAnnaControl.xaml
 - Quick chat's car header row is gone: with the options in LINK's slot it sat right over the GPS / COMMS chips, and
   the car chip top-right shows the same thing.
 
+make_v49b_minimap.py changes some of this again: player colours (friends and convoy violet, the rest see-through
+black, pause map and edge arrows tinted), a faster connect sequence, a 5.2 s hold, and the COMMS idle clock.
+
 python -I tools/make_fix_v49.py [zip]
 """
 import os

@@ -9,6 +9,7 @@
       xmlns:local="clr-namespace:ForzaUI;assembly="
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Black Ice: menu panels darkened -->
     <Page.Resources>    
         <Style x:Key="A_Style_ListBoxItem_AuctionListings" TargetType="ListBoxItem"
             BasedOn="{StaticResource H_Style_ContentControl_Carousel_ContainerStyle}">
@@ -25,7 +26,7 @@
                                          DataType="Style">
                             <DynamicDataItem.Value>
                                 <Style TargetType="{Type FZMaterial}">
-                                    <Setter Property="Color" Value="#66000000"/>
+                                    <Setter Property="Color" Value="#8C000000"/>
                                     <Setter Property="Preset" Value="{FZMaterialPresetGlassRoundtangle CornerRadius=2, BlurAmount=Medium}"/>
                                 </Style>
                             </DynamicDataItem.Value>
@@ -446,7 +447,7 @@
                                                   Margin="5">
                                     <local:FZMaterial.Style>
                                         <Style TargetType="{x:Type local:FZMaterial}">
-                                            <Setter Property="Color" Value="#66000000"/>
+                                            <Setter Property="Color" Value="#8C000000"/>
                                             <Setter Property="Preset" Value="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_All_2px}, BlurAmount=Medium}"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Rarity}" Value="{x:Static local:XAMLRarity.HorizonEdition}">

@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="clr-namespace:ForzaUI;assembly="
     xmlns:System="clr-namespace:System;assembly=mscorlib">
+    <!-- Black Ice: menu panels darkened -->
     
     <!-- Tile Sizes -->
     <System:Double x:Key="A_Double_ZOffset_Selected">-10</System:Double>
@@ -997,11 +998,11 @@
     <!-- VCCC-DarkMode-Dim: dark layer over the code-built picture tiles (square, like their picture) -->
     <Style x:Key="VCCC_Style_TiledDim" TargetType="{x:Type local:FZMaterial}">
         <Setter Property="Preset" Value="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" />
-        <Setter Property="Color" Value="#80000000" />
+        <Setter Property="Color" Value="#A0000000" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType={x:Type local:FZButton}}, FallbackValue=False}" Value="True">
-                <Setter Property="Color" Value="#80000000" />
+                <Setter Property="Color" Value="#88000000" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

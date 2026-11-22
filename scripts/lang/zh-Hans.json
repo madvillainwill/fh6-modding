@@ -101,12 +101,12 @@
     "VCCC-LoadingScreens": "用俱乐部自己的素材制作的十一个主题加载视频，外加提示；在安装器窗口中选择主题（文字菜单中按 T）。",
     "VCCC-MenuMusic-Phonk": "开始菜单播放 vibecheck 漂移 Phonk（原创；按“继续”时由游戏将其淡出）。",
     "VCCC-MenuMusic-Trance": "开始菜单播放 vibecheck 合成器 Trance 主题（原创；按“继续”时淡出）。",
-    "VCCC-Minimap": "暗色玻璃上的 ViBELiNK GPS 小地图：近距离缩放，你是琥珀色，你的车队是紫色，好友是浅紫色，其他人是小灰箭头；聊天显示在地图内。",
+    "VCCC-Minimap": "暗色玻璃上的 ViBELiNK GPS 小地图：近距离缩放，你是琥珀色，好友和车队是紫色，其他人是半透明黑箭头；聊天显示在地图内。",
     "VCCC-Minimap-NorthUp": "同款小地图，北方固定朝上。",
     "VCCC-NameTags": "车辆上方只有简洁的白色名字，没有条或框；远处玩家显示小指针，好友和你的车队为紫色。",
     "VCCC-SkillHUD": "技能连击移到左侧列，信息流风格：位置固定，交叉淡入淡出。",
     "VCCC-StartScreenVideo": "开始界面播放 vibecheck 欢迎视频，“继续”/“选项”收在角落。",
-    "VCCC-DarkMode-Silver": "全部单色：黑色玻璃上的银色点缀、调暗的图块、灰色的稀有度和等级条；车辆显示 4 行。",
+    "VCCC-DarkMode-Silver": "全部单色：黑色玻璃上的银色点缀、深色图块、调暗的暂停画面、灰色的稀有度和等级条；车辆显示 4 行。",
     "VCCC-Minimap-Silver": "同款小地图，标准版闪烁粉色的地方改为银色（开机画面、提醒、路线已设、进入区域）。",
     "VCCC-NameTags-Silver": "与 VCCC-NameTags 相同的名字标签，引线改为银色。",
     "VCCC-LoadingLogo-Silver": "左上角旋转的 vibecheck 标志，黑色圆盘配银色圆环。",
@@ -128,7 +128,8 @@
     "VCCC-Speedo-Minimal": "只有数字和指针：转速数字、白色指针、挡位和车速，没有表盘。不会抖动。",
     "VCCC-Speedo-Neon": "霓虹夜色速度表：黑色表盘、发光的亮粉色圆环、白色指针。不会抖动。",
     "VCCC-StartScreenVideo-NowPlaying": "欢迎视频，左上角加一张 Now Playing 卡片：菜单歌曲的歌手和歌名，画面加载一秒后出现，一直到按“继续”。",
-    "VCCC-MapIcons-Mono": "烟灰色地图图标：两张地图上所有赛事、经销商和收藏品图标都变成灰度，让你的路线和玩家更显眼。可与小地图的深灰图标色调搭配。"
+    "VCCC-MapIcons-Mono": "烟灰色地图图标：两张地图上所有赛事、经销商和收藏品图标都变成灰度，让你的路线和玩家更显眼。可与小地图的深灰图标色调搭配。",
+    "VCCC-Minimap-EstateTest": "测试版：去掉了游戏地图视图连接的普通小地图，用来看看能否阻止庄园里的地图拉远。如果地图有异常，就切回普通版。"
   },
   "tip_label": "ViBECHECK 提示",
   "tips": [

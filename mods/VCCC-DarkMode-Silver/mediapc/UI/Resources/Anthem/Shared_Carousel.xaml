@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:ForzaUI;assembly="
                     xmlns:System="clr-namespace:System;assembly=mscorlib">
+    <!-- Black Ice: menu panels darkened -->
     <!-- Resource dictionary entries should be defined here. -->
 
     <!-- Doubles -->
@@ -138,7 +139,7 @@
     <Style x:Key="A_Style_FZMaterial_RaiseFocusItemBackground_Dynamic"
            BasedOn="{StaticResource A_Style_FZMaterial_RaiseFocusItemBackground}"
            TargetType="local:FZMaterial">
-        <Setter Property="Color" Value="#66000000"/>
+        <Setter Property="Color" Value="#8C000000"/>
         <Setter Property="Preset">
             <Setter.Value>
                 <local:FZMaterialPresetGlassRoundtangle BasedOn="{StaticResource A_FZMaterialPresetGlassRoundtangle_GlassPanel_OuterAll}"

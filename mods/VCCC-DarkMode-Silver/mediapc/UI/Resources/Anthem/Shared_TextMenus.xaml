@@ -1,4 +1,5 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Black Ice: menu panels darkened -->
     <Color
         x:Key="A_Color_Scrollbar_Background">#33F5F5F5</Color>
     <Color
@@ -505,7 +506,7 @@
                     RoutedEventCommand.Action="{Binding ElementName=MouseLeftButtonUpCommand}"
                     Style="{StaticResource A_Style_FZMaterial_FlatPanel_Tile}"
                     Preset="{StaticResource H_GlassRoundtangle_2px}"
-                    Color="#66000000" />
+                    Color="#8C000000" />
                 <ContentPresenter
                     Focusable="{Binding Focusable, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
                     x:Name="Presenter"
@@ -579,7 +580,7 @@
                 <Setter
                     Property="Color"
                     TargetName="BackgroundMaterial"
-                    Value="#B3000000" />
+                    Value="#C6000000" />
                 <Setter
                     Property="Visibility"
                     TargetName="DropShadow"
@@ -678,7 +679,7 @@
                     RoutedEventCommand.Action="{Binding ElementName=MouseLeftButtonUpCommand}"
                     Style="{StaticResource A_Style_FZMaterial_FlatPanel_Tile}"
                     Preset="{StaticResource H_GlassRoundtangle_2px}"
-                    Color="#66000000" />
+                    Color="#8C000000" />
                 <ContentPresenter Style="{StaticResource A_Style_ContentPresenter_TextMenu_Default}"
                     x:Name="Presenter"
                     PropertySetter.Value="{Binding IsKeyboardFocused, RelativeSource={RelativeSource Self}}"
@@ -749,7 +750,7 @@
                 <Setter
                     Property="Color"
                     TargetName="BackgroundMaterial"
-                    Value="#B3000000" />
+                    Value="#C6000000" />
                 <Setter
                     Property="Opacity"
                     TargetName="SelectedShadow"

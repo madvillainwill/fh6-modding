@@ -5,6 +5,7 @@
       xmlns:System="clr-namespace:System;assembly=mscorlib"
       Style="{StaticResource A_Style_Page_Generic}"
       DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <!-- Black Ice: menu panels darkened -->
 
     <Page.Resources>
 
@@ -435,7 +436,7 @@
 
         <Border Style="{StaticResource A_Style_FrameworkElement_LayoutRoot}">
             <Grid Margin="92,95,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
-                <local:FZMaterial Color="#66000000" Margin="-20,-14"
+                <local:FZMaterial Color="#8C000000" Margin="-20,-14"
                                   Preset="{FZMaterialPresetGlassRoundtangle CornerRadius=8, BlurAmount=Medium}"/>
                 <StackPanel HorizontalAlignment="Left"
                             VerticalAlignment="Top"

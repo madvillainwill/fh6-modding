@@ -8,6 +8,7 @@
       mc:Ignorable="d"
       Style="{StaticResource A_Style_Page_Generic}"
       DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <!-- Black Ice: menu panels darkened -->
 
     <Page.Resources>
         <System:String x:Key="A_String_AdvancedSupport">+</System:String>
@@ -27,7 +28,7 @@
             <Grid>
                 <local:FZMaterial x:Name="IconShadow"
                                   ImageSource="{Binding IconPath}"
-                                  Color="#80000000"
+                                  Color="#A0000000"
                                   Preset="{FZMaterialPresetAlphaOnly}"
                                   Margin="14,14,6,6" />
                 <local:FZMaterial ImageSource="{Binding IconPath}"

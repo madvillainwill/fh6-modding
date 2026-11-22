@@ -2,6 +2,7 @@
     x:Class="ForzaUI.Scenes.Anthem.A_PopupAccountMismatch"
     Style="{StaticResource A_Style_Page_Generic}"
     DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <!-- Black Ice: menu panels darkened -->
     <UIPageTransitionManager.TransitionManager>
         <UIPageTransitionManager
             Preset="{StaticResource A_UIPageTransitionManagerPreset_Popup}" />
@@ -142,7 +143,7 @@
                                         RoutedEventCommand.Action="{Binding ElementName=MouseLeftButtonUpCommand}"
                                         Style="{StaticResource A_Style_FZMaterial_FlatPanel_Tile}"
                                         Preset="{FZMaterialPresetGlassRoundtangle CornerRadius={StaticResource H_CornerRadius_All_2px}, BlurAmount=Medium}"
-                                        Color="#66000000" />
+                                        Color="#8C000000" />
                                     <ContentPresenter
                                         Focusable="{Binding Focusable, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
                                         x:Name="Presenter"
@@ -214,7 +215,7 @@
                                     <Setter
                                         Property="Color"
                                         TargetName="BackgroundMaterial"
-                                        Value="#B3000000" />
+                                        Value="#C6000000" />
                                     <Setter
                                         Property="Opacity"
                                         TargetName="SelectedShadow"

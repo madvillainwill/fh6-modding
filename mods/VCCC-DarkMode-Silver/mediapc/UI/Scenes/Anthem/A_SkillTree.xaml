@@ -8,6 +8,7 @@
       mc:Ignorable="d"
       Style="{StaticResource A_Style_Page_Generic}"
       DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <!-- Black Ice: menu panels darkened -->
 
     <local:UIPageTransitionManager.TransitionManager>
         <local:UIPageTransitionManager Preset="{StaticResource A_UIPageTransitionManagerPreset_Menu}"/>
@@ -21,7 +22,7 @@
         <ColorAlias x:Key="A_Color_Perk_IconOwned" Color="{StaticResource H_Color_Primary_White}"/>
         <ColorAlias x:Key="A_Color_Perk_IconNotOwned" Color="{StaticResource H_Color_Primary_White}" />
         <Color x:Key="A_Color_Perk_UsesBackground_Unlocked">#AEA2AE</Color>
-        <Color x:Key="A_Color_Perk_UsesBackground_UsesAvailable">#66000000</Color>
+        <Color x:Key="A_Color_Perk_UsesBackground_UsesAvailable">#8C000000</Color>
             
         <System:Double x:Key="A_Double_SkillPerkTile_Height">90</System:Double>
         <System:Double x:Key="A_Double_SkillPerkTile_Width">90</System:Double>
@@ -579,7 +580,7 @@
                             <DataTrigger Binding="{Binding IsUnlocked}" Value="True">
                                 <Setter TargetName="ItemIcon" Property="Color" Value="{StaticResource A_Color_Perk_UsesBackground_Unlocked}" />
                                 <Setter TargetName="ItemIcon" Property="Opacity" Value="1" />
-                                <Setter TargetName="ItemBackground" Property="Color" Value="#66000000" />
+                                <Setter TargetName="ItemBackground" Property="Color" Value="#8C000000" />
                             </DataTrigger>
 
                             <DataTrigger Binding="{Binding IsOwned}" Value="True">

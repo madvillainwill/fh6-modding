@@ -101,12 +101,12 @@
     "VCCC-LoadingScreens": "Jedenaście tematycznych filmów ładowania z ujęć klubu, do tego porady; motyw wybierasz w oknie instalatora (T w menu tekstowym).",
     "VCCC-MenuMusic-Phonk": "Drift phonk vibecheck w menu startowym (autorski; gra płynnie go wycisza po wybraniu Kontynuuj).",
     "VCCC-MenuMusic-Trance": "Motyw synth-trance vibecheck w menu startowym (autorski; cichnie po wybraniu Kontynuuj).",
-    "VCCC-Minimap": "Minimapa GPS ViBELiNK na ciemnym szkle: bliski zoom, ty na bursztynowo, twój konwój na fioletowo, znajomi na jasnofioletowo, reszta to małe szare strzałki; czat w mapie.",
+    "VCCC-Minimap": "Minimapa GPS ViBELiNK na ciemnym szkle: bliski zoom, ty na bursztynowo, znajomi i konwój na fioletowo, reszta to półprzezroczyste czarne strzałki; czat w mapie.",
     "VCCC-Minimap-NorthUp": "Ta sama minimapa z północą zawsze u góry.",
     "VCCC-NameTags": "Proste białe nazwy nad autami, bez pasków i ramek; dalecy gracze mają małe wskaźniki, fioletowe dla znajomych i twojego konwoju.",
     "VCCC-SkillHUD": "Łańcuch umiejętności po lewej, w stylu feedu: stoi w miejscu i zmienia się płynnie.",
     "VCCC-StartScreenVideo": "Film powitalny vibecheck na ekranie startowym, Kontynuuj/Opcje schowane w rogu.",
-    "VCCC-DarkMode-Silver": "Wszystko monochromatyczne: srebrne akcenty na czarnym szkle, przyciemnione kafelki, szare paski rzadkości i klasy; 4 rzędy aut.",
+    "VCCC-DarkMode-Silver": "Wszystko monochromatyczne: srebrne akcenty na czarnym szkle, ciemne kafelki, przyciemniony ekran pauzy, szare paski rzadkości i klasy; 4 rzędy aut.",
     "VCCC-Minimap-Silver": "Ta sama minimapa, srebrna tam, gdzie zwykła błyska na różowo (ekran startowy, alerty, ROUTE SET, NOW ENTERING).",
     "VCCC-NameTags-Silver": "Nicki jak w VCCC-NameTags, ze srebrną linią.",
     "VCCC-LoadingLogo-Silver": "Obracające się logo vibecheck w lewym górnym rogu, czarny dysk ze srebrnym pierścieniem.",
@@ -128,7 +128,8 @@
     "VCCC-Speedo-Minimal": "Tylko liczby i wskazówka: obroty, biała wskazówka, bieg i prędkość, bez tarczy. Nie trzęsie się.",
     "VCCC-Speedo-Neon": "Neonowy prędkościomierz: czarna tarcza, różowy pierścień z poświatą, biała wskazówka. Nie trzęsie się.",
     "VCCC-StartScreenVideo-NowPlaying": "Wideo powitalne plus karta Now Playing w lewym górnym rogu: wykonawca i tytuł utworu z menu, sekundę po załadowaniu, aż do Kontynuuj.",
-    "VCCC-MapIcons-Mono": "Przydymione ikony mapy: wszystkie ikony wydarzeń, salonów i znajdziek w skali szarości na obu mapach, żeby trasa i gracze się wyróżniali. Pasuje do ciemnoszarego odcienia ikon minimapy."
+    "VCCC-MapIcons-Mono": "Przydymione ikony mapy: wszystkie ikony wydarzeń, salonów i znajdziek w skali szarości na obu mapach, żeby trasa i gracze się wyróżniali. Pasuje do ciemnoszarego odcienia ikon minimapy.",
+    "VCCC-Minimap-EstateTest": "Wersja testowa: zwykła minimapa bez podpięcia widoku mapy z gry, żeby sprawdzić, czy to zatrzyma oddalanie w posiadłości. Wróć do zwykłej, jeśli coś na mapie dziwnie się zachowuje."
   },
   "tip_label": "PORADA ViBECHECK",
   "tips": [

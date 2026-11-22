@@ -15,6 +15,9 @@ files get value edits only: no filters, no new filtered colour resources (those 
 Keeps the per-PC bakes (angle / map art in MapProfileBrioHud.xml, roads in MapIncludeHudRoads.xml are not touched;
 set_minimap_arrows.py reads the new violet / amber lines).
 
+make_v49b_minimap.py recolours the players again on top of this: friends and convoy violet, everyone else
+see-through black, and the pause map and edge arrows get a convoy tint after all.
+
 python -I tools/make_map_v49.py [zip]
 """
 import os
