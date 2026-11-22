@@ -962,9 +962,10 @@
 
             <!-- vibeLiNK fps: inside the minimap, right of ViBELiNK, over the version line (on the telemetry page: right of TELEMETRY) -->
             <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="146.4,0,0,831" IsHitTestVisible="False">
+            <Grid.Resources><local:StringSubstitutionConverter x:Key="VCCC_Converter_FpsSpace"><local:StringSubstitution Find="GPU:" Replace="GPU: "/></local:StringSubstitutionConverter></Grid.Resources> <!-- "GPU:60%" -> "GPU: 60%" -->
             <local:FZTextBlock
                 Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
-                Text="{Binding VideoStats.FPS}"
+                Text="{Binding VideoStats.FPS, Converter={StaticResource VCCC_Converter_FpsSpace}}"
                 Style="{StaticResource A_Style_Text_Dialogue}"
                 Margin="0"
                 VerticalAlignment="Bottom"
