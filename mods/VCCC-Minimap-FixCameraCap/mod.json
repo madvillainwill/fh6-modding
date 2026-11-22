@@ -1,1 +1,1 @@
-{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Fix camera (our cap)", "summary": "Test: vanilla camera, but our zoom cap (213).", "retired": true, "retiredWhy": "close-zoom test, parked"}
+{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Fix camera (our cap)", "summary": "Test: vanilla camera, but our zoom cap (213).", "retired": true}

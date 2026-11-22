@@ -1,1 +1,1 @@
-{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Fix camera (close zoom)", "summary": "Test fix: vanilla camera and map files, but our close fixed zoom.", "retired": true, "retiredWhy": "close-zoom test, parked (uses the camera that drops estate players)"}
+{"order": 20, "variantOf": "VCCC-Minimap", "title": "Minimap - Fix camera (close zoom)", "summary": "Test fix: vanilla camera and map files, but our close fixed zoom.", "retired": true}
