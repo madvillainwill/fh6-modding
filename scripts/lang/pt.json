@@ -207,7 +207,7 @@
   "gui_roads_tip": "A largura das estradas no minimapa. O jogo desenha em metros, então de perto elas parecem grossas ao lado da tua seta. Stock é a largura do jogo, Balanced metade, Thin estradas finas e nítidas estilo Google. Snug é três quartos.",
   "gui_roads_set": "Largura das estradas: {0}.",
   "gui_arrows": "Setas",
-  "gui_arrows_tip": "Setas dos jogadores no minimapa. Standard é o chevron 3D sombreado. Snake é o visual da terça à noite: chevrons planos em degradê do claro ao escuro, um pouco maiores e translúcidos, para um comboio em fila parecer uma cobra.",
+  "gui_arrows_tip": "Setas dos jogadores no minimapa. 3D é o chevron 3D sombreado. Snake (flat) é o visual da terça à noite: chevrons planos em degradê do claro ao escuro, um pouco maiores e translúcidos, para um comboio em fila parecer uma cobra.",
   "gui_arrows_set": "Setas: {0}.",
   "gui_fx": "FX",
   "gui_fx_tip": "Efeitos animados no HUD: minimapa, botão LINK, pontos de habilidade, velocímetro. Off desliga todos.",

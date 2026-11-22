@@ -986,7 +986,10 @@ function Fill-Screens {
     $ui.Arrows.Items.Clear()
     foreach ($ar in @($S.Data.arrowStyles)) {
         $it = New-Object Windows.Controls.ComboBoxItem
-        $it.Content = [string]$ar; $it.Tag = [string]$ar
+        # nicer names in the window; the installer and tools keep Standard / Snake
+        $it.Content = @{ 'Standard' = '3D'; 'Snake' = 'Snake (flat)' }[[string]$ar]
+        if (-not $it.Content) { $it.Content = [string]$ar }
+        $it.Tag = [string]$ar
         [void]$ui.Arrows.Items.Add($it)
         if ($ar -eq $S.Data.arrows) { $ui.Arrows.SelectedItem = $it }
     }

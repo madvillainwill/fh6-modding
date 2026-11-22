@@ -207,7 +207,7 @@
   "gui_roads_tip": "Mini haritada yolların ne kadar geniş çizildiği. Oyun yolları metre cinsinden çizer, yakından okunun yanında kalın görünürler. Stock oyunun genişliği, Balanced yarısı, Thin Google tarzı ince ve net yollar. Snug dörtte üç.",
   "gui_roads_set": "Yol genişliği {0} olarak ayarlandı.",
   "gui_arrows": "Oklar",
-  "gui_arrows_tip": "Mini haritadaki oyuncu okları. Standard gölgeli 3D chevron. Snake salı gecesi görünümü: açıktan koyuya geçişli düz chevronlar, biraz daha büyük ve yarı saydam; sıradaki konvoy yılan gibi görünür.",
+  "gui_arrows_tip": "Mini haritadaki oyuncu okları. 3D gölgeli 3D chevron. Snake (flat) salı gecesi görünümü: açıktan koyuya geçişli düz chevronlar, biraz daha büyük ve yarı saydam; sıradaki konvoy yılan gibi görünür.",
   "gui_arrows_set": "Oklar {0} olarak ayarlandı.",
   "gui_fx": "FX",
   "gui_fx_tip": "HUD üzerinde hareketli efektler: mini harita, LINK düğmesi, beceri puanı, hız göstergesi. Off hepsini kapatır.",
