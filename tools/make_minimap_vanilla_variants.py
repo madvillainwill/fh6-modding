@@ -256,7 +256,69 @@ def vanilla_control():
         entries = {n: s.read(n) for n in f.namelist() if n.startswith('MapProfiles/')}
         entries[HUD] = s.read(HUD)
     repack(z, z, entries)
+    strip_loose_textures(z)
     print('built mods/VCCC-Minimap-VanillaControl')
+
+
+def strip_loose_textures(zpath):
+    """Drop our loose minimap textures (ANNA masks/border, bunny north marker, chevron sheet) next to the zip, so the
+    vanilla control draws with the game's own art."""
+    root = os.path.join(os.path.dirname(zpath), 'UI', 'Textures')
+    if os.path.isdir(root):
+        shutil.rmtree(root)
+
+
+OVERLAY = '''
+                    <!-- ViBELiNK overlay on the vanilla minimap: self-contained (no styles, no bindings), never hit-tested,
+                         drawn over the map area only. The map underneath is the game's own, untouched. -->
+                    <Grid IsHitTestVisible="False" Margin="0">
+                        <Path Data="M0,16 L0,0 L16,0" Stroke="#B3FFFFFF" StrokeThickness="1.5" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2"/>
+                        <Path Data="M0,0 L16,0 L16,16" Stroke="#B3FFFFFF" StrokeThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="2"/>
+                        <Path Data="M0,0 L0,16 L16,16" Stroke="#B3FFFFFF" StrokeThickness="1.5" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="2"/>
+                        <Path Data="M16,0 L16,16 L0,16" Stroke="#B3FFFFFF" StrokeThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="2"/>
+                        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,8,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <local:FZTextBlock Text="ViBELiNK" FontFamily="Horizon_A" CapHeight="12" TrackingAdjust="0.08" Color="#E6FFFFFF"/>
+                                <local:FZTextBlock Text="  v4.9" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.12" Color="#99A3AAB3" VerticalAlignment="Bottom"/>
+                            </StackPanel>
+                            <Grid Margin="0,5,0,0" HorizontalAlignment="Left">
+                                <local:FZMaterial Preset="{Roundtangle CornerRadius=2}" Color="#B3000000"/>
+                                <local:FZTextBlock Text="GPS: ACTIVE" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.16" Color="#E6FFFFFF" Margin="6,4,8,4"/>
+                            </Grid>
+                            <Grid Margin="0,3,0,0" HorizontalAlignment="Left">
+                                <local:FZMaterial Preset="{Roundtangle CornerRadius=2}" Color="#B3000000"/>
+                                <local:FZTextBlock Text="COMMS: ACTIVE" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.16" Color="#E6FFFFFF" Margin="6,4,8,4"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+'''
+
+
+def vanilla_plus():
+    """The game's own minimap control and map files, untouched, with a self-contained ViBELiNK overlay on top (corner
+    brackets, tag, GPS/COMMS chips). Players behave exactly like vanilla; only decoration is added."""
+    z = fresh('VCCC-Minimap-VanillaPlus', {'order': 20, 'variantOf': 'VCCC-Minimap', 'title': 'Minimap - Vanilla plus',
+                                           'summary': "The game's own minimap, untouched, with the ViBELiNK tag, chips and corner brackets laid over it."})
+    strip_loose_textures(z)
+
+    def overlay(t):
+        nl = '\r\n' if '\r\n' in t else '\n'
+        t = t.replace('\r\n', '\n')
+        key = 'Converter={StaticResource A_AnglePositionConverter_NorthY}'
+        if t.count(key) != 1:
+            raise SystemExit('vanilla north marker not found once')
+        i = t.index(key)
+        end = '</local:FZMaterial>\n'
+        j = t.index(end, t.index('</local:FZMaterial.RenderTransform>', i)) + len(end)
+        t = t[:j] + OVERLAY + t[j:]
+        return t.replace('\n', nl)
+    with zipfile.ZipFile(game_path.media('UI.zip')) as s, zipfile.ZipFile(z) as f:
+        entries = {n: s.read(n) for n in f.namelist() if n.startswith('MapProfiles/')}
+        raw = s.read(HUD)
+        bom = raw.startswith(b'\xef\xbb\xbf')
+        entries[HUD] = (b'\xef\xbb\xbf' if bom else b'') + overlay(raw.decode('utf-8-sig')).encode('utf-8')
+    repack(z, z, entries)
+    print('built mods/VCCC-Minimap-VanillaPlus')
 
 
 def hide_my_vanilla_arrow(raw):
@@ -278,3 +340,4 @@ if __name__ == '__main__':
     fix_camera_all()
     fix_camera_close()
     vanilla_control()
+    vanilla_plus()
