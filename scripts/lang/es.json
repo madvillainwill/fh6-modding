@@ -200,7 +200,7 @@
   "gui_screen_tip": "Tu pantalla. Decide dónde va la tabla de telemetría (las pantallas ultrapanorámicas tienen espacio a los lados). Deja la escala del HUD del juego en 66 %.",
   "gui_screen_set": "Pantalla: {0}.",
   "gui_angle": "Ángulo del minimapa",
-  "gui_angle_tip": "Cómo mira la cámara del minimapa a la carretera: Vanilla es la inclinación del juego, Top down mira recto hacia abajo, 75 y 50 se inclinan más para ver más carretera delante. Google es 50 con las carreteras delante y la imagen del mapa tenue debajo.",
+  "gui_angle_tip": "La inclinación de la cámara del minimapa. El juego la fija por su cuenta (otras inclinaciones se veían igual), así que solo queda la del juego.",
   "gui_angle_set": "Ángulo del minimapa: {0}.",
   "gui_roads": "Ancho de carreteras",
   "gui_roads_tip": "Lo anchas que se dibujan las carreteras en el minimapa. El juego las dibuja en metros, así que de cerca se ven gordas junto a tu flecha. Stock es el ancho del juego, Balanced la mitad, Thin son carreteras finas y nítidas estilo Google. Snug es tres cuartos.",

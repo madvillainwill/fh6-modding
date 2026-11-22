@@ -200,7 +200,7 @@ $English = @{
     gui_screen_tip       = 'Your screen. It decides where the telemetry table sits (ultrawide screens have spare room at the sides). Keep the game''s HUD scale at 66%.'
     gui_screen_set       = 'Screen set to {0}.'
     gui_angle            = 'Minimap angle'
-    gui_angle_tip        = 'How the minimap camera looks at the road: Vanilla is the game''s own tilt, Top down looks straight down, 75 and 50 tilt further for more road ahead. Google is 50 with the roads up front and the map picture faint underneath.'
+    gui_angle_tip        = 'The minimap camera tilt. The game sets it itself (other tilts looked the same in game), so only the game''s own is left.'
     gui_angle_set        = 'Minimap angle set to {0}.'
     gui_roads            = 'Road width'
     gui_roads_tip        = 'How wide the roads are drawn on the minimap. The game draws them in metres, so up close they look fat next to your arrow. Stock is the game''s width, Snug is three quarters, Balanced is half, Thin is Google-style thin crisp roads.'
@@ -840,8 +840,8 @@ function Update-MenuLogo($mod) {
 # Minimap angle (the window's second dropdown): baked into the minimap's UI.zip right before it goes in.
 # Kept per PC in <BackupRoot>\angle.json. The value is the camera elevation in degrees. Google = 50 with the map
 # picture faint under the game's crisp roads.
-$Angles = [ordered]@{ 'Vanilla' = 60; 'Top down' = 89; '75' = 75; 'Google' = 50; 'Google 40' = 40; 'Google 30' = 30 }   # '50' dropped: same tilt as Google
-$RoadsOnly = @('Google', 'Google 40', 'Google 30', 'Vanilla', '75', 'Top down')   # every angle keeps the map picture faint (see-through)
+$Angles = [ordered]@{ 'Vanilla' = 60 }   # the game sets the minimap tilt itself (30 / 40 / 89 all looked the same in game, 2026-11-22), so just the game's own
+$RoadsOnly = @('Vanilla')   # every angle keeps the map picture faint (see-through)
 # Road width (next to the angle): tools\set_minimap_roads.py scales the HUD map's road lines; kept in <BackupRoot>\roads.json.
 $RoadWidths = @('Stock', 'Snug', 'Balanced', 'Thin')
 function Get-Roads {
@@ -878,7 +878,7 @@ function Get-Angle {
     $f = Join-Path $cfg.BackupRoot 'angle.json'
     $a = ''
     try { $a = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).angle } catch { }
-    if ($Angles.Contains($a)) { $a } else { '75' }
+    if ($Angles.Contains($a)) { $a } else { 'Vanilla' }
 }
 function Update-MinimapAngle($mod) {
     if ($mod.Name -ne 'VCCC-Minimap') { return }
