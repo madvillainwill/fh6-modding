@@ -285,7 +285,7 @@
         </Grid.RowDefinitions>
         <Grid Opacity="1.0"> <!-- VCCC-NameTags: pulled down so the tag sits just over the roof -->
             <Grid.RenderTransform>
-                <TranslateTransform Y="140" />
+                <TranslateTransform Y="215" /> <!-- closer to the roof (was 140) -->
             </Grid.RenderTransform>
             <FrameworkElement.Style>
                 <Style TargetType="Grid">
@@ -391,7 +391,7 @@
                                      VerticalAlignment="Center"
                                      Width="{Binding ActualWidth, ElementName=TrimSize}"
                                      Height="{Binding ActualHeight, ElementName=TrimSize}"
-                                     Visibility="{Binding Interacting, Converter={StaticResource A_FZBooleanToVisibilityConverter_UseHidden_Inverse}}" />
+                                     Visibility="Collapsed" /> <!-- VCCC-NameTags: no coloured trim around the tag -->
                         </Decorator>
 
                         <Decorator x:Name="EliminatorLevelPanel" Style="{StaticResource A_Style_Framework_Element_Eliminator_Visiblity}">
@@ -400,7 +400,7 @@
                         </Decorator>
 
                         <local:FZMaterial Color="{StaticResource A_Color_Interaction_Activated}"
-                                          Visibility="{Binding Interacting, Converter={StaticResource A_FZBooleanToVisibilityConverter_UseHidden}}">
+                                          Visibility="Collapsed"> <!-- VCCC-NameTags: no green interaction outline -->
                             <local:FZMaterial.Preset>
                                 <local:FZMaterialPresetGlassRoundtangleStroke
                                     Thickness="{StaticResource A_Thickness_CarLabel_Trim}"
