@@ -188,6 +188,31 @@ def draw_chevron_fold(size):
     return finish(rgb, a, size)
 
 
+CHEV_NAVI = [(0.5, 0.12), (0.91, 0.68), (0.75, 0.84), (0.5, 0.57), (0.25, 0.84), (0.09, 0.68)]
+
+
+def draw_chevron_navi(size):
+    """Bold navigation chevron for other players: a little taller than chevron_bold so it reads less flat under the
+    tilted camera, a thick black outline so it holds against the map picture, the paper fold (lit left face, shaded
+    right face, bright crease) and a soft drop shadow. White fill: the game tints it violet / mint."""
+    n = size * SS
+    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
+    chev = sd_polygon(x, y, CHEV_NAVI)
+    shadow = sd_polygon(x - 0.03, y - 0.05, CHEV_NAVI)
+    rgb = np.zeros((n, n, 3))
+    a = np.clip(1 - np.maximum(shadow, 0) / 0.045, 0, 1) * 0.6           # soft shadow
+    a[chev < 0.04] = 1.0                                                 # thick black outline + body
+    body = chev < 0
+    left = x < 0.5
+    out = np.abs(x - 0.5) / 0.5
+    rgb[body & left] = (255.0 - 30 * out[body & left])[:, None]          # lit face
+    rgb[body & ~left] = (175.0 - 25 * out[body & ~left])[:, None]        # shaded face
+    rgb[body & (np.abs(x - 0.5) < 0.018) & (y < 0.57)] = 255.0           # crease
+    rim = body & (chev > -0.025)                                         # thin bright rim just inside the outline
+    rgb[rim] = np.maximum(rgb[rim], 235.0)
+    return finish(rgb, a, size)
+
+
 def draw_dart(size):
     """A thin dart, nose up: white at the tip fading to dark silver at the tail, thin black outline.
     Easy to read heading at a glance. The game multiplies it by the tint, so a white tint
@@ -267,7 +292,7 @@ def splice(sheet, cell, size):
 def main():
     prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
     shape = sys.argv[sys.argv.index('--shape') + 1] if '--shape' in sys.argv else 'chevron_fold'
-    drawer = {'chevron_fold': draw_chevron_fold, 'chevron_bold': draw_chevron_bold, 'chevron3d': draw_chevron3d, 'chevron': draw_chevron, 'dart': draw_dart, 'arrow': draw_arrow, 'car': draw}[shape]
+    drawer = {'chevron_navi': draw_chevron_navi, 'chevron_fold': draw_chevron_fold, 'chevron_bold': draw_chevron_bold, 'chevron3d': draw_chevron3d, 'chevron': draw_chevron, 'dart': draw_dart, 'arrow': draw_arrow, 'car': draw}[shape]
     for zpath, rel, size in SHEETS:
         stock = zipfile.ZipFile(zpath).read(ENTRY)
         if '--colour' not in sys.argv:
