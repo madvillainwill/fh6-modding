@@ -32,7 +32,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make_radar import RING_LEFT, CORNER, FPS_CAP, SCALE as RADAR_SCALE  # noqa: E402
+from make_radar import RING_LEFT, CORNER, FPS_CAP, MAP_LEFT, SCALE as RADAR_SCALE  # noqa: E402
 
 MOD = os.path.join(ROOT, 'mods', 'VCCC-Minimap')
 ENTRY = 'Scenes/Anthem/A_NotificationLayer.xaml'
@@ -45,7 +45,7 @@ BANNER_SCALE = 0.6      # 0.5 was readable but small
 WARN_ROW = 35           # the themes' empty auto-drive warning row under the banner body
 RING_GAP = 7            # how close a long banner may get to the ring
 FPS_LEFT = 44.5          # 24.4 (the map's visible left edge) + 20.1 (the telemetry table's label inset)
-FPS_BOTTOM_INSET = 3     # under the map, in the 19-unit gap below it
+FPS_BOTTOM_INSET = 39.1  # 19 (map bottom) + 20.1: inside the map, exactly where E-BRAKE sits on the telemetry page
 EDGE = '<DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>'
 GLOW = '<DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#59C9A6FF"/>'   # soft light violet, low alpha
 
@@ -83,9 +83,9 @@ def banner(right, bottom, scale, max_w):
 
 
 def fps(left, bottom, w, h, cap):
-    # under the map, left edge in line with the telemetry table's labels (E-BRAKE): this layer has no HUD frame, so
-    # the map's visible left edge is 24.4 and the table's labels sit 20.1 further in; 3 up from the screen's bottom
-    return (f"""            <!-- vibeLiNK fps: under the minimap, lined up with the telemetry labels (tools\\make_convoy_toast.py) -->
+    # inside the map's bottom-left, on the spot the telemetry's E-BRAKE label takes: this layer has no HUD frame, so
+    # the map's visible left edge is 24.4 and the table's labels sit 20.1 in from the map's left and bottom
+    return (f"""            <!-- vibeLiNK fps: the minimap's bottom-left, where E-BRAKE sits on the telemetry page (tools\\make_convoy_toast.py) -->
             <local:FZTextBlock
                 Visibility="{{Binding VideoStats.Visible, Converter={{StaticResource A_FZBooleanToVisibilityConverter}}, FallbackValue=Collapsed}}"
                 Text="{{Binding VideoStats.FPS}}"
@@ -117,8 +117,8 @@ def main():
     zf = zipfile.ZipFile(os.path.join(MOD, 'mediapc', 'UI.zip'))
     map_left, map_bottom, map_w, map_h = map_box(zf)
     ring = RADAR_SIZE * RADAR_SCALE
-    if RING_LEFT - map_left != CORNER:
-        raise SystemExit(f'map left {map_left:g} in the zip, make_radar assumes {RING_LEFT - CORNER:g}')
+    if map_left != MAP_LEFT:
+        raise SystemExit(f'map left {map_left:g} in the zip, make_radar assumes {MAP_LEFT:g}')
     right = round(map_left + map_w - CORNER, 1)                             # banner's right edge, from the screen left
     scale = a.scale
     bottom = round(map_bottom + CORNER - WARN_ROW * scale, 1)               # the body's bottom, not the empty row's

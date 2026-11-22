@@ -38,8 +38,10 @@ MARK = 'VCCC radar'
 MAP_LEFT, MAP_BOTTOM = 7, 19   # the minimap block's root margin (HUDAnnaControl)
 CORNER = 21    # inset for stuff in the map's bottom corners: the ring's left edge, the FPS counter, the pop-up banner
 FPS_CAP, FPS_GAP = 10, 7       # the FPS counter sits in the bottom-left corner, the ring goes 7 above it
-RING_LEFT = MAP_LEFT + CORNER                              # 28: 21 in, so the orbiting N stays 6 in
-RING_BOTTOM = MAP_BOTTOM + CORNER + FPS_CAP + FPS_GAP      # 57: 38 up from the map bottom, room for the FPS under it
+# the ring lines up with the telemetry's E-BRAKE row: same 20 in from the map's left (HUD units; the frame adds the
+# rest on screen), and its bottom sits just above the FPS counter, which takes E-BRAKE's spot
+RING_LEFT = MAP_LEFT + 20                                  # 27
+RING_BOTTOM = 55                                           # FPS text ends ~52 up, 3 under the ring
 SCALE = 0.864  # ring 186 x 0.864 = ~161 units (a fifth smaller so it clears your arrow)
 FADE = 0.8     # the whole panel a bit see-through (disc 8C, ring B3, ticks D9 / 73 before the fade)
 

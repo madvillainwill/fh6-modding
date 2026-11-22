@@ -835,7 +835,7 @@
                 <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
                                                 HorizontalAlignment="Right"
                                                 VerticalAlignment="Bottom"
-                                                MaxWidth="417"
+                                                MaxWidth="418"
                                                 Style="{StaticResource A_Style_FrameworkElement_NotificationPopupControl}">
                     <local:NotificationPopupControl.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></local:NotificationPopupControl.LayoutTransform>
                     <local:NotificationPopupControl.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#59C9A6FF"/></local:NotificationPopupControl.Effect>
@@ -960,12 +960,12 @@
                                VerticalAlignment="Bottom"
                                Text="{Binding Subtitles.Subtitle}" />
 
-            <!-- vibeLiNK fps: under the minimap, lined up with the telemetry labels (tools\make_convoy_toast.py) -->
+            <!-- vibeLiNK fps: the minimap's bottom-left, where E-BRAKE sits on the telemetry page (tools\make_convoy_toast.py) -->
             <local:FZTextBlock
                 Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                 Text="{Binding VideoStats.FPS}"
                 Style="{StaticResource A_Style_Text_Dialogue}"
-                Margin="44.5,0,0,3"
+                Margin="44.5,0,0,39.1"
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Left"
                 IsHitTestVisible="False"
