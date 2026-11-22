@@ -1,6 +1,6 @@
 """v4.9m on the staged VCCC-Minimap UI.zip (or a zip passed in): the parked-only idle screen (SIGNAL RECALIBRATING and
 the OFFLINE dropouts that ride along on every other one) comes round more often. First screen after 10 s parked
-(was 45), and the gaps between screens 6.5x shorter (a random 9-14 s instead of 60-90). Each screen plays exactly as
+(was 45), and the gaps between screens 7x shorter (a random 9-13 s instead of 60-90). Each screen plays exactly as
 before; only when they start moves. Moving still resets the clock, and nothing fires on an unpause unless you then sit
 still for 10 s. Refuses to run twice.
 
@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENTRY = 'Controls/HUDAnnaControl.xaml'
 MARK = 'v4.9m'
 FIRST = 10.0
-GAP_DIV = 6.5
+GAP_DIV = 7.0
 STYLES = ['Recal', 'RecalCursor'] + [f'RecalSeg{i}' for i in range(10)] + ['SigOnline', 'SigOnlineComms', 'SigOffline', 'SigDrop']
 KT = re.compile(r'KeyTime="(\d+):(\d+):(\d+(?:\.\d+)?)"')
 
