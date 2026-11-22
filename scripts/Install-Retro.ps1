@@ -24,7 +24,7 @@ param(
     [string]$ToastTest,        # with -SelfTestPng: show the done card ('ok' / 'fail')
     [switch]$ConfirmTest,      # with -SelfTestPng: show the confirm card with a sample plan
     [switch]$BusyTest,         # with -SelfTestPng: show the checking-mods screen (with the disable-music button)
-    [string]$GifOut,           # render the header animation (one 3 s drift loop) to this GIF with ffmpeg and exit (no window, no music)
+    [string]$GifOut,           # render 6 s of the header animation to this GIF with ffmpeg and exit (no window, no music)
     [string]$TestKeys          # dummy-folder test: run off screen, press these keys ('Down,Space,A,Return'; 'Wait' = a beat), print the log, close
 )
 $ErrorActionPreference = 'Stop'
@@ -260,7 +260,7 @@ public class RetroDrift {
         public TranslateTransform Move; public RotateTransform Roll;
         public double BaseX, Phase; public int Z;
         public Rectangle[] Smoke; public double[] Age, X, Y, Vx, Vy, Size; public double Clock;
-        public double RearX = 150, RearY = 51;
+        public double RearX = 150, RearY = 51, Rate = 1;   // Rate: how fast this car's drift and sway run
         // picture cars turn like a box: the side squeezes while the rear (or the nose) widens
         public Canvas Side; public ScaleTransform SideScale; public Image Rear, Front; public double W0, H0, RearW, FrontW;
     }
@@ -400,9 +400,11 @@ public class RetroDrift {
         if (photos != null && photos.Length == 6) {
             cars[0] = MakePhotoCar(photos[0], photos[1], photos[2], 250, 0.0, 30, "ViBECHECK", -45);
             cars[1] = MakePhotoCar(photos[3], photos[4], photos[5], 560, 1.1, 10, "MODLOADER", 0);
+            cars[1].Rate = 1.37;   // the chase car drifts quicker, so the two drift out of step and the loop keeps changing
         } else {
             cars[0] = MakeCar("#2B5BD7", "#6E9BFF", "#1A3A9A", 250, 0.0, 30, "ViBECHECK");
             cars[1] = MakeCar("#5A5F6A", "#8E949F", "#3A3E46", 560, 1.9, 10, "MODLOADER");
+            cars[1].Rate = 1.37;
         }
     }
     Car MakeCar(string body, string light, string shade, double baseX, double phase, int z, string text) {
@@ -513,12 +515,7 @@ public class RetroDrift {
             Canvas.SetLeft(car.Side, x0 + endW - overlap);
         }
     }
-    // the drift over a 3 s loop: swing out into the slide, hold it with a little wobble, ease back, flick the nose
-    static double Bump(double c, double a, double b) {
-        if (c <= a || c >= b) return 0;
-        double f = (c - a) / (b - a);
-        return (1 - Math.Cos(f * 2 * Math.PI)) / 2;
-    }
+    // the drift over a 3 s loop: swing out into the slide, hold it with a little wobble, ease back
     static double DriftYaw(double t) {
         double c = t % 3.0; if (c < 0) c += 3.0;
         double slide = 0;
@@ -527,7 +524,7 @@ public class RetroDrift {
         else if (c < 1.65) slide = 1;                                                                      // hold
         else if (c < 2.2) { double f = (c - 1.65) / 0.55; slide = (1 + Math.Cos(f * Math.PI)) / 2; }       // ease out
         double yaw = slide * 64 + (slide > 0.99 ? Math.Sin(c * 9) * 3 : 0);                                // the hold wobbles a touch
-        return yaw - Bump(c, 2.25, 2.95) * 26;                                                             // the flick shows the nose
+        return yaw;   // (no nose flick: the flat front picture looked off)
     }
     Polygon Range(Random rnd, int cells, Color c) {
         var pg = new Polygon(); pg.Fill = new SolidColorBrush(c);
@@ -573,12 +570,12 @@ public class RetroDrift {
         ((TranslateTransform)dashes.RenderTransform).X = Snap(Wrap(t * 460, dashGap));
         foreach (var car in cars) {
             // a slow tandem dance: closing in and dropping back, the body rolling as it slides; springs bob
-            double sway = Math.Sin(t * 0.8 + car.Phase);
+            double sway = Math.Sin(t * 0.8 * car.Rate + car.Phase);
             car.Move.X = Snap(sway * 22);
             car.Move.Y = ((int)(t * 9 + car.Phase * 3) % 2 == 0) ? 0 : -P;
             double every = 0.035;
             if (car.Side != null) {
-                double yaw = DriftYaw(t + car.Phase);
+                double yaw = DriftYaw(t * car.Rate + car.Phase);
                 Turn(car, yaw);
                 every = 0.04 - 0.025 * Math.Min(1, Math.Max(0, yaw) / 64);   // thicker smoke the further it's out
                 car.Move.Y = ((int)(t * 9 + car.Phase * 3) % 2 == 0) ? 0 : -1;
@@ -1172,14 +1169,14 @@ if ($SelfTestPng) {
     return
 }
 if ($GifOut) {
-    # the header as a looping GIF: 25 frames a second for 3 s (one drift loop), drawn off screen, glued together by ffmpeg
+    # the header as a GIF: 25 frames a second for 6 s (the two cars drift at different speeds), drawn off screen, glued together by ffmpeg
     $d = Get-ListNow
     if ($d) { Use-Data $d }
     [void](Use-Headless 960 680)
     $dir = Join-Path $env:TEMP ('vibecheck_gif_' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force $dir | Out-Null
     for ($i = 0; $i -lt 30; $i++) { $road.Frame($i / 30, 1 / 30) }   # let the smoke build up first
-    for ($i = 0; $i -lt 75; $i++) {
+    for ($i = 0; $i -lt 150; $i++) {
         $t = 1 + $i / 25
         $fx.Frame($t, 1 / 25)
         $road.Frame($t, 1 / 25)
