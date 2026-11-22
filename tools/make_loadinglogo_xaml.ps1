@@ -3,7 +3,7 @@
   Builds mods\VCCC-LoadingLogo\mediapc\UI\Resources\Anthem\Shared_LoadingScreens.xaml from the copy
   inside VCCC-Minimap's UI.zip (the VCCC version: 300x300 logo spinner, black glow hidden) and
   restyles the loading-screen logo spinner (A_Style_ContentControl_VideoLoadingSpinnerWithMessage):
-    - -Corner BottomRight (default), BottomLeft, TopLeft or TopRight, -MarginPx from both edges. On the loading page
+    - -Corner TopLeft (default), TopRight, BottomLeft or BottomRight, -MarginPx from both edges. On the loading page
       1 UI unit = ScreenHeight/1080 px, so pixel values are converted with -ScreenHeight.
     - -Size UI units for the video (default 169: two 25% cuts from VCCC's 300, 300 -> 225 -> 169)
     - a solid black disc behind it at -DiscScale of the video's width, with a sharp -RingColor
@@ -19,7 +19,7 @@ param([double]$MarginPx = 4, [double]$Size = 169,
       # black disc (and the video's round crop) as a share of the video's width, so the ring
       # hugs the artwork rather than the empty frame around it
       [ValidateRange(0.4, 1.0)][double]$DiscScale = 0.82,
-      [ValidateSet('BottomRight', 'BottomLeft', 'TopLeft', 'TopRight')][string]$Corner = 'BottomRight', [string]$RingColor = '#FFFF2BD6', [double]$RingPx = 4, [double]$ScreenHeight = 1600,
+      [ValidateSet('BottomRight', 'BottomLeft', 'TopLeft', 'TopRight')][string]$Corner = 'TopLeft', [string]$RingColor = '#FFFF2BD6', [double]$RingPx = 4, [double]$ScreenHeight = 1600,
       # the small dot spinner next to loading messages (stock: the game's yellow-green accent)
       [string]$SpinnerColor = '#FFFF2BD6')
 $ErrorActionPreference = 'Stop'
