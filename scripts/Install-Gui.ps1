@@ -624,7 +624,7 @@ function New-Anim([double[]]$Values, [double[]]$Times) {
     }
     $a
 }
-# the one title line: "ViBECHECK MOD LOADER (VML) v4.8 (build 368)"; the build is the repo's commit count (none outside Git)
+# the one title line: "ViBECHECK MOD LOADER (VML) v<version> (build <n>)"; the build is the repo's commit count (none outside Git)
 function Get-AppTitle {
     $t = 'ViBECHECK MOD LOADER (VML) v' + $S.Data.version
     if ($S.Data.build) { $t += ' (build ' + $S.Data.build + ')' }
@@ -1372,5 +1372,5 @@ $gameWatch.Add_Tick({
     }
 })
 $gameWatch.Start()
-$win.Add_ContentRendered({ Load-Data })   # no music in the normal window (the retro / arcade / logo looks keep it)
+$win.Add_ContentRendered({ Load-Data })   # no music in the normal window (the other looks keep it)
 [void]$win.ShowDialog()
