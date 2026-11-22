@@ -991,6 +991,11 @@ function Read-Json([string]$Path) {
 $ListFile = Join-Path $env:TEMP 'vibecheck_list.json'
 $PlanFile = Join-Path $env:TEMP 'vibecheck_plan.json'
 
+# hover text for one dropdown entry: opt_<setting>_<value as a slug> ('Car day/night' -> opt_marker_car_day_night); no text, no tip
+function Set-OptTip($Item, [string]$Setting, [string]$Value) {
+    $k = 'opt_' + $Setting + '_' + (($Value.ToLower() -replace '[^a-z0-9]+', '_').Trim('_'))
+    if ($S.Text[$k]) { $Item.ToolTip = $S.Text[$k] }
+}
 function Fill-Screens {
     # the screen dropdown at the top: 21:9 vs 16:9 is all that changes (where the telemetry table sits)
     $S.ScreenLoading = $true
@@ -1001,7 +1006,7 @@ function Fill-Screens {
     foreach ($scr in @($S.Data.screens)) {   # not $s: PowerShell names ignore case, $s IS $S
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = $(if ($scr -eq '3840x1600') { $scr + '  (21:9)' } elseif ($scr -eq '16:9') { '16:9  (1080p, 1440p, 4K)' } else { $scr }); $it.Tag = [string]$scr
-        [void]$ui.Screen.Items.Add($it)
+        Set-OptTip $it 'screen' $scr; [void]$ui.Screen.Items.Add($it)
         if ($scr -eq $S.Data.screen) { $ui.Screen.SelectedItem = $it }
     }
     # the angle dropdown next to it (same guard: filling the list mustn't count as a pick)
@@ -1011,7 +1016,7 @@ function Fill-Screens {
     foreach ($ang in @($S.Data.angles)) {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = $(if ($ang -match '^\d+$') { $ang + [char]0x00B0 } else { $ang }); $it.Tag = [string]$ang
-        [void]$ui.Angle.Items.Add($it)
+        Set-OptTip $it 'angle' $ang; [void]$ui.Angle.Items.Add($it)
         if ($ang -eq $S.Data.angle) { $ui.Angle.SelectedItem = $it }
     }
     # road width next to it (same guard)
@@ -1021,7 +1026,7 @@ function Fill-Screens {
     foreach ($rw in @($S.Data.roadWidths)) {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = [string]$rw; $it.Tag = [string]$rw
-        [void]$ui.Roads.Items.Add($it)
+        Set-OptTip $it 'roads' $rw; [void]$ui.Roads.Items.Add($it)
         if ($rw -eq $S.Data.roads) { $ui.Roads.SelectedItem = $it }
     }
     # marker and map at night next to it (same guard); the arrows dropdown is gone (the vanilla player file has no styles)
@@ -1031,7 +1036,7 @@ function Fill-Screens {
     foreach ($mk in @($S.Data.markers)) {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = [string]$mk; $it.Tag = [string]$mk
-        [void]$ui.Marker.Items.Add($it)
+        Set-OptTip $it 'marker' $mk; [void]$ui.Marker.Items.Add($it)
         if ($mk -eq $S.Data.marker) { $ui.Marker.SelectedItem = $it }
     }
     $ui.NightLabel.Text = T 'gui_night'
@@ -1040,7 +1045,7 @@ function Fill-Screens {
     foreach ($nm in @($S.Data.nightModes)) {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = [string]$nm; $it.Tag = [string]$nm
-        [void]$ui.Night.Items.Add($it)
+        Set-OptTip $it 'night' $nm; [void]$ui.Night.Items.Add($it)
         if ($nm -eq $S.Data.night) { $ui.Night.SelectedItem = $it }
     }
     $ui.HudOptionsLabel.Text = T 'gui_hud_options'
@@ -1055,7 +1060,7 @@ function Fill-Screens {
         $it = New-Object Windows.Controls.ComboBoxItem
         # Signal and Glint haven't been seen in game yet
         $it.Content = [string]$p + $(if ($p -in 'Signal', 'Glint') { '  (' + (T 'gui_experimental') + ')' } else { '' }); $it.Tag = [string]$p
-        [void]$ui.Fx.Items.Add($it)
+        Set-OptTip $it 'fx' $p; [void]$ui.Fx.Items.Add($it)
         if ($p -eq $S.Data.fx) { $ui.Fx.SelectedItem = $it }
     }
     $ui.FxLevelLabel.Text = T 'gui_fx_level'
@@ -1069,7 +1074,7 @@ function Fill-Screens {
     foreach ($e in @($S.Data.eventScores)) {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = [string]$e + $(if ($e -ne 'Game default') { '  (' + (T 'gui_experimental') + ')' } else { '' }); $it.Tag = [string]$e
-        [void]$ui.EventScore.Items.Add($it)
+        Set-OptTip $it 'event' $e; [void]$ui.EventScore.Items.Add($it)
         if ($e -eq $S.Data.eventScore) { $ui.EventScore.SelectedItem = $it }
     }
     $S.ScreenLoading = $false
@@ -1271,6 +1276,7 @@ function Fill-Looks {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = T $l[0]; $it.Tag = $l[1]
         if (-not $S.Text[$l[0]]) { $it.Content = @{ gui_looks = 'Looks'; gui_retro = 'Retro'; gui_arcade = 'Arcade'; gui_logo = 'Logo' }[$l[0]] }
+        if ($l[1]) { Set-OptTip $it 'looks' ($l[0] -replace '^gui_') }
         [void]$ui.Looks.Items.Add($it)
     }
     $ui.Looks.SelectedIndex = 0
