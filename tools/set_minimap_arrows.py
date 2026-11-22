@@ -39,7 +39,7 @@ ALPHAS = [(r'(<Resource Key="vccc_col_pink" r="201" g="166" b="255" a=")(\d+)(")
           (r'(<Resource Key="vccc_col_violet" r="166" g="107" b="255" a=")(\d+)(")', '255', '200'),
           (r'(<Resource Key="vccc_col_grey" r="200" g="204" b="210" a=")(\d+)(")', '230', '190'),
           (r'(<Resource Key="vccc_col_smoke" r="0" g="0" b="0" a=")(\d+)(")', '150', '125'),
-          (r'(<ColourPrimary r="255" g="176" b="0" a=")(\d+)(" /> <!-- you: amber -->)', '255', '220')]
+          (r'(<ColourPrimary r="255" g="176" b="0" a=")(\d+)(" /> <!-- you: amber -->)', '0', '0')]   # see-through since v4.9u (the HUD draws my arrow)
 PICKS = {'Standard': 0, 'Snake': 1}
 FAR = re.compile(r'(<Symbolizer name="vccc_you_far_\d+"[^>]*> <!-- v4\.9s: bigger copy for distance ~(\d+) -->\s*'
                  r'<TransformScale order="100"[^>]*/>\s*<TransformScale order="101" value=")[^"]+')
