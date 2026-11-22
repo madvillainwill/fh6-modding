@@ -706,7 +706,8 @@ function Reset-Picks {
     foreach ($g in (Get-Groups).GetEnumerator()) {
         $i = Get-Installed $g.Value
         $base = @($g.Value | Where-Object { $_.name -eq $g.Key })[0]
-        $S.Pick[$g.Key] = if ($i) { $i.name } elseif ($base) { $base.name } else { $g.Value[0].name }
+        # a retired version that's still installed points at the base, so Apply switches you over to it
+        $S.Pick[$g.Key] = if ($i -and -not ($i.retired -and $base -and -not $base.retired)) { $i.name } elseif ($base) { $base.name } else { $g.Value[0].name }
     }
     if ($S.Data.theme) { $S.Pick['VCCC-LoadingScreens'] = [string]$S.Data.theme }
 }
@@ -964,7 +965,7 @@ function Fill-Screens {
     $ui.Screen.Items.Clear()
     foreach ($scr in @($S.Data.screens)) {   # not $s: PowerShell names ignore case, $s IS $S
         $it = New-Object Windows.Controls.ComboBoxItem
-        $it.Content = $scr + $(if ($scr -eq '3840x1600') { '  (21:9)' } else { '  (16:9)' }); $it.Tag = [string]$scr
+        $it.Content = $(if ($scr -eq '3840x1600') { $scr + '  (21:9)' } elseif ($scr -eq '16:9') { '16:9  (1080p, 1440p, 4K)' } else { $scr }); $it.Tag = [string]$scr
         [void]$ui.Screen.Items.Add($it)
         if ($scr -eq $S.Data.screen) { $ui.Screen.SelectedItem = $it }
     }

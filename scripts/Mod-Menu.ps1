@@ -729,18 +729,19 @@ function Sync-NowPlaying {
 # bottom; units) so it lands right on the minimap's spot (the HUD's hidden while telemetry is open). The side shift is
 # the band minus 17.4: the HUD keeps a bit of extra room on the left, so that's where the map frame really is. Kept per
 # PC in <BackupRoot>\screen.json, not in Git.
-$Screens = [ordered]@{ '3840x1600' = '-986.2,278.2'; '1080p' = '-477.1,278.2'; '1440p' = '-477.1,278.2'; '4K' = '-477.1,278.2' }
+$Screens = [ordered]@{ '3840x1600' = '-986.2,278.2'; '16:9' = '-477.1,278.2' }   # 1080p / 1440p / 4K all came out the same
 # The pop-up banner (convoy joins, invites) flush in the minimap's bottom-right corner, mirroring the bottom-left: its right edge
 # from the screen left, and its bottom, in HUD units (tools\make_convoy_toast.py). That page stretches like the HUD and the map
 # is anchored bottom-left, so every screen gets the same spot; kept per screen so a measured nudge can go in.
-$ToastPos = [ordered]@{ '3840x1600' = '573.7,745'; '1080p' = '573.7,745'; '1440p' = '573.7,745'; '4K' = '573.7,745' }   # top-right of the map, under the FPS
+$ToastPos = [ordered]@{ '3840x1600' = '573.7,745'; '16:9' = '573.7,745' }   # top-right of the map, under the FPS
 # Car select stats card pushed out to the far left (tools\set_carselect_panel.py): X in page units per screen, so the
 # card sits 24.4 from the screen edge like the minimap (page box band at UI scale 66% + the card's own 76, minus 24.4).
-$CarSelectX = [ordered]@{ '3840x1600' = '-1055.2'; '1080p' = '-546.1'; '1440p' = '-546.1'; '4K' = '-546.1' }
+$CarSelectX = [ordered]@{ '3840x1600' = '-1055.2'; '16:9' = '-546.1' }
 function Get-Screen {
     $f = Join-Path $cfg.BackupRoot 'screen.json'
     $s = ''
     try { $s = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).screen } catch { }
+    if ($s -in '1080p', '1440p', '4K') { $s = '16:9' }   # the old separate 16:9 picks
     if ($Screens.Contains($s)) { $s } else { '3840x1600' }
 }
 function Update-ScreenLayout($mod) {
@@ -855,7 +856,7 @@ function Update-MinimapAngle($mod) {
 }
 # HUD effects (the window's FX dropdown and intensity slider): baked into the HUD mods right before they go in,
 # like the angle. Kept per PC in <BackupRoot>\fx.json. tools\set_fx.py does the baking; files without FX keys are left alone.
-$FxPacks = @('Off', 'Signal', 'Spark', 'Glint')
+$FxPacks = @('Off', 'Spark')   # Signal and Glint were never seen in game: gone
 $FxGroups = @('VCCC-Minimap', 'VCCC-SkillHUD', 'VCCC-Speedo', 'VCCC-DarkMode')
 function Get-Fx {
     $f = Join-Path $cfg.BackupRoot 'fx.json'
