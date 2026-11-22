@@ -22,15 +22,15 @@
             <QuadraticEase x:Key="A_EasingFunction_EaseIn" EasingMode="EaseIn"/>
 
             <System:Double x:Key="A_Double_MiniLeaderboard_IconSize">36</System:Double>
-            <System:Double x:Key="A_Double_MiniLeaderboard_RowWidth">290</System:Double>
-            <System:Double x:Key="A_Double_MiniLeaderboard_ConvoyRowWidth">290</System:Double>
+            <System:Double x:Key="A_Double_MiniLeaderboard_RowWidth">261.2</System:Double>
+            <System:Double x:Key="A_Double_MiniLeaderboard_ConvoyRowWidth">261.2</System:Double>
             <System:Double x:Key="A_Double_MiniLeaderboard_Score_RowWidth">328</System:Double>
             <System:Double x:Key="A_Double_MiniLeaderboard_Time_RowWidth">340</System:Double>
 
             <System:Double x:Key="A_Double_MiniLeaderboard_ScoreWidth">68</System:Double>
             <System:Double x:Key="A_Double_MiniLeaderboard_TimeWidth">70</System:Double>
             <System:Double x:Key="A_Double_MiniLeaderboard_SplitTimeWidth">116</System:Double>
-            <System:Double x:Key="A_Double_MiniLeaderboard_TextWidth">212</System:Double>
+            <System:Double x:Key="A_Double_MiniLeaderboard_TextWidth">183.2</System:Double>
             <System:Double x:Key="A_Double_MiniLeaderboard_TextWidth_WithScore">180</System:Double>
             <System:Double x:Key="A_Double_MiniLeaderboard_TextWidth_WithTime">164</System:Double>
 
@@ -611,29 +611,18 @@
                                   VerticalAlignment="Top"
                                   HorizontalAlignment="Left"
                                   Style="{StaticResource A_Style_FZMaterial_MiniLeaderboardRow}"
-                                  Color="#CC000000"
-                                  Preset="{FZMaterialPresetGlass BlurAmount=Medium}"
-                                  Margin="{StaticResource A_Thickness_TemplateSelectionTitleMargin}">
+                                  Color="#EB000000"
+                                  Margin="{StaticResource A_Thickness_TemplateSelectionTitleMargin}"> <!-- vibeLiNK corner: convoy header in the GPS box look -->
                     <Grid>
-                        <local:FZMaterial Height="{StaticResource A_Double_HUDMiniLeaderboard_RowHeight}"
-                                          Width="{StaticResource A_Double_HUDMiniLeaderboard_RowHeight}"
-                                          Color="#33000000"
-                                          HorizontalAlignment="Right">
-                            <local:FZTextBlock Text="{Binding MemberDisplayCount}"
-                                               Style="{StaticResource A_Style_FZTextBlock_MiniLeaderboard_Header}"
-                                               Color="White"
-                                               FontFamily="Horizon_A"
-                                               CapHeight="18"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Center"/>
-                        </local:FZMaterial>
-                        <local:FZTextBlock Text="{local:Loc InGame.IDS_GameParty}"
+                        <local:FZMaterial Preset="{RoundtangleStroke CornerRadius=0, Thickness=1.5}" Color="#80FFFFFF"/>
+                        <local:FZTextBlock Text="{Binding MemberDisplayCount}"
                                            Style="{StaticResource A_Style_FZTextBlock_MiniLeaderboard_Header}"
-                                           Color="White"
-                                           FontFamily="Horizon_A"
-                                           VerticalAlignment="Center"
-                                           HorizontalAlignment="Left"
-                                           Margin="10,0"/>
+                                           Color="White" FontFamily="Horizon_A" CapHeight="12" TrackingAdjust="0.16"
+                                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,10,0"/>
+                        <local:FZTextBlock Text="{Binding Source={local:Loc InGame.IDS_GameParty}, Converter={StaticResource A_StringToUpper}}"
+                                           Style="{StaticResource A_Style_FZTextBlock_MiniLeaderboard_Header}"
+                                           Color="White" FontFamily="Horizon_A" CapHeight="12" TrackingAdjust="0.16"
+                                           VerticalAlignment="Center" HorizontalAlignment="Left" Margin="10,0"/>
                     </Grid>
                 </local:FZMaterial>
             </ControlTemplate>

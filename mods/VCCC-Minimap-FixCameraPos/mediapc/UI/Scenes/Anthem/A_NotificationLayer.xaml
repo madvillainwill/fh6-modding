@@ -831,13 +831,13 @@
               Height="Auto"
               Width="Auto">
             <!-- vibeLiNK toast: flush in the minimap's bottom-right corner, mirrors the bottom-left (tools\make_convoy_toast.py) -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="446" Margin="0,0,0,19">
+            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="490.6" Margin="0,0,0,20.9">
                 <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
                                                 HorizontalAlignment="Right"
                                                 VerticalAlignment="Bottom"
                                                 MaxWidth="418"
                                                 Style="{StaticResource A_Style_FrameworkElement_NotificationPopupControl}">
-                    <local:NotificationPopupControl.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></local:NotificationPopupControl.LayoutTransform>
+                    <local:NotificationPopupControl.LayoutTransform><ScaleTransform ScaleX="0.66" ScaleY="0.66"/></local:NotificationPopupControl.LayoutTransform> <!-- vibeLiNK corner -->
                     <local:NotificationPopupControl.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#59C9A6FF"/></local:NotificationPopupControl.Effect>
                 </local:NotificationPopupControl>
             </Grid>
@@ -965,11 +965,11 @@
                 Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                 Text="{Binding VideoStats.FPS}"
                 Style="{StaticResource A_Style_Text_Dialogue}"
-                Margin="44.5,0,0,28"
+                Margin="48.95,0,0,30.8"
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Left"
                 IsHitTestVisible="False"
-                FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#E6FFFFFF">
+                FontFamily="Horizon_A" CapHeight="9.9" TrackingAdjust="0.08" Color="#E6FFFFFF"> <!-- vibeLiNK corner -->
                 <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
             </local:FZTextBlock>
         </Grid>

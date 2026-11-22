@@ -719,7 +719,7 @@ $Screens = [ordered]@{ '3840x1600' = '-986.2,278.2'; '1080p' = '-477.1,278.2'; '
 # The pop-up banner (convoy joins, invites) flush in the minimap's bottom-right corner, mirroring the bottom-left: its right edge
 # from the screen left, and its bottom, in HUD units (tools\make_convoy_toast.py). That page stretches like the HUD and the map
 # is anchored bottom-left, so every screen gets the same spot; kept per screen so a measured nudge can go in.
-$ToastPos = [ordered]@{ '3840x1600' = '446,19'; '1080p' = '446,19'; '1440p' = '446,19'; '4K' = '446,19' }
+$ToastPos = [ordered]@{ '3840x1600' = '490.6,20.9'; '1080p' = '490.6,20.9'; '1440p' = '490.6,20.9'; '4K' = '490.6,20.9' }
 # Car select stats card pushed out to the far left (tools\set_carselect_panel.py): X in page units per screen, so the
 # card sits 24.4 from the screen edge like the minimap (page box band at UI scale 66% + the card's own 76, minus 24.4).
 $CarSelectX = [ordered]@{ '3840x1600' = '-1055.2'; '1080p' = '-546.1'; '1440p' = '-546.1'; '4K' = '-546.1' }
@@ -783,7 +783,7 @@ function Update-MenuLogo($mod) {
 # Kept per PC in <BackupRoot>\angle.json. The value is the camera elevation in degrees. Google = 50 with the map
 # picture faint under the game's crisp roads.
 $Angles = [ordered]@{ 'Vanilla' = 60; 'Top down' = 89; '75' = 75; '50' = 50; 'Google' = 50; 'Google 40' = 40 }
-$RoadsOnly = @('Google', 'Google 40')
+$RoadsOnly = @('Google', 'Google 40', 'Vanilla', '75', '50', 'Top down')   # every angle keeps the map picture faint (see-through) since 2026-11-22
 # Road width (next to the angle): tools\set_minimap_roads.py scales the HUD map's road lines; kept in <BackupRoot>\roads.json.
 $RoadWidths = @('Stock', 'Snug', 'Balanced', 'Thin')
 function Get-Roads {
