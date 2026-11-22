@@ -58,7 +58,7 @@ public class VibeChild {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="VML" Width="980" Height="760" MinWidth="720" MinHeight="520" WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
+        Title="VML" Width="1120" Height="760" MinWidth="720" MinHeight="520" WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
         Background="#0D0D11" Foreground="#E9EBEE" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
   <Window.Resources>
     <SolidColorBrush x:Key="Line" Color="#26FFFFFF"/>
@@ -266,19 +266,19 @@ $xaml = @'
       </DockPanel>
       <!-- label + dropdown pairs; they wrap as pairs when the window is narrow -->
       <WrapPanel x:Name="SettingsRow" Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,-6" Visibility="Hidden">
-        <StackPanel Orientation="Horizontal" Margin="0,0,24,6">
+        <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
           <TextBlock x:Name="ScreenLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-          <ComboBox x:Name="Screen" Width="150"/>
+          <ComboBox x:Name="Screen" Width="140"/>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Margin="0,0,24,6">
+        <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
           <TextBlock x:Name="AngleLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-          <ComboBox x:Name="Angle" Width="120"/>
+          <ComboBox x:Name="Angle" Width="110"/>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Margin="0,0,24,6">
+        <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
           <TextBlock x:Name="RoadsLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-          <ComboBox x:Name="Roads" Width="110"/>
+          <ComboBox x:Name="Roads" Width="90"/>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Margin="0,0,24,6">
+        <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
           <TextBlock x:Name="MarkerLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
           <ComboBox x:Name="Marker" Width="130"/>
         </StackPanel>
