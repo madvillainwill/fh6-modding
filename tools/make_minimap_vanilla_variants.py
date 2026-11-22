@@ -192,8 +192,42 @@ def fix_camera():
     print('built mods/VCCC-Minimap-FixCamera')
 
 
+STOCK_CAM = {'MinSpeed': '2.0', 'MaxSpeed': '50.0', 'MinDistance': '500.0', 'MaxDistance': '700.0', 'MinFOV': '55.0',
+             'MaxFOV': '55.0', 'MinElevation': '60.0', 'MaxElevation': '60.0', 'PositionInViewportY': '-0.3',
+             'PositionInViewportX': '0.0', 'MaxiumProjectionSize': '2400'}
+
+
+def fix_camera_all():
+    """Every minimap camera value vanilla (speed zoom 2-50, distance 500-700, FOV 55, tilt 60, position -0.3, cap 2400)
+    over the game's own map files: if this shows players in estates, the camera is the cause."""
+    z = fresh('VCCC-Minimap-FixCameraAll', {'order': 20, 'variantOf': 'VCCC-Minimap', 'title': 'Minimap - Fix camera (all vanilla)',
+                                            'summary': "Test fix: every camera value vanilla (zoom, tilt, cap) over the game's own map files."})
+
+    def cam(t):
+        for k, v in STOCK_CAM.items():
+            t, n = re.subn(rf'(<System:Double x:Key="A_Double_MiniMap_{k}">)[^<]+(</System:Double>)', rf'\g<1>{v}\g<2>', t)
+            if n != 1:
+                raise SystemExit(f'{k} found {n} times')
+        return t
+    with zipfile.ZipFile(game_path.media('UI.zip')) as s, zipfile.ZipFile(z) as f:
+        entries = {n: s.read(n) for n in f.namelist() if n.startswith('MapProfiles/')}
+        entries[HUD] = edit(f, HUD, cam)
+    v = entries[VEH].replace(b'\r\n', b'\n')
+    old = b'''            <Texture resource_key="atlas_texture" />
+            <animation event="hide" animation="ghost" />'''
+    if v.count(old) != 1:
+        raise SystemExit('vanilla local arrow block not found once')
+    v = v.replace(old, b'''            <Texture resource_key="atlas_texture" />
+            <ColourPrimary r="255" g="255" b="255" a="0" /> <!-- see-through, the HUD draws my arrow -->
+            <animation event="hide" animation="ghost" />''')
+    entries[VEH] = v.replace(b'\n', b'\r\n') if b'\r\n' in entries[VEH] else v
+    repack(z, z, entries)
+    print('built mods/VCCC-Minimap-FixCameraAll')
+
+
 if __name__ == '__main__':
     chevrons()
     vanilla_map()
     fix_size()
     fix_camera()
+    fix_camera_all()
