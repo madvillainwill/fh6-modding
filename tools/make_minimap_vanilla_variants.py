@@ -246,6 +246,25 @@ def fix_camera_close():
     print('built mods/VCCC-Minimap-FixCameraClose')
 
 
+def cam_variant(name, title, summary, changes):
+    """Vanilla camera over the game's own map files, with only the named values set back to ours."""
+    z = fresh(name, {'order': 20, 'variantOf': 'VCCC-Minimap', 'title': title, 'summary': summary})
+    vals = dict(STOCK_CAM, **changes)
+
+    def cam(t):
+        for k, v in vals.items():
+            t, n = re.subn(rf'(<System:Double x:Key="A_Double_MiniMap_{k}">)[^<]+(</System:Double>)', rf'\g<1>{v}\g<2>', t)
+            if n != 1:
+                raise SystemExit(f'{k} found {n} times')
+        return t
+    with zipfile.ZipFile(game_path.media('UI.zip')) as s, zipfile.ZipFile(z) as f:
+        entries = {n: s.read(n) for n in f.namelist() if n.startswith('MapProfiles/')}
+        entries[HUD] = edit(f, HUD, cam)
+    entries[VEH] = hide_my_vanilla_arrow(entries[VEH])
+    repack(z, z, entries)
+    print(f'built mods/{name}')
+
+
 def vanilla_control():
     """Diagnostic if FixCameraAll does NOT show players: the game's own minimap control and map files, delivered through
     our mod (so our theme's HUD page still hosts it). Players show = something in our minimap control/frame; they don't =
@@ -341,3 +360,7 @@ if __name__ == '__main__':
     fix_camera_close()
     vanilla_control()
     vanilla_plus()
+    cam_variant('VCCC-Minimap-FixCameraCap', 'Minimap - Fix camera (our cap)',
+                'Test: vanilla camera, but our zoom cap (213).', {'MaxiumProjectionSize': '213'})
+    cam_variant('VCCC-Minimap-FixCameraPos', 'Minimap - Fix camera (our car spot)',
+                'Test: vanilla camera, but your car lower in the map like ours (-0.5).', {'PositionInViewportY': '-0.5'})
