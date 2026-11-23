@@ -1191,7 +1191,8 @@ $xaml = @'
       </TextBlock>
       <!-- the version bar, like the bar VIBUNNY lies on at vibecheckcarclub.net: pink into purple, spaced mono letters,
            doriftorabo (drift lab) in katakana at the far end -->
-      <Border x:Name="SubBox" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="240,94,0,0" Padding="14,4,12,4">
+      <Grid x:Name="BarHolder" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="240,94,0,0">
+      <Border x:Name="SubBox" Padding="14,4,12,4">
         <Border.Background>
           <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
             <GradientStop Color="#FF3FB4" Offset="0"/>
@@ -1205,6 +1206,13 @@ $xaml = @'
           <TextBlock FontFamily="Yu Gothic UI, Meiryo UI, MS Gothic" FontSize="11" FontWeight="Bold" Foreground="#FFE6FA" Margin="26,0,0,0" VerticalAlignment="Center" Text="&#x30C9;&#x30EA;&#x30D5;&#x30C8;&#x30FB;&#x30E9;&#x30DC;"/>
         </StackPanel>
       </Border>
+        <!-- VIBUNNY lying on it (her picture from tools\make_vibunny.py, when it's there), placed from the bar's own corner
+             so she stays on it whatever the window does -->
+        <Canvas IsHitTestVisible="False">
+          <Image x:Name="Lounge" Stretch="Fill" IsHitTestVisible="False" Visibility="Collapsed"/>
+          <Canvas x:Name="LoungeFx" IsHitTestVisible="False"/>
+        </Canvas>
+      </Grid>
       <!-- SiNCE '22, the neon tag from the club site, tilted on the logo's corner -->
       <Border x:Name="Since" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="772,4,0,0" BorderBrush="#FF4FB0" BorderThickness="2" CornerRadius="3" Padding="6,1" Background="#B30A0614" IsHitTestVisible="False">
         <Border.RenderTransform><RotateTransform Angle="-9"/></Border.RenderTransform>
@@ -1215,9 +1223,6 @@ $xaml = @'
       <Border x:Name="TickerBar" Grid.Row="0" VerticalAlignment="Bottom" Height="22" Background="#D9080510" BorderBrush="#00D1C1" BorderThickness="0,1,0,1" IsHitTestVisible="False">
         <Canvas x:Name="Ticker" ClipToBounds="True"/>
       </Border>
-      <!-- VIBUNNY lounging on top of that box (her picture from tools\make_vibunny.py, when it's there) -->
-      <Image x:Name="Lounge" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top" Stretch="Fill" IsHitTestVisible="False" Visibility="Collapsed"/>
-      <Canvas x:Name="LoungeFx" Grid.Row="0" IsHitTestVisible="False"/>
       <!-- the menu: sections down the left, the list on the right -->
       <Border Grid.Row="1" Margin="18,10,18,0" Background="#F20C0818" BorderBrush="#3A2C63" BorderThickness="1.5" CornerRadius="4">
         <Grid>
@@ -1381,8 +1386,7 @@ function Read-Frames([string]$Pose) {
 function Place-Lounge {
     # her middle a quarter of the way along the bar, lying on its top edge (the scene moves her between poses)
     if ($ui.Lounge.Visibility -ne 'Visible' -or -not $ui.SubBox.ActualWidth -or -not $script:fx) { return }
-    $p = $ui.SubBox.TranslatePoint((New-Object Windows.Point 0, 0), $ui.SubBox.Parent)
-    $script:fx.SetLoungeAnchor($p.X, $p.Y, $ui.SubBox.ActualWidth)
+    $script:fx.SetLoungeAnchor(0, 0, $ui.SubBox.ActualWidth)   # she shares the bar's corner
 }
 function Add-Vibunny($Fx) {
     $poses = New-Object 'System.Collections.Generic.List[Windows.Media.Imaging.BitmapSource[]]'
@@ -1394,7 +1398,7 @@ function Add-Vibunny($Fx) {
     if (-not $poses.Count) { return }
     [Windows.Media.RenderOptions]::SetBitmapScalingMode($ui.Lounge, 'HighQuality')
     $ui.Lounge.Visibility = 'Visible'; $ui.LoungeFx.Children.Clear()
-    $Fx.SetLounge($ui.Lounge, $ui.LoungeFx, $poses.ToArray(), $sinks.ToArray(), [double[]]@(0.2, 0.8, 0.5)[0..($poses.Count - 1)], 12)
+    $Fx.SetLounge($ui.Lounge, $ui.LoungeFx, $poses.ToArray(), $sinks.ToArray(), [double[]]@(0.25, 0.8, 0.5)[0..($poses.Count - 1)], 12)
     Place-Lounge
 }
 $ui.SubBox.Add_SizeChanged({ Place-Lounge })
@@ -1445,6 +1449,13 @@ New-Scene $script:SceneName
 $selBlink = New-Object Windows.Threading.DispatcherTimer
 $selBlink.Interval = [TimeSpan]::FromMilliseconds(600)
 $selBlink.Add_Tick({ $ui.Select.Opacity = if ($ui.Select.Opacity -gt 0.5) { 0.15 } else { 1 } })
+# the bar's words from the start (the mod data takes a while), so it's already full width when she lies on it:
+# the same version and build the data brings later
+$vbVer = Join-Path $Root 'VERSION'
+$vbVer = if (Test-Path -LiteralPath $vbVer) { ([IO.File]::ReadAllText($vbVer)).Trim() } else { '' }
+$vbBuild = ''
+if (Test-Path -LiteralPath (Join-Path $Root '.git')) { try { $vbBuild = "$(& git -C $Root rev-list --count HEAD 2>$null)".Trim() } catch { } }
+if ($vbVer) { $ui.Sub.Text = 'MOD LOADER (VML) v' + $vbVer + $(if ($vbBuild -match '^\d+$') { ' (BUiLD ' + $vbBuild + ')' } else { '' }) }
 function On-LookData {
     $ui.Sub.Text = ((Get-LoaderName) -replace '^ViBECHECK ', '').ToUpper().Replace('(VML) V', '(VML) v').Replace('(BUILD', '(BUiLD')
     $ui.Select.Visibility = 'Visible'   # which scene, and how to switch it (small, bottom right)
