@@ -36,7 +36,7 @@ ANNA = 'Controls/HUDAnnaControl.xaml'
 MARK = 'v4.9d'
 CHIP_BG = '#E6050508'       # the GPS / COMMS chip box
 CHIP_EDGE = '#59FFFFFF'     # their grey edge
-ICONS = 0.75                # pause / world map icons, on top of v4.9's x0.5
+ICONS = 0.75                # pause / world map icons, on top of the x0.5 they already have
 ROUTE = 7 * 0.75            # minimap route width in metres
 
 

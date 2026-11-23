@@ -31,15 +31,15 @@ ENTRY = 'MapProfiles/MapIncludes/MapIncludeHudVehicles.xml'
 SCALES = [('0.18326', '0.24255'),      # you
           ('0.377778', '0.5'),         # drivatars
           ('0.256605', '0.339625'),    # dot under everyone else's arrow (colour none now)
-          ('0.311668', '0.4125'),      # everyone else (2x since v4.9y)
+          ('0.311668', '0.4125'),      # everyone else (2x)
           ('0.255664', '0.338379'),    # friend rim (colour none)
-          ('0.409062', '0.541406')]    # friends / convoy (2x since v4.9y)
+          ('0.409062', '0.541406')]    # friends / convoy (2x)
 # alpha edits: (regex with the alpha as group 2, Standard, Snake)
 ALPHAS = [(r'(<Resource Key="vccc_col_pink" r="201" g="166" b="255" a=")(\d+)(")', '255', '200'),
           (r'(<Resource Key="vccc_col_violet" r="166" g="107" b="255" a=")(\d+)(")', '255', '200'),
-          (r'(<Resource Key="vccc_col_grey" r="\d+" g="\d+" b="\d+" a=")(\d+)(")', '230', '190'),   # light grey, mint since v4.9w
+          (r'(<Resource Key="vccc_col_grey" r="\d+" g="\d+" b="\d+" a=")(\d+)(")', '230', '190'),   # everyone else: mint these days, despite the name
           (r'(<Resource Key="vccc_col_smoke" r="0" g="0" b="0" a=")(\d+)(")', '150', '125'),
-          (r'(<ColourPrimary r="255" g="176" b="0" a=")(\d+)(" /> <!-- you: amber -->)', '0', '0')]   # see-through since v4.9u (the HUD draws my arrow)
+          (r'(<ColourPrimary r="255" g="176" b="0" a=")(\d+)(" /> <!-- you: amber -->)', '0', '0')]   # see-through: the HUD draws my arrow
 PICKS = {'Standard': 0, 'Snake': 1}
 FAR = re.compile(r'(<Symbolizer name="vccc_you_far_\d+"[^>]*> <!-- v4\.9s: bigger copy for distance ~(\d+) -->\s*'
                  r'<TransformScale order="100"[^>]*/>\s*<TransformScale order="101" value=")[^"]+')
@@ -51,7 +51,7 @@ def state(t):
     al = []
     for pat, *_ in ALPHAS:
         m = re.findall(pat, t)
-        if not m or len({x[1] for x in m}) != 1:   # your arrow has a copy per zoom layer (v4.9s): all must agree
+        if not m or len({x[1] for x in m}) != 1:   # your arrow has a copy per zoom layer: all must agree
             raise SystemExit(f'{ENTRY}: arrow colour line found {len(m)} times or differing ({pat[:40]}...)')
         al.append(m[0][1])
     for pick, i in PICKS.items():
@@ -130,7 +130,7 @@ def main():
         t = t.replace(a, f'<TransformScale order="101" value="{s[j]}"')
     for pat, *vals in ALPHAS:
         t = re.sub(pat, lambda m_: m_.group(1) + vals[j] + m_.group(3), t)
-    # the bigger zoomed-out copies of your arrow (v4.9s) follow your arrow's size
+    # the bigger zoomed-out copies of your arrow follow your arrow's size
     t = FAR.sub(lambda m_: m_.group(1) + f'{float(SCALES[0][j]) * int(m_.group(2)) / 170:.5f}', t)
     tmp = tempfile.mkdtemp()
     p = os.path.join(tmp, 'MapIncludeHudVehicles.xml')

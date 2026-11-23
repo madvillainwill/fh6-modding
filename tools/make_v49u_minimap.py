@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VEH = 'MapProfiles/MapIncludes/MapIncludeHudVehicles.xml'
 HUD = 'Controls/HUDAnnaControl.xaml'
 MARK = 'v4.9u'
-CENTRE = 492                    # glow centre from v4.9h: top 457 + half of 70
+CENTRE = 492                    # glow centre: top 457 + half of 70
 GLOW = 44
 GLOW_OLD = '''                <Grid Grid.Column="0" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,457,0,0" Width="70" Height="70" IsHitTestVisible="False">
                     <local:FZMaterial Preset="{Roundtangle CornerRadius=35}" Width="70" Height="70" Color="#14FFB000"/>

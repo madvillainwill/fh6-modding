@@ -1,4 +1,4 @@
-"""Minimap: the boot is back on every HUD load (unpause included, the user's call), 30% faster.
+"""Minimap: the boot is back on every HUD load (unpause included, my call), 30% faster.
 
 Takes the on-load boot styles as they were just before set_quiet_boot.py turned them into end states (the
 iNiTiALiZiNG card, the loading chase round the map, the chip boot lines), scales their timing by 1/SPEED and puts

@@ -45,7 +45,7 @@ AMBER = (255, 176, 0)
 TINT = (170, 170, 176)        # smoky grey for white / untinted icons
 DARK = 2 / 3                  # coloured icon tints get this much darker
 ALPHA = {'base': 0.75, 'hud': 0.5}     # base = world + pause map (pause has no own value, so it reads base)
-SIZE_HUD = 0.75               # on top of the 45 % from v4.3
+SIZE_HUD = 0.75               # on top of the earlier 45 % icon fade
 SIZE_BIG = 0.5                # pause + world map
 FULL = {'base': (14.5, 28, 54), 'pause': (25, 45, 75), 'hud': (12, 22, 40)}   # stock 1x1 / 2x2 / 4x4 per profile type
 DECOR = ['star_offset_middle', 'star_offset_left', 'star_offset_right', 'stars_laurel_offset', 'stars_laurel_size',
