@@ -230,7 +230,7 @@
   "opt_roads_balanced": "Yollar yarı genişlikte.",
   "opt_roads_thin": "İnce, net yollar, Google tarzı.",
   "opt_marker_vanilla": "Oyunun kendi oku. Eğimle basıklaşır, malikânelerde küçülür.",
-  "opt_marker_chevron": "Yumuşak parıltılı kehribar bir ok.",
+  "opt_marker_chevron": "Diğerleriyle aynı boyda küçük kehribar bir ok; tandemde onları kapatmaz.",
   "opt_marker_car": "Tepeden görünen küçük kehribar bir spor araba.",
   "opt_marker_car_glow": "Kehribar alt neonu ve far ışıkları hep açık spor araba.",
   "opt_marker_car_day_night": "Alt neonlu spor araba; far ışıkları yalnızca farlar açıkken.",

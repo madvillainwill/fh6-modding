@@ -230,7 +230,7 @@
   "opt_roads_balanced": "Carreteras a la mitad de ancho.",
   "opt_roads_thin": "Carreteras finas y nítidas, estilo Google.",
   "opt_marker_vanilla": "La flecha del juego. Se aplana con la inclinación y encoge en las fincas.",
-  "opt_marker_chevron": "Un chevrón ámbar con un brillo suave.",
+  "opt_marker_chevron": "Un chevrón ámbar pequeño, del mismo tamaño que los demás, para no taparlos en un tándem.",
   "opt_marker_car": "Un pequeño deportivo ámbar visto desde arriba.",
   "opt_marker_car_glow": "El deportivo con luz de bajos ámbar y haces de faros, siempre encendidos.",
   "opt_marker_car_day_night": "El deportivo con luz de bajos; los haces solo con los faros encendidos.",

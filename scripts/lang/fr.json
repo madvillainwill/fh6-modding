@@ -230,7 +230,7 @@
   "opt_roads_balanced": "Routes à mi-largeur.",
   "opt_roads_thin": "Routes fines et nettes, style Google.",
   "opt_marker_vanilla": "La flèche du jeu. Elle s’écrase avec l’inclinaison et rétrécit dans les domaines.",
-  "opt_marker_chevron": "Un chevron ambre avec une lueur douce.",
+  "opt_marker_chevron": "Un petit chevron ambre, de la même taille que ceux des autres, pour ne pas les masquer en tandem.",
   "opt_marker_car": "Une petite sportive ambre vue de dessus.",
   "opt_marker_car_glow": "La sportive avec néon de bas de caisse ambre et faisceaux de phares, toujours allumés.",
   "opt_marker_car_day_night": "La sportive avec néon ; les faisceaux seulement phares allumés.",

@@ -230,7 +230,7 @@
   "opt_roads_balanced": "Straßen in halber Breite.",
   "opt_roads_thin": "Dünne, scharfe Straßen im Google-Stil.",
   "opt_marker_vanilla": "Der Pfeil des Spiels. Wird durch die Neigung gestaucht und schrumpft auf Anwesen.",
-  "opt_marker_chevron": "Ein bernsteinfarbener Pfeil mit weichem Leuchten.",
+  "opt_marker_chevron": "Ein kleiner bernsteinfarbener Pfeil, so groß wie die der anderen, damit er sie im Tandem nicht verdeckt.",
   "opt_marker_car": "Ein kleiner bernsteinfarbener Sportwagen von oben.",
   "opt_marker_car_glow": "Der Sportwagen mit Unterbodenleuchten und Scheinwerferkegeln, immer an.",
   "opt_marker_car_day_night": "Der Sportwagen mit Unterbodenleuchten; die Scheinwerferkegel nur bei eingeschaltetem Licht.",

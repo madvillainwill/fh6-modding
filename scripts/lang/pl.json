@@ -230,7 +230,7 @@
   "opt_roads_balanced": "Drogi na pół szerokości.",
   "opt_roads_thin": "Cienkie, ostre drogi w stylu Google.",
   "opt_marker_vanilla": "Strzałka z gry. Spłaszcza się przy pochyleniu i maleje w posiadłościach.",
-  "opt_marker_chevron": "Bursztynowy szewron z miękką poświatą.",
+  "opt_marker_chevron": "Mały bursztynowy szewron tej samej wielkości co u innych, żeby nie zasłaniał ich w tandemie.",
   "opt_marker_car": "Mały bursztynowy sportowiec widziany z góry.",
   "opt_marker_car_glow": "Sportowiec z bursztynowym podświetleniem podwozia i snopami reflektorów, zawsze włączonymi.",
   "opt_marker_car_day_night": "Sportowiec z podświetleniem podwozia; snopy reflektorów tylko przy włączonych światłach.",

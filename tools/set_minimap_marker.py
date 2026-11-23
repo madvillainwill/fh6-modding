@@ -1,7 +1,7 @@
 """Your minimap marker, per PC (the installer's "Marker" pick), baked into a minimap UI.zip:
 
   Vanilla        the game's own arrow (a map icon: it squashes with the tilt and shrinks when the game zooms out)
-  Chevron        amber chevron drawn by the HUD, in a soft round glow
+  Chevron        small amber chevron, no glow: about the size of everyone else's arrows, so it doesn't cover them in a tandem
   Car            amber top-down sports car, no glow
   Car glow       sports car with an amber underglow and headlight beams, always on
   Car day/night  sports car with the underglow; beams only while your headlights are on (night, bad weather)
@@ -39,6 +39,11 @@ CHEVRON = ('                    <Grid Width="36" Height="26" HorizontalAlignment
            '                        <Path Data="M1.4,24.6 L18,1.6 L18,16.4 Z" Fill="#FFFFC233"/>\n'
            '                        <Path Data="M18,1.6 L34.6,24.6 L18,16.4 Z" Fill="#FFDB9600"/>\n'
            '                    </Grid>\n')
+SMALL = 0.56                       # 36 x 26 -> ~20 x 15 map units, a friend chevron's size on screen
+SMALL_CHEVRON = ('                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">\n'
+                 f'                        <Grid.LayoutTransform><ScaleTransform ScaleX="{SMALL}" ScaleY="{SMALL}"/></Grid.LayoutTransform>\n'
+                 + ''.join('    ' + ln + '\n' for ln in CHEVRON.splitlines())
+                 + '                    </Grid>\n')
 VEH_HIDDEN = '<ColourPrimary r="255" g="255" b="255" a="0" /> <!-- v4.9zb: see-through, the HUD draws my arrow -->'
 VEH_SHOWN = '<ColourPrimary r="255" g="255" b="255" a="255" /> <!-- vibeLiNK marker: Vanilla, the game draws my arrow -->'
 LIGHTS = ('<Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>'
@@ -77,7 +82,7 @@ def car_grid(beams):
 
 def block(pick):
     vis = ' Visibility="Collapsed"' if pick == 'Vanilla' else ''
-    body = {'Vanilla': ROUND_GLOW + CHEVRON, 'Chevron': ROUND_GLOW + CHEVRON, 'Car': car_grid(None),
+    body = {'Vanilla': ROUND_GLOW + CHEVRON, 'Chevron': SMALL_CHEVRON, 'Car': car_grid(None),
             'Car glow': UNDERGLOW + car_grid('always'), 'Car day/night': UNDERGLOW + car_grid('lights')}[pick]
     return HEAD + GRID.format(vis=vis, tag=TAG, pick=pick) + body + '                </Grid>\n\n'
 

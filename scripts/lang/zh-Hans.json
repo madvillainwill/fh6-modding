@@ -230,7 +230,7 @@
   "opt_roads_balanced": "道路宽度一半。",
   "opt_roads_thin": "细而清晰的道路，Google 风格。",
   "opt_marker_vanilla": "游戏自带箭头。会随倾斜被压扁，在庄园里会变小。",
-  "opt_marker_chevron": "带柔光的琥珀色箭头。",
+  "opt_marker_chevron": "和其他人一样大的琥珀色小箭头，串行时不会挡住别人。",
   "opt_marker_car": "俯视的琥珀色小跑车。",
   "opt_marker_car_glow": "带琥珀色底盘灯和车灯光束的跑车，常亮。",
   "opt_marker_car_day_night": "带底盘灯的跑车；只在开车灯时显示光束。",

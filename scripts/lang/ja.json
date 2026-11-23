@@ -230,7 +230,7 @@
   "opt_roads_balanced": "道幅 1/2。",
   "opt_roads_thin": "細くくっきりした道、Google 風。",
   "opt_marker_vanilla": "ゲーム標準の矢印。傾きでつぶれ、エステートでは小さくなります。",
-  "opt_marker_chevron": "柔らかく光るアンバーのシェブロン。",
+  "opt_marker_chevron": "他の人と同じ大きさの小さなアンバーのシェブロン。タンデム中に相手を隠しません。",
   "opt_marker_car": "真上から見た小さなアンバーのスポーツカー。",
   "opt_marker_car_glow": "アンダーグローとヘッドライトの光付きスポーツカー（常時点灯）。",
   "opt_marker_car_day_night": "アンダーグロー付きスポーツカー。ヘッドライトの光は点灯中だけ。",
