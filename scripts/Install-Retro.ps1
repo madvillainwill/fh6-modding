@@ -1409,8 +1409,8 @@ function New-Scene([string]$Name) {
     Add-Vibunny $script:fx
     New-Ticker $script:fx
     # traffic in other paints (tools\make_retro_cars.py, local only like the hero cars)
-    $away = @(0..3 | ForEach-Object { Read-Pic "supra_rear_t$_.png" } | Where-Object { $_ })
-    $coming = @(0..3 | ForEach-Object { Read-Pic "rx7_front_t$_.png" } | Where-Object { $_ })
+    $away = @(0, 3 | ForEach-Object { Read-Pic "supra_rear_t$_.png" } | Where-Object { $_ })     # two each way (midnight blue, purple / black, silver)
+    $coming = @(0, 3 | ForEach-Object { Read-Pic "rx7_front_t$_.png" } | Where-Object { $_ })
     $script:fx.SetTraffic([Windows.Media.Imaging.BitmapSource[]]$away, [Windows.Media.Imaging.BitmapSource[]]$coming)
     if ($S.Player) { On-MusicStarted }
     $label = @{ city = 'City'; close = 'Close up'; desert = 'Desert run'; alt = 'Black and white' }[$Name]
