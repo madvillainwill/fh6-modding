@@ -1,7 +1,8 @@
 """The Retro look's two cars, from the line drawings I dropped in: a Supra seen from behind (going into the city) and an
 RX-7 head-on (coming out). Each gets a see-through background, its factory colour painted in under the line work
 (Supra Renaissance Red, RX-7 Competition Yellow), and the bits a drawing doesn't have: the Supra loses its badge
-and the Japanese text, the RX-7 gets dark glass and its pop-up headlights flipped up and lit.
+and the Japanese text and gets a chrome exhaust tip, the RX-7 gets dark glass, a chrome intercooler and its pop-up
+headlights flipped up and lit.
 The drawings are someone else's art, so the PNGs stay local (scripts/retro_cars/ is gitignored); without them the
 Retro window falls back to its own drawn cars.
 
@@ -63,6 +64,13 @@ def save(rgb, alpha, path, width):
     print('wrote', path, '%dx%d' % (width, height))
 
 
+def chrome(y, top, bottom):
+    """A chrome ramp for the rows y (bright sky on top, a dark band, a cool glint low down), as colours."""
+    f = np.clip((y - top) / float(bottom - top), 0, 1)[:, None]
+    hi, mid, lo = np.array([244, 246, 252.0]), np.array([150, 158, 174.0]), np.array([206, 216, 232.0])
+    return np.where(f < 0.55, hi + (mid - hi) * (f / 0.55), mid + (lo - mid) * ((f - 0.55) / 0.45))
+
+
 def supra(path, colour=SUPRA_RED, name='supra_rear.png'):
     img = load(path)
     if img.shape[:2] != (1000, 750):
@@ -77,9 +85,11 @@ def supra(path, colour=SUPRA_RED, name='supra_rear.png'):
     cmap = np.zeros_like(img)
     cmap[...] = colour
     cmap[440 - oy:506 - oy, 262:494] = (232, 232, 236)   # the number plate
-    cmap[535 - oy:626 - oy, 100:192] = (200, 204, 212)   # the exhaust tip
-    # the tyres stay rubber, not body colour: both bottom corners
     yy, xx = np.mgrid[0:h, 0:w]
+    # chrome on the exhaust tip only (the round tip and its slash-cut lip), the bumper around it stays body colour
+    tip = (((xx - 142) / 27.0) ** 2 + ((yy - (595 - oy)) / 27.0) ** 2 <= 1) | (((xx - 179) / 21.0) ** 2 + ((yy - (600 - oy)) / 22.0) ** 2 <= 1)
+    cmap[tip] = chrome(yy[tip], 568 - oy, 622 - oy)
+    # the tyres stay rubber, not body colour: both bottom corners
     tyres = ((xx < 70) & (yy > 390)) | ((xx < 28) & (yy > 290)) | ((xx > w - 70) & (yy > 390)) | ((xx > w - 28) & (yy > 290))
     cmap[tyres] = (34, 34, 38)
     cmap[yy > 462] = (34, 34, 38)   # and everything under the bumper (inner tyres, the gap to the road)
@@ -107,6 +117,9 @@ def rx7(path, colour=RX7_YELLOW, name='rx7_front.png'):
     yy, xx = np.mgrid[0:h, 0:w]
     cmap[(xx >= 135) & (xx <= 200) & (yy >= 72) & (yy <= 100) & ~glass] = (40, 42, 54)   # the steering wheel is inside the car, not paint
     cmap[(xx >= 221) & (xx <= 279) & (yy >= 38) & (yy <= 62) & ~glass] = (40, 42, 54)    # so is the rear-view mirror
+    # the front-mount intercooler in the bumper opening: chrome core and end tanks (the fins' black lines stay black)
+    fmic = (xx >= 186 - ox) & (xx <= 379 - ox) & (yy >= 332 - oy) & (yy <= 381 - oy)
+    cmap[fmic] = chrome(yy[fmic], 332 - oy, 381 - oy)
     out = paint(img, cmap)
     out[glass] = np.maximum(out[glass], 18)
     # someone behind the wheel (right-hand drive: the seat on our left), only just showing through the tint

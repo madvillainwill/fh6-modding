@@ -220,7 +220,7 @@ public class CityCruise {
         if (supra != null) { treadA.Add(AddTread(carA, supra, 0.0, 0.77, 0.09, 0.995)); treadA.Add(AddTread(carA, supra, 0.91, 0.77, 1.0, 0.995)); }
         if (rx7 != null) { treadB.Add(AddTread(carB, rx7, 0.03, 0.66, 0.085, 0.95)); treadB.Add(AddTread(carB, rx7, 0.915, 0.66, 0.97, 0.95)); }
         if ((supra != null || desert) && rx7 != null) bFix = (aW / bW) * 0.97;   // same real-world size as the Supra (an FD is a hair narrower)
-        if (rx7 != null) Banner(carB, bW, bH);         // the club's site on the front bumper
+        if (rx7 != null) Banner(carB, bW, bH);         // the club's site as a windshield banner
         aScale = new ScaleTransform(1, 1); carA.RenderTransform = aScale; scene.Children.Add(carA);
         bScale = new ScaleTransform(1, 1); carB.RenderTransform = bScale; scene.Children.Add(carB);
         // the backfire: an orange burst with a yellow middle and a blue-white core, 100 px across at scale 1
@@ -283,17 +283,24 @@ public class CityCruise {
         var clip = new PathGeometry(); clip.Figures.Add(glass); stk.Clip = clip;
         car.Children.Add(stk);
     }
-    // the club's site on the front bumper's lip: white letters with a black outline
+    // the club's site as a windshield banner: a black strip across the top of the glass with white letters,
+    // a thin pink edge under it, clipped to the windscreen so it never spills onto the paint
     void Banner(Canvas car, double w, double h) {
-        double x0 = w * 0.2, x1 = w * 0.8, y0 = h * 0.846, y1 = h * 0.892;
-        var tf = new Typeface(new FontFamily("Arial"), FontStyles.Normal, FontWeights.Black, FontStretches.Normal);
-        var ft = new FormattedText("www.vibecheckcarclub.net", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 40, Brushes.White, 1.0);
+        double y0 = h * 0.126, y1 = h * 0.204, x0 = w * 0.29, x1 = w * 0.71;
+        var band = new Canvas();
+        var strip = new Rectangle(); strip.Width = w; strip.Height = y1 - y0; strip.Fill = B("#F2060609"); Canvas.SetTop(strip, y0); band.Children.Add(strip);
+        var edge = new Rectangle(); edge.Width = w; edge.Height = Math.Max(1, h * 0.008); edge.Fill = B("#FF2BD6"); Canvas.SetTop(edge, y1 - edge.Height); band.Children.Add(edge);
+        var tf = new Typeface(new FontFamily("Impact"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        var ft = new FormattedText("ViBECHECKCARCLUB.NET", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 40, Brushes.White, 1.0);
         var g = ft.BuildGeometry(new Point(0, 0)); var bb = g.Bounds;
-        double k = Math.Min((x1 - x0) / bb.Width, (y1 - y0) / bb.Height);
+        double k = Math.Min((x1 - x0) * 0.94 / bb.Width, (y1 - y0) * 0.72 / bb.Height);
         var tg = new TransformGroup(); tg.Children.Add(new TranslateTransform(-bb.Left, -bb.Top)); tg.Children.Add(new ScaleTransform(k, k));
-        tg.Children.Add(new TranslateTransform((x0 + x1) / 2 - bb.Width * k / 2, (y0 + y1) / 2 - bb.Height * k / 2));
-        var path = new Path(); path.Data = g; path.Fill = B("#FFFFFF"); path.Stroke = B("#08080E"); path.StrokeThickness = 0.8 / k;
-        path.StrokeLineJoin = PenLineJoin.Round; path.RenderTransform = tg; car.Children.Add(path);
+        tg.Children.Add(new TranslateTransform(w * 0.5 - bb.Width * k / 2, (y0 + y1 - edge.Height) / 2 - bb.Height * k / 2));
+        var path = new Path(); path.Data = g; path.Fill = B("#FFFFFF"); path.RenderTransform = tg; band.Children.Add(path);
+        var glass = new PathFigure(); glass.StartPoint = new Point(w * 0.30, h * 0.118); glass.IsClosed = true;
+        glass.Segments.Add(new PolyLineSegment(new[] { new Point(w * 0.70, h * 0.118), new Point(w * 0.73, h * 0.26), new Point(w * 0.268, h * 0.26) }, true));
+        var clip = new PathGeometry(); clip.Figures.Add(glass); band.Clip = clip;
+        car.Children.Add(band);
     }
     // tread lines over a tyre that scroll as the car rolls; the picture's own alpha masks them to the rubber
     Tread AddTread(Canvas car, BitmapSource pic, double fx0, double fy0, double fx1, double fy1) {
