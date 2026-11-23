@@ -180,28 +180,36 @@ BUNNY_COL = {'K': '#2A1650', 'P': '#FF6CCB', 'D': '#E0479F', 'W': '#FFFFFF', 'E'
 
 
 def bunny():
+    """The VIP lounge: a pair of bunny ears on a band over a velvet booth, a pink neon glow behind."""
     img = tile()
-    sky = ['#4FB8FF', '#62C0FF', '#78C9FF', '#8ED3FF', '#A4DCFF', '#BCE5FF', '#D6EDFF', '#F0E6F6']
     for y in range(N):
         for x in range(N):
             if img[y][x] is CLEAR:
                 continue
-            img[y][x] = hexc(sky[min(7, y * 8 // 26)]) if y < 26 else (hexc('#2F9E57') if y == 26 else hexc('#5AD06E') if y < 28 else hexc('#B57A4B' if (x // 2 + y // 2) % 2 else '#A66C41'))
-    for (cx, cy, r) in ((7, 6, 2.6), (10, 5, 3.2), (13, 6, 2.4)):        # a cloud
-        for y in range(N):
+            img[y][x] = mix(hexc('#0E0418'), hexc('#2A0B3A'), y / N)
+            d = ((x + 0.5 - 16) ** 2 / 1.6 + (y + 0.5 - 14) ** 2) ** 0.5
+            if d < 13:
+                img[y][x] = mix(img[y][x], hexc('#FF2BD6'), 0.35 * (1 - d / 13))         # neon glow
+    for y in range(22, 30):                                                             # the booth's velvet front with gold piping
+        for x in range(3, 29):
+            img[y][x] = hexc('#6A1030') if y > 22 else hexc('#C9A24A')
+    for x in (6, 10, 14, 18, 22, 26):
+        img[25][x] = hexc('#FFE08A')                                                    # gold letters, tiny
+    import math
+    for (x0, lean) in ((12.0, -1), (20.0, 1)):                                          # the ears: tall, rounded, leaning out
+        for y in range(3, 19):
+            f = (y - 2.5) / 16.0
+            half = 2.9 * math.sin(math.pi * min(1.0, f * 1.15)) if f < 0.87 else 1.6
+            xc = x0 + lean * (18 - y) * 0.22
             for x in range(N):
-                if (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r and img[y][x] is not CLEAR:
-                    img[y][x] = hexc('#FFFFFF')
-    for y in range(2, 11):                                              # the block, top right
-        for x in range(20, 29):
-            edge = y in (2, 10) or x in (20, 28)
-            img[y][x] = hexc('#2A1650') if edge else (hexc('#C29BFF') if y < 5 else hexc('#8A55F0'))
-    for (x, y) in ((22, 4), (23, 4), (22, 5)):
-        img[y][x] = hexc('#E6D6FF')
-    for j, row in enumerate(BUNNY):                                       # the bunny, one pixel per pixel, mid-hop
-        for i, ch in enumerate(row):
-            if ch in BUNNY_COL:
-                img[7 + j][5 + i] = hexc(BUNNY_COL[ch])
+                dx = abs(x + 0.5 - xc)
+                if dx <= half:
+                    img[y][x] = hexc('#0B0710')
+                    if dx <= half - 1.3 and 4 <= y <= 15:
+                        img[y][x] = hexc('#FF9AD5')
+    for x in range(8, 25):                                                              # the band, curving over a head we don't see
+        y = int(round(18 + ((x + 0.5 - 16) / 8.5) ** 2 * 2.5))
+        img[y][x] = hexc('#0B0710'); img[y + 1][x] = hexc('#0B0710')
     return outline([[CLEAR if p is None else p for p in row] for row in img])
 
 

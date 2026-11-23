@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
-  The vibecheck mod installer as a sunny cartoon platformer (the Bunny look): our pink bunny hops under nine
-  floating blocks, each bump knocks a letter up into the ViBECHECK logo, then the loader's name and version slide in
-  on a banner. Square window, easy to read: section tabs, a checkbox per mod, a dropdown for its version, settings
-  as dropdowns.
+  The vibecheck mod installer as the VIP room of an 80s club after midnight (the Bunny look): a round velvet
+  corner booth with ViBECHECK in gold letters round its front, the host and three bunny hostesses as 16-bit sprites,
+  a mirror ball, candles, and the loader's name and version in neon under the VIP sign. Square window, easy to read:
+  sections down the left, a checkbox per mod, a dropdown for its version, settings as dropdowns.
   Same jobs and back end as every loader: Mod-Menu.ps1's non-interactive modes, so every install still goes through
   Deploy-Mod.ps1 / Restore-Vanilla.ps1 with backups, records and checks.
   Engine: scripts\VML.Core.ps1, menu: scripts\VML.Panel.ps1, tune: scripts\music_bunny.mp3 if you have one, else
-  tools\make_retro_tune.py --style retro.
+  tools\make_retro_tune.py --style tape.
   Keys: Up/Down pick, Space/Enter switch, Left/Right version, Q/E section, A apply, F fix, X remove all,
   P profile, R refresh, T text menu, N normal window, M music, V previews, L log, Esc quit.
   Pure ASCII on purpose (Windows PowerShell 5.1 reads BOM-less scripts as ANSI).
@@ -36,12 +36,12 @@ $Pass = ''
 if ($ConfigPath) { $Pass += " -ConfigPath `"$ConfigPath`"" }
 if ($ModsPath) { $Pass += " -ModsPath `"$ModsPath`"" }
 
-# The Bunny look's scene: a sunny cartoon platformer, 24 s, repeating exactly. Our pink bunny (the VML icon's)
-# runs in and hops under nine floating blocks; each bump knocks a letter out, and it spins up into the ViBECHECK
-# logo with a sparkle. With the word complete the logo bounces, confetti pops and the loader's name and version
-# slide in on a banner; the bunny hops back and hangs out. Then the letters drop back into their blocks, the banner
-# slides away and the bunny runs off, back where it came in. Everything is a function of the time in the loop.
-if (-not ('BunnyHop' -as [type])) {
+# The Bunny look's scene: the VIP room of an 80s club after midnight, 24 s, repeating exactly. A big round corner
+# booth in tufted velvet with ViBECHECK in gold letters wrapped around its front; the host in his captain's hat and
+# smoking jacket in the middle, three bunny hostesses (ears, collars, cuffs) on either side, champagne on the table,
+# candles flickering. A mirror ball throws spots round the walls, the VIP neon buzzes, and the loader's name and
+# version glow under it. The people are 16-bit sprites: drawn small, then blown up with hard pixel edges.
+if (-not ('LoungeVIP' -as [type])) {
     $refs = @([Windows.Window].Assembly.Location, [Windows.Media.Brush].Assembly.Location, [Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location)
     Add-Type -ReferencedAssemblies $refs -IgnoreWarnings -TypeDefinition @'
 using System;
@@ -51,214 +51,203 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
-public class BunnyHop {
+public class LoungeVIP {
     public const double Loop = 24;
-    const double GY = 252, BY = 98, BS = 44, LY = 56, LS = 62, BLS = 0.46, JH = 52, PX = 3;
-    const string Txt = "ViBECHECK";
+    const double PXS = 2.5;                 // how much the sprites are blown up
     Canvas scene; double W, H;
-    TranslateTransform farMove = new TranslateTransform(), nearMove = new TranslateTransform(), cloudMove = new TranslateTransform();
-    double[] xb = new double[9], slotX = new double[9], slotY = new double[9], hitT = new double[9];
-    TranslateTransform[] blockMove = new TranslateTransform[9]; Rectangle[] blockFace = new Rectangle[9];
-    Canvas[] letters = new Canvas[9]; ScaleTransform[] lScale = new ScaleTransform[9]; RotateTransform[] lRot = new RotateTransform[9]; TranslateTransform[] lMove = new TranslateTransform[9];
-    Polygon[] sparks = new Polygon[9]; ScaleTransform[] sparkScale = new ScaleTransform[9];
-    Rectangle[] confetti = new Rectangle[18]; RotateTransform[] confRot = new RotateTransform[18];
-    Canvas bunny; Canvas[] frames = new Canvas[5]; ScaleTransform bunnyFlip; Ellipse bunnyShadow;
-    Canvas banner; Rectangle bannerBox; TextBlock bannerText; double bannerW = 360, bannerH = 32;
-    Brush fullFace, emptyFace;
+    Image[] people = new Image[4]; BitmapSource[][] frames = new BitmapSource[4][];
+    Ellipse[] spots = new Ellipse[10]; double[] spotR = new double[10], spotA = new double[10], spotY = new double[10];
+    RotateTransform ballFacets = new RotateTransform(0);
+    Rectangle[] candles = new Rectangle[3]; Ellipse[] candleGlow = new Ellipse[3];
+    Ellipse[] smoke = new Ellipse[3];
+    TextBlock vip, ver; Canvas vipSign;
     Stopwatch sw = Stopwatch.StartNew(); double last = -1;
 
     static Color C(string hex) { return (Color)ColorConverter.ConvertFromString(hex); }
     static SolidColorBrush B(string hex) { var b = new SolidColorBrush(C(hex)); b.Freeze(); return b; }
     static double Wrap(double v, double p) { v %= p; if (v < 0) v += p; return v; }
     static double Clamp(double v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
-    static double Ease(double f) { f = Clamp(f); return f * f * (3 - 2 * f); }
     static double Pop(double c, double t0, double len) { double d = c - t0; return (d < 0 || d > len) ? 0 : Math.Sin(Math.PI * d / len); }
-    static double OutBack(double f) { f = Clamp(f); double c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.Pow(f - 1, 3) + c1 * Math.Pow(f - 1, 2); }
-    Rectangle Rect(Canvas into, double x, double y, double w, double h, Brush b) { var r = new Rectangle(); r.Width = w; r.Height = h; r.Fill = b; Canvas.SetLeft(r, x); Canvas.SetTop(r, y); into.Children.Add(r); return r; }
-    Ellipse Oval(Canvas into, double cx, double cy, double rx, double ry, Brush b) { var e = new Ellipse(); e.Width = rx * 2; e.Height = ry * 2; e.Fill = b; Canvas.SetLeft(e, cx - rx); Canvas.SetTop(e, cy - ry); into.Children.Add(e); return e; }
-    static Polygon Star(double r, double ri, int n, Brush fill) {
-        var p = new Polygon(); p.Fill = fill; var pc = new PointCollection();
-        for (int i = 0; i < n * 2; i++) { double rr = (i % 2 == 0) ? r : ri, a = Math.PI * i / n - Math.PI / 2; pc.Add(new Point(rr * Math.Cos(a), rr * Math.Sin(a))); }
-        p.Points = pc; return p;
+    static int Hash(int a, int b) { unchecked { int h = a * 73856093 ^ b * 19349663; h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15; return h & 0x7fffffff; } }
+    static Rectangle R(Canvas into, double x, double y, double w, double h, Brush b) { var r = new Rectangle(); r.Width = w; r.Height = h; r.Fill = b; Canvas.SetLeft(r, x); Canvas.SetTop(r, y); into.Children.Add(r); return r; }
+    static Ellipse E(Canvas into, double cx, double cy, double rx, double ry, Brush b) { var e = new Ellipse(); e.Width = rx * 2; e.Height = ry * 2; e.Fill = b; Canvas.SetLeft(e, cx - rx); Canvas.SetTop(e, cy - ry); into.Children.Add(e); return e; }
+    static Polygon P(Canvas into, Brush b, params double[] xy) { var p = new Polygon(); p.Fill = b; var pc = new PointCollection(); for (int i = 0; i + 1 < xy.Length; i += 2) pc.Add(new Point(xy[i], xy[i + 1])); p.Points = pc; into.Children.Add(p); return p; }
+    static LinearGradientBrush G(string a, string b, double ang) { var g = new LinearGradientBrush(C(a), C(b), ang); g.Freeze(); return g; }
+    static RadialGradientBrush Glow(Color c, byte a) { var g = new RadialGradientBrush(); g.GradientStops.Add(new GradientStop(Color.FromArgb(a, c.R, c.G, c.B), 0)); g.GradientStops.Add(new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 1)); g.Freeze(); return g; }
+
+    // draw small, render small, show big with nearest-neighbour: a real low-res sprite
+    static BitmapSource Pixelate(Canvas art, int w, int h) {
+        art.Width = w; art.Height = h;
+        art.Measure(new Size(w, h)); art.Arrange(new Rect(0, 0, w, h)); art.UpdateLayout();
+        var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32); rtb.Render(art); rtb.Freeze(); return rtb;
+    }
+    // a bunny hostess from the waist up, 40 x 58: hair, ears on a band, collar and bow tie, satin corset, cuffs, a glass
+    static BitmapSource Hostess(string hair, string skin, int frame) {
+        var c = new Canvas(); var sk = B(skin); var hr = B(hair); var blk = B("#0B0710"); var pink = B("#FF9AD5"); var wht = B("#F4F1FF");
+        bool blink = frame == 1, twitch = frame == 2, sip = frame == 3, wave = frame == 4;
+        E(c, 20, 20, 10, 12, hr);                                                       // hair behind
+        var ear1 = new Canvas(); R(ear1, -3, -18, 6, 18, blk); R(ear1, -1.5, -15, 3, 12, pink); ear1.RenderTransform = new RotateTransform(twitch ? -26 : -12); Canvas.SetLeft(ear1, 15); Canvas.SetTop(ear1, 9); c.Children.Add(ear1);
+        var ear2 = new Canvas(); R(ear2, -3, -18, 6, 18, blk); R(ear2, -1.5, -15, 3, 12, pink); ear2.RenderTransform = new RotateTransform(10); Canvas.SetLeft(ear2, 25); Canvas.SetTop(ear2, 9); c.Children.Add(ear2);
+        R(c, 12, 8, 16, 2, blk);                                                        // the band
+        E(c, 20, 19, 7, 8.5, sk);                                                       // face
+        P(c, hr, 12.5, 16, 14, 10, 20, 8, 26, 10, 27.5, 16, 24, 13, 18, 13);            // fringe
+        if (blink) { R(c, 15.5, 19, 3, 1, blk); R(c, 21.5, 19, 3, 1, blk); } else { R(c, 16, 18, 2, 2.4, blk); R(c, 22, 18, 2, 2.4, blk); R(c, 16.5, 18.2, 0.8, 0.8, wht); R(c, 22.5, 18.2, 0.8, 0.8, wht); }
+        R(c, 18.5, 23.5, 3, 1.2, B("#E0477F"));                                         // lips
+        E(c, 15.5, 21.5, 1.4, 0.8, B("#55FF6F9A")); E(c, 24.5, 21.5, 1.4, 0.8, B("#55FF6F9A"));
+        R(c, 18, 27, 4, 3, sk);                                                         // neck
+        R(c, 16.5, 28.5, 7, 2, wht); P(c, blk, 18, 29.5, 20, 30.5, 22, 29.5, 22, 31.5, 20, 30.5, 18, 31.5);   // collar, bow tie
+        E(c, 11, 34, 5, 4, sk); E(c, 29, 34, 5, 4, sk);                                 // shoulders
+        P(c, sk, 13, 33, 27, 33, 26, 38, 14, 38);                                       // chest
+        P(c, blk, 12.5, 39, 15, 36.5, 20, 38, 25, 36.5, 27.5, 39, 26, 58, 14, 58);      // the corset
+        R(c, 17, 40, 1, 16, B("#33FFFFFF"));                                            // satin sheen
+        // arms: one down, the other with a glass (raised to sip, or up in a wave)
+        P(c, sk, 6, 34, 10, 34, 11, 50, 7, 50); R(c, 6, 47, 5, 3, wht);
+        if (wave) { P(c, sk, 30, 34, 34, 33, 36, 18, 32, 18); R(c, 31.5, 21, 5, 3, wht); E(c, 34, 16, 2.5, 2.8, sk); }
+        else if (sip) { P(c, sk, 30, 34, 34, 34, 28, 26, 25, 28); R(c, 25, 26, 4, 3, wht); P(c, B("#AAE8F2FF"), 22, 18, 26, 18, 25, 23, 23, 23); R(c, 23.6, 23, 0.8, 3, B("#AAE8F2FF")); }
+        else { P(c, sk, 30, 34, 34, 34, 36, 48, 32, 48); R(c, 31, 45, 5, 3, wht); P(c, B("#AAE8F2FF"), 32, 36, 38, 36, 36.5, 42, 33.5, 42); R(c, 34.6, 42, 0.8, 4, B("#AAE8F2FF")); R(c, 33, 46, 4, 0.8, B("#AAE8F2FF")); E(c, 35, 38, 2, 1, B("#88FFD86B")); }
+        return Pixelate(c, 40, 58);
+    }
+    // the host, 44 x 62: captain's hat, grey hair, smoking jacket with black lapels, pipe
+    static BitmapSource Host(int frame) {
+        var c = new Canvas(); var sk = B("#E8B48C"); var blk = B("#0B0710"); var wht = B("#F4F1FF");
+        bool blink = frame == 1, puff = frame == 2;
+        E(c, 22, 21, 9, 10, B("#B9B6C4"));                                              // grey hair at the sides
+        E(c, 22, 21, 7.5, 9, sk);                                                       // face
+        R(c, 13, 8, 18, 6, wht); P(c, wht, 13, 8, 15, 4, 29, 4, 31, 8);                // hat crown
+        R(c, 11, 13, 22, 2.5, blk); R(c, 20, 6, 4, 3, B("#FFD23F"));                    // brim, badge
+        if (blink) { R(c, 17.5, 19.5, 3, 1, blk); R(c, 23.5, 19.5, 3, 1, blk); } else { R(c, 18, 18.5, 2, 2.2, blk); R(c, 24, 18.5, 2, 2.2, blk); }
+        R(c, 19, 25, 6, 1.2, B("#9A5A4A"));                                             // a knowing smile
+        P(c, B("#5A3A22"), 25, 25, 31, 24, 32, 22, 34, 22, 34, 26, 29, 27);             // the pipe
+        if (puff) E(c, 34, 20, 2, 1.5, B("#CCE8E0F0"));
+        R(c, 19, 29, 6, 3, sk);                                                         // neck
+        P(c, B("#6A0F2E"), 6, 62, 8, 36, 16, 31, 28, 31, 36, 36, 38, 62);               // the smoking jacket
+        P(c, B("#14070C"), 16, 31, 22, 48, 28, 31, 25, 31, 22, 40, 19, 31);             // lapels
+        P(c, wht, 19, 31, 22, 40, 25, 31);                                              // shirt
+        R(c, 21, 33, 2, 2, blk);                                                        // a cravat knot
+        R(c, 8, 44, 30, 2, B("#33FFD86B"));                                             // the belt's sheen
+        return Pixelate(c, 44, 62);
     }
 
-    // our bunny, 16 x 20 pixels, facing right: K outline, P pink, D shade, W white, E eye, R inner ear, N nose
-    static readonly string[] Head = {
-        "...KK....KK.....", "..KPPK..KPPK....", "..KPRK..KPRK....", "..KPRK..KPRK....", "..KPRK..KPRK....", "..KPPK..KPPK....",
-        "...KPPKKPPK.....", "..KPPPPPPPPK....", ".KPPPPPPPPPPK...", ".KPPPPPPPEWPPK..", ".KPPPPPPPEEPPK..", ".KDPPPPWWWWPNK..",
-        "..KDPPWWWWWPK...", "...KKPPPPPKK...." };
-    static readonly string[] BlinkRows = { ".KPPPPPPPPPPPK..", ".KPPPPPPPKKPPK.." };
-    static readonly string[] BodyIdle = { "..KPPWWWWPPK....", ".KPPWWWWWWPPK...", "WKPPWWWWWWPPK...", "..KPPWWWWPPK....", "..KPPKKKKPPK....", "..KKK....KKK...." };
-    static readonly string[] BodyRun1 = { "..KPPWWWWPPK....", ".KPPWWWWWWPPK...", "WKPPWWWWWWPPK...", "..KPPWWWWPPK....", "...KPPK.KPPK....", "..KKK....KKK...." };
-    static readonly string[] BodyRun2 = { "..KPPWWWWPPK....", ".KPPWWWWWWPPK...", "WKPPWWWWWWPPK...", "..KPPWWWWPPK....", ".KPPK.....KPPK..", "KKK........KKK.." };
-    static readonly string[] BodyJump = { "..KPPWWWWPPK....", ".KPPWWWWWWPPKK..", "WKPPWWWWWWPPKPK.", "..KPPWWWWPPKKK..", "...KKPPPPKK.....", "....KKK.KKK....." };
-    Canvas Sprite(string[] head, string[] body, bool blink) {
-        var map = new Dictionary<char, Brush> { {'K', B("#2A1650")}, {'P', B("#FF6CCB")}, {'D', B("#E0479F")}, {'W', B("#FFFFFF")}, {'E', B("#1A1026")}, {'R', B("#FFB3E6")}, {'N', B("#FF2E7A")} };
-        var rows = new List<string>(head);
-        if (blink) { rows[9] = BlinkRows[0]; rows[10] = BlinkRows[1]; }
-        rows.AddRange(body);
-        var c = new Canvas();
-        for (int y = 0; y < rows.Count; y++) {
-            string row = rows[y];
-            for (int x = 0; x < row.Length; x++) { Brush b; if (!map.TryGetValue(row[x], out b)) continue; Rect(c, x * PX, y * PX, PX + 0.02, PX + 0.02, b); }
-        }
-        c.Width = 16 * PX; c.Height = rows.Count * PX;
-        return c;
-    }
-
-    public BunnyHop(Canvas scene, double w, double h) {
+    public LoungeVIP(Canvas scene, double w, double h) {
         this.scene = scene; W = w; H = h;
-        // the sky: bright blue down to a candy-pink horizon
-        var sky = new LinearGradientBrush(); sky.StartPoint = new Point(0, 0); sky.EndPoint = new Point(0, 1);
-        sky.GradientStops.Add(new GradientStop(C("#4FB8FF"), 0)); sky.GradientStops.Add(new GradientStop(C("#9EDCFF"), 0.55)); sky.GradientStops.Add(new GradientStop(C("#FFE0F2"), 1));
-        Rect(scene, 0, 0, W, GY, sky);
-        // far hills, clouds, near hills: each a strip twice the width that slides and wraps (they move a whole strip per loop)
-        var far = new Canvas(); far.RenderTransform = farMove; scene.Children.Add(far);
-        var clouds = new Canvas(); clouds.RenderTransform = cloudMove; scene.Children.Add(clouds);
-        var near = new Canvas(); near.RenderTransform = nearMove; scene.Children.Add(near);
-        for (int copy = 0; copy < 2; copy++) {
-            double o = copy * W;
-            foreach (var hx in new[] { 40.0, 250, 470, 690 }) { Oval(far, o + hx, GY + 20, 150, 78, B("#A6E6BC")); Oval(far, o + hx + 20, GY + 32, 110, 54, B("#93DDAD")); }
-            foreach (var cl in new[] { new[] { 70.0, 150, 1 }, new[] { 300.0, 30, 0.8 }, new[] { 520.0, 168, 1.1 }, new[] { 740.0, 46, 0.9 } }) Cloud(clouds, o + cl[0], cl[1], cl[2]);
-            foreach (var hx in new[] { 140.0, 400, 640, 860 }) { Oval(near, o + hx, GY + 26, 175, 62, B("#4ECB76")); Oval(near, o + hx - 30, GY + 30, 120, 40, B("#43BC69")); }
+        // the room: deep purple walls, neon strips, velvet curtains at the sides
+        R(scene, 0, 0, W, H, G("#0E0418", "#2A0B3A", 90));
+        foreach (var x in new[] { 150.0, 730 }) { var t = R(scene, x, 20, 4, 200, B("#FF5FD2")); t.Effect = new DropShadowEffect { Color = C("#FF5FD2"), BlurRadius = 18, ShadowDepth = 0, Opacity = 1 }; }
+        foreach (var x in new[] { 170.0, 710 }) { var t = R(scene, x, 40, 3, 170, B("#00D1C1")); t.Effect = new DropShadowEffect { Color = C("#00D1C1"), BlurRadius = 14, ShadowDepth = 0, Opacity = 0.9 }; }
+        for (int side = 0; side < 2; side++)
+            for (int k = 0; k < 7; k++) { double x = side == 0 ? k * 18 : W - 126 + k * 18; R(scene, x, 0, 18, H, G(k % 2 == 0 ? "#3A0A22" : "#5A1030", "#1A0410", 0)); }
+        // mirror ball spots on the walls (drawn before the booth so they land on the wall)
+        var rnd = new Random(69);
+        for (int i = 0; i < spots.Length; i++) { spotR[i] = 120 + rnd.NextDouble() * 260; spotA[i] = rnd.NextDouble() * Math.PI * 2; spotY[i] = 30 + rnd.NextDouble() * 140; spots[i] = E(scene, 0, 0, 3 + rnd.NextDouble() * 3, 2.5 + rnd.NextDouble() * 2, Glow(C(i % 3 == 0 ? "#FF9AD5" : i % 3 == 1 ? "#9AF4FF" : "#FFFFFF"), 220)); }
+        // the VIP neon and the version under it
+        vipSign = new Canvas(); Canvas.SetLeft(vipSign, 0); Canvas.SetTop(vipSign, 0); scene.Children.Add(vipSign);
+        vip = new TextBlock(); vip.Text = "VIP"; vip.FontFamily = new FontFamily("Segoe Script, Brush Script MT"); vip.FontSize = 40; vip.FontWeight = FontWeights.Bold; vip.Foreground = B("#FFC2F1");
+        vip.Effect = new DropShadowEffect { Color = C("#FF2BD6"), BlurRadius = 22, ShadowDepth = 0, Opacity = 1 }; Canvas.SetLeft(vip, 404); Canvas.SetTop(vip, 22); vipSign.Children.Add(vip);
+        ver = new TextBlock(); ver.FontFamily = new FontFamily("Bahnschrift SemiBold, Segoe UI"); ver.FontSize = 13; ver.Foreground = B("#BFFBFF");
+        ver.Effect = new DropShadowEffect { Color = C("#00D1C1"), BlurRadius = 12, ShadowDepth = 0, Opacity = 1 }; Canvas.SetTop(ver, 78); vipSign.Children.Add(ver);
+        // the mirror ball
+        var ball = new Canvas(); Canvas.SetLeft(ball, 250); Canvas.SetTop(ball, 34); scene.Children.Add(ball);
+        R(ball, -0.5, -40, 1, 22, B("#666070"));
+        E(ball, 0, 0, 18, 18, G("#D8D6E6", "#55526A", 90));
+        var fac = new Canvas(); fac.RenderTransform = ballFacets; fac.Clip = new EllipseGeometry(new Point(0, 0), 18, 18); ball.Children.Add(fac);
+        for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) if ((i + j) % 2 == 0) R(fac, i * 4.5 - 2, j * 4.5 - 2, 4, 4, B("#88FFFFFF"));
+        // the booth: tufted velvet back, the people, the seat's front with ViBECHECK in gold round it, the table
+        var back = new Ellipse(); back.Width = 560; back.Height = 300; back.Fill = G("#8A1A44", "#3A0718", 90); Canvas.SetLeft(back, 160); Canvas.SetTop(back, 118); scene.Children.Add(back);
+        for (int row = 0; row < 3; row++) for (int k = -7; k <= 7; k++) { double a = k * 0.19, x = 440 + 250 * Math.Sin(a), y = 150 + row * 26 + 60 * (1 - Math.Cos(a)); E(scene, x, y, 2.2, 2.2, B("#2A0412")); }
+        string[] hairs = { "#F2D27A", "#1A1018", "#FF7AC8" }; string[] skins = { "#F2C2A4", "#C98A62", "#F5D3BE" };
+        double[] px = { 300, 372, 540 }; double[] pys = { 150, 140, 146 };
+        for (int i = 0; i < 3; i++) {
+            frames[i] = new BitmapSource[5];
+            for (int f = 0; f < 5; f++) frames[i][f] = Hostess(hairs[i], skins[i], f);
+            people[i] = new Image(); people[i].Source = frames[i][0]; people[i].Width = 40 * PXS; people[i].Height = 58 * PXS;
+            RenderOptions.SetBitmapScalingMode(people[i], BitmapScalingMode.NearestNeighbor);
+            Canvas.SetLeft(people[i], px[i] - 20 * PXS); Canvas.SetTop(people[i], pys[i]); scene.Children.Add(people[i]);
         }
-        // the ground: a grass lip with tufts, chequered dirt, a few flowers and carrot tops
-        Rect(scene, 0, GY, W, H - GY, B("#B57A4B"));
-        for (double y = GY + 14, r = 0; y < H; y += 12, r++) for (double x = (r % 2) * 12; x < W; x += 24) Rect(scene, x, y, 12, 12, B("#A66C41"));
-        Rect(scene, 0, GY, W, 14, B("#5AD06E")); Rect(scene, 0, GY, W, 3, B("#2F9E57")); Rect(scene, 0, GY + 14, W, 2, B("#7A4B2A"));
-        for (double x = 8; x < W; x += 37) { var t = new Polygon(); t.Fill = B("#2F9E57"); t.Points = new PointCollection { new Point(x, GY), new Point(x + 4, GY - 7), new Point(x + 8, GY) }; scene.Children.Add(t); }
-        foreach (var fx in new[] { 60.0, 230, 395, 585, 812 }) { Rect(scene, fx, GY - 6, 2, 6, B("#2F9E57")); Oval(scene, fx + 1, GY - 8, 4, 4, B(fx % 2 == 0 ? "#FFD23F" : "#FF6CCB")); Oval(scene, fx + 1, GY - 8, 1.5, 1.5, B("#FFFFFF")); }
-        foreach (var cx in new[] { 300.0, 690 }) { Rect(scene, cx - 5, GY - 7, 3, 7, B("#3FBF5A")); Rect(scene, cx, GY - 9, 3, 9, B("#3FBF5A")); Rect(scene, cx + 5, GY - 6, 3, 6, B("#3FBF5A")); Rect(scene, cx - 4, GY + 2, 13, 4, B("#FF9A2E")); }
-        // the blocks, with the letters sitting in them
-        fullFace = new LinearGradientBrush(C("#C29BFF"), C("#8A55F0"), 90); fullFace.Freeze();
-        emptyFace = B("#5A3B96");
-        for (int i = 0; i < 9; i++) {
-            xb[i] = 112 + i * 82;
-            hitT[i] = 1.0 + i * 1.2;
-            var blk = new Canvas(); blockMove[i] = new TranslateTransform(); blk.RenderTransform = blockMove[i];
-            var face = new Rectangle(); face.Width = BS; face.Height = BS; face.RadiusX = face.RadiusY = 7; face.Stroke = B("#2A1650"); face.StrokeThickness = 2.5; face.Fill = fullFace;
-            blk.Children.Add(face); blockFace[i] = face;
-            Rect(blk, 6, 5, BS - 20, 4, B("#66FFFFFF")); Rect(blk, 6, 5, 4, BS - 20, B("#44FFFFFF"));
-            foreach (var p in new[] { new[] { 5.0, BS - 9 }, new[] { BS - 9, 5.0 }, new[] { BS - 9, BS - 9 } }) Oval(blk, p[0] + 2, p[1] + 2, 1.8, 1.8, B("#2A1650"));
-            Canvas.SetLeft(blk, xb[i] - BS / 2); Canvas.SetTop(blk, BY); scene.Children.Add(blk);
+        frames[3] = new BitmapSource[3]; for (int f = 0; f < 3; f++) frames[3][f] = Host(f);
+        people[3] = new Image(); people[3].Source = frames[3][0]; people[3].Width = 44 * PXS; people[3].Height = 62 * PXS;
+        RenderOptions.SetBitmapScalingMode(people[3], BitmapScalingMode.NearestNeighbor);
+        Canvas.SetLeft(people[3], 456 - 22 * PXS); Canvas.SetTop(people[3], 128); scene.Children.Add(people[3]);
+        for (int i = 0; i < 3; i++) smoke[i] = E(scene, 0, 0, 5, 3, B("#55E8E0F0"));
+        // the seat's front: a curved band across the bottom (lowest in the middle, nearest us), gold letters along it
+        Func<double, double> top = x => 232 + 26 * (1 - Math.Pow((x - 440) / 275, 2));
+        var front = new Polygon(); front.Fill = G("#6A1030", "#2A0412", 90); front.Stroke = B("#C9A24A"); front.StrokeThickness = 2;
+        var fp = new PointCollection(); for (double x = 160; x <= 720; x += 10) fp.Add(new Point(x, top(x))); fp.Add(new Point(720, 302)); fp.Add(new Point(160, 302));
+        front.Points = fp; scene.Children.Add(front);
+        var piping = new Polyline(); var pp = new PointCollection(); for (double x = 166; x <= 714; x += 10) pp.Add(new Point(x, top(x) + 6)); piping.Points = pp; piping.Stroke = B("#55C9A24A"); piping.StrokeThickness = 1; scene.Children.Add(piping);
+        string word = "ViBECHECK";
+        for (int i = 0; i < word.Length; i++) {
+            double x = 440 + (i - 4) * 56, slope = -2 * 26 * (x - 440) / (275.0 * 275.0), ang = Math.Atan(slope) * 180 / Math.PI;
+            var t = new TextBlock(); t.Text = word.Substring(i, 1); t.FontFamily = new FontFamily("Arial Black"); t.FontSize = 28; t.Foreground = G("#FFF1B8", "#C9922A", 90);
+            t.Effect = new DropShadowEffect { Color = C("#000000"), BlurRadius = 2, ShadowDepth = 1.5, Opacity = 0.9 };
+            t.RenderTransform = new RotateTransform(ang, 10, 16); Canvas.SetLeft(t, x - 10); Canvas.SetTop(t, top(x) + 4); scene.Children.Add(t);
         }
-        // the bunny and its shadow
-        bunnyShadow = Oval(scene, 0, 0, 20, 4, B("#552A1650"));
-        bunny = new Canvas(); bunnyFlip = new ScaleTransform(1, 1, 8 * PX, 0); bunny.RenderTransform = bunnyFlip;
-        frames[0] = Sprite(Head, BodyIdle, false); frames[1] = Sprite(Head, BodyIdle, true); frames[2] = Sprite(Head, BodyRun1, false); frames[3] = Sprite(Head, BodyRun2, false); frames[4] = Sprite(Head, BodyJump, false);
-        foreach (var f in frames) bunny.Children.Add(f);
-        scene.Children.Add(bunny);
-        // the letters: one chunky candy letter each, laid out once for the logo; the same letter sits in its block
-        var tf = new Typeface(new FontFamily("Arial Black"), FontStyles.Normal, FontWeights.Black, FontStretches.Normal);
-        Func<string, FormattedText> F = s => new FormattedText(s, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, LS, Brushes.White, 1.0);
-        double total = F(Txt).WidthIncludingTrailingWhitespace + 8 * 3, x0 = W / 2 - total / 2, capMid = 0;
-        var geos = new Geometry[9];
-        for (int i = 0; i < 9; i++) { geos[i] = F(Txt.Substring(i, 1)).BuildGeometry(new Point(0, 0)); if (i != 1) capMid += (geos[i].Bounds.Top + geos[i].Bounds.Bottom) / 2 / 8; }
-        var candy = new LinearGradientBrush(); candy.StartPoint = new Point(0, 0); candy.EndPoint = new Point(0, 1);
-        candy.GradientStops.Add(new GradientStop(C("#FFF27A"), 0)); candy.GradientStops.Add(new GradientStop(C("#FFB347"), 0.45)); candy.GradientStops.Add(new GradientStop(C("#FF6CCB"), 1)); candy.Freeze();
-        for (int i = 0; i < 9; i++) {
-            double prefix = F(Txt.Substring(0, i)).WidthIncludingTrailingWhitespace + i * 3;
-            var bb = geos[i].Bounds; double cx = (bb.Left + bb.Right) / 2, cy = (bb.Top + bb.Bottom) / 2;
-            slotX[i] = x0 + prefix + cx; slotY[i] = LY + (cy - capMid);
-            var lc = new Canvas();
-            var shadow = new Path(); shadow.Data = geos[i]; shadow.Fill = B("#992A1650"); shadow.RenderTransform = new TranslateTransform(3, 4); lc.Children.Add(shadow);
-            var body = new Path(); body.Data = geos[i]; body.Fill = candy; body.Stroke = B("#2A1650"); body.StrokeThickness = 4; body.StrokeLineJoin = PenLineJoin.Round; lc.Children.Add(body);
-            lScale[i] = new ScaleTransform(1, 1); lRot[i] = new RotateTransform(0); lMove[i] = new TranslateTransform();
-            var tg = new TransformGroup(); tg.Children.Add(new TranslateTransform(-cx, -cy)); tg.Children.Add(lScale[i]); tg.Children.Add(lRot[i]); tg.Children.Add(lMove[i]);
-            lc.RenderTransform = tg; scene.Children.Add(lc); letters[i] = lc;
-            sparks[i] = Star(16, 3, 4, B("#FFFFFF")); sparkScale[i] = new ScaleTransform(0, 0); sparks[i].RenderTransform = sparkScale[i]; scene.Children.Add(sparks[i]);
+        // a little side table on the right: black lacquer, chrome rim, champagne in a bucket, candles
+        E(scene, 650, 228, 52, 10, B("#C8C8D4")); E(scene, 650, 227, 50, 9, G("#24202C", "#07050A", 90));
+        R(scene, 632, 198, 20, 26, G("#D8D6E6", "#6A6880", 0)); R(scene, 637, 184, 5, 16, B("#1E4A2A")); R(scene, 636, 180, 7, 6, B("#E8C25A"));
+        for (int i = 0; i < 3; i++) {
+            double cx = 660 + i * 11;
+            R(scene, cx, 212 + (i == 1 ? -3 : 0), 4, 14 + (i == 1 ? 3 : 0), B("#F4F1FF"));
+            candleGlow[i] = E(scene, cx + 2, 207 + (i == 1 ? -3 : 0), 11, 11, Glow(C("#FFB347"), 160));
+            candles[i] = R(scene, cx + 0.5, 203 + (i == 1 ? -3 : 0), 3, 7, B("#FFD27A"));
         }
-        string[] cc = { "#FF6CCB", "#FFD23F", "#00D1C1", "#A66BFF", "#FFFFFF", "#FF9A2E" };
-        for (int i = 0; i < confetti.Length; i++) { var r = new Rectangle(); r.Width = 6; r.Height = 9; r.Fill = B(cc[i % cc.Length]); confRot[i] = new RotateTransform(0, 3, 4.5); r.RenderTransform = confRot[i]; scene.Children.Add(r); confetti[i] = r; }
-        // the name-and-version banner
-        banner = new Canvas();
-        bannerBox = new Rectangle(); bannerBox.RadiusX = bannerBox.RadiusY = 10; bannerBox.Fill = B("#F02A1650"); bannerBox.Stroke = B("#FFD23F"); bannerBox.StrokeThickness = 2.5; banner.Children.Add(bannerBox);
-        bannerText = new TextBlock(); bannerText.FontFamily = new FontFamily("Bahnschrift SemiBold, Segoe UI"); bannerText.FontWeight = FontWeights.SemiBold; bannerText.FontSize = 16; bannerText.Foreground = B("#FFFFFF");
-        Canvas.SetLeft(bannerText, 18); Canvas.SetTop(bannerText, 6); banner.Children.Add(bannerText);
-        scene.Children.Add(banner);
         SetBanner("ViBECHECK MOD LOADER (VML)");
     }
-    void Cloud(Canvas into, double x, double y, double k) {
-        var shade = B("#D8EEFF"); var white = B("#FFFFFF");
-        Oval(into, x + 34 * k, y + 16 * k, 46 * k, 13 * k, shade);
-        Oval(into, x + 16 * k, y + 8 * k, 18 * k, 14 * k, white); Oval(into, x + 38 * k, y, 22 * k, 20 * k, white); Oval(into, x + 60 * k, y + 8 * k, 18 * k, 13 * k, white);
-        Oval(into, x + 36 * k, y + 12 * k, 40 * k, 10 * k, white);
-    }
     public void SetBanner(string text) {
-        bannerText.Text = text;
-        var ft = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(bannerText.FontFamily, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 16, Brushes.White, 1.0);
-        bannerW = ft.WidthIncludingTrailingWhitespace + 36; bannerH = 32;
-        bannerBox.Width = bannerW; bannerBox.Height = bannerH;
+        ver.Text = text;
+        var ft = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(ver.FontFamily, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 13, Brushes.White, 1.0);
+        Canvas.SetLeft(ver, W / 2 - ft.WidthIncludingTrailingWhitespace / 2);
     }
 
     public void Start() { CompositionTarget.Rendering += OnFrame; }
     public void Stop() { CompositionTarget.Rendering -= OnFrame; }
     void OnFrame(object s, EventArgs e) { double t = sw.Elapsed.TotalSeconds; double dt = last < 0 ? 0 : Math.Min(0.1, t - last); last = t; Frame(t, dt); }
 
-    // where the bunny is: x, how high it's hopping, which way it faces, and whether it's running
-    void BunnyAt(double c, out double x, out double up, out int face, out bool running) {
-        up = 0; face = 1; running = true;
-        if (c < hitT[0]) x = -40 + (xb[0] + 40) * c / hitT[0];
-        else if (c < hitT[8]) { int k = (int)Math.Floor((c - hitT[0]) / 1.2); double f = (c - hitT[k]) / 1.2; x = xb[k] + (xb[k + 1] - xb[k]) * f; }
-        else if (c < 12) x = xb[8] + (940 - xb[8]) * (c - hitT[8]) / (12 - hitT[8]);
-        else if (c < 14) { x = 940; face = -1; }
-        else if (c < 15.2) { x = 940 - 300 * Ease((c - 14) / 1.2); face = -1; }
-        else if (c < 20.4) { x = 640; face = -1; running = false; }
-        else { x = 640 - 680 * (c - 20.4) / 3.6; face = -1; }
-        for (int k = 0; k < 9; k++) { double f = (c - (hitT[k] - 0.25)) / 0.5; if (f >= 0 && f <= 1) { up = JH * 4 * f * (1 - f); } }   // the hop under each block
-        foreach (var hop in new[] { 16.4, 17.0 }) { double f = (c - hop) / 0.4; if (f >= 0 && f <= 1) up = 24 * 4 * f * (1 - f); }   // two happy hops by the banner
+    // which frame each person shows: blinks every 4 s (each at their own moment), an ear twitch, a sip, a wave, the host's puffs
+    int FrameFor(int who, double c) {
+        if (who == 3) {
+            if (Wrap(c - 1.3, 4) < 0.14) return 1;
+            foreach (var p in new[] { 3.0, 13.0, 20.0 }) if (c >= p && c < p + 0.9) return 2;
+            return 0;
+        }
+        double off = who * 1.37;
+        if (Wrap(c - off, 4) < 0.14) return 1;
+        if (who == 0 && c >= 6 && c < 7.4) return 3;
+        if (who == 2 && c >= 15 && c < 16.4) return 3;
+        if (who == 1 && c >= 10 && c < 11.8) return (int)Math.Floor((c - 10) / 0.3) % 2 == 0 ? 4 : 0;
+        if (who == 1 && c >= 19 && c < 19.5) return 2;
+        if (who == 2 && c >= 2.2 && c < 2.6) return 2;
+        if (who == 0 && c >= 21 && c < 21.4) return 2;
+        return 0;
     }
 
     public void Frame(double t, double dt) {
         double c = Wrap(t, Loop);
-        farMove.X = -Wrap(c * W / Loop, W); cloudMove.X = -Wrap(c * 2 * W / Loop, W); nearMove.X = -Wrap(c * 2 * W / Loop, W);
-        // the bunny
-        double bx, up; int face; bool running; BunnyAt(c, out bx, out up, out face, out running);
-        int fr = up > 0.5 ? 4 : running ? 2 + (int)Math.Floor(c / 0.1) % 2 : (Wrap(c, 3) < 0.15 ? 1 : 0);
-        for (int i = 0; i < 5; i++) frames[i].Visibility = i == fr ? Visibility.Visible : Visibility.Hidden;
-        bunnyFlip.ScaleX = face;
-        Canvas.SetLeft(bunny, bx - 8 * PX); Canvas.SetTop(bunny, GY - 20 * PX - up);
-        double sh = 1 - 0.5 * up / JH; bunnyShadow.Width = 40 * sh; Canvas.SetLeft(bunnyShadow, bx - 20 * sh); Canvas.SetTop(bunnyShadow, GY - 3);
-        // the letters and their blocks
-        double fallStart = 21.3;
-        for (int i = 0; i < 9; i++) {
-            double hit = hitT[i], land = hit + 0.95, fall = fallStart + i * 0.12, back = fall + 0.55;
-            blockMove[i].Y = -7 * (Pop(c, hit, 0.2) + Pop(c, back, 0.2));
-            bool full = c < hit || c >= back;
-            blockFace[i].Fill = full ? fullFace : emptyFace;
-            double bxc = xb[i], byc = BY + BS / 2 + blockMove[i].Y, x, y, s, rot = 0;
-            if (c < hit || c >= back) { x = bxc; y = byc; s = BLS; }
-            else if (c < hit + 0.25) { double f = Ease((c - hit) / 0.25); x = bxc; y = byc - 34 * f; s = BLS + 0.14 * f; }
-            else if (c < land) {
-                double f = Ease((c - hit - 0.25) / 0.7);
-                x = bxc + (slotX[i] - bxc) * f; y = (byc - 34) + (slotY[i] - (byc - 34)) * f - 46 * Math.Sin(Math.PI * f); s = BLS + 0.14 + (1 - BLS - 0.14) * f; rot = 360 * f;
-            } else if (c < fall) {
-                x = slotX[i]; y = slotY[i] - 2.5 * (1 + Math.Sin(2 * Math.PI * (c / 2 - i / 9.0))) - 14 * Pop(c, 11.6 + i * 0.06, 0.35); s = 1;
-            } else {
-                double f = (c - fall) / 0.55;
-                x = slotX[i] + (bxc - slotX[i]) * Ease(f); y = slotY[i] + (byc - slotY[i]) * f * f - 22 * Math.Sin(Math.PI * f); s = 1 + (BLS - 1) * f; rot = -360 * Ease(f);
-            }
-            lMove[i].X = x; lMove[i].Y = y; lScale[i].ScaleX = lScale[i].ScaleY = s; lRot[i].Angle = rot;
-            double sp = Pop(c, land, 0.35);
-            sparkScale[i].ScaleX = sparkScale[i].ScaleY = 1.2 * sp; Canvas.SetLeft(sparks[i], slotX[i] + 18); Canvas.SetTop(sparks[i], slotY[i] - 20);
-            sparks[i].Visibility = sp > 0 ? Visibility.Visible : Visibility.Hidden;
+        for (int i = 0; i < 4; i++) people[i].Source = frames[i][FrameFor(i, c)];
+        // gentle breathing: a pixel of bob, out of step
+        for (int i = 0; i < 3; i++) Canvas.SetTop(people[i], new[] { 150.0, 140, 146 }[i] + Math.Round(Math.Sin(2 * Math.PI * (c / 3 + i * 0.3))) * 1);
+        ballFacets.Angle = 360 * c / 6;
+        for (int i = 0; i < spots.Length; i++) {
+            double a = spotA[i] + 2 * Math.PI * c / 12;
+            Canvas.SetLeft(spots[i], 440 + spotR[i] * Math.Cos(a)); Canvas.SetTop(spots[i], spotY[i] + 10 * Math.Sin(a * 2));
+            spots[i].Opacity = 0.5 + 0.5 * Math.Abs(Math.Sin(a * 1.5));
         }
-        // confetti when the word is complete
-        for (int i = 0; i < confetti.Length; i++) {
-            double a = c - 11.6;
-            if (a < 0 || a > 1.4) { confetti[i].Visibility = Visibility.Hidden; continue; }
-            double ang = 2 * Math.PI * i / confetti.Length + 0.2, v = 150 + (i * 37) % 90;
-            Canvas.SetLeft(confetti[i], W / 2 + Math.Cos(ang) * v * a * 1.6); Canvas.SetTop(confetti[i], LY + Math.Sin(ang) * v * a * 0.7 + 260 * a * a);
-            confRot[i].Angle = 540 * a * (i % 2 == 0 ? 1 : -1); confetti[i].Opacity = Clamp((1.4 - a) / 0.4); confetti[i].Visibility = Visibility.Visible;
+        // the neon buzzes: two stutters a loop
+        double stutter = Math.Max(Pop(c, 9.3, 0.25), Pop(c, 17.8, 0.18));
+        vip.Opacity = stutter > 0 && (Hash((int)(c * 30), 7) % 3 == 0) ? 0.25 : 1;
+        // smoke rings from the host's pipe after each puff
+        for (int i = 0; i < 3; i++) {
+            double a = c - new[] { 3.6, 13.6, 20.6 }[i];
+            if (a < 0 || a > 2.4) { smoke[i].Visibility = Visibility.Hidden; continue; }
+            smoke[i].Visibility = Visibility.Visible; smoke[i].Width = 10 + 14 * a; smoke[i].Height = 6 + 8 * a;
+            Canvas.SetLeft(smoke[i], 500 + 10 * a - smoke[i].Width / 2); Canvas.SetTop(smoke[i], 178 - 26 * a); smoke[i].Opacity = 0.7 * (1 - a / 2.4);
         }
-        // the banner slides in under the blocks, holds, then slides off the other side
-        double bxl;
-        if (c < 12.4 || c > 21.4) { banner.Visibility = Visibility.Hidden; return; }
-        if (c < 13.0) bxl = (W + 10) + ((W - bannerW) / 2 - (W + 10)) * OutBack((c - 12.4) / 0.6);
-        else if (c < 20.9) bxl = (W - bannerW) / 2;
-        else { double f = (c - 20.9) / 0.5; bxl = (W - bannerW) / 2 + (-bannerW - 10 - (W - bannerW) / 2) * f * f; }
-        Canvas.SetLeft(banner, bxl); Canvas.SetTop(banner, 156); banner.Visibility = Visibility.Visible;
+        for (int i = 0; i < 3; i++) {
+            double f = 0.75 + 0.25 * ((Hash((int)Math.Floor(c * 10), i) % 100) / 100.0);
+            candles[i].Opacity = f; candleGlow[i].Opacity = 0.6 + 0.4 * f;
+        }
     }
 }
 '@
@@ -459,10 +448,10 @@ $xaml = @'
       </Grid.RowDefinitions>
       <!-- the attract screen -->
       <Canvas x:Name="Scene" Grid.Row="0" ClipToBounds="True">
-        <Canvas.Background><SolidColorBrush Color="#9EDCFF"/></Canvas.Background>
+        <Canvas.Background><SolidColorBrush Color="#0E0418"/></Canvas.Background>
       </Canvas>
       <Canvas x:Name="Logo" Grid.Row="0"/>
-      <TextBlock x:Name="Presents" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,6,0,0" FontSize="13" FontStyle="Italic" FontWeight="SemiBold" Foreground="#3B1F6B" Text="madvillainwill presents"/>
+      <TextBlock x:Name="Presents" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,6,0,0" FontSize="13" FontStyle="Italic" FontWeight="SemiBold" Foreground="#FFC2F1" Text="madvillainwill presents"/>
       <TextBlock x:Name="Select" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14" FontSize="16" FontWeight="Bold" FontStyle="Italic" Foreground="#FFD23F">
         <TextBlock.Effect><DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="0" Opacity="0.9"/></TextBlock.Effect>
       </TextBlock>
@@ -595,7 +584,7 @@ $VmlName = 'bunny'
 . (Join-Path $PSScriptRoot 'VML.Panel.ps1')
 
 # ---- the attract screen ----
-$fx = New-Object BunnyHop $ui.Scene, 880, 300
+$fx = New-Object LoungeVIP $ui.Scene, 880, 300
 function On-LookData {
     $fx.SetBanner((Get-LoaderName))   # the name and version ride in on the banner
     $ui.Select.Visibility = 'Collapsed'
@@ -632,7 +621,7 @@ if ($GifOut) {
     $dir = Join-Path $env:TEMP ('vibecheck_gif_' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force $dir | Out-Null
     $fps = 20
-    for ($i = 0; $i -lt [BunnyHop]::Loop * $fps; $i++) {
+    for ($i = 0; $i -lt [LoungeVIP]::Loop * $fps; $i++) {
         $fx.Frame($i / $fps, 1 / $fps)
         Save-Png $ui.Stage 880 880 (Join-Path $dir ('f{0:D4}.png' -f $i))
     }
@@ -645,6 +634,6 @@ if ($GifOut) {
 }
 if ($TestKeys) { Start-TestKeys 880 880; return }
 Start-GameWatch
-$win.Add_ContentRendered({ $fx.Start(); Initialize-Music (Join-Path $PSScriptRoot 'retro_tune.wav') 'retro'; Load-Data })
+$win.Add_ContentRendered({ $fx.Start(); Initialize-Music (Join-Path $PSScriptRoot 'tape_tune.wav') 'tape'; Load-Data })
 [void]$win.ShowDialog()
 Wait-MusicFade
