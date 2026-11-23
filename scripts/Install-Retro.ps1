@@ -60,12 +60,15 @@ using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 public class CityCruise {
-    // the finale: as the RX-7 takes off past the camera and the Supra takes the stage again, VIBUNNY (the club mascot,
-    // 16-bit, from the user's art: tools\make_vibunny.py) pops up in a twinkle, winking with a peace sign, says
-    // ViBECHECK! in a bubble, and twinkles out right on the loop's seam
-    Canvas finale; Image bunny; ScaleTransform bunnyScale; BitmapSource[] bunnyFrames; double bunnyFps = 12;
-    Canvas bubble; ScaleTransform bubbleScale; Image[] bunnyStars = new Image[3], bunnyHearts = new Image[6], bunnyBurst = new Image[10];
-    const double FinIn = 32.7, FinOut = 35.5;
+    // VIBUNNY (the club mascot, the user's own art, smooth like the cars: tools\make_vibunny.py) standing on the bridge's
+    // sidewalk on our right, to scale with the road; the camera passes her and backs away from her like everything else
+    Image roadside; BitmapSource[] roadFrames; double roadFps = 12; const double ROAD_AT = 12.75;
+    // the bridge: a sidewalk each side, a railing with a neon top rail, water below with the city's reflection rippling
+    // in it, the moon's glitter, and neon glints scattered on the water
+    Rectangle[] sideL, sideR, reflL, reflR; ImageBrush[] reflBL, reflBR; BitmapSource cityPic; const int REFL = 26;
+    Polygon[] rails = new Polygon[4]; Rectangle[] posts; double[] postSide; const int POSTS = 40; const double POST_GAP = 0.3, POST_FAR = POSTS * 0.3 / 2;
+    Rectangle[] moonGlint = new Rectangle[10]; Rectangle[] glints = new Rectangle[36]; double[] glintZ = new double[36], glintL = new double[36], glintPh = new double[36];
+    bool bridge;
     public const double Loop = 36;
     const double CH = 9, TR = 8.5, ZF = 0.88;   // how long the camera chases the Supra, how long it backs up with the RX-7, how close it follows
     const double V = 1.0;                       // camera cruising speed (depth units a second)
@@ -183,6 +186,14 @@ public class CityCruise {
         bolt = new Polygon(); bolt.Fill = B("#FFF4EA"); bolt.Points = new PointCollection { new Point(300, 0), new Point(312, 0), new Point(296, 40), new Point(310, 40), new Point(284, 96), new Point(294, 52), new Point(280, 52) };
         bolt.Opacity = 0; scene.Children.Add(bolt);
         if (!desert) { skyFlash.Visibility = Visibility.Collapsed; bolt.Visibility = Visibility.Collapsed; }
+        bridge = !desert;
+        if (bridge) {   // the water: a dark bay under the bridge, glassier than the old verge
+            gA0 = C("#060A1E"); gB0 = C("#081028");
+            // a picture of the skyline (as it stands when the camera's close) to mirror in the water
+            foreach (var layer in new[] { farCity, midCity }) { layer.Width = W; layer.Height = H; layer.Measure(new Size(W, H)); layer.Arrange(new Rect(0, 0, W, H)); }
+            var shot = new RenderTargetBitmap((int)W, (int)Math.Ceiling(horizon) + 2, 96, 96, PixelFormats.Pbgra32);
+            shot.Render(farCity); shot.Render(midCity); shot.Freeze(); cityPic = shot;
+        }
         // the boulevard (drawn over the bottom of the city, so a sinking skyline goes behind it)
         rows = (int)((H - horizon) / 2);
         ground = new Rectangle[rows]; road = new Rectangle[rows]; edgeL = new Rectangle[rows]; edgeR = new Rectangle[rows]; dash = new Rectangle[rows];
@@ -190,6 +201,35 @@ public class CityCruise {
             double y = horizon + i * 2;
             ground[i] = Rect(scene, 0, y, W, 2.2, null); road[i] = Rect(scene, 0, y, 0, 2.2, null);
             edgeL[i] = Rect(scene, 0, y, 0, 2.2, B("#C9C2E6")); edgeR[i] = Rect(scene, 0, y, 0, 2.2, B("#C9C2E6")); dash[i] = Rect(scene, 0, y, 0, 2.2, B("#E8E2F6"));
+        }
+        if (bridge) {
+            sideL = new Rectangle[rows]; sideR = new Rectangle[rows];
+            for (int i = 0; i < rows; i++) { double y = horizon + i * 2; sideL[i] = Rect(scene, 0, y, 0, 2.2, null); sideR[i] = Rect(scene, 0, y, 0, 2.2, null); }
+            // the reflection: one strip a row near the horizon, either side of the bridge, each slid by its own ripple
+            reflL = new Rectangle[REFL]; reflR = new Rectangle[REFL]; reflBL = new ImageBrush[REFL]; reflBR = new ImageBrush[REFL];
+            for (int k = 0; k < REFL; k++) {
+                double y = horizon + k * 2;
+                reflBL[k] = new ImageBrush(cityPic); reflBL[k].ViewboxUnits = BrushMappingMode.Absolute; reflBL[k].Stretch = Stretch.Fill;
+                reflBR[k] = new ImageBrush(cityPic); reflBR[k].ViewboxUnits = BrushMappingMode.Absolute; reflBR[k].Stretch = Stretch.Fill;
+                reflL[k] = Rect(scene, 0, y, 0, 2.2, reflBL[k]); reflR[k] = Rect(scene, 0, y, 0, 2.2, reflBR[k]);
+            }
+            // the moon's glitter, straight down from it on the far water
+            for (int k = 0; k < moonGlint.Length; k++) moonGlint[k] = Rect(scene, 0, horizon + 3 + k * 4.2, 0, 1.6, B("#B8A6F0"));
+            // neon glints on the water either side
+            var gr = new Random(9);
+            string[] glintCols = { "#FF6FD8", "#5EF2FF", "#C9A6FF", "#FFE07A" };
+            for (int k = 0; k < glints.Length; k++) {
+                glintZ[k] = gr.NextDouble() * 14; glintL[k] = (k % 2 == 0 ? -1 : 1) * (380 + gr.NextDouble() * 700); glintPh[k] = gr.Next(8);
+                glints[k] = Rect(scene, 0, 0, 0, 1.6, B(glintCols[k % glintCols.Length]));
+            }
+            // the railing: posts each side, a mid rail and a neon top rail
+            posts = new Rectangle[POSTS]; postSide = new double[POSTS];
+            for (int k = 0; k < POSTS; k++) { posts[k] = Rect(scene, 0, 0, 0, 0, B("#3A3352")); postSide[k] = k % 2 == 0 ? -1 : 1; }
+            for (int k = 0; k < 4; k++) {
+                rails[k] = new Polygon(); rails[k].Fill = k < 2 ? B("#4A4266") : B("#FF4FD0"); Panel.SetZIndex(rails[k], 900 + k);
+                if (k >= 2) rails[k].Effect = new DropShadowEffect { Color = Color.FromRgb(255, 43, 214), BlurRadius = 10, ShadowDepth = 0, Opacity = 0.9 };
+                scene.Children.Add(rails[k]);
+            }
         }
         lamps = new Canvas[LAMPS]; lampSide = new int[LAMPS];
         for (int i = 0; i < LAMPS; i++) {
@@ -313,7 +353,7 @@ public class CityCruise {
     Tread AddTread(Canvas car, BitmapSource pic, double fx0, double fy0, double fx1, double fy1) {
         double w = car.Width, h = car.Height, x0 = w * fx0, y0 = h * fy0, tw = w * (fx1 - fx0), th = h * (fy1 - fy0);
         var c = new Canvas(); c.Width = tw; c.Height = th; c.ClipToBounds = true;
-        var mask = new ImageBrush(pic); mask.ViewboxUnits = BrushMappingMode.Absolute; mask.Stretch = Stretch.Fill;
+        var mask = new ImageBrush(TyreMask(pic)); mask.ViewboxUnits = BrushMappingMode.Absolute; mask.Stretch = Stretch.Fill;
         mask.Viewbox = new Rect(x0 * pic.PixelWidth / w, y0 * pic.PixelHeight / h, tw * pic.PixelWidth / w, th * pic.PixelHeight / h);
         c.OpacityMask = mask;
         var t = new Tread(); t.Sp = Math.Max(3, th / 7); int n = (int)Math.Ceiling(th / t.Sp) + 2; t.L = new Rectangle[n * 2];
@@ -463,88 +503,32 @@ public class CityCruise {
         player = p; noteT = notes ?? new double[0]; noteL = letters ?? new int[0]; kickT = kicks ?? new double[0]; beatP = period; beatPh = phase;
     }
 
-    static readonly string[] HeartPix = { ".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..." };
-    static readonly string[] SparkPix = { "..X..", "..X..", "XXXXX", "..X..", "..X.." };
-    static readonly string[] StarPix = { "....X....", "....X....", "....X....", "...XXX...", "XXXXXXXXX", "...XXX...", "....X....", "....X....", "....X...." };
-    // a tiny pixel pattern as a bitmap: X = colour, the top row a shade lighter for a 16-bit shine
-    static BitmapSource PixBits(string[] rows, Color c, Color top) {
-        int h = rows.Length, w = rows[0].Length; var px = new byte[w * h * 4];
-        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
-            if (rows[y][x] != 'X') continue;
-            var k = y == 0 ? top : c; int i = (y * w + x) * 4;
-            px[i] = k.B; px[i + 1] = k.G; px[i + 2] = k.R; px[i + 3] = 255;
-        }
-        var b = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4); b.Freeze(); return b;
+    Image lounge; BitmapSource[] loungeFrames; double loungeFps = 12;
+    public void SetLounge(Image target, BitmapSource[] frames, double fps) {
+        if (target == null || frames == null || frames.Length == 0) return;
+        lounge = target; loungeFrames = frames; loungeFps = fps; lounge.Source = frames[0];
     }
-    Image PixImage(Canvas into, BitmapSource b, double scale) {
-        var im = new Image(); im.Source = b; im.Width = b.PixelWidth * scale; im.Height = b.PixelHeight * scale; im.Stretch = Stretch.Fill;
-        RenderOptions.SetBitmapScalingMode(im, BitmapScalingMode.NearestNeighbor); im.Opacity = 0; into.Children.Add(im); return im;
-    }
-    public void SetFinale(BitmapSource[] frames, double fps) {
+    public void SetRoadside(BitmapSource[] frames, double fps) {
         if (frames == null || frames.Length == 0) return;
-        bunnyFrames = frames; bunnyFps = fps;
-        finale = new Canvas(); Panel.SetZIndex(finale, 3100); scene.Children.Add(finale);
-        var star = PixBits(StarPix, Color.FromRgb(255, 255, 255), Color.FromRgb(255, 255, 255));
-        var heart = PixBits(HeartPix, Color.FromRgb(255, 79, 200), Color.FromRgb(255, 214, 244));
-        var spark = PixBits(SparkPix, Color.FromRgb(201, 166, 255), Color.FromRgb(255, 255, 255));
-        for (int i = 0; i < bunnyHearts.Length; i++) bunnyHearts[i] = PixImage(finale, heart, 2.5);
-        bunny = new Image(); bunny.Stretch = Stretch.Fill; RenderOptions.SetBitmapScalingMode(bunny, BitmapScalingMode.NearestNeighbor);
-        bunny.Width = frames[0].PixelWidth * 2; bunny.Height = frames[0].PixelHeight * 2;
-        bunnyScale = new ScaleTransform(1, 1, bunny.Width / 2, bunny.Height); bunny.RenderTransform = bunnyScale;
-        bunny.Effect = new DropShadowEffect { Color = Color.FromRgb(255, 43, 214), BlurRadius = 26, ShadowDepth = 0, Opacity = 0.6 };
-        Canvas.SetLeft(bunny, W - bunny.Width - 70); Canvas.SetTop(bunny, H - bunny.Height + 2); finale.Children.Add(bunny);
-        for (int i = 0; i < bunnyBurst.Length; i++) bunnyBurst[i] = PixImage(finale, i % 2 == 0 ? star : spark, 2);
-        for (int i = 0; i < bunnyStars.Length; i++) bunnyStars[i] = PixImage(finale, star, 4 + i * 2);
-        // the speech bubble: white, a hard black edge, a tail towards her, ViBECHECK! in hot pink
-        bubble = new Canvas(); bubbleScale = new ScaleTransform(0, 0); bubble.RenderTransform = bubbleScale; finale.Children.Add(bubble);
-        var tf = new Typeface(new FontFamily("Arial Black"), FontStyles.Normal, FontWeights.Black, FontStretches.Normal);
-        var ft = new FormattedText("ViBECHECK!", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 22, Brushes.White, 1.0);
-        double tw = ft.WidthIncludingTrailingWhitespace, bw = tw + 28, bh = 40;
-        var box = new Rectangle(); box.Width = bw; box.Height = bh; box.RadiusX = box.RadiusY = 8; box.Fill = B("#FFFFFF"); box.Stroke = B("#0B0710"); box.StrokeThickness = 3; bubble.Children.Add(box);
-        var tail = new Polygon(); tail.Points = new PointCollection { new Point(bw - 30, 2), new Point(bw - 10, 2), new Point(bw + 22, -26) };   // up towards her face
-        tail.Fill = B("#FFFFFF"); tail.Stroke = B("#0B0710"); tail.StrokeThickness = 3; bubble.Children.Add(tail);
-        var cover = new Rectangle(); cover.Width = 17; cover.Height = 4; cover.Fill = B("#FFFFFF"); Canvas.SetLeft(cover, bw - 28.5); Canvas.SetTop(cover, 0.5); bubble.Children.Add(cover);
-        var txt = new Path(); txt.Data = ft.BuildGeometry(new Point(14, 4)); txt.Fill = B("#FF2BD6"); txt.Stroke = B("#5A0A4A"); txt.StrokeThickness = 1; bubble.Children.Add(txt);
-        bubbleScale.CenterX = bw + 22; bubbleScale.CenterY = -26;
-        Canvas.SetLeft(bubble, Canvas.GetLeft(bunny) + bunny.Width * 0.3 - bw - 22); Canvas.SetTop(bubble, Canvas.GetTop(bunny) + bunny.Height * 0.12 + 26 + 40);   // under the logo, the tail up to her face
+        roadFrames = frames; roadFps = fps;
+        roadside = new Image(); roadside.Stretch = Stretch.Fill; roadside.Source = frames[0];
+        RenderOptions.SetBitmapScalingMode(roadside, BitmapScalingMode.HighQuality);
+        scene.Children.Add(roadside);
     }
-    void FinaleFrame(double c) {
-        if (finale == null) return;
-        double into = c - FinIn, w = bunny.Width, h = bunny.Height, x0 = Canvas.GetLeft(bunny), y0 = Canvas.GetTop(bunny);
-        double cx = x0 + w / 2, cy = y0 + h * 0.42;
-        bool on = c >= FinIn && c < FinOut + 0.45;
-        finale.Visibility = on ? Visibility.Visible : Visibility.Hidden;
-        if (!on) return;
-        // in: a twinkle, then she pops up from her heels with a little bounce; out: she shrinks back into a twinkle
-        double pin = Clamp(into / 0.35), pout = Clamp((c - FinOut) / 0.35);
-        double sIn = pin < 1 ? Ease(pin) * 1.08 : 1 + 0.08 * Math.Exp(-(into - 0.35) * 9) * Math.Cos((into - 0.35) * 22);
-        double sc = sIn * (1 - Ease(pout));
-        bunnyScale.ScaleX = bunnyScale.ScaleY = Math.Max(0.001, sc);
-        bunny.Opacity = Clamp(into / 0.12) * (1 - pout);
-        bunny.Source = bunnyFrames[(int)(Math.Max(0, into) * bunnyFps) % bunnyFrames.Length];
-        for (int k = 0; k < bunnyStars.Length; k++) {   // the twinkle she appears in and vanishes into
-            double a = Math.Max(Pop(c, FinIn - 0.05 + k * 0.06, 0.45), Pop(c, FinOut + 0.1 + k * 0.06, 0.4));
-            var st = bunnyStars[k]; st.Opacity = a;
-            st.RenderTransform = new RotateTransform(45 * k + c * 90, st.Width / 2, st.Height / 2);
-            Canvas.SetLeft(st, cx - st.Width / 2 + (k - 1) * 18); Canvas.SetTop(st, cy - st.Height / 2 - (k - 1) * 22);
+    // the dark parts of a car picture only (its tyres): the tread lines are masked to these, so they never run onto the paint
+    static Dictionary<BitmapSource, BitmapSource> tyreMasks = new Dictionary<BitmapSource, BitmapSource>();
+    static BitmapSource TyreMask(BitmapSource pic) {
+        BitmapSource m;
+        if (tyreMasks.TryGetValue(pic, out m)) return m;
+        var src = new FormatConvertedBitmap(pic, PixelFormats.Bgra32, null, 0);
+        int w = src.PixelWidth, h = src.PixelHeight; var px = new byte[w * h * 4]; src.CopyPixels(px, w * 4, 0);
+        for (int i = 0; i < px.Length; i += 4) {
+            double lum = 0.11 * px[i] + 0.59 * px[i + 1] + 0.3 * px[i + 2];
+            byte a = (byte)(px[i + 3] > 128 && lum < 62 ? 255 : 0);
+            px[i] = px[i + 1] = px[i + 2] = 0; px[i + 3] = a;
         }
-        for (int k = 0; k < bunnyBurst.Length; k++) {   // sparkles flying out as she lands
-            double bt = (c - FinIn - 0.15) / 0.7;
-            if (bt < 0 || bt > 1) { bunnyBurst[k].Opacity = 0; continue; }
-            double a = 2 * Math.PI * k / bunnyBurst.Length, r = 18 + bt * 110;
-            Canvas.SetLeft(bunnyBurst[k], cx + Math.Cos(a) * r - 5); Canvas.SetTop(bunnyBurst[k], cy + Math.Sin(a) * r * 0.8 - 5);
-            bunnyBurst[k].Opacity = 1 - bt;
-        }
-        for (int k = 0; k < bunnyHearts.Length; k++) {   // hearts drift up off her
-            double a = Wrap((c - FinIn) / 1.6 + k / (double)bunnyHearts.Length, 1);
-            Canvas.SetLeft(bunnyHearts[k], Math.Round(x0 + w * (0.2 + 0.7 * ((k * 37) % 10) / 10.0) + 8 * Math.Sin(2 * Math.PI * a))); Canvas.SetTop(bunnyHearts[k], Math.Round(y0 + h * 0.3 - a * 80));
-            bunnyHearts[k].Opacity = bunny.Opacity * Math.Sin(Math.PI * a) * Clamp((c - FinIn - 0.4) / 0.3);
-        }
-        // the bubble pops after she lands and goes just before she leaves
-        double bin = Clamp((c - FinIn - 0.45) / 0.22), bout = Clamp((c - FinOut + 0.25) / 0.18);
-        double bs = bin < 1 ? Ease(bin) * 1.12 : 1 + 0.12 * Math.Exp(-(c - FinIn - 0.67) * 12);
-        bubbleScale.ScaleX = bubbleScale.ScaleY = Math.Max(0.001, bs * (1 - bout));
-        bubble.Opacity = 1 - bout;
+        m = BitmapSource.Create(w, h, pic.DpiX, pic.DpiY, PixelFormats.Bgra32, null, px, w * 4); m.Freeze();
+        tyreMasks[pic] = m; return m;
     }
     public void Start() { CompositionTarget.Rendering += OnFrame; }
     public void Stop() { CompositionTarget.Rendering -= OnFrame; }
@@ -573,7 +557,7 @@ public class CityCruise {
 
     public void Frame(double t, double dt) {
         double c = Wrap(t, Loop), travel = Travel(c);
-        FinaleFrame(c);
+        if (lounge != null) lounge.Source = loungeFrames[(int)(Wrap(c, loungeFrames.Length / loungeFps) * loungeFps) % loungeFrames.Length];
         int beat = (int)Math.Floor(c / 1.5);   // 20 beats a loop: twinkles and flickers change on the beat
         for (int i = 0; i < stars.Length; i++) stars[i].Opacity = ((beat + (int)starPh[i]) % 4 == 0) ? 0.3 : 1;
         for (int i = 0; i < windows.Count; i++) windows[i].Opacity = (Hash(winSeed[i], beat) % 9 == 0) ? 0.15 : 1;
@@ -601,10 +585,68 @@ public class CityCruise {
             edgeR[i].Width = ew; Canvas.SetLeft(edgeR[i], cx + hw - ew); edgeR[i].Opacity = 1 - fog;
             double dw = Math.Max(0.6, 5 / z);
             dash[i].Width = odd ? dw : 0; Canvas.SetLeft(dash[i], cx - dw / 2); dash[i].Opacity = 1 - fog;
+            if (bridge) {
+                // ripples on the water: the stripes run with the camera like the road's, and shimmer
+                double wv = 0.5 + 0.5 * Math.Sin(z * 5.3 + travel * 5.3 + 2 * Math.PI * c / 3);
+                ground[i].Fill = new SolidColorBrush(Lerp(Lerp(gA, gB, wv), haze, fog * 0.8));
+                double sw = hw * 0.1;   // the sidewalk, out to the railing
+                sideL[i].Width = sw; Canvas.SetLeft(sideL[i], cx - hw - sw); sideR[i].Width = sw; Canvas.SetLeft(sideR[i], cx + hw);
+                var sc = new SolidColorBrush(Lerp(odd ? C("#2A2438") : C("#262033"), haze, fog));
+                sideL[i].Fill = sc; sideR[i].Fill = sc;
+                if (i < REFL) {   // the skyline upside down in the water, broken up by the ripples
+                    double D = midMove.Y, rip = (1 + i * 0.45) * Math.Sin(2 * Math.PI * c / 1.5 + i * 0.9) + midMove.X;
+                    double srcY = Math.Max(0, Math.Min(horizon - 1, horizon - 1.5 - i * 1.7 - D));
+                    double xl = cx - hw - sw, xr = cx + hw + sw;
+                    reflL[i].Width = Math.Max(0, xl); reflBL[i].Viewbox = new Rect(rip, srcY, Math.Max(1, xl), 1.5);
+                    reflR[i].Width = Math.Max(0, W - xr); Canvas.SetLeft(reflR[i], xr); reflBR[i].Viewbox = new Rect(xr + rip, srcY, Math.Max(1, W - xr), 1.5);
+                    double ro = 0.5 * (1 - (double)i / REFL) * Clamp(rise * 1.5) * (0.85 + 0.15 * Math.Sin(2 * Math.PI * c / 2 + i));
+                    reflL[i].Opacity = ro; reflR[i].Opacity = ro;
+                }
+            }
+        }
+        if (bridge) {
+            for (int k = 0; k < moonGlint.Length; k++) {   // the moon's glitter (the moon's at infinity, so it stays put)
+                double gw = (10 - k * 0.5) * (0.5 + 0.5 * Math.Sin(2 * Math.PI * c / 2 + k * 1.7));
+                moonGlint[k].Width = Math.Max(0, gw); Canvas.SetLeft(moonGlint[k], 115 - gw / 2 + 2 * Math.Sin(2 * Math.PI * c / 3 + k)); moonGlint[k].Opacity = 0.55 * (1 - k / 12.0);
+            }
+            for (int k = 0; k < glints.Length; k++) {      // neon glints sliding past on the water
+                double z = 0.7 + Wrap(glintZ[k] - travel, 14);
+                double gx = W / 2 + glintL[k] / z, gy = Y(z), gw = Math.Max(1, 9 / z);
+                glints[k].Width = gw; Canvas.SetLeft(glints[k], gx - gw / 2); Canvas.SetTop(glints[k], gy);
+                bool on = ((int)Math.Floor(c * 2) + (int)glintPh[k]) % 4 != 0;
+                glints[k].Opacity = on ? Clamp((14 - z) / 3) * 0.8 : 0;
+            }
+            // the railing: posts at a steady spacing, and the rails as bands through their tops (thicker up close)
+            for (int k = 0; k < POSTS; k++) {
+                double z = 0.45 + Wrap((k / 2) * POST_GAP - travel, POST_FAR);
+                double s2 = 1 / z, px = W / 2 + postSide[k] * 336 * s2, pw = Math.Max(1, 5 * s2), ph = 70 * s2;
+                posts[k].Width = pw; posts[k].Height = ph; Canvas.SetLeft(posts[k], px - pw / 2); Canvas.SetTop(posts[k], Y(z) - ph);
+                posts[k].Opacity = Clamp((POST_FAR - z) / 2); Panel.SetZIndex(posts[k], (int)(2000 - z * 100));
+            }
+            for (int k = 0; k < 4; k++) {
+                double side = k % 2 == 0 ? -1 : 1, top = k < 2 ? 40 : 72, th = k < 2 ? 4 : 6;
+                var pts = new PointCollection();
+                for (double z = 0.45; z <= 14; z *= 1.12) pts.Add(new Point(W / 2 + side * 336 / z, Y(z) - top / z));
+                for (double z = 14; z >= 0.45; z /= 1.12) pts.Add(new Point(W / 2 + side * 336 / z, Y(z) - (top - th) / z));
+                rails[k].Points = pts;
+            }
+            // VIBUNNY on the sidewalk, to scale (her picture's height = about 1.9 m with the ears, like the cars' scale)
+            if (roadside != null) {
+                double z = ROAD_AT - travel;
+                if (z < 0.5 || z > 30) roadside.Visibility = Visibility.Hidden;
+                else {
+                    var fr = roadFrames[(int)(Wrap(c, roadFrames.Length / roadFps) * roadFps) % roadFrames.Length];
+                    double hh = 152 * (CS / 0.47) / z, ww = hh * fr.PixelWidth / fr.PixelHeight;
+                    roadside.Source = fr; roadside.Width = ww; roadside.Height = hh;
+                    Canvas.SetLeft(roadside, W / 2 + 316 / z - ww / 2); Canvas.SetTop(roadside, Y(z) - hh);
+                    roadside.Opacity = Clamp((30 - z) / 6); roadside.Visibility = Visibility.Visible;
+                    Panel.SetZIndex(roadside, (int)(2000 - z * 100) + 1);
+                }
+            }
         }
         for (int i = 0; i < LAMPS; i++) {
             double z = 0.55 + Wrap(i * LAMP_GAP - travel, LAMP_FAR);
-            double s = 1 / z, x = W / 2 + lampSide[i] * 340 * s;
+            double s = 1 / z, x = W / 2 + lampSide[i] * (bridge ? 336 : 340) * s;
             var st = (ScaleTransform)lamps[i].RenderTransform; st.ScaleX = s; st.ScaleY = s;
             Canvas.SetLeft(lamps[i], x); Canvas.SetTop(lamps[i], Y(z));
             lamps[i].Opacity = Math.Max(0, Math.Min(1, (LAMP_FAR - z) / 2));
@@ -959,10 +1001,12 @@ $xaml = @'
       <TextBlock x:Name="Select" Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,6" FontSize="11" Foreground="#B0A6D6" IsHitTestVisible="False">
         <TextBlock.Effect><DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="0" Opacity="0.9"/></TextBlock.Effect>
       </TextBlock>
-      <Border Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,116,0,0" Background="#E612061F" BorderBrush="#00D1C1" BorderThickness="1.5" Padding="16,3">
+      <Border x:Name="SubBox" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,116,0,0" Background="#E612061F" BorderBrush="#00D1C1" BorderThickness="1.5" Padding="16,3">
         <Border.RenderTransform><SkewTransform AngleX="-14"/></Border.RenderTransform>
         <TextBlock x:Name="Sub" FontSize="15" FontWeight="Bold" FontStyle="Italic" Foreground="#F4F1FF"/>
       </Border>
+      <!-- VIBUNNY lounging on top of that box (her picture from tools\make_vibunny.py, when it's there) -->
+      <Image x:Name="Lounge" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top" Stretch="Fill" IsHitTestVisible="False" Visibility="Collapsed"/>
       <!-- the menu: sections down the left, the list on the right -->
       <Border Grid.Row="1" Margin="18,10,18,0" Background="#F20C0818" BorderBrush="#3A2C63" BorderThickness="1.5" CornerRadius="4">
         <Grid>
@@ -1078,7 +1122,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'Stage', 'Scene', 'Logo', 'Presents', 'Sub', 'Select') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'Stage', 'Scene', 'Logo', 'Presents', 'Sub', 'Select', 'SubBox', 'Lounge') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_retro.ico'   # its own icon (tools\make_loader_icons.py)
 if (-not (Test-Path -LiteralPath $icon)) { $icon = Join-Path $Root 'tools\launcher\vibecheck.ico' }
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
@@ -1111,17 +1155,34 @@ function On-MusicStarted {
     Read-MusicCues
     $fx.SetMusic($S.Player, $script:CueNotes, $script:CueLetters, $script:CueKicks, $script:CueBeatP, $script:CueBeatPh)
 }
-# VIBUNNY, the club mascot, for the loop's finale: her 16-bit sprites from tools\make_vibunny.py (local only, the
-# user's art); without them the scene just runs without her
-function Add-Vibunny($Fx) {
-    $pd = Join-Path (Join-Path $PSScriptRoot 'vibunny') 'peace_f'
-    if (-not (Test-Path -LiteralPath $pd)) { return }
+# VIBUNNY, the club mascot, lounging on the box under the logo: her picture from tools\make_vibunny.py (smooth, the
+# user's own art, local only); without it the header just shows the box. (CityCruise.SetRoadside can stand her on the
+# bridge's sidewalk instead, from the peace_art frames.)
+function Read-Frames([string]$Pose) {
+    $pd = Join-Path (Join-Path $PSScriptRoot 'vibunny') $Pose
+    if (-not (Test-Path -LiteralPath $pd)) { return $null }
     $frames = New-Object 'System.Collections.Generic.List[Windows.Media.Imaging.BitmapSource]'
     foreach ($f in (Get-ChildItem -LiteralPath $pd -Filter '*.png' | Sort-Object Name)) {
         try { $bi = New-Object Windows.Media.Imaging.BitmapImage; $bi.BeginInit(); $bi.UriSource = New-Object Uri $f.FullName; $bi.CacheOption = 'OnLoad'; $bi.EndInit(); $bi.Freeze(); $frames.Add($bi) } catch { }
     }
-    $Fx.SetFinale($frames.ToArray(), 12)
+    if ($frames.Count) { , $frames.ToArray() } else { $null }
 }
+function Place-Lounge {
+    # right end of the box, lying along its top edge (her forearms and hips rest a few pixels into it)
+    if ($ui.Lounge.Visibility -ne 'Visible' -or -not $ui.SubBox.ActualWidth) { return }
+    $p = $ui.SubBox.TranslatePoint((New-Object Windows.Point 0, 0), $ui.SubBox.Parent)
+    $ui.Lounge.Margin = New-Object Windows.Thickness ([Math]::Round($p.X + $ui.SubBox.ActualWidth - $ui.Lounge.Width * 0.78)), ([Math]::Round($p.Y - $ui.Lounge.Height + 7)), 0, 0
+}
+function Add-Vibunny($Fx) {
+    $frames = Read-Frames 'lie_art'
+    if (-not $frames) { return }
+    $ui.Lounge.Width = $frames[0].PixelWidth; $ui.Lounge.Height = $frames[0].PixelHeight
+    [Windows.Media.RenderOptions]::SetBitmapScalingMode($ui.Lounge, 'HighQuality')
+    $ui.Lounge.Visibility = 'Visible'
+    $Fx.SetLounge($ui.Lounge, $frames, 12)
+    Place-Lounge
+}
+$ui.SubBox.Add_SizeChanged({ Place-Lounge })
 # the scene comes in versions; click it (or press S) to switch, and it remembers your pick
 $Scenes = 'city', 'close', 'desert', 'alt'
 $SceneFile = Join-Path $Root 'backups\retro_scene.txt'

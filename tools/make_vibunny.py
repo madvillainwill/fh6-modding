@@ -229,8 +229,10 @@ def close_eye(a, cx, cy, rx, ry):
     return out
 
 
-def sprite(a, height, pal=None, colours=40):
+def sprite(a, height, pal=None, colours=40, art=False):
     s = shrink(a, height)
+    if art:   # smooth, like the car pictures: just the shrink, soft edges kept
+        return s, np.zeros((1, 3))
     if pal is None:
         pal = palette_of(s, colours)
     return outline(quantize(s, pal)), pal
@@ -276,7 +278,8 @@ def build(pose, spec, src, fps, loop, preview):
         x0, y0 = full(e['box'][0], e['box'][1]); x1, y1 = full(e['box'][2], e['box'][3])
         ears.append((ear_mask(img, (x0, y0, x1 + kx, y1 + ky)), full(*e['pivot']), e.get('flop', 0)))
     eyes = [(full(e[0], e[1]), e[2] * kx, e[3] * ky) for e in spec.get('eyes', [])]
-    base, pal = sprite(img, h)
+    art = bool(spec.get('art'))
+    base, pal = sprite(img, h, art=art)
     d = os.path.join(OUT, pose)
     os.makedirs(d, exist_ok=True)
     for f in os.listdir(d):
@@ -292,7 +295,7 @@ def build(pose, spec, src, fps, loop, preview):
         for j, ((cx, cy), rx, ry) in enumerate(eyes):
             if blink or (wink and j == spec.get('wink', 0)):
                 a = close_eye(a, cx, cy, rx, ry)
-        fr, _ = sprite(a, h, pal)
+        fr, _ = sprite(a, h, pal, art=art)
         frames.append(fr)
     # one box round every frame (and the still), so they all line up
     solid = base[..., 3] > 0
@@ -329,7 +332,7 @@ def main():
             continue
         if 'base' in p:   # the same pose at another size: its coordinates scale with it
             b = poses[p['base']]; k = p['height'] / b['height']
-            p = dict(b, height=p['height'],
+            p = dict(b, height=p['height'], art=p.get('art', False),
                      eyes=[[v * k for v in e] for e in b.get('eyes', [])],
                      ears=[dict(e, box=[v * k for v in e['box']], pivot=[v * k for v in e['pivot']]) for e in b.get('ears', [])])
         build(name, p, a.src, a.fps, a.loop, a.preview)
