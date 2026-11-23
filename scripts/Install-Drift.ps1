@@ -282,6 +282,7 @@ public class RetroDrift {
         public double RearX = 150, RearY = 51; public int Lane;
         // picture cars turn like a box: the side squeezes while the rear (or the nose) widens
         public Canvas Side; public ScaleTransform SideScale; public Image Rear, Front; public double W0, H0, RearW, FrontW;
+        public RotateTransform[] Spin;   // the picture's two wheels, turning
     }
 
     static string[] CarSide = {
@@ -710,6 +711,18 @@ public class RetroDrift {
         car.Front = Pic(front); car.Front.Height = car.H0; car.Front.Width = car.FrontW; car.Front.Stretch = Stretch.Fill;
         car.Rear = Pic(rear); car.Rear.Height = car.H0; car.Rear.Width = car.RearW; car.Rear.Stretch = Stretch.Fill;
         car.Side = SideWithSticker(side, text, angle); car.SideScale = new ScaleTransform(1, 1); car.Side.RenderTransform = car.SideScale;
+        // the wheels turn: each is a disc cut from the picture (same spot), spun round its hub, over the still one
+        car.Spin = new RotateTransform[2];
+        double[] hub = { 0.205, 0.779 }; double wr = car.H0 * 0.235;
+        for (int i = 0; i < 2; i++) {
+            var disc = new Ellipse(); disc.Width = disc.Height = wr * 2;
+            var ib = new ImageBrush(side); ib.ViewboxUnits = BrushMappingMode.Absolute; ib.Stretch = Stretch.Fill;
+            ib.Viewbox = new Rect(side.PixelWidth * hub[i] - wr * side.PixelWidth / car.W0, side.PixelHeight * 0.77 - wr * side.PixelHeight / car.H0, 2 * wr * side.PixelWidth / car.W0, 2 * wr * side.PixelHeight / car.H0);
+            disc.Fill = ib; RenderOptions.SetBitmapScalingMode(disc, BitmapScalingMode.NearestNeighbor);
+            car.Spin[i] = new RotateTransform(0, wr, wr); disc.RenderTransform = car.Spin[i];
+            Canvas.SetLeft(disc, car.W0 * hub[i] - wr); Canvas.SetTop(disc, car.H0 * 0.77 - wr);
+            car.Side.Children.Insert(1, disc);
+        }
         car.Body.Children.Add(car.Front); car.Body.Children.Add(car.Rear); car.Body.Children.Add(car.Side);
         car.RearX = car.W0 * 0.8; car.RearY = car.H0 - 2;
         car.Move = new TranslateTransform(); car.Roll = new RotateTransform(0, car.W0 / 2, car.H0);
@@ -735,7 +748,7 @@ public class RetroDrift {
             car.Rear.Width = Math.Max(1, endW); Canvas.SetLeft(car.Rear, x0 + sideW - overlap);
             // the rear view leans forward at the top: its roof and rear screen sit over the side's rear pillar
             // (about 27% of the length in from the tail), the way a real three-quarter view looks, not glued on the end
-            double lean = car.W0 * 0.27 * c * Math.Min(1, sn * 1.6);   // grows with the turn, so the first sliver doesn't smear
+            double lean = car.W0 * 0.14 * c * Math.Min(1, sn * 1.6);   // grows with the turn, so the first sliver doesn't smear
             car.Rear.RenderTransform = new SkewTransform(Math.Atan(lean / car.H0) * 180 / Math.PI, 0, 0, car.H0);
         } else {
             car.Front.Width = Math.Max(1, endW); Canvas.SetLeft(car.Front, x0);
@@ -750,7 +763,7 @@ public class RetroDrift {
         else if (c < 0.85) { double f = (c - 0.3) / 0.55; slide = (1 - Math.Cos(f * Math.PI)) / 2; }          // ease in
         else if (c < 1.65) slide = 1;                                                                      // hold
         else if (c < 2.2) { double f = (c - 1.65) / 0.55; slide = (1 + Math.Cos(f * Math.PI)) / 2; }       // ease out
-        double yaw = slide * 64 + (slide > 0.99 ? Math.Sin(c * 9.4248) * 3 : 0);                           // the hold wobbles a touch
+        double yaw = slide * 30 + (slide > 0.99 ? Math.Sin(c * 9.4248) * 1.5 : 0);                         // a 30 degree slide keeps the whole car in view; the hold wobbles a touch
         return yaw;   // (no nose flick: the flat front picture looked off)
     }
     Polygon Range(Random rnd, int cells, Color c) {
@@ -808,9 +821,11 @@ public class RetroDrift {
             car.Move.Y = ((int)(t * 9 + car.Phase * 3) % 2 == 0) ? 0 : -P;
             double every = 0.035;
             if (car.Side != null) {
-                double yaw = chasing ? Math.Min(72, DriftYaw(t - 0.35) * 1.08) : DriftYaw(t);
+                double yaw = chasing ? Math.Min(36, DriftYaw(t - 0.35) * 1.08) : DriftYaw(t);
                 Turn(car, yaw);
-                every = 0.04 - 0.025 * Math.Min(1, Math.Max(0, yaw) / 64);   // thicker smoke the further it's out
+                every = 0.04 - 0.025 * Math.Min(1, Math.Max(0, yaw) / 30);   // thicker smoke the further it's out
+                // wheels: rolling with the road, the driven rear spinning faster (whole turns every 16 s, so the GIF loops)
+                if (car.Spin != null) { car.Spin[0].Angle = -Wrap(t * 720, 360); car.Spin[1].Angle = -Wrap(t * 1080, 360); }
                 car.Move.Y = ((int)(t * 9 + car.Phase * 3) % 2 == 0) ? 0 : -1;
             } else {
                 car.Roll.Angle = -2.2 - Math.Sin((chasing ? t - 0.35 : t) * 1.5708) * 1.2;   // nose up, rear squatting

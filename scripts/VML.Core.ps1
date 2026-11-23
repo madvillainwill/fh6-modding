@@ -80,10 +80,16 @@ function Save-Png($Element, [int]$W, [int]$H, [string]$Path) {
 }
 
 function T([string]$Key) {
-    $s = $S.Text[$Key]
-    if ($null -eq $s) { return $Key }
-    if ($args.Count) { try { return ($s -f $args) } catch { return $s } }
-    $s
+    $txt = $S.Text[$Key]   # (not $s: PowerShell names ignore case, so $s would be $S)
+    if ($null -eq $txt -and -not ($S.Text -and $S.Text.Count)) {
+        # the text table arrives with the mod list; until then say it plainly ('gui_remove_all' -> 'Remove all'), not the key
+        $w = ($Key -replace '^(gui|retro|look|panel)_', '' -replace '_n$', '' -replace '_', ' ').Trim()
+        if ($w) { return $w.Substring(0, 1).ToUpper() + $w.Substring(1) }
+        return $Key
+    }
+    if ($null -eq $txt) { return $Key }
+    if ($args.Count) { try { return ($txt -f $args) } catch { return $txt } }
+    $txt
 }
 function Brush([string]$Hex) { New-Object Windows.Media.SolidColorBrush ([Windows.Media.ColorConverter]::ConvertFromString($Hex)) }
 # keyframe animation: steps by default (the pixel looks), smooth when the window set $LinearAnims (VML)
