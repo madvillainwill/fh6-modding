@@ -6,7 +6,7 @@
   Throwback  the word-shaped window in one letter: a chunky V in the loader's pink-orange-teal gradient with a shine
              across it, the dark menu panel over its bottom, no tile behind it
 
-    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico, vibecheck_bunny.ico, vibecheck_island.ico, vibecheck_tape.ico, vibecheck_rally.ico, vibecheck_downtown.ico, vibecheck_quest.ico (+ 256 px previews, local)
+    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico, vibecheck_bunny.ico, vibecheck_island.ico, vibecheck_tape.ico, vibecheck_rally.ico, vibecheck_downtown.ico, vibecheck_quest.ico, vibecheck_moto.ico (+ 256 px previews, local)
 """
 import os
 import sys
@@ -413,6 +413,37 @@ def quest():
     return outline([[CLEAR if p is None else p for p in row] for row in img])
 
 
+# ---- Moto ----
+def moto():
+    img = tile()
+    sky = ['#07041A', '#0C0624', '#130830', '#1B0B3A', '#260E46', '#341150', '#46145A', '#5C1A62']
+    for y in range(N):
+        for x in range(N):
+            if img[y][x] is CLEAR:
+                continue
+            img[y][x] = hexc(sky[min(7, y * 8 // 24)]) if y < 24 else (hexc('#8A8AA0') if y == 24 else hexc('#120E1C'))
+    for y in range(2, 10):                                              # the moon
+        for x in range(20, 30):
+            if ((x + 0.5 - 25) ** 2 + (y + 0.5 - 6) ** 2) ** 0.5 <= 3.8:
+                img[y][x] = hexc('#F4E9FF')
+    for (x0, w, h, col) in ((1, 5, 12, '#140C24'), (6, 4, 8, '#1C1236'), (10, 6, 15, '#140C24'), (24, 7, 11, '#140C24'), (17, 4, 7, '#1C1236')):
+        for y in range(24 - h, 24):                                     # the towers
+            for x in range(x0, x0 + w):
+                if img[y][x] is not CLEAR:
+                    img[y][x] = hexc(col)
+        for y in range(25 - h, 23, 3):
+            if img[y][x0 + 1] is not CLEAR:
+                img[y][x0 + 1] = hexc('#FFD27A')
+    bike = ["......HH..", "....PPHH..", "..KPPPP...", ".KKKKKKKK.", "WW.KKK..WW", "WW......WW"]
+    for dy, row in enumerate(bike):                                     # the rider on the bike, two pixels a dot
+        for dx, ch in enumerate(row):
+            if ch != '.':
+                for q in range(4):
+                    img[12 + dy * 2 + q // 2][7 + dx * 2 + q % 2] = hexc({'H': '#F4F1FF', 'P': '#FF5FC8', 'K': '#16161E', 'W': '#6A6A80'}[ch])
+    img[19][6] = hexc('#FF2030'); img[19][5] = hexc('#A0102A')
+    return outline([[CLEAR if p is None else p for p in row] for row in img])
+
+
 def write(img, name):
     sizes = [16, 24, 32, 48, 64, 128, 256]
     blobs = [png(scale(img, s)) for s in sizes]
@@ -440,6 +471,7 @@ def main():
     write(rally(), 'rally')
     write(downtown(), 'downtown')
     write(quest(), 'quest')
+    write(moto(), 'moto')
     return 0
 
 

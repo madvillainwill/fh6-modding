@@ -195,6 +195,7 @@ $English = @{
     gui_drift            = 'Drift'
     gui_throwback        = 'Throwback'
     gui_bunny            = 'Bunny'
+    gui_moto             = 'Moto'
     gui_quest            = 'Quest'
     gui_downtown         = 'Downtown'
     gui_rally            = 'Rally'
