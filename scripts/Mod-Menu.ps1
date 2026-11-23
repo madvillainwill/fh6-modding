@@ -859,7 +859,7 @@ function Update-MenuLogo($mod) {
 # Minimap angle (the window's second dropdown): baked into the minimap's UI.zip right before it goes in.
 # Kept per PC in <BackupRoot>\angle.json. The value is the camera elevation in degrees. Google = 50 with the map
 # picture faint under the game's crisp roads.
-$Angles = [ordered]@{ 'Vanilla' = 60 }   # the game sets the minimap tilt itself (30 / 40 / 89 all looked the same in game, 2026-11-22), so just the game's own
+$Angles = [ordered]@{ 'Vanilla' = 60 }   # the game sets the minimap tilt itself (30 / 40 / 89 all looked the same in game), so just the game's own
 $RoadsOnly = @('Vanilla')   # every angle keeps the map picture faint (see-through)
 # Road width (next to the angle): tools\set_minimap_roads.py scales the HUD map's road lines; kept in <BackupRoot>\roads.json.
 $RoadWidths = @('Stock', 'Snug', 'Balanced', 'Thin')
