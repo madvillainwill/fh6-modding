@@ -45,7 +45,7 @@ def close_tag(t, start, tag):
 
 
 def apply(t, ver, build):
-    text = f'v{ver} (build {build})'
+    text = f'V{ver} BUiLD {build}'
     if MARK in t:
         t, n = re.subn(r'(x:Name="VCCC_BrandText" Text=")[^"]*(")', rf'\g<1>{text}\g<2>', t)
         assert n == 1, 'brand text'
@@ -57,7 +57,7 @@ def apply(t, ver, build):
         ind = t[t.rindex('\n', 0, s) + 1:s]
         e = close_tag(t, s, 'Grid')
         t = t[:s] + tag_xaml(ind, text) + t[e:]
-    t, n = re.subn(r'Text="ViBELiNK v[0-9.]+"', f'Text="ViBELiNK v{ver}"', t)
+    t, n = re.subn(r'Text="ViBELiNK [vV][0-9.]+"', f'Text="ViBELiNK V{ver}"', t)
     assert n == 1, f'boot title {n}'
     return t, text
 

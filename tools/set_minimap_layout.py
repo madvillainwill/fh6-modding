@@ -51,6 +51,7 @@ PADS = {'game': (7.0, 19.0), 'even': (24.0, 24.0), 'tight': (12.0, 12.0)}   # ma
 GLASS = {'solid': ('D8', 'A6', 'F2'), 'half': ('80', '80', 'CC'), 'clear': ('4D', '4D', '99')}
 STACK = {'full': 0, 'clean': 25, 'bare': 50}   # how far LINK & co move up (navi-stack units; boxes are 25 apart)
 NOTE = 'UI/Scenes/Anthem/A_NotificationLayer.xaml'
+FRAME_COLOUR = 'CCFFFFFF'   # the map's edge: one thin light line at 80%, no corner pieces, in every layout
 
 # show/hide pieces: (shown, hidden) snippets, each in the file exactly once in one form or the other
 TOGGLES = {
@@ -64,7 +65,7 @@ TOGGLES = {
                '<Decorator ClipToBounds="True" VerticalAlignment="Bottom" Height="7" Margin="0,0,0,-4.5" IsHitTestVisible="False"' + HID + '>'),
     'brackets': ('<Grid IsHitTestVisible="False" Margin="-2" ZPanel.ZIndex="4">', '<Grid IsHitTestVisible="False" Margin="-2" ZPanel.ZIndex="4"' + HID + '>'),
 }
-HIDE = {'full': set(), 'clean': {'comms', 'sat', 'sparks', 'streak', 'brackets'}, 'bare': {'comms', 'gps', 'sat', 'sparks', 'streak', 'brackets'}}
+HIDE = {'full': {'brackets'}, 'clean': {'comms', 'sat', 'sparks', 'streak', 'brackets'}, 'bare': {'comms', 'gps', 'sat', 'sparks', 'streak', 'brackets'}}
 
 # numbers: (regex with the number in group 2, value function of the preset)
 FRAME = ('x:Key="VCCC_Preset_MapFrame"\n                BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}"\n'
@@ -74,9 +75,10 @@ NUMS = [
     (r'(<Grid x:Name="VCCC_Options" Width="204" Height="151" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 82 - STACK[p['chrome']]),
     (r'(<Grid x:Name="VCCC_History" Width="300" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 82 - STACK[p['chrome']]),
     (r'(<Setter Property="Margin" Value="14,)(\d+)(,0,0"/> <!-- navi v4.0: under LINK -->)', lambda p: 112 - STACK[p['chrome']]),
-    ('(' + re.escape(FRAME) + r')([\d.]+)("/>)', lambda p: 2 if p['chrome'] == 'full' else 1),
-    (r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_MapFrame\}" Color="#FF000000" Margin="-)([\d.]+)("/>)', lambda p: 2 if p['chrome'] == 'full' else 1),
-    (r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_MapFrame\}" Color="#FFE8EBEF" Margin="-)([\d.]+)("/>)', lambda p: 2 if p['chrome'] == 'full' else 1),
+    ('(' + re.escape(FRAME) + r')([\d.]+)("/>)', lambda p: 1),
+    (r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_MapFrame\}" Color="#)([0-9A-F]{8}" Margin="-[\d.]+)("/> <!-- VCCC 27)',
+     lambda p: f'{FRAME_COLOUR}" Margin="-1'),
+    (r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_MapFrame\}" Color="#FFE8EBEF" Margin="-)([\d.]+)("/>)', lambda p: 1),
     (r'(<System:Double x:Key="A_Double_Map_Width">)([\d.]+)(</System:Double>)', lambda p: BASE_W),
     (r'(<System:Double x:Key="A_Double_Map_Height">)([\d.]+)(</System:Double>)', lambda p: p['height']),
     (r'(HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,)([\d.]+)(,0,0" Width="56" Height="56" IsHitTestVisible="False"> <!-- vibeLiNK marker)',
@@ -134,7 +136,7 @@ def geometry(p):
     w, h = BASE_W * HOST_SCALE, p['height'] * HOST_SCALE
     top = bottom + h
     return {'map_left': left, 'map_bottom': bottom, 'map_w': w, 'map_h': h, 'map_top': top,
-            'fps': (264.8 + (left - 7), 813 + (top - 844)),
+            'fps': (264.8 + (left - 7), 813 - 6.25 + (top - 844)),   # rides on the tag row
             'toast': (round(left - 7, 3), round(-(top - 844), 3))}
 
 

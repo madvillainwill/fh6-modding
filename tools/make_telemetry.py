@@ -156,8 +156,8 @@ def table(left, bottom, scale, shift_x, shift_y, top_pad=0):
     w = pw - 2 * ix                                  # inner width
     br_len, br_th = BRACKET_LEN / scale, BRACKET_TH / scale
     edge = 'Effect="{StaticResource VCCC_Effect_TeleEdge}"'
-    lab = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.08" Color="#B3FFFFFF" VerticalAlignment="Center" {edge}'
-    head = f'FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.08" Color="#FFFFFFFF" {edge}'   # ends before the FPS line (x ~146 px)
+    lab = f'FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.05" Color="#B3FFFFFF" VerticalAlignment="Center" {edge}'
+    head = f'FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.05" Color="#FFFFFFFF" {edge}'   # ends before the FPS line (x ~146 px)
     val = f'Style="{{StaticResource A_Style_TextBlock_TelemetryDefault}}" FontSize="15" TextAlignment="Right" FontFamily="Horizon_A" Color="#FFFFFFFF" {edge}'
     # the game's own rows put the value in Tag and show it through the template (TemplateBinding); a plain Text binding
     # only refreshed when you flipped pages, so every value here goes through the same route
