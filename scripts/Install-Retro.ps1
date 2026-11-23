@@ -575,6 +575,7 @@ public class CityCruise {
         }
     }
     public void SetLoungeAnchor(double x, double y, double w) { barX = x; barY = y; barW = w; LoungeAt(lastC); }   // the bar: its left, its top, its width
+    public void SetLoungeSpot(int i, double f) { if (loungeSpot != null && i < loungeSpot.Length) { loungeSpot[i] = f; LoungeAt(lastC); } }   // where a pose sits along the bar (0..1)
     double lastC;
     void LoungeAt(double c) {
         if (lounge == null || barX < 0) return;
@@ -1384,9 +1385,14 @@ function Read-Frames([string]$Pose) {
     if ($frames.Count) { , $frames.ToArray() } else { $null }
 }
 function Place-Lounge {
-    # her middle a quarter of the way along the bar, lying on its top edge (the scene moves her between poses)
+    # she lies on the bar's top edge (the scene moves her between poses)
     if ($ui.Lounge.Visibility -ne 'Visible' -or -not $ui.SubBox.ActualWidth -or -not $script:fx) { return }
     $script:fx.SetLoungeAnchor(0, 0, $ui.SubBox.ActualWidth)   # she shares the bar's corner
+    # lying down, her ears stand up in the logo's V: the V opens at x 418 on the logo, her ears sit 53 px left of her
+    # middle; worked out from where the bar is now, so a resized window keeps them there
+    $p = $ui.SubBox.TranslatePoint((New-Object Windows.Point 0, 0), $ui.Logo)
+    $f = (418 + 53 - $p.X) / $ui.SubBox.ActualWidth
+    if ($f -gt 0.1 -and $f -lt 0.45) { $script:fx.SetLoungeSpot(0, $f) }
 }
 function Add-Vibunny($Fx) {
     $poses = New-Object 'System.Collections.Generic.List[Windows.Media.Imaging.BitmapSource[]]'
@@ -1402,6 +1408,7 @@ function Add-Vibunny($Fx) {
     Place-Lounge
 }
 $ui.SubBox.Add_SizeChanged({ Place-Lounge })
+$win.Add_SizeChanged({ Place-Lounge })
 function New-Ticker($Fx) {
     $star = [string][char]0x2605
     $items = 'WELCOME TO THE ViBECHECK CAR CLUB', 'FH6 DRiFT & CRUiSE', 'SiLENT CRUiSES ON + OFF ROAD', 'ALWAYS #RWD', 'TANDEMS', 'VIBECHECKCARCLUB.NET', 'MOD LOADER (VML)'
