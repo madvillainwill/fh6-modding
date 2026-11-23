@@ -849,7 +849,7 @@ function Update-MenuLogo($mod) {
     $verFile = Join-Path $repoRoot 'VERSION'
     $ver = if (Test-Path -LiteralPath $verFile) { "$(Get-Content -LiteralPath $verFile -TotalCount 1)".Trim() } else { '' }
     $bld = Get-Build
-    $text = $(if ($ver -match '^[\w.]+$') { 'V' + $ver } else { '' }) + $(if ($bld) { " BUiLD $bld" })
+    $text = $(if ($ver -match '^[\w.]+$') { 'V' + $ver } else { '' }) + $(if ($bld) { " BUILD $bld" })
     foreach ($page in $MenuLogoPages) {
         $f = Join-Path $mod.Path "mediapc\UI\Scenes\Anthem\$page.xaml"
         if (-not (Test-Path -LiteralPath $f)) { continue }

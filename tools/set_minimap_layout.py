@@ -136,7 +136,7 @@ def geometry(p):
     w, h = BASE_W * HOST_SCALE, p['height'] * HOST_SCALE
     top = bottom + h
     return {'map_left': left, 'map_bottom': bottom, 'map_w': w, 'map_h': h, 'map_top': top,
-            'fps': (264.8 + (left - 7), 813 - 6.25 + (top - 844)),   # rides on the tag row
+            'fps': (left, max(1.0, round(bottom / 2 - 5, 3))),   # in the strip under the map, bottom-left
             'toast': (round(left - 7, 3), round(-(bottom - 19), 3))}   # pinned to the map's bottom-right corner
 
 

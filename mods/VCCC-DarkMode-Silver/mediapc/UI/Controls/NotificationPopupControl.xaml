@@ -106,8 +106,8 @@
             </Style.Triggers>
         </Style>
         
-        <System:Double x:Key="A_Double_NotificationPopup_TitleTextSize_Default">16</System:Double>
-        <System:Double x:Key="A_Double_NotificationPopup_TitleTextSize_Large">16</System:Double>
+        <System:Double x:Key="A_Double_NotificationPopup_TitleTextSize_Default">11.36</System:Double> <!-- vibeLiNK type pass 2 -->
+        <System:Double x:Key="A_Double_NotificationPopup_TitleTextSize_Large">11.36</System:Double>
 
         <MappingConverter x:Key="A_LangStrToNotificationTextLineAdjust" Default="-0.2">
             <MappingConverterEntry Key="DEV" Value="-0.45"/>
@@ -116,8 +116,8 @@
         </MappingConverter>
 
         <Style x:Key="A_Style_FZTextBlock_Notification_Base" TargetType="{x:Type local:FZTextBlock}">
-            <Setter Property="FontFamily" Value="Horizon_A"/> <!-- LINK lettering (all the banner's fonts are Horizon A now) -->
-            <Setter Property="TrackingAdjust" Value="0.05"/>
+            <Setter Property="FontFamily" Value="Horizon_C"/> <!-- LINK lettering (all the banner's fonts are Horizon A now) -->
+            <Setter Property="TrackingAdjust" Value="-0.02"/>
             <Setter Property="CapHeight" Value="{StaticResource A_Double_NotificationPopup_TitleTextSize_Default}" />
             <Setter Property="LineAdjust" Value="{Binding LangStr, Source={StaticResource PART_UISceneContext}, Converter={StaticResource A_LangStrToNotificationTextLineAdjust}}"/>
             <Setter Property="Color" Value="{StaticResource H_Color_Primary_White}"/>
@@ -407,7 +407,7 @@
                     <ControlTemplate>
                         <local:FZTextBlock Text="{local:Loc InGame.IDS_Trademark}"
                                            TextAlignment="Center"
-                                           FontFamily="Horizon_A"
+                                           FontFamily="Horizon_C"
                                            CapHeight="10"
                                            Margin="0,0,0,12"
                                            HorizontalAlignment="Stretch"

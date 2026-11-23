@@ -27,7 +27,7 @@ K = 0.66
 TOL = 0.05
 STACK_SCALE = 1.25 * 1.25          # the navi stack's own 1.25x inside the minimap's 1.25x
 # where the pieces sit with the committed Standard layout (simulator, matches the 8-reader inventory)
-STD = {'tag_top': 830.25 - 6.25, 'gps': 759.937, 'comms': 720.875, 'link': 681.813, 'dist': 638.687, 'options': 481.812,
+STD = {'tag_top': 830.25 - 6.25, 'gps': 759.937, 'comms': 720.875, 'link': 681.813, 'dist': 641.187, 'options': 481.812,
        'chat': 569.0, 'chip_x': 15.75, 'radar': (33.14 + 10.66, 55.8), 'speedo': (-6.2, 2.8), 'convoy': (19.7, 886.0)}
 FEEDS_FROM_TOP = 457               # bottom of the top-left info feed (352 + 105), the lowest thing up there
 CONVOY_HEAD, CONVOY_ROW = 38, 31   # convoy list header and one row, units
