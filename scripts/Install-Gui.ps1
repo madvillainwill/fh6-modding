@@ -258,6 +258,10 @@ $xaml = @'
           <TextBlock x:Name="MarkerLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
           <ComboBox x:Name="Marker" Width="130"/>
         </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
+          <TextBlock x:Name="LayoutLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <ComboBox x:Name="Layout" Width="100"/>
+        </StackPanel>
         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
           <TextBlock x:Name="NightLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
           <ComboBox x:Name="Night" Width="70"/>
@@ -379,7 +383,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
 # real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
 # (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
 function Get-Ink($tb) {
@@ -531,7 +535,7 @@ function Show-Confirm([string]$Title, [string]$Body, [string]$Accent = '#FF2BD6'
 
 function Set-Busy([bool]$On, [string]$What) {
     Hide-PreviewPop
-    foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Looks', 'Profiles', 'Screen', 'Angle', 'Roads', 'Marker', 'Night', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
+    foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Looks', 'Profiles', 'Screen', 'Angle', 'Roads', 'Marker', 'Layout', 'Night', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
     # a row's version dropdown only wakes up again when its switch is on
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On -and -not ($c.Tag -is [hashtable] -and $c.Tag.Switch -and -not $c.Tag.Switch.IsChecked) }
     $S.Busy = $On
@@ -916,6 +920,16 @@ function Fill-Screens {
         Set-OptTip $it 'marker' $mk; [void]$ui.Marker.Items.Add($it)
         if ($mk -eq $S.Data.marker) { $ui.Marker.SelectedItem = $it }
     }
+    $ui.LayoutLabel.Text = T 'gui_layout'
+    $ui.LayoutLabel.ToolTip = T 'gui_layout_tip'; $ui.Layout.ToolTip = T 'gui_layout_tip'
+    $ui.Layout.Items.Clear()
+    foreach ($ly in @($S.Data.layouts)) {
+        if (-not $ly) { continue }
+        $it = New-Object Windows.Controls.ComboBoxItem
+        $it.Content = [string]$ly; $it.Tag = [string]$ly
+        Set-OptTip $it 'layout' $ly; [void]$ui.Layout.Items.Add($it)
+        if ($ly -eq $S.Data.layout) { $ui.Layout.SelectedItem = $it }
+    }
     $ui.NightLabel.Text = T 'gui_night'
     $ui.NightLabel.ToolTip = T 'gui_night_tip'; $ui.Night.ToolTip = T 'gui_night_tip'
     $ui.Night.Items.Clear()
@@ -955,7 +969,7 @@ function Fill-Screens {
         if ($e -eq $S.Data.eventScore) { $ui.EventScore.SelectedItem = $it }
     }
     # a dropdown with one choice isn't a choice: hide it and its label (the minimap angle is Vanilla only now)
-    foreach ($pair in @('Screen', 'ScreenLabel'), @('Angle', 'AngleLabel'), @('Roads', 'RoadsLabel'), @('Marker', 'MarkerLabel'), @('Night', 'NightLabel'), @('Fx', 'FxLabel'), @('EventScore', 'EventLabel')) {
+    foreach ($pair in @('Screen', 'ScreenLabel'), @('Angle', 'AngleLabel'), @('Roads', 'RoadsLabel'), @('Marker', 'MarkerLabel'), @('Layout', 'LayoutLabel'), @('Night', 'NightLabel'), @('Fx', 'FxLabel'), @('EventScore', 'EventLabel')) {
         $v = if ($ui[$pair[0]].Items.Count -gt 1) { 'Visible' } else { 'Collapsed' }
         $ui[$pair[0]].Visibility = $v; $ui[$pair[1]].Visibility = $v
     }
@@ -1011,6 +1025,12 @@ $ui.Marker.Add_SelectionChanged({
     $pick = [string]$ui.Marker.SelectedItem.Tag
     if ($pick -eq [string]$S.Data.marker) { return }
     Start-Mode "-SetMarker `"$pick`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
+})
+$ui.Layout.Add_SelectionChanged({
+    if ($S.ScreenLoading -or -not $ui.Layout.SelectedItem) { return }
+    $pick = [string]$ui.Layout.SelectedItem.Tag
+    if ($pick -eq [string]$S.Data.layout) { return }
+    Start-Mode "-SetLayout `"$pick`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
 })
 $ui.Night.Add_SelectionChanged({
     if ($S.ScreenLoading -or -not $ui.Night.SelectedItem) { return }
