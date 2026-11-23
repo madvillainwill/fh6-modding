@@ -1,0 +1,16 @@
+{
+  "_note": "Sprite-pixel coordinates (after the shrink, including the 1-px outline). eyes: [cx, cy, rx, ry]; the 'wink' eye is closed alone, 'blink' closes them all. ears: box [x0, y0, x1, y1] and the pivot where the ear meets the headband; 'flop' = the one that flops (her left, the viewer's right), the others just sway.",
+  "sit": {"file": "13.webp", "height": 120, "eyes": [[40, 43.2, 4, 3.3]], "wink": 0, "ears": [{"box": [4, 0, 29, 21], "pivot": [21, 19]}, {"box": [31, 0, 59, 20], "pivot": [38, 18], "flop": 1}]},
+  "look_back": {"file": "14.webp", "height": 220, "ears": [{"box": [6, 0, 35, 19], "pivot": [26, 17]}, {"box": [26, 0, 54, 19], "pivot": [33, 17], "flop": 1}]},
+  "kneel": {"file": "15.webp", "height": 200, "eyes": [[50.5, 70, 4.5, 3.5], [65.5, 65, 4.5, 4]], "wink": 1, "ears": [{"box": [16, 0, 48, 32], "pivot": [39, 30]}, {"box": [50, 0, 95, 32], "pivot": [59, 28], "flop": 1}]},
+  "kneel_smile": {"file": "16.webp", "height": 200, "eyes": [[47, 65, 4, 4], [64.5, 62.5, 3.5, 5]], "wink": 1, "ears": [{"box": [10, 0, 48, 31], "pivot": [38, 29]}, {"box": [62, 1, 117, 43], "pivot": [70, 25], "flop": 1}]},
+  "kneel_wink": {"file": "17.webp", "height": 200, "eyes": [[48.5, 64.5, 4.5, 5]], "wink": 0, "ears": [{"box": [11, 0, 50, 34], "pivot": [42, 31]}, {"box": [60, 0, 117, 41], "pivot": [68, 30], "flop": 1}]},
+  "back": {"file": "18.webp", "height": 220, "ears": [{"box": [0, 1, 37, 29], "pivot": [31, 22], "flop": -1}]},
+  "peace": {"file": "19.webp", "height": 220, "ears": [{"box": [0, 0, 43, 31], "pivot": [36, 26], "flop": -1}]},
+  "squat": {"file": "20.webp", "height": 220, "ears": [{"box": [27, 0, 58, 31], "pivot": [49, 28]}, {"box": [53, 0, 89, 29], "pivot": [60, 26], "flop": 1}]},
+  "lie": {"file": "21.png", "height": 110, "eyes": [[30.5, 60, 3.5, 3], [42.5, 56.8, 3.5, 3.3]], "wink": 1, "ears": [{"box": [8, 0, 37, 31], "pivot": [28, 29]}, {"box": [36, 0, 72, 26], "pivot": [44, 25], "flop": 1}]},
+  "sit_r": {"base": "sit", "height": 88},
+  "kneel_smile_r": {"base": "kneel_smile", "height": 96},
+  "lie_r": {"base": "lie", "height": 66},
+  "kneel_r": {"base": "kneel", "height": 96}
+}

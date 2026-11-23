@@ -56,9 +56,12 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 public class CityCruise {
+    public VibunnyHost Host;   // the mascot in the corner, when her sprites are there (scriptsibunny)
+    Canvas rxBand; Image passenger; BitmapSource[] passengerFrames; double passengerFps = 12;
     public const double Loop = 36;
     const double CH = 9, TR = 8.5, ZF = 0.88;   // how long the camera chases the Supra, how long it backs up with the RX-7, how close it follows
     const double V = 1.0;                       // camera cruising speed (depth units a second)
@@ -300,7 +303,7 @@ public class CityCruise {
         var glass = new PathFigure(); glass.StartPoint = new Point(w * 0.30, h * 0.118); glass.IsClosed = true;
         glass.Segments.Add(new PolyLineSegment(new[] { new Point(w * 0.70, h * 0.118), new Point(w * 0.73, h * 0.26), new Point(w * 0.268, h * 0.26) }, true));
         var clip = new PathGeometry(); clip.Figures.Add(glass); band.Clip = clip;
-        car.Children.Add(band);
+        car.Children.Add(band); rxBand = band;
     }
     // tread lines over a tyre that scroll as the car rolls; the picture's own alpha masks them to the rubber
     Tread AddTread(Canvas car, BitmapSource pic, double fx0, double fy0, double fx1, double fy1) {
@@ -456,6 +459,23 @@ public class CityCruise {
         player = p; noteT = notes ?? new double[0]; noteL = letters ?? new int[0]; kickT = kicks ?? new double[0]; beatP = period; beatPh = phase;
     }
 
+    // VIBUNNY riding shotgun in the RX-7 (right-hand drive, so she's on our right): her sprite behind the windscreen,
+    // clipped to the glass and the roof line, a little tinted, under the windshield banner
+    public void SetPassenger(BitmapSource[] frames, double fps) {
+        if (carB == null || frames == null || frames.Length == 0 || rxBand == null) return;
+        double w = carB.Width, h = carB.Height;
+        passengerFrames = frames; passengerFps = fps;
+        var seat = new Canvas();
+        passenger = new Image(); passenger.Stretch = Stretch.Fill; RenderOptions.SetBitmapScalingMode(passenger, BitmapScalingMode.NearestNeighbor);
+        double pw = w * 0.25, ph = pw * frames[0].PixelHeight / frames[0].PixelWidth;   // her face lands in the clear glass under the banner
+        passenger.Width = pw; passenger.Height = ph; Canvas.SetLeft(passenger, w * 0.6 - pw / 2); Canvas.SetTop(passenger, h * 0.232 - ph * 0.31);
+        passenger.Source = frames[0]; seat.Children.Add(passenger);
+        var tint = new Rectangle(); tint.Width = w; tint.Height = h; tint.Fill = new SolidColorBrush(Color.FromArgb(40, 22, 26, 40)); seat.Children.Add(tint);
+        var glass = new PathFigure(); glass.StartPoint = new Point(w * 0.30, h * 0.118); glass.IsClosed = true;
+        glass.Segments.Add(new PolyLineSegment(new[] { new Point(w * 0.70, h * 0.118), new Point(w * 0.73, h * 0.26), new Point(w * 0.268, h * 0.26) }, true));
+        var clip = new PathGeometry(); clip.Figures.Add(glass); seat.Clip = clip;
+        carB.Children.Insert(carB.Children.IndexOf(rxBand), seat);
+    }
     public void Start() { CompositionTarget.Rendering += OnFrame; }
     public void Stop() { CompositionTarget.Rendering -= OnFrame; }
     void OnFrame(object s, EventArgs e) { double t = sw.Elapsed.TotalSeconds; double dt = last < 0 ? 0 : Math.Min(0.1, t - last); last = t; Frame(t, dt); }
@@ -483,6 +503,8 @@ public class CityCruise {
 
     public void Frame(double t, double dt) {
         double c = Wrap(t, Loop), travel = Travel(c);
+        if (Host != null) Host.Frame(c, Loop);
+        if (passenger != null) passenger.Source = passengerFrames[(int)(Wrap(c, passengerFrames.Length / passengerFps) * passengerFps) % passengerFrames.Length];
         int beat = (int)Math.Floor(c / 1.5);   // 20 beats a loop: twinkles and flickers change on the beat
         for (int i = 0; i < stars.Length; i++) stars[i].Opacity = ((beat + (int)starPh[i]) % 4 == 0) ? 0.3 : 1;
         for (int i = 0; i < windows.Count; i++) windows[i].Opacity = (Hash(winSeed[i], beat) % 9 == 0) ? 0.15 : 1;
@@ -661,6 +683,84 @@ public class CityCruise {
         int q = Array.BinarySearch(kickT, song); if (q < 0) q = ~q;
         if (q > 0) jump = Bounce(song - kickT[q - 1]);
         logoJump.Y = -8 * Math.Max(jump, 0.3 * onBeat);
+    }
+}
+// VIBUNNY in the corner: the club mascot as 16-bit sprites (tools\make_vibunny.py, from the user's own art), one pose
+// at a time, each pose's frames looping (wink, ear flop, blink); every few seconds she switches pose in a burst of
+// sparkles. Pixel hearts drift up off her, twinkles come and go round her, and a soft neon glow keeps her off the dark.
+public class VibunnyHost {
+    readonly Canvas layer; readonly double x0, bottom, px, fps;
+    readonly List<BitmapSource[]> poses = new List<BitmapSource[]>();
+    Image img; ScaleTransform flip = new ScaleTransform(1, 1);
+    Image[] hearts = new Image[7], sparks = new Image[10], burst = new Image[12];
+    double[] sparkX = new double[10], sparkY = new double[10];
+    static readonly string[] Heart = { ".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..." };
+    static readonly string[] Spark = { "..X..", "..X..", "XXXXX", "..X..", "..X.." };
+    static readonly string[] Twinkle = { "...X...", "...X...", "..XXX..", "XXXXXXX", "..XXX..", "...X...", "...X..." };
+    public VibunnyHost(Canvas scene, double x, double bottomY, double pixelScale, double framesPerSecond) {
+        layer = new Canvas(); scene.Children.Add(layer); x0 = x; bottom = bottomY; px = pixelScale; fps = framesPerSecond;
+        img = new Image(); img.Stretch = Stretch.Fill; RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+        img.Effect = new DropShadowEffect { Color = Color.FromRgb(255, 43, 214), BlurRadius = 26, ShadowDepth = 0, Opacity = 0.55 };
+        var heart = Bits(Heart, Color.FromRgb(255, 79, 200), Color.FromRgb(255, 214, 244));
+        var spark = Bits(Spark, Color.FromRgb(255, 255, 255), Color.FromRgb(255, 255, 255));
+        var twinkle = Bits(Twinkle, Color.FromRgb(201, 166, 255), Color.FromRgb(255, 255, 255));
+        for (int i = 0; i < hearts.Length; i++) hearts[i] = Pix(heart, 2.5);
+        layer.Children.Add(img);
+        var rnd = new Random(77);
+        for (int i = 0; i < sparks.Length; i++) { sparks[i] = Pix(i % 3 == 0 ? twinkle : spark, 2); sparkX[i] = rnd.NextDouble(); sparkY[i] = rnd.NextDouble(); }
+        for (int i = 0; i < burst.Length; i++) burst[i] = Pix(i % 2 == 0 ? twinkle : spark, 2);
+    }
+    // a tiny pixel pattern as a bitmap: X = colour, the top row a shade lighter for a 16-bit shine
+    static BitmapSource Bits(string[] rows, Color c, Color top) {
+        int h = rows.Length, w = rows[0].Length; var px = new byte[w * h * 4];
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            if (rows[y][x] != 'X') continue;
+            var k = y == 0 ? top : c; int i = (y * w + x) * 4;
+            px[i] = k.B; px[i + 1] = k.G; px[i + 2] = k.R; px[i + 3] = 255;
+        }
+        var b = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4); b.Freeze(); return b;
+    }
+    Image Pix(BitmapSource b, double scale) {
+        var im = new Image(); im.Source = b; im.Width = b.PixelWidth * scale; im.Height = b.PixelHeight * scale; im.Stretch = Stretch.Fill;
+        RenderOptions.SetBitmapScalingMode(im, BitmapScalingMode.NearestNeighbor); im.Opacity = 0; layer.Children.Add(im); return im;
+    }
+    public void AddPose(BitmapSource[] frames) { if (frames != null && frames.Length > 0) poses.Add(frames); }
+    public int PoseCount { get { return poses.Count; } }
+    static double Wrap(double v, double p) { v %= p; if (v < 0) v += p; return v; }
+    static double Clamp(double v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+    // c = the scene's loop time, loop = its length: the poses share the loop evenly
+    public void Frame(double c, double loop) {
+        if (poses.Count == 0) { layer.Visibility = Visibility.Hidden; return; }
+        double slot = loop / poses.Count; int p = Math.Min(poses.Count - 1, (int)(c / slot)); double inPose = c - p * slot;
+        var fr = poses[p]; int i = (int)(Wrap(inPose, fr.Length / fps) * fps) % fr.Length;
+        var b = fr[i];
+        double w = b.PixelWidth * px, h = b.PixelHeight * px, left = x0, top = bottom - h;
+        img.Source = b; img.Width = w; img.Height = h; Canvas.SetLeft(img, left); Canvas.SetTop(img, top);
+        // a quick fade at each change, with the sparkle burst covering it
+        double edge = Math.Min(inPose, slot - inPose);
+        img.Opacity = Clamp(edge / 0.25);
+        double bt = inPose < 0.6 ? inPose / 0.6 : -1;
+        for (int k = 0; k < burst.Length; k++) {
+            if (bt < 0) { burst[k].Opacity = 0; continue; }
+            double a = 2 * Math.PI * k / burst.Length + p, r = 20 + bt * Math.Max(w, h) * 0.6;
+            Canvas.SetLeft(burst[k], left + w / 2 + Math.Cos(a) * r - burst[k].Width / 2); Canvas.SetTop(burst[k], top + h * 0.45 + Math.Sin(a) * r * 0.8 - burst[k].Height / 2);
+            burst[k].Opacity = 1 - bt;
+        }
+        // hearts drift up off her shoulder, one after another
+        for (int k = 0; k < hearts.Length; k++) {
+            double a = Wrap(c / 2.0 + k / (double)hearts.Length, 1);
+            double hx = left + w * (0.62 + 0.18 * Math.Sin(2 * Math.PI * (a + k * 0.3))), hy = top + h * 0.35 - a * 90;
+            Canvas.SetLeft(hearts[k], Math.Round(hx)); Canvas.SetTop(hearts[k], Math.Round(hy));
+            hearts[k].Opacity = img.Opacity * Math.Sin(Math.PI * a) * (k % 2 == 0 ? 1 : 0.7);
+        }
+        // twinkles round her outline, on the half-beat
+        int beat = (int)Math.Floor(c * 2);
+        for (int k = 0; k < sparks.Length; k++) {
+            bool on = ((beat + k * 3) % 5) == 0;
+            Canvas.SetLeft(sparks[k], Math.Round(left - 10 + sparkX[k] * (w + 20))); Canvas.SetTop(sparks[k], Math.Round(top - 6 + sparkY[k] * h * 0.8));
+            sparks[k].Opacity = on ? img.Opacity : 0;
+        }
     }
 }
 '@
@@ -1020,6 +1120,32 @@ function On-MusicStarted {
     Read-MusicCues
     $fx.SetMusic($S.Player, $script:CueNotes, $script:CueLetters, $script:CueKicks, $script:CueBeatP, $script:CueBeatPh)
 }
+# VIBUNNY, the club mascot, in the corner: her 16-bit sprites from tools\make_vibunny.py (local only, the user's art);
+# without them the scene just runs without her. Three poses share the loop, 12 s each.
+function Add-Vibunny($Fx) {
+    $dir = Join-Path $PSScriptRoot 'vibunny'
+    if (-not (Test-Path -LiteralPath $dir)) { return }
+    $vb = New-Object VibunnyHost $ui.Scene, 10, 300, 2, 12
+    foreach ($pose in 'sit_r', 'kneel_smile_r', 'lie_r') {
+        $pd = Join-Path $dir $pose
+        if (-not (Test-Path -LiteralPath $pd)) { continue }
+        $frames = New-Object 'System.Collections.Generic.List[Windows.Media.Imaging.BitmapSource]'
+        foreach ($f in (Get-ChildItem -LiteralPath $pd -Filter '*.png' | Sort-Object Name)) {
+            try { $bi = New-Object Windows.Media.Imaging.BitmapImage; $bi.BeginInit(); $bi.UriSource = New-Object Uri $f.FullName; $bi.CacheOption = 'OnLoad'; $bi.EndInit(); $bi.Freeze(); $frames.Add($bi) } catch { }
+        }
+        $vb.AddPose($frames.ToArray())
+    }
+    if ($vb.PoseCount) { $Fx.Host = $vb }
+    # and riding shotgun in the RX-7
+    $pd = Join-Path $dir 'kneel_smile_r'
+    if (Test-Path -LiteralPath $pd) {
+        $frames = New-Object 'System.Collections.Generic.List[Windows.Media.Imaging.BitmapSource]'
+        foreach ($f in (Get-ChildItem -LiteralPath $pd -Filter '*.png' | Sort-Object Name)) {
+            try { $bi = New-Object Windows.Media.Imaging.BitmapImage; $bi.BeginInit(); $bi.UriSource = New-Object Uri $f.FullName; $bi.CacheOption = 'OnLoad'; $bi.EndInit(); $bi.Freeze(); $frames.Add($bi) } catch { }
+        }
+        $Fx.SetPassenger($frames.ToArray(), 12)
+    }
+}
 # the scene comes in versions; click it (or press S) to switch, and it remembers your pick
 $Scenes = 'city', 'close', 'desert', 'alt'
 $SceneFile = Join-Path $Root 'backups\retro_scene.txt'
@@ -1033,6 +1159,7 @@ function New-Scene([string]$Name) {
     if (-not $a) { $a = Read-Pic 'supra_rear.png' }; if (-not $b) { $b = Read-Pic 'rx7_front.png' }
     $script:fx = New-Object CityCruise $ui.Scene, 880, 300, 190, $a, $b, $Name
     $script:fx.BuildLogo($ui.Logo, 'ViBECHECK', 'Arial Black', 82, 440, 22)
+    Add-Vibunny $script:fx
     if ($S.Player) { On-MusicStarted }
     $label = @{ city = 'City'; close = 'Close up'; desert = 'Desert run'; alt = 'Black and white' }[$Name]
     $ui.Select.Text = $label + '   -   click the scene to switch'
