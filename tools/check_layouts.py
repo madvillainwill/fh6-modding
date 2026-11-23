@@ -27,8 +27,9 @@ K = 0.66
 TOL = 0.05
 STACK_SCALE = 1.25 * 1.25          # the navi stack's own 1.25x inside the minimap's 1.25x
 # where the pieces sit with the committed Standard layout (simulator, matches the 8-reader inventory)
-STD = {'tag_top': 830.25 - 6.25, 'gps': 759.937, 'comms': 720.875, 'link': 681.813, 'dist': 641.187, 'options': 481.812,
-       'chat': 569.0, 'chip_x': 15.75, 'radar': (33.14 + 10.66, 55.8), 'speedo': (-6.2, 2.8), 'convoy': (19.7, 886.0)}
+# navi v6: the stack sits 11 stack units (17.1875) lower for the build line; chat cards live in the map's bottom-left
+STD = {'tag_top': 830.25 - 6.25, 'gps': 742.75, 'comms': 703.6875, 'link': 664.625, 'dist': 624.0, 'options': 464.625,
+       'chat_in': (0.0, 12.0), 'chip_x': 15.75, 'radar': (33.14 + 10.66, 55.8), 'speedo': (-6.2, 2.8), 'convoy': (19.7, 886.0)}
 FEEDS_FROM_TOP = 457               # bottom of the top-left info feed (352 + 105), the lowest thing up there
 CONVOY_HEAD, CONVOY_ROW = 38, 31   # convoy list header and one row, units
 
@@ -47,8 +48,8 @@ def expected(p):
         'LINK button': (x, STD['link'] + dtop + up),
         'distance chip': (x, STD['dist'] + dtop + up),
         'options list': (x, STD['options'] + dtop + up),
-        'chat cards': (x, STD['chat'] + dtop + up),
-        'radar ring': (STD['radar'][0] + dl + ring(p)[0], STD['radar'][1] + db + ring(p)[1]),
+        'chat cards': (x + STD['chat_in'][0], g['map_bottom'] + STD['chat_in'][1]),
+        'radar ring': g['ring'],
         'speedo box': (STD['speedo'][0] + (side - 7), STD['speedo'][1] + (bottom - 19)),
         'convoy header': (STD['convoy'][0] + dl, STD['convoy'][1] + dtop),
     }

@@ -287,10 +287,11 @@ function Get-SampleList([string]$kind) {
     }
     $cards = ''
     foreach ($t in 'driftking: nice line', 'tandem_tom: follow me', 'v_8: gg', 'sakura_ace: lets go') {
-        $cards += '<Grid Height="28" HorizontalAlignment="Left"><Border Margin="-10,-2,0,-2" Background="#CC050508"/>' +
-            '<TextBlock Margin="0,0,10,0" VerticalAlignment="Center" Foreground="#FFFFFFFF" FontFamily="Bahnschrift" FontWeight="SemiBold" FontStretch="Condensed" FontSize="' + (F (14 / $CapRatio)) + '" Text="' + (Esc $t) + '"/></Grid>'
+        # navi v6: each message is a box like GPS / COMMS: 23 tall in a 25 row, text 7 in, chip-sized text
+        $cards += '<Grid Height="25" HorizontalAlignment="Left"><Border Margin="0,1,0,1" Background="#E6050508" BorderBrush="#59FFFFFF" BorderThickness="1"/>' +
+            '<TextBlock Margin="7,0,7,0" VerticalAlignment="Center" Foreground="#FFFFFFFF" FontFamily="Bahnschrift" FontWeight="SemiBold" FontStretch="Condensed" FontSize="' + (F (6.4 / $CapRatio)) + '" Text="' + (Esc $t) + '"/></Grid>'
     }
-    return '<Grid Height="112" VerticalAlignment="Bottom" ClipToBounds="False"><StackPanel VerticalAlignment="Bottom">' + $cards + '</StackPanel></Grid>'
+    return '<Grid Height="100" VerticalAlignment="Bottom" ClipToBounds="False"><StackPanel VerticalAlignment="Bottom">' + $cards + '</StackPanel></Grid>'
 }
 
 function Convert-Element($el, [bool]$shown) {

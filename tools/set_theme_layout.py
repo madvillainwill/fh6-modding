@@ -10,7 +10,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from set_minimap_layout import PADS, RING_RIGHT, fmt, geometry, presets, ring  # noqa: E402
+from set_minimap_layout import PADS, RADAR_CODE, fmt, geometry, presets  # noqa: E402
 
 HUD = os.path.join('mediapc', 'UI', 'Scenes', 'Anthem', 'A_Hud.xaml')
 RADAR = re.compile(r'(<Thickness x:Key="VCCC_Thickness_RadarDock">)(-?[\d.]+),0,0,(-?[\d.]+)(</Thickness>)')
@@ -23,7 +23,7 @@ def values(p):
     g = geometry(p)
     side, bottom = PADS[p['pad']]
     return {
-        RADAR: (402.5 + RING_RIGHT + (g['map_left'] - 7) + ring(p)[0], 45 + (g['map_bottom'] - 19) + ring(p)[1]),
+        RADAR: (g['ring'][0] + RADAR_CODE[0], g['ring'][1] + RADAR_CODE[1]),   # dock = where the ring lands minus the game's shift
         CONVOY: (19.7 + (g['map_left'] - 7), 886 + (g['map_top'] - 844)),
         SPEEDO: (-12.2 + (side - 7), 9.4 + (bottom - 19)),   # the speedo moves the same as the map does from its game spot
     }

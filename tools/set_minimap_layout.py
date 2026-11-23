@@ -6,7 +6,7 @@ A preset is a small JSON file in tools/layouts/ (the file name is the name in th
   {"order": 20, "chrome": "clean", "height": 660, "pad": "game", "glass": "half", "experimental": false,
    "tip": "English hover text"}
 
-  chrome  full   the navi screen as it's been (tag sparks, flipping satellite, COMMS row, corner brackets, 2-unit frame)
+  chrome  full   the navi screen as it's been (tag sparks, COMMS row; no satellite since navi v6, ACTIVE sits there)
           clean  no sparks / tag streak / satellite / COMMS row / brackets; LINK, options, chat cards and the distance chip
                  move up one box; 1-unit frame
           bare   clean, and the GPS box goes too: LINK sits right under the tag
@@ -45,8 +45,10 @@ HOST_SCALE = 1.25          # the theme draws the whole minimap block 1.25x from 
 BASE_W, BASE_H = 460, 660  # the committed map size
 MARKER_TOP = 398           # marker grid top at 660 (glow centre 426 = the vanilla car spot, 0.65 of the height)
 CAR_AT = 0.65              # PositionInViewportY -0.3: the car sits 65% down the map
-RING_RIGHT = 10.66         # ring moved right so it sits the same 36.8 from the map's left and bottom edges (user pick)
-N_LEFT = round(20 + RING_RIGHT / HOST_SCALE, 3)   # the N's orbit grid inside the map follows the ring
+RING_D = 200.88            # the radar ring's size on screen (186 x the theme's 1.08)
+RING_IN = 12.0             # ring sits in the map's top-right corner, one grid line in from the right edge
+RING_TOP = 65.3125         # ...and level with the GPS box's top (map top to box top, navi v6)
+RADAR_CODE = (369.36, -10.8)   # the game shifts the ring this far from its dock (measured; layout.md radar offset)
 PADS = {'game': (7.0, 19.0), 'even': (24.0, 24.0), 'tight': (12.0, 12.0)}   # map edge to screen edge, side / bottom
 GLASS = {'solid': ('D8', 'A6', 'F2'), 'half': ('80', '80', 'CC'), 'clear': ('4D', '4D', '99')}
 STACK = {'full': 0, 'clean': 25, 'bare': 50}   # how far LINK & co move up (navi-stack units; boxes are 25 apart)
@@ -65,16 +67,16 @@ TOGGLES = {
                '<Decorator ClipToBounds="True" VerticalAlignment="Bottom" Height="7" Margin="0,0,0,-4.5" IsHitTestVisible="False"' + HID + '>'),
     'brackets': ('<Grid IsHitTestVisible="False" Margin="-2" ZPanel.ZIndex="4">', '<Grid IsHitTestVisible="False" Margin="-2" ZPanel.ZIndex="4"' + HID + '>'),
 }
-HIDE = {'full': {'brackets'}, 'clean': {'comms', 'sat', 'sparks', 'streak', 'brackets'}, 'bare': {'comms', 'gps', 'sat', 'sparks', 'streak', 'brackets'}}
+HIDE = {'full': {'brackets', 'sat'}, 'clean': {'comms', 'sat', 'sparks', 'streak', 'brackets'}, 'bare': {'comms', 'gps', 'sat', 'sparks', 'streak', 'brackets'}}
 
 # numbers: (regex with the number in group 2, value function of the preset)
 FRAME = ('x:Key="VCCC_Preset_MapFrame"\n                BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}"\n'
          '                CornerRadius="0,0,0,0"\n                Thickness="')
 NUMS = [
-    (r'(<Decorator x:Name="BottomButtons" Width="728" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 82 - STACK[p['chrome']]),
-    (r'(<Grid x:Name="VCCC_Options" Width="204" Height="151" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 82 - STACK[p['chrome']]),
-    (r'(<Grid x:Name="VCCC_History" Width="300" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 82 - STACK[p['chrome']]),
-    (r'(<Setter Property="Margin" Value="14,)(\d+)(,0,0"/> <!-- navi v4.0: under LINK -->)', lambda p: 112 - STACK[p['chrome']]),
+    (r'(<Decorator x:Name="BottomButtons" Width="728" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 93 - STACK[p['chrome']]),
+    (r'(<Grid x:Name="VCCC_Options" Width="126" Height="151" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 93 - STACK[p['chrome']]),
+    (r'(<Grid x:Name="VCCC_History" Width="300" Height="100" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)([\d.]+)(,0,0")', lambda p: chat_top(p)),
+    (r'(<Setter Property="Margin" Value="14,)(\d+)(,0,0"/> <!-- navi v4.0: under LINK -->)', lambda p: 123 - STACK[p['chrome']]),
     ('(' + re.escape(FRAME) + r')([\d.]+)("/>)', lambda p: 1),
     (r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_MapFrame\}" Color="#)([0-9A-F]{8}" Margin="-[\d.]+)("/> <!-- VCCC 27)',
      lambda p: f'{FRAME_COLOUR}" Margin="-1'),
@@ -85,7 +87,7 @@ NUMS = [
      lambda p: MARKER_TOP + CAR_AT * (p['height'] - BASE_H)),
     (r'(<Grid Width="160.7" Height="160.7" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin=")(-?[\d.]+,0,0,-?[\d.]+)'
      r'(" IsHitTestVisible="False" ZPanel.ZIndex="7"> <!-- v4.9l: N orbit)',
-     lambda p: f'{fmt(N_LEFT + ring(p)[0] / HOST_SCALE)},0,0,{fmt(26 + ring(p)[1] / HOST_SCALE)}'),
+     lambda p: '{},0,0,{}'.format(*(fmt(v) for v in north(p)))),
     (r'(x:Name="UserControl"\n    HorizontalAlignment="Left"\n    VerticalAlignment="Bottom"\n    Margin=")(-?[\d.]+,0,0,-?[\d.]+)(")',
      lambda p: f'{fmt(root(p)[0])},0,0,{fmt(root(p)[1])}'),
 ]
@@ -130,6 +132,19 @@ def root(p):
     return side - LEFT_EXTRA, bottom
 
 
+def north(p):
+    """The N's orbit grid (map units, bottom-left of the map cell) sits on the ring: same offsets as it always had."""
+    g = geometry(p)
+    rx, ry = g['ring']
+    return ((rx - g['map_left'] - 1.14) / HOST_SCALE, (ry - g['map_bottom'] - 4.3) / HOST_SCALE)
+
+
+def chat_top(p):
+    """Chat block top (stack units): its 100-tall box ends one grid line (12 HUD = 9.6 map) above the map's bottom.
+    The stack draws 1.25x from the map's top-left, nudged -1.5 up."""
+    return (p['height'] - 9.6 + 1.5) / 1.25 - 100
+
+
 def geometry(p):
     """Where things land, in HUD units from the screen's bottom-left (map) - shared with the theme half and the checks."""
     left, bottom = root(p)
@@ -137,7 +152,8 @@ def geometry(p):
     top = bottom + h
     return {'map_left': left, 'map_bottom': bottom, 'map_w': w, 'map_h': h, 'map_top': top,
             'fps': (left, max(1.0, round(bottom / 2 - 5, 3))),   # in the strip under the map, bottom-left
-            'toast': (round(left - 7, 3), round(-(bottom - 19), 3))}   # pinned to the map's bottom-right corner
+            'toast': (round(left - 7, 3), round(-(bottom - 19), 3)),   # pinned to the map's bottom-right corner
+            'ring': (left + w - RING_IN - RING_D + ring(p)[0], top - RING_TOP - RING_D + ring(p)[1])}   # radar: map's top-right
 
 
 def toggles(t, p):
