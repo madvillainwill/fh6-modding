@@ -504,6 +504,8 @@ public class CityCruise {
     }
 
     Image lounge; BitmapSource[] loungeFrames; double loungeFps = 12;
+    TextBlock ticker; double tickerW;
+    public void SetTicker(TextBlock tb, double width) { ticker = tb; tickerW = width; }
     public void SetLounge(Image target, BitmapSource[] frames, double fps) {
         if (target == null || frames == null || frames.Length == 0) return;
         lounge = target; loungeFrames = frames; loungeFps = fps; lounge.Source = frames[0];
@@ -557,6 +559,7 @@ public class CityCruise {
 
     public void Frame(double t, double dt) {
         double c = Wrap(t, Loop), travel = Travel(c);
+        if (ticker != null && tickerW > 0) Canvas.SetLeft(ticker, -Wrap(c * Math.Max(1, Math.Round(40 * Loop / tickerW)) * tickerW / Loop, tickerW));
         if (lounge != null) lounge.Source = loungeFrames[(int)(Wrap(c, loungeFrames.Length / loungeFps) * loungeFps) % loungeFrames.Length];
         int beat = (int)Math.Floor(c / 1.5);   // 20 beats a loop: twinkles and flickers change on the beat
         for (int i = 0; i < stars.Length; i++) stars[i].Opacity = ((beat + (int)starPh[i]) % 4 == 0) ? 0.3 : 1;
@@ -998,12 +1001,34 @@ $xaml = @'
       </Canvas>
       <Canvas x:Name="Logo" Grid.Row="0"/>
       <TextBlock x:Name="Presents" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0" FontSize="13" FontStyle="Italic" Foreground="#FFC2F1" Text="madvillainwill presents"/>
-      <TextBlock x:Name="Select" Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,6" FontSize="11" Foreground="#B0A6D6" IsHitTestVisible="False">
+      <TextBlock x:Name="Select" Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,28" FontSize="11" Foreground="#B0A6D6" IsHitTestVisible="False">
         <TextBlock.Effect><DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="0" Opacity="0.9"/></TextBlock.Effect>
       </TextBlock>
-      <Border x:Name="SubBox" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,116,0,0" Background="#E612061F" BorderBrush="#00D1C1" BorderThickness="1.5" Padding="16,3">
-        <Border.RenderTransform><SkewTransform AngleX="-14"/></Border.RenderTransform>
-        <TextBlock x:Name="Sub" FontSize="15" FontWeight="Bold" FontStyle="Italic" Foreground="#F4F1FF"/>
+      <!-- the version bar, like the bar VIBUNNY lies on at vibecheckcarclub.net: pink into purple, spaced mono letters,
+           doriftorabo (drift lab) in katakana at the far end -->
+      <Border x:Name="SubBox" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,118,0,0" Padding="14,4,12,4">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#FF3FB4" Offset="0"/>
+            <GradientStop Color="#C04BE8" Offset="0.55"/>
+            <GradientStop Color="#8F55FF" Offset="1"/>
+          </LinearGradientBrush>
+        </Border.Background>
+        <Border.Effect><DropShadowEffect Color="#FF2BD6" BlurRadius="16" ShadowDepth="0" Opacity="0.55"/></Border.Effect>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock x:Name="Sub" FontFamily="Consolas" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+          <TextBlock FontFamily="Yu Gothic UI, Meiryo UI, MS Gothic" FontSize="11" FontWeight="Bold" Foreground="#FFE6FA" Margin="26,0,0,0" VerticalAlignment="Center" Text="&#x30C9;&#x30EA;&#x30D5;&#x30C8;&#x30FB;&#x30E9;&#x30DC;"/>
+        </StackPanel>
+      </Border>
+      <!-- SiNCE '22, the neon tag from the club site, tilted on the logo's corner -->
+      <Border x:Name="Since" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="664,14,0,0" BorderBrush="#FF4FB0" BorderThickness="2" CornerRadius="3" Padding="6,1" Background="#B30A0614" IsHitTestVisible="False">
+        <Border.RenderTransform><RotateTransform Angle="-9"/></Border.RenderTransform>
+        <Border.Effect><DropShadowEffect Color="#FF2BD6" BlurRadius="10" ShadowDepth="0" Opacity="0.9"/></Border.Effect>
+        <TextBlock FontFamily="Consolas" FontSize="11" FontWeight="Bold" Foreground="#FFC2F1" Text="SiNCE '22"/>
+      </Border>
+      <!-- the club site's ticker along the bottom of the scene: teal edges, spaced mono lettering, pink stars -->
+      <Border x:Name="TickerBar" Grid.Row="0" VerticalAlignment="Bottom" Height="22" Background="#D9080510" BorderBrush="#00D1C1" BorderThickness="0,1,0,1" IsHitTestVisible="False">
+        <Canvas x:Name="Ticker" ClipToBounds="True"/>
       </Border>
       <!-- VIBUNNY lounging on top of that box (her picture from tools\make_vibunny.py, when it's there) -->
       <Image x:Name="Lounge" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top" Stretch="Fill" IsHitTestVisible="False" Visibility="Collapsed"/>
@@ -1122,7 +1147,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'Stage', 'Scene', 'Logo', 'Presents', 'Sub', 'Select', 'SubBox', 'Lounge') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'Stage', 'Scene', 'Logo', 'Presents', 'Sub', 'Select', 'SubBox', 'Lounge', 'Ticker') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_retro.ico'   # its own icon (tools\make_loader_icons.py)
 if (-not (Test-Path -LiteralPath $icon)) { $icon = Join-Path $Root 'tools\launcher\vibecheck.ico' }
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
@@ -1183,6 +1208,22 @@ function Add-Vibunny($Fx) {
     Place-Lounge
 }
 $ui.SubBox.Add_SizeChanged({ Place-Lounge })
+function New-Ticker($Fx) {
+    $star = [string][char]0x2605
+    $items = 'WELCOME TO THE ViBECHECK CAR CLUB', 'FH6 DRiFT & CRUiSE', 'SiLENT CRUiSES ON + OFF ROAD', 'ALWAYS #RWD', 'TANDEMS', 'VIBECHECKCARCLUB.NET', 'MOD LOADER (VML)'
+    $tb = New-Object Windows.Controls.TextBlock
+    $tb.FontFamily = New-Object Windows.Media.FontFamily 'Consolas'; $tb.FontSize = 12; $tb.FontWeight = 'Bold'
+    for ($copy = 0; $copy -lt 2; $copy++) {
+        foreach ($it in $items) {
+            $r = New-Object Windows.Documents.Run (($it.ToCharArray() -join ' ') + '   '); $r.Foreground = Brush '#C9C2E6'; [void]$tb.Inlines.Add($r)
+            $r = New-Object Windows.Documents.Run ($star + '   '); $r.Foreground = Brush '#FF4FB0'; [void]$tb.Inlines.Add($r)
+        }
+    }
+    $tb.Measure((New-Object Windows.Size ([double]::PositiveInfinity), ([double]::PositiveInfinity)))
+    [Windows.Controls.Canvas]::SetTop($tb, 2)
+    $ui.Ticker.Children.Clear(); [void]$ui.Ticker.Children.Add($tb)
+    $Fx.SetTicker($tb, $tb.DesiredSize.Width / 2)
+}
 # the scene comes in versions; click it (or press S) to switch, and it remembers your pick
 $Scenes = 'city', 'close', 'desert', 'alt'
 $SceneFile = Join-Path $Root 'backups\retro_scene.txt'
@@ -1197,6 +1238,7 @@ function New-Scene([string]$Name) {
     $script:fx = New-Object CityCruise $ui.Scene, 880, 300, 190, $a, $b, $Name
     $script:fx.BuildLogo($ui.Logo, 'ViBECHECK', 'Arial Black', 82, 440, 22)
     Add-Vibunny $script:fx
+    New-Ticker $script:fx
     if ($S.Player) { On-MusicStarted }
     $label = @{ city = 'City'; close = 'Close up'; desert = 'Desert run'; alt = 'Black and white' }[$Name]
     $ui.Select.Text = $label + '   -   click the scene to switch'
@@ -1214,7 +1256,7 @@ $selBlink = New-Object Windows.Threading.DispatcherTimer
 $selBlink.Interval = [TimeSpan]::FromMilliseconds(600)
 $selBlink.Add_Tick({ $ui.Select.Opacity = if ($ui.Select.Opacity -gt 0.5) { 0.15 } else { 1 } })
 function On-LookData {
-    $ui.Sub.Text = (Get-LoaderName) -replace '^ViBECHECK ', ''
+    $ui.Sub.Text = ((Get-LoaderName) -replace '^ViBECHECK ', '').ToUpper().Replace('(VML) V', '(VML) v').Replace('(BUILD', '(BUiLD')
     $ui.Select.Visibility = 'Visible'   # which scene, and how to switch it (small, bottom right)
 }
 $ui.Scene.Add_MouseLeftButtonUp({ if (-not $S.Confirm -and -not $S.DoneClose) { Switch-Scene } })
