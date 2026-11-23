@@ -6,7 +6,7 @@
   Throwback  the word-shaped window in one letter: a chunky V in the loader's pink-orange-teal gradient with a shine
              across it, the dark menu panel over its bottom, no tile behind it
 
-    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico, vibecheck_bunny.ico, vibecheck_island.ico, vibecheck_tape.ico, vibecheck_rally.ico, vibecheck_downtown.ico, vibecheck_quest.ico, vibecheck_moto.ico, vibecheck_runner.ico (+ 256 px previews, local)
+    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico, vibecheck_bunny.ico, vibecheck_island.ico, vibecheck_tape.ico, vibecheck_rally.ico, vibecheck_downtown.ico, vibecheck_quest.ico, vibecheck_moto.ico, vibecheck_runner.ico, vibecheck_meet.ico (+ 256 px previews, local)
 """
 import os
 import sys
@@ -478,6 +478,37 @@ def runner():
     return outline([[CLEAR if p is None else p for p in row] for row in img])
 
 
+# ---- Meet ----
+def meet():
+    img = tile()
+    for y in range(N):
+        for x in range(N):
+            if img[y][x] is CLEAR:
+                continue
+            img[y][x] = hexc('#0C0824') if y < 5 else (hexc('#2A2438') if y < 9 else (hexc('#160F2A') if y < 21 else (hexc('#3A3446') if y == 21 else hexc('#1A1724'))))
+    for x in range(N):                                                  # red and blue washing in from the sides
+        for y in range(9, 21):
+            if img[y][x] is CLEAR:
+                continue
+            if x < 6:
+                img[y][x] = mix(hexc('#FF1A2E'), hexc('#160F2A'), x / 6)
+            elif x > 25:
+                img[y][x] = mix(hexc('#1A5AFF'), hexc('#160F2A'), (31 - x) / 6)
+    car = ["....KKKKKK....", "...KGGPGGGK...", "KPPPPPPPPPPPPK", "KSSSSSSSSSSSSR", "KKWWKKKKKKWWKK", "..WW......WW.."]
+    for dy, row in enumerate(car):                                      # the club coupe, side on
+        for dx, ch in enumerate(row):
+            if ch != '.':
+                img[17 + dy][4 + dx] = hexc({'K': '#0B0B10', 'G': '#1A1F33', 'P': '#F4F1FF', 'S': '#FF2BD6', 'R': '#FF2030', 'W': '#8A8AA0'}[ch])
+    for (x, y, r) in ((21, 19, 2.6), (24, 17, 3.2), (27, 15, 3.0)):    # burnout smoke off the back
+        for yy in range(N):
+            for xx in range(N):
+                if img[yy][xx] is not CLEAR and ((xx + 0.5 - x) ** 2 + (yy + 0.5 - y) ** 2) ** 0.5 <= r:
+                    img[yy][xx] = hexc('#C8C4D8')
+    for (x, y) in ((7, 12), (12, 13), (17, 12)):                        # phones flashing in the crowd
+        img[y][x] = hexc('#FFFFFF')
+    return outline([[CLEAR if p is None else p for p in row] for row in img])
+
+
 def write(img, name):
     sizes = [16, 24, 32, 48, 64, 128, 256]
     blobs = [png(scale(img, s)) for s in sizes]
@@ -507,6 +538,7 @@ def main():
     write(quest(), 'quest')
     write(moto(), 'moto')
     write(runner(), 'runner')
+    write(meet(), 'meet')
     return 0
 
 
