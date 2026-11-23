@@ -1,0 +1,9 @@
+{
+ "order": 80,
+ "chrome": "clean",
+ "height": 720,
+ "pad": "game",
+ "glass": "clear",
+ "experimental": true,
+ "tip": "Tall with mostly see-through glass."
+}

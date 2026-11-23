@@ -1,0 +1,9 @@
+{
+ "order": 30,
+ "chrome": "clean",
+ "height": 660,
+ "pad": "game",
+ "glass": "clear",
+ "experimental": false,
+ "tip": "Clean, with the map mostly see-through (30% glass)."
+}

@@ -217,7 +217,7 @@
   "gui_marker_tip": "Twój znacznik na minimapie. Vanilla to strzałka z gry (spłaszcza się przy pochyleniu i maleje w posiadłościach). Chevron to bursztynowa strzałka, Car mały bursztynowy sportowiec, Car glow dodaje podświetlenie podwozia i snopy reflektorów, Car day/night pokazuje snopy tylko przy włączonych światłach.",
   "gui_marker_set": "Znacznik ustawiony na {0}.",
   "gui_layout": "Układ",
-  "gui_layout_tip": "Ile dzieje się na ekranie nawigacji. Standard ma wszystkie dodatki; Clean usuwa iskry przy tagu, satelitę, wiersz COMMS i narożniki, wysmukla ramkę i robi mapę w połowie przezroczystą; Tight to Clean z mapą, radarem, listą konwoju i prędkościomierzem o jedną linię siatki od krawędzi (eksperymentalne).",
+  "gui_layout_tip": "Jak ułożony jest ekran nawigacji: co jest na mapie, jak jest wysoka, odstęp od krawędzi ekranu i jak przezroczyste jest szkło. Najedź na opcję po szczegóły; eksperymentalnych jeszcze nie widziano w grze.",
   "gui_layout_set": "Układ ustawiony na {0}.",
   "gui_night": "Mapa nocą",
   "gui_night_tip": "Wł.: ciemne szkło pod minimapą jest jaśniejsze w dzień i ciemniejsze przy włączonych światłach (noc, zła pogoda). Wył.: zawsze takie samo.",

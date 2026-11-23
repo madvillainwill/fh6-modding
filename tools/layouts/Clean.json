@@ -1,0 +1,9 @@
+{
+ "order": 20,
+ "chrome": "clean",
+ "height": 660,
+ "pad": "game",
+ "glass": "half",
+ "experimental": false,
+ "tip": "No sparks, satellite, COMMS row or brackets; thin frame; the map half see-through, players at full strength."
+}

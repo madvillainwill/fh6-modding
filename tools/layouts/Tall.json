@@ -1,0 +1,9 @@
+{
+ "order": 70,
+ "chrome": "clean",
+ "height": 720,
+ "pad": "game",
+ "glass": "half",
+ "experimental": true,
+ "tip": "Clean with a taller map (720 instead of 660), everything above it moves up."
+}

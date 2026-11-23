@@ -1,0 +1,9 @@
+{
+ "order": 50,
+ "chrome": "clean",
+ "height": 660,
+ "pad": "tight",
+ "glass": "half",
+ "experimental": true,
+ "tip": "Clean, with the map, radar, convoy list and speedo one grid line from the screen edges."
+}

@@ -1,22 +1,32 @@
-"""Minimap layout, per PC (the installer's "Layout" pick), baked into a minimap UI.zip (and its loose notification layer).
+"""Minimap layout presets, per PC (the installer's "Layout" pick), baked into a minimap UI.zip and its loose
+notification layer. The theme half (radar, convoy list, speedo) is tools/set_theme_layout.py, same presets.
 
-  Standard  the navi screen as it's been: tag sparks, flipping GPS satellite, COMMS row, corner brackets, 2-unit frame
-  Clean     the same map with the extras gone: no tag sparks or streak, no satellite, no COMMS row (LINK / CHAT, the
-            options, the chat cards and the distance chip move up into its slot), no corner brackets, a 1-unit frame,
-            and the glass behind the map at about half strength so the world shows through (players stay full strength)
-  Tight     Clean, with the map block snapped to one grid line (12 units, tools/hud_grid.py) from the left and bottom
-            screen edges (the game keeps ~17.4 extra units on the left, so the margin goes negative). The FPS line and
-            the pop-up toast move with it here; the radar, convoy list and speedo move in the theme
-            (tools/set_theme_layout.py). Experimental: placement rests on the measured 24.4 / 19 gaps.
+A preset is a small JSON file in tools/layouts/ (the file name is the name in the dropdown):
 
-Every change is a swap between two exact snippets, so picks switch both ways and a file that matches neither is
-refused (hand edited, or a step script changed the spot). Only uses things already seen working in game: hiding
-pieces, moving them by margin or translate, a thinner frame value and the glass colour. The glass alpha follows the
-map-at-night switch (tools/set_minimap_night.py, which runs first): Standard 85% fixed / 65% day + 95% lights on;
-Clean and Tight 50% / 50% + 80%.
+  {"order": 20, "chrome": "clean", "height": 660, "pad": "game", "glass": "half", "experimental": false,
+   "tip": "English hover text"}
 
-python -I tools/set_minimap_layout.py <zip> Standard|Clean|Tight        (--show prints the current pick)
+  chrome  full   the navi screen as it's been (tag sparks, flipping satellite, COMMS row, corner brackets, 2-unit frame)
+          clean  no sparks / tag streak / satellite / COMMS row / brackets; LINK, options, chat cards and the distance chip
+                 move up one box; 1-unit frame
+          bare   clean, and the GPS box goes too: LINK sits right under the tag
+  height  map height before the theme's 1.25x (660 = half the HUD at 66%; 720 has run in game before). The car marker
+          and the idle screen's scanlines follow it; the width stays 460.
+  pad     game   the gaps you've got now: 24.4 at the side, 19 at the bottom (the game keeps ~17.4 extra on the left)
+          even   two grid lines (24 units) at the side and the bottom
+          tight  one grid line (12 units) at the side and the bottom
+          The speedo gets the same gaps in its corner (theme side).
+  glass   solid  85% (or 65% day / 95% lights on with map at night)
+          half   50% (50% / 80%)
+          clear  30% (30% / 60%)
+
+Everything is set to absolute values worked out from the preset, so picks switch any way round, and Standard gives
+back the committed file byte for byte. Only kinds of change already seen working in game: hiding pieces, margins,
+sizes, a translate, a frame value and the glass colour. Runs after the night switch (it resets the glass alpha).
+
+python -I tools/set_minimap_layout.py <zip> <preset>         (--show prints the current preset, --list the presets)
 """
+import json
 import os
 import re
 import sys
@@ -25,79 +35,126 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_minimap_vanilla_variants as mv  # noqa: E402
 
-PICKS = ['Standard', 'Clean', 'Tight']
+HERE = os.path.dirname(os.path.abspath(__file__))
+PRESETS = os.path.join(HERE, 'layouts')
 DEFAULT = 'Standard'
 HID = ' Visibility="Collapsed"'
-UP = 25   # the COMMS box pitch in navi-stack units (boxes at 32 / 57 / 82)
-FRAME = ('x:Key="VCCC_Preset_MapFrame"\n                BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}"\n'
-         '                CornerRadius="0,0,0,0"')
-
-# Clean and Tight: (standard, clean) pairs; each must be in the file exactly once in one form or the other
-PAIRS = [
-    ('<Grid x:Name="VCCC_Comms" HorizontalAlignment', '<Grid x:Name="VCCC_Comms"' + HID + ' HorizontalAlignment'),
-    ('<Grid HorizontalAlignment="Right" VerticalAlignment="Center" Width="15" Height="15" Margin="0,0,-1,5" IsHitTestVisible="False"> <!-- sat frames',
-     '<Grid HorizontalAlignment="Right" VerticalAlignment="Center" Width="15" Height="15" Margin="0,0,-1,5" IsHitTestVisible="False"' + HID + '> <!-- sat frames'),
-    ('<Grid Width="190" Height="20" HorizontalAlignment="Left" VerticalAlignment="Bottom"> <!-- navi v4.5: unclipped again',
-     '<Grid Width="190" Height="20" HorizontalAlignment="Left" VerticalAlignment="Bottom"' + HID + '> <!-- navi v4.5: unclipped again'),
-    ('<Decorator ClipToBounds="True" VerticalAlignment="Bottom" Height="7" Margin="0,0,0,-4.5" IsHitTestVisible="False">',
-     '<Decorator ClipToBounds="True" VerticalAlignment="Bottom" Height="7" Margin="0,0,0,-4.5" IsHitTestVisible="False"' + HID + '>'),
-    ('<Decorator x:Name="BottomButtons" Width="728" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,82,0,0"',
-     f'<Decorator x:Name="BottomButtons" Width="728" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,{82 - UP},0,0"'),
-    ('<Grid x:Name="VCCC_Options" Width="204" Height="151" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,82,0,0"',
-     f'<Grid x:Name="VCCC_Options" Width="204" Height="151" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,{82 - UP},0,0"'),
-    ('<Grid x:Name="VCCC_History" Width="300" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,82,0,0"',
-     f'<Grid x:Name="VCCC_History" Width="300" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,{82 - UP},0,0"'),
-    ('<Setter Property="Margin" Value="14,112,0,0"/> <!-- navi v4.0: under LINK -->',
-     f'<Setter Property="Margin" Value="14,{112 - UP},0,0"/> <!-- navi v4.0: under LINK -->'),
-    ('<Grid IsHitTestVisible="False" Margin="-2" ZPanel.ZIndex="4">', '<Grid IsHitTestVisible="False" Margin="-2" ZPanel.ZIndex="4"' + HID + '>'),
-    (FRAME + '\n                Thickness="2"/>', FRAME + '\n                Thickness="1"/>'),
-    ('<local:FZMaterial Preset="{StaticResource VCCC_Preset_MapFrame}" Color="#FF000000" Margin="-2"/>',
-     '<local:FZMaterial Preset="{StaticResource VCCC_Preset_MapFrame}" Color="#FF000000" Margin="-1"/>'),
-    ('<local:FZMaterial Preset="{StaticResource VCCC_Preset_MapFrame}" Color="#FFE8EBEF" Margin="-2"/>',
-     '<local:FZMaterial Preset="{StaticResource VCCC_Preset_MapFrame}" Color="#FFE8EBEF" Margin="-1"/>'),
-]
-
-# Tight only: one grid line from the left and bottom edges
-LINE = 12.0
-DX = -(24.4 - LINE)     # measured visible side gap 24.4 -> 12
-DY = -(19.0 - LINE)     # measured visible bottom gap 19 -> 12
-TIGHT = [('Margin="7,0,0,19"\n    >', f'Margin="{7 + DX:g},0,0,{19 + DY:g}"\n    >')]
+LEFT_EXTRA = 17.4          # the HUD keeps this much extra room on the left (measured, layout.md)
+HOST_SCALE = 1.25          # the theme draws the whole minimap block 1.25x from the bottom-left
+BASE_W, BASE_H = 460, 660  # the committed map size
+MARKER_TOP = 398           # marker grid top at 660 (glow centre 426 = the vanilla car spot, 0.65 of the height)
+CAR_AT = 0.65              # PositionInViewportY -0.3: the car sits 65% down the map
+PADS = {'game': (24.4, 19.0), 'even': (24.0, 24.0), 'tight': (12.0, 12.0)}
+GLASS = {'solid': ('D8', 'A6', 'F2'), 'half': ('80', '80', 'CC'), 'clear': ('4D', '4D', '99')}
+STACK = {'full': 0, 'clean': 25, 'bare': 50}   # how far LINK & co move up (navi-stack units; boxes are 25 apart)
 NOTE = 'UI/Scenes/Anthem/A_NotificationLayer.xaml'
-TIGHT_NOTE = [('<Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="264.8,0,0,813"',
-               f'<Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="{264.8 + DX:g},0,0,{813 + DY:g}"')]
-# the toast's width and bottom are baked per screen by the installer, so Tight shifts it with a translate instead
-TOAST = re.compile(r'(<!-- vibeLiNK toast:[^\n]*\n\s*<Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="[\d.]+" Margin="0,0,0,[\d.]+">)'
-                   r'(<Grid\.RenderTransform><TranslateTransform X="[-\d.]+" Y="[-\d.]+"/></Grid\.RenderTransform> <!-- vibeLiNK layout -->)?')
-TOAST_TAIL = f'<Grid.RenderTransform><TranslateTransform X="{DX:g}" Y="{-DY:g}"/></Grid.RenderTransform> <!-- vibeLiNK layout -->'
 
-# glass under the map: (night off, night on by day, night on with lights)
-GLASS = {'Standard': ('D8', 'A6', 'F2'), 'Clean': ('80', '80', 'CC'), 'Tight': ('80', '80', 'CC')}
+# show/hide pieces: (shown, hidden) snippets, each in the file exactly once in one form or the other
+TOGGLES = {
+    'comms': ('<Grid x:Name="VCCC_Comms" HorizontalAlignment', '<Grid x:Name="VCCC_Comms"' + HID + ' HorizontalAlignment'),
+    'gps': ('<Grid x:Name="VCCC_Status" HorizontalAlignment', '<Grid x:Name="VCCC_Status"' + HID + ' HorizontalAlignment'),
+    'sat': ('<Grid HorizontalAlignment="Right" VerticalAlignment="Center" Width="15" Height="15" Margin="0,0,-1,5" IsHitTestVisible="False"> <!-- sat frames',
+            '<Grid HorizontalAlignment="Right" VerticalAlignment="Center" Width="15" Height="15" Margin="0,0,-1,5" IsHitTestVisible="False"' + HID + '> <!-- sat frames'),
+    'sparks': ('<Grid Width="190" Height="20" HorizontalAlignment="Left" VerticalAlignment="Bottom"> <!-- navi v4.5: unclipped again',
+               '<Grid Width="190" Height="20" HorizontalAlignment="Left" VerticalAlignment="Bottom"' + HID + '> <!-- navi v4.5: unclipped again'),
+    'streak': ('<Decorator ClipToBounds="True" VerticalAlignment="Bottom" Height="7" Margin="0,0,0,-4.5" IsHitTestVisible="False">',
+               '<Decorator ClipToBounds="True" VerticalAlignment="Bottom" Height="7" Margin="0,0,0,-4.5" IsHitTestVisible="False"' + HID + '>'),
+    'brackets': ('<Grid IsHitTestVisible="False" Margin="-2" ZPanel.ZIndex="4">', '<Grid IsHitTestVisible="False" Margin="-2" ZPanel.ZIndex="4"' + HID + '>'),
+}
+HIDE = {'full': set(), 'clean': {'comms', 'sat', 'sparks', 'streak', 'brackets'}, 'bare': {'comms', 'gps', 'sat', 'sparks', 'streak', 'brackets'}}
+
+# numbers: (regex with the number in group 2, value function of the preset)
+FRAME = ('x:Key="VCCC_Preset_MapFrame"\n                BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}"\n'
+         '                CornerRadius="0,0,0,0"\n                Thickness="')
+NUMS = [
+    (r'(<Decorator x:Name="BottomButtons" Width="728" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 82 - STACK[p['chrome']]),
+    (r'(<Grid x:Name="VCCC_Options" Width="204" Height="151" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 82 - STACK[p['chrome']]),
+    (r'(<Grid x:Name="VCCC_History" Width="300" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 82 - STACK[p['chrome']]),
+    (r'(<Setter Property="Margin" Value="14,)(\d+)(,0,0"/> <!-- navi v4.0: under LINK -->)', lambda p: 112 - STACK[p['chrome']]),
+    ('(' + re.escape(FRAME) + r')([\d.]+)("/>)', lambda p: 2 if p['chrome'] == 'full' else 1),
+    (r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_MapFrame\}" Color="#FF000000" Margin="-)([\d.]+)("/>)', lambda p: 2 if p['chrome'] == 'full' else 1),
+    (r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_MapFrame\}" Color="#FFE8EBEF" Margin="-)([\d.]+)("/>)', lambda p: 2 if p['chrome'] == 'full' else 1),
+    (r'(<System:Double x:Key="A_Double_Map_Width">)([\d.]+)(</System:Double>)', lambda p: BASE_W),
+    (r'(<System:Double x:Key="A_Double_Map_Height">)([\d.]+)(</System:Double>)', lambda p: p['height']),
+    (r'(HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,)([\d.]+)(,0,0" Width="56" Height="56" IsHitTestVisible="False"> <!-- vibeLiNK marker)',
+     lambda p: MARKER_TOP + CAR_AT * (p['height'] - BASE_H)),
+    (r'(x:Name="UserControl"\n    HorizontalAlignment="Left"\n    VerticalAlignment="Bottom"\n    Margin=")(-?[\d.]+,0,0,-?[\d.]+)(")',
+     lambda p: f'{fmt(root(p)[0])},0,0,{fmt(root(p)[1])}'),
+]
+# idle screen scanlines every 6 units from 3: the ones past the committed height are ours, tagged
+SCAN = '                            <local:FZMaterial VerticalAlignment="Top" Height="1" Margin="0,{y},0,0" Color="#1AFFFFFF"/>'
+SCAN_LAST = SCAN.format(y=657)
+SCAN_TAG = ' <!-- vibeLiNK layout: taller map -->'
 G_OFF = re.compile(r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_Square\}" Color="#)([0-9A-F]{2})(050508"/> <!-- VCCC 41: dark glass under the map -->)')
 G_ON = re.compile(r'(<!-- vibeLiNK night: dark glass under the map[^>]*-->.*?<Setter Property="Color" Value="#)([0-9A-F]{2})(050508"/>.*?'
                   r'<Setter Property="Color" Value="#)([0-9A-F]{2})(050508"/>)', re.S)
+# notification layer: FPS line on the tag row, toast at the map's top-right (its width/bottom are baked per screen by
+# the installer, so the preset moves it with a translate on top of that)
+FPS = re.compile(r'(<Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin=")(-?[\d.]+,0,0,-?[\d.]+)(" MaxWidth="65")')
+TOAST = re.compile(r'(<!-- vibeLiNK toast:[^\n]*\n\s*<Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="[\d.]+" Margin="0,0,0,[\d.]+">)'
+                   r'(<Grid\.RenderTransform><TranslateTransform X="[-\d.]+" Y="[-\d.]+"/></Grid\.RenderTransform> <!-- vibeLiNK layout -->)?')
 
 
-def state(t, pairs):
-    if all(t.count(a) == 1 and t.count(b) == 0 for a, b in pairs):
-        return 'a'
-    if all(t.count(b) == 1 and t.count(a) == 0 for a, b in pairs):
-        return 'b'
-    return None
+def fmt(v):
+    v = round(float(v), 3)
+    return f'{v:g}'
 
 
-def current(t, note):
-    c, k, n = state(t, PAIRS), state(t, TIGHT), state(note, TIGHT_NOTE)
-    return {('a', 'a', 'a'): 'Standard', ('b', 'a', 'a'): 'Clean', ('b', 'b', 'b'): 'Tight'}.get((c, k, n))
+def presets():
+    out = {}
+    for f in os.listdir(PRESETS):
+        if f.endswith('.json'):
+            p = json.load(open(os.path.join(PRESETS, f), encoding='utf-8'))
+            p['name'] = f[:-5]
+            out[p['name']] = p
+    return dict(sorted(out.items(), key=lambda kv: (kv[1].get('order', 999), kv[0])))
 
 
-def swap(t, pairs, on):
-    for a, b in pairs:
-        t = t.replace(a, b) if on else t.replace(b, a)
+def root(p):
+    """Map block margin (left, bottom) in HUD units for the preset's pad."""
+    side, bottom = PADS[p['pad']]
+    return side - LEFT_EXTRA, bottom
+
+
+def geometry(p):
+    """Where things land, in HUD units from the screen's bottom-left (map) - shared with the theme half and the checks."""
+    left, bottom = root(p)
+    w, h = BASE_W * HOST_SCALE, p['height'] * HOST_SCALE
+    top = bottom + h
+    return {'map_left': left, 'map_bottom': bottom, 'map_w': w, 'map_h': h, 'map_top': top,
+            'fps': (264.8 + (left - 7), 813 + (top - 844)),
+            'toast': (round(left - 7, 3), round(-(top - 844), 3))}
+
+
+def toggles(t, p):
+    hide = HIDE[p['chrome']]
+    for key, (shown, hidden) in TOGGLES.items():
+        if t.count(shown) + t.count(hidden) != 1:
+            raise SystemExit(f'layout spot "{key}" not found once (hand edited, or a step script moved it)')
+        t = t.replace(shown, hidden) if key in hide else t.replace(hidden, shown)
     return t
 
 
-def glass(t, pick):
-    off, day, night = GLASS[pick]
+def numbers(t, p):
+    for pat, val in NUMS:
+        rx = re.compile(pat)
+        if len(rx.findall(t)) != 1:
+            raise SystemExit(f'layout number not found once: {pat[:60]}')
+        v = val(p)
+        t = rx.sub(lambda m: m.group(1) + (v if isinstance(v, str) else fmt(v)) + m.group(3), t)
+    return t
+
+
+def scanlines(t, p):
+    t = re.sub(r'\n[^\n]*' + re.escape(SCAN_TAG), '', t)   # take ours out first
+    if SCAN_LAST not in t:
+        raise SystemExit('idle screen scanlines not found')
+    extra = ''.join('\n' + SCAN.format(y=y) + SCAN_TAG for y in range(663, int(p['height']), 6))
+    return t.replace(SCAN_LAST, SCAN_LAST + extra, 1)
+
+
+def glass(t, p):
+    off, day, night = GLASS[p['glass']]
     t, n = G_OFF.subn(rf'\g<1>{off}\g<3>', t)
     if n == 0:
         t, n = G_ON.subn(rf'\g<1>{day}\g<3>{night}\g<5>', t)
@@ -106,43 +163,64 @@ def glass(t, pick):
     return t
 
 
-def toast(note, pick):
-    m = TOAST.search(note)
+def hud(t, p):
+    return glass(scanlines(numbers(toggles(t, p), p), p), p)
+
+
+def note(t, p):
+    g = geometry(p)
+    if len(FPS.findall(t)) != 1:
+        raise SystemExit('FPS line not found once in the notification layer')
+    t = FPS.sub(lambda m: m.group(1) + f'{fmt(g["fps"][0])},0,0,{fmt(g["fps"][1])}' + m.group(3), t)
+    m = TOAST.search(t)
     if not m:
         raise SystemExit('toast line not found in the notification layer')
-    return note[:m.start()] + m.group(1) + (TOAST_TAIL if pick == 'Tight' else '') + note[m.end():]
+    dx, dy = g['toast']
+    tail = (f'<Grid.RenderTransform><TranslateTransform X="{fmt(dx)}" Y="{fmt(dy)}"/></Grid.RenderTransform> <!-- vibeLiNK layout -->'
+            if (dx, dy) != (0, 0) else '')
+    return t[:m.start()] + m.group(1) + tail + t[m.end():]
 
 
 def read_text(raw):
     return raw.decode('utf-8-sig').replace('\r\n', '\n'), ('\r\n' if b'\r\n' in raw else '\n'), raw.startswith(b'\xef\xbb\xbf')
 
 
+def current(t, n, all_presets):
+    for name, p in all_presets.items():
+        try:
+            if hud(t, p) == t and note(n, p) == n:
+                return name
+        except SystemExit:
+            return None
+    return None
+
+
 def main():
-    args = [x for x in sys.argv[1:] if x != '--show']
+    args = [x for x in sys.argv[1:] if not x.startswith('--')]
+    allp = presets()
+    if '--list' in sys.argv:
+        print('\n'.join(allp))
+        return
     zpath = args[0]
     with zipfile.ZipFile(zpath) as f:
         t, nl, bom = read_text(f.read(mv.HUD))
     npath = os.path.join(os.path.dirname(os.path.abspath(zpath)), *NOTE.split('/'))
-    note, nnl, nbom = read_text(open(npath, 'rb').read())
-    now = current(t, note)
+    n, nnl, nbom = read_text(open(npath, 'rb').read())
     if '--show' in sys.argv:
-        print(f'layout: {now or "unknown (hand edited?)"}')
+        print(f'layout: {current(t, n, allp) or "custom (matches no preset)"}')
         return
     pick = args[1] if len(args) > 1 else ''
-    if pick not in PICKS:
-        raise SystemExit('pick one of: ' + ', '.join(PICKS))
-    if now is None:
-        raise SystemExit('layout spots match no pick (hand edited, or a step script moved them)')
-    t2 = glass(swap(swap(t, PAIRS, pick != 'Standard'), TIGHT, pick == 'Tight'), pick)
-    note2 = toast(swap(note, TIGHT_NOTE, pick == 'Tight'), pick)
-    if t2 == t and note2 == note:
+    if pick not in allp:
+        raise SystemExit('pick one of: ' + ', '.join(allp))
+    t2, n2 = hud(t, allp[pick]), note(n, allp[pick])
+    if t2 == t and n2 == n:
         print(f'layout already {pick}')
         return
-    if note2 != note:
-        open(npath, 'wb').write((b'\xef\xbb\xbf' if nbom else b'') + note2.replace('\n', nnl).encode('utf-8'))
+    if n2 != n:
+        open(npath, 'wb').write((b'\xef\xbb\xbf' if nbom else b'') + n2.replace('\n', nnl).encode('utf-8'))
     if t2 != t:
         mv.repack(zpath, zpath, {mv.HUD: (b'\xef\xbb\xbf' if bom else b'') + t2.replace('\n', nl).encode('utf-8')})
-    print(f'layout {now} -> {pick}')
+    print(f'layout -> {pick}')
 
 
 if __name__ == '__main__':

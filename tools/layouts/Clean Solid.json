@@ -1,0 +1,9 @@
+{
+ "order": 25,
+ "chrome": "clean",
+ "height": 660,
+ "pad": "game",
+ "glass": "solid",
+ "experimental": false,
+ "tip": "Clean, with the map glass kept solid."
+}

@@ -1,0 +1,9 @@
+{
+ "order": 60,
+ "chrome": "clean",
+ "height": 660,
+ "pad": "tight",
+ "glass": "clear",
+ "experimental": true,
+ "tip": "Clear glass and one grid line from the edges."
+}

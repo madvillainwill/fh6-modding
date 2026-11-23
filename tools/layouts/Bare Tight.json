@@ -1,0 +1,9 @@
+{
+ "order": 65,
+ "chrome": "bare",
+ "height": 660,
+ "pad": "tight",
+ "glass": "half",
+ "experimental": true,
+ "tip": "Bare, one grid line from the edges."
+}

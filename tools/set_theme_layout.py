@@ -1,26 +1,40 @@
-"""The theme half of the minimap Layout pick (tools/set_minimap_layout.py), baked into a theme's A_Hud.xaml.
+"""The theme half of the minimap Layout preset (tools/set_minimap_layout.py, presets in tools/layouts/), baked into a
+theme's A_Hud.xaml: the radar ring and the convoy list follow the map block, and the speedo gets the preset's edge
+gaps in its own corner. Absolute values from the preset, so picks switch any way round and Standard gives back the
+committed file.
 
-Standard and Clean leave the theme as it is. Tight snaps the bottom corners to one grid line (12 units) from the screen
-edges, matching the map block: the radar ring and the convoy list move with the map, and the speedo moves the same
-distance into its own corner. Every change is a swap between two exact snippets, so picks switch both ways.
-
-python -I tools/set_theme_layout.py <theme mod folder> Standard|Clean|Tight        (--show prints the current state)
+python -I tools/set_theme_layout.py <theme mod folder> <preset>        (--show prints the current preset)
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from set_minimap_layout import DX, DY, PICKS  # noqa: E402
+from set_minimap_layout import PADS, fmt, geometry, presets  # noqa: E402
 
 HUD = os.path.join('mediapc', 'UI', 'Scenes', 'Anthem', 'A_Hud.xaml')
-PAIRS = [
-    ('<Thickness x:Key="VCCC_Thickness_RadarDock">402.5,0,0,45</Thickness>',
-     f'<Thickness x:Key="VCCC_Thickness_RadarDock">{402.5 + DX:g},0,0,{45 + DY:g}</Thickness>'),
-    ('HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="19.7,0,0,886"',
-     f'HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="{19.7 + DX:g},0,0,{886 + DY:g}"'),
-    ('x:Name="VCCC_Speedo" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,-12.2,9.4"',
-     f'x:Name="VCCC_Speedo" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,{-12.2 + DX:g},{9.4 + DY:g}"'),
-]
+RADAR = re.compile(r'(<Thickness x:Key="VCCC_Thickness_RadarDock">)(-?[\d.]+),0,0,(-?[\d.]+)(</Thickness>)')
+CONVOY = re.compile(r'(<local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin=")'
+                    r'(-?[\d.]+),0,0,(-?[\d.]+)(")')
+SPEEDO = re.compile(r'(x:Name="VCCC_Speedo" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,)(-?[\d.]+),(-?[\d.]+)(")')
+
+
+def values(p):
+    g = geometry(p)
+    side, bottom = PADS[p['pad']]
+    return {
+        RADAR: (402.5 + (g['map_left'] - 7), 45 + (g['map_bottom'] - 19)),
+        CONVOY: (19.7 + (g['map_left'] - 7), 886 + (g['map_top'] - 844)),
+        SPEEDO: (-12.2 - (24.4 - side), 9.4 + (bottom - 19)),
+    }
+
+
+def apply(t, p):
+    for rx, (a, b) in values(p).items():
+        if len(rx.findall(t)) != 1:
+            raise SystemExit(f'theme layout spot not found once: {rx.pattern[:60]}')
+        t = rx.sub(lambda m: f'{m.group(1)}{fmt(a)}{"," if rx is SPEEDO else ",0,0,"}{fmt(b)}{m.group(4)}', t)
+    return t
 
 
 def main():
@@ -29,28 +43,23 @@ def main():
     if not os.path.exists(path):
         print('no A_Hud.xaml here: nothing to do')
         return
+    allp = presets()
     raw = open(path, 'rb').read()
     nl = '\r\n' if b'\r\n' in raw else '\n'
     t = raw.decode('utf-8-sig').replace('\r\n', '\n')
-    std = all(t.count(a) == 1 and t.count(b) == 0 for a, b in PAIRS)
-    tight = all(t.count(b) == 1 and t.count(a) == 0 for a, b in PAIRS)
-    now = 'standard' if std else ('tight' if tight else None)
     if '--show' in sys.argv:
-        print(f'theme layout: {now or "unknown"}')
+        now = next((n for n, p in allp.items() if apply(t, p) == t), None)
+        print(f'theme layout: {now or "custom (matches no preset)"}')
         return
     pick = args[1] if len(args) > 1 else ''
-    if pick not in PICKS:
-        raise SystemExit('pick one of: ' + ', '.join(PICKS))
-    if now is None:
-        raise SystemExit('theme layout spots match neither form (hand edited?)')
-    want = 'tight' if pick == 'Tight' else 'standard'
-    if now == want:
-        print(f'theme layout already {want}')
+    if pick not in allp:
+        raise SystemExit('pick one of: ' + ', '.join(allp))
+    t2 = apply(t, allp[pick])
+    if t2 == t:
+        print(f'theme layout already {pick}')
         return
-    for a, b in PAIRS:
-        t = t.replace(a, b) if want == 'tight' else t.replace(b, a)
-    open(path, 'wb').write((b'\xef\xbb\xbf' if raw.startswith(b'\xef\xbb\xbf') else b'') + t.replace('\n', nl).encode('utf-8'))
-    print(f'theme layout {now} -> {want}')
+    open(path, 'wb').write((b'\xef\xbb\xbf' if raw.startswith(b'\xef\xbb\xbf') else b'') + t2.replace('\n', nl).encode('utf-8'))
+    print(f'theme layout -> {pick}')
 
 
 if __name__ == '__main__':

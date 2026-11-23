@@ -1,0 +1,9 @@
+{
+ "order": 75,
+ "chrome": "clean",
+ "height": 720,
+ "pad": "tight",
+ "glass": "half",
+ "experimental": true,
+ "tip": "Tall, one grid line from the edges."
+}

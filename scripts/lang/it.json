@@ -217,7 +217,7 @@
   "gui_marker_tip": "Il tuo indicatore sulla minimappa. Vanilla è la freccia del gioco (si schiaccia con l'inclinazione e si rimpicciolisce nelle tenute). Chevron è una freccia ambra, Car una piccola sportiva ambra, Car glow aggiunge luci sottoscocca e fasci dei fari, Car day/night mostra i fasci solo a luci accese.",
   "gui_marker_set": "Indicatore impostato su {0}.",
   "gui_layout": "Layout",
-  "gui_layout_tip": "Quanto è carica la schermata di navigazione. Standard ha tutti gli extra; Clean toglie le scintille dell'etichetta, il satellite, la riga COMMS e gli angoli, assottiglia la cornice e rende la mappa semitrasparente; Tight è Clean con mappa, radar, lista del convoglio e tachimetro a una linea di griglia dal bordo (sperimentale).",
+  "gui_layout_tip": "Come è disposta la schermata di navigazione: cosa c'è sulla mappa, quanto è alta, la distanza dai bordi e quanto è trasparente il vetro. Passa sopra una scelta per i dettagli; quelle sperimentali non sono ancora state viste in gioco.",
   "gui_layout_set": "Layout impostato su {0}.",
   "gui_night": "Mappa di notte",
   "gui_night_tip": "Attivo: il vetro scuro sotto la minimappa è più chiaro di giorno e più scuro a luci accese (notte, maltempo). Disattivo: resta sempre uguale.",

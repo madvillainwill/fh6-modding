@@ -228,7 +228,7 @@ $English = @{
     gui_marker_tip       = 'Your marker on the minimap. Vanilla is the game''s own arrow (it squashes with the tilt and shrinks in estates). Chevron is an amber arrow, Car a little amber sports car, Car glow adds an underglow and headlight beams, Car day/night shows the beams only while your headlights are on.'
     gui_marker_set       = 'Marker set to {0}.'
     gui_layout           = 'Layout'
-    gui_layout_tip       = 'How busy the navi screen is. Standard has every extra; Clean drops the tag sparks, the satellite, the COMMS row and the corner brackets, thins the frame and makes the map half see-through; Tight is Clean with the map, radar, convoy list and speedo one grid line from the screen edges (experimental).'
+    gui_layout_tip       = 'How the navi screen is laid out: what sits on the map, how tall it is, the gap to the screen edges and how see-through the glass is. Hover a pick for what it does; experimental ones haven''t been seen in game yet.'
     gui_layout_set       = 'Layout set to {0}.'
     gui_night            = 'Map at night'
     gui_night_tip        = 'On: the dark glass under the minimap is lighter by day and darker while your headlights are on (night, bad weather). Off: it stays the same all the time.'
@@ -250,9 +250,18 @@ $English = @{
     opt_marker_car           = 'A little amber top-down sports car.'
     opt_marker_car_glow      = 'The sports car with an amber underglow and headlight beams, always on.'
     opt_marker_car_day_night = 'The sports car with an underglow; the headlight beams show only while your headlights are on.'
-    opt_layout_standard      = 'Every extra: tag sparks, satellite, COMMS row, corner brackets.'
+    opt_layout_standard      = 'Every extra: tag sparks, satellite, COMMS row, corner brackets, solid glass.'
     opt_layout_clean         = 'No sparks, satellite, COMMS row or brackets; thin frame; the map half see-through, players at full strength.'
-    opt_layout_tight         = 'Clean, with the bottom corners one grid line from the screen edges (experimental).'
+    opt_layout_clean_solid   = 'Clean, with the map glass kept solid.'
+    opt_layout_clear         = 'Clean, with the map mostly see-through (30% glass).'
+    opt_layout_bare          = 'Clean, and the GPS box goes too: only the tag and LINK / CHAT above the map.'
+    opt_layout_tight         = 'Clean, with the map, radar, convoy list and speedo one grid line from the screen edges. (experimental)'
+    opt_layout_even          = 'Clean, with every bottom corner two grid lines from the screen edges. (experimental)'
+    opt_layout_clear_tight   = 'Clear glass and one grid line from the edges. (experimental)'
+    opt_layout_bare_tight    = 'Bare, one grid line from the edges. (experimental)'
+    opt_layout_tall          = 'Clean with a taller map (720 instead of 660), everything above it moves up. (experimental)'
+    opt_layout_tall_tight    = 'Tall, one grid line from the edges. (experimental)'
+    opt_layout_tall_clear    = 'Tall with mostly see-through glass. (experimental)'
     opt_night_off            = 'The map glass stays the same day and night.'
     opt_night_on             = 'Lighter map glass by day, darker while your headlights are on.'
     opt_fx_off               = 'No animated effects on the HUD.'
@@ -906,7 +915,13 @@ function Get-Night {
 }
 # Layout (next to the marker): tools\set_minimap_layout.py bakes it into the minimap's UI.zip; kept per PC in
 # <BackupRoot>\layout.json. Runs after the night switch, which resets the glass the layout sets.
-$Layouts = @('Standard', 'Clean', 'Tight')   # Tight also moves the radar, convoy list and speedo in the theme
+# the presets are the files in tools\layouts (one per pick, sorted by their "order"); the theme half moves the radar,
+# convoy list and speedo to match
+$Layouts = @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'tools\layouts') -Filter *.json -ErrorAction SilentlyContinue | ForEach-Object {
+    $o = 999; try { $o = [int](Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json).order } catch { }
+    [pscustomobject]@{ Name = $_.BaseName; Order = $o }
+} | Sort-Object Order, Name | ForEach-Object { $_.Name })
+if (-not $Layouts) { $Layouts = @('Standard') }
 function Get-Layout {
     $f = Join-Path $cfg.BackupRoot 'layout.json'
     $r = ''

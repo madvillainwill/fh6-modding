@@ -217,7 +217,7 @@
   "gui_marker_tip": "Ton marqueur sur la mini-carte. Vanilla est la flèche du jeu (elle s'écrase avec l'inclinaison et rétrécit dans les domaines). Chevron est une flèche ambre, Car une petite sportive ambre, Car glow ajoute un néon de bas de caisse et des faisceaux de phares, Car day/night n'affiche les faisceaux que phares allumés.",
   "gui_marker_set": "Marqueur réglé sur {0}.",
   "gui_layout": "Disposition",
-  "gui_layout_tip": "La quantité d'éléments sur l'écran de navigation. Standard garde tous les extras ; Clean retire les étincelles du badge, le satellite, la ligne COMMS et les coins, affine le cadre et rend la carte à moitié transparente ; Tight, c'est Clean avec la carte, le radar, la liste du convoi et le compteur à une ligne de grille du bord (expérimental).",
+  "gui_layout_tip": "Comment l'écran de navigation est disposé : ce qui est sur la carte, sa hauteur, l'écart avec les bords de l'écran et la transparence du verre. Survole un choix pour le détail ; les expérimentaux n'ont pas encore été vus en jeu.",
   "gui_layout_set": "Disposition réglée sur {0}.",
   "gui_night": "Carte de nuit",
   "gui_night_tip": "Activé : le verre sombre sous la mini-carte est plus clair le jour et plus sombre phares allumés (nuit, mauvais temps). Désactivé : il reste identique.",
