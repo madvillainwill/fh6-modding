@@ -45,6 +45,8 @@ HOST_SCALE = 1.25          # the theme draws the whole minimap block 1.25x from 
 BASE_W, BASE_H = 460, 660  # the committed map size
 MARKER_TOP = 398           # marker grid top at 660 (glow centre 426 = the vanilla car spot, 0.65 of the height)
 CAR_AT = 0.65              # PositionInViewportY -0.3: the car sits 65% down the map
+RING_RIGHT = 10.66         # ring moved right so it sits the same 36.8 from the map's left and bottom edges (user pick)
+N_LEFT = round(20 + RING_RIGHT / HOST_SCALE, 3)   # the N's orbit grid inside the map follows the ring
 PADS = {'game': (24.4, 19.0), 'even': (24.0, 24.0), 'tight': (12.0, 12.0)}
 GLASS = {'solid': ('D8', 'A6', 'F2'), 'half': ('80', '80', 'CC'), 'clear': ('4D', '4D', '99')}
 STACK = {'full': 0, 'clean': 25, 'bare': 50}   # how far LINK & co move up (navi-stack units; boxes are 25 apart)
@@ -81,7 +83,7 @@ NUMS = [
      lambda p: MARKER_TOP + CAR_AT * (p['height'] - BASE_H)),
     (r'(<Grid Width="160.7" Height="160.7" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin=")(-?[\d.]+,0,0,-?[\d.]+)'
      r'(" IsHitTestVisible="False" ZPanel.ZIndex="7"> <!-- v4.9l: N orbit)',
-     lambda p: f'{fmt(20 + ring(p)[0] / HOST_SCALE)},0,0,{fmt(26 + ring(p)[1] / HOST_SCALE)}'),
+     lambda p: f'{fmt(N_LEFT + ring(p)[0] / HOST_SCALE)},0,0,{fmt(26 + ring(p)[1] / HOST_SCALE)}'),
     (r'(x:Name="UserControl"\n    HorizontalAlignment="Left"\n    VerticalAlignment="Bottom"\n    Margin=")(-?[\d.]+,0,0,-?[\d.]+)(")',
      lambda p: f'{fmt(root(p)[0])},0,0,{fmt(root(p)[1])}'),
 ]
