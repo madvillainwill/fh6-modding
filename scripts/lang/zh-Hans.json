@@ -184,6 +184,7 @@
   "gui_profile": "载入配置...",
   "gui_apply": "应用更改",
   "gui_apply_n": "应用 {0} 项更改",
+  "gui_on_apply": "应用时",
   "gui_fix": "游戏更新后修复 ({0})",
   "gui_remove_all": "全部移除",
   "gui_theme": "加载主题",

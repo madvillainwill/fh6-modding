@@ -720,6 +720,12 @@ function Update-Buttons {
     foreach ($e in $ui.Sections.Children) {
         if ($e.Tag -is [hashtable]) { $e.Tag.Label.Text = T 'gui_on_count' @($e.Tag.Groups | Where-Object { $S.Sel[$_] }).Count }
     }
+    foreach ($pr in @(@('screen', 'ScreenLabel', 'gui_screen'), @('angle', 'AngleLabel', 'gui_angle'), @('roads', 'RoadsLabel', 'gui_roads'), @('marker', 'MarkerLabel', 'gui_marker'), @('layout', 'LayoutLabel', 'gui_layout'), @('night', 'NightLabel', 'gui_night'), @('fx', 'FxLabel', 'gui_fx'), @('fxlevel', 'FxLevelLabel', 'gui_fx_level'), @('event', 'EventLabel', 'gui_event'))) {
+        $lb = $ui[$pr[1]]; if (-not $lb) { continue }
+        $on = [bool]$S.SetPending[$pr[0]]
+        $lb.Text = (T $pr[2]) + $(if ($on) { ' *' } else { '' })
+        $lb.Foreground = if ($on) { $win.FindResource('Pink') } else { $win.FindResource('Dim') }
+    }
 }
 
 function New-Text([string]$Text, [string]$Colour = '#E9EBEE', [double]$Size = 13, [string]$Weight = 'Normal') {
@@ -917,7 +923,7 @@ function Fill-Screens {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = $(if ($scr -eq '3840x1600') { $scr + '  (21:9)' } elseif ($scr -eq '16:9') { '16:9  (1080p, 1440p, 4K)' } else { $scr }); $it.Tag = [string]$scr
         Set-OptTip $it 'screen' $scr; [void]$ui.Screen.Items.Add($it)
-        if ($scr -eq $S.Data.screen) { $ui.Screen.SelectedItem = $it }
+        if ($scr -eq (Get-PendingOr 'screen' $S.Data.screen)) { $ui.Screen.SelectedItem = $it }
     }
     # the angle dropdown next to it (same guard: filling the list mustn't count as a pick)
     $ui.AngleLabel.Text = T 'gui_angle'
@@ -927,7 +933,7 @@ function Fill-Screens {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = $(if ($ang -match '^\d+$') { $ang + [char]0x00B0 } else { $ang }); $it.Tag = [string]$ang
         Set-OptTip $it 'angle' $ang; [void]$ui.Angle.Items.Add($it)
-        if ($ang -eq $S.Data.angle) { $ui.Angle.SelectedItem = $it }
+        if ($ang -eq (Get-PendingOr 'angle' $S.Data.angle)) { $ui.Angle.SelectedItem = $it }
     }
     # road width next to it (same guard)
     $ui.RoadsLabel.Text = T 'gui_roads'
@@ -937,7 +943,7 @@ function Fill-Screens {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = [string]$rw; $it.Tag = [string]$rw
         Set-OptTip $it 'roads' $rw; [void]$ui.Roads.Items.Add($it)
-        if ($rw -eq $S.Data.roads) { $ui.Roads.SelectedItem = $it }
+        if ($rw -eq (Get-PendingOr 'roads' $S.Data.roads)) { $ui.Roads.SelectedItem = $it }
     }
     # marker and map at night next to it (same guard); the arrows dropdown is gone (the vanilla player file has no styles)
     $ui.MarkerLabel.Text = T 'gui_marker'
@@ -947,7 +953,7 @@ function Fill-Screens {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = [string]$mk; $it.Tag = [string]$mk
         Set-OptTip $it 'marker' $mk; [void]$ui.Marker.Items.Add($it)
-        if ($mk -eq $S.Data.marker) { $ui.Marker.SelectedItem = $it }
+        if ($mk -eq (Get-PendingOr 'marker' $S.Data.marker)) { $ui.Marker.SelectedItem = $it }
     }
     $ui.LayoutLabel.Text = T 'gui_layout'
     $ui.LayoutLabel.ToolTip = T 'gui_layout_tip'; $ui.Layout.ToolTip = T 'gui_layout_tip'
@@ -957,7 +963,7 @@ function Fill-Screens {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = [string]$ly; $it.Tag = [string]$ly
         Set-OptTip $it 'layout' $ly; [void]$ui.Layout.Items.Add($it)
-        if ($ly -eq $S.Data.layout) { $ui.Layout.SelectedItem = $it }
+        if ($ly -eq (Get-PendingOr 'layout' $S.Data.layout)) { $ui.Layout.SelectedItem = $it }
     }
     $ui.NightLabel.Text = T 'gui_night'
     $ui.NightLabel.ToolTip = T 'gui_night_tip'; $ui.Night.ToolTip = T 'gui_night_tip'
@@ -966,7 +972,7 @@ function Fill-Screens {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = [string]$nm; $it.Tag = [string]$nm
         Set-OptTip $it 'night' $nm; [void]$ui.Night.Items.Add($it)
-        if ($nm -eq $S.Data.night) { $ui.Night.SelectedItem = $it }
+        if ($nm -eq (Get-PendingOr 'night' $S.Data.night)) { $ui.Night.SelectedItem = $it }
     }
     $ui.HudOptionsLabel.Text = T 'gui_hud_options'
     $ui.PreviewLabel.Text = T 'gui_previews'
@@ -981,11 +987,11 @@ function Fill-Screens {
         # Signal and Glint haven't been seen in game yet
         $it.Content = [string]$p + $(if ($p -in 'Signal', 'Glint') { '  (' + (T 'gui_experimental') + ')' } else { '' }); $it.Tag = [string]$p
         Set-OptTip $it 'fx' $p; [void]$ui.Fx.Items.Add($it)
-        if ($p -eq $S.Data.fx) { $ui.Fx.SelectedItem = $it }
+        if ($p -eq (Get-PendingOr 'fx' $S.Data.fx)) { $ui.Fx.SelectedItem = $it }
     }
     $ui.FxLevelLabel.Text = T 'gui_fx_level'
     $ui.FxLevelLabel.ToolTip = T 'gui_fx_level_tip'; $ui.FxLevel.ToolTip = T 'gui_fx_level_tip'
-    if ($null -ne $S.Data.fxIntensity) { $ui.FxLevel.Value = [double]$S.Data.fxIntensity }
+    if ($null -ne $S.Data.fxIntensity) { $ui.FxLevel.Value = [double](Get-PendingOr 'fxlevel' $S.Data.fxIntensity) }
     $ui.FxLevelValue.Text = ('{0}%' -f [int]$ui.FxLevel.Value)
     # event score spot (same guard)
     $ui.EventLabel.Text = T 'gui_event'
@@ -995,7 +1001,7 @@ function Fill-Screens {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = [string]$e + $(if ($e -ne 'Game default') { '  (' + (T 'gui_experimental') + ')' } else { '' }); $it.Tag = [string]$e
         Set-OptTip $it 'event' $e; [void]$ui.EventScore.Items.Add($it)
-        if ($e -eq $S.Data.eventScore) { $ui.EventScore.SelectedItem = $it }
+        if ($e -eq (Get-PendingOr 'event' $S.Data.eventScore)) { $ui.EventScore.SelectedItem = $it }
     }
     # a dropdown with one choice isn't a choice: hide it and its label (the minimap angle is Vanilla only now)
     foreach ($pair in @('Screen', 'ScreenLabel'), @('Angle', 'AngleLabel'), @('Roads', 'RoadsLabel'), @('Marker', 'MarkerLabel'), @('Layout', 'LayoutLabel'), @('Night', 'NightLabel'), @('Fx', 'FxLabel'), @('EventScore', 'EventLabel')) {
@@ -1011,67 +1017,25 @@ $ui.BtnFix.Add_Click({ Invoke-Fix })
 $ui.BtnRemoveAll.Add_Click({ Invoke-RemoveAll })
 $ui.BtnRefresh.Add_Click({ Invoke-Refresh })
 $ui.PreviewToggle.Add_Click({ if ([bool]$ui.PreviewToggle.IsChecked -ne [bool]$S.Previews) { Switch-Previews } })
-$ui.EventScore.Add_SelectionChanged({
-    if ($S.ScreenLoading -or -not $ui.EventScore.SelectedItem) { return }
-    $e = [string]$ui.EventScore.SelectedItem.Tag
-    if ($e -eq [string]$S.Data.eventScore) { return }
-    Start-Mode "-SetEventScore `"$e`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
-})
-$ui.Fx.Add_SelectionChanged({
-    if ($S.ScreenLoading -or -not $ui.Fx.SelectedItem) { return }
-    $p = [string]$ui.Fx.SelectedItem.Tag
-    if ($p -eq [string]$S.Data.fx) { return }
-    Start-Mode "-SetFx `"$p`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
-})
-# the slider applies once you let go of it (a short pause), not on every tick it passes
-$S.FxTimer = New-Object Windows.Threading.DispatcherTimer
-$S.FxTimer.Interval = [TimeSpan]::FromMilliseconds(700)
-$S.FxTimer.Add_Tick({
-    $S.FxTimer.Stop()
-    $v = [int]$ui.FxLevel.Value
-    if ($v -eq [int]$S.Data.fxIntensity) { return }
-    Start-Mode "-SetFxIntensity $v" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
-})
+# every dropdown only queues its value; Apply runs them (Refresh drops them)
+function Set-DropPick([string]$Key, $Combo) {
+    if ($S.ScreenLoading -or -not $Combo.SelectedItem) { return }
+    $set = Find-Setting $Key
+    if ($set) { Set-SettingValue $set ([string]$Combo.SelectedItem.Tag) }
+}
+$ui.EventScore.Add_SelectionChanged({ Set-DropPick 'event' $ui.EventScore })
+$ui.Fx.Add_SelectionChanged({ Set-DropPick 'fx' $ui.Fx })
+$ui.Angle.Add_SelectionChanged({ if ($ui.Angle.SelectedItem -and -not $S.ScreenLoading) { $S.AnglePick = [string]$ui.Angle.SelectedItem.Tag }; Set-DropPick 'angle' $ui.Angle })
+$ui.Roads.Add_SelectionChanged({ Set-DropPick 'roads' $ui.Roads })
+$ui.Marker.Add_SelectionChanged({ Set-DropPick 'marker' $ui.Marker })
+$ui.Layout.Add_SelectionChanged({ Set-DropPick 'layout' $ui.Layout })
+$ui.Night.Add_SelectionChanged({ Set-DropPick 'night' $ui.Night })
+$ui.Screen.Add_SelectionChanged({ if ($ui.Screen.SelectedItem -and -not $S.ScreenLoading) { $S.ScreenPick = [string]$ui.Screen.SelectedItem.Tag }; Set-DropPick 'screen' $ui.Screen })
+# the effects slider: the exact value, queued like the dropdowns
 $ui.FxLevel.Add_ValueChanged({
     $ui.FxLevelValue.Text = ('{0}%' -f [int]$ui.FxLevel.Value)
-    if ($S.ScreenLoading) { return }
-    $S.FxTimer.Stop(); $S.FxTimer.Start()
-})
-$ui.Angle.Add_SelectionChanged({
-    if ($S.ScreenLoading -or -not $ui.Angle.SelectedItem) { return }
-    $S.AnglePick = [string]$ui.Angle.SelectedItem.Tag
-    if ($S.AnglePick -eq [string]$S.Data.angle) { return }
-    Start-Mode "-SetAngle `"$($S.AnglePick)`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
-})
-$ui.Roads.Add_SelectionChanged({
-    if ($S.ScreenLoading -or -not $ui.Roads.SelectedItem) { return }
-    $pick = [string]$ui.Roads.SelectedItem.Tag
-    if ($pick -eq [string]$S.Data.roads) { return }
-    Start-Mode "-SetRoads `"$pick`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
-})
-$ui.Marker.Add_SelectionChanged({
-    if ($S.ScreenLoading -or -not $ui.Marker.SelectedItem) { return }
-    $pick = [string]$ui.Marker.SelectedItem.Tag
-    if ($pick -eq [string]$S.Data.marker) { return }
-    Start-Mode "-SetMarker `"$pick`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
-})
-$ui.Layout.Add_SelectionChanged({
-    if ($S.ScreenLoading -or -not $ui.Layout.SelectedItem) { return }
-    $pick = [string]$ui.Layout.SelectedItem.Tag
-    if ($pick -eq [string]$S.Data.layout) { return }
-    Start-Mode "-SetLayout `"$pick`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
-})
-$ui.Night.Add_SelectionChanged({
-    if ($S.ScreenLoading -or -not $ui.Night.SelectedItem) { return }
-    $pick = [string]$ui.Night.SelectedItem.Tag
-    if ($pick -eq [string]$S.Data.night) { return }
-    Start-Mode "-SetNight `"$pick`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
-})
-$ui.Screen.Add_SelectionChanged({
-    if ($S.ScreenLoading -or -not $ui.Screen.SelectedItem) { return }
-    $S.ScreenPick = [string]$ui.Screen.SelectedItem.Tag
-    if ($S.ScreenPick -eq [string]$S.Data.screen) { return }
-    Start-Mode "-SetScreen `"$($S.ScreenPick)`"" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
+    if ($S.ScreenLoading -or $null -eq $S.Data.fxIntensity) { return }
+    Set-PendingSetting 'fxlevel' (T 'gui_fx_level') '-SetFxIntensity' ([string][int]$ui.FxLevel.Value) ([string][int]$S.Data.fxIntensity) $true { param($v) "$v%" }
 })
 # the other looks (Install-Drift / -Retro / -Throwback.ps1): same jobs, same back end; this window closes so only one installer runs
 # no music in the normal window (the other looks keep it), so no music buttons either
@@ -1173,6 +1137,7 @@ function Send-TestToken([string]$Token) {
         'Switch' { foreach ($c in $S.Controls) { if ($c.Tag -is [hashtable] -and $c.Tag.Key -eq $a -and $c -is [Windows.Controls.Primitives.ToggleButton]) { $c.IsChecked = -not $c.IsChecked; $c.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Primitives.ButtonBase]::ClickEvent))) } } }
         'Pick' { foreach ($c in $S.Controls) { if ($c -is [Windows.Controls.ComboBox] -and $c.Tag.Key -eq $a) { $c.SelectedIndex = [int]$b } } }
         'Profile' { $ui.Profiles.SelectedIndex = [int]$a }
+        'Set' { $ui[$a].SelectedIndex = [int]$b; [void]$S.LogLines.Add('queued: ' + (@($S.SetPending.Keys) -join ', ') + ' | ' + $ui.BtnApply.Content + ' | ' + ($ui[$a + 'Label'].Text)) }   # Set:<dropdown>:<i>, e.g. Set:Marker:2
     }
 }
 function Get-TestState([string]$What) {

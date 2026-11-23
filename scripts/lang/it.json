@@ -184,6 +184,7 @@
   "gui_profile": "Carica un profilo...",
   "gui_apply": "Applica modifiche",
   "gui_apply_n": "Applica {0} modifiche",
+  "gui_on_apply": "all'applicazione",
   "gui_fix": "Ripara dopo un aggiornamento ({0})",
   "gui_remove_all": "Rimuovi tutto",
   "gui_theme": "Tema di caricamento",

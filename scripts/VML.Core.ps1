@@ -277,7 +277,7 @@ function Count-Changes {
         if ($S.Sel[$g.Key] -ne $have) { $n++ }
     }
     if (Test-ThemeChange) { $n++ }
-    $n
+    $n + $S.SetPending.Count
 }
 function Get-Tip($m) {
     $t = $m.description
@@ -368,24 +368,18 @@ function Get-Settings {
                 Show = { param($v) $v + $(if ($v -ne 'Game default') { ' (' + (T 'gui_experimental') + ')' } else { '' }) } }
     @($list | Where-Object { @($_.Values | Where-Object { $_ }).Count -gt 1 })
 }
-# a new value waits a moment (in case you keep clicking), then goes in; one setting at a time
+# a new value just waits for Apply (Refresh drops it): picking from a dropdown never changes anything by itself
 function Set-SettingValue($Setting, [string]$Value) {
-    if ($Value -eq $Setting.Current) { $S.SetPending.Remove($Setting.Key) }
-    else { $S.SetPending[$Setting.Key] = @{ Value = $Value; Mode = $Setting.Mode; Number = [bool]$Setting.Number } }
-    $setTimer.Stop(); $setTimer.Start()
+    Set-PendingSetting $Setting.Key $Setting.Label $Setting.Mode $Value $Setting.Current ([bool]$Setting.Number) $Setting.Show
 }
+function Set-PendingSetting([string]$Key, [string]$Label, [string]$Mode, [string]$Value, [string]$Current, [bool]$Number, $Show) {
+    if ($Value -eq $Current) { $S.SetPending.Remove($Key) }
+    else { $S.SetPending[$Key] = @{ Value = $Value; Mode = $Mode; Number = $Number; Label = $Label; From = $Current; Show = $Show } }
+    if (Get-Command Update-Buttons -ErrorAction SilentlyContinue) { Update-Buttons }
+}
+function Find-Setting([string]$Key) { if ($S.Data) { @(Get-Settings | Where-Object { $_.Key -eq $Key })[0] } }
 function Get-SettingValue($Setting) { $p = $S.SetPending[$Setting.Key]; if ($p) { $p.Value } else { $Setting.Current } }
-$setTimer = New-Object Windows.Threading.DispatcherTimer
-$setTimer.Interval = [TimeSpan]::FromMilliseconds(900)
-$setTimer.Add_Tick({
-    if ($S.Child -or $S.Confirm -or $S.DoneClose) { return }
-    if (-not $S.SetPending.Count) { $setTimer.Stop(); return }
-    $k = @($S.SetPending.Keys)[0]
-    $job = $S.SetPending[$k]
-    $S.SetPending.Remove($k)
-    $arg = if ($job.Number) { $job.Value } else { '"' + $job.Value + '"' }
-    Start-Mode "$($job.Mode) $arg" { param($c, $o) Load-Data } -BusyText (T 'gui_working')
-})
+function Get-PendingOr([string]$Key, $Current) { $p = $S.SetPending[$Key]; if ($p) { $p.Value } else { $Current } }
 
 # ---- running Mod-Menu.ps1 modes (as in the normal window) ----
 $timer = New-Object Windows.Threading.DispatcherTimer
@@ -542,6 +536,19 @@ function Start-ApplySelection {
 }
 function Start-Apply {
     Clear-Log; Show-Log $false
+    Start-NextSetting
+}
+# the settings go first, one Mod-Menu -Set* run each (it re-bakes and reinstalls what it touches), so mods installed
+# after them already carry the new values; a setting that fails stops the lot
+function Start-NextSetting {
+    if (-not $S.SetPending.Count) { Start-ApplyMods; return }
+    $k = @($S.SetPending.Keys)[0]
+    $job = $S.SetPending[$k]
+    $S.SetPending.Remove($k)
+    $arg = if ($job.Number) { $job.Value } else { '"' + $job.Value + '"' }
+    Start-Mode "$($job.Mode) $arg" { param($c, $o) if ($c -ne 0) { $S.SetPending.Clear(); Add-Log ''; Add-Log (T 'gui_done'); Show-Toast $false ''; Load-Data } else { Start-NextSetting } } -BusyText (T 'gui_working')
+}
+function Start-ApplyMods {
     if ($S.ApplyTheme) {
         Start-Mode "-SetTheme `"$($S.ApplyTheme)`"" { param($c, $o) if ($c -ne 0) { Add-Log ''; Add-Log (T 'gui_done'); Show-Toast $false ''; Load-Data } else { Start-ApplySelection } } -BusyText (T 'gui_working')
     } else { Start-ApplySelection }
@@ -556,6 +563,10 @@ function Invoke-Apply {
         try { $plan = Read-Json $PlanFile } catch { }
         if (-not $plan) { foreach ($l in $out) { Add-Log $l }; Show-Log $true; return }
         $lines = @()
+        foreach ($p in $S.SetPending.Values) {
+            $from = if ($p.Show) { & $p.Show $p.From } else { $p.From }; $to = if ($p.Show) { & $p.Show $p.Value } else { $p.Value }
+            $lines += '~  ' + $p.Label + ':  ' + $from + '  ->  ' + $to
+        }
         foreach ($r in $plan.remove) { $lines += '-  ' + (T 'plan_remove') + '  ' + $r }
         foreach ($w in $plan.switch) { $lines += '~  ' + (T 'plan_switch') + '  ' + $w.from + '  ->  ' + $w.to }
         foreach ($i in $plan.install) { $lines += '+  ' + (T 'plan_install') + '  ' + $i.title }
@@ -654,7 +665,7 @@ function Start-TestKeys([double]$W, [double]$H) {
     $S.Feed = New-Object Windows.Threading.DispatcherTimer
     $S.Feed.Interval = [TimeSpan]::FromMilliseconds(300)
     $S.Feed.Add_Tick({
-        if ($S.Child -or -not $S.Data -or $setTimer.IsEnabled) { return }
+        if ($S.Child -or -not $S.Data) { return }
         if ($S.Keys.Count) {
             $k = $S.Keys.Dequeue()
             if ($k -eq 'Wait') { return }

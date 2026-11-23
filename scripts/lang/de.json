@@ -184,6 +184,7 @@
   "gui_profile": "Profil laden...",
   "gui_apply": "Änderungen anwenden",
   "gui_apply_n": "{0} Änderungen anwenden",
+  "gui_on_apply": "beim Anwenden",
   "gui_fix": "Nach Spiel-Update reparieren ({0})",
   "gui_remove_all": "Alle entfernen",
   "gui_theme": "Ladethema",

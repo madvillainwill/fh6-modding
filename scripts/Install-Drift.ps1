@@ -822,7 +822,10 @@ public class RetroDrift {
             double every = 0.035;
             if (car.Side != null) {
                 double yaw = chasing ? Math.Min(36, DriftYaw(t - 0.35) * 1.08) : DriftYaw(t);
-                Turn(car, yaw);
+                // side view only: the rear picture swung out on the end never looked right, so the slide shows as the
+                // tail squatting under power (a degree and a half at full lock), the wobble and the smoke
+                Turn(car, 0);
+                car.Roll.Angle = yaw * 0.05;
                 every = 0.04 - 0.025 * Math.Min(1, Math.Max(0, yaw) / 30);   // thicker smoke the further it's out
                 // wheels: rolling with the road, the driven rear spinning faster (whole turns every 16 s, so the GIF loops)
                 if (car.Spin != null) { car.Spin[0].Angle = -Wrap(t * 720, 360); car.Spin[1].Angle = -Wrap(t * 1080, 360); }
@@ -1173,7 +1176,7 @@ function Paint-Row($r) {
             Set-Runs $p[1] @($r.Setting.Label, (& $ink '#E9EBEE'), $Dots, (& $ink '#3A3F46'))
             $p[2].Text = '< ' + (& $r.Setting.Show (Get-SettingValue $r.Setting)) + ' >'
             $p[2].Foreground = Brush (& $ink '#00D1C1')
-            $p[3].Text = if ($pending) { '* ' + (T 'gui_working').Split('.')[0] } else { '' }
+            $p[3].Text = if ($pending) { '* ' + (T 'gui_on_apply') } else { '' }
             $p[3].Foreground = Brush (& $ink '#FFE14D')
         }
         'mod' {

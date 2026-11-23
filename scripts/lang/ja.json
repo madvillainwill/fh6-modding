@@ -184,6 +184,7 @@
   "gui_profile": "プロファイルを読み込む...",
   "gui_apply": "変更を適用",
   "gui_apply_n": "{0} 件の変更を適用",
+  "gui_on_apply": "適用時",
   "gui_fix": "ゲーム更新後の修復 ({0})",
   "gui_remove_all": "すべて削除",
   "gui_theme": "ロード画面のテーマ",

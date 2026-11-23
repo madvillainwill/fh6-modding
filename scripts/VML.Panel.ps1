@@ -235,7 +235,7 @@ function Update-PanelRow($r) {
         if ($r.Kind -eq 'setting') {
             $v = [string](Get-SettingValue $r.Setting)
             $r.Combo.SelectedIndex = [Array]::IndexOf($r.Values, $v)
-            $r.State.Text = if ($S.SetPending[$r.Key]) { '* ' + (T 'gui_working').Split('.')[0] } else { '' }
+            $r.State.Text = if ($S.SetPending[$r.Key]) { '* ' + (T 'gui_on_apply') } else { '' }
             return
         }
         $on = [bool]$S.Sel[$r.Key]

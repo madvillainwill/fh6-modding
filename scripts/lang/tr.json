@@ -184,6 +184,7 @@
   "gui_profile": "Profil yükle...",
   "gui_apply": "Değişiklikleri uygula",
   "gui_apply_n": "{0} değişikliği uygula",
+  "gui_on_apply": "uygulayınca",
   "gui_fix": "Oyun güncellemesinden sonra onar ({0})",
   "gui_remove_all": "Hepsini kaldır",
   "gui_theme": "Yükleme teması",

@@ -184,6 +184,7 @@
   "gui_profile": "프로필 불러오기...",
   "gui_apply": "변경 적용",
   "gui_apply_n": "변경 {0}개 적용",
+  "gui_on_apply": "적용 시",
   "gui_fix": "게임 업데이트 후 복구 ({0})",
   "gui_remove_all": "모두 제거",
   "gui_theme": "로딩 테마",

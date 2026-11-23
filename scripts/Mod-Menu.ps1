@@ -166,6 +166,7 @@ $English = @{
     gui_profile          = 'Load a profile...'
     gui_apply            = 'Apply changes'
     gui_apply_n          = 'Apply {0} changes'
+    gui_on_apply         = 'on Apply'
     gui_fix              = 'Fix after game update ({0})'
     gui_remove_all       = 'Remove all'
     gui_theme            = 'Loading theme'
