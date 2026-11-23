@@ -6,6 +6,10 @@
   pinball  bright arcade chip: 16th-note arps, a bubbly pulse lead, bumper blips and a driving noise kit (150 BPM)
   rally    90s arcade racer rock: chugging overdriven power chords, a slap bass on the 8ths, a bright synth-brass hook,
            big drums with a crash on every phrase (152 BPM, E minor)
+  lounge   late-night lounge jazz: soft FM electric-piano 7ths over a ii-V-I, a walking upright bass, brushes on the
+           snare and a swung ride, a muted-trumpet line with a slow vibrato (96 BPM, C major)
+  nightdrive  synthwave night drive: pumping octave saw bass, a wide detuned pad, a gated snare with a long tail,
+           a glassy arp and a soaring saw lead (108 BPM, A minor)
 
 Used through tools/make_retro_tune.py --style <name> (the installer windows build their tune on first launch);
 every tune comes out at about the same loudness as the others. Seeded, so a rebuild is identical.
@@ -369,4 +373,125 @@ def render_rally(seed):
     return finish(gtr.buf * 0.26 + bass.buf * 0.3 + hook.buf * 0.24 + drums.buf * 0.36, target_rms=0.15)
 
 
-STYLES = {'island': render_island, 'tape': render_tape, 'garage': render_garage, 'pinball': render_pinball, 'rally': render_rally}
+def saw(f, t, k=8):
+    return sum(np.sin(2 * np.pi * f * j * t) / j for j in range(1, k + 1))
+
+
+# ---- lounge ----
+def render_lounge(seed):
+    rng = random.Random(seed)
+    nrng = np.random.default_rng(seed)
+    bars = 16
+    n, st = steps(96, bars)
+    prog = ['Dm7', 'G7', 'Cmaj7', 'Am7', 'Dm7', 'G7', 'Em7', 'A7', 'Dm7', 'G7', 'Cmaj7', 'Fmaj7', 'Em7', 'A7', 'Dm7', 'G7']
+    keys, bass, drums, horn = (Track(n) for _ in range(4))
+    sw = 0.17                                                  # how far the swung 8ths lean
+
+    def at(b, s):                                              # a 16th-grid step, swung on the off 8ths
+        return st(b * 16 + s) + (st(sw * 2) if s % 4 == 2 else 0)
+    for b, name in enumerate(prog):                            # electric piano comping: on 1 and the and-of-2
+        ch = chord(name, 55)
+        for s, ln in ((0, 6), (6, 9)):
+            m = st(ln)
+            t = np.arange(m) / SR
+            sig = sum(fm(hz(p) * (1 + 0.0015 * k), m, 1.0, 0.7 * np.exp(-t * 4) + 0.1) for k, p in enumerate(ch))
+            keys.add(at(b, s), sig * np.exp(-t * 1.6) * np.minimum(1, t / 0.006) / len(ch))
+    for b, name in enumerate(prog):                            # walking bass: root, chord tones, a step into the next root
+        ch = chord(name, 36)
+        nxt = chord(prog[(b + 1) % len(prog)], 36)[0]
+        walk = [ch[0], ch[1] if rng.random() < 0.5 else ch[2], ch[2] if rng.random() < 0.5 else ch[0] + 12, nxt + (1 if rng.random() < 0.5 else -1)]
+        for q, p in enumerate(walk):
+            m = st(4) - 1
+            t = np.arange(m) / SR
+            sig = (np.sin(2 * np.pi * hz(p) * t) + 0.3 * np.sin(4 * np.pi * hz(p) * t) * np.exp(-t * 12)) * np.exp(-t * 3.2) * np.minimum(1, t / 0.004)
+            bass.add(st(b * 16 + q * 4), sig)
+    for b in range(bars):
+        for s in range(0, 16, 2):                              # ride: ding, ding-a, swung
+            if s % 4 == 2 and s not in (6, 14):
+                continue
+            m = st(3)
+            t = np.arange(m) / SR
+            ride = sum(np.sin(2 * np.pi * f * t) for f in (3150, 4420, 5870, 7310)) / 4 * 0.5 + np.diff(nrng.uniform(-1, 1, m), prepend=0) * 0.5
+            drums.add(at(b, s), ride * np.exp(-t * 9) * (0.22 if s % 4 == 0 else 0.15))
+        for s in (4, 12):                                      # brushes: a soft swish on 2 and 4
+            m = st(4)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s), lowpass(nrng.uniform(-1, 1, m), 2600) * np.exp(-((t - 0.05) / 0.06) ** 2) * 0.35)
+        m = st(3)
+        t = np.arange(m) / SR
+        drums.add(st(b * 16), np.sin(2 * np.pi * np.cumsum(55 + 40 * np.exp(-t * 30)) / SR) * np.exp(-t * 10) * 0.45)   # a feathered kick
+    scale = [69, 71, 72, 74, 76, 77, 79, 81]
+    for bar0 in (4, 12):                                       # the muted horn takes two four-bar turns
+        line = melody(rng, [chord(c, 64) for c in prog[bar0:bar0 + 4]], scale, density=0.5)
+        for s, ln, p in line:
+            m = st(ln + 1)
+            t = np.arange(m) / SR
+            f = np.full(m, hz(p)) * (1 + 0.012 * np.sin(2 * np.pi * 5 * t) * np.minimum(1, t / 0.25))
+            ph = 2 * np.pi * np.cumsum(f) / SR
+            sig = np.sin(ph + (0.9 + 0.5 * np.exp(-t * 6)) * np.sin(ph)) * envelope(m, attack=0.04, decay=0.2, sustain=0.6, release=0.08)
+            horn.add(st(bar0 * 16 + s) + (st(sw * 2) if s % 4 == 2 else 0), lowpass(sig, 2400))
+    mix = keys.buf * 0.4 + bass.buf * 0.42 + drums.buf * 0.34 + horn.buf * 0.3
+    return finish(lowpass(mix, 7000), target_rms=0.14)
+
+
+# ---- nightdrive ----
+def render_nightdrive(seed):
+    rng = random.Random(seed)
+    nrng = np.random.default_rng(seed)
+    bars = 16
+    n, st = steps(108, bars)
+    prog = ['Am', 'F', 'C', 'G'] * 4
+    bass, pad, arp, lead, drums = (Track(n) for _ in range(5))
+    for b, name in enumerate(prog):
+        r = chord(name, 33)[0]
+        for k in range(8):                                     # octave-jumping 8th saw bass
+            m = st(2) - 1
+            t = np.arange(m) / SR
+            p = r + (12 if k % 2 else 0)
+            sig = lowpass(saw(hz(p), t, 10), 900) * envelope(m, attack=0.004, decay=0.1, sustain=0.7, release=0.02)
+            bass.add(st(b * 16 + k * 2), sig * (0.55 if k % 2 == 0 else 1.0))
+        ch = chord(name, 57)                                   # wide pad: three detuned saws a note, slow swell
+        m = st(16)
+        t = np.arange(m) / SR
+        sig = sum(saw(hz(p) * d, t, 6) for p in ch for d in (0.996, 1.0, 1.004))
+        pad.add(st(b * 16), lowpass(sig, 1500) * np.minimum(1, t / 0.4) * np.minimum(1, (t[-1] - t) / 0.3 + 0.05) / 9)
+        seq = [ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[0] + 24]  # glassy 16th arp
+        for k in range(16):
+            m = st(1)
+            t = np.arange(m) / SR
+            arp.add(st(b * 16 + k), fm(hz(seq[k % 4]), m, 3.0, 0.8 * np.exp(-t * 30)) * np.exp(-t * 14))
+    scale = [69, 71, 72, 74, 76, 77, 79, 81, 84]
+    hook = melody(rng, [chord(c, 64) for c in prog[:4]], scale, density=0.55)
+    for bar0 in (8, 12):                                       # the lead comes in for the second half
+        for s, ln, p in hook:
+            m = st(ln + 1)
+            t = np.arange(m) / SR
+            f = hz(p) * (1 + 0.006 * np.sin(2 * np.pi * 5.5 * t) * np.minimum(1, t / 0.3))
+            sig = sum(lowpass(saw(f * d, t, 10), 2600) for d in (0.997, 1.003)) / 2
+            lead.add(st(bar0 * 16 + s), sig * envelope(m, attack=0.02, decay=0.25, sustain=0.65, release=0.1))
+    for b in range(bars):
+        for s in (0, 4, 8, 12):                                # four on the floor
+            m = st(4)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s), np.sin(2 * np.pi * np.cumsum(45 + 130 * np.exp(-t * 35)) / SR) * np.exp(-t * 7))
+        for s in (4, 12):                                      # the big gated snare: a hard body, then a washed tail cut short
+            m = st(8)
+            t = np.arange(m) / SR
+            body = (lowpass(nrng.uniform(-1, 1, m), 6000) + 0.6 * np.sin(2 * np.pi * 185 * t)) * np.exp(-t * 18)
+            tail = lowpass(nrng.uniform(-1, 1, m), 3000) * np.exp(-t * 5) * (t < 0.32) * 0.5
+            drums.add(st(b * 16 + s), (body + tail) * 0.7)
+        for s in range(2, 16, 4):                              # open hats on the offbeats
+            m = st(2)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s), np.diff(nrng.uniform(-1, 1, m), prepend=0) * np.exp(-t * 22) * 0.2)
+    side = np.ones(n)                                          # sidechain pump: the music ducks with every kick
+    for b in range(bars):
+        for s in (0, 4, 8, 12):
+            a = st(b * 16 + s)
+            k = min(st(4), n - a)
+            side[a:a + k] = np.minimum(side[a:a + k], 1 - 0.55 * np.exp(-np.arange(k) / SR * 9))
+    mix = (bass.buf * 0.34 + pad.buf * 0.3 + arp.buf * 0.1 + lead.buf * 0.24) * side + drums.buf * 0.36
+    return finish(mix, target_rms=0.15)
+
+
+STYLES = {'island': render_island, 'tape': render_tape, 'garage': render_garage, 'pinball': render_pinball, 'rally': render_rally, 'lounge': render_lounge, 'nightdrive': render_nightdrive}

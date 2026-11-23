@@ -18,6 +18,7 @@ param(
     [string]$SelfTestPng,      # render the window with live data to this PNG and exit (no clicks, no installs)
     [string]$ExpandSection,    # with -SelfTestPng: open this section (base / options / hud)
     [string]$TipFor,           # with -SelfTestPng: render that mod's hover tip instead of the window (previews on)
+    [string]$LookFor,          # with -SelfTestPng: render the Looks dropdown's pop-out card for that look (e.g. rally)
     [string]$ToastTest,        # with -SelfTestPng: show the done card frozen ('ok' / 'fail'), or animated ('okanim' / 'failanim')
     [string]$TestKeys          # dummy-folder test: no window; click through these tokens (Btn:<name>, Switch:<mod>, Pick:<mod>:<i>, Profile:<i>), print the log
 )
@@ -1054,12 +1055,23 @@ function Fill-Looks {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = T $l[0]; $it.Tag = $l[1]
         if (-not $S.Text[$l[0]]) { $it.Content = @{ gui_looks = 'Looks'; gui_drift = 'Drift'; gui_retro = 'Retro'; gui_throwback = 'Throwback'; gui_bunny = 'Bunny'; gui_island = 'Island'; gui_tape = 'Tape'; gui_rally = 'Rally'; gui_downtown = 'Downtown'; gui_quest = 'Quest'; gui_moto = 'Moto' }[$l[0]] }
-        if ($l[1]) { Set-OptTip $it 'looks' ($l[0] -replace '^gui_') }
+        if ($l[1]) {
+            # hover a look: its picture (scripts\looks\<name>.jpg, tools\make_look_thumbs.ps1) pops out beside it
+            $nm = $l[0] -replace '^gui_'
+            $pic = Join-Path $PSScriptRoot "looks\$nm.jpg"
+            $txt = $S.Text["opt_looks_$nm"]
+            if (Test-Path -LiteralPath $pic) {
+                $it.Resources['vmlpop'] = @{ File = $pic; Title = [string]$it.Content; Text = $txt }
+                $it.Add_MouseEnter({ param($sender) $d = $sender.Resources['vmlpop']; Show-PreviewPop $sender $d.File $d.Title $d.Text })
+                $it.Add_MouseLeave({ Hide-PreviewPop })
+            } elseif ($txt) { $it.ToolTip = $txt }
+        }
         [void]$ui.Looks.Items.Add($it)
     }
     $ui.Looks.SelectedIndex = 0
     $S.LooksLoading = $false
 }
+$ui.Looks.Add_DropDownClosed({ Hide-PreviewPop })
 $ui.Looks.Add_SelectionChanged({
     if ($S.LooksLoading -or -not $ui.Looks.SelectedItem -or -not $ui.Looks.SelectedItem.Tag) { return }
     if ($S.Child) { $ui.Looks.SelectedIndex = 0; return }
@@ -1083,13 +1095,20 @@ if ($SelfTestPng) {
     if ($ExpandSection) { $want = if ($ExpandSection -eq 'hud') { (T 'gui_hud_options').ToUpper() } else { (T "gui_cat_$ExpandSection").ToUpper() }; foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq $want) { $e.IsExpanded = $true } } }
     if ($ToastTest -like 'ok*') { $ui.Log.Text = "  Reinstalled 'VCCC-DarkMode-Silver' (1 of 95 files written).`r`nDone." }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze:($ToastTest -notlike '*anim') -Close }   # 'okanim' / 'failanim': run the real animations
+    if ($LookFor) {
+        # the Looks card, drawn on its own (a popup can't be captured in a window shot)
+        $it = @($ui.Looks.Items | Where-Object { $_.Resources['vmlpop'] -and $_.Resources['vmlpop'].File -like "*\$LookFor.jpg" })[0]
+        if (-not $it) { "SELFTEST FAILED: no card for $LookFor"; return }
+        $d = $it.Resources['vmlpop']; $tip = New-PreviewCard; Set-PreviewCard $tip $d.File $d.Title $d.Text ''
+        $TipFor = '-'
+    }
     if ($TipFor) {
         $S.Previews = $true
         $m = @($S.Data.mods | Where-Object name -eq $TipFor)[0]
         $b = if ($m.variantOf) { @($S.Data.mods | Where-Object name -eq $m.variantOf)[0] } else { $m }
         # a popup can't be captured in a window shot, so draw the pop-out card itself (or the plain tip without a picture)
-        $f = Get-PreviewPath $m $b
-        if ($f) { $tip = New-PreviewCard; Set-PreviewCard $tip $f (Get-Nice $m.title) (Get-FullTip $m) (T 'gui_preview_click') }
+        $f = if ($LookFor) { $null } else { Get-PreviewPath $m $b }
+        if ($LookFor) { } elseif ($f) { $tip = New-PreviewCard; Set-PreviewCard $tip $f (Get-Nice $m.title) (Get-FullTip $m) (T 'gui_preview_click') }
         else {
             $tip = New-Object Windows.Controls.Border
             $tip.Background = Brush '#F0202024'; $tip.BorderBrush = Brush '#40FFFFFF'; $tip.BorderThickness = '1'; $tip.Padding = '10'

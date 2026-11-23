@@ -8,7 +8,7 @@
   Same jobs and back end as every loader: Mod-Menu.ps1's non-interactive modes, so every install still goes through
   Deploy-Mod.ps1 / Restore-Vanilla.ps1 with backups, records and checks.
   Engine: scripts\VML.Core.ps1, menu: scripts\VML.Panel.ps1, tune: scripts\music_quest.mp3 if you have one, else
-  tools\make_retro_tune.py --style tape.
+  tools\make_retro_tune.py --style lounge.
   Keys: Up/Down pick, Space/Enter switch, Left/Right version, Q/E section, A apply, F fix, X remove all,
   P profile, R refresh, T text menu, N normal window, M music, V previews, L log, Esc quit.
   Pure ASCII on purpose (Windows PowerShell 5.1 reads BOM-less scripts as ANSI).
@@ -666,6 +666,6 @@ if ($GifOut) {
 }
 if ($TestKeys) { Start-TestKeys 880 880; return }
 Start-GameWatch
-$win.Add_ContentRendered({ $fx.Start(); Initialize-Music (Join-Path $PSScriptRoot 'tape_tune.wav') 'tape'; Load-Data })
+$win.Add_ContentRendered({ $fx.Start(); Initialize-Music (Join-Path $PSScriptRoot 'lounge_tune.wav') 'lounge'; Load-Data })
 [void]$win.ShowDialog()
 Wait-MusicFade
