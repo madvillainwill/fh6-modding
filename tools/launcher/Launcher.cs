@@ -30,6 +30,8 @@ class Launcher
         const string script = "Install-Rally.ps1", exe = "VML-Rally.exe";
 #elif DOWNTOWN
         const string script = "Install-Downtown.ps1", exe = "VML-Downtown.exe";
+#elif QUEST
+        const string script = "Install-Quest.ps1", exe = "VML-Quest.exe";
 #else
         const string script = "Install-Gui.ps1", exe = "VML.exe";
 #endif

@@ -6,7 +6,7 @@
   Throwback  the word-shaped window in one letter: a chunky V in the loader's pink-orange-teal gradient with a shine
              across it, the dark menu panel over its bottom, no tile behind it
 
-    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico, vibecheck_bunny.ico, vibecheck_island.ico, vibecheck_tape.ico, vibecheck_rally.ico, vibecheck_downtown.ico (+ 256 px previews, local)
+    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico, vibecheck_bunny.ico, vibecheck_island.ico, vibecheck_tape.ico, vibecheck_rally.ico, vibecheck_downtown.ico, vibecheck_quest.ico (+ 256 px previews, local)
 """
 import os
 import sys
@@ -379,6 +379,40 @@ def downtown():
     return outline([[CLEAR if p is None else p for p in row] for row in img])
 
 
+# ---- Quest ----
+def quest():
+    img = tile()
+    for y in range(N):
+        for x in range(N):
+            if img[y][x] is CLEAR:
+                continue
+            img[y][x] = hexc('#E9E6F2') if y < 4 else (hexc('#05040A') if y >= 27 else (hexc('#3A3446') if y >= 23 else hexc('#3A1E35' if (x + (y // 2) * 3) % 6 else '#45233F')))
+    for x in range(3, 13):                                              # the menu bar's title
+        if x % 2:
+            img[2][x] = hexc('#12061F')
+    for y in range(6, 10):                                              # the neon sign
+        for x in range(5, 27):
+            img[y][x] = hexc('#120814')
+    for x in range(6, 26):
+        if x % 3:
+            img[7][x] = hexc('#FF6FE0'); img[8][x] = hexc('#FF2BD6')
+    for y in range(12, 23):                                             # the doorway full of warm light
+        for x in range(18, 25):
+            img[y][x] = hexc('#FFB86A')
+    for x in range(17, 26):
+        img[11][x] = hexc('#7A1B4E')
+    hero = ["..HH..", "..SS..", ".PWWP.", ".PWWP.", ".PWWP.", "..WW..", "..WW..", ".K..K."]
+    for dy, row in enumerate(hero):                                     # our hero in the pink blazer
+        for dx, ch in enumerate(row):
+            if ch != '.':
+                img[15 + dy][9 + dx] = hexc({'H': '#3A2416', 'S': '#E8B48C', 'P': '#FF5FC8', 'W': '#F4F1FF', 'K': '#1A1A20'}[ch])
+    for (x, y) in ((3, 29), (4, 30), (3, 31)):                          # the parser prompt
+        img[y][x] = hexc('#E9E6F2')
+    for x in range(6, 9):
+        img[30][x] = hexc('#E9E6F2')
+    return outline([[CLEAR if p is None else p for p in row] for row in img])
+
+
 def write(img, name):
     sizes = [16, 24, 32, 48, 64, 128, 256]
     blobs = [png(scale(img, s)) for s in sizes]
@@ -405,6 +439,7 @@ def main():
     write(tape(), 'tape')
     write(rally(), 'rally')
     write(downtown(), 'downtown')
+    write(quest(), 'quest')
     return 0
 
 
