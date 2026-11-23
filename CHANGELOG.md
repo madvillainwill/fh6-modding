@@ -37,7 +37,7 @@ Not started yet. The plan is looks and tidying: cleaning out stuff that doesn't 
 - The chip stack on the minimap became one column: GPS on top, COMMS with signal bars and 5G under it, LINK on its own row at the same width, with the LINK / CHAT options opening right under it. The GPS chip got a little satellite icon.
 - The idle "signal recalibrating" screen comes in later and less often, and while it's up the signal actually drops: GPS reads OFFLINE in blinking red and the COMMS bars fade out. It also keeps clear of the boot screen so they don't pile up.
 - The map kept zooming back out when you drove. The game's own speed zoom was still opening it up to the old limit, so I capped it at the standing-still view. It holds close now, which is what you want for tandems.
-- Easier to read: event, dealer and activity icons faded back so players stand out, AI drivers and far-off players get their own sizes, and your arrow leaves a short fading violet trail while you move.
+- Easier to read: event, dealer and activity icons faded back so players stand out, drivatars and far-off players get their own sizes, and your arrow leaves a short fading violet trail while you move.
 - Small stuff: the compass N stays inside the ring with a black outline, the tag sparks don't clip, the skill cheers are short and loud now (DAMN SON!, OHSHiT!).
 - Installer: its own icon (a hot pink bunny head), and if something goes wrong (a setting didn't apply, Python missing, Forza still running) it ends on CHECK THE LOG instead of claiming success.
 
