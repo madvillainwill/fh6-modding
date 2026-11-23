@@ -222,7 +222,7 @@ $xaml = @'
       <GradientStop Color="#FF2BD6" Offset="0"/>
       <GradientStop Color="#FF8A5B" Offset="1"/>
     </LinearGradientBrush>
-    <!-- buttons and tabs are leaning plates, like a racer's menus -->
+    <!-- plain, calm buttons: rounded, upright, easy to read -->
     <Style TargetType="Button">
       <Setter Property="Foreground" Value="#E6E1FA"/>
       <Setter Property="Background" Value="#1C1533"/>
@@ -230,14 +230,14 @@ $xaml = @'
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="Padding" Value="14,6"/>
-      <Setter Property="Margin" Value="0,0,8,6"/>
+      <Setter Property="Margin" Value="0,0,8,0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.5" Padding="{TemplateBinding Padding}">
-              <Border.RenderTransform><SkewTransform AngleX="-12"/></Border.RenderTransform>
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.5" Padding="{TemplateBinding Padding}" CornerRadius="4">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#FF2BD6"/></Trigger>
@@ -255,12 +255,44 @@ $xaml = @'
       <Setter Property="FontSize" Value="15"/>
       <Setter Property="Padding" Value="22,7"/>
     </Style>
+    <!-- the sections: a column of tabs down the left -->
     <Style x:Key="P.Tab" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="FontSize" Value="13.5"/>
-      <Setter Property="FontStyle" Value="Italic"/>
-      <Setter Property="Padding" Value="12,6"/>
-      <Setter Property="Margin" Value="0,0,5,4"/>
-      <Setter Property="Foreground" Value="#B9B1D9"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Padding" Value="12,8"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Background" Value="#14102A"/>
+      <Setter Property="Foreground" Value="#C9C2E6"/>
+    </Style>
+    <!-- quiet switches under the sections (music, previews, log) -->
+    <Style x:Key="P.Side" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Padding" Value="10,5"/>
+      <Setter Property="Margin" Value="0,4,0,0"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="#2E2550"/>
+      <Setter Property="Foreground" Value="#9A92BA"/>
+    </Style>
+    <!-- small links for the rest (refresh, text menu, the normal window, quit) -->
+    <Style x:Key="P.Link" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Padding" Value="10,4"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#9A92BA"/>
+    </Style>
+    <!-- what an action does, in one line under it -->
+    <Style x:Key="P.Cap" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="Foreground" Value="#8E86A8"/>
+      <Setter Property="Margin" Value="2,5,0,0"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <Style x:Key="P.TabOn" TargetType="Button" BasedOn="{StaticResource P.Tab}">
       <Setter Property="Background" Value="{StaticResource Hot}"/>
@@ -375,16 +407,25 @@ $xaml = @'
         <Border.RenderTransform><SkewTransform AngleX="-14"/></Border.RenderTransform>
         <TextBlock x:Name="Sub" FontSize="15" FontWeight="Bold" FontStyle="Italic" Foreground="#F4F1FF"/>
       </Border>
-      <!-- the menu -->
-      <Border Grid.Row="1" Margin="18,10,18,0" Background="#F20C0818" BorderBrush="#3A2C63" BorderThickness="1.5">
+      <!-- the menu: sections down the left, the list on the right -->
+      <Border Grid.Row="1" Margin="18,10,18,0" Background="#F20C0818" BorderBrush="#3A2C63" BorderThickness="1.5" CornerRadius="4">
         <Grid>
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-          </Grid.RowDefinitions>
-          <WrapPanel x:Name="Tabs" Margin="16,12,10,6"/>
-          <Grid Grid.Row="1">
-            <ScrollViewer x:Name="ListScroll" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="6,2,6,8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="210"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Border Background="#55000000" BorderBrush="#2E2550" BorderThickness="0,0,1.5,0">
+            <DockPanel Margin="12,12,12,12" LastChildFill="False">
+              <StackPanel x:Name="Tabs" DockPanel.Dock="Top"/>
+              <StackPanel DockPanel.Dock="Bottom">
+                <Button x:Name="BtnMusic" Style="{StaticResource P.Side}"/>
+                <Button x:Name="BtnPreviews" Style="{StaticResource P.Side}"/>
+                <Button x:Name="BtnLog" Style="{StaticResource P.Side}"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Grid Grid.Column="1">
+            <ScrollViewer x:Name="ListScroll" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="6,8,6,8">
               <StackPanel x:Name="List"/>
             </ScrollViewer>
             <Border x:Name="PreviewBox" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,14,12" Visibility="Collapsed" IsHitTestVisible="False"
@@ -395,36 +436,54 @@ $xaml = @'
                      FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="12,8" Focusable="False"/>
             <Border x:Name="BusyShade" Background="#D80C0818" Visibility="Collapsed">
               <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock x:Name="BusyText" FontSize="26" FontWeight="Bold" FontStyle="Italic" Foreground="#FF2BD6" HorizontalAlignment="Center"/>
-                <TextBlock x:Name="BusyHint" FontSize="13" Foreground="#8E86A8" HorizontalAlignment="Center" Margin="0,10,0,0" TextWrapping="Wrap" MaxWidth="560" TextAlignment="Center"/>
+                <TextBlock x:Name="BusyText" FontSize="26" FontWeight="Bold" Foreground="#FF2BD6" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="BusyHint" FontSize="13" Foreground="#8E86A8" HorizontalAlignment="Center" Margin="0,10,0,0" TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center"/>
                 <Button x:Name="BusyMusic" Style="{StaticResource Primary}" HorizontalAlignment="Center" Margin="0,22,0,0" Visibility="Collapsed"/>
               </StackPanel>
             </Border>
           </Grid>
         </Grid>
       </Border>
-      <TextBlock x:Name="Info" Grid.Row="2" Margin="24,8,24,0" Foreground="#B9B1D9" FontSize="13" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis"/>
+      <TextBlock x:Name="Info" Grid.Row="2" Margin="24,10,24,0" Foreground="#C9C2E6" FontSize="13" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis"/>
       <TextBlock x:Name="Status" Grid.Row="3" Margin="24,4,24,0" Foreground="#00D1C1" FontSize="13" TextTrimming="CharacterEllipsis"/>
-      <WrapPanel Grid.Row="4" Margin="24,8,16,0">
-        <Button x:Name="BtnApply" Style="{StaticResource Primary}"/>
-        <Button x:Name="BtnFix"/>
-        <Button x:Name="BtnRemoveAll"/>
-        <Button x:Name="BtnProfile"/>
-        <Button x:Name="BtnRefresh"/>
-        <Button x:Name="BtnText"/>
-        <Button x:Name="BtnNormal"/>
-        <Button x:Name="BtnMusic"/>
-        <Button x:Name="BtnPreviews"/>
-        <Button x:Name="BtnLog"/>
-        <Button x:Name="BtnQuit"/>
-      </WrapPanel>
-      <TextBlock x:Name="Keys" Grid.Row="5" HorizontalAlignment="Center" Margin="0,2,0,10" Foreground="#5E5680" FontSize="12"/>
+      <!-- the main actions, each with a line saying what it does -->
+      <Grid Grid.Row="4" Margin="24,12,24,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" Margin="0,0,18,0" MaxWidth="230">
+          <Button x:Name="BtnApply" Style="{StaticResource Primary}" HorizontalAlignment="Left"/>
+          <TextBlock x:Name="CapApply" Style="{StaticResource P.Cap}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Margin="0,0,14,0">
+          <Button x:Name="BtnFix" HorizontalAlignment="Left"/>
+          <TextBlock x:Name="CapFix" Style="{StaticResource P.Cap}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Margin="0,0,14,0">
+          <Button x:Name="BtnProfile" HorizontalAlignment="Left"/>
+          <TextBlock x:Name="CapProfile" Style="{StaticResource P.Cap}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="3">
+          <Button x:Name="BtnRemoveAll" HorizontalAlignment="Left"/>
+          <TextBlock x:Name="CapRemoveAll" Style="{StaticResource P.Cap}"/>
+        </StackPanel>
+      </Grid>
+      <DockPanel Grid.Row="5" Margin="18,10,24,10" LastChildFill="False">
+        <Button x:Name="BtnRefresh" Style="{StaticResource P.Link}"/>
+        <Button x:Name="BtnText" Style="{StaticResource P.Link}"/>
+        <Button x:Name="BtnNormal" Style="{StaticResource P.Link}"/>
+        <Button x:Name="BtnQuit" Style="{StaticResource P.Link}" DockPanel.Dock="Right"/>
+        <TextBlock x:Name="Keys" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="#5E5680" FontSize="11.5"/>
+      </DockPanel>
       <!-- the cards -->
       <Border x:Name="Shade" Grid.RowSpan="6" Background="#C8000000" Visibility="Collapsed"/>
       <Border x:Name="ConfirmCard" Grid.RowSpan="6" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"
               Background="#0E0A1E" BorderBrush="#FF2BD6" BorderThickness="2" Padding="26,18" MinWidth="440" MaxWidth="760">
         <StackPanel>
-          <TextBlock x:Name="ConfirmHead" FontSize="26" FontWeight="Bold" FontStyle="Italic" Foreground="#FFFFFF" Margin="0,0,0,10"/>
+          <TextBlock x:Name="ConfirmHead" FontSize="26" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,10"/>
           <TextBlock x:Name="ConfirmBody" FontFamily="Consolas" FontSize="13" Foreground="#E6E1FA" TextWrapping="Wrap" Margin="0,0,0,18"/>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <Button x:Name="ConfirmNo"/>
@@ -437,7 +496,7 @@ $xaml = @'
         <StackPanel>
           <Rectangle Height="16" Fill="{StaticResource Checker}"/>
           <StackPanel Margin="34,12,34,12">
-            <TextBlock x:Name="ToastText" FontSize="40" FontWeight="Bold" FontStyle="Italic" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="ToastText" FontSize="40" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
             <TextBlock x:Name="ToastSub" FontSize="13" Foreground="#B9B1D9" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="600"/>
             <TextBlock x:Name="ToastHint" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" Margin="0,10,0,0"/>
             <TextBlock x:Name="ToastArt" FontFamily="Consolas" FontSize="9" HorizontalAlignment="Center" Margin="0,12,0,0" Visibility="Collapsed">

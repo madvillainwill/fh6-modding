@@ -16,9 +16,11 @@
 $Pnl = @{ Tab = $null; Rows = @(); Cur = -1; Quiet = $false }
 $PanelNames = 'Tabs', 'List', 'ListScroll', 'Info', 'Status', 'Log', 'BusyShade', 'BusyText', 'BusyHint', 'PreviewBox', 'PreviewImg',
     'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnProfile', 'BtnRefresh', 'BtnText', 'BtnNormal', 'BtnMusic', 'BtnPreviews', 'BtnLog', 'BtnQuit', 'Keys',
-    'BusyMusic', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmYes', 'ConfirmNo', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt'
+    'BusyMusic', 'CapApply', 'CapFix', 'CapProfile', 'CapRemoveAll', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmYes', 'ConfirmNo', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt'
 foreach ($n in $PanelNames) { if (-not $ui[$n]) { $ui[$n] = $win.FindName($n) } }
 function Res([string]$Key) { $win.FindResource($Key) }
+# 'SETTINGS' -> 'Settings': calmer to read in a column
+function Get-Sentence([string]$t) { if ($t -cmatch '^[A-Z\s&]+$') { $t.Substring(0, 1) + $t.Substring(1).ToLower() } else { $t } }
 
 # ---- the log, busy and the cards ----
 function Add-Log([string]$Line) {
@@ -111,7 +113,7 @@ function Hide-DoneCard {
 function Get-TabList {
     $cats = @()
     foreach ($m in (Get-ModRows)) { if ($cats -notcontains $m.Category) { $cats += $m.Category } }
-    @($cats | ForEach-Object { @{ Key = "cat:$_"; Title = (Get-CategoryTitle $_).ToUpper(); Cat = $_ } }) + @(@{ Key = 'settings'; Title = (T 'retro_settings').ToUpper() })
+    @($cats | ForEach-Object { @{ Key = "cat:$_"; Title = (Get-CategoryTitle $_); Cat = $_ } }) + @(@{ Key = 'settings'; Title = (Get-Sentence (T 'retro_settings')) })
 }
 function Build-Tabs {
     $ui.Tabs.Children.Clear()
@@ -280,8 +282,15 @@ foreach ($e in $ButtonKeys.GetEnumerator()) {
 }
 function Set-Btn([string]$Name, [string]$Label, [bool]$On) {
     $b = $ui[$Name]
-    $b.Content = $Label + '  [' + $ButtonKeys[$Name] + ']'
+    $b.Content = $Label
+    $b.ToolTip = (T 'gui_key_hint') -f $ButtonKeys[$Name]   # the shortcut, for whoever wants it
     $b.IsEnabled = $On
+}
+# one line under each main action saying what it does (English if a language file doesn't have it yet)
+function Set-Cap([string]$Name, [string]$Key, [string]$English) {
+    if (-not $ui[$Name]) { return }
+    $t = T $Key
+    $ui[$Name].Text = if ($t -eq $Key) { $English } else { $t }
 }
 function Update-Buttons {
     if (-not $ui.BtnApply) { return }
@@ -297,6 +306,10 @@ function Update-Buttons {
     Set-Btn 'BtnPreviews' ((T 'gui_previews') + $(if ($S.Previews) { ': ' + [char]0x2713 } else { '' })) $true
     Set-Btn 'BtnLog' (T 'gui_log') $true
     Set-Btn 'BtnQuit' (T 'retro_quit') (-not $S.Child)
+    Set-Cap 'CapApply' 'gui_cap_apply' 'Installs and removes what you ticked.'
+    Set-Cap 'CapFix' 'gui_cap_fix' 'Puts mods back after a game update.'
+    Set-Cap 'CapProfile' 'gui_cap_profile' 'Ticks a saved set of mods for you.'
+    Set-Cap 'CapRemoveAll' 'gui_cap_remove_all' 'Takes every mod out: the game goes back to stock.'
     if ($a.Running) { $ui.Status.Text = T 'gui_game_running'; $ui.Status.Foreground = Res 'P.Danger' }
     elseif ($ui.Status.Text -eq (T 'gui_game_running')) { $ui.Status.Text = '' }
 }
