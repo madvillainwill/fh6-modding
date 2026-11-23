@@ -218,7 +218,7 @@ $English = @{
     gui_marker_tip       = 'Your marker on the minimap. Vanilla is the game''s own arrow (it squashes with the tilt and shrinks in estates). Chevron is an amber arrow, Car a little amber sports car, Car glow adds an underglow and headlight beams, Car day/night shows the beams only while your headlights are on.'
     gui_marker_set       = 'Marker set to {0}.'
     gui_layout           = 'Layout'
-    gui_layout_tip       = 'How busy the navi screen is. Standard has every extra; Clean drops the tag sparks, the satellite, the COMMS row and the corner brackets, thins the frame and makes the map half see-through.'
+    gui_layout_tip       = 'How busy the navi screen is. Standard has every extra; Clean drops the tag sparks, the satellite, the COMMS row and the corner brackets, thins the frame and makes the map half see-through; Tight is Clean with the map, radar, convoy list and speedo one grid line from the screen edges (experimental).'
     gui_layout_set       = 'Layout set to {0}.'
     gui_night            = 'Map at night'
     gui_night_tip        = 'On: the dark glass under the minimap is lighter by day and darker while your headlights are on (night, bad weather). Off: it stays the same all the time.'
@@ -242,6 +242,7 @@ $English = @{
     opt_marker_car_day_night = 'The sports car with an underglow; the headlight beams show only while your headlights are on.'
     opt_layout_standard      = 'Every extra: tag sparks, satellite, COMMS row, corner brackets.'
     opt_layout_clean         = 'No sparks, satellite, COMMS row or brackets; thin frame; the map half see-through, players at full strength.'
+    opt_layout_tight         = 'Clean, with the bottom corners one grid line from the screen edges (experimental).'
     opt_night_off            = 'The map glass stays the same day and night.'
     opt_night_on             = 'Lighter map glass by day, darker while your headlights are on.'
     opt_fx_off               = 'No animated effects on the HUD.'
@@ -761,6 +762,7 @@ function Update-AllBakes($mod) {
     [void](Update-MinimapAngle $mod)
     Update-Fx $mod
     Update-EventScore $mod
+    Update-ThemeLayout $mod
 }
 function Update-NowPlaying($mod) {
     if ($mod.Name -ne $NowPlayingMod) { return }
@@ -887,7 +889,7 @@ function Get-Night {
 }
 # Layout (next to the marker): tools\set_minimap_layout.py bakes it into the minimap's UI.zip; kept per PC in
 # <BackupRoot>\layout.json. Runs after the night switch, which resets the glass the layout sets.
-$Layouts = @('Standard', 'Clean')
+$Layouts = @('Standard', 'Clean', 'Tight')   # Tight also moves the radar, convoy list and speedo in the theme
 function Get-Layout {
     $f = Join-Path $cfg.BackupRoot 'layout.json'
     $r = ''
@@ -951,6 +953,12 @@ function Update-EventScore($mod) {
     if ($mod.Group -ne 'VCCC-DarkMode') { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
     [void](Invoke-PyBake 'the event score spot' @((Join-Path $repoRoot 'tools\set_event_score.py'), $mod.Path, $EventScores[(Get-EventScore)]))
+}
+function Update-ThemeLayout($mod) {
+    # the theme half of the minimap Layout pick (Tight: radar, convoy list, speedo one grid line from the edges)
+    if ($mod.Group -ne 'VCCC-DarkMode') { return }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
+    [void](Invoke-PyBake 'the theme layout' @((Join-Path $repoRoot 'tools\set_theme_layout.py'), $mod.Path, (Get-Layout)))
 }
 function Update-LoadingTips($mod) {
     if ($mod.Name -ne 'VCCC-LoadingScreens') { return }
@@ -1375,8 +1383,9 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             Exit-Job
         }
         $script:Trouble = $was -or $script:Trouble
+        foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { Update-ThemeLayout $m }
         Write-Host (L 'gui_layout_set' $SetLayout)
-        Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
+        Reinstall-Pending (Get-ModList | Where-Object { ($_.Name -eq 'VCCC-Minimap' -or $_.Group -eq 'VCCC-DarkMode') -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
     if ($SetNight) {
