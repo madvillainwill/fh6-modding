@@ -129,7 +129,9 @@
     "VCCC-Speedo-Neon": "Neonowy prędkościomierz: czarna tarcza, różowy pierścień z poświatą, biała wskazówka. Nie trzęsie się.",
     "VCCC-StartScreenVideo-NowPlaying": "Wideo powitalne plus karta Now Playing w lewym górnym rogu: wykonawca i tytuł utworu z menu, sekundę po załadowaniu, aż do Kontynuuj.",
     "VCCC-MapIcons-Mono": "Przydymione ikony mapy: wszystkie ikony wydarzeń, salonów i znajdziek w skali szarości na obu mapach, żeby trasa i gracze się wyróżniali. Pasuje do ciemnoszarego odcienia ikon minimapy.",
-    "VCCC-Minimap-EstateTest": "Wersja testowa: zwykła minimapa ze wszystkimi wartościami kamery jak w oryginale, żeby znaleźć, co psuje posiadłości. W wolnej jeździe oryginalny zoom. Potem wróć."
+    "VCCC-Minimap-EstateTest": "Wersja testowa: zwykła minimapa ze wszystkimi wartościami kamery jak w oryginale, żeby znaleźć, co psuje posiadłości. W wolnej jeździe oryginalny zoom. Potem wróć.",
+    "VCCC-Weather": "Naturalna pogoda: skryptowana pogoda gry jest wyłączona, podobnie jak drivatary SI w otwartym świecie.",
+    "VCCC-Weather-Drivatars": "Tylko naturalna pogoda: skryptowana pogoda wyłączona, drivatary SI zostają w otwartym świecie."
   },
   "tip_label": "PORADA ViBECHECK",
   "tips": [

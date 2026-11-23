@@ -129,7 +129,9 @@
     "VCCC-Speedo-Neon": "Neon-Nacht-Tacho: schwarzes Ziffernblatt, pinker Ring mit Glühen, weiße Nadel. Wackelt nicht.",
     "VCCC-StartScreenVideo-NowPlaying": "Das Begrüßungsvideo plus eine Now-Playing-Karte oben links: Künstler und Titel deines Menüsongs, eine Sekunde nach dem Laden, bis Weiter.",
     "VCCC-MapIcons-Mono": "Rauchige Kartensymbole: alle Event-, Händler- und Sammel-Symbole in Graustufen auf beiden Karten, damit deine Route und die Spieler herausstechen. Passt zur dunkelgrauen Symbolfarbe der Minimap.",
-    "VCCC-Minimap-EstateTest": "Testversion: die normale Minimap mit allen Kamerawerten auf Standard, um zu finden, was Anwesen kaputt macht. Freie Fahrt sieht aus wie Standard-Zoom. Danach zurückwechseln."
+    "VCCC-Minimap-EstateTest": "Testversion: die normale Minimap mit allen Kamerawerten auf Standard, um zu finden, was Anwesen kaputt macht. Freie Fahrt sieht aus wie Standard-Zoom. Danach zurückwechseln.",
+    "VCCC-Weather": "Natürliches Wetter: das geskriptete Wetter des Spiels ist aus, ebenso die KI-Drivatare in der offenen Welt.",
+    "VCCC-Weather-Drivatars": "Nur natürliches Wetter: geskriptetes Wetter aus, die KI-Drivatare bleiben in der offenen Welt."
   },
   "tip_label": "ViBECHECK-TIPP",
   "tips": [

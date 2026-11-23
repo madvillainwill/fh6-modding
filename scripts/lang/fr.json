@@ -129,7 +129,9 @@
     "VCCC-Speedo-Neon": "Compteur néon : cadran noir, anneau rose vif lumineux, aiguille blanche. Ne tremble pas.",
     "VCCC-StartScreenVideo-NowPlaying": "La vidéo d’accueil plus une carte Now Playing en haut à gauche : artiste et titre de ta musique du menu, une seconde après le chargement, jusqu’à Continuer.",
     "VCCC-MapIcons-Mono": "Icônes fumées : toutes les icônes d'événements, de concessions et d'objets à collecter en niveaux de gris sur les deux cartes, pour que ton itinéraire et les joueurs ressortent. Va avec la teinte gris foncé des icônes de la mini-carte.",
-    "VCCC-Minimap-EstateTest": "Version de test : la minicarte normale avec toutes les valeurs de caméra d'origine, pour trouver ce qui casse les domaines. En balade, zoom d'origine. Reviens ensuite."
+    "VCCC-Minimap-EstateTest": "Version de test : la minicarte normale avec toutes les valeurs de caméra d'origine, pour trouver ce qui casse les domaines. En balade, zoom d'origine. Reviens ensuite.",
+    "VCCC-Weather": "Météo naturelle : la météo scriptée du jeu est désactivée, tout comme les drivatars IA en monde ouvert.",
+    "VCCC-Weather-Drivatars": "Météo naturelle seulement : météo scriptée désactivée, les drivatars IA restent en monde ouvert."
   },
   "tip_label": "ASTUCE ViBECHECK",
   "tips": [
