@@ -1030,10 +1030,10 @@ $ui.BtnMusic.Visibility = 'Collapsed'; $ui.BtnNoMusic.Visibility = 'Collapsed'
 function Fill-Looks {
     $S.LooksLoading = $true
     $ui.Looks.Items.Clear()
-    foreach ($l in @(@('gui_looks', $null), @('gui_drift', 'Install-Drift.ps1'), @('gui_retro', 'Install-Retro.ps1'), @('gui_throwback', 'Install-Throwback.ps1'), @('gui_bunny', 'Install-Bunny.ps1'))) {
+    foreach ($l in @(@('gui_looks', $null), @('gui_drift', 'Install-Drift.ps1'), @('gui_retro', 'Install-Retro.ps1'), @('gui_throwback', 'Install-Throwback.ps1'), @('gui_bunny', 'Install-Bunny.ps1'), @('gui_island', 'Install-Island.ps1'))) {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = T $l[0]; $it.Tag = $l[1]
-        if (-not $S.Text[$l[0]]) { $it.Content = @{ gui_looks = 'Looks'; gui_drift = 'Drift'; gui_retro = 'Retro'; gui_throwback = 'Throwback'; gui_bunny = 'Bunny' }[$l[0]] }
+        if (-not $S.Text[$l[0]]) { $it.Content = @{ gui_looks = 'Looks'; gui_drift = 'Drift'; gui_retro = 'Retro'; gui_throwback = 'Throwback'; gui_bunny = 'Bunny'; gui_island = 'Island' }[$l[0]] }
         if ($l[1]) { Set-OptTip $it 'looks' ($l[0] -replace '^gui_') }
         [void]$ui.Looks.Items.Add($it)
     }

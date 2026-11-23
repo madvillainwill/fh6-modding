@@ -63,6 +63,7 @@ Want a different look? Same mods, same safety checks, pick one from **Looks** in
 - `Install-Drift.cmd` / `VML-Drift.exe`: a 90s trainer with an 8-bit tandem drift up top, a starfield and a sine scroller
 - `Install-Retro.cmd` / `VML-Retro.exe`: a slow night cruise towards a neon city (one car drives into the lights, another comes out of them) with big checkboxes and dropdowns
 - `Install-Throwback.cmd` / `VML-Throwback.exe`: a window shaped like the word ViBECHECK; drag it by the letters
+- `Install-Island.cmd` / `VML-Island.exe`: a tiny pink car laps a tropical island picking up the ViBECHECK letters, then the name and version slide in
 - `Install-Bunny.cmd` / `VML-Bunny.exe`: a cartoon platformer: the bunny knocks the ViBECHECK letters out of their blocks, then the name and version slide in
 
 Every window plays music (quiet; the big Disable music button on the loading screen or M turns it off for good). Drop your own mp3 at `scripts\vml_music.mp3` and they all play that instead.

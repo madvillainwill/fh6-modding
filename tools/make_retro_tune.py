@@ -503,9 +503,13 @@ STYLES = {'retro': render, 'genesis': render_genesis, 'glitch': render_glitch}
 
 
 def main():
+    # the scene loaders' tunes live next door (island, tape, garage, pinball)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from make_loader_tunes import STYLES as MORE
+    STYLES.update(MORE)
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--seed', type=int, default=1337)
-    ap.add_argument('--style', choices=sorted(STYLES), default='retro', help="glitch = the retro window's lo-fi tune, genesis = the arcade window's FM driving tune, retro = the first trainer chiptune")
+    ap.add_argument('--style', choices=sorted(STYLES), default='retro', help="glitch = the shared lo-fi tune, genesis = FM driving tune, retro = the first trainer chiptune; island / tape / garage / pinball = the scene loaders' (tools/make_loader_tunes.py)")
     ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'scripts', 'retro_tune.wav'))
     args = ap.parse_args()
     pcm = STYLES[args.style](args.seed)

@@ -6,7 +6,7 @@
   Throwback  the word-shaped window in one letter: a chunky V in the loader's pink-orange-teal gradient with a shine
              across it, the dark menu panel over its bottom, no tile behind it
 
-    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico, vibecheck_bunny.ico (+ 256 px previews, local)
+    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico, vibecheck_bunny.ico, vibecheck_island.ico (+ 256 px previews, local)
 """
 import os
 import sys
@@ -205,6 +205,44 @@ def bunny():
     return outline([[CLEAR if p is None else p for p in row] for row in img])
 
 
+# ---- Island ----
+def island():
+    img = tile()
+    for y in range(N):
+        for x in range(N):
+            if img[y][x] is CLEAR:
+                continue
+            img[y][x] = mix(hexc('#1C9FD0'), hexc('#2EC4D6'), y / N)
+            if (x * 7 + y * 13) % 23 == 0 and y % 5 == 1:
+                img[y][x] = hexc('#BDF4FF')                              # wave glints
+    def ell(cx, cy, rx, ry, x, y):
+        return ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2
+    for y in range(N):
+        for x in range(N):
+            if img[y][x] is CLEAR:
+                continue
+            e = ell(16, 17, 13.5, 9.5, x, y)
+            if e <= 1.0:
+                img[y][x] = hexc('#F4D79E')                              # sand
+            if e <= 0.72:
+                img[y][x] = hexc('#5AD06E')                              # grass
+            r = ell(16, 17, 9.5, 5.6, x, y)
+            if 0.62 <= r <= 1.0:
+                img[y][x] = hexc('#5A5470')                              # the road loop
+            if r <= 0.22:
+                img[y][x] = hexc('#3FC7DD')                              # the pond
+    for (x, y) in ((8, 11), (9, 11), (8, 12), (9, 12)):                 # a palm on the left
+        img[y][x] = hexc('#2F9E57')
+    img[11][7] = img[13][9] = hexc('#3FBF6A'); img[12][8] = hexc('#8A5A2B')
+    for y in range(20, 24):                                              # the little pink car on the road, bottom
+        for x in range(18, 23):
+            img[y][x] = hexc('#FF6CCB') if 0 < y - 20 < 3 else hexc('#2A1650')
+    img[21][22] = img[22][22] = hexc('#FFF6C8')
+    for (x, y) in ((6, 4), (10, 3), (14, 4)):                            # three letters floating up: V, i, B as candy dots
+        img[y][x] = hexc('#FF6CCB'); img[y + 1][x] = hexc('#7CF4FF')
+    return outline([[CLEAR if p is None else p for p in row] for row in img])
+
+
 def write(img, name):
     sizes = [16, 24, 32, 48, 64, 128, 256]
     blobs = [png(scale(img, s)) for s in sizes]
@@ -227,6 +265,7 @@ def main():
     write(retro(), 'retro')
     write(throwback(), 'throwback')
     write(bunny(), 'bunny')
+    write(island(), 'island')
     return 0
 
 

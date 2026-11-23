@@ -26,6 +26,7 @@ param(
     [string]$SetRoads,          # minimap road width by name (the window's road dropdown)
     [string]$SetArrows,         # minimap arrow style by name (no longer shown: the vanilla player file has no arrow styles)
     [string]$SetMarker,         # minimap marker by name (the window's marker dropdown)
+    [string]$SetLayout,         # minimap layout by name (the window's layout dropdown)
     [string]$SetNight,          # map at night On/Off (the window's switch)
     [string]$SetFx,             # HUD effects pack by name (the window's FX dropdown)
     [string]$SetFxIntensity,    # HUD effects strength 0-100 (the window's slider)
@@ -194,6 +195,7 @@ $English = @{
     gui_drift            = 'Drift'
     gui_throwback        = 'Throwback'
     gui_bunny            = 'Bunny'
+    gui_island           = 'Island'
     look_keys            = 'UP/DOWN pick   SPACE on/off   LEFT/RIGHT version   Q/E section   mouse works too'
     arcade_select        = 'SELECT YOUR MODS'
     gui_music_disable    = 'Disable music'
@@ -215,6 +217,9 @@ $English = @{
     gui_marker           = 'Marker'
     gui_marker_tip       = 'Your marker on the minimap. Vanilla is the game''s own arrow (it squashes with the tilt and shrinks in estates). Chevron is an amber arrow, Car a little amber sports car, Car glow adds an underglow and headlight beams, Car day/night shows the beams only while your headlights are on.'
     gui_marker_set       = 'Marker set to {0}.'
+    gui_layout           = 'Layout'
+    gui_layout_tip       = 'How busy the navi screen is. Standard has every extra; Clean drops the tag sparks, the satellite, the COMMS row and the corner brackets, thins the frame and makes the map half see-through.'
+    gui_layout_set       = 'Layout set to {0}.'
     gui_night            = 'Map at night'
     gui_night_tip        = 'On: the dark glass under the minimap is lighter by day and darker while your headlights are on (night, bad weather). Off: it stays the same all the time.'
     gui_night_set        = 'Map at night set to {0}.'
@@ -235,6 +240,8 @@ $English = @{
     opt_marker_car           = 'A little amber top-down sports car.'
     opt_marker_car_glow      = 'The sports car with an amber underglow and headlight beams, always on.'
     opt_marker_car_day_night = 'The sports car with an underglow; the headlight beams show only while your headlights are on.'
+    opt_layout_standard      = 'Every extra: tag sparks, satellite, COMMS row, corner brackets.'
+    opt_layout_clean         = 'No sparks, satellite, COMMS row or brackets; thin frame; the map half see-through, players at full strength.'
     opt_night_off            = 'The map glass stays the same day and night.'
     opt_night_on             = 'Lighter map glass by day, darker while your headlights are on.'
     opt_fx_off               = 'No animated effects on the HUD.'
@@ -878,6 +885,15 @@ function Get-Night {
     try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).night } catch { }
     if ($NightModes -contains $r) { $r } else { 'Off' }
 }
+# Layout (next to the marker): tools\set_minimap_layout.py bakes it into the minimap's UI.zip; kept per PC in
+# <BackupRoot>\layout.json. Runs after the night switch, which resets the glass the layout sets.
+$Layouts = @('Standard', 'Clean')
+function Get-Layout {
+    $f = Join-Path $cfg.BackupRoot 'layout.json'
+    $r = ''
+    try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).layout } catch { }
+    if ($Layouts -contains $r) { $r } else { 'Standard' }
+}
 function Get-Angle {
     $f = Join-Path $cfg.BackupRoot 'angle.json'
     $a = ''
@@ -899,6 +915,7 @@ function Update-MinimapAngle($mod) {
         Arrows = (Invoke-PyBake 'the minimap arrows' @((Join-Path $repoRoot 'tools\set_minimap_arrows.py'), $mod.Path, (Get-Arrows)))
         Marker = (Invoke-PyBake 'the minimap marker' @((Join-Path $repoRoot 'tools\set_minimap_marker.py'), $zip, (Get-Marker)))
         Night  = (Invoke-PyBake 'the map at night' @((Join-Path $repoRoot 'tools\set_minimap_night.py'), $zip, (Get-Night).ToLower()))
+        Layout = (Invoke-PyBake 'the minimap layout' @((Join-Path $repoRoot 'tools\set_minimap_layout.py'), $zip, (Get-Layout)))
     }
 }
 # HUD effects (the window's FX dropdown and intensity slider): baked into the HUD mods right before they go in,
@@ -1170,7 +1187,7 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 }
 
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
-if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetArrows -or $SetMarker -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore) {
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetArrows -or $SetMarker -or $SetLayout -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $script:ProgressOn = [bool]$ListJson   # the window's bar fills while the list's mods are checked
     $mods = @(Get-ModList)
@@ -1209,6 +1226,8 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             arrowStyles = @($ArrowStyles)
             marker   = Get-Marker
             markers  = @($Markers)
+            layout   = Get-Layout
+            layouts  = @($Layouts)
             night    = Get-Night
             nightModes = @($NightModes)
             fx       = (Get-Fx).Pack
@@ -1339,6 +1358,24 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         }
         $script:Trouble = $was -or $script:Trouble
         Write-Host (L 'gui_marker_set' $SetMarker)
+        Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
+        Exit-Job
+    }
+    if ($SetLayout) {
+        if ($Layouts -notcontains $SetLayout) { Write-Host "Unknown layout: $SetLayout"; exit 1 }
+        $f = Join-Path $cfg.BackupRoot 'layout.json'
+        $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
+        [IO.File]::WriteAllText($f, ([ordered]@{ layout = $SetLayout } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        $mm = $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' } | Select-Object -First 1
+        $was = $script:Trouble
+        $r = if ($mm) { Update-MinimapAngle $mm } else { $null }
+        if ($r -and -not $r.Layout) {
+            # same as the angle: a bake that didn't go in keeps the old pick
+            if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
+            Exit-Job
+        }
+        $script:Trouble = $was -or $script:Trouble
+        Write-Host (L 'gui_layout_set' $SetLayout)
         Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
         Exit-Job
     }

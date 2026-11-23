@@ -1,0 +1,308 @@
+"""More installer tunes, one per scene loader, each a seamless loop (notes ringing past the end wrap to the start):
+
+  island   sunny steel-pan calypso: a bell-ish FM pan melody over I-vi-IV-V, bouncing bass, shaker and rim clicks (112 BPM)
+  tape     lo-fi boom-bap: warm electric-piano 7th chords that wobble like an old tape, sub bass, swung hats, crackle (84 BPM)
+  garage   dark night-drive phonk: a cowbell riff, sliding distorted 808s, claps and rolling hats over a low pad (140 BPM)
+  pinball  bright arcade chip: 16th-note arps, a bubbly pulse lead, bumper blips and a driving noise kit (150 BPM)
+
+Used through tools/make_retro_tune.py --style <name> (the installer windows build their tune on first launch);
+every tune comes out at about the same loudness as the others. Seeded, so a rebuild is identical.
+"""
+import os
+import random
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_retro_tune import SR, Track, crush, envelope, fm, hz, pulse, triangle4  # noqa: E402
+
+NOTE = {'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'Gb': 6, 'G': 7, 'G#': 8, 'Ab': 8, 'A': 9, 'A#': 10, 'Bb': 10, 'B': 11}
+
+
+def chord(name, base=48):
+    """'Am7' -> midi notes from around C3: root, third, fifth (+ seventh)."""
+    root = name[:2] if len(name) > 1 and name[1] in '#b' else name[:1]
+    q = name[len(root):]
+    r = base + NOTE[root]
+    third = 3 if q.startswith('m') and not q.startswith('maj') else 4
+    notes = [r, r + third, r + 7]
+    if '7' in q:
+        notes.append(r + (11 if 'maj' in q else 10))
+    return notes
+
+
+def steps(bpm, bars):
+    step = 60 / bpm / 4
+    n = int(round(bars * 16 * step * SR))
+    return n, (lambda s: int(round(s * step * SR)))
+
+
+def finish(mix, target_rms=0.11):
+    """Same loudness for every tune: scale to a target RMS, then round off any peaks so nothing clips. The last and
+    first 5 ms meet in the middle, so the loop point never clicks."""
+    mix = mix - np.mean(mix)
+    mix = mix * (target_rms / max(1e-9, np.sqrt(np.mean(mix ** 2))))
+    mix = np.tanh(mix * 1.15) / np.tanh(1.15)
+    k = int(0.005 * SR)
+    mid = (mix[-1] + mix[0]) / 2
+    ramp = np.linspace(0, 1, k)
+    mix[-k:] += (mid - mix[-1]) * ramp
+    mix[:k] += (mid - mix[0]) * ramp[::-1]
+    return (np.clip(mix, -1, 1) * 32767 * 0.95).astype('<i2')
+
+
+def lowpass(sig, cutoff):
+    a = np.exp(-2 * np.pi * cutoff / SR)
+    out = np.empty_like(sig)
+    y = 0.0
+    for i in range(len(sig)):      # one pole: plenty for warmth
+        y = (1 - a) * sig[i] + a * y
+        out[i] = y
+    return out
+
+
+def melody(rng, chords, scale, steps_per_bar=16, density=0.55, start=None):
+    """A singable line: chord tones on the strong beats, scale steps between, a rest now and then."""
+    notes, prev = [], start or scale[len(scale) // 2]
+    for b, ch in enumerate(chords):
+        s = 0
+        while s < steps_per_bar:
+            ln = rng.choice([2, 2, 3, 4, 2, 6]) if s % 4 == 0 else rng.choice([1, 2, 2, 3])
+            ln = min(ln, steps_per_bar - s)
+            if rng.random() < density:
+                pool = [p for p in scale if (p - ch[0]) % 12 in [(n - ch[0]) % 12 for n in ch]] if s % 4 == 0 else scale
+                pool = sorted(pool, key=lambda p: abs(p - prev))[:4]
+                prev = rng.choice(pool)
+                notes.append((b * steps_per_bar + s, ln, prev))
+            s += ln
+    return notes
+
+
+# ---- island ----
+def render_island(seed):
+    rng = random.Random(seed)
+    nrng = np.random.default_rng(seed)
+    bars = 16
+    n, st = steps(112, bars)
+    prog = ['C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'G', 'F', 'G', 'Em', 'Am', 'F', 'G', 'C', 'C']
+    chords = [chord(c, 60) for c in prog]
+    scale = [67, 69, 72, 74, 76, 79, 81, 84, 86, 88]          # C major pentatonic, G4 up
+    pan, pluck, bass, drums = (Track(n) for _ in range(4))
+    phrase = melody(rng, chords[:4], scale, density=0.6)
+    answer = melody(rng, chords[8:12], scale, density=0.6)
+    for bar0, line in ((0, phrase), (4, phrase), (8, answer), (12, phrase)):
+        for s, ln, p in line:
+            m = st(ln + 2)
+            t = np.arange(m) / SR
+            sig = fm(hz(p), m, 2.0, 2.6 * np.exp(-t * 7) + 0.3) * np.exp(-t * (4.5 if ln < 3 else 2.6))   # the pan: bright attack, ringing tail
+            sig += 0.3 * np.sin(2 * np.pi * hz(p) * 3.01 * t) * np.exp(-t * 14)
+            pan.add(st(bar0 * 16 + s), sig)
+    for b, ch in enumerate(chords):                          # offbeat chord plucks, calypso strum
+        for s in (2, 6, 10, 14):
+            m = st(2)
+            t = np.arange(m) / SR
+            sig = sum(np.sin(2 * np.pi * hz(p) * t) for p in ch) * np.exp(-t * 18) / 3
+            pluck.add(st(b * 16 + s), sig)
+    for b, ch in enumerate(chords):                          # bass: root, fifth on the and-of-2, root, octave pickup
+        r = ch[0] - 24
+        for s, p in ((0, r), (6, r + 7), (8, r), (12, r + 12), (14, r + 7)):
+            m = st(2) - 1
+            bass.add(st(b * 16 + s), triangle4(np.full(m, hz(p))) * envelope(m, attack=0.003, decay=0.1, sustain=0.5, release=0.02))
+    for b in range(bars):
+        for s in range(0, 16, 2):                            # shaker on the 8ths, a little louder on the offbeats
+            m = st(1)
+            t = np.arange(m) / SR
+            nz = np.diff(nrng.uniform(-1, 1, m), prepend=0)
+            drums.add(st(b * 16 + s), nz * np.exp(-t * 60) * (0.35 if s % 4 else 0.22))
+        for s in (4, 12):                                    # rim clicks
+            m = st(1)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s), (np.sin(2 * np.pi * 1700 * t) + 0.5 * nrng.uniform(-1, 1, m)) * np.exp(-t * 90) * 0.55)
+        for s in (0, 8):                                     # a soft kick
+            m = st(3)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s), np.sin(2 * np.pi * np.cumsum(55 + 90 * np.exp(-t * 35)) / SR) * np.exp(-t * 10) * 0.8)
+    return finish(pan.buf * 0.34 + pluck.buf * 0.16 + bass.buf * 0.3 + drums.buf * 0.32, target_rms=0.121)
+
+
+# ---- tape ----
+def render_tape(seed):
+    rng = random.Random(seed)
+    nrng = np.random.default_rng(seed)
+    bars = 8
+    bpm = 84
+    n, st = steps(bpm, bars)
+    prog = ['Fmaj7', 'Em7', 'Dm7', 'Cmaj7', 'Fmaj7', 'Em7', 'Dm7', 'G7']
+    keys, bass, drums, lead = (Track(n) for _ in range(4))
+    t_all = np.arange(n) / SR
+    for b, name in enumerate(prog):                          # electric piano: soft bell attack, warm body, held over the bar
+        ch = chord(name, 55)
+        m = st(16)
+        t = np.arange(m) / SR
+        sig = np.zeros(m)
+        for k, p in enumerate(ch):
+            f = hz(p) * (1 + 0.002 * (k - 1.5))
+            sig += (fm(f, m, 1.0, 0.9 * np.exp(-t * 3) + 0.15) * 0.8 + 0.2 * np.sin(2 * np.pi * f * 2 * t)) * np.exp(-t * 0.8)
+        sig *= np.minimum(1, t / 0.01) * (1 + 0.15 * np.sin(2 * np.pi * 4.5 * t)) / len(ch)
+        keys.add(st(b * 16), sig)
+        for s in (10,):                                      # a little re-strike on the and-of-3
+            m2 = st(6)
+            t2 = np.arange(m2) / SR
+            sig2 = sum(fm(hz(p), m2, 1.0, 0.6 * np.exp(-t2 * 5)) for p in ch[1:]) * np.exp(-t2 * 2.2) / 4
+            keys.add(st(b * 16 + s), sig2)
+    for b, name in enumerate(prog):                          # sub bass: roots, a pickup into the next bar
+        r = chord(name, 36)[0]
+        for s, ln, p in ((0, 6, r), (7, 3, r), (12, 3, r + 7)):
+            m = st(ln)
+            t = np.arange(m) / SR
+            bass.add(st(b * 16 + s), np.sin(2 * np.pi * hz(p) * t) * envelope(m, attack=0.01, decay=0.2, sustain=0.7, release=0.06))
+    scale = [69, 72, 74, 76, 79, 81, 84]
+    for s, ln, p in melody(rng, [chord(c, 60) for c in prog], scale, density=0.32):   # a lazy little top line on a soft square
+        m = st(ln)
+        t = np.arange(m) / SR
+        sig = pulse(np.full(m, hz(p)) * (1 + 0.004 * np.sin(2 * np.pi * 5 * t)), 0.5) * envelope(m, attack=0.02, decay=0.2, sustain=0.5, release=0.08)
+        lead.add(st(s), lowpass(sig, 1800) * 0.6)
+    swing = 0.16                                             # hats lean late on the offbeats
+    for b in range(bars):
+        for s in range(0, 16, 2):
+            off = st(swing * 2) if s % 4 == 2 else 0
+            m = st(1)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s) + off, np.diff(nrng.uniform(-1, 1, m), prepend=0) * np.exp(-t * 70) * (0.22 if s % 4 else 0.3))
+        for s in ((0, 7, 10) if b % 2 else (0, 10)):         # boom
+            m = st(4)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s), np.sin(2 * np.pi * np.cumsum(48 + 70 * np.exp(-t * 30)) / SR) * np.exp(-t * 6) * 1.0)
+        for s in (4, 12):                                    # bap
+            m = st(3)
+            t = np.arange(m) / SR
+            sig = (lowpass(nrng.uniform(-1, 1, m), 3500) * 1.4 + 0.5 * np.sin(2 * np.pi * 190 * t)) * np.exp(-t * 16)
+            drums.add(st(b * 16 + s), sig * 0.75)
+    mix = keys.buf * 0.42 + bass.buf * 0.36 + lead.buf * 0.18 + drums.buf * 0.42
+    wob = 1 + 0.0025 * np.sin(2 * np.pi * 0.5 * t_all) + 0.001 * np.sin(2 * np.pi * 6.3 * t_all)   # tape wow and flutter
+    idx = np.clip(np.cumsum(wob) - wob[0], 0, n - 1)
+    mix = np.interp(idx, np.arange(n), mix)
+    mix = lowpass(mix, 5200)
+    crackle = np.zeros(n)
+    for k in nrng.integers(0, n, size=int(n / SR * 9)):
+        crackle[k] = nrng.uniform(-1, 1)
+    crackle = np.convolve(crackle, np.exp(-np.arange(40) / 6), mode='same') * 0.5 + nrng.normal(0, 0.006, n)
+    return finish(mix + crackle * 0.6, target_rms=0.15)
+
+
+# ---- garage ----
+def render_garage(seed):
+    rng = random.Random(seed)
+    nrng = np.random.default_rng(seed)
+    bars = 16
+    n, st = steps(140, bars)
+    prog = ['Dm', 'Bb', 'Gm', 'A', 'Dm', 'Bb', 'F', 'A'] * 2
+    bell, b808, drums, pad = (Track(n) for _ in range(4))
+    riff = [(0, 74), (3, 77), (6, 76), (8, 74), (10, 72), (12, 69), (14, 72)]   # the cowbell hook (D minor)
+    riff_b = [(0, 74), (3, 77), (6, 79), (8, 77), (10, 76), (12, 74), (14, 76)]
+    for b in range(bars):
+        r = riff if b % 4 < 2 else riff_b
+        if b < 2:
+            continue
+        for s, p in r:
+            m = st(2)
+            t = np.arange(m) / SR
+            f = hz(p)
+            sig = (pulse(np.full(m, f), 0.5) + pulse(np.full(m, f * 1.48), 0.5)) * np.exp(-t * 16)   # two detuned squares: cowbell
+            bell.add(st(b * 16 + s), lowpass(sig, 3200) * 0.5)
+    for b, name in enumerate(prog):                          # 808s: long, distorted, sliding up into the next root
+        if b < 4 and b % 2:
+            continue
+        r = chord(name, 26)[0]
+        nxt = chord(prog[(b + 1) % len(prog)], 26)[0]
+        for s, ln in ((0, 7), (8, 6), (14, 2)):
+            m = st(ln)
+            t = np.arange(m) / SR
+            f = hz(r) * np.ones(m)
+            if s == 14:
+                f = hz(r) * (hz(nxt) / hz(r)) ** np.minimum(1, t / (m / SR))
+            sig = np.tanh(2.6 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-t * 1.8) * np.minimum(1, t / 0.004)
+            b808.add(st(b * 16 + s), sig)
+    for b, name in enumerate(prog):                          # low pad, a dark saw filtered right down
+        ch = chord(name, 50)
+        m = st(16)
+        t = np.arange(m) / SR
+        saw = sum(sum(np.sin(2 * np.pi * hz(p) * k * t) / k for k in range(1, 7)) for p in ch)
+        pad.add(st(b * 16), lowpass(saw, 900) * np.minimum(1, t / 0.3) * np.minimum(1, (t[-1] - t) / 0.2 + 0.1) / 6)
+    for b in range(bars):
+        if b >= 2:
+            for s in (0, 6, 10):                             # kick
+                m = st(3)
+                t = np.arange(m) / SR
+                drums.add(st(b * 16 + s), np.sin(2 * np.pi * np.cumsum(50 + 110 * np.exp(-t * 40)) / SR) * np.exp(-t * 9))
+            for s in (4, 12):                                # clap
+                m = st(3)
+                t = np.arange(m) / SR
+                env = np.exp(-t * 18) * (1 + 0.6 * (np.exp(-((t - 0.011) * 420) ** 2) + np.exp(-((t - 0.022) * 420) ** 2)))
+                drums.add(st(b * 16 + s), lowpass(nrng.uniform(-1, 1, m), 4500) * env * 0.9)
+        roll = (b % 4 == 3)
+        for s in range(16):                                  # hats: 16ths, rolling into triplet 32nds at the end of a phrase
+            if roll and s >= 12:
+                for k in range(3):
+                    m = st(0.33)
+                    t = np.arange(m) / SR
+                    drums.add(st(b * 16 + s) + k * m, np.diff(nrng.uniform(-1, 1, m), prepend=0) * np.exp(-t * 90) * 0.28)
+                continue
+            m = st(1)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s), np.diff(nrng.uniform(-1, 1, m), prepend=0) * np.exp(-t * 80) * (0.3 if s % 2 == 0 else 0.16))
+    return finish(bell.buf * 0.26 + b808.buf * 0.32 + pad.buf * 0.2 + drums.buf * 0.34, target_rms=0.168)
+
+
+# ---- pinball ----
+def render_pinball(seed):
+    rng = random.Random(seed)
+    nrng = np.random.default_rng(seed)
+    bars = 16
+    n, st = steps(150, bars)
+    prog = ['A', 'E', 'F#m', 'D', 'A', 'E', 'D', 'E', 'F#m', 'D', 'A', 'E', 'D', 'E', 'A', 'A']
+    chords = [chord(c, 57) for c in prog]
+    arp, lead, bass, drums, blip = (Track(n) for _ in range(5))
+    scale = [69, 71, 73, 76, 78, 81, 83, 85, 88]            # A major pentatonic
+    for b, ch in enumerate(chords):                          # 16th arps up and down the chord, an octave up
+        seq = [p + 12 for p in ch] + [ch[0] + 24, ch[2] + 12]
+        for k in range(16):
+            m = st(1)
+            sig = pulse(np.full(m, hz(seq[[0, 1, 2, 3, 4, 3, 2, 1][k % 8]])), 0.125) * envelope(m, attack=0.001, decay=0.05, sustain=0.35, release=0.005)
+            arp.add(st(b * 16 + k), sig)
+    a_line = melody(rng, chords[:4], scale, density=0.7)
+    b_line = melody(rng, chords[8:12], scale, density=0.7)
+    for bar0, line in ((0, a_line), (4, a_line), (8, b_line), (12, a_line)):
+        for s, ln, p in line:
+            m = st(ln)
+            t = np.arange(m) / SR
+            f = np.full(m, hz(p)) * np.where(t > 0.12, 1 + 0.01 * np.sin(2 * np.pi * 6 * t), 1.0)
+            lead.add(st(bar0 * 16 + s), pulse(f, 0.25) * envelope(m, attack=0.003, decay=0.12, sustain=0.55, release=0.03))
+    for b, ch in enumerate(chords):                          # bass: octave-jumping 8ths
+        r = ch[0] - 24
+        for k in range(8):
+            m = st(2) - 1
+            bass.add(st(b * 16 + k * 2), triangle4(np.full(m, hz(r + (12 if k % 2 else 0)))) * envelope(m, attack=0.002, decay=0.06, sustain=0.6, release=0.01))
+    for b in range(bars):
+        for s in (0, 8):
+            m = st(2)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s), np.sin(2 * np.pi * np.cumsum(60 + 140 * np.exp(-t * 45)) / SR) * np.exp(-t * 14))
+        for s in (4, 12):
+            m = st(2)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s), crush(nrng.uniform(-1, 1, m) * np.exp(-t * 22), keep=3, bits=4) * 0.6)
+        for s in range(2, 16, 4):
+            m = st(1)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s), np.diff(nrng.uniform(-1, 1, m), prepend=0) * np.exp(-t * 60) * 0.25)
+        for s in sorted(rng.sample(range(16), 2)):           # bumper blips: quick rising pings
+            m = st(1)
+            t = np.arange(m) / SR
+            f = 900 * 2 ** (t * 18)
+            blip.add(st(b * 16 + s), pulse(f, 0.5) * np.exp(-t * 30) * 0.5)
+    return finish(arp.buf * 0.16 + lead.buf * 0.3 + bass.buf * 0.3 + drums.buf * 0.34 + blip.buf * 0.1, target_rms=0.119)
+
+
+STYLES = {'island': render_island, 'tape': render_tape, 'garage': render_garage, 'pinball': render_pinball}
