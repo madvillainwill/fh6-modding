@@ -868,7 +868,7 @@ function Get-Marker {
     $f = Join-Path $cfg.BackupRoot 'marker.json'
     $r = ''
     try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).marker } catch { }
-    if ($Markers -contains $r) { $r } else { 'Car day/night' }
+    if ($Markers -contains $r) { $r } else { 'Chevron' }
 }
 $NightModes = @('Off', 'On')
 function Get-Night {

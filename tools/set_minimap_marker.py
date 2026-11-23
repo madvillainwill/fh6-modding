@@ -23,7 +23,7 @@ import make_minimap_vanilla_variants as mv  # noqa: E402
 import make_hud_car as car  # noqa: E402
 
 PICKS = ['Vanilla', 'Chevron', 'Car', 'Car glow', 'Car day/night']
-DEFAULT = 'Car day/night'          # what committed zips carry
+DEFAULT = 'Chevron'                # what committed zips carry and what a PC with no pick gets
 TAG = 'vibeLiNK marker'
 HEAD = ('                <!-- v4.9u: my arrow lives here now (the map\'s own arrow shrank and blinked under the estate zoom); '
         'the map turns with the car, so up is always right -->\n')
