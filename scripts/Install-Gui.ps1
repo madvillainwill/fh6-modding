@@ -238,6 +238,8 @@ $xaml = @'
               <TextBlock Text="t" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
             </UniformGrid>
           </Grid>
+          <!-- VIBUNNY lounging by the pink stripes (shown when her frames are there) -->
+          <Image x:Name="Bunny" Height="56" VerticalAlignment="Bottom" Margin="2,0,0,-3" Stretch="Uniform" IsHitTestVisible="False" Visibility="Collapsed"/>
           <TextBlock x:Name="Sub" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="18,0,0,0"/>
         </StackPanel>
       </DockPanel>
@@ -384,7 +386,33 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny') { $ui[$n] = $win.FindName($n) }
+# VIBUNNY, the club mascot, lying next to the trailing /// : her lie pose from tools\make_vibunny.py (my own drawing,
+# kept local, 48 frames at 12 fps, a 4 s loop of ear sway, wink and blink). No frames, no bunny.
+$script:BunnyFrames = $null; $script:BunnyAt = -1
+$vbDir = Join-Path (Join-Path $PSScriptRoot 'vibunny') 'lie_art'
+if (Test-Path -LiteralPath $vbDir) {
+    $vbList = New-Object 'System.Collections.Generic.List[Windows.Media.Imaging.BitmapSource]'
+    foreach ($vbFile in (Get-ChildItem -LiteralPath $vbDir -Filter '*.png' | Sort-Object Name)) {
+        try { $vbPic = New-Object Windows.Media.Imaging.BitmapImage; $vbPic.BeginInit(); $vbPic.UriSource = New-Object Uri $vbFile.FullName; $vbPic.CacheOption = 'OnLoad'; $vbPic.EndInit(); $vbPic.Freeze(); $vbList.Add($vbPic) } catch { }
+    }
+    if ($vbList.Count) { $script:BunnyFrames = $vbList.ToArray() }
+}
+if ($script:BunnyFrames) {
+    [Windows.Media.RenderOptions]::SetBitmapScalingMode($ui.Bunny, 'HighQuality')
+    $ui.Bunny.Source = $script:BunnyFrames[0]; $ui.Bunny.Visibility = 'Visible'
+    $ui.Sub.Margin = New-Object Windows.Thickness 10, 0, 0, 0
+    if (-not ($SelfTestPng -or $TestKeys)) {
+        $script:BunnyClock = [Diagnostics.Stopwatch]::StartNew()
+        $script:BunnyTimer = New-Object Windows.Threading.DispatcherTimer
+        $script:BunnyTimer.Interval = [TimeSpan]::FromMilliseconds(40)
+        $script:BunnyTimer.Add_Tick({
+            $i = [int][Math]::Floor($script:BunnyClock.Elapsed.TotalSeconds * 12) % $script:BunnyFrames.Length
+            if ($i -ne $script:BunnyAt) { $script:BunnyAt = $i; $ui.Bunny.Source = $script:BunnyFrames[$i] }
+        })
+        $script:BunnyTimer.Start()
+    }
+}
 # real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
 # (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
 function Get-Ink($tb) {

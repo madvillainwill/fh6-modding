@@ -76,7 +76,7 @@ public class CityCruise {
     // the loop, lights streaking overhead, and bursts out onto the bridge; it backs through it again with the RX-7
     const double TUN_A = 1.6, TUN_B = 5.2, TUN_H = 330; const int TUN_K = 36;
     Polygon[] tWallL = new Polygon[TUN_K], tWallR = new Polygon[TUN_K], tRoof = new Polygon[TUN_K];
-    Rectangle[] tLamp = new Rectangle[30]; Ellipse[] tLampGlow = new Ellipse[10]; Path portal, portalNeon;
+    Rectangle[] tLamp = new Rectangle[30]; Ellipse[] tLampGlow = new Ellipse[30], tFloor = new Ellipse[10]; Path portal, portalNeon;
     bool InTunnel(double worldZ) { return bridge && worldZ >= TUN_A && worldZ <= TUN_B; }
     public const double Loop = 36;
     const double CH = 9, TR = 8.5, ZF = 0.88;   // how long the camera chases the Supra, how long it backs up with the RX-7, how close it follows
@@ -88,7 +88,7 @@ public class CityCruise {
     List<Rectangle> neon = new List<Rectangle>(); Rectangle beacon, cityGlow;
     Canvas farCity, midCity; ScaleTransform farScale, midScale; TranslateTransform farMove, midMove;
     Rectangle[] road, edgeL, edgeR, dash, ground; int rows;
-    Canvas[] lamps; int[] lampSide; const int LAMPS = 8; const double LAMP_GAP = 1.5, LAMP_FAR = LAMPS * 1.5;
+    Canvas[] lamps; int[] lampSide; Ellipse[] lampPool; const int LAMPS = 8; const double LAMP_GAP = 1.5, LAMP_FAR = LAMPS * 1.5;
     Canvas carA, carB; ScaleTransform aScale, bScale; double aW, aH, bW, bH;
     string variant = "city"; double CS = 0.47;   // which version of the scene, and how big the cars are
     Color gA0 = C("#0C0A16"), gB0 = C("#0E0B1A"), rA0 = C("#1A1626"), rB0 = C("#1E192C"), haze0 = C("#3B1258");
@@ -165,11 +165,11 @@ public class CityCruise {
         if (desert) halo.Visibility = Visibility.Collapsed;
         var moon = new Ellipse(); moon.Width = moon.Height = 34; if (desert) moon.Visibility = Visibility.Collapsed; moon.Fill = B("#F2E8FF"); Canvas.SetLeft(moon, 98); Canvas.SetTop(moon, 42); scene.Children.Add(moon);
         var bite = new Ellipse(); bite.Width = bite.Height = 30; bite.Fill = B("#0C0826"); if (desert) bite.Visibility = Visibility.Collapsed; Canvas.SetLeft(bite, 108); Canvas.SetTop(bite, 36); scene.Children.Add(bite);
-        cityGlow = new Rectangle(); cityGlow.Width = W; cityGlow.Height = 70;
+        cityGlow = new Rectangle(); cityGlow.Width = W; cityGlow.Height = 120;
         var gb = new LinearGradientBrush(); gb.StartPoint = new Point(0, 0); gb.EndPoint = new Point(0, 1);
         if (desert) { gb.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 110, 60), 0)); gb.GradientStops.Add(new GradientStop(Color.FromArgb(110, 255, 110, 60), 1)); }
-        else { gb.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 60, 170), 0)); gb.GradientStops.Add(new GradientStop(Color.FromArgb(120, 255, 60, 170), 1)); }
-        cityGlow.Fill = gb; Canvas.SetTop(cityGlow, horizon - 70); scene.Children.Add(cityGlow);
+        else { gb.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 60, 170), 0)); gb.GradientStops.Add(new GradientStop(Color.FromArgb(70, 255, 90, 190), 0.55)); gb.GradientStops.Add(new GradientStop(Color.FromArgb(185, 255, 120, 200), 1)); }
+        cityGlow.Fill = gb; Canvas.SetTop(cityGlow, horizon - 120); scene.Children.Add(cityGlow);
         // the skyline in two layers; they rise out of the horizon as the camera nears (the near one more)
         farCity = new Canvas(); midCity = new Canvas(); scene.Children.Add(farCity); scene.Children.Add(midCity);
         if (desert) {   // mesas and buttes instead of a skyline, the near ones darker, a few cactus silhouettes
@@ -179,6 +179,9 @@ public class CityCruise {
         } else {
         Skyline(farCity, rnd, B("#21163F"), 26, 96, 16, 40, new[] { "#6E54A8", "#5A4890" }, 0.18, 2);
         Skyline(midCity, rnd, B("#0E0A22"), 30, 120, 22, 54, new[] { "#FF6FD8", "#5EF2FF", "#FFE07A", "#C9A6FF" }, 0.3, 3);
+        // the city blooms: a soft glow off the near skyline's lights and edges, fainter off the far one
+        midCity.Effect = new DropShadowEffect { Color = C("#FF7AD8"), BlurRadius = 16, ShadowDepth = 0, Opacity = 0.8 };
+        farCity.Effect = new DropShadowEffect { Color = C("#B08CFF"), BlurRadius = 10, ShadowDepth = 0, Opacity = 0.55 };
         }
         var tower = new Polygon(); tower.Fill = B("#0A0718"); if (desert) tower.Visibility = Visibility.Collapsed;
         double tx = W * 0.66;
@@ -196,7 +199,7 @@ public class CityCruise {
         bolt.Opacity = 0; scene.Children.Add(bolt);
         if (!desert) { skyFlash.Visibility = Visibility.Collapsed; bolt.Visibility = Visibility.Collapsed; }
         bridge = !desert;
-        if (bridge) { HWR = 400; LANE = 100; RAILX = HWR * 1.1 + 6; }
+        if (bridge) { HWR = 300; LANE = 120; RAILX = HWR * 1.1 + 6; }   // two lanes: a lonely road
         if (bridge) {   // the water: a dark bay under the bridge, glassier than the old verge
             gA0 = C("#060A1E"); gB0 = C("#081028");
             // a picture of the skyline (as it stands when the camera's close) to mirror in the water
@@ -245,7 +248,8 @@ public class CityCruise {
                 tWallL[k] = new Polygon(); tWallR[k] = new Polygon(); tRoof[k] = new Polygon();
                 scene.Children.Add(tWallL[k]); scene.Children.Add(tWallR[k]); scene.Children.Add(tRoof[k]);
             }
-            for (int k = 0; k < tLampGlow.Length; k++) { tLampGlow[k] = Glow(Color.FromArgb(150, 255, 170, 80)); }
+            for (int k = 0; k < tLampGlow.Length; k++) { tLampGlow[k] = Glow(Color.FromArgb(k < 10 ? (byte)170 : (byte)140, 255, 170, 80)); }
+            for (int k = 0; k < tFloor.Length; k++) { tFloor[k] = Glow(Color.FromArgb(110, 255, 180, 100)); }
             for (int k = 0; k < tLamp.Length; k++) tLamp[k] = Rect(scene, 0, 0, 0, 0, B(k < 10 ? "#FFD9A0" : "#FF9A40"));
             portal = new Path(); portal.Fill = B("#1E1830"); scene.Children.Add(portal);
             portalNeon = new Path(); portalNeon.Stroke = B("#FF4FD0"); portalNeon.StrokeThickness = 3; scene.Children.Add(portalNeon);
@@ -253,7 +257,7 @@ public class CityCruise {
         }
         if (bridge) {
         }
-        lamps = new Canvas[LAMPS]; lampSide = new int[LAMPS];
+        lamps = new Canvas[LAMPS]; lampSide = new int[LAMPS]; lampPool = new Ellipse[LAMPS];
         for (int i = 0; i < LAMPS; i++) {
             var c = new Canvas();
             var pole = new Rectangle(); pole.Width = 6; pole.Height = 170; pole.Fill = B("#0A0816"); Canvas.SetLeft(pole, -3); Canvas.SetTop(pole, -170); c.Children.Add(pole);
@@ -261,10 +265,16 @@ public class CityCruise {
             if (desert) { pole.Width = 4; pole.Height = 150; Canvas.SetTop(pole, -150); arm.Width = 44; arm.Height = 4; Canvas.SetTop(arm, -140); }   // telegraph poles out here, no lamps
             var lg = new Ellipse(); lg.Width = 70; lg.Height = 46; if (desert) lg.Visibility = Visibility.Collapsed;
             var rg = new RadialGradientBrush(); rg.GradientStops.Add(new GradientStop(Color.FromArgb(240, 255, 214, 140), 0)); rg.GradientStops.Add(new GradientStop(Color.FromArgb(110, 255, 150, 60), 0.35)); rg.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 120, 40), 1));
+            var halo2 = new Ellipse(); halo2.Width = 170; halo2.Height = 110; if (desert) halo2.Visibility = Visibility.Collapsed;
+            var h2 = new RadialGradientBrush(); h2.GradientStops.Add(new GradientStop(Color.FromArgb(95, 255, 190, 120), 0)); h2.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 150, 90), 1)); halo2.Fill = h2;
+            Canvas.SetTop(halo2, -220); c.Children.Add(halo2);
             lg.Fill = rg; Canvas.SetTop(lg, -188); c.Children.Add(lg);
             lampSide[i] = (i % 2 == 0) ? -1 : 1;
             if (desert) Canvas.SetLeft(arm, -22);
-            else if (lampSide[i] < 0) { Canvas.SetLeft(arm, 0); Canvas.SetLeft(lg, 0); } else { Canvas.SetLeft(arm, -34); Canvas.SetLeft(lg, -70); }
+            else if (lampSide[i] < 0) { Canvas.SetLeft(arm, 0); Canvas.SetLeft(lg, 0); Canvas.SetLeft(halo2, -50); } else { Canvas.SetLeft(arm, -34); Canvas.SetLeft(lg, -70); Canvas.SetLeft(halo2, -120); }
+            var pool = new Ellipse(); var pb2 = new RadialGradientBrush(); pb2.GradientStops.Add(new GradientStop(Color.FromArgb(120, 255, 190, 120), 0)); pb2.GradientStops.Add(new GradientStop(Color.FromArgb(0, 255, 150, 80), 1)); pool.Fill = pb2;
+            if (desert) pool.Visibility = Visibility.Collapsed;
+            scene.Children.Add(pool); lampPool[i] = pool;
             c.RenderTransform = new ScaleTransform(1, 1);
             scene.Children.Add(c); lamps[i] = c;
         }
@@ -642,16 +652,21 @@ public class CityCruise {
             double z = 0.45 + Wrap(TUN_A + row * 0.36 - travel - 0.45, 3.6);
             bool on = any && InTunnel(z + travel) && z >= 0.45;
             var lp = tLamp[k];
-            if (!on) { lp.Visibility = Visibility.Hidden; if (kind == 0) tLampGlow[row].Visibility = Visibility.Hidden; continue; }
+            if (!on) { lp.Visibility = Visibility.Hidden; tLampGlow[k].Visibility = Visibility.Hidden; if (kind == 0) tFloor[row].Visibility = Visibility.Hidden; continue; }
             double lw = (kind == 0 ? 46 : 8) / z, lh = (kind == 0 ? 7 : 26) / z;
             double lx = kind == 0 ? W / 2 - lw / 2 : (kind == 1 ? W / 2 - wx / z + 2 / z : W / 2 + wx / z - lw - 2 / z);
             double ly = kind == 0 ? Y(z) - TUN_H / z + 4 / z : Y(z) - 170 / z;
             lp.Width = lw; lp.Height = lh; Canvas.SetLeft(lp, lx); Canvas.SetTop(lp, ly); lp.Visibility = Visibility.Visible;
             lp.Opacity = Clamp((34 - z) / 6); Panel.SetZIndex(lp, (int)(2000 - z * 100) - 20);
-            if (kind == 0) {
-                var g = tLampGlow[row]; double gw = 150 / z, gh = 70 / z;
-                g.Width = gw; g.Height = gh; Canvas.SetLeft(g, W / 2 - gw / 2); Canvas.SetTop(g, ly - gh * 0.3); g.Opacity = lp.Opacity; g.Visibility = Visibility.Visible;
+            {   // the glow round the lamp
+                var g = tLampGlow[k]; double gw = (kind == 0 ? 170 : 70) / z, gh = (kind == 0 ? 80 : 110) / z;
+                g.Width = gw; g.Height = gh; Canvas.SetLeft(g, lx + lw / 2 - gw / 2); Canvas.SetTop(g, ly + lh / 2 - gh / 2); g.Opacity = lp.Opacity; g.Visibility = Visibility.Visible;
                 Panel.SetZIndex(g, (int)(2000 - z * 100) - 21);
+            }
+            if (kind == 0) {   // and the pool it throws on the road below
+                var fp = tFloor[row]; double fw = 320 / z, fh = 70 / z;
+                fp.Width = fw; fp.Height = fh; Canvas.SetLeft(fp, W / 2 - fw / 2); Canvas.SetTop(fp, Y(z) - fh * 0.6); fp.Opacity = lp.Opacity * 0.8; fp.Visibility = Visibility.Visible;
+                Panel.SetZIndex(fp, (int)(2000 - z * 100) - 22);
             }
         }
         // the portal's face, while it's still ahead of us
@@ -746,8 +761,9 @@ public class CityCruise {
                 bool tun = InTunnel(z + travel);
                 ground[i].Fill = new SolidColorBrush(tun ? Lerp(C("#14101E"), C("#0A0812"), fog) : Lerp(Lerp(gA, gB, wv), haze, fog * 0.8));
                 double lw = Math.Max(0.6, 4 / z);   // the lane lines, dashed like the middle
-                laneL[i].Width = odd ? lw : 0; Canvas.SetLeft(laneL[i], cx - hw / 2 - lw / 2); laneL[i].Opacity = 0.85 * (1 - fog);
-                laneR[i].Width = odd ? lw : 0; Canvas.SetLeft(laneR[i], cx + hw / 2 - lw / 2); laneR[i].Opacity = 0.85 * (1 - fog);
+                bool fourLanes = HWR > 300;
+                laneL[i].Width = odd && fourLanes ? lw : 0; Canvas.SetLeft(laneL[i], cx - hw / 2 - lw / 2); laneL[i].Opacity = 0.85 * (1 - fog);
+                laneR[i].Width = odd && fourLanes ? lw : 0; Canvas.SetLeft(laneR[i], cx + hw / 2 - lw / 2); laneR[i].Opacity = 0.85 * (1 - fog);
                 double sw = hw * 0.1;   // the sidewalk, out to the railing
                 sideL[i].Width = sw; Canvas.SetLeft(sideL[i], cx - hw - sw); sideR[i].Width = sw; Canvas.SetLeft(sideR[i], cx + hw);
                 var sc = new SolidColorBrush(Lerp(odd ? C("#2A2438") : C("#262033"), haze, fog));
@@ -813,6 +829,11 @@ public class CityCruise {
             var st = (ScaleTransform)lamps[i].RenderTransform; st.ScaleX = s; st.ScaleY = s;
             Canvas.SetLeft(lamps[i], x); Canvas.SetTop(lamps[i], Y(z));
             lamps[i].Opacity = InTunnel(z + travel) ? 0 : Math.Max(0, Math.Min(1, (LAMP_FAR - z) / 2));
+            if (lampPool[i] != null && variant != "desert") {   // the pool of light it throws on the road
+                var pl = lampPool[i]; double pw = 330 * s, ph = 84 * s;
+                pl.Width = pw; pl.Height = ph; Canvas.SetLeft(pl, W / 2 + lampSide[i] * ((bridge ? RAILX : 340) - 40) * s - pw / 2); Canvas.SetTop(pl, Y(z) - ph * 0.55);
+                pl.Opacity = lamps[i].Opacity * 0.6; Panel.SetZIndex(pl, (int)(2000 - z * 100) - 3);
+            }
             Panel.SetZIndex(lamps[i], (int)(2000 - z * 100));
         }
         // ---- the Supra: chased 0-6, both stop 6-7.5, turbo spools 7.5-9, backfires and launches 9-16.5, back from behind 28-30
@@ -1408,10 +1429,6 @@ function New-Scene([string]$Name) {
     $script:fx.BuildLogo($ui.Logo, 'ViBECHECK', 'Arial Black', 62, 600, 14)   # smaller and off to the right, so the skyline shows
     Add-Vibunny $script:fx
     New-Ticker $script:fx
-    # traffic in other paints (tools\make_retro_cars.py, local only like the hero cars)
-    $away = @(0, 3 | ForEach-Object { Read-Pic "supra_rear_t$_.png" } | Where-Object { $_ })     # two each way (midnight blue, purple / black, silver)
-    $coming = @(0, 3 | ForEach-Object { Read-Pic "rx7_front_t$_.png" } | Where-Object { $_ })
-    $script:fx.SetTraffic([Windows.Media.Imaging.BitmapSource[]]$away, [Windows.Media.Imaging.BitmapSource[]]$coming)
     if ($S.Player) { On-MusicStarted }
     $label = @{ city = 'City'; close = 'Close up'; desert = 'Desert run'; alt = 'Black and white' }[$Name]
     $ui.Select.Text = $label + '   -   click the scene to switch'
