@@ -6,7 +6,7 @@
   Throwback  the word-shaped window in one letter: a chunky V in the loader's pink-orange-teal gradient with a shine
              across it, the dark menu panel over its bottom, no tile behind it
 
-    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico (+ 256 px previews, local)
+    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico, vibecheck_bunny.ico (+ 256 px previews, local)
 """
 import os
 import sys
@@ -169,6 +169,42 @@ def throwback():
     return img
 
 
+# ---- Bunny ----
+BUNNY = [            # the scene's sprite, mid-hop (16 x 20)
+    "...KK....KK.....", "..KPPK..KPPK....", "..KPRK..KPRK....", "..KPRK..KPRK....", "..KPRK..KPRK....", "..KPPK..KPPK....",
+    "...KPPKKPPK.....", "..KPPPPPPPPK....", ".KPPPPPPPPPPK...", ".KPPPPPPPEWPPK..", ".KPPPPPPPEEPPK..", ".KDPPPPWWWWPNK..",
+    "..KDPPWWWWWPK...", "...KKPPPPPKK....", "..KPPWWWWPPK....", ".KPPWWWWWWPPKK..", "WKPPWWWWWWPPKPK.", "..KPPWWWWPPKKK..",
+    "...KKPPPPKK.....", "....KKK.KKK.....",
+]
+BUNNY_COL = {'K': '#2A1650', 'P': '#FF6CCB', 'D': '#E0479F', 'W': '#FFFFFF', 'E': '#1A1026', 'R': '#FFB3E6', 'N': '#FF2E7A'}
+
+
+def bunny():
+    img = tile()
+    sky = ['#4FB8FF', '#62C0FF', '#78C9FF', '#8ED3FF', '#A4DCFF', '#BCE5FF', '#D6EDFF', '#F0E6F6']
+    for y in range(N):
+        for x in range(N):
+            if img[y][x] is CLEAR:
+                continue
+            img[y][x] = hexc(sky[min(7, y * 8 // 26)]) if y < 26 else (hexc('#2F9E57') if y == 26 else hexc('#5AD06E') if y < 28 else hexc('#B57A4B' if (x // 2 + y // 2) % 2 else '#A66C41'))
+    for (cx, cy, r) in ((7, 6, 2.6), (10, 5, 3.2), (13, 6, 2.4)):        # a cloud
+        for y in range(N):
+            for x in range(N):
+                if (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r and img[y][x] is not CLEAR:
+                    img[y][x] = hexc('#FFFFFF')
+    for y in range(2, 11):                                              # the block, top right
+        for x in range(20, 29):
+            edge = y in (2, 10) or x in (20, 28)
+            img[y][x] = hexc('#2A1650') if edge else (hexc('#C29BFF') if y < 5 else hexc('#8A55F0'))
+    for (x, y) in ((22, 4), (23, 4), (22, 5)):
+        img[y][x] = hexc('#E6D6FF')
+    for j, row in enumerate(BUNNY):                                       # the bunny, one pixel per pixel, mid-hop
+        for i, ch in enumerate(row):
+            if ch in BUNNY_COL:
+                img[7 + j][5 + i] = hexc(BUNNY_COL[ch])
+    return outline([[CLEAR if p is None else p for p in row] for row in img])
+
+
 def write(img, name):
     sizes = [16, 24, 32, 48, 64, 128, 256]
     blobs = [png(scale(img, s)) for s in sizes]
@@ -190,6 +226,7 @@ def write(img, name):
 def main():
     write(retro(), 'retro')
     write(throwback(), 'throwback')
+    write(bunny(), 'bunny')
     return 0
 
 

@@ -193,6 +193,7 @@ $English = @{
     gui_looks            = 'Looks'
     gui_drift            = 'Drift'
     gui_throwback        = 'Throwback'
+    gui_bunny            = 'Bunny'
     look_keys            = 'UP/DOWN pick   SPACE on/off   LEFT/RIGHT version   Q/E section   mouse works too'
     arcade_select        = 'SELECT YOUR MODS'
     gui_music_disable    = 'Disable music'
