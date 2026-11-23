@@ -25,7 +25,7 @@ def values(p):
     return {
         RADAR: (402.5 + RING_RIGHT + (g['map_left'] - 7) + ring(p)[0], 45 + (g['map_bottom'] - 19) + ring(p)[1]),
         CONVOY: (19.7 + (g['map_left'] - 7), 886 + (g['map_top'] - 844)),
-        SPEEDO: (-12.2 - (24.4 - side), 9.4 + (bottom - 19)),
+        SPEEDO: (-12.2 + (side - 7), 9.4 + (bottom - 19)),   # the speedo moves the same as the map does from its game spot
     }
 
 

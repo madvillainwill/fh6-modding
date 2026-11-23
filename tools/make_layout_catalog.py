@@ -14,11 +14,11 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LINE = 12.0
 CHROME = {'full': 'Full', 'clean': 'Clean', 'bare': 'Bare'}
-PAD = {'game': 'Game gaps (24.4 side / 19 bottom)', 'even': 'Even (2 lines)', 'tight': 'Tight (1 line)'}
+PAD = {'game': 'Game gaps (7 side / 19 bottom)', 'even': 'Even (2 lines)', 'tight': 'Tight (1 line)'}
 GLASS = {'solid': 'Solid 85%', 'half': 'Half 50%', 'clear': 'Clear 30%'}
 PIECES = [('map', 'map frame (Minimap)', 'bottom-left'), ('ViBELiNK tag (top)', 'ViBELiNK tag', 'bottom-left'),
           ('GPS box', 'GPS box', 'bottom-left'), ('COMMS box', 'COMMS box', 'bottom-left'), ('LINK / CHAT', 'LINK button', 'bottom-left'),
-          ('radar ring', 'radar ring', 'bottom-left'), ('convoy list', 'convoy header', 'bottom-left'), ('speedo', 'speedo box', 'bottom-right')]
+          ('radar ring', 'radar ring', 'bottom-left'), ('convoy list', 'convoy header', 'bottom-left'), ('speedo (dial box)', 'speedo box', 'bottom-right')]
 
 
 def ln(v):
@@ -53,14 +53,13 @@ def table(r):
             rows.append([label, corner, 'hidden', '', '', ''])
             continue
         m = (r['screens']['3840x1600']['measured'] or {}).get(key) or []
-        # x as the gap you see: the HUD keeps 17.4 extra on the left, the speedo's dial sits 30.6 inside its box
-        vis = 30.6 if corner == 'bottom-right' else 17.4
+        vis = 0   # the HUD's edges are the screen's edges (checked against a 3840x1600 screenshot)
         if e[0] == 'top':
             rows.append([label, corner, ln(e[1] + vis), ln(e[2]) + ' (top)', ln(m[2]) if m else '', ln(m[3]) if m else ''])
         else:
             w = e[2] if len(e) > 2 else (m[2] if m else 0)
             h = e[3] if len(e) > 3 else (m[3] if m else 0)
-            vy = 16.2 if corner == 'bottom-right' else 0   # and 16.2 above its box's bottom
+            vy = 0
             rows.append([label, corner, ln(e[0] + vis), ln(e[1] + vy), ln(w), ln(h)])
     return {'header': ['piece', 'corner', 'gap from side (lines)', 'from bottom (lines)', 'w', 'h'], 'rows': rows}
 
@@ -99,8 +98,11 @@ def main():
             '',
             'What is NOT proven yet:',
             '- None of these except Standard has been seen in game. Positions follow the same rules your current layout does.',
-            '- The left gap uses the 17.4 units the game keeps on the left, measured on your 21:9 screen. If 16:9 differs, '
-            'everything on the left moves by that same amount, together.',
+            '- Checked against your 3840x1600 screenshot (build 550): map frame 3.9 units from the left and 17.7 from the bottom '
+            '(maths: 4.5 / 16.5), 581 x 829 units (maths: 580 x 830); radar ring 34 / 37 in from the map (maths: 36.8 / 36.8). '
+            'That screenshot was scaled to 2000 px wide, so it can only resolve about 2 units.',
+            '- Gaps are measured to the map itself; its frame line sits 2.5 (Full) or 1 unit (Clean / Bare) outside that. '
+            'The speedo numbers are its dial box; the numbers you see sit inside it.',
             '- A 1-unit frame (Clean / Bare) is about half a pixel at 720p, so it looks faint there.',
             '- Convoy rows that fit are estimated from the list\'s row height (38 header + 31 a row).',
             '',

@@ -30,7 +30,7 @@ param(
     [string]$Layout = 'Standard',   # any preset in tools\layouts
     [switch]$Grid,
     [switch]$ShowTransient,
-    [double]$LeftOffset = 17.4,
+    [double]$LeftOffset = 0,
     [string]$Theme = 'VCCC-DarkMode-Silver',
     [string]$Minimap = 'VCCC-Minimap',
     [string]$DumpXaml = '',

@@ -49,7 +49,7 @@ def expected(p):
         'options list': (x, STD['options'] + dtop + up),
         'chat cards': (x, STD['chat'] + dtop + up),
         'radar ring': (STD['radar'][0] + dl + ring(p)[0], STD['radar'][1] + db + ring(p)[1]),
-        'speedo box': (STD['speedo'][0] - (24.4 - side), STD['speedo'][1] + (bottom - 19)),
+        'speedo box': (STD['speedo'][0] + (side - 7), STD['speedo'][1] + (bottom - 19)),
         'convoy header': (STD['convoy'][0] + dl, STD['convoy'][1] + dtop),
     }
     return e
@@ -133,7 +133,7 @@ def main():
             hu, wu = h / s, w / s
             convoy_bottom = exp['convoy header'][1]
             fit = int((hu - FEEDS_FROM_TOP - 12 - convoy_bottom - CONVOY_HEAD) // CONVOY_ROW)
-            on_screen = g['map_left'] + 17.4 >= 0 and g['map_top'] < hu and exp['speedo box'][0] + 30.6 >= 0
+            on_screen = g['map_left'] - 2.5 >= 0 and g['map_top'] < hu and exp['speedo box'][0] >= -40
             if not on_screen:
                 errs.append('something runs off the screen')
             if fit < 4:

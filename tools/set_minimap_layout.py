@@ -12,7 +12,7 @@ A preset is a small JSON file in tools/layouts/ (the file name is the name in th
           bare   clean, and the GPS box goes too: LINK sits right under the tag
   height  map height before the theme's 1.25x (660 = half the HUD at 66%; 720 has run in game before). The car marker
           and the idle screen's scanlines follow it; the width stays 460.
-  pad     game   the gaps you've got now: 24.4 at the side, 19 at the bottom (the game keeps ~17.4 extra on the left)
+  pad     game   the gaps you've got now: 7 at the side, 19 at the bottom (map edge; the frame sits 2.5 / 1 outside it)
           even   two grid lines (24 units) at the side and the bottom
           tight  one grid line (12 units) at the side and the bottom
           The speedo gets the same gaps in its corner (theme side).
@@ -40,14 +40,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PRESETS = os.environ.get('VML_LAYOUTS') or os.path.join(HERE, 'layouts')   # VML_LAYOUTS: try presets from elsewhere
 DEFAULT = 'Standard'
 HID = ' Visibility="Collapsed"'
-LEFT_EXTRA = 17.4          # the HUD keeps this much extra room on the left (measured, layout.md)
+LEFT_EXTRA = 0.0           # the HUD's left edge is the screen's left edge (measured 2026-11-23; the 17.4 was a page-box thing)
 HOST_SCALE = 1.25          # the theme draws the whole minimap block 1.25x from the bottom-left
 BASE_W, BASE_H = 460, 660  # the committed map size
 MARKER_TOP = 398           # marker grid top at 660 (glow centre 426 = the vanilla car spot, 0.65 of the height)
 CAR_AT = 0.65              # PositionInViewportY -0.3: the car sits 65% down the map
 RING_RIGHT = 10.66         # ring moved right so it sits the same 36.8 from the map's left and bottom edges (user pick)
 N_LEFT = round(20 + RING_RIGHT / HOST_SCALE, 3)   # the N's orbit grid inside the map follows the ring
-PADS = {'game': (24.4, 19.0), 'even': (24.0, 24.0), 'tight': (12.0, 12.0)}
+PADS = {'game': (7.0, 19.0), 'even': (24.0, 24.0), 'tight': (12.0, 12.0)}   # map edge to screen edge, side / bottom
 GLASS = {'solid': ('D8', 'A6', 'F2'), 'half': ('80', '80', 'CC'), 'clear': ('4D', '4D', '99')}
 STACK = {'full': 0, 'clean': 25, 'bare': 50}   # how far LINK & co move up (navi-stack units; boxes are 25 apart)
 NOTE = 'UI/Scenes/Anthem/A_NotificationLayer.xaml'

@@ -11,9 +11,10 @@ up with the GPS box", "speedo two lines in") and land the same on every screen.
   in from the right: C1r...). Bold line every 4.
 - On any 16:9-or-wider screen the HUD is always `1080/k` units tall (1636.4 at 66%), so anything measured from the
   bottom lands at the same height everywhere; only the width changes with the aspect ratio.
-- The game keeps about **17.4 extra units on the left**, so a left margin of 7 shows as a 24.4 gap. Measured visible
-  gaps today: map 24.4 side / 19 bottom, speedo the same. One open wrinkle: the map frame top was measured at 689 over
-  the bottom at scale 1 where the maths says ~681, so heights may be ~8 units off until a screenshot settles it.
+- **The HUD's edges are the screen's edges.** Checked against a 3840x1600 screenshot (2026-11-23, build 550): map frame
+  3.9 units from the left and 17.7 from the bottom (maths 4.5 / 16.5), 581 x 829 (maths 580 x 830). An older note said the
+  game keeps 17.4 extra on the left; that's the telemetry page box, not the HUD. Radar ring measured 34 / 37 in from the
+  map (maths 36.8 / 36.8): the game's own radar offset is right to within the screenshot's ~2 units.
 - Thin lines: 1 unit is 1 px at 4K-ish screens but half a pixel at 720p (it'll look faint). 1.5-2 units is the
   thinnest that stays crisp everywhere.
 
@@ -48,7 +49,7 @@ Per-PC picks (Layout, Marker, Night, Roads, Angle) are baked at install; committ
 
 ## Reading voice commands
 
-- "Pad everything one line" = every corner piece's visible gap 12 units: left margins `12 - 17.4` (so -5.4), bottom 12.
+- "Pad everything one line" = every corner piece 12 units from its screen edges (map margin 12,0,0,12).
 - "Line X up with Y" = same left edge (or same row) in units, after each one's scale.
 - "Row 4" = bottom edge at 48 units; "two lines in" = 24 units from that edge.
 - Check with `hud_sim.ps1 -Grid` before building, then one screenshot through `hud_grid.py overlay` after.
