@@ -63,7 +63,7 @@ def save(rgb, alpha, path, width):
     print('wrote', path, '%dx%d' % (width, height))
 
 
-def supra(path):
+def supra(path, colour=SUPRA_RED, name='supra_rear.png'):
     img = load(path)
     if img.shape[:2] != (1000, 750):
         raise SystemExit('unexpected Supra drawing size %dx%d (the boxes are for 750x1000)' % (img.shape[1], img.shape[0]))
@@ -75,7 +75,7 @@ def supra(path):
     bg = flood(lum > 200, border_seeds(h, w))
     red = (img[..., 0] > 140) & (img[..., 1] < 100) & (img[..., 2] < 100)   # the tail lights keep their own red
     cmap = np.zeros_like(img)
-    cmap[...] = SUPRA_RED
+    cmap[...] = colour
     cmap[440 - oy:506 - oy, 262:494] = (232, 232, 236)   # the number plate
     cmap[535 - oy:626 - oy, 100:192] = (200, 204, 212)   # the exhaust tip
     # the tyres stay rubber, not body colour: both bottom corners
@@ -86,10 +86,10 @@ def supra(path):
     out = paint(img, cmap)
     out[red] = np.clip(img[red] * 1.08 + np.array([28, 6, 6]), 0, 255)   # the tail lights keep their red, a touch hotter
     alpha = np.where(bg, 0, 255)
-    save(out, alpha, os.path.join(OUT, 'supra_rear.png'), 320)
+    save(out, alpha, os.path.join(OUT, name), 320)
 
 
-def rx7(path):
+def rx7(path, colour=RX7_YELLOW, name='rx7_front.png'):
     img = load(path)
     if img.shape[:2] != (554, 554):
         raise SystemExit('unexpected RX-7 drawing size %dx%d (the boxes are for 554x554)' % (img.shape[1], img.shape[0]))
@@ -102,7 +102,7 @@ def rx7(path):
     glass = flood(lum > 180, [(y - oy, x - ox) for (x, y) in ((300, 160), (250, 200), (165, 190), (380, 195), (215, 155), (345, 150))])
     glass &= ~bg
     cmap = np.zeros_like(img)
-    cmap[...] = RX7_YELLOW
+    cmap[...] = colour
     cmap[glass] = GLASS
     yy, xx = np.mgrid[0:h, 0:w]
     cmap[(xx >= 135) & (xx <= 200) & (yy >= 72) & (yy <= 100) & ~glass] = (40, 42, 54)   # the steering wheel is inside the car, not paint
@@ -121,7 +121,7 @@ def rx7(path):
     for (x0, x1) in ((92 - ox, 166 - ox), (2 * cx - (166 - ox), 2 * cx - (92 - ox))):
         top, bot = 206 - oy, 262 - oy
         out[top:bot, x0:x1] = (12, 12, 16)                                   # outline
-        out[top + 4:bot - 2, x0 + 4:x1 - 4] = RX7_YELLOW                     # pod
+        out[top + 4:bot - 2, x0 + 4:x1 - 4] = colour                         # pod
         out[top + 4:top + 9, x0 + 4:x1 - 4] = (255, 222, 90)                 # light catching its top
         lx0, lx1, ly0, ly1 = x0 + 10, x1 - 10, top + 13, bot - 9
         out[ly0 - 2:ly1 + 2, lx0 - 2:lx1 + 2] = (40, 40, 46)                 # lens rim
@@ -129,7 +129,7 @@ def rx7(path):
         out[ly0 + 2:ly0 + 5, lx0 + 3:lx1 - 3] = (255, 255, 255)              # a glint
         bg[top:bot, x0:x1] = False
     alpha = np.where(bg, 0, 255)
-    save(out, alpha, os.path.join(OUT, 'rx7_front.png'), 290)
+    save(out, alpha, os.path.join(OUT, name), 290)
 
 
 def main():
@@ -140,6 +140,9 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     supra(a.supra)
     rx7(a.rx7)
+    # the Retro window's "Black and white" version: a gunmetal-black Supra and a white RX-7
+    supra(a.supra, (66, 68, 80), 'supra_rear_black.png')
+    rx7(a.rx7, (236, 236, 242), 'rx7_front_white.png')
     return 0
 
 
