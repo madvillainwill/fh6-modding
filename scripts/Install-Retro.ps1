@@ -69,6 +69,15 @@ public class CityCruise {
     Polygon[] rails = new Polygon[4]; Rectangle[] posts; double[] postSide; const int POSTS = 40; const double POST_GAP = 0.3, POST_FAR = POSTS * 0.3 / 2;
     Rectangle[] moonGlint = new Rectangle[10]; Rectangle[] glints = new Rectangle[36]; double[] glintZ = new double[36], glintL = new double[36], glintPh = new double[36];
     bool bridge;
+    // the road: the bridge is four lanes (the two heroes in the inner ones, traffic in the outer ones); the desert road two
+    double HWR = 300, LANE = 120, RAILX = 336;
+    Rectangle[] laneL, laneR;
+    // the tunnel at the near end of the bridge (world depth TUN_A..TUN_B): the camera drives through it at the start of
+    // the loop, lights streaking overhead, and bursts out onto the bridge; it backs through it again with the RX-7
+    const double TUN_A = 1.6, TUN_B = 5.2, TUN_H = 330; const int TUN_K = 36;
+    Polygon[] tWallL = new Polygon[TUN_K], tWallR = new Polygon[TUN_K], tRoof = new Polygon[TUN_K];
+    Rectangle[] tLamp = new Rectangle[30]; Ellipse[] tLampGlow = new Ellipse[10]; Path portal, portalNeon;
+    bool InTunnel(double worldZ) { return bridge && worldZ >= TUN_A && worldZ <= TUN_B; }
     public const double Loop = 36;
     const double CH = 9, TR = 8.5, ZF = 0.88;   // how long the camera chases the Supra, how long it backs up with the RX-7, how close it follows
     const double V = 1.0;                       // camera cruising speed (depth units a second)
@@ -187,6 +196,7 @@ public class CityCruise {
         bolt.Opacity = 0; scene.Children.Add(bolt);
         if (!desert) { skyFlash.Visibility = Visibility.Collapsed; bolt.Visibility = Visibility.Collapsed; }
         bridge = !desert;
+        if (bridge) { HWR = 400; LANE = 100; RAILX = HWR * 1.1 + 6; }
         if (bridge) {   // the water: a dark bay under the bridge, glassier than the old verge
             gA0 = C("#060A1E"); gB0 = C("#081028");
             // a picture of the skyline (as it stands when the camera's close) to mirror in the water
@@ -203,7 +213,8 @@ public class CityCruise {
             edgeL[i] = Rect(scene, 0, y, 0, 2.2, B("#C9C2E6")); edgeR[i] = Rect(scene, 0, y, 0, 2.2, B("#C9C2E6")); dash[i] = Rect(scene, 0, y, 0, 2.2, B("#E8E2F6"));
         }
         if (bridge) {
-            sideL = new Rectangle[rows]; sideR = new Rectangle[rows];
+            sideL = new Rectangle[rows]; sideR = new Rectangle[rows]; laneL = new Rectangle[rows]; laneR = new Rectangle[rows];
+            for (int i = 0; i < rows; i++) { double y = horizon + i * 2; laneL[i] = Rect(scene, 0, y, 0, 2.2, B("#C9C2E6")); laneR[i] = Rect(scene, 0, y, 0, 2.2, B("#C9C2E6")); }
             for (int i = 0; i < rows; i++) { double y = horizon + i * 2; sideL[i] = Rect(scene, 0, y, 0, 2.2, null); sideR[i] = Rect(scene, 0, y, 0, 2.2, null); }
             // the reflection: one strip a row near the horizon, either side of the bridge, each slid by its own ripple
             reflL = new Rectangle[REFL]; reflR = new Rectangle[REFL]; reflBL = new ImageBrush[REFL]; reflBR = new ImageBrush[REFL];
@@ -219,7 +230,7 @@ public class CityCruise {
             var gr = new Random(9);
             string[] glintCols = { "#FF6FD8", "#5EF2FF", "#C9A6FF", "#FFE07A" };
             for (int k = 0; k < glints.Length; k++) {
-                glintZ[k] = gr.NextDouble() * 14; glintL[k] = (k % 2 == 0 ? -1 : 1) * (380 + gr.NextDouble() * 700); glintPh[k] = gr.Next(8);
+                glintZ[k] = gr.NextDouble() * 14; glintL[k] = (k % 2 == 0 ? -1 : 1) * (RAILX + 60 + gr.NextDouble() * 700); glintPh[k] = gr.Next(8);
                 glints[k] = Rect(scene, 0, 0, 0, 1.6, B(glintCols[k % glintCols.Length]));
             }
             // the railing: posts each side, a mid rail and a neon top rail
@@ -230,6 +241,17 @@ public class CityCruise {
                 if (k >= 2) rails[k].Effect = new DropShadowEffect { Color = Color.FromRgb(255, 43, 214), BlurRadius = 10, ShadowDepth = 0, Opacity = 0.9 };
                 scene.Children.Add(rails[k]);
             }
+            for (int k = 0; k < TUN_K; k++) {
+                tWallL[k] = new Polygon(); tWallR[k] = new Polygon(); tRoof[k] = new Polygon();
+                scene.Children.Add(tWallL[k]); scene.Children.Add(tWallR[k]); scene.Children.Add(tRoof[k]);
+            }
+            for (int k = 0; k < tLampGlow.Length; k++) { tLampGlow[k] = Glow(Color.FromArgb(150, 255, 170, 80)); }
+            for (int k = 0; k < tLamp.Length; k++) tLamp[k] = Rect(scene, 0, 0, 0, 0, B(k < 10 ? "#FFD9A0" : "#FF9A40"));
+            portal = new Path(); portal.Fill = B("#1E1830"); scene.Children.Add(portal);
+            portalNeon = new Path(); portalNeon.Stroke = B("#FF4FD0"); portalNeon.StrokeThickness = 3; scene.Children.Add(portalNeon);
+            portalNeon.Effect = new DropShadowEffect { Color = Color.FromRgb(255, 43, 214), BlurRadius = 12, ShadowDepth = 0, Opacity = 0.95 };
+        }
+        if (bridge) {
         }
         lamps = new Canvas[LAMPS]; lampSide = new int[LAMPS];
         for (int i = 0; i < LAMPS; i++) {
@@ -503,8 +525,8 @@ public class CityCruise {
         player = p; noteT = notes ?? new double[0]; noteL = letters ?? new int[0]; kickT = kicks ?? new double[0]; beatP = period; beatPh = phase;
     }
 
-    Image lounge; BitmapSource[][] loungePoses; double[] loungeSink; double loungeFps = 12, anchorX = -1, anchorY = -1;
-    ScaleTransform loungeFlip = new ScaleTransform(1, 1);
+    Image lounge; BitmapSource[][] loungePoses; double[] loungeSink, loungeSpot; double loungeFps = 12, barX = -1, barY = -1, barW = 0;
+    Canvas[] flareFx = new Canvas[2]; RotateTransform[] flareSpin = { new RotateTransform(), new RotateTransform() }; ScaleTransform[] flareSize = { new ScaleTransform(), new ScaleTransform() };
     TextBlock ticker; double tickerW;
     // traffic: the same two pictures in other paints, Supras going our way in the outer left lane, RX-7s coming at us in
     // the outer right one. Each runs round a 44-unit stretch of bridge a whole number of times a loop, so it repeats.
@@ -513,8 +535,8 @@ public class CityCruise {
     const double TRAFFIC_SPAN = 44;
     public void SetTraffic(BitmapSource[] away, BitmapSource[] oncoming) {
         if (!bridge) return;
-        for (int k = 0; away != null && k < away.Length; k++) AddTraffic(away[k], 5 + k * TRAFFIC_SPAN / away.Length, TRAFFIC_SPAN * 2 / Loop, -235, CS);
-        for (int k = 0; oncoming != null && k < oncoming.Length; k++) AddTraffic(oncoming[k], 3 + k * TRAFFIC_SPAN / oncoming.Length, -TRAFFIC_SPAN * 3 / Loop, 235, CS * bFix);
+        for (int k = 0; away != null && k < away.Length; k++) AddTraffic(away[k], 5 + k * TRAFFIC_SPAN / away.Length, TRAFFIC_SPAN * 2 / Loop, -HWR * 0.75, CS);
+        for (int k = 0; oncoming != null && k < oncoming.Length; k++) AddTraffic(oncoming[k], 3 + k * TRAFFIC_SPAN / oncoming.Length, -TRAFFIC_SPAN * 3 / Loop, HWR * 0.75, CS * bFix);
     }
     void AddTraffic(BitmapSource pic, double p0, double v, double lat, double scale) {
         if (pic == null) return;
@@ -522,23 +544,55 @@ public class CityCruise {
         scene.Children.Add(c); tCar.Add(c); tScale.Add(st); tP0.Add(p0); tV.Add(v); tLat.Add(lat); tW.Add(w); tH.Add(h); tS.Add(scale);
     }
     public void SetTicker(TextBlock tb, double width) { ticker = tb; tickerW = width; }
-    // her poses share the loop; each one turns in like a card (squeezed to nothing and back) instead of fading
-    public void SetLounge(Image target, BitmapSource[][] poses, double[] sink, double fps) {
+    // her poses share the loop, each at its own spot on the bar; at each change a lens-flare shine swallows her and a
+    // second one, at the next spot, brings her back
+    public void SetLounge(Image target, Canvas fx, BitmapSource[][] poses, double[] sink, double[] spot, double fps) {
         if (target == null || poses == null || poses.Length == 0) return;
-        lounge = target; loungePoses = poses; loungeSink = sink; loungeFps = fps; lounge.RenderTransform = loungeFlip;
+        lounge = target; loungePoses = poses; loungeSink = sink; loungeSpot = spot; loungeFps = fps;
+        if (fx != null) for (int k = 0; k < 2; k++) {
+            var f = new Canvas(); f.IsHitTestVisible = false;
+            var tg = new TransformGroup(); tg.Children.Add(flareSize[k]); tg.Children.Add(flareSpin[k]);
+            var glow = new Ellipse(); glow.Width = 90; glow.Height = 90; Canvas.SetLeft(glow, -45); Canvas.SetTop(glow, -45);
+            var gb = new RadialGradientBrush(); gb.GradientStops.Add(new GradientStop(Color.FromArgb(230, 255, 255, 255), 0)); gb.GradientStops.Add(new GradientStop(Color.FromArgb(150, 255, 120, 220), 0.25)); gb.GradientStops.Add(new GradientStop(Color.FromArgb(0, 160, 90, 255), 1)); glow.Fill = gb;
+            var streak = new Rectangle(); streak.Width = 260; streak.Height = 5; Canvas.SetLeft(streak, -130); Canvas.SetTop(streak, -2.5);
+            var sb = new LinearGradientBrush(); sb.StartPoint = new Point(0, 0.5); sb.EndPoint = new Point(1, 0.5);
+            sb.GradientStops.Add(new GradientStop(Color.FromArgb(0, 94, 242, 255), 0)); sb.GradientStops.Add(new GradientStop(Color.FromArgb(220, 230, 250, 255), 0.5)); sb.GradientStops.Add(new GradientStop(Color.FromArgb(0, 94, 242, 255), 1)); streak.Fill = sb;
+            var star = Star(0, 0, 44, 3, 4, B("#FFFFFF")); star.RenderTransform = tg;
+            var ring = new Ellipse(); ring.Width = ring.Height = 54; ring.Stroke = new SolidColorBrush(Color.FromArgb(150, 255, 160, 235)); ring.StrokeThickness = 1.5; Canvas.SetLeft(ring, -27); Canvas.SetTop(ring, -27); ring.RenderTransform = new ScaleTransform(1, 1);
+            ring.RenderTransform = flareSize[k];
+            f.Children.Add(glow); f.Children.Add(streak); f.Children.Add(ring); f.Children.Add(star);
+            f.Opacity = 0; fx.Children.Add(f); flareFx[k] = f;
+        }
     }
-    public void SetLoungeAnchor(double x, double y) { anchorX = x; anchorY = y; LoungeAt(lastC); }   // where on the bar she lies (her middle, the bar's top)
+    public void SetLoungeAnchor(double x, double y, double w) { barX = x; barY = y; barW = w; LoungeAt(lastC); }   // the bar: its left, its top, its width
     double lastC;
     void LoungeAt(double c) {
-        if (lounge == null || anchorX < 0) return;
-        {
-            int n = loungePoses.Length; double slot = Loop / n; int pi = Math.Min(n - 1, (int)(c / slot)); double local = c - pi * slot;
-            var frs = loungePoses[pi]; var fr = frs[(int)(Wrap(local, frs.Length / loungeFps) * loungeFps) % frs.Length];
-            double lw = fr.PixelWidth, lh = fr.PixelHeight, edgeT = Math.Min(local, slot - local);
-            lounge.Source = fr; lounge.Width = lw; lounge.Height = lh;
-            lounge.Margin = new Thickness(Math.Round(anchorX - lw / 2), Math.Round(anchorY - lh + loungeSink[pi]), 0, 0);
-            loungeFlip.CenterX = lw / 2; loungeFlip.ScaleX = edgeT < 0.22 ? Math.Max(0.02, Ease(edgeT / 0.22)) : 1;
-        }
+        if (lounge == null || barX < 0) return;
+        int n = loungePoses.Length; double slot = Loop / n; int pi = Math.Min(n - 1, (int)(c / slot)); double local = c - pi * slot;
+        var frs = loungePoses[pi]; var fr = frs[(int)(Wrap(local, frs.Length / loungeFps) * loungeFps) % frs.Length];
+        double lw = fr.PixelWidth, lh = fr.PixelHeight, cx = barX + barW * loungeSpot[pi];
+        lounge.Source = fr; lounge.Width = lw; lounge.Height = lh;
+        lounge.Margin = new Thickness(Math.Round(cx - lw / 2), Math.Round(barY - lh + loungeSink[pi]), 0, 0);
+        // gone just as the old spot's shine peaks, back as the new one's does (0.1 s after the change)
+        lounge.Opacity = Math.Min(Clamp((slot - 0.05 - local) / 0.12), Clamp((local - 0.1) / 0.2));
+        if (flareFx[0] == null) return;
+        int nx = (pi + 1) % n; double toEnd = slot - local;
+        // shine 0: the spot she's leaving (around the end of this slot); shine 1: where she lands (the start of the slot)
+        double fOut = toEnd < 0.32 ? Math.Sin(Math.PI * (0.32 - toEnd) / 0.5) : 0;
+        double fIn = local < 0.42 ? Math.Sin(Math.PI * (local + 0.08) / 0.5) : 0;
+        int prev = (pi + n - 1) % n;
+        double outX = cx, outY = barY - lh * 0.45;
+        var pfr = loungePoses[prev][0];
+        double tailIn = local < 0.18 ? Math.Sin(Math.PI * (0.32 + local) / 0.5) : 0;   // the previous spot's shine dies away just after the change
+        FlareAt(0, fOut > 0 ? outX : barX + barW * loungeSpot[prev], fOut > 0 ? outY : barY - pfr.PixelHeight * 0.45, Math.Max(fOut, tailIn), c);
+        var nfr = loungePoses[nx][0];
+        double headOut = toEnd < 0.08 ? Math.Sin(Math.PI * (0.08 - toEnd) / 0.5) : 0;      // the next spot's shine starts just before the change
+        FlareAt(1, fIn > 0 ? cx : barX + barW * loungeSpot[nx], fIn > 0 ? barY - lh * 0.45 : barY - nfr.PixelHeight * 0.45, Math.Max(fIn, headOut), c);
+    }
+    void FlareAt(int k, double x, double y, double f, double c) {
+        var s = flareFx[k]; f = Clamp(f);
+        s.Opacity = f; Canvas.SetLeft(s, x); Canvas.SetTop(s, y);
+        flareSize[k].ScaleX = flareSize[k].ScaleY = 0.35 + 0.9 * f; flareSpin[k].Angle = c * 120 + k * 45;
     }
     public void SetRoadside(BitmapSource[] frames, double fps) {
         if (frames == null || frames.Length == 0) return;
@@ -561,6 +615,65 @@ public class CityCruise {
         }
         m = BitmapSource.Create(w, h, pic.DpiX, pic.DpiY, PixelFormats.Bgra32, null, px, w * 4); m.Freeze();
         tyreMasks[pic] = m; return m;
+    }
+    // walls and roof in depth slices from the nearest visible point to the far portal, panels banded so they rush past,
+    // lamps down the middle of the roof and along the walls, and the portal's face (with a neon edge) while we're outside
+    void Tunnel(double travel) {
+        double zn = Math.Max(0.45, TUN_A - travel), zf = Math.Min(34, TUN_B - travel), wx = HWR * 1.15;
+        bool any = zf > zn;
+        for (int k = 0; k < TUN_K; k++) {
+            if (!any) { tWallL[k].Visibility = tWallR[k].Visibility = tRoof[k].Visibility = Visibility.Hidden; continue; }
+            double za = zn * Math.Pow(zf / zn, (double)k / TUN_K), zb = zn * Math.Pow(zf / zn, (double)(k + 1) / TUN_K), zm = (za + zb) / 2;
+            double fog = Math.Min(1, 0.05 * zm); bool band = Math.Floor((zm + travel) / 0.22) % 2 == 0;
+            var wc = new SolidColorBrush(Lerp(band ? C("#2A2340") : C("#221C35"), C("#0C0916"), fog));
+            var rc = new SolidColorBrush(Lerp(band ? C("#1C1730") : C("#181428"), C("#0A0814"), fog));
+            double xa = W / 2 + wx / za, xb = W / 2 + wx / zb, xla = W / 2 - wx / za, xlb = W / 2 - wx / zb;
+            double ga = Y(za), gb = Y(zb), ta = Y(za) - TUN_H / za, tb = Y(zb) - TUN_H / zb;
+            tWallL[k].Points = new PointCollection { new Point(xla, ga), new Point(xlb, gb), new Point(xlb, tb), new Point(xla, ta) };
+            tWallR[k].Points = new PointCollection { new Point(xa, ga), new Point(xb, gb), new Point(xb, tb), new Point(xa, ta) };
+            tRoof[k].Points = new PointCollection { new Point(xla, ta), new Point(xlb, tb), new Point(xb, tb), new Point(xa, ta) };
+            tWallL[k].Fill = tWallR[k].Fill = wc; tRoof[k].Fill = rc;
+            int zi = Math.Max(1, (int)(2000 - zm * 100) - 30);
+            foreach (var pg in new[] { tWallL[k], tWallR[k], tRoof[k] }) { pg.Visibility = Visibility.Visible; Panel.SetZIndex(pg, zi); }
+        }
+        // lamps: 10 down the roof's middle, 10 along each wall at shoulder height, every 0.36 of depth
+        for (int k = 0; k < tLamp.Length; k++) {
+            int row = k % 10, kind = k / 10;
+            double z = 0.45 + Wrap(TUN_A + row * 0.36 - travel - 0.45, 3.6);
+            bool on = any && InTunnel(z + travel) && z >= 0.45;
+            var lp = tLamp[k];
+            if (!on) { lp.Visibility = Visibility.Hidden; if (kind == 0) tLampGlow[row].Visibility = Visibility.Hidden; continue; }
+            double lw = (kind == 0 ? 46 : 8) / z, lh = (kind == 0 ? 7 : 26) / z;
+            double lx = kind == 0 ? W / 2 - lw / 2 : (kind == 1 ? W / 2 - wx / z + 2 / z : W / 2 + wx / z - lw - 2 / z);
+            double ly = kind == 0 ? Y(z) - TUN_H / z + 4 / z : Y(z) - 170 / z;
+            lp.Width = lw; lp.Height = lh; Canvas.SetLeft(lp, lx); Canvas.SetTop(lp, ly); lp.Visibility = Visibility.Visible;
+            lp.Opacity = Clamp((34 - z) / 6); Panel.SetZIndex(lp, (int)(2000 - z * 100) - 20);
+            if (kind == 0) {
+                var g = tLampGlow[row]; double gw = 150 / z, gh = 70 / z;
+                g.Width = gw; g.Height = gh; Canvas.SetLeft(g, W / 2 - gw / 2); Canvas.SetTop(g, ly - gh * 0.3); g.Opacity = lp.Opacity; g.Visibility = Visibility.Visible;
+                Panel.SetZIndex(g, (int)(2000 - z * 100) - 21);
+            }
+        }
+        // the portal's face, while it's still ahead of us
+        double zp = TUN_A - travel;
+        if (zp > 0.45 && zp < 34) {
+            double hx = wx / zp, ox = (wx + 560) / zp, gY = Y(zp), top = gY - (TUN_H + 230) / zp, hole = gY - TUN_H / zp;
+            var face = new PathGeometry(); face.FillRule = FillRule.EvenOdd;
+            face.Figures.Add(Quad(W / 2 - ox, gY, W / 2 + ox, top));
+            face.Figures.Add(Quad(W / 2 - hx, gY, W / 2 + hx, hole));
+            portal.Data = face; portal.Visibility = Visibility.Visible;
+            var edge = new PathGeometry(); var ef = new PathFigure(); ef.StartPoint = new Point(W / 2 - hx, gY); ef.IsClosed = false;
+            ef.Segments.Add(new PolyLineSegment(new[] { new Point(W / 2 - hx, hole), new Point(W / 2 + hx, hole), new Point(W / 2 + hx, gY) }, true));
+            edge.Figures.Add(ef); portalNeon.Data = edge; portalNeon.StrokeThickness = Math.Max(1, 9 / zp); portalNeon.Visibility = Visibility.Visible;
+            double fade = Clamp((34 - zp) / 5);
+            portal.Opacity = fade; portalNeon.Opacity = fade;
+            Panel.SetZIndex(portal, (int)(2000 - zp * 100) - 25); Panel.SetZIndex(portalNeon, (int)(2000 - zp * 100) - 24);
+        } else { portal.Visibility = Visibility.Hidden; portalNeon.Visibility = Visibility.Hidden; }
+    }
+    static PathFigure Quad(double x0, double y0, double x1, double y1) {
+        var f = new PathFigure(); f.StartPoint = new Point(x0, y0); f.IsClosed = true;
+        f.Segments.Add(new PolyLineSegment(new[] { new Point(x1, y0), new Point(x1, y1), new Point(x0, y1) }, true));
+        return f;
     }
     public void Start() { CompositionTarget.Rendering += OnFrame; }
     public void Stop() { CompositionTarget.Rendering -= OnFrame; }
@@ -619,7 +732,7 @@ public class CityCruise {
         for (int i = 0; i < rows; i++) {
             double dy = (i + 1) * 2, z = (baseY - horizon) / dy;
             bool odd = (Math.Floor((z + travel) / 0.5) % 2) == 0;
-            double fog = Math.Min(1, 0.06 * z), hw = 300 / z, cx = W / 2;
+            double fog = Math.Min(1, 0.06 * z), hw = HWR / z, cx = W / 2;
             ground[i].Fill = new SolidColorBrush(Lerp(odd ? gA : gB, haze, fog));
             road[i].Fill = new SolidColorBrush(Lerp(odd ? rA : rB, haze, fog)); road[i].Width = hw * 2; Canvas.SetLeft(road[i], cx - hw);
             double ew = Math.Max(0.8, 6 / z);
@@ -630,7 +743,11 @@ public class CityCruise {
             if (bridge) {
                 // ripples on the water: the stripes run with the camera like the road's, and shimmer
                 double wv = 0.5 + 0.5 * Math.Sin(z * 5.3 + travel * 5.3 + 2 * Math.PI * c / 3);
-                ground[i].Fill = new SolidColorBrush(Lerp(Lerp(gA, gB, wv), haze, fog * 0.8));
+                bool tun = InTunnel(z + travel);
+                ground[i].Fill = new SolidColorBrush(tun ? Lerp(C("#14101E"), C("#0A0812"), fog) : Lerp(Lerp(gA, gB, wv), haze, fog * 0.8));
+                double lw = Math.Max(0.6, 4 / z);   // the lane lines, dashed like the middle
+                laneL[i].Width = odd ? lw : 0; Canvas.SetLeft(laneL[i], cx - hw / 2 - lw / 2); laneL[i].Opacity = 0.85 * (1 - fog);
+                laneR[i].Width = odd ? lw : 0; Canvas.SetLeft(laneR[i], cx + hw / 2 - lw / 2); laneR[i].Opacity = 0.85 * (1 - fog);
                 double sw = hw * 0.1;   // the sidewalk, out to the railing
                 sideL[i].Width = sw; Canvas.SetLeft(sideL[i], cx - hw - sw); sideR[i].Width = sw; Canvas.SetLeft(sideR[i], cx + hw);
                 var sc = new SolidColorBrush(Lerp(odd ? C("#2A2438") : C("#262033"), haze, fog));
@@ -642,6 +759,7 @@ public class CityCruise {
                     reflL[i].Width = Math.Max(0, xl); reflBL[i].Viewbox = new Rect(rip, srcY, Math.Max(1, xl), 1.5);
                     reflR[i].Width = Math.Max(0, W - xr); Canvas.SetLeft(reflR[i], xr); reflBR[i].Viewbox = new Rect(xr + rip, srcY, Math.Max(1, W - xr), 1.5);
                     double ro = 0.66 * (1 - (double)i / REFL) * Clamp(rise * 1.5) * (0.85 + 0.15 * Math.Sin(2 * Math.PI * c / 2 + i));
+                    if (tun) ro = 0;
                     reflL[i].Opacity = ro; reflR[i].Opacity = ro;
                 }
             }
@@ -656,22 +774,25 @@ public class CityCruise {
                 double gx = W / 2 + glintL[k] / z, gy = Y(z), gw = Math.Max(1, 9 / z);
                 glints[k].Width = gw; Canvas.SetLeft(glints[k], gx - gw / 2); Canvas.SetTop(glints[k], gy);
                 bool on = ((int)Math.Floor(c * 2) + (int)glintPh[k]) % 4 != 0;
-                glints[k].Opacity = on ? Clamp((14 - z) / 3) * 0.8 : 0;
+                glints[k].Opacity = on && !InTunnel(z + travel) ? Clamp((14 - z) / 3) * 0.8 : 0;
             }
             // the railing: posts at a steady spacing, and the rails as bands through their tops (thicker up close)
             for (int k = 0; k < POSTS; k++) {
                 double z = 0.45 + Wrap((k / 2) * POST_GAP - travel, POST_FAR);
-                double s2 = 1 / z, px = W / 2 + postSide[k] * 336 * s2, pw = Math.Max(1, 5 * s2), ph = 70 * s2;
+                double s2 = 1 / z, px = W / 2 + postSide[k] * RAILX * s2, pw = Math.Max(1, 5 * s2), ph = 70 * s2;
                 posts[k].Width = pw; posts[k].Height = ph; Canvas.SetLeft(posts[k], px - pw / 2); Canvas.SetTop(posts[k], Y(z) - ph);
-                posts[k].Opacity = Clamp((POST_FAR - z) / 2); Panel.SetZIndex(posts[k], (int)(2000 - z * 100));
+                posts[k].Opacity = InTunnel(z + travel) ? 0 : Clamp((POST_FAR - z) / 2); Panel.SetZIndex(posts[k], (int)(2000 - z * 100));
             }
             for (int k = 0; k < 4; k++) {
                 double side = k % 2 == 0 ? -1 : 1, top = k < 2 ? 40 : 72, th = k < 2 ? 4 : 6;
                 var pts = new PointCollection();
-                for (double z = 0.45; z <= 14; z *= 1.12) pts.Add(new Point(W / 2 + side * 336 / z, Y(z) - top / z));
-                for (double z = 14; z >= 0.45; z /= 1.12) pts.Add(new Point(W / 2 + side * 336 / z, Y(z) - (top - th) / z));
+                double r0 = Math.Max(0.45, InTunnel(0.45 + travel) || travel + 0.45 < TUN_B ? TUN_B - travel : 0.45);   // the railing starts where the tunnel ends
+                if (r0 > 14) { rails[k].Points = new PointCollection(); continue; }
+                for (double z = r0; z <= 14; z *= 1.12) pts.Add(new Point(W / 2 + side * RAILX / z, Y(z) - top / z));
+                for (double z = 14; z >= r0; z /= 1.12) pts.Add(new Point(W / 2 + side * RAILX / z, Y(z) - (top - th) / z));
                 rails[k].Points = pts;
             }
+            Tunnel(travel);
             // VIBUNNY on the sidewalk, to scale (her picture's height = about 1.9 m with the ears, like the cars' scale)
             if (roadside != null) {
                 double z = ROAD_AT - travel;
@@ -680,7 +801,7 @@ public class CityCruise {
                     var fr = roadFrames[(int)(Wrap(c, roadFrames.Length / roadFps) * roadFps) % roadFrames.Length];
                     double hh = 152 * (CS / 0.47) / z, ww = hh * fr.PixelWidth / fr.PixelHeight;
                     roadside.Source = fr; roadside.Width = ww; roadside.Height = hh;
-                    Canvas.SetLeft(roadside, W / 2 + 316 / z - ww / 2); Canvas.SetTop(roadside, Y(z) - hh);
+                    Canvas.SetLeft(roadside, W / 2 + HWR * 1.05 / z - ww / 2); Canvas.SetTop(roadside, Y(z) - hh);
                     roadside.Opacity = Clamp((30 - z) / 6); roadside.Visibility = Visibility.Visible;
                     Panel.SetZIndex(roadside, (int)(2000 - z * 100) + 1);
                 }
@@ -688,10 +809,10 @@ public class CityCruise {
         }
         for (int i = 0; i < LAMPS; i++) {
             double z = 0.55 + Wrap(i * LAMP_GAP - travel, LAMP_FAR);
-            double s = 1 / z, x = W / 2 + lampSide[i] * (bridge ? 336 : 340) * s;
+            double s = 1 / z, x = W / 2 + lampSide[i] * (bridge ? RAILX : 340) * s;
             var st = (ScaleTransform)lamps[i].RenderTransform; st.ScaleX = s; st.ScaleY = s;
             Canvas.SetLeft(lamps[i], x); Canvas.SetTop(lamps[i], Y(z));
-            lamps[i].Opacity = Math.Max(0, Math.Min(1, (LAMP_FAR - z) / 2));
+            lamps[i].Opacity = InTunnel(z + travel) ? 0 : Math.Max(0, Math.Min(1, (LAMP_FAR - z) / 2));
             Panel.SetZIndex(lamps[i], (int)(2000 - z * 100));
         }
         // ---- the Supra: chased 0-6, both stop 6-7.5, turbo spools 7.5-9, backfires and launches 9-16.5, back from behind 28-30
@@ -702,7 +823,7 @@ public class CityCruise {
         else if (o < 16.5) { double f = (o - 9) / 7.5; za = ZF + 0.15 + 45 * Math.Pow(f, 2.2); shakeY = 2.5 * Pop(o, 9, 0.35); }
         else if (o >= 27) { double f = (o - 27) / 3; za = ZF - 0.55 * Math.Pow(1 - f, 3); }   // back from behind, passing the RX-7 at the camera
         if (za > 0) {
-            double s = CS / za, lat = -120 / za + (o < 6 ? sway * 5 / za : 0);
+            double s = CS / za, lat = -LANE / za + (o < 6 ? sway * 5 / za : 0);
             double x = W / 2 + lat - aW * s / 2 + shakeX, yb = Y(za) + shakeY;
             aScale.ScaleX = s; aScale.ScaleY = s;
             Canvas.SetLeft(carA, x); Canvas.SetTop(carA, yb - aH * s);
@@ -764,7 +885,7 @@ public class CityCruise {
         else if (o >= 20.5 && o < 26) { double ph = Math.Sin(2 * Math.PI * (o - 20.5) / 5.5); zb = ZF + 0.05 * ph; bx = 6 * ph; }
         else if (o >= 26 && o < 27.7) { double f = (o - 26) / 1.7; zb = ZF - 0.6 * f * f; bx = 80 * f * f; flash = Pop(o, 26, 0.5); }
         if (zb > 0) {
-            double s = CS * bFix / zb, lat = 120 / zb + bx;
+            double s = CS * bFix / zb, lat = LANE / zb + bx;
             double x = W / 2 + lat - bW * s / 2, yb = Y(zb);
             bScale.ScaleX = s; bScale.ScaleY = s;
             Canvas.SetLeft(carB, x); Canvas.SetTop(carB, yb - bH * s);
@@ -1075,6 +1196,7 @@ $xaml = @'
       </Border>
       <!-- VIBUNNY lounging on top of that box (her picture from tools\make_vibunny.py, when it's there) -->
       <Image x:Name="Lounge" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top" Stretch="Fill" IsHitTestVisible="False" Visibility="Collapsed"/>
+      <Canvas x:Name="LoungeFx" Grid.Row="0" IsHitTestVisible="False"/>
       <!-- the menu: sections down the left, the list on the right -->
       <Border Grid.Row="1" Margin="18,10,18,0" Background="#F20C0818" BorderBrush="#3A2C63" BorderThickness="1.5" CornerRadius="4">
         <Grid>
@@ -1190,7 +1312,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'Stage', 'Scene', 'Logo', 'Presents', 'Sub', 'Select', 'SubBox', 'Lounge', 'Ticker') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'Stage', 'Scene', 'Logo', 'Presents', 'Sub', 'Select', 'SubBox', 'Lounge', 'Ticker', 'LoungeFx') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_retro.ico'   # its own icon (tools\make_loader_icons.py)
 if (-not (Test-Path -LiteralPath $icon)) { $icon = Join-Path $Root 'tools\launcher\vibecheck.ico' }
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
@@ -1239,7 +1361,7 @@ function Place-Lounge {
     # her middle a quarter of the way along the bar, lying on its top edge (the scene moves her between poses)
     if ($ui.Lounge.Visibility -ne 'Visible' -or -not $ui.SubBox.ActualWidth -or -not $script:fx) { return }
     $p = $ui.SubBox.TranslatePoint((New-Object Windows.Point 0, 0), $ui.SubBox.Parent)
-    $script:fx.SetLoungeAnchor($p.X + $ui.SubBox.ActualWidth * 0.24, $p.Y)
+    $script:fx.SetLoungeAnchor($p.X, $p.Y, $ui.SubBox.ActualWidth)
 }
 function Add-Vibunny($Fx) {
     $poses = New-Object 'System.Collections.Generic.List[Windows.Media.Imaging.BitmapSource[]]'
@@ -1250,8 +1372,8 @@ function Add-Vibunny($Fx) {
     }
     if (-not $poses.Count) { return }
     [Windows.Media.RenderOptions]::SetBitmapScalingMode($ui.Lounge, 'HighQuality')
-    $ui.Lounge.Visibility = 'Visible'
-    $Fx.SetLounge($ui.Lounge, $poses.ToArray(), $sinks.ToArray(), 12)
+    $ui.Lounge.Visibility = 'Visible'; $ui.LoungeFx.Children.Clear()
+    $Fx.SetLounge($ui.Lounge, $ui.LoungeFx, $poses.ToArray(), $sinks.ToArray(), [double[]]@(0.2, 0.8, 0.5)[0..($poses.Count - 1)], 12)
     Place-Lounge
 }
 $ui.SubBox.Add_SizeChanged({ Place-Lounge })
