@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_minimap_vanilla_variants as mv  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PRESETS = os.path.join(HERE, 'layouts')
+PRESETS = os.environ.get('VML_LAYOUTS') or os.path.join(HERE, 'layouts')   # VML_LAYOUTS: try presets from elsewhere
 DEFAULT = 'Standard'
 HID = ' Visibility="Collapsed"'
 LEFT_EXTRA = 17.4          # the HUD keeps this much extra room on the left (measured, layout.md)

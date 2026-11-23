@@ -27,7 +27,7 @@ param(
     [string]$Out = 'work\sim\hud.png',
     [string]$Screen = '3840x1600',
     [double]$Scale = 0.66,
-    [ValidateSet('Standard', 'Clean', 'Tight')][string]$Layout = 'Standard',
+    [string]$Layout = 'Standard',   # any preset in tools\layouts
     [switch]$Grid,
     [switch]$ShowTransient,
     [double]$LeftOffset = 17.4,
@@ -39,6 +39,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
+$layoutDir = if ($env:VML_LAYOUTS) { $env:VML_LAYOUTS } else { Join-Path (Split-Path $PSScriptRoot -Parent) 'tools\layouts' }
+if (-not (Test-Path -LiteralPath (Join-Path $layoutDir "$Layout.json"))) { throw "no layout preset named '$Layout' in $layoutDir" }
 
 if ([System.Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
     throw 'WPF needs an STA thread: run with powershell -STA (or pwsh -STA).'
