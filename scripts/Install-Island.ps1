@@ -25,6 +25,7 @@ param(
     [string]$Tab,              # with -SelfTestPng: open this tab (0 = first)
     [string]$TestKeys,         # dummy-folder test: no window, press these keys/tokens, print the log
     [string]$SceneAt,          # with -SelfTestPng: the moment of the 24 s loop to draw (seconds)
+    [string]$Scene,            # night (default) / day; default is the last one picked
     [string]$GifOut            # render the 24 s loop as a seamlessly looping GIF and exit (no window, no music)
 )
 $ErrorActionPreference = 'Stop'
@@ -51,8 +52,19 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 public class IslandRun {
+    // night (the default): the same island after dark, every colour swapped through this table, plus a neon kerb,
+    // street lamps along the road, the moon on the water and the car's headlights
+    public static bool Night = true;
+    static readonly Dictionary<string, string> NightMap = new Dictionary<string, string> {
+        { "#1C9FD0", "#050B1E" }, { "#2EC4D6", "#0A1832" }, { "#88FFFFFF", "#5500D1C1" }, { "#99FFFFFF", "#5500D1C1" },
+        { "#7FE3E6", "#0C2A3C" }, { "#F4D79E", "#2A2036" }, { "#5AD06E", "#0E2418" }, { "#4CC765", "#12301E" },
+        { "#3FC7DD", "#062A3A" }, { "#3FBF6A", "#1A5A3A" }, { "#2F9E57", "#12402A" }, { "#8A5A2B", "#3A2418" },
+        { "#B07A40", "#5A3A24" }, { "#3326A06E", "#44000000" }, { "#F4F0FA", "#FF2BD6" }, { "#5A5470", "#141020" },
+        { "#DDFFFFFF", "#DD00D1C1" }
+    };
     public const double Loop = 24;
     const double CX = 440, CY = 194, LY = 50, LS = 58, PS = 0.5, LAP = 12;
     const int M = 720;
@@ -71,7 +83,8 @@ public class IslandRun {
     Canvas banner; Rectangle bannerBox; TextBlock bannerText; double bannerW = 360;
     Stopwatch sw = Stopwatch.StartNew(); double last = -1;
 
-    static Color C(string hex) { return (Color)ColorConverter.ConvertFromString(hex); }
+    static Color C(string hex) { string m; if (Night && NightMap.TryGetValue(hex.ToUpperInvariant(), out m)) hex = m; return (Color)ColorConverter.ConvertFromString(hex); }
+    static RadialGradientBrush Glow(string hex, byte a) { var c = (Color)ColorConverter.ConvertFromString(hex); var g = new RadialGradientBrush(); g.GradientStops.Add(new GradientStop(Color.FromArgb(a, c.R, c.G, c.B), 0)); g.GradientStops.Add(new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 1)); g.Freeze(); return g; }
     static SolidColorBrush B(string hex) { var b = new SolidColorBrush(C(hex)); b.Freeze(); return b; }
     static double Wrap(double v, double p) { v %= p; if (v < 0) v += p; return v; }
     static double Clamp(double v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
@@ -121,6 +134,7 @@ public class IslandRun {
         sea.GradientStops.Add(new GradientStop(C("#1C9FD0"), 0)); sea.GradientStops.Add(new GradientStop(C("#2EC4D6"), 1));
         Rect(scene, 0, 0, W, H, sea);
         var rnd = new Random(7);
+        if (Night) { Oval(scene, 760, 40, 26, 26, Glow("#FFF2D8", 255)); Oval(scene, 760, 40, 90, 70, Glow("#C9A6FF", 60)); for (int k = 0; k < 6; k++) Rect(scene, 735 + (k % 2) * 8, 78 + k * 14, 50 - k * 6, 2, B("#66FFF2D8")); }
         for (int i = 0; i < waves.Length; i++) { waveX[i] = rnd.NextDouble() * W; waveY[i] = 12 + rnd.NextDouble() * (H - 24); waves[i] = Rect(scene, 0, waveY[i], 10 + rnd.Next(10), 2, B("#88FFFFFF")); }
         for (int b = 0; b < 2; b++) {
             var bc = new Canvas(); boatRot[b] = new RotateTransform();
@@ -141,11 +155,16 @@ public class IslandRun {
         var pts = new PointCollection(); for (int i = 0; i <= M; i += 3) pts.Add(new Point(px[i], py[i]));
         var kerb = new Polyline(); kerb.Points = pts; kerb.Stroke = B("#F4F0FA"); kerb.StrokeThickness = 32; kerb.StrokeLineJoin = PenLineJoin.Round; scene.Children.Add(kerb);
         var road = new Polyline(); road.Points = pts; road.Stroke = B("#5A5470"); road.StrokeThickness = 26; road.StrokeLineJoin = PenLineJoin.Round; scene.Children.Add(road);
+        if (Night) {
+            kerb.Effect = new DropShadowEffect { Color = (Color)ColorConverter.ConvertFromString("#FF2BD6"), BlurRadius = 14, ShadowDepth = 0, Opacity = 0.9 };
+            for (int i = 0; i < M; i += M / 14) Oval(scene, px[i], py[i], 46, 34, Glow("#FFB45A", 46));   // street lamps
+        }
         var line = new Polyline(); line.Points = pts; line.Stroke = B("#DDFFFFFF"); line.StrokeThickness = 2; line.StrokeDashArray = new DoubleCollection { 4, 5 }; scene.Children.Add(line);
         foreach (var p in new[] { new[] { 250.0, 196, 1.0 }, new[] { 620.0, 192, 1.1 }, new[] { 360.0, 214, 0.8 }, new[] { 520.0, 176, 0.85 }, new[] { 96.0, 160, 1.1 }, new[] { 822.0, 196, 1.0 } }) Palm(p[0], p[1], p[2]);
         // the car's sparkle trail and the car itself (pointing along +x, turned with the road)
         for (int i = 0; i < trail.Length; i++) { trail[i] = Oval(scene, 0, 0, 2.5, 2.5, B("#FFFFFF")); }
         car = new Canvas();
+        if (Night) { var beam = new Polygon(); beam.Points = new PointCollection { new Point(16, -6), new Point(70, -22), new Point(70, 22), new Point(16, 6) }; var bg = new LinearGradientBrush(Color.FromArgb(110, 255, 240, 200), Color.FromArgb(0, 255, 240, 200), 0); bg.Freeze(); beam.Fill = bg; car.Children.Add(beam); Oval(car, 0, 0, 30, 20, Glow("#FF2BD6", 90)); Oval(car, -18, 0, 10, 9, Glow("#FF2030", 170)); }
         Rect(car, -16, -11, 34, 22, B("#33000000"));   // its shadow, a touch offset
         foreach (var wp in new[] { new[] { -12.0, -11 }, new[] { 6.0, -11 }, new[] { -12.0, 7 }, new[] { 6.0, 7 } }) Rect(car, wp[0], wp[1], 8, 4, B("#1A1026"));
         var body = new Rectangle(); body.Width = 34; body.Height = 18; body.RadiusX = body.RadiusY = 6; body.Fill = B("#FF6CCB"); body.Stroke = B("#2A1650"); body.StrokeThickness = 2; Canvas.SetLeft(body, -17); Canvas.SetTop(body, -9); car.Children.Add(body);
@@ -582,11 +601,32 @@ $VmlName = 'island'
 . (Join-Path $PSScriptRoot 'VML.Panel.ps1')
 
 # ---- the attract screen ----
-$fx = New-Object IslandRun $ui.Scene, 880, 300
+$Scenes = 'night', 'day'
+$SceneFile = Join-Path $Root 'backups\island_scene.txt'
+$script:SceneName = if ($Scene -and $Scenes -contains $Scene) { $Scene } else { try { (Get-Content -LiteralPath $SceneFile -Raw -ErrorAction Stop).Trim() } catch { 'night' } }
+if ($Scenes -notcontains $script:SceneName) { $script:SceneName = 'night' }
+function New-Scene([string]$Name) {
+    if ($script:fx) { $script:fx.Stop() }
+    $ui.Scene.Children.Clear()
+    [IslandRun]::Night = ($Name -eq 'night')
+    $script:fx = New-Object IslandRun $ui.Scene, 880, 300
+    if ($S.Data) { $script:fx.SetBanner((Get-LoaderName)) }
+}
+function Switch-Scene {
+    $i = [Array]::IndexOf($Scenes, $script:SceneName)
+    $script:SceneName = $Scenes[($i + 1) % $Scenes.Count]
+    if (-not $S0Headless) { try { [IO.File]::WriteAllText($SceneFile, $script:SceneName) } catch { } }
+    New-Scene $script:SceneName
+    $script:fx.Start()
+}
+New-Scene $script:SceneName
 function On-LookData {
     $fx.SetBanner((Get-LoaderName))   # the name and version ride in on the banner
     $ui.Select.Visibility = 'Collapsed'
 }
+$ui.Scene.Add_MouseLeftButtonUp({ if (-not $S.Confirm -and -not $S.DoneClose) { Switch-Scene } })
+$ui.Scene.Cursor = 'Hand'
+$win.Add_KeyDown({ param($sender, $e) if ($e.Key -eq 'S' -and -not $S.Confirm -and -not $S.DoneClose -and -not $S.Child) { Switch-Scene } })
 $win.Add_Closing({
     param($sender, $e)
     if (Stop-ForClose $e) { return }   # a read gets cancelled; an install finishes first, then the window closes
