@@ -4,6 +4,8 @@
   tape     lo-fi boom-bap: warm electric-piano 7th chords that wobble like an old tape, sub bass, swung hats, crackle (84 BPM)
   garage   dark night-drive phonk: a cowbell riff, sliding distorted 808s, claps and rolling hats over a low pad (140 BPM)
   pinball  bright arcade chip: 16th-note arps, a bubbly pulse lead, bumper blips and a driving noise kit (150 BPM)
+  rally    90s arcade racer rock: chugging overdriven power chords, a slap bass on the 8ths, a bright synth-brass hook,
+           big drums with a crash on every phrase (152 BPM, E minor)
 
 Used through tools/make_retro_tune.py --style <name> (the installer windows build their tune on first launch);
 every tune comes out at about the same loudness as the others. Seeded, so a rebuild is identical.
@@ -305,4 +307,66 @@ def render_pinball(seed):
     return finish(arp.buf * 0.16 + lead.buf * 0.3 + bass.buf * 0.3 + drums.buf * 0.34 + blip.buf * 0.1, target_rms=0.119)
 
 
-STYLES = {'island': render_island, 'tape': render_tape, 'garage': render_garage, 'pinball': render_pinball}
+# ---- rally ----
+def render_rally(seed):
+    rng = random.Random(seed)
+    nrng = np.random.default_rng(seed)
+    bars = 16
+    n, st = steps(152, bars)
+    prog = ['Em', 'C', 'D', 'Em', 'Em', 'C', 'D', 'B', 'C', 'D', 'Em', 'Em', 'C', 'D', 'B', 'B']
+    gtr, bass, hook, drums = (Track(n) for _ in range(4))
+    chug = [0, 2, 3, 6, 8, 10, 11, 14]                      # the palm-muted 8ths with a push before the beat
+    for b, name in enumerate(prog):
+        r = chord(name, 40)[0]
+        for s in range(16):
+            if s not in chug and not (b % 4 == 3 and s in (12, 13, 15)):
+                continue
+            ln = 1 if s % 2 else 2
+            m = st(ln)
+            t = np.arange(m) / SR
+            sig = sum(sum(np.sin(2 * np.pi * hz(p) * k * t * (1 + 0.003 * j)) / k for k in range(1, 6)) for j, p in enumerate((r, r + 7, r + 12)))
+            sig = np.tanh(3.2 * sig) * np.exp(-t * (14 if s % 4 else 7)) * np.minimum(1, t / 0.003)   # overdrive, muted decay
+            gtr.add(st(b * 16 + s), lowpass(sig, 2600) * 0.6)
+        for k in range(8):                                    # slap bass: root and octave, a ghost note before the 3
+            m = st(2) - 1
+            t = np.arange(m) / SR
+            p = r - 12 + (12 if k in (3, 7) else 0)
+            sig = (np.sin(2 * np.pi * hz(p) * t) + 0.5 * np.sin(4 * np.pi * hz(p) * t) * np.exp(-t * 30)) * np.exp(-t * 6)
+            bass.add(st(b * 16 + k * 2), sig * np.minimum(1, t / 0.002))
+    scale = [64, 66, 67, 69, 71, 74, 76, 78, 79]             # E minor, up an octave
+    line_a = melody(rng, [chord(c, 64) for c in prog[:4]], scale, density=0.62)
+    line_b = melody(rng, [chord(c, 64) for c in prog[8:12]], scale, density=0.7)
+    for bar0, line in ((4, line_a), (8, line_b), (12, line_a)):
+        for s, ln, p in line:
+            m = st(ln)
+            t = np.arange(m) / SR
+            f = np.full(m, hz(p)) * np.where(t > 0.1, 1 + 0.008 * np.sin(2 * np.pi * 5.5 * t), 1.0)
+            ph = 2 * np.pi * np.cumsum(f) / SR
+            brass = np.sin(ph + (1.6 * np.exp(-t * 3) + 0.6) * np.sin(ph))   # FM brass: bright attack, mellows out
+            hook.add(st(bar0 * 16 + s), brass * envelope(m, attack=0.01, decay=0.15, sustain=0.7, release=0.04))
+    for b in range(bars):
+        for s in (0, 7, 10):                                  # kick
+            m = st(3)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s), np.sin(2 * np.pi * np.cumsum(48 + 120 * np.exp(-t * 38)) / SR) * np.exp(-t * 10))
+        for s in (4, 12):                                     # snare: tone plus noise, a fill on the last bar of a phrase
+            m = st(3)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s), (0.5 * np.sin(2 * np.pi * 190 * t) + lowpass(nrng.uniform(-1, 1, m), 5000)) * np.exp(-t * 16) * 0.8)
+        if b % 4 == 3:
+            for s in (13, 14, 15):
+                m = st(1)
+                t = np.arange(m) / SR
+                drums.add(st(b * 16 + s), lowpass(nrng.uniform(-1, 1, m), 5000) * np.exp(-t * 20) * 0.55)
+        for s in range(0, 16, 2):                             # hats on the 8ths, open on the off-beat of 4
+            m = st(2 if s == 14 else 1)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16 + s), np.diff(nrng.uniform(-1, 1, m), prepend=0) * np.exp(-t * (18 if s == 14 else 70)) * 0.22)
+        if b % 4 == 0:                                        # crash at the top of every phrase
+            m = st(16)
+            t = np.arange(m) / SR
+            drums.add(st(b * 16), np.diff(nrng.uniform(-1, 1, m), prepend=0) * np.exp(-t * 2.2) * 0.2)
+    return finish(gtr.buf * 0.26 + bass.buf * 0.3 + hook.buf * 0.24 + drums.buf * 0.36, target_rms=0.15)
+
+
+STYLES = {'island': render_island, 'tape': render_tape, 'garage': render_garage, 'pinball': render_pinball, 'rally': render_rally}

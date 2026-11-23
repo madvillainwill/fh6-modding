@@ -48,6 +48,7 @@ mods/VCCC-MapHD/**/*.swatchbin
 /VML-Retro.exe
 /VML-Throwback.exe
 /VML-Bunny.exe
+/VML-Rally.exe
 /VML-Tape.exe
 /VML-Island.exe
 /tools/launcher/*.png
@@ -59,6 +60,7 @@ previews/
 # the retro installer's chiptune, built locally by tools/make_retro_tune.py
 /scripts/retro_tune.wav
 /scripts/arcade_tune.wav
+/scripts/*_tune.wav
 /scripts/retro_glitch.wav
 # your own installer song (any mp3 copied here plays in every installer window)
 /scripts/vml_music.mp3

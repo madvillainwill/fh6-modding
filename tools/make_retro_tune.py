@@ -509,7 +509,7 @@ def main():
     STYLES.update(MORE)
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--seed', type=int, default=1337)
-    ap.add_argument('--style', choices=sorted(STYLES), default='retro', help="glitch = the shared lo-fi tune, genesis = FM driving tune, retro = the first trainer chiptune; island / tape / garage / pinball = the scene loaders' (tools/make_loader_tunes.py)")
+    ap.add_argument('--style', choices=sorted(STYLES), default='retro', help="glitch = the shared lo-fi tune, genesis = FM driving tune, retro = the first trainer chiptune; island / tape / garage / pinball / rally = the scene loaders' (tools/make_loader_tunes.py)")
     ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'scripts', 'retro_tune.wav'))
     args = ap.parse_args()
     pcm = STYLES[args.style](args.seed)

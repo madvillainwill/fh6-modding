@@ -6,7 +6,7 @@
   Throwback  the word-shaped window in one letter: a chunky V in the loader's pink-orange-teal gradient with a shine
              across it, the dark menu panel over its bottom, no tile behind it
 
-    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico, vibecheck_bunny.ico, vibecheck_island.ico (+ 256 px previews, local)
+    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico, vibecheck_bunny.ico, vibecheck_island.ico, vibecheck_tape.ico, vibecheck_rally.ico (+ 256 px previews, local)
 """
 import os
 import sys
@@ -287,6 +287,66 @@ def tape():
     return outline([[CLEAR if p is None else p for p in row] for row in img])
 
 
+# ---- Rally ----
+RALLY_CAR = [      # 14 wide, from behind: white hatch, roof wing, pink and teal stripes, black tyres
+    "...KKKKKKKK...",
+    "...KGGGGGGK...",
+    "..KWGGPPGGWK..",
+    ".KWWWWWWWWWWK.",
+    "KRRWWWWWWWWRRK",
+    "KPPPPPPPPPPPPK",
+    "KTTTTTTTTTTTTK",
+    "KWWWWWLLWWWWWK",
+    "KKK........KKK",
+]
+RALLY_COL = {'K': '#0B0B10', 'G': '#1A1F33', 'W': '#F2F2F6', 'P': '#FF2BD6', 'T': '#00D1C1', 'R': '#FF2E3A', 'L': '#C9CCD8'}
+
+
+def rally():
+    img = tile()
+    sky = ['#1B0B3A', '#2E0F4A', '#4A1454', '#6E1C58', '#9A2C52', '#C8484A', '#E8703E', '#F7A04A']
+    hz_ = 13
+    for y in range(N):
+        for x in range(N):
+            if img[y][x] is CLEAR:
+                continue
+            if y < hz_:
+                img[y][x] = hexc(sky[min(len(sky) - 1, y * len(sky) // hz_)])
+            else:
+                img[y][x] = hexc('#3E6B2E' if (y // 2) % 2 else '#365F28')
+    for y in range(4, hz_):                                             # the sun, setting behind the hills
+        for x in range(N):
+            if img[y][x] is not CLEAR and ((x + 0.5 - 16) ** 2 + (y + 0.5 - 12) ** 2) ** 0.5 <= 6.5:
+                img[y][x] = hexc('#FFE08A' if y < 9 else '#FF9A4A')
+    for x in range(N):                                                  # hills
+        h = int(2 + 2 * abs(((x * 7) % 11) / 11 - 0.5) * 2)
+        for y in range(hz_ - h, hz_):
+            if img[y][x] is not CLEAR:
+                img[y][x] = hexc('#4A2452')
+    for y in range(hz_, N):                                             # the dirt road, bending off to the left
+        f = (y - hz_) / (N - hz_)
+        half = 1 + f * 11
+        c = 16 - 4 * (1 - f) ** 2
+        for x in range(N):
+            if img[y][x] is not CLEAR and abs(x + 0.5 - c) <= half:
+                img[y][x] = hexc('#8A6A4A' if (y // 2) % 2 else '#7E6044')
+    for y in range(14, 19):                                             # a chevron board on the right
+        for x in range(24, 30):
+            img[y][x] = hexc('#FFD23F')
+    for (x, y) in ((25, 14), (26, 15), (27, 16), (26, 17), (25, 18), (26, 14), (27, 15), (28, 16), (27, 17), (26, 18)):
+        img[y][x] = hexc('#1A1A20')
+    for y in range(19, 22):
+        img[y][26] = hexc('#1A1A20')
+    for dy, row in enumerate(RALLY_CAR):                                # the car, sat low at the bottom
+        for dx, ch in enumerate(row):
+            if ch != '.':
+                img[21 + dy][9 + dx] = hexc(RALLY_COL[ch])
+    for (x, y) in ((6, 28), (7, 27), (25, 28), (24, 27), (5, 29), (26, 29)):   # dust off the rear wheels
+        if img[y][x] is not CLEAR:
+            img[y][x] = hexc('#C8A878')
+    return outline([[CLEAR if p is None else p for p in row] for row in img])
+
+
 def write(img, name):
     sizes = [16, 24, 32, 48, 64, 128, 256]
     blobs = [png(scale(img, s)) for s in sizes]
@@ -311,6 +371,7 @@ def main():
     write(bunny(), 'bunny')
     write(island(), 'island')
     write(tape(), 'tape')
+    write(rally(), 'rally')
     return 0
 
 

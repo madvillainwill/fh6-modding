@@ -45,7 +45,8 @@ Same mods, same checks, different window. Switch under **Looks**, or start one d
 | Throwback | `Install-Throwback.cmd` | a window shaped like the word ViBECHECK |
 | Island | `Install-Island.cmd` | a tiny pink car laps a tropical island collecting the letters |
 | Tape | `Install-Tape.cmd` | 2am, a ViBECHECK mixtape in the tape deck |
-| Bunny | `Install-Bunny.cmd` | a cartoon platformer: the bunny knocks the letters out of their blocks |
+| Rally | `Install-Rally.cmd` | a 90s arcade rally stage at sunset, chase cam behind a sliding rally hatch |
+| Bunny | `Install-Bunny.cmd` | the VIP room after midnight: velvet booth, the host and his bunny hostesses |
 
 Build the launcher (`tools\launcher\build.ps1`) and each one gets a `VML-<Look>.exe` too. Every look plays quiet music (M or the Disable music button turns it off for good); drop an mp3 at `scripts\vml_music.mp3` to hear your own.
 
