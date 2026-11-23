@@ -6,7 +6,7 @@
   Throwback  the word-shaped window in one letter: a chunky V in the loader's pink-orange-teal gradient with a shine
              across it, the dark menu panel over its bottom, no tile behind it
 
-    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico, vibecheck_bunny.ico, vibecheck_island.ico, vibecheck_tape.ico, vibecheck_rally.ico (+ 256 px previews, local)
+    python -I tools/make_loader_icons.py   -> tools/launcher/vibecheck_retro.ico, vibecheck_throwback.ico, vibecheck_bunny.ico, vibecheck_island.ico, vibecheck_tape.ico, vibecheck_rally.ico, vibecheck_downtown.ico (+ 256 px previews, local)
 """
 import os
 import sys
@@ -347,6 +347,38 @@ def rally():
     return outline([[CLEAR if p is None else p for p in row] for row in img])
 
 
+# ---- Downtown ----
+def downtown():
+    img = tile()
+    roads_x, roads_y = (9, 23), (8, 22)
+    for y in range(N):
+        for x in range(N):
+            if img[y][x] is CLEAR:
+                continue
+            road = any(abs(x + 0.5 - r) <= 2.5 for r in roads_x) or any(abs(y + 0.5 - r) <= 2.5 for r in roads_y)
+            img[y][x] = hexc('#07060C') if road else hexc('#3A3450' if (x // 5 + y // 5) % 2 else '#2E2940')
+    for r in roads_y:                                                   # dashed centre lines
+        for x in range(0, N, 4):
+            if img[r][x] is not CLEAR and not any(abs(x - q) <= 3 for q in roads_x):
+                img[r][x] = hexc('#4A4560')
+    for x in range(12, 21):                                             # the rooftop neon between the roads
+        img[14][x] = hexc('#FF2BD6'); img[16][x] = hexc('#FF9BEA')
+    for x in (12, 14, 16, 18, 20):
+        img[15][x] = hexc('#FF2BD6')
+    car = [".KKKKKK.", "KPPPWWPK", "KPPPPPPK", "KPPPWWPK", ".KKKKKK."]   # the pink coupe on the bottom road
+    for dy, row in enumerate(car):
+        for dx, ch in enumerate(row):
+            if ch != '.':
+                img[20 + dy][17 + dx] = hexc({'K': '#0A0A10', 'P': '#FF2BD6', 'W': '#FFFFFF'}[ch])
+    for (x, y) in ((25, 21), (26, 21), (25, 22), (26, 22), (27, 22), (25, 23), (26, 23)):   # headlight beam
+        img[y][x] = hexc('#FFF0C8')
+    for (x, y) in ((16, 21), (15, 22), (14, 21), (15, 23), (13, 22), (14, 23)):   # tyre smoke
+        img[y][x] = hexc('#B8B4C8')
+    for (x, y) in ((8, 8), (9, 7), (10, 8), (9, 9)):                    # a letter waiting at the junction
+        img[y][x] = hexc('#FF9BEA')
+    return outline([[CLEAR if p is None else p for p in row] for row in img])
+
+
 def write(img, name):
     sizes = [16, 24, 32, 48, 64, 128, 256]
     blobs = [png(scale(img, s)) for s in sizes]
@@ -372,6 +404,7 @@ def main():
     write(island(), 'island')
     write(tape(), 'tape')
     write(rally(), 'rally')
+    write(downtown(), 'downtown')
     return 0
 
 

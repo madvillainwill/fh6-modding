@@ -195,6 +195,7 @@ $English = @{
     gui_drift            = 'Drift'
     gui_throwback        = 'Throwback'
     gui_bunny            = 'Bunny'
+    gui_downtown         = 'Downtown'
     gui_rally            = 'Rally'
     gui_cap_apply        = 'Installs and removes what you ticked.'
     gui_cap_fix          = 'Puts mods back after a game update.'
