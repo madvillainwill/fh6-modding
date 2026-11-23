@@ -1388,16 +1388,16 @@ function Place-Lounge {
     # she lies on the bar's top edge (the scene moves her between poses)
     if ($ui.Lounge.Visibility -ne 'Visible' -or -not $ui.SubBox.ActualWidth -or -not $script:fx) { return }
     $script:fx.SetLoungeAnchor(0, 0, $ui.SubBox.ActualWidth)   # she shares the bar's corner
-    # lying down, her ears stand up in the logo's V: the V opens at x 418 on the logo, her ears sit 53 px left of her
+    # lying down, her ears stand up in the logo's V: the V opens at x 417 on the logo, her ears sit 61 px left of her
     # middle; worked out from where the bar is now, so a resized window keeps them there
     $p = $ui.SubBox.TranslatePoint((New-Object Windows.Point 0, 0), $ui.Logo)
-    $f = (418 + 53 - $p.X) / $ui.SubBox.ActualWidth
+    $f = (417 + 61 - $p.X) / $ui.SubBox.ActualWidth
     if ($f -gt 0.1 -and $f -lt 0.45) { $script:fx.SetLoungeSpot(0, $f) }
 }
 function Add-Vibunny($Fx) {
     $poses = New-Object 'System.Collections.Generic.List[Windows.Media.Imaging.BitmapSource[]]'
     $sinks = New-Object 'System.Collections.Generic.List[double]'
-    foreach ($pose in @(@('lie_art', 7), @('sit_art', 6), @('kneel_wink_art', 5))) {
+    foreach ($pose in @(@('lie_art', 8), @('sit_art', 6), @('kneel_wink_art', 5))) {
         $frames = Read-Frames $pose[0]
         if ($frames) { $poses.Add($frames); $sinks.Add($pose[1]) }
     }

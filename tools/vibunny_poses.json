@@ -9,7 +9,7 @@
   "peace": {"file": "19.webp", "height": 220, "ears": [{"box": [0, 0, 43, 31], "pivot": [36, 26], "flop": -1}]},
   "squat": {"file": "20.webp", "height": 220, "ears": [{"box": [27, 0, 58, 31], "pivot": [49, 28]}, {"box": [53, 0, 89, 29], "pivot": [60, 26], "flop": 1}]},
   "lie": {"file": "21.png", "height": 110, "eyes": [[30.5, 60, 3.5, 3], [42.5, 56.8, 3.5, 3.3]], "wink": 1, "ears": [{"box": [8, 0, 37, 31], "pivot": [28, 29]}, {"box": [36, 0, 72, 26], "pivot": [44, 25], "flop": 1}]},
-  "lie_art": {"base": "lie", "height": 72, "art": true},
+  "lie_art": {"base": "lie", "height": 86, "art": true},
   "peace_art": {"base": "peace", "height": 230, "art": true},
   "sit_art": {"base": "sit", "height": 82, "art": true},
   "kneel_wink_art": {"base": "kneel_wink", "height": 92, "art": true}
