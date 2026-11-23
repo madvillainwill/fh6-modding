@@ -243,6 +243,42 @@ def island():
     return outline([[CLEAR if p is None else p for p in row] for row in img])
 
 
+# ---- Tape ----
+def tape():
+    img = tile()
+    for y in range(N):
+        for x in range(N):
+            if img[y][x] is CLEAR:
+                continue
+            img[y][x] = mix(hexc('#07070F'), hexc('#1A1426'), y / N)
+    for y in range(6, 27):                                              # the cassette
+        for x in range(3, 29):
+            img[y][x] = hexc('#1E1B24')
+    for y in range(8, 17):                                              # the label, pink and teal stripes, marker scrawl
+        for x in range(5, 27):
+            img[y][x] = hexc('#EDE6D6')
+    for x in range(5, 27):
+        img[8][x] = hexc('#FF5FD2'); img[9][x] = hexc('#00D1C1')
+    for (x, y) in ((7, 12), (8, 13), (9, 12), (11, 12), (11, 13), (13, 12), (14, 13), (15, 12), (17, 13), (18, 12), (19, 13), (21, 12), (22, 13), (23, 12)):
+        img[y][x] = hexc('#1A1026')
+    for y in range(18, 25):                                             # the tape window with two reels
+        for x in range(8, 24):
+            img[y][x] = hexc('#0D0C12')
+    for (cx, cy) in ((11.5, 21.5), (20.5, 21.5)):
+        for y in range(18, 25):
+            for x in range(8, 24):
+                d = ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2) ** 0.5
+                if d <= 2.9:
+                    img[y][x] = hexc('#2B1E19')
+                if d <= 1.9:
+                    img[y][x] = hexc('#E9E4DA')
+                if d <= 0.7:
+                    img[y][x] = hexc('#1A1820')
+    for x in range(3, 29):                                              # a neon glow on the top edge
+        img[5][x] = mix(hexc('#FF5FD2'), hexc('#07070F'), 0.3)
+    return outline([[CLEAR if p is None else p for p in row] for row in img])
+
+
 def write(img, name):
     sizes = [16, 24, 32, 48, 64, 128, 256]
     blobs = [png(scale(img, s)) for s in sizes]
@@ -266,6 +302,7 @@ def main():
     write(throwback(), 'throwback')
     write(bunny(), 'bunny')
     write(island(), 'island')
+    write(tape(), 'tape')
     return 0
 
 

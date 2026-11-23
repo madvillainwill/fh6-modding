@@ -24,6 +24,8 @@ class Launcher
         const string script = "Install-Bunny.ps1", exe = "VML-Bunny.exe";
 #elif ISLAND
         const string script = "Install-Island.ps1", exe = "VML-Island.exe";
+#elif TAPE
+        const string script = "Install-Tape.ps1", exe = "VML-Tape.exe";
 #else
         const string script = "Install-Gui.ps1", exe = "VML.exe";
 #endif

@@ -195,6 +195,7 @@ $English = @{
     gui_drift            = 'Drift'
     gui_throwback        = 'Throwback'
     gui_bunny            = 'Bunny'
+    gui_tape             = 'Tape'
     gui_island           = 'Island'
     look_keys            = 'UP/DOWN pick   SPACE on/off   LEFT/RIGHT version   Q/E section   mouse works too'
     arcade_select        = 'SELECT YOUR MODS'
