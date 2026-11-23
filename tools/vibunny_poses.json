@@ -12,5 +12,6 @@
   "sit_r": {"base": "sit", "height": 88},
   "kneel_smile_r": {"base": "kneel_smile", "height": 96},
   "lie_r": {"base": "lie", "height": 66},
-  "kneel_r": {"base": "kneel", "height": 96}
+  "kneel_r": {"base": "kneel", "height": 96},
+  "peace_f": {"base": "peace", "height": 128}
 }
