@@ -51,6 +51,10 @@ closure, and a generated per-scene reference (templates, bindings, named parts, 
 references, 2 entries not shipped). Data: [data/menu-scenes-bindings.tsv](data/menu-scenes-bindings.tsv) and six more
 `data/menu-scenes-*.tsv`; generators `scripts/menuscenes.py` and `scripts/menuscenes_report.py` (its "Regenerating").
 
+**[grid.md](grid.md): the HUD grid (1 line = 12 units), where every piece's position lives, and how to move it.**
+The shorthand for layout talk ("pad everything one line", "row 4"), with `tools/hud_grid.py` (table, overlays,
+previews) and `tools/hud_sim.ps1` (renders the navi screen without the game).
+
 **[layout.md](layout.md): placement maths, and turning a screenshot into margins.**
 The model: every scene draws in UI units scaled by one value `S = k * min(W/1920, H/1080)` (`k` = the "User Interface
 Scale" option); boxed pages sit in a centred 1920 x 1080 box, the HUD and 8 other roots stretch to the screen. Exact
