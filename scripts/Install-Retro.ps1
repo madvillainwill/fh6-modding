@@ -503,12 +503,42 @@ public class CityCruise {
         player = p; noteT = notes ?? new double[0]; noteL = letters ?? new int[0]; kickT = kicks ?? new double[0]; beatP = period; beatPh = phase;
     }
 
-    Image lounge; BitmapSource[] loungeFrames; double loungeFps = 12;
+    Image lounge; BitmapSource[][] loungePoses; double[] loungeSink; double loungeFps = 12, anchorX = -1, anchorY = -1;
+    ScaleTransform loungeFlip = new ScaleTransform(1, 1);
     TextBlock ticker; double tickerW;
+    // traffic: the same two pictures in other paints, Supras going our way in the outer left lane, RX-7s coming at us in
+    // the outer right one. Each runs round a 44-unit stretch of bridge a whole number of times a loop, so it repeats.
+    List<Canvas> tCar = new List<Canvas>(); List<ScaleTransform> tScale = new List<ScaleTransform>();
+    List<double> tP0 = new List<double>(), tV = new List<double>(), tLat = new List<double>(), tW = new List<double>(), tH = new List<double>(), tS = new List<double>();
+    const double TRAFFIC_SPAN = 44;
+    public void SetTraffic(BitmapSource[] away, BitmapSource[] oncoming) {
+        if (!bridge) return;
+        for (int k = 0; away != null && k < away.Length; k++) AddTraffic(away[k], 5 + k * TRAFFIC_SPAN / away.Length, TRAFFIC_SPAN * 2 / Loop, -235, CS);
+        for (int k = 0; oncoming != null && k < oncoming.Length; k++) AddTraffic(oncoming[k], 3 + k * TRAFFIC_SPAN / oncoming.Length, -TRAFFIC_SPAN * 3 / Loop, 235, CS * bFix);
+    }
+    void AddTraffic(BitmapSource pic, double p0, double v, double lat, double scale) {
+        if (pic == null) return;
+        double w, h; var c = Pic(pic, out w, out h); var st = new ScaleTransform(1, 1); c.RenderTransform = st; c.Visibility = Visibility.Hidden;
+        scene.Children.Add(c); tCar.Add(c); tScale.Add(st); tP0.Add(p0); tV.Add(v); tLat.Add(lat); tW.Add(w); tH.Add(h); tS.Add(scale);
+    }
     public void SetTicker(TextBlock tb, double width) { ticker = tb; tickerW = width; }
-    public void SetLounge(Image target, BitmapSource[] frames, double fps) {
-        if (target == null || frames == null || frames.Length == 0) return;
-        lounge = target; loungeFrames = frames; loungeFps = fps; lounge.Source = frames[0];
+    // her poses share the loop; each one turns in like a card (squeezed to nothing and back) instead of fading
+    public void SetLounge(Image target, BitmapSource[][] poses, double[] sink, double fps) {
+        if (target == null || poses == null || poses.Length == 0) return;
+        lounge = target; loungePoses = poses; loungeSink = sink; loungeFps = fps; lounge.RenderTransform = loungeFlip;
+    }
+    public void SetLoungeAnchor(double x, double y) { anchorX = x; anchorY = y; LoungeAt(lastC); }   // where on the bar she lies (her middle, the bar's top)
+    double lastC;
+    void LoungeAt(double c) {
+        if (lounge == null || anchorX < 0) return;
+        {
+            int n = loungePoses.Length; double slot = Loop / n; int pi = Math.Min(n - 1, (int)(c / slot)); double local = c - pi * slot;
+            var frs = loungePoses[pi]; var fr = frs[(int)(Wrap(local, frs.Length / loungeFps) * loungeFps) % frs.Length];
+            double lw = fr.PixelWidth, lh = fr.PixelHeight, edgeT = Math.Min(local, slot - local);
+            lounge.Source = fr; lounge.Width = lw; lounge.Height = lh;
+            lounge.Margin = new Thickness(Math.Round(anchorX - lw / 2), Math.Round(anchorY - lh + loungeSink[pi]), 0, 0);
+            loungeFlip.CenterX = lw / 2; loungeFlip.ScaleX = edgeT < 0.22 ? Math.Max(0.02, Ease(edgeT / 0.22)) : 1;
+        }
     }
     public void SetRoadside(BitmapSource[] frames, double fps) {
         if (frames == null || frames.Length == 0) return;
@@ -560,7 +590,16 @@ public class CityCruise {
     public void Frame(double t, double dt) {
         double c = Wrap(t, Loop), travel = Travel(c);
         if (ticker != null && tickerW > 0) Canvas.SetLeft(ticker, -Wrap(c * Math.Max(1, Math.Round(40 * Loop / tickerW)) * tickerW / Loop, tickerW));
-        if (lounge != null) lounge.Source = loungeFrames[(int)(Wrap(c, loungeFrames.Length / loungeFps) * loungeFps) % loungeFrames.Length];
+        for (int k = 0; k < tCar.Count; k++) {
+            double z = Wrap(tP0[k] + tV[k] * c, TRAFFIC_SPAN) - travel;
+            if (z < 0.55 || z > 32) { tCar[k].Visibility = Visibility.Hidden; continue; }
+            double s2 = tS[k] / z;
+            tScale[k].ScaleX = tScale[k].ScaleY = s2;
+            Canvas.SetLeft(tCar[k], W / 2 + tLat[k] / z - tW[k] * s2 / 2); Canvas.SetTop(tCar[k], Y(z) - tH[k] * s2);
+            tCar[k].Opacity = Clamp((32 - z) / 4) * Clamp((z - 0.55) / 0.3); tCar[k].Visibility = Visibility.Visible;
+            Panel.SetZIndex(tCar[k], (int)(2000 - z * 100));
+        }
+        lastC = c; LoungeAt(c);
         int beat = (int)Math.Floor(c / 1.5);   // 20 beats a loop: twinkles and flickers change on the beat
         for (int i = 0; i < stars.Length; i++) stars[i].Opacity = ((beat + (int)starPh[i]) % 4 == 0) ? 0.3 : 1;
         for (int i = 0; i < windows.Count; i++) windows[i].Opacity = (Hash(winSeed[i], beat) % 9 == 0) ? 0.15 : 1;
@@ -597,12 +636,12 @@ public class CityCruise {
                 var sc = new SolidColorBrush(Lerp(odd ? C("#2A2438") : C("#262033"), haze, fog));
                 sideL[i].Fill = sc; sideR[i].Fill = sc;
                 if (i < REFL) {   // the skyline upside down in the water, broken up by the ripples
-                    double D = midMove.Y, rip = (1 + i * 0.45) * Math.Sin(2 * Math.PI * c / 1.5 + i * 0.9) + midMove.X;
+                    double D = midMove.Y, rip = (1.6 + i * 0.75) * Math.Sin(2 * Math.PI * c / 1.5 + i * 0.9) + midMove.X;
                     double srcY = Math.Max(0, Math.Min(horizon - 1, horizon - 1.5 - i * 1.7 - D));
                     double xl = cx - hw - sw, xr = cx + hw + sw;
                     reflL[i].Width = Math.Max(0, xl); reflBL[i].Viewbox = new Rect(rip, srcY, Math.Max(1, xl), 1.5);
                     reflR[i].Width = Math.Max(0, W - xr); Canvas.SetLeft(reflR[i], xr); reflBR[i].Viewbox = new Rect(xr + rip, srcY, Math.Max(1, W - xr), 1.5);
-                    double ro = 0.5 * (1 - (double)i / REFL) * Clamp(rise * 1.5) * (0.85 + 0.15 * Math.Sin(2 * Math.PI * c / 2 + i));
+                    double ro = 0.66 * (1 - (double)i / REFL) * Clamp(rise * 1.5) * (0.85 + 0.15 * Math.Sin(2 * Math.PI * c / 2 + i));
                     reflL[i].Opacity = ro; reflR[i].Opacity = ro;
                 }
             }
@@ -756,6 +795,10 @@ public class CityCruise {
             edge.Color = Lerp(cycle[a], cycle[(a + 1) % cycle.Length], p - a);
             shine.X = (-1.2 + (Wrap(c, 6) / 1.4) * 2.4) * logoW;
             Dance(t, c);
+            for (int i = 0; i < letterMove.Count; i++) {   // a wave rolls through the letters (3 s, divides the loop)
+                double ph = 2 * Math.PI * (c / 3 - i / (double)letterMove.Count);
+                letterMove[i].Y += 3.5 * Math.Sin(ph); letterMove[i].X = 1.5 * Math.Sin(ph + Math.PI / 2);
+            }
         }
     }
     void Dance(double t, double c) {
@@ -1000,13 +1043,13 @@ $xaml = @'
         <Canvas.Background><SolidColorBrush Color="#04030C"/></Canvas.Background>
       </Canvas>
       <Canvas x:Name="Logo" Grid.Row="0"/>
-      <TextBlock x:Name="Presents" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0" FontSize="13" FontStyle="Italic" Foreground="#FFC2F1" Text="madvillainwill presents"/>
+      <TextBlock x:Name="Presents" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="320,1,0,0" FontSize="13" FontStyle="Italic" Foreground="#FFC2F1" Text="madvillainwill presents"/>
       <TextBlock x:Name="Select" Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,28" FontSize="11" Foreground="#B0A6D6" IsHitTestVisible="False">
         <TextBlock.Effect><DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="0" Opacity="0.9"/></TextBlock.Effect>
       </TextBlock>
       <!-- the version bar, like the bar VIBUNNY lies on at vibecheckcarclub.net: pink into purple, spaced mono letters,
            doriftorabo (drift lab) in katakana at the far end -->
-      <Border x:Name="SubBox" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,118,0,0" Padding="14,4,12,4">
+      <Border x:Name="SubBox" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="240,94,0,0" Padding="14,4,12,4">
         <Border.Background>
           <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
             <GradientStop Color="#FF3FB4" Offset="0"/>
@@ -1021,7 +1064,7 @@ $xaml = @'
         </StackPanel>
       </Border>
       <!-- SiNCE '22, the neon tag from the club site, tilted on the logo's corner -->
-      <Border x:Name="Since" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="664,14,0,0" BorderBrush="#FF4FB0" BorderThickness="2" CornerRadius="3" Padding="6,1" Background="#B30A0614" IsHitTestVisible="False">
+      <Border x:Name="Since" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="772,4,0,0" BorderBrush="#FF4FB0" BorderThickness="2" CornerRadius="3" Padding="6,1" Background="#B30A0614" IsHitTestVisible="False">
         <Border.RenderTransform><RotateTransform Angle="-9"/></Border.RenderTransform>
         <Border.Effect><DropShadowEffect Color="#FF2BD6" BlurRadius="10" ShadowDepth="0" Opacity="0.9"/></Border.Effect>
         <TextBlock FontFamily="Consolas" FontSize="11" FontWeight="Bold" Foreground="#FFC2F1" Text="SiNCE '22"/>
@@ -1193,18 +1236,22 @@ function Read-Frames([string]$Pose) {
     if ($frames.Count) { , $frames.ToArray() } else { $null }
 }
 function Place-Lounge {
-    # right end of the box, lying along its top edge (her forearms and hips rest a few pixels into it)
-    if ($ui.Lounge.Visibility -ne 'Visible' -or -not $ui.SubBox.ActualWidth) { return }
+    # her middle a quarter of the way along the bar, lying on its top edge (the scene moves her between poses)
+    if ($ui.Lounge.Visibility -ne 'Visible' -or -not $ui.SubBox.ActualWidth -or -not $script:fx) { return }
     $p = $ui.SubBox.TranslatePoint((New-Object Windows.Point 0, 0), $ui.SubBox.Parent)
-    $ui.Lounge.Margin = New-Object Windows.Thickness ([Math]::Round($p.X + $ui.SubBox.ActualWidth - $ui.Lounge.Width * 0.78)), ([Math]::Round($p.Y - $ui.Lounge.Height + 7)), 0, 0
+    $script:fx.SetLoungeAnchor($p.X + $ui.SubBox.ActualWidth * 0.24, $p.Y)
 }
 function Add-Vibunny($Fx) {
-    $frames = Read-Frames 'lie_art'
-    if (-not $frames) { return }
-    $ui.Lounge.Width = $frames[0].PixelWidth; $ui.Lounge.Height = $frames[0].PixelHeight
+    $poses = New-Object 'System.Collections.Generic.List[Windows.Media.Imaging.BitmapSource[]]'
+    $sinks = New-Object 'System.Collections.Generic.List[double]'
+    foreach ($pose in @(@('lie_art', 7), @('sit_art', 6), @('kneel_wink_art', 5))) {
+        $frames = Read-Frames $pose[0]
+        if ($frames) { $poses.Add($frames); $sinks.Add($pose[1]) }
+    }
+    if (-not $poses.Count) { return }
     [Windows.Media.RenderOptions]::SetBitmapScalingMode($ui.Lounge, 'HighQuality')
     $ui.Lounge.Visibility = 'Visible'
-    $Fx.SetLounge($ui.Lounge, $frames, 12)
+    $Fx.SetLounge($ui.Lounge, $poses.ToArray(), $sinks.ToArray(), 12)
     Place-Lounge
 }
 $ui.SubBox.Add_SizeChanged({ Place-Lounge })
@@ -1227,8 +1274,8 @@ function New-Ticker($Fx) {
 # the scene comes in versions; click it (or press S) to switch, and it remembers your pick
 $Scenes = 'city', 'close', 'desert', 'alt'
 $SceneFile = Join-Path $Root 'backups\retro_scene.txt'
-$script:SceneName = if ($Scene -and $Scenes -contains $Scene) { $Scene } else { try { (Get-Content -LiteralPath $SceneFile -Raw -ErrorAction Stop).Trim() } catch { 'city' } }
-if ($Scenes -notcontains $script:SceneName) { $script:SceneName = 'city' }
+$script:SceneName = if ($Scene -and $Scenes -contains $Scene) { $Scene } else { try { (Get-Content -LiteralPath $SceneFile -Raw -ErrorAction Stop).Trim() } catch { 'close' } }
+if ($Scenes -notcontains $script:SceneName) { $script:SceneName = 'close' }
 function New-Scene([string]$Name) {
     if ($script:fx) { $script:fx.Stop() }
     $ui.Scene.Children.Clear()
@@ -1236,9 +1283,13 @@ function New-Scene([string]$Name) {
     $b = if ($Name -eq 'alt') { Read-Pic 'rx7_front_white.png' } else { Read-Pic 'rx7_front.png' }
     if (-not $a) { $a = Read-Pic 'supra_rear.png' }; if (-not $b) { $b = Read-Pic 'rx7_front.png' }
     $script:fx = New-Object CityCruise $ui.Scene, 880, 300, 190, $a, $b, $Name
-    $script:fx.BuildLogo($ui.Logo, 'ViBECHECK', 'Arial Black', 82, 440, 22)
+    $script:fx.BuildLogo($ui.Logo, 'ViBECHECK', 'Arial Black', 62, 600, 14)   # smaller and off to the right, so the skyline shows
     Add-Vibunny $script:fx
     New-Ticker $script:fx
+    # traffic in other paints (tools\make_retro_cars.py, local only like the hero cars)
+    $away = @(0..3 | ForEach-Object { Read-Pic "supra_rear_t$_.png" } | Where-Object { $_ })
+    $coming = @(0..3 | ForEach-Object { Read-Pic "rx7_front_t$_.png" } | Where-Object { $_ })
+    $script:fx.SetTraffic([Windows.Media.Imaging.BitmapSource[]]$away, [Windows.Media.Imaging.BitmapSource[]]$coming)
     if ($S.Player) { On-MusicStarted }
     $label = @{ city = 'City'; close = 'Close up'; desert = 'Desert run'; alt = 'Black and white' }[$Name]
     $ui.Select.Text = $label + '   -   click the scene to switch'

@@ -20,6 +20,8 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 SUPRA_RED = (176, 18, 30)
 RX7_YELLOW = (246, 196, 18)
 GLASS = (22, 26, 40)
+TRAFFIC_SUPRA = [(36, 46, 118), (232, 232, 238), (18, 150, 140), (92, 34, 128)]   # midnight blue, white, teal, purple
+TRAFFIC_RX7 = [(28, 28, 34), (196, 26, 40), (38, 88, 200), (178, 182, 192)]      # black, red, blue, silver
 
 
 def load(path):
@@ -156,6 +158,11 @@ def main():
     # the Retro window's "Black and white" version: a gunmetal-black Supra and a white RX-7
     supra(a.supra, (66, 68, 80), 'supra_rear_black.png')
     rx7(a.rx7, (236, 236, 242), 'rx7_front_white.png')
+    # traffic on the bridge: the same two cars in other paints (Supras going our way, RX-7s coming at us)
+    for k, col in enumerate(TRAFFIC_SUPRA):
+        supra(a.supra, col, 'supra_rear_t%d.png' % k)
+    for k, col in enumerate(TRAFFIC_RX7):
+        rx7(a.rx7, col, 'rx7_front_t%d.png' % k)
     return 0
 
 
