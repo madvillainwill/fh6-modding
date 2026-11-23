@@ -830,14 +830,14 @@
               VerticalAlignment="Stretch"
               Height="Auto"
               Width="Auto">
-            <!-- vibeLiNK toast: top-right of the minimap, level with the GPS / COMMS bars, same inset from the frame as the chips -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="569.6" Margin="0,0,0,715.3">
+            <!-- vibeLiNK toast: the map's bottom-right corner, growing up, same inset from the frame as the chips -->
+            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="569.6" Margin="0,0,0,31">
                 <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
                                                 HorizontalAlignment="Right"
                                                 VerticalAlignment="Bottom"
-                                                MaxWidth="390"
+                                                MaxWidth="340"
                                                 Style="{StaticResource A_Style_FrameworkElement_NotificationPopupControl}">
-                    <local:NotificationPopupControl.LayoutTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></local:NotificationPopupControl.LayoutTransform> <!-- vibeLiNK corner: fits right of the chips -->
+                    <local:NotificationPopupControl.LayoutTransform><ScaleTransform ScaleX="0.88" ScaleY="0.88"/></local:NotificationPopupControl.LayoutTransform> <!-- vibeLiNK corner: fits right of the chips -->
                     <local:NotificationPopupControl.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#59C9A6FF"/></local:NotificationPopupControl.Effect>
                 </local:NotificationPopupControl>
             </Grid>

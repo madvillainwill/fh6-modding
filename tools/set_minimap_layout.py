@@ -137,7 +137,7 @@ def geometry(p):
     top = bottom + h
     return {'map_left': left, 'map_bottom': bottom, 'map_w': w, 'map_h': h, 'map_top': top,
             'fps': (264.8 + (left - 7), 813 - 6.25 + (top - 844)),   # rides on the tag row
-            'toast': (round(left - 7, 3), round(-(top - 844), 3))}
+            'toast': (round(left - 7, 3), round(-(bottom - 19), 3))}   # pinned to the map's bottom-right corner
 
 
 def toggles(t, p):
