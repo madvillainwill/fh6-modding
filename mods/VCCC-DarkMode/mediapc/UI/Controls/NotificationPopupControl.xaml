@@ -11,11 +11,11 @@
 
     <UserControl.Resources>
 
-        <System:Double x:Key="A_Double_NotificationPopup_MinHeight">96</System:Double>
-        <System:Double x:Key="A_Double_NotificationPopup_MinWidth">380</System:Double>
-        <System:Double x:Key="A_Double_NotificationPopup_ContentMinHeight">74</System:Double>
-        <System:Double x:Key="A_Double_NotificationPopup_MaxWidth">760</System:Double>
-        <System:Double x:Key="A_Double_NotificationPopup_MaxWidthWithSideIcon">856</System:Double>
+        <System:Double x:Key="A_Double_NotificationPopup_MinHeight">85.227</System:Double>
+        <System:Double x:Key="A_Double_NotificationPopup_MinWidth">223.722</System:Double> <!-- vibeLiNK convoy pop-up: exactly one box wide -->
+        <System:Double x:Key="A_Double_NotificationPopup_ContentMinHeight">85.227</System:Double>
+        <System:Double x:Key="A_Double_NotificationPopup_MaxWidth">223.722</System:Double>
+        <System:Double x:Key="A_Double_NotificationPopup_MaxWidthWithSideIcon">223.722</System:Double>
 
         <System:Double x:Key="A_Double_NotificationPopup_Unsupported_AutoDrive_Msg_MaxWidth">600</System:Double>
 
@@ -337,12 +337,44 @@
 
 
         <Style x:Key="A_Style_FZMaterial_Notification_Border" TargetType="{x:Type local:FZMaterial}">
-            <Setter Property="Color" Value="#CC000000" />
+            <Setter Property="Color" Value="#00000000" />
             <Setter Property="Preset" Value="{FZMaterialPresetGlass BlurAmount=Medium}"/>
         </Style>
 
+        <!-- vibeLiNK convoy pop-up: one navi-style box (tools/make_convoy_popup.py) -->
+        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_PopSquare"
+            BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+            CornerRadius="0,0,0,0"/>
+        <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_PopEdge"
+            BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}"
+            CornerRadius="0,0,0,0"
+            Thickness="3.551"/>
+        <!-- no heading row on convoy pop-ups when the message is in the body -->
+        <Style x:Key="VCCC_Style_PopHeader" TargetType="{x:Type local:FZMaterial}" BasedOn="{StaticResource A_Style_FZMaterial_Notification_Border}">
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsConvoy}" Value="True"/>
+                        <Condition Binding="{Binding TopText, Converter={StaticResource A_StringVisConverter}}" Value="{x:Static Visibility.Visible}"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="VCCC_Style_PopHeaderGrid" TargetType="{x:Type Grid}">
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsConvoy}" Value="True"/>
+                        <Condition Binding="{Binding TopText, Converter={StaticResource A_StringVisConverter}}" Value="{x:Static Visibility.Visible}"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="A_Style_FZMaterial_Notification_Body" TargetType="{x:Type local:FZMaterial}">
-            <Setter Property="Color" Value="#26000000"/>
+            <Setter Property="Color" Value="#00000000"/>
             <Setter Property="Preset" Value="{FZMaterialPresetGlass BlurAmount=Medium}"/>
         </Style>
 
@@ -448,7 +480,7 @@
                 <Setter.Value>
                     <ControlTemplate>
                         <local:FZTextBlock x:Name="GamertagText"
-                                           Margin="0,0,0,12"
+                                           Margin="0,0,0,0"
                                            Text="{Binding UserProfile.FormattedGamertag}"
                                            Style="{StaticResource A_Style_FZTextBlock_Notification_Gamertag}"
                                            CapHeight="{StaticResource A_Double_NotificationPopup_TitleTextSize_Large}"
@@ -555,7 +587,12 @@
         </Style>
 
         <Style x:Key="A_Style_FZTextBlock_Notification_TopText" TargetType="{x:Type local:FZTextBlock}" BasedOn="{StaticResource A_Style_FZTextBlock_Notification_Base}">
-            <Setter Property="FontFamily" Value="Horizon_A"/>
+            <Setter Property="FontFamily" Value="Horizon_C"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsConvoy}" Value="True">
+                    <Setter Property="Color" Value="#FFC9A6FF"/>
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
 
         <KeyTime x:Key="A_KeyTime_NotificationShowAnimation">0:0:0.45</KeyTime>
@@ -636,8 +673,10 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
-                    <RowDefinition Height="35"/>
+                    <RowDefinition Height="Auto"/> <!-- only opens for the auto-drive warning -->
                 </Grid.RowDefinitions>
+                <local:FZMaterial Grid.Column="1" Grid.RowSpan="2" Preset="{StaticResource VCCC_Preset_PopSquare}" Color="#F9050508"/> <!-- vibeLiNK convoy pop-up: the box -->
+                <local:FZMaterial Grid.Column="1" Grid.RowSpan="2" Preset="{StaticResource VCCC_Preset_PopEdge}" Color="#FFC9A6FF"/>
                 <local:FZMaterial Grid.Column="1"
                                   Grid.Row="1"
                                   Style="{StaticResource A_Style_FZMaterial_Notification_Body}"/>
@@ -648,8 +687,8 @@
                       MinHeight="{StaticResource A_Double_NotificationPopup_ContentMinHeight}">
                     <StackPanel Orientation="Vertical"
                                 VerticalAlignment="Center"
-                                HorizontalAlignment="Center"
-                                Margin="14,14">
+                                HorizontalAlignment="Left"
+                                Margin="12.429,6">
                         <local:FZTextBlock x:Name="TopText"
                                            Text="{Binding TopText}"
                                            Margin="0,0,0,0"
@@ -676,7 +715,7 @@
 
                         <StackPanel x:Name="BottomContainer" 
                                     Orientation="Horizontal"
-                                    HorizontalAlignment="Center">
+                                    HorizontalAlignment="Left">
                             <FZTextBlock x:Name="BottomText"
                                          Style="{StaticResource A_Style_FZTextBlock_Notification_Base}"
                                          MarkupConverter="{StaticResource A_MappingConverter_Notification}"
@@ -765,17 +804,17 @@
                 <local:EventFire x:Name="EventFire" Style="{StaticResource A_Style_EventFire_Notification}" />
                 <local:AudioEvent x:Name="ShowAudioEvent" />
 
-                <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Notification_Border}"
+                <local:FZMaterial Style="{StaticResource VCCC_Style_PopHeader}"
                                   HorizontalAlignment="Stretch"
                                   Height="{StaticResource A_Double_MinorNotification_HeaderHeight}"
                                   Grid.Column="1"
                                   Grid.Row="0"/>
-                <Grid Grid.Row="0" Grid.Column="1" Height="{StaticResource A_Double_MinorNotification_HeaderHeight}">
+                <Grid Grid.Row="0" Grid.Column="1" Height="{StaticResource A_Double_MinorNotification_HeaderHeight}" Style="{StaticResource VCCC_Style_PopHeaderGrid}">
                     <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Notification_HeaderIcon}"
-                                      HorizontalAlignment="Left"/>
+                                      HorizontalAlignment="Left" Visibility="Collapsed"/> <!-- no icon, the title starts at the box inset -->
                     <local:FZTextBlock x:Name="TitleText"
                                        Text="{Binding Title}"
-                                       Margin="70,0"
+                                       Margin="12.429,0"
                                        MarkupConverter="{StaticResource A_MappingConverter_Notification}"
                                        Style="{StaticResource A_Style_FZTextBlock_Notification_TitleText}"/>
                     <Decorator Style="{StaticResource A_Style_Decorator_Countdown_Visibility}"
@@ -791,7 +830,7 @@
                                  Visibility="{Binding ShowSpinner, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Hidden}}"/>
                 </Grid>
                 
-                <Grid x:Name="SideIconContainer"
+                <Grid x:Name="SideIconContainer" Visibility="Collapsed"
                       Grid.Column="0"
                       Grid.RowSpan="2"
                       Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}}">

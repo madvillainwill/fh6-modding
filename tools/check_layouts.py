@@ -27,8 +27,8 @@ K = 0.66
 TOL = 0.05
 STACK_SCALE = 1.25 * 1.25          # the navi stack's own 1.25x inside the minimap's 1.25x
 # where the pieces sit with the committed Standard layout (simulator, matches the 8-reader inventory)
-# navi v6: the stack sits 11 stack units (17.1875) lower for the build line; chat cards live in the map's bottom-left
-STD = {'tag_top': 830.25 - 6.25, 'gps': 742.75, 'comms': 703.6875, 'link': 664.625, 'dist': 624.0, 'options': 464.625,
+# navi v7: title one inset under the frame, GPS// / FORZALINK// rows, messages under FORZALINK; chat cards in the map's bottom-left
+STD = {'tag_top': 835.25, 'gps': 772.4375, 'comms': None, 'link': 733.375, 'dist': 692.75, 'options': 494.3125,
        'chat_in': (0.0, 12.0), 'chip_x': 15.75, 'radar': (33.14 + 10.66, 55.8), 'speedo': (-6.2, 2.8), 'convoy': (19.7, 886.0)}
 FEEDS_FROM_TOP = 457               # bottom of the top-left info feed (352 + 105), the lowest thing up there
 CONVOY_HEAD, CONVOY_ROW = 38, 31   # convoy list header and one row, units
@@ -44,7 +44,7 @@ def expected(p):
         'map frame (Minimap)': (g['map_left'], g['map_bottom'], g['map_w'], g['map_h']),
         'ViBELiNK tag': ('top', x, STD['tag_top'] + dtop),
         'GPS box': None if p['chrome'] == 'bare' else (x, STD['gps'] + dtop),
-        'COMMS box': (x, STD['comms'] + dtop) if p['chrome'] == 'full' else None,
+        'COMMS box': None,
         'LINK button': (x, STD['link'] + dtop + up),
         'distance chip': (x, STD['dist'] + dtop + up),
         'options list': (x, STD['options'] + dtop + up),

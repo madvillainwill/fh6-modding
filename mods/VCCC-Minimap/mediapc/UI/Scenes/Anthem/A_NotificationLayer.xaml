@@ -830,12 +830,12 @@
               VerticalAlignment="Stretch"
               Height="Auto"
               Width="Auto">
-            <!-- vibeLiNK toast: the map's bottom-right corner, growing up, same inset from the frame as the chips -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="569.6" Margin="0,0,0,31">
+            <!-- vibeLiNK toast: one box right above the convoy list, same edge and width as the rows (vibeLiNK convoy pop-up) -->
+            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="212.625" Margin="0,0,0,1090.375">
                 <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
                                                 HorizontalAlignment="Right"
                                                 VerticalAlignment="Bottom"
-                                                MaxWidth="340"
+                                                MaxWidth="223.722"
                                                 Style="{StaticResource A_Style_FrameworkElement_NotificationPopupControl}">
                     <local:NotificationPopupControl.LayoutTransform><ScaleTransform ScaleX="0.88" ScaleY="0.88"/></local:NotificationPopupControl.LayoutTransform> <!-- vibeLiNK corner: fits right of the chips -->
                     <local:NotificationPopupControl.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#59C9A6FF"/></local:NotificationPopupControl.Effect>

@@ -6,9 +6,8 @@ A preset is a small JSON file in tools/layouts/ (the file name is the name in th
   {"order": 20, "chrome": "clean", "height": 660, "pad": "game", "glass": "half", "experimental": false,
    "tip": "English hover text"}
 
-  chrome  full   the navi screen as it's been (tag sparks, COMMS row; no satellite since navi v6, ACTIVE sits there)
-          clean  no sparks / tag streak / satellite / COMMS row / brackets; LINK, options, chat cards and the distance chip
-                 move up one box; 1-unit frame
+  chrome  full   tag sparks + comet line (no COMMS row or satellite since navi v6/v7)
+          clean  no sparks / title line + comet / brackets; 1-unit frame
           bare   clean, and the GPS box goes too: LINK sits right under the tag
   height  map height before the theme's 1.25x (660 = half the HUD at 66%; 720 has run in game before). The car marker
           and the idle screen's scanlines follow it; the width stays 460.
@@ -46,12 +45,12 @@ BASE_W, BASE_H = 460, 660  # the committed map size
 MARKER_TOP = 398           # marker grid top at 660 (glow centre 426 = the vanilla car spot, 0.65 of the height)
 CAR_AT = 0.65              # PositionInViewportY -0.3: the car sits 65% down the map
 RING_D = 200.88            # the radar ring's size on screen (186 x the theme's 1.08)
-RING_IN = 12.0             # ring sits in the map's top-right corner, one grid line in from the right edge
-RING_TOP = 65.3125         # ...and level with the GPS box's top (map top to box top, navi v6)
+RING_IN = 8.75             # ring sits in the map's top-right corner, the same inset as the stack (navi v7)
+RING_TOP = 35.625           # ...and level with GPS//'s top (map top to box top, navi v7)
 RADAR_CODE = (369.36, -10.8)   # the game shifts the ring this far from its dock (measured; layout.md radar offset)
 PADS = {'game': (7.0, 19.0), 'even': (24.0, 24.0), 'tight': (12.0, 12.0)}   # map edge to screen edge, side / bottom
 GLASS = {'solid': ('D8', 'A6', 'F2'), 'half': ('80', '80', 'CC'), 'clear': ('4D', '4D', '99')}
-STACK = {'full': 0, 'clean': 25, 'bare': 50}   # how far LINK & co move up (navi-stack units; boxes are 25 apart)
+STACK = {'full': 0, 'clean': 0, 'bare': 25}   # navi v7: no COMMS row anywhere; bare drops GPS too   # how far LINK & co move up (navi-stack units; boxes are 25 apart)
 NOTE = 'UI/Scenes/Anthem/A_NotificationLayer.xaml'
 FRAME_COLOUR = 'CCFFFFFF'   # the map's edge: one thin light line at 80%, no corner pieces, in every layout
 
@@ -66,17 +65,19 @@ TOGGLES = {
     'streak': ('<Decorator ClipToBounds="True" VerticalAlignment="Bottom" Height="7" Margin="0,0,0,-4.5" IsHitTestVisible="False">',
                '<Decorator ClipToBounds="True" VerticalAlignment="Bottom" Height="7" Margin="0,0,0,-4.5" IsHitTestVisible="False"' + HID + '>'),
     'brackets': ('<Grid IsHitTestVisible="False" Margin="-2" ZPanel.ZIndex="4">', '<Grid IsHitTestVisible="False" Margin="-2" ZPanel.ZIndex="4"' + HID + '>'),
+    'line': ('<Grid VerticalAlignment="Bottom" Height="1" Margin="0,0,0,-1.5" IsHitTestVisible="False">',
+             '<Grid VerticalAlignment="Bottom" Height="1" Margin="0,0,0,-1.5" IsHitTestVisible="False"' + HID + '>'),   # navi v7 title line
 }
-HIDE = {'full': {'brackets', 'sat'}, 'clean': {'comms', 'sat', 'sparks', 'streak', 'brackets'}, 'bare': {'comms', 'gps', 'sat', 'sparks', 'streak', 'brackets'}}
+HIDE = {'full': {'brackets', 'sat', 'comms'}, 'clean': {'comms', 'sat', 'sparks', 'streak', 'brackets', 'line'}, 'bare': {'comms', 'gps', 'sat', 'sparks', 'streak', 'brackets', 'line'}}
 
 # numbers: (regex with the number in group 2, value function of the preset)
 FRAME = ('x:Key="VCCC_Preset_MapFrame"\n                BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}"\n'
          '                CornerRadius="0,0,0,0"\n                Thickness="')
 NUMS = [
-    (r'(<Decorator x:Name="BottomButtons" Width="728" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 93 - STACK[p['chrome']]),
-    (r'(<Grid x:Name="VCCC_Options" Width="126" Height="151" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 93 - STACK[p['chrome']]),
+    (r'(<Decorator x:Name="BottomButtons" Width="728" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 49 - STACK[p['chrome']]),
+    (r'(<Grid x:Name="VCCC_Options" Width="126" Height="151" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 74 - STACK[p['chrome']]),
     (r'(<Grid x:Name="VCCC_History" Width="300" Height="100" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)([\d.]+)(,0,0")', lambda p: chat_top(p)),
-    (r'(<Setter Property="Margin" Value="14,)(\d+)(,0,0"/> <!-- navi v4.0: under LINK -->)', lambda p: 123 - STACK[p['chrome']]),
+    (r'(<Setter Property="Margin" Value="14,)(\d+)(,0,0"/> <!-- navi v4.0: under LINK -->)', lambda p: 79 - STACK[p['chrome']]),
     ('(' + re.escape(FRAME) + r')([\d.]+)("/>)', lambda p: 1),
     (r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_MapFrame\}" Color="#)([0-9A-F]{8}" Margin="-[\d.]+)("/> <!-- VCCC 27)',
      lambda p: f'{FRAME_COLOUR}" Margin="-1'),
@@ -152,7 +153,7 @@ def geometry(p):
     top = bottom + h
     return {'map_left': left, 'map_bottom': bottom, 'map_w': w, 'map_h': h, 'map_top': top,
             'fps': (left, max(1.0, round(bottom / 2 - 5, 3))),   # in the strip under the map, bottom-left
-            'toast': (round(left - 7, 3), round(-(bottom - 19), 3)),   # pinned to the map's bottom-right corner
+            'toast': (round(left - 7, 3), round(-(top - 844), 3)),   # the convoy pop-up rides with the map top (it sits over the convoy list)
             'ring': (left + w - RING_IN - RING_D + ring(p)[0], top - RING_TOP - RING_D + ring(p)[1])}   # radar: map's top-right
 
 

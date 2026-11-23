@@ -279,9 +279,10 @@ function Get-RoadsXaml {
 function Get-SampleList([string]$kind) {
     if ($kind -eq 'options') {
         $rows = ''
-        foreach ($t in 'NiCE DRiFT!', 'FOLLOW ME', 'THANKS', 'SORRY', 'LET''S RACE', 'GG') {
+        # navi v7: 4 messages, chip-sized text, centred
+        foreach ($t in 'FOLLOW ME', 'NICE DRIFT!', 'THANKS', 'LET''S RACE') {
             $rows += '<Grid Height="23" Margin="0,0,0,2"><Border Background="#E6050508" BorderBrush="#59FFFFFF" BorderThickness="1"/>' +
-                '<TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Foreground="#FFFFFFFF" FontFamily="Bahnschrift" FontWeight="SemiBold" FontStretch="Condensed" FontSize="' + (F (10 / $CapRatio)) + '" Text="' + (Esc $t) + '"/></Grid>'
+                '<TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FFFFFFFF" FontFamily="Bahnschrift" FontWeight="SemiBold" FontStretch="Condensed" FontSize="' + (F (6.4 / $CapRatio)) + '" Text="' + (Esc $t) + '"/></Grid>'
         }
         return '<StackPanel VerticalAlignment="Top">' + $rows + '</StackPanel>'
     }

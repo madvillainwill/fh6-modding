@@ -874,6 +874,93 @@
                 </DataTemplate.Triggers>
             </DataTemplate>
 
+            <!-- vibeLiNK convoy rows: convoy members as navi boxes, one ForzaLink column wide (tools/make_convoy_rows.py). Party only; PLAYERS keeps its rows -->
+            <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_ConvoySquare"
+                BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}"
+                CornerRadius="0,0,0,0"/>
+            <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_ConvoyEdge"
+                BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}"
+                CornerRadius="0,0,0,0"
+                Thickness="3.125"/>
+
+            <!-- font lives in a style so the leader trigger can still recolour it (a local Color would beat it) -->
+            <Style x:Key="VCCC_Style_FZTextBlock_ConvoyName" TargetType="{x:Type local:FZTextBlock}" BasedOn="{StaticResource A_Style_FZTextBlock_HUDBase}">
+                <Setter Property="FontFamily" Value="Horizon_C" />
+                <Setter Property="CapHeight" Value="10" />
+                <Setter Property="TrackingAdjust" Value="-0.02" />
+                <Setter Property="Color" Value="#FFFFFFFF" />
+                <Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsLeader}" Value="True">
+                        <Setter Property="Color" Value="#FFC9A6FF" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="VCCC_Style_FZMaterial_ConvoyLeader" TargetType="{x:Type local:FZMaterial}" BasedOn="{StaticResource A_Style_FZMaterial_LeaderIconContainer}">
+                <Setter Property="Width" Value="20" />
+                <Setter Property="Height" Value="20" />
+                <Setter Property="Margin" Value="0,0,4,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="VCCC_Style_FZMaterial_ConvoyLeaderIcon" TargetType="{x:Type local:FZMaterial}" BasedOn="{StaticResource A_Style_FZMaterial_LeaderIcon}">
+                <Setter Property="Color" Value="#FFC9A6FF" />
+                <Setter Property="Width" Value="20" />
+                <Setter Property="Height" Value="20" />
+                <Setter Property="Margin" Value="0" />
+            </Style>
+
+            <!-- the gap sits on top of each row, so the bottom row's glass is the list's bottom edge -->
+            <!-- vibeLiNK convoy hang: a new member's row lights up violet for a few seconds -->
+            <Style x:Key="VCCC_Style_ConvoyJoinFlash" TargetType="{x:Type Grid}">
+                <Setter Property="IsHitTestVisible" Value="False"/>
+                <Setter Property="Opacity" Value="0"/>
+                <Style.Triggers>
+                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                        <local:BeginUIStoryboard>
+                            <local:UIStoryboard>
+                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                    <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
+                                    <LinearDoubleKeyFrame KeyTime="0:0:00.15" Value="1"/>
+                                    <DiscreteDoubleKeyFrame KeyTime="0:0:02.60" Value="1"/>
+                                    <LinearDoubleKeyFrame KeyTime="0:0:03.20" Value="0"/>
+                                </DoubleAnimationUsingKeyFrames>
+                            </local:UIStoryboard>
+                        </local:BeginUIStoryboard>
+                    </EventTrigger>
+                </Style.Triggers>
+            </Style>
+            <DataTemplate x:Key="VCCC_DataTemplate_ListItem_Convoy">
+                <Grid Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}" Width="196.875" Height="35.9375" Margin="0,3.125,0,0" HorizontalAlignment="Left">
+                    <local:FZMaterial x:Name="MainMaterial" Preset="{StaticResource VCCC_Preset_ConvoySquare}" Color="#A6050508"/> <!-- map glass by day -->
+                    <local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoyEdge}" Color="#59FFFFFF"/>
+                    <Grid Style="{StaticResource VCCC_Style_ConvoyJoinFlash}"> <!-- join flash -->
+                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoySquare}" Color="#38C9A6FF"/>
+                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoyEdge}" Color="#FFC9A6FF"/>
+                    </Grid>
+                    <DockPanel Margin="10.9375,0,8,0">
+                        <Grid DockPanel.Dock="Right" Width="20" Height="20" VerticalAlignment="Center">
+                            <local:FZMaterial x:Name="EventIcon" Style="{StaticResource A_Style_FZMaterial_EventIcon}" Width="20" Height="20" Margin="0"/>
+                            <local:FZMaterial x:Name="RichPresenceIconOverride" Style="{StaticResource A_Style_FZMaterial_RichPresenceIconOverride}" Width="20" Height="20" Margin="0"/>
+                            <local:FZMaterial x:Name="RichPresenceIcon" Style="{StaticResource A_Style_FZMaterial_RichPresenceIcon}" Width="20" Height="20" Margin="0"/>
+                            <local:FZMaterial x:Name="PartyIcon" Style="{StaticResource A_Style_FZMaterial_PartyIcon_MiniLeaderboard}" Width="20" Height="20" Margin="0"/>
+                            <local:FZMaterial x:Name="DisconnectedIcon" Style="{StaticResource A_Style_FZMaterial_DisconnectedIcon_MiniLeaderboard}" Width="20" Height="20" Margin="0"/>
+                            <ProgressBar x:Name="WaitSpinner" Style="{StaticResource A_Style_ProgressBar_WaitSpinner_Connecting}" Width="20" Height="20" Margin="0"/>
+                        </Grid>
+                        <local:FZMaterial x:Name="LeaderMaterial" DockPanel.Dock="Right" Style="{StaticResource VCCC_Style_FZMaterial_ConvoyLeader}">
+                            <local:FZMaterial x:Name="LeaderIcon" Style="{StaticResource VCCC_Style_FZMaterial_ConvoyLeaderIcon}"/>
+                        </local:FZMaterial>
+                        <!-- long tags shrink to fit instead of running under the icons -->
+                        <Viewbox StretchDirection="DownOnly" Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,6,0">
+                            <local:FZTextBlock x:Name="GamertagText" Text="{Binding UserProfile.FormattedGamertag}" Style="{StaticResource VCCC_Style_FZTextBlock_ConvoyName}"/>
+                        </Viewbox>
+                    </DockPanel>
+                </Grid>
+            </DataTemplate>
+
             <DataTemplate x:Key="A_DataTemplate_ListItem_HorizonStory">
                 <Grid Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}" Margin="{StaticResource A_Thickness_LeaderboardItemMargin}">
                     <local:FZMaterial x:Name="MainMaterial" Style="{StaticResource A_Style_FZMaterial_MiniLeaderboardRow}"/>
@@ -1440,7 +1527,7 @@
                 <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.TeamKing}" Value="{StaticResource A_ControlTemplate_ContentControl_TeamKingScores}" />
                 <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.TeamInfected}" Value="{StaticResource A_ControlTemplate_ContentControl_TeamInfectedScores}" />
                 <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.TeamFlagRush}" Value="{StaticResource A_ControlTemplate_ContentControl_TeamFlagRushScores}" />
-                <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.Party}" Value="{StaticResource A_ControlTemplate_ContentControl_PartyCount}" />
+                <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.Party}" Value="{StaticResource A_ControlTemplate_ContentControl_Invisible}" /> <!-- vibeLiNK convoy rows: no header -->
                 <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.Session}" Value="{StaticResource A_ControlTemplate_ContentControl_SessionCount}" />
                 <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.StuntParty}" Value="{StaticResource A_ControlTemplate_ContentControl_StuntPartyCount}" />
                 <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.HorizonStory}" Value="{StaticResource A_ControlTemplate_ContentControl_HorizonStoryCount}" />
@@ -1488,7 +1575,7 @@
                 <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.TeamKing}" Value="{StaticResource A_DataTemplate_ListItem_TeamKing}" />
                 <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.TeamInfected}" Value="{StaticResource A_DataTemplate_ListItem_TeamInfected}" />
                 <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.TeamFlagRush}" Value="{StaticResource A_DataTemplate_ListItem_TeamFlagRush}" />
-                <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.Party}" Value="{StaticResource A_DataTemplate_ListItem_Party}" />
+                <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.Party}" Value="{StaticResource VCCC_DataTemplate_ListItem_Convoy}" /> <!-- vibeLiNK convoy rows -->
                 <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.Session}" Value="{StaticResource A_DataTemplate_ListItem_Party}" />
                 <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.StuntParty}" Value="{StaticResource A_DataTemplate_ListItem_Party}" />
                 <local:MappingConverterEntry Key="{x:Static local:MiniLeaderboardDisplayMode.HorizonStory}" Value="{StaticResource A_DataTemplate_ListItem_HorizonStory}" />
@@ -1622,8 +1709,8 @@
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
-        <Decorator Style="{StaticResource A_Style_FrameworkElement_HideIfSinglePlayer}" HorizontalAlignment="Left" VerticalAlignment="Top"> <!-- VCCC layout: left-aligned (list sits on the left) -->
-            <Grid>
+        <Decorator Style="{StaticResource A_Style_FrameworkElement_HideIfSinglePlayer}" HorizontalAlignment="Left" VerticalAlignment="Top"><!-- vibeLiNK convoy hang: convoy hangs from a fixed top --> <!-- VCCC layout: left-aligned (list sits on the left) -->
+            <Grid><Grid.Style><Style TargetType="{x:Type Grid}"><Style.Triggers><DataTrigger Binding="{Binding DisplayMode}" Value="{x:Static local:MiniLeaderboardDisplayMode.Party}"><Setter Property="MinHeight" Value="238.375"/></DataTrigger></Style.Triggers></Style></Grid.Style>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="0" />
