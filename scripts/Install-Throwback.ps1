@@ -21,7 +21,8 @@ param(
     [switch]$ConfirmTest,      # with -SelfTestPng: show the confirm card with a sample plan
     [switch]$BusyTest,         # with -SelfTestPng: show the checking-mods screen (with the disable-music button)
     [string]$Tab,              # with -SelfTestPng: open this tab (0 = first)
-    [string]$TestKeys          # dummy-folder test: no window, press these keys/tokens, print the log
+    [string]$TestKeys,         # dummy-folder test: no window, press these keys/tokens, print the log
+    [string]$CloseTest         # close test: an invisible window plays this (silent) track, the X is clicked after 4 s, the log says what the music did
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
@@ -384,13 +385,16 @@ $drag = { param($sender, $e) if ($e.ChangedButton -eq 'Left' -and -not $S.DoneCl
 $ui.Letters.Add_MouseLeftButtonDown($drag)
 $ui.Header.Add_MouseLeftButtonDown($drag)
 $ui.BtnMin.Add_Click({ $win.WindowState = 'Minimized' })
-$ui.BtnClose.Add_Click({ if (-not $S.Child) { Close-Window } })
+$ui.BtnClose.Add_Click({ Close-Window })   # the close itself decides (a read is cancelled, an install finishes first)
 $ui.BtnMin.Focusable = $false; $ui.BtnClose.Focusable = $false
 function On-LookData { $ui.Sub.Text = Get-LoaderName }
 $win.Add_Closing({
     param($sender, $e)
     if (Stop-ForClose $e) { return }   # a read gets cancelled; an install finishes first, then the window closes
-    # the music fades out after the window is gone (Wait-MusicFade)
+    # the endless letter animations stop with the window (left running they hog the dispatcher), then the music fades out (Wait-MusicFade)
+    $drift.BeginAnimation([Windows.Media.TranslateTransform]::XProperty, $null)
+    $sheenMove.BeginAnimation([Windows.Media.TranslateTransform]::XProperty, $null)
+    $edge.BeginAnimation([Windows.Media.SolidColorBrush]::ColorProperty, $null)
 })
 
 $ui.Keys.Text = ''
@@ -412,6 +416,24 @@ if ($SelfTestPng) {
 }
 if ($TestKeys) { Start-TestKeys $BaseW $BaseH; return }
 Start-GameWatch
-$win.Add_ContentRendered({ Start-LetterFx $true; Initialize-Music (Join-Path $PSScriptRoot 'retro_glitch.wav') 'glitch'; Load-Data })
+$tune = Join-Path $PSScriptRoot 'retro_glitch.wav'
+if ($CloseTest) {
+    # nothing on screen: fully see-through, off the desktop, no taskbar button, never focused; the track is a silent file
+    $win.Opacity = 0; $win.ShowInTaskbar = $false; $win.ShowActivated = $false
+    $win.Add_Loaded({ $win.Left = -20000; $win.Top = -20000 })
+    $S.Muted = $false; $tune = $CloseTest
+    $ct0 = [DateTime]::Now
+    function Write-CloseLog([string]$m) { [Console]::Out.WriteLine(('{0,5:0.00}s {1}' -f ([DateTime]::Now - $ct0).TotalSeconds, $m)) }
+    $closeAt = New-Object Windows.Threading.DispatcherTimer; $closeAt.Interval = [TimeSpan]::FromSeconds(4)
+    $closeAt.Add_Tick({ $closeAt.Stop(); Write-CloseLog ("click X (job running: " + [bool]$S.Child + ", playing: " + [bool]($S.Player -and $S.Player.Position.TotalSeconds -gt 0) + ")"); $ui.BtnClose.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Primitives.ButtonBase]::ClickEvent))) })
+    $closeAt.Start()
+    $giveUp = New-Object Windows.Threading.DispatcherTimer; $giveUp.Interval = [TimeSpan]::FromSeconds(12)
+    $giveUp.Add_Tick({ $giveUp.Stop(); Write-CloseLog ("STILL OPEN after the click (visible: " + $win.IsVisible + ", job running: " + [bool]$S.Child + ") - forcing it shut"); $S.Child = $null; $win.Close() })
+    $giveUp.Start()
+    $win.Add_Closed({ Write-CloseLog 'window closed' })
+}
+$win.Add_ContentRendered({ Start-LetterFx $true; Initialize-Music $tune 'glitch'; Load-Data })
 [void]$win.ShowDialog()
+if ($CloseTest) { Write-CloseLog ("dialog returned, player: " + $(if ($S.Player) { 'still there' } else { 'none' })) }
 Wait-MusicFade
+if ($CloseTest) { Write-CloseLog ("after the fade, player: " + $(if ($S.Player) { 'still there' } else { 'gone' })) }

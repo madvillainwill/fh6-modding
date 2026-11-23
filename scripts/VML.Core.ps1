@@ -155,7 +155,9 @@ function Wait-MusicFade {
     $S.CloseFrom = $p.Volume
     $S.CloseAt = [DateTime]::Now
     $S.CloseFrame = New-Object Windows.Threading.DispatcherFrame
-    $ct = New-Object Windows.Threading.DispatcherTimer
+    # normal priority: a window's endless animations keep the render clock busy after it closes, and a background-priority
+    # timer never got a turn (Throwback's music played on until the process was killed)
+    $ct = New-Object Windows.Threading.DispatcherTimer ([Windows.Threading.DispatcherPriority]::Normal)
     $ct.Interval = [TimeSpan]::FromMilliseconds(30)
     $ct.Add_Tick({
         $f = ([DateTime]::Now - $S.CloseAt).TotalSeconds / 0.8
