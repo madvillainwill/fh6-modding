@@ -11,6 +11,7 @@ the fly. If the lights signal never arrives, On behaves like a slightly lighter 
 python -I tools/set_minimap_night.py <zip> on|off        (--show prints the current state)
 """
 import os
+import re
 import sys
 import zipfile
 
@@ -23,6 +24,9 @@ ON = ('<local:FZMaterial Preset="{StaticResource VCCC_Preset_Square}"> <!-- vibe
       '<DataTrigger Binding="{Binding (local:BindingProxy.C), RelativeSource={RelativeSource AncestorType=local:HUDAnnaControl}}" Value="True">'
       '<Setter Property="Color" Value="#F2050508"/></DataTrigger></Style.Triggers></Style></local:FZMaterial.Style></local:FZMaterial>')
 
+ON_ANY = re.compile(re.escape(ON).replace('A6', '[0-9A-F]{2}', 1).replace('F2', '[0-9A-F]{2}', 1))
+OFF_ANY = re.compile(re.escape(OFF).replace('D8', '[0-9A-F]{2}', 1))
+
 
 def main():
     args = [x for x in sys.argv[1:] if x != '--show']
@@ -30,7 +34,9 @@ def main():
     with zipfile.ZipFile(zpath) as f:
         raw = f.read(mv.HUD)
     t = raw.decode('utf-8-sig')
-    now = 'on' if ON in t else ('off' if OFF in t else 'unknown')
+    # the glass alpha may have been changed by the layout pick (tools/set_minimap_layout.py), so match any alpha
+    m_on, m_off = list(ON_ANY.finditer(t)), list(OFF_ANY.finditer(t))
+    now = 'on' if len(m_on) == 1 and not m_off else ('off' if len(m_off) == 1 and not m_on else 'unknown')
     if '--show' in sys.argv:
         print(f'night map: {now}')
         return
@@ -40,9 +46,10 @@ def main():
     if now == pick:
         print(f'night map already {pick}')
         return
-    if now == 'unknown' or t.count(ON if now == 'on' else OFF) != 1:
+    if now == 'unknown':
         raise SystemExit('map glass line not found once')
-    t = t.replace(OFF, ON) if pick == 'on' else t.replace(ON, OFF)
+    m = (m_on if now == 'on' else m_off)[0]
+    t = t[:m.start()] + (ON if pick == 'on' else OFF) + t[m.end():]   # the layout bake that runs next sets its alpha
     bom = raw.startswith(b'\xef\xbb\xbf')
     mv.repack(zpath, zpath, {mv.HUD: (b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8')})
     print(f'night map {now} -> {pick}')

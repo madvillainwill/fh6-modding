@@ -95,6 +95,10 @@ def main():
         if r.returncode == 0 and not r.stdout.startswith(('marker: Chevron', 'marker: legacy')):
             raise SystemExit(f'{zpath} has a per-PC marker baked in ({r.stdout.strip()}); '
                              'run set_minimap_marker.py <zip> Chevron first, or pass --any-angle')
+        r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'set_minimap_layout.py'), zpath, '--show'], capture_output=True, text=True)
+        if r.returncode == 0 and not r.stdout.startswith('layout: Standard'):
+            raise SystemExit(f'{zpath} has a per-PC layout baked in ({r.stdout.strip()}); '
+                             'run set_minimap_layout.py <zip> Standard first, or pass --any-angle')
         r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'set_minimap_night.py'), zpath, '--show'], capture_output=True, text=True)
         if r.returncode == 0 and not r.stdout.startswith('night map: off'):
             raise SystemExit(f'{zpath} has the map at night switch baked on ({r.stdout.strip()}); '

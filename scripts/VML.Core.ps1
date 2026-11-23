@@ -350,6 +350,7 @@ function Get-Settings {
                 Show = { param($v) if ($v -match '^\d+$') { $v + [char]0x00B0 } else { $v } } }
     $list += @{ Key = 'roads'; Label = T 'gui_roads'; Tip = T 'gui_roads_tip'; Mode = '-SetRoads'; Values = @($d.roadWidths); Current = [string]$d.roads; Show = { param($v) $v } }
     $list += @{ Key = 'marker'; Label = T 'gui_marker'; Tip = T 'gui_marker_tip'; Mode = '-SetMarker'; Values = @($d.markers); Current = [string]$d.marker; Show = { param($v) $v } }
+    if ($d.layouts) { $list += @{ Key = 'layout'; Label = T 'gui_layout'; Tip = T 'gui_layout_tip'; Mode = '-SetLayout'; Values = @($d.layouts); Current = [string]$d.layout; Show = { param($v) $v } } }
     $list += @{ Key = 'night'; Label = T 'gui_night'; Tip = T 'gui_night_tip'; Mode = '-SetNight'; Values = @($d.nightModes); Current = [string]$d.night; Show = { param($v) $v } }
     $list += @{ Key = 'fx'; Label = T 'gui_fx'; Tip = T 'gui_fx_tip'; Mode = '-SetFx'; Values = @($d.fxPacks); Current = [string]$d.fx
                 Show = { param($v) $v + $(if ($v -in 'Signal', 'Glint') { ' (' + (T 'gui_experimental') + ')' } else { '' }) } }
