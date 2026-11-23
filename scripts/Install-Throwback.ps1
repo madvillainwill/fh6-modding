@@ -22,6 +22,7 @@ param(
     [switch]$BusyTest,         # with -SelfTestPng: show the checking-mods screen (with the disable-music button)
     [string]$Tab,              # with -SelfTestPng: open this tab (0 = first)
     [string]$TestKeys,         # dummy-folder test: no window, press these keys/tokens, print the log
+    [string]$Scene,            # night (default: the letters are windows onto a city at night) / day; default is the last one picked
     [string]$CloseTest         # close test: an invisible window plays this (silent) track, the X is clicked after 4 s, the log says what the music did
 )
 $ErrorActionPreference = 'Stop'
@@ -343,6 +344,91 @@ foreach ($g in $glyphs) {
     [void]$ui.Letters.Children.Add($c)
     $S.LetterHosts += $c
 }
+# ---- night (the default): each letter is a window onto one long city skyline after dark, edged in neon; S = day ----
+$Scenes = 'night', 'day'
+$SceneFile = Join-Path $Root 'backups\throwback_scene.txt'
+$script:SceneName = if ($Scene -and $Scenes -contains $Scene) { $Scene } else { try { (Get-Content -LiteralPath $SceneFile -Raw -ErrorAction Stop).Trim() } catch { 'night' } }
+if ($Scenes -notcontains $script:SceneName) { $script:SceneName = 'night' }
+$inkH = $inkBottom - $inkTop
+$tileW = [int][Math]::Ceiling($wordW)
+function New-NightCity {
+    # sky into a pink horizon, stars, a moon, then the skyline with lit windows; one tile that wraps (buildings
+    # over the right edge are drawn again at the left) so the city can slide through the letters forever
+    $w = $tileW; $h = [int][Math]::Ceiling($inkH)
+    $cv = New-Object Windows.Controls.Canvas
+    $sky = New-Object Windows.Media.LinearGradientBrush; $sky.StartPoint = '0,0'; $sky.EndPoint = '0,1'
+    foreach ($st in @(@('#05030F', 0), @('#140A2C', 0.34), @('#3A0F4A', 0.48), @('#C41C9E', 0.6), @('#FF5FD2', 0.665), @('#1A0820', 0.68))) { [void]$sky.GradientStops.Add((New-Object Windows.Media.GradientStop (New-Color $st[0]), $st[1])) }
+    $r = New-Object Windows.Shapes.Rectangle; $r.Width = $w; $r.Height = $h; $r.Fill = $sky; [void]$cv.Children.Add($r)
+    $rnd = New-Object Random 23
+    $add = { param($x, $y, $ww, $hh, $col) $q = New-Object Windows.Shapes.Rectangle; $q.Width = $ww; $q.Height = $hh; $q.Fill = Brush $col; [Windows.Controls.Canvas]::SetLeft($q, $x); [Windows.Controls.Canvas]::SetTop($q, $y); [void]$cv.Children.Add($q) }
+    for ($i = 0; $i -lt 170; $i++) { & $add ($rnd.NextDouble() * $w) ($rnd.NextDouble() * $h * 0.55) 2 2 $(if ($rnd.Next(4) -eq 0) { '#FFFFFF' } else { '#8A7AB8' }) }
+    $mx = $w * 0.8; $my = $h * 0.2; $mr = $h * 0.075
+    $gl = New-Object Windows.Shapes.Ellipse; $gl.Width = $mr * 6; $gl.Height = $mr * 6
+    $gb = New-Object Windows.Media.RadialGradientBrush; [void]$gb.GradientStops.Add((New-Object Windows.Media.GradientStop (New-Color '#66C9A6FF'), 0)); [void]$gb.GradientStops.Add((New-Object Windows.Media.GradientStop (New-Color '#00C9A6FF'), 1)); $gl.Fill = $gb
+    [Windows.Controls.Canvas]::SetLeft($gl, $mx - $mr * 3); [Windows.Controls.Canvas]::SetTop($gl, $my - $mr * 3); [void]$cv.Children.Add($gl)
+    $moon = New-Object Windows.Shapes.Ellipse; $moon.Width = $mr * 2; $moon.Height = $mr * 2; $moon.Fill = Brush '#FFE6F6'
+    [Windows.Controls.Canvas]::SetLeft($moon, $mx - $mr); [Windows.Controls.Canvas]::SetTop($moon, $my - $mr); [void]$cv.Children.Add($moon)
+    $wins = '#FFD27A', '#FFD27A', '#FF9BEA', '#7CF5EA'
+    foreach ($layer in @(@{ Col = '#1C1036'; Min = 0.18; Max = 0.36; Lit = 6 }, @{ Col = '#0A0614'; Min = 0.1; Max = 0.28; Lit = 3 })) {
+        $x = -20
+        while ($x -lt $w) {
+            $bw = 22 + $rnd.Next(40); $bh = $h * ($layer.Min + $rnd.NextDouble() * ($layer.Max - $layer.Min)); $by = $h * 0.68 - $bh
+            foreach ($ox in @(0, -$w)) {
+                if ($x + $ox + $bw -lt 0) { continue }
+                & $add ($x + $ox) $by $bw ($h - $by) $layer.Col
+                for ($wy = $by + 5; $wy -lt $h * 0.66; $wy += 7) { for ($wx = 4; $wx -lt $bw - 4; $wx += 7) { if ($rnd.Next($layer.Lit) -eq 0) { & $add ($x + $ox + $wx) $wy 3 4 $wins[$rnd.Next($wins.Count)] } } }
+            }
+            $x += $bw + $rnd.Next(4)
+        }
+    }
+    & $add 0 ($h * 0.68) $w 3 '#FF2BD6'
+    for ($x = 0; $x -lt $w; $x += 26) { & $add $x ($h * 0.75) 14 3 '#7CF5EA' }
+    $cv.Width = $w; $cv.Height = $h
+    $cv.Measure((New-Object Windows.Size $w, $h)); $cv.Arrange((New-Object Windows.Rect 0, 0, $w, $h)); $cv.UpdateLayout()
+    $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap $w, $h, 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
+    $bmp.Render($cv); $bmp.Freeze(); $bmp
+}
+$cityBmp = New-NightCity
+$nightPan = New-Object Windows.Media.TranslateTransform
+$nightBrushes = @()
+foreach ($g in $glyphs) {
+    $b = New-Object Windows.Media.ImageBrush $cityBmp
+    $b.TileMode = 'Tile'; $b.ViewportUnits = 'Absolute'; $b.Stretch = 'Fill'
+    $b.Viewport = New-Object Windows.Rect 0, $inkTop, $tileW, $inkH
+    $tg = New-Object Windows.Media.TransformGroup
+    [void]$tg.Children.Add((New-Object Windows.Media.TranslateTransform (-$g.X), 0)); [void]$tg.Children.Add($nightPan)
+    $b.Transform = $tg
+    $nightBrushes += $b
+}
+$nightGlow = New-Object Windows.Media.Effects.DropShadowEffect
+$nightGlow.Color = New-Color '#FF2BD6'; $nightGlow.BlurRadius = 22; $nightGlow.ShadowDepth = 0; $nightGlow.Opacity = 0.85; $nightGlow.Freeze()
+function Set-LetterLook {
+    $night = $script:SceneName -eq 'night'
+    for ($i = 0; $i -lt $S.LetterHosts.Count; $i++) {
+        $body = $S.LetterHosts[$i].Children[1]; $gloss = $S.LetterHosts[$i].Children[2]
+        $body.Fill = if ($night) { $nightBrushes[$i] } else { $fill }
+        $body.Effect = if ($night) { $nightGlow } else { $null }
+        $gloss.Opacity = if ($night) { 0.35 } else { 1 }
+    }
+}
+Set-LetterLook
+function Start-Palette {
+    # the outline palette-cycles like a 16-bit title screen: white-pink-teal by day, all neon at night (a touch slower)
+    $pal = New-Object Windows.Media.Animation.ColorAnimationUsingKeyFrames
+    $night = $script:SceneName -eq 'night'
+    $cols = if ($night) { '#FF2BD6', '#FF6FE0', '#C9A6FF', '#00D1C1', '#7CF5EA', '#C9A6FF' } else { '#FFFFFF', '#FFC2F1', '#FF2BD6', '#C9A6FF', '#00D1C1', '#C9A6FF' }
+    $step = if ($night) { 0.2 } else { 0.14 }
+    for ($i = 0; $i -lt $cols.Count; $i++) { [void]$pal.KeyFrames.Add((New-Object Windows.Media.Animation.DiscreteColorKeyFrame (New-Color $cols[$i]), ([Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromSeconds($step * $i))))) }
+    $pal.Duration = [TimeSpan]::FromSeconds($step * $cols.Count); $pal.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
+    $edge.BeginAnimation([Windows.Media.SolidColorBrush]::ColorProperty, $pal)
+}
+function Switch-LetterLook {
+    $i = [Array]::IndexOf($Scenes, $script:SceneName)
+    $script:SceneName = $Scenes[($i + 1) % $Scenes.Count]
+    if (-not $S0Headless) { try { [IO.File]::WriteAllText($SceneFile, $script:SceneName) } catch { } }
+    Set-LetterLook
+    Start-Palette
+}
 # the panel covers the bottom fifth of the letters, so the word and the panel are one shape
 $bandTop = [Math]::Round(4 + ($inkBottom - $inkTop) * 0.8)
 $ui.Band.Margin = New-Object Windows.Thickness ($left - 6), $bandTop, ($BaseW - $left - $wordW - 6), 0
@@ -362,11 +448,11 @@ function Start-LetterFx([bool]$Intro) {
     [void]$sw.KeyFrames.Add((New-Object Windows.Media.Animation.LinearDoubleKeyFrame 1.2, ([Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromSeconds(1.3)))))
     [void]$sw.KeyFrames.Add((New-Object Windows.Media.Animation.LinearDoubleKeyFrame 1.2, ([Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromSeconds(5)))))
     $sheenMove.BeginAnimation([Windows.Media.TranslateTransform]::XProperty, $sw)
-    $pal = New-Object Windows.Media.Animation.ColorAnimationUsingKeyFrames
-    $cols = '#FFFFFF', '#FFC2F1', '#FF2BD6', '#C9A6FF', '#00D1C1', '#C9A6FF'
-    for ($i = 0; $i -lt $cols.Count; $i++) { [void]$pal.KeyFrames.Add((New-Object Windows.Media.Animation.DiscreteColorKeyFrame (New-Color $cols[$i]), ([Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromSeconds(0.14 * $i))))) }
-    $pal.Duration = [TimeSpan]::FromSeconds(0.14 * $cols.Count); $pal.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
-    $edge.BeginAnimation([Windows.Media.SolidColorBrush]::ColorProperty, $pal)
+    Start-Palette
+    # at night the skyline slides slowly through the letters
+    $pan = New-Object Windows.Media.Animation.DoubleAnimation 0, (-$tileW), ([Windows.Duration][TimeSpan]::FromSeconds(60))
+    $pan.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
+    $nightPan.BeginAnimation([Windows.Media.TranslateTransform]::XProperty, $pan)
     if (-not $Intro) { return }
     # the letters drop in one after another and bounce, like a console title screen
     $i = 0
@@ -395,7 +481,10 @@ $win.Add_Closing({
     $drift.BeginAnimation([Windows.Media.TranslateTransform]::XProperty, $null)
     $sheenMove.BeginAnimation([Windows.Media.TranslateTransform]::XProperty, $null)
     $edge.BeginAnimation([Windows.Media.SolidColorBrush]::ColorProperty, $null)
+    $nightPan.BeginAnimation([Windows.Media.TranslateTransform]::XProperty, $null)
 })
+$win.Add_KeyDown({ param($sender, $e) if ($e.Key -eq 'S' -and -not $S.Confirm -and -not $S.DoneClose -and -not $S.Child) { Switch-LetterLook } })
+$ui.Letters.ToolTip = 'Press S to switch day / night'
 
 $ui.Keys.Text = ''
 if ($SelfTestPng) {
@@ -408,7 +497,7 @@ if ($SelfTestPng) {
     if ($BusyTest) { $S.Muted = $false; Set-Busy $true 'Checking your mods...'; On-Progress 0.45 }   # the loading bar part way
     if ($ConfirmTest) { Show-Confirm (T 'gui_confirm_title') ("+  " + (T 'plan_install') + "  Minimap`n~  " + (T 'plan_switch') + "  VCCC-DarkMode  ->  VCCC-DarkMode-Silver`n-  " + (T 'plan_remove') + "  VCCC-SkillHUD") '#FF2BD6' { } }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze -Close }
-    $drift.X = 0.2; $sheenMove.X = -0.25; $edge.Color = New-Color '#FFC2F1'
+    $drift.X = 0.2; $sheenMove.X = -0.25; $nightPan.X = -180; $edge.Color = New-Color $(if ($script:SceneName -eq 'night') { '#FF6FE0' } else { '#FFC2F1' })
     [void](Use-Headless $BaseW $BaseH)
     Save-Png $ui.Stage $BaseW $BaseH $SelfTestPng
     "rendered $SelfTestPng"
