@@ -20,7 +20,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from set_minimap_layout import PADS, STACK, geometry, presets  # noqa: E402
+from set_minimap_layout import PADS, STACK, geometry, presets, ring  # noqa: E402
 
 SCREENS = [(3840, 1600), (3440, 1440), (2560, 1080), (3840, 2160), (2560, 1440), (1920, 1080), (1920, 1200), (1280, 720)]
 K = 0.66
@@ -48,7 +48,7 @@ def expected(p):
         'distance chip': (x, STD['dist'] + dtop + up),
         'options list': (x, STD['options'] + dtop + up),
         'chat cards': (x, STD['chat'] + dtop + up),
-        'radar ring': (STD['radar'][0] + dl, STD['radar'][1] + db),
+        'radar ring': (STD['radar'][0] + dl + ring(p)[0], STD['radar'][1] + db + ring(p)[1]),
         'speedo box': (STD['speedo'][0] - (24.4 - side), STD['speedo'][1] + (bottom - 19)),
         'convoy header': (STD['convoy'][0] + dl, STD['convoy'][1] + dtop),
     }

@@ -16,6 +16,7 @@ A preset is a small JSON file in tools/layouts/ (the file name is the name in th
           even   two grid lines (24 units) at the side and the bottom
           tight  one grid line (12 units) at the side and the bottom
           The speedo gets the same gaps in its corner (theme side).
+  ring    optional [right, up] nudge of the radar ring and its N inside the map, HUD units (default [0, 0])
   glass   solid  85% (or 65% day / 95% lights on with map at night)
           half   50% (50% / 80%)
           clear  30% (30% / 60%)
@@ -78,6 +79,9 @@ NUMS = [
     (r'(<System:Double x:Key="A_Double_Map_Height">)([\d.]+)(</System:Double>)', lambda p: p['height']),
     (r'(HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,)([\d.]+)(,0,0" Width="56" Height="56" IsHitTestVisible="False"> <!-- vibeLiNK marker)',
      lambda p: MARKER_TOP + CAR_AT * (p['height'] - BASE_H)),
+    (r'(<Grid Width="160.7" Height="160.7" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin=")(-?[\d.]+,0,0,-?[\d.]+)'
+     r'(" IsHitTestVisible="False" ZPanel.ZIndex="7"> <!-- v4.9l: N orbit)',
+     lambda p: f'{fmt(20 + ring(p)[0] / HOST_SCALE)},0,0,{fmt(26 + ring(p)[1] / HOST_SCALE)}'),
     (r'(x:Name="UserControl"\n    HorizontalAlignment="Left"\n    VerticalAlignment="Bottom"\n    Margin=")(-?[\d.]+,0,0,-?[\d.]+)(")',
      lambda p: f'{fmt(root(p)[0])},0,0,{fmt(root(p)[1])}'),
 ]
@@ -108,6 +112,12 @@ def presets():
             p['name'] = f[:-5]
             out[p['name']] = p
     return dict(sorted(out.items(), key=lambda kv: (kv[1].get('order', 999), kv[0])))
+
+
+def ring(p):
+    """Optional nudge of the radar ring (and the N riding on it) inside the map, HUD units right / up."""
+    r = p.get('ring') or [0, 0]
+    return float(r[0]), float(r[1])
 
 
 def root(p):

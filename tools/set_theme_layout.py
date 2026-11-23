@@ -10,7 +10,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from set_minimap_layout import PADS, fmt, geometry, presets  # noqa: E402
+from set_minimap_layout import PADS, fmt, geometry, presets, ring  # noqa: E402
 
 HUD = os.path.join('mediapc', 'UI', 'Scenes', 'Anthem', 'A_Hud.xaml')
 RADAR = re.compile(r'(<Thickness x:Key="VCCC_Thickness_RadarDock">)(-?[\d.]+),0,0,(-?[\d.]+)(</Thickness>)')
@@ -23,7 +23,7 @@ def values(p):
     g = geometry(p)
     side, bottom = PADS[p['pad']]
     return {
-        RADAR: (402.5 + (g['map_left'] - 7), 45 + (g['map_bottom'] - 19)),
+        RADAR: (402.5 + (g['map_left'] - 7) + ring(p)[0], 45 + (g['map_bottom'] - 19) + ring(p)[1]),
         CONVOY: (19.7 + (g['map_left'] - 7), 886 + (g['map_top'] - 844)),
         SPEEDO: (-12.2 - (24.4 - side), 9.4 + (bottom - 19)),
     }
