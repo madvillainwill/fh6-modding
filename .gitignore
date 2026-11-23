@@ -46,16 +46,6 @@ mods/VCCC-MapHD/**/*.swatchbin
 /VML.exe
 /VML-Drift.exe
 /VML-Retro.exe
-/VML-Throwback.exe
-/VML-Bunny.exe
-/VML-Meet.exe
-/VML-Runner.exe
-/VML-Moto.exe
-/VML-Quest.exe
-/VML-Downtown.exe
-/VML-Rally.exe
-/VML-Tape.exe
-/VML-Island.exe
 /tools/launcher/*.png
 mods/VCCC-MapIcons-Mono/mediapc/
 mods/VCCC-MenuMusic-*/media/

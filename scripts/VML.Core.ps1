@@ -1,6 +1,6 @@
 <#
   The shared engine behind every installer window: VML (Install-Gui.ps1) and the extra looks (Install-Drift.ps1,
-  Install-Retro.ps1, Install-Throwback.ps1). A window can set $StateOffColour, $LinearAnims and $KeepTitle before
+  Install-Retro.ps1). A window can set $StateOffColour, $LinearAnims and $KeepTitle before
   dot-sourcing it to keep its own look.
   Dot-source it after the window is built: it expects $Root, $Menu, $Pass, $VmlName, $win and the window's
   -SelfTestPng / -TestKeys params to exist. Everything that touches the game goes through Mod-Menu.ps1's
@@ -162,7 +162,7 @@ function Wait-MusicFade {
     $S.CloseAt = [DateTime]::Now
     $S.CloseFrame = New-Object Windows.Threading.DispatcherFrame
     # normal priority: a window's endless animations keep the render clock busy after it closes, and a background-priority
-    # timer never got a turn (Throwback's music played on until the process was killed)
+    # timer never got a turn (a window's music played on until the process was killed)
     $ct = New-Object Windows.Threading.DispatcherTimer ([Windows.Threading.DispatcherPriority]::Normal)
     $ct.Interval = [TimeSpan]::FromMilliseconds(30)
     $ct.Add_Tick({

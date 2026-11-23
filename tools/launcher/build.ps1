@@ -11,7 +11,7 @@ $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 # VML.exe opens the normal window, the others the extra looks (same source, one switch each)
 # each wears its own icon: the bunny (VML), the pixel sunset drift (tools/make_drift_icon.py), the night boulevard and
 # the V with the menu panel (tools/make_loader_icons.py); the bunny stands in if one is missing
-foreach ($b in @(@('VML.exe', '', 'vibecheck.ico'), @('VML-Drift.exe', '/define:DRIFT', 'vibecheck_drift.ico'), @('VML-Retro.exe', '/define:RETRO', 'vibecheck_retro.ico'), @('VML-Throwback.exe', '/define:THROWBACK', 'vibecheck_throwback.ico'), @('VML-Bunny.exe', '/define:BUNNY', 'vibecheck_bunny.ico'), @('VML-Island.exe', '/define:ISLAND', 'vibecheck_island.ico'), @('VML-Tape.exe', '/define:TAPE', 'vibecheck_tape.ico'), @('VML-Rally.exe', '/define:RALLY', 'vibecheck_rally.ico'), @('VML-Downtown.exe', '/define:DOWNTOWN', 'vibecheck_downtown.ico'), @('VML-Quest.exe', '/define:QUEST', 'vibecheck_quest.ico'), @('VML-Moto.exe', '/define:MOTO', 'vibecheck_moto.ico'), @('VML-Runner.exe', '/define:RUNNER', 'vibecheck_runner.ico'), @('VML-Meet.exe', '/define:MEET', 'vibecheck_meet.ico'))) {
+foreach ($b in @(@('VML.exe', '', 'vibecheck.ico'), @('VML-Drift.exe', '/define:DRIFT', 'vibecheck_drift.ico'), @('VML-Retro.exe', '/define:RETRO', 'vibecheck_retro.ico'))) {
     $useIco = Join-Path $here $b[2]
     if (-not (Test-Path -LiteralPath $useIco)) { $useIco = $ico }
     $flags = @('/nologo', '/target:winexe', '/reference:System.Windows.Forms.dll', '/optimize+', "/win32icon:$useIco", "/out:$(Join-Path $root $b[0])")

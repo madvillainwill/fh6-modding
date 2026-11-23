@@ -1051,10 +1051,10 @@ $ui.BtnMusic.Visibility = 'Collapsed'; $ui.BtnNoMusic.Visibility = 'Collapsed'
 function Fill-Looks {
     $S.LooksLoading = $true
     $ui.Looks.Items.Clear()
-    foreach ($l in @(@('gui_looks', $null), @('gui_drift', 'Install-Drift.ps1'), @('gui_retro', 'Install-Retro.ps1'), @('gui_throwback', 'Install-Throwback.ps1'), @('gui_bunny', 'Install-Bunny.ps1'), @('gui_island', 'Install-Island.ps1'), @('gui_tape', 'Install-Tape.ps1'), @('gui_rally', 'Install-Rally.ps1'), @('gui_downtown', 'Install-Downtown.ps1'), @('gui_quest', 'Install-Quest.ps1'), @('gui_moto', 'Install-Moto.ps1'), @('gui_runner', 'Install-Runner.ps1'), @('gui_meet', 'Install-Meet.ps1'))) {
+    foreach ($l in @(@('gui_looks', $null), @('gui_drift', 'Install-Drift.ps1'), @('gui_retro', 'Install-Retro.ps1'))) {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = T $l[0]; $it.Tag = $l[1]
-        if (-not $S.Text[$l[0]]) { $it.Content = @{ gui_looks = 'Looks'; gui_drift = 'Drift'; gui_retro = 'Retro'; gui_throwback = 'Throwback'; gui_bunny = 'Bunny'; gui_island = 'Island'; gui_tape = 'Tape'; gui_rally = 'Rally'; gui_downtown = 'Downtown'; gui_quest = 'Quest'; gui_moto = 'Moto'; gui_runner = 'Runner'; gui_meet = 'Meet' }[$l[0]] }
+        if (-not $S.Text[$l[0]]) { $it.Content = @{ gui_looks = 'Looks'; gui_drift = 'Drift'; gui_retro = 'Retro' }[$l[0]] }
         if ($l[1]) {
             # hover a look: its picture (scripts\looks\<name>.jpg, tools\make_look_thumbs.ps1) pops out beside it
             $nm = $l[0] -replace '^gui_'

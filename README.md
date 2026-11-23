@@ -42,16 +42,6 @@ Same mods, same checks, different window. Switch under **Looks**, or start one d
 | VML | `Install-Mods.cmd` | the normal window |
 | Drift | `Install-Drift.cmd` | a 90s trainer: 8-bit tandem drift, starfield, sine scroller |
 | Retro | `Install-Retro.cmd` | a slow night cruise with big checkboxes (a few scenes; S switches) |
-| Throwback | `Install-Throwback.cmd` | a window shaped like the word ViBECHECK |
-| Island | `Install-Island.cmd` | a tiny pink car laps a tropical island collecting the letters |
-| Tape | `Install-Tape.cmd` | 2am, a ViBECHECK mixtape in the tape deck |
-| Rally | `Install-Rally.cmd` | a 90s arcade rally stage at sunset, chase cam behind a sliding rally hatch |
-| Downtown | `Install-Downtown.cmd` | 2am over the city grid: two coupes tandem the blocks and pick up the letters |
-| Quest | `Install-Quest.cmd` | an old point-and-type adventure screen: talk your way past the bouncer at the ViBECHECK Lounge |
-| Moto | `Install-Moto.cmd` | a night run on an elevated highway: our rider, a rival, a wheelie, the city streaming past |
-| Runner | `Install-Runner.cmd` | a 16-bit rooftop run at night: our rabbit leaps the gaps, grinds the rails and grabs the letters |
-| Meet | `Install-Meet.cmd` | a late-night car meet under the overpass: cars roll in, a burnout, then red and blue and everyone scatters |
-| Bunny | `Install-Bunny.cmd` | the VIP room after midnight: velvet booth, the host and his bunny hostesses |
 
 Build the launcher (`tools\launcher\build.ps1`) and each one gets a `VML-<Look>.exe` too. Every look plays quiet music (M or the Disable music button turns it off for good); drop an mp3 at `scripts\vml_music.mp3` to hear your own.
 
