@@ -4,7 +4,7 @@
   {
    "name": "best",
    "exact": true,
-   "summary": "The setup I run: Black Ice menus, the minimap, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, Atmosphere Lite, no vignette, sunsets, splash, fast boot, car audio.",
+   "summary": "The setup I run: Black Ice menus, the minimap, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, Atmosphere Lite, no vignette, sunsets, splash, fast boot, car audio, natural weather.",
    "mods": [
     "VCCC-DarkMode-Silver",
     "VCCC-Minimap",
@@ -20,7 +20,8 @@
     "RosySunsets",
     "VCCC-Splash",
     "FastStartup",
-    "Revolusound"
+    "Revolusound",
+    "VCCC-Weather"
    ]
   },
   {
