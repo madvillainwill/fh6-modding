@@ -6,7 +6,7 @@ A preset is a small JSON file in tools/layouts/ (the file name is the name in th
   {"order": 20, "chrome": "clean", "height": 660, "pad": "game", "glass": "half", "experimental": false,
    "tip": "English hover text"}
 
-  chrome  full   title line + comet (no sparks, COMMS row or satellite any more)
+  chrome  full   title line (its comet lives under FORZALINK// now; no sparks, COMMS row or satellite)
           clean  no sparks / title line + comet / brackets; 1-unit frame
           bare   clean, and the GPS box goes too: LINK sits right under the tag
   height  map height before the theme's 1.25x (660 = half the HUD at 66%; 720 has run in game before). The car marker
@@ -68,7 +68,7 @@ TOGGLES = {
     'line': ('<Grid VerticalAlignment="Bottom" Height="1" Margin="0,0,0,-1.5" IsHitTestVisible="False">',
              '<Grid VerticalAlignment="Bottom" Height="1" Margin="0,0,0,-1.5" IsHitTestVisible="False"' + HID + '>'),   # navi v7 title line
 }
-HIDE = {'full': {'brackets', 'sat', 'comms', 'sparks'},   # rising sparks gone everywhere: just the comet line (2026-11-23)
+HIDE = {'full': {'brackets', 'sat', 'comms', 'sparks', 'streak'},   # no sparks; the title's comet moved under FORZALINK// (navi v7c)
         'clean': {'comms', 'sat', 'sparks', 'streak', 'brackets', 'line'}, 'bare': {'comms', 'gps', 'sat', 'sparks', 'streak', 'brackets', 'line'}}
 
 # numbers: (regex with the number in group 2, value function of the preset)
@@ -79,6 +79,7 @@ NUMS = [
     (r'(<Grid x:Name="VCCC_Options" Width="126" Height="151" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 74 - STACK[p['chrome']]),
     (r'(<Grid x:Name="VCCC_History" Width="300" Height="100" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)([\d.]+)(,0,0")', lambda p: chat_top(p)),
     (r'(<Setter Property="Margin" Value="14,)(\d+)(,0,0"/> <!-- navi v4.0: under LINK -->)', lambda p: 79 - STACK[p['chrome']]),
+    (r'(<Decorator x:Name="VCCC_LinkComet" ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Top" Width="126" Height="4" Margin="7,)(\d+)(,0,0")', lambda p: 70 - STACK[p['chrome']]),   # comet on FORZALINK//'s bottom edge
     ('(' + re.escape(FRAME) + r')([\d.]+)("/>)', lambda p: 1),
     (r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_MapFrame\}" Color="#)([0-9A-F]{8}" Margin="-[\d.]+)("/> <!-- VCCC 27)',
      lambda p: f'{FRAME_COLOUR}" Margin="-1'),
