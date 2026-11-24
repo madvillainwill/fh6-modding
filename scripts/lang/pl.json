@@ -131,7 +131,8 @@
     "VCCC-MapIcons-Mono": "Przydymione ikony mapy: wszystkie ikony wydarzeń, salonów i znajdziek w skali szarości na obu mapach, żeby trasa i gracze się wyróżniali. Pasuje do ciemnoszarego odcienia ikon minimapy.",
     "VCCC-Minimap-EstateTest": "Wersja testowa: zwykła minimapa ze wszystkimi wartościami kamery jak w oryginale, żeby znaleźć, co psuje posiadłości. W wolnej jeździe oryginalny zoom. Potem wróć.",
     "VCCC-Weather": "Naturalna pogoda: skryptowana pogoda gry jest wyłączona, podobnie jak drivatary SI w otwartym świecie.",
-    "VCCC-Weather-Drivatars": "Tylko naturalna pogoda: skryptowana pogoda wyłączona, drivatary SI zostają w otwartym świecie."
+    "VCCC-Weather-Drivatars": "Tylko naturalna pogoda: skryptowana pogoda wyłączona, drivatary SI zostają w otwartym świecie.",
+    "VCCC-NoTraffic": "Bez ruchu: ruch uliczny i jeżdżące auta festiwalu znikają, offline i online."
   },
   "tip_label": "PORADA ViBECHECK",
   "tips": [
@@ -161,7 +162,8 @@
     "VCCC-DarkMode-Glass": "Za ciemno? Spróbuj Glass-Light. Czarny ekran pauzy? Wróć do Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Wciąż za ciemno? Black Ice zostawia oryginalne tło pauzy.",
     "AtmosphereMax": "Spadek FPS? Spróbuj Atmosphere-Lite.",
-    "VCCC-Weather": "Przełącznik wyłączony = vanilla: pogoda i drivatary z gry, nic nie zmienione."
+    "VCCC-Weather": "Przełącznik wyłączony = vanilla: pogoda i drivatary z gry, nic nie zmienione.",
+    "VCCC-NoTraffic": "Wyłączone = vanilla: normalny ruch w grze."
   },
   "tier_experimental": "eksperymentalne (jeszcze niesprawdzone w grze)",
   "tag_experimental": "eksperymentalne",

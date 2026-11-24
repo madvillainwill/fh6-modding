@@ -131,7 +131,8 @@
     "VCCC-MapIcons-Mono": "Icone fumé: tutte le icone di eventi, concessionari e collezionabili in scala di grigi su entrambe le mappe, così il tuo percorso e i giocatori risaltano. Si abbina alla tinta grigio scuro delle icone della minimappa.",
     "VCCC-Minimap-EstateTest": "Versione di prova: la minimappa normale con tutti i valori della telecamera originali, per capire cosa rompe le tenute. In giro libero zoom originale. Poi torna indietro.",
     "VCCC-Weather": "Meteo naturale: il meteo scriptato del gioco è disattivato, e anche i drivatar IA in giro per il mondo aperto.",
-    "VCCC-Weather-Drivatars": "Solo meteo naturale: meteo scriptato disattivato, i drivatar IA restano nel mondo aperto."
+    "VCCC-Weather-Drivatars": "Solo meteo naturale: meteo scriptato disattivato, i drivatar IA restano nel mondo aperto.",
+    "VCCC-NoTraffic": "Niente traffico: il traffico stradale e le auto del festival in giro spariscono, offline e online."
   },
   "tip_label": "CONSIGLIO ViBECHECK",
   "tips": [
@@ -161,7 +162,8 @@
     "VCCC-DarkMode-Glass": "Troppo scuro? Prova Glass-Light. Pausa tutta nera? Torna a Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Ancora troppo scuro? Black Ice mantiene lo sfondo di pausa del gioco.",
     "AtmosphereMax": "Calo di FPS? Prova Atmosphere-Lite.",
-    "VCCC-Weather": "Interruttore spento = vanilla: il meteo e i drivatar del gioco, niente di cambiato."
+    "VCCC-Weather": "Interruttore spento = vanilla: il meteo e i drivatar del gioco, niente di cambiato.",
+    "VCCC-NoTraffic": "Interruttore spento = vanilla: il traffico normale del gioco."
   },
   "tier_experimental": "sperimentale (non ancora verificato in gioco)",
   "tag_experimental": "sperimentale",

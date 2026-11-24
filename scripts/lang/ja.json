@@ -131,7 +131,8 @@
     "VCCC-MapIcons-Mono": "スモーキーなマップアイコン：イベント、ディーラー、収集品のアイコンを両方のマップでグレースケールに。ルートとプレイヤーが目立ちます。ミニマップのダークグレーのアイコン色と合わせて使えます。",
     "VCCC-Minimap-EstateTest": "テスト版：カメラの値をすべて標準に戻した通常ミニマップ。エステートで壊れる原因を探すためのもの。フリーロームは標準ズームになります。終わったら戻してください。",
     "VCCC-Weather": "自然な天候：ゲームのスクリプト天候をオフにし、フリーロームを走るAIドライバターもオフにします。",
-    "VCCC-Weather-Drivatars": "自然な天候のみ：スクリプト天候はオフ、AIドライバターはフリーロームに残ります。"
+    "VCCC-Weather-Drivatars": "自然な天候のみ：スクリプト天候はオフ、AIドライバターはフリーロームに残ります。",
+    "VCCC-NoTraffic": "交通なし：道路の一般車とうろつくフェスティバルの車が消える。オフラインでもオンラインでも。"
   },
   "tip_label": "ViBECHECK ヒント",
   "tips": [
@@ -161,7 +162,8 @@
     "VCCC-DarkMode-Glass": "暗すぎる？ Glass-Light を。ポーズ画面が真っ黒なら Black Ice に戻してください。",
     "VCCC-DarkMode-Glass-Light": "まだ暗すぎる？ Black Ice はゲーム本来のポーズ背景のままです。",
     "AtmosphereMax": "FPS が落ちる？ Atmosphere-Lite を試してください。",
-    "VCCC-Weather": "スイッチオフ = バニラ：ゲーム本来の天候とドライバター、変更なし。"
+    "VCCC-Weather": "スイッチオフ = バニラ：ゲーム本来の天候とドライバター、変更なし。",
+    "VCCC-NoTraffic": "スイッチオフ = バニラ：ゲーム本来の交通。"
   },
   "tier_experimental": "実験的（ゲーム内で未確認）",
   "tag_experimental": "実験的",

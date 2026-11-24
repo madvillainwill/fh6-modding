@@ -131,7 +131,8 @@
     "VCCC-MapIcons-Mono": "Dumanlı harita simgeleri: tüm etkinlik, bayi ve koleksiyon simgeleri iki haritada da gri tonlamalı, böylece rotan ve oyuncular öne çıkar. Mini haritanın koyu gri simge rengiyle uyumlu.",
     "VCCC-Minimap-EstateTest": "Test sürümü: tüm kamera değerleri varsayılana alınmış normal mini harita; malikaneleri neyin bozduğunu bulmak için. Serbest sürüşte varsayılan yakınlık. Sonra geri dön.",
     "VCCC-Weather": "Doğal hava: oyunun senaryolu havası kapalı, serbest dolaşımdaki yapay zekâ drivatarları da.",
-    "VCCC-Weather-Drivatars": "Yalnızca doğal hava: senaryolu hava kapalı, yapay zekâ drivatarları serbest dolaşımda kalır."
+    "VCCC-Weather-Drivatars": "Yalnızca doğal hava: senaryolu hava kapalı, yapay zekâ drivatarları serbest dolaşımda kalır.",
+    "VCCC-NoTraffic": "Trafik yok: yol trafiği ve dolaşan festival arabaları kalkar, çevrimdışı ve çevrimiçi."
   },
   "tip_label": "ViBECHECK İPUCU",
   "tips": [
@@ -161,7 +162,8 @@
     "VCCC-DarkMode-Glass": "Çok mu karanlık? Glass-Light'ı deneyin. Duraklatma ekranı siyah mı? Black Ice'a dönün.",
     "VCCC-DarkMode-Glass-Light": "Hâlâ çok mu karanlık? Black Ice oyunun kendi duraklatma arka planını korur.",
     "AtmosphereMax": "FPS mi düştü? Atmosphere-Lite'ı deneyin.",
-    "VCCC-Weather": "Anahtar kapalı = vanilla: oyunun kendi hava durumu ve drivatarları, hiçbir şey değişmez."
+    "VCCC-Weather": "Anahtar kapalı = vanilla: oyunun kendi hava durumu ve drivatarları, hiçbir şey değişmez.",
+    "VCCC-NoTraffic": "Anahtar kapalı = vanilla: oyunun normal trafiği."
   },
   "tier_experimental": "deneysel (oyunda henüz doğrulanmadı)",
   "tag_experimental": "deneysel",

@@ -131,7 +131,8 @@
     "VCCC-MapIcons-Mono": "Icônes fumées : toutes les icônes d'événements, de concessions et d'objets à collecter en niveaux de gris sur les deux cartes, pour que ton itinéraire et les joueurs ressortent. Va avec la teinte gris foncé des icônes de la mini-carte.",
     "VCCC-Minimap-EstateTest": "Version de test : la minicarte normale avec toutes les valeurs de caméra d'origine, pour trouver ce qui casse les domaines. En balade, zoom d'origine. Reviens ensuite.",
     "VCCC-Weather": "Météo naturelle : la météo scriptée du jeu est désactivée, tout comme les drivatars IA en monde ouvert.",
-    "VCCC-Weather-Drivatars": "Météo naturelle seulement : météo scriptée désactivée, les drivatars IA restent en monde ouvert."
+    "VCCC-Weather-Drivatars": "Météo naturelle seulement : météo scriptée désactivée, les drivatars IA restent en monde ouvert.",
+    "VCCC-NoTraffic": "Pas de circulation : le trafic routier et les voitures du festival qui circulent disparaissent, hors ligne et en ligne."
   },
   "tip_label": "ASTUCE ViBECHECK",
   "tips": [
@@ -161,7 +162,8 @@
     "VCCC-DarkMode-Glass": "Trop sombre ? Essayez Glass-Light. Écran de pause noir ? Revenez à Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Toujours trop sombre ? Black Ice garde le fond de pause du jeu.",
     "AtmosphereMax": "Chute de FPS ? Essayez Atmosphere-Lite.",
-    "VCCC-Weather": "Interrupteur coupé = vanilla : la météo et les drivatars du jeu, rien de changé."
+    "VCCC-Weather": "Interrupteur coupé = vanilla : la météo et les drivatars du jeu, rien de changé.",
+    "VCCC-NoTraffic": "Interrupteur coupé = vanilla : la circulation normale du jeu."
   },
   "tier_experimental": "expérimental (pas encore vérifié en jeu)",
   "tag_experimental": "expérimental",

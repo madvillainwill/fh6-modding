@@ -131,7 +131,8 @@
     "VCCC-MapIcons-Mono": "Rauchige Kartensymbole: alle Event-, Händler- und Sammel-Symbole in Graustufen auf beiden Karten, damit deine Route und die Spieler herausstechen. Passt zur dunkelgrauen Symbolfarbe der Minimap.",
     "VCCC-Minimap-EstateTest": "Testversion: die normale Minimap mit allen Kamerawerten auf Standard, um zu finden, was Anwesen kaputt macht. Freie Fahrt sieht aus wie Standard-Zoom. Danach zurückwechseln.",
     "VCCC-Weather": "Natürliches Wetter: das geskriptete Wetter des Spiels ist aus, ebenso die KI-Drivatare in der offenen Welt.",
-    "VCCC-Weather-Drivatars": "Nur natürliches Wetter: geskriptetes Wetter aus, die KI-Drivatare bleiben in der offenen Welt."
+    "VCCC-Weather-Drivatars": "Nur natürliches Wetter: geskriptetes Wetter aus, die KI-Drivatare bleiben in der offenen Welt.",
+    "VCCC-NoTraffic": "Kein Verkehr: Straßenverkehr und die herumfahrenden Festival-Autos sind weg, offline und online."
   },
   "tip_label": "ViBECHECK-TIPP",
   "tips": [
@@ -161,7 +162,8 @@
     "VCCC-DarkMode-Glass": "Zu dunkel? Probier Glass-Light. Pausenbildschirm schwarz? Zurück zu Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Immer noch zu dunkel? Black Ice behält den Pausenhintergrund des Spiels.",
     "AtmosphereMax": "FPS-Einbruch? Probier Atmosphere-Lite.",
-    "VCCC-Weather": "Schalter aus = Vanilla: das Wetter und die Drivatare des Spiels, nichts verändert."
+    "VCCC-Weather": "Schalter aus = Vanilla: das Wetter und die Drivatare des Spiels, nichts verändert.",
+    "VCCC-NoTraffic": "Schalter aus = Vanilla: der normale Verkehr des Spiels."
   },
   "tier_experimental": "experimentell (im Spiel noch nicht bestätigt)",
   "tag_experimental": "experimentell",

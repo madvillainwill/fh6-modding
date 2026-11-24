@@ -1,0 +1,11 @@
+<CarLoadingSettings>
+    <FestivalSettings MaxActiveFestival="0" InitialNumFestival="0" /> <!--Vanilla MaxActiveFestival="11" InitialNumFestival="0" -->
+    <TrafficSettings MaxActiveTrafficOffline="0" MaxActiveTrafficOnline="0" InitialNumTraffic="0" MaxActiveTypes="0"> <!--Vanilla MaxActiveTrafficOffline="18" MaxActiveTrafficOnline="26" InitialNumTraffic="0" MaxActiveTypes="8"-->
+        <!-- This edit is brought to you by: ItsReaperGirl, if you edit or reupload this, the least you can do is credit me -->
+        <!--Note to modders looking to modify the values attempting to replace traffic with other cars: 
+        I tried it by grabbing the upgrade and model part ids from the manifest.xml of the car I wanted to add, this file is found inside the zip file of the car you want located in Content/Media/Cars. An alternative to finding the ModelID is by using this mod: https://www.nexusmods.com/forzahorizon6/mods/309?tab=description
+        HOWEVER, for some reason I couldnt get it to work at all, the car I replaced just never showed up, maybe yall should try adding to the list instead of replacing and see what happens, goodluck!
+        -->
+        <!-- (the author's commented-out car list is left out here: comments inside a comment aren't valid XML) -->
+    </TrafficSettings>
+</CarLoadingSettings>

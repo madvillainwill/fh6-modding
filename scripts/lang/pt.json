@@ -131,7 +131,8 @@
     "VCCC-MapIcons-Mono": "Ícones esfumados: todos os ícones de eventos, concessionárias e colecionáveis em tons de cinza nos dois mapas, para sua rota e os jogadores se destacarem. Combina com o tom cinza-escuro dos ícones do minimapa.",
     "VCCC-Minimap-EstateTest": "Versão de teste: o minimapa normal com todos os valores da câmera originais, para achar o que quebra as propriedades. No mundo livre, zoom original. Depois volte.",
     "VCCC-Weather": "Clima natural: o clima roteirizado do jogo fica desligado, assim como os drivatars de IA no mundo aberto.",
-    "VCCC-Weather-Drivatars": "Só clima natural: clima roteirizado desligado, os drivatars de IA continuam no mundo aberto."
+    "VCCC-Weather-Drivatars": "Só clima natural: clima roteirizado desligado, os drivatars de IA continuam no mundo aberto.",
+    "VCCC-NoTraffic": "Sem tráfego: o tráfego das estradas e os carros do festival que circulam somem, offline e online."
   },
   "tip_label": "DICA ViBECHECK",
   "tips": [
@@ -161,7 +162,8 @@
     "VCCC-DarkMode-Glass": "Escuro demais? Experimente Glass-Light. Pausa toda preta? Volte para Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Ainda escuro demais? Black Ice mantém o fundo de pausa do jogo.",
     "AtmosphereMax": "FPS caiu? Experimente Atmosphere-Lite.",
-    "VCCC-Weather": "Interruptor desligado = vanilla: o clima e os drivatares do próprio jogo, nada alterado."
+    "VCCC-Weather": "Interruptor desligado = vanilla: o clima e os drivatares do próprio jogo, nada alterado.",
+    "VCCC-NoTraffic": "Chave desligada = vanilla: o tráfego normal do jogo."
   },
   "tier_experimental": "experimental (ainda não confirmado no jogo)",
   "tag_experimental": "experimental",

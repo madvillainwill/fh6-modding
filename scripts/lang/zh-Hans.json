@@ -131,7 +131,8 @@
     "VCCC-MapIcons-Mono": "烟灰色地图图标：两张地图上所有赛事、经销商和收藏品图标都变成灰度，让你的路线和玩家更显眼。可与小地图的深灰图标色调搭配。",
     "VCCC-Minimap-EstateTest": "测试版：把所有镜头数值都改回默认的普通小地图，用来找出庄园里出问题的原因。自由驾驶时是默认缩放。测完切回来。",
     "VCCC-Weather": "自然天气：关闭游戏的脚本天气，也关闭自由漫游中的AI驾驶员。",
-    "VCCC-Weather-Drivatars": "仅自然天气：关闭脚本天气，AI驾驶员仍留在自由漫游中。"
+    "VCCC-Weather-Drivatars": "仅自然天气：关闭脚本天气，AI驾驶员仍留在自由漫游中。",
+    "VCCC-NoTraffic": "无交通：道路上的车流和四处行驶的嘉年华车辆都消失，离线和在线都一样。"
   },
   "tip_label": "ViBECHECK 提示",
   "tips": [
@@ -161,7 +162,8 @@
     "VCCC-DarkMode-Glass": "太暗？试试 Glass-Light。暂停界面全黑？换回 Black Ice。",
     "VCCC-DarkMode-Glass-Light": "还是太暗？Black Ice 保留游戏原本的暂停背景。",
     "AtmosphereMax": "帧数下降？试试 Atmosphere-Lite。",
-    "VCCC-Weather": "关闭开关 = 原版：游戏自带的天气和驾驶员，不做任何改动。"
+    "VCCC-Weather": "关闭开关 = 原版：游戏自带的天气和驾驶员，不做任何改动。",
+    "VCCC-NoTraffic": "关闭开关 = 原版：游戏正常的车流。"
   },
   "tier_experimental": "实验性（尚未在游戏中确认）",
   "tag_experimental": "实验性",
