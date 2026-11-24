@@ -881,12 +881,12 @@
             <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_ConvoyEdge"
                 BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}"
                 CornerRadius="0,0,0,0"
-                Thickness="3.125"/>
+                Thickness="1"/> <!-- vibeLiNK convoy v2: hairline -->
 
             <!-- font lives in a style so the leader trigger can still recolour it (a local Color would beat it) -->
             <Style x:Key="VCCC_Style_FZTextBlock_ConvoyName" TargetType="{x:Type local:FZTextBlock}" BasedOn="{StaticResource A_Style_FZTextBlock_HUDBase}">
                 <Setter Property="FontFamily" Value="Horizon_C" />
-                <Setter Property="CapHeight" Value="10" />
+                <Setter Property="CapHeight" Value="12" />
                 <Setter Property="TrackingAdjust" Value="-0.02" />
                 <Setter Property="Color" Value="#FFFFFFFF" />
                 <Setter Property="Effect" Value="{StaticResource VCCC_Effect_TextEdge}" />
@@ -936,7 +936,7 @@
             <DataTemplate x:Key="VCCC_DataTemplate_ListItem_Convoy">
                 <Grid Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}" Width="196.875" Height="35.9375" Margin="0,3.125,0,0" HorizontalAlignment="Left">
                     <local:FZMaterial x:Name="MainMaterial" Preset="{StaticResource VCCC_Preset_ConvoySquare}" Color="#A6050508"/> <!-- map glass by day -->
-                    <local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoyEdge}" Color="#59FFFFFF"/>
+                    <local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoyEdge}" Color="#FF000000"/>
                     <Grid Style="{StaticResource VCCC_Style_ConvoyJoinFlash}"> <!-- join flash -->
                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoySquare}" Color="#38C9A6FF"/>
                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoyEdge}" Color="#FFC9A6FF"/>
@@ -1710,7 +1710,7 @@
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
         <Decorator Style="{StaticResource A_Style_FrameworkElement_HideIfSinglePlayer}" HorizontalAlignment="Left" VerticalAlignment="Top"><!-- vibeLiNK convoy hang: convoy hangs from a fixed top --> <!-- VCCC layout: left-aligned (list sits on the left) -->
-            <Grid><Grid.Style><Style TargetType="{x:Type Grid}"><Style.Triggers><DataTrigger Binding="{Binding DisplayMode}" Value="{x:Static local:MiniLeaderboardDisplayMode.Party}"><Setter Property="MinHeight" Value="238.375"/></DataTrigger></Style.Triggers></Style></Grid.Style>
+            <Grid><Grid.Style><Style TargetType="{x:Type Grid}"><Style.Triggers><DataTrigger Binding="{Binding DisplayMode}" Value="{x:Static local:MiniLeaderboardDisplayMode.Party}"><Setter Property="MinHeight" Value="0"/></DataTrigger></Style.Triggers></Style></Grid.Style>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="0" />

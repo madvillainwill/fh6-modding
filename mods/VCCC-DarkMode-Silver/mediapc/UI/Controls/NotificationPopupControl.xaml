@@ -106,8 +106,8 @@
             </Style.Triggers>
         </Style>
         
-        <System:Double x:Key="A_Double_NotificationPopup_TitleTextSize_Default">11.36</System:Double> <!-- vibeLiNK type pass 2 -->
-        <System:Double x:Key="A_Double_NotificationPopup_TitleTextSize_Large">11.36</System:Double>
+        <System:Double x:Key="A_Double_NotificationPopup_TitleTextSize_Default">13.636</System:Double> <!-- vibeLiNK type pass 2; vibeLiNK convoy v2: 12 on screen -->
+        <System:Double x:Key="A_Double_NotificationPopup_TitleTextSize_Large">13.636</System:Double>
 
         <MappingConverter x:Key="A_LangStrToNotificationTextLineAdjust" Default="-0.2">
             <MappingConverterEntry Key="DEV" Value="-0.45"/>
@@ -348,7 +348,7 @@
         <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_PopEdge"
             BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}"
             CornerRadius="0,0,0,0"
-            Thickness="3.551"/>
+            Thickness="1.136"/>
         <!-- no heading row on convoy pop-ups when the message is in the body -->
         <Style x:Key="VCCC_Style_PopHeader" TargetType="{x:Type local:FZMaterial}" BasedOn="{StaticResource A_Style_FZMaterial_Notification_Border}">
             <Style.Triggers>
@@ -676,7 +676,7 @@
                     <RowDefinition Height="Auto"/> <!-- only opens for the auto-drive warning -->
                 </Grid.RowDefinitions>
                 <local:FZMaterial Grid.Column="1" Grid.RowSpan="2" Preset="{StaticResource VCCC_Preset_PopSquare}" Color="#F9050508"/> <!-- vibeLiNK convoy pop-up: the box -->
-                <local:FZMaterial Grid.Column="1" Grid.RowSpan="2" Preset="{StaticResource VCCC_Preset_PopEdge}" Color="#FFC9A6FF"/>
+                <local:FZMaterial Grid.Column="1" Grid.RowSpan="2" Preset="{StaticResource VCCC_Preset_PopEdge}" Color="#FF000000"/>
                 <local:FZMaterial Grid.Column="1"
                                   Grid.Row="1"
                                   Style="{StaticResource A_Style_FZMaterial_Notification_Body}"/>

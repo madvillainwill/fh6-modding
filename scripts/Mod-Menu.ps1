@@ -800,7 +800,7 @@ $Screens = [ordered]@{ '3840x1600' = '-986.2,278.2'; '16:9' = '-477.1,278.2' }  
 # The pop-up banner (convoy joins, invites) flush in the minimap's bottom-right corner, mirroring the bottom-left: its right edge
 # from the screen left, and its bottom, in HUD units (tools\make_convoy_toast.py). That page stretches like the HUD and the map
 # is anchored bottom-left, so every screen gets the same spot; kept per screen so a measured nudge can go in.
-$ToastPos = [ordered]@{ '3840x1600' = '212.625,1090.375'; '16:9' = '212.625,1090.375' }   # one box right above the convoy list
+$ToastPos = [ordered]@{ '3840x1600' = '212.625,856'; '16:9' = '212.625,856' }   # right above the map, the convoy list stacks up above it
 # Car select stats card pushed out to the far left (tools\set_carselect_panel.py): X in page units per screen, so the
 # card sits 24.4 from the screen edge like the minimap (page box band at UI scale 66% + the card's own 76, minus 24.4).
 $CarSelectX = [ordered]@{ '3840x1600' = '-1055.2'; '16:9' = '-546.1' }

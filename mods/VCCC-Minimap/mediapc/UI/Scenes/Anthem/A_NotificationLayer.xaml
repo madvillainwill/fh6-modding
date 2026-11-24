@@ -831,7 +831,7 @@
               Height="Auto"
               Width="Auto">
             <!-- vibeLiNK toast: one box right above the convoy list, same edge and width as the rows (vibeLiNK convoy pop-up) -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="212.625" Margin="0,0,0,1090.375">
+            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="212.625" Margin="0,0,0,856">
                 <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
                                                 HorizontalAlignment="Right"
                                                 VerticalAlignment="Bottom"
@@ -970,7 +970,7 @@
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Left"
                 IsHitTestVisible="False"
-                FontFamily="Horizon_C" CapHeight="10" TrackingAdjust="-0.02" Color="#E6FFFFFF"> <!-- the version line's size (6.5 x 1.5625) and white -->
+                FontFamily="Horizon_C" CapHeight="12" TrackingAdjust="-0.02" Color="#E6FFFFFF"> <!-- the version line's size (6.5 x 1.5625) and white -->
                 <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
             </local:FZTextBlock>
             </Viewbox> <!-- vibeLiNK type pass 2 -->

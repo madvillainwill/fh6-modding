@@ -176,7 +176,7 @@
                 </StackPanel>
                 <!-- VCCC layout: player list on the left, above the ForzaLink/minimap block, growing upward (tools\make_hud_layout.py) -->
                 <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="19.7,0,0,886" RenderTransformOrigin="0,1"> <!-- vibeLiNK corner: convoy over the bigger map (and the FPS line), lined up with the GPS boxes -->
-                    <local:HUDMiniLeaderboardControl.RenderTransform><TransformGroup><ScaleTransform ScaleX="1" ScaleY="1"/><TranslateTransform X="-3.95" Y="34"/></TransformGroup></local:HUDMiniLeaderboardControl.RenderTransform> <!-- VCCC layout: bigger text --> <!-- vibeLiNK convoy rows: nudged -3.95,34 so the box edge sits at x 15.75 and the bottom row 12 over the map top -->
+                    <local:HUDMiniLeaderboardControl.RenderTransform><TransformGroup><ScaleTransform ScaleX="1" ScaleY="1"/><TranslateTransform X="-3.95" Y="-44.125"/></TransformGroup></local:HUDMiniLeaderboardControl.RenderTransform> <!-- VCCC layout: bigger text --> <!-- vibeLiNK convoy rows: nudged -3.95,34 so the box edge sits at x 15.75 and the bottom row 12 over the map top -->
                 </local:HUDMiniLeaderboardControl>
 
                 <!-- Notifications and Transient Controls -->
