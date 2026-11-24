@@ -6,7 +6,7 @@ A preset is a small JSON file in tools/layouts/ (the file name is the name in th
   {"order": 20, "chrome": "clean", "height": 660, "pad": "game", "glass": "half", "experimental": false,
    "tip": "English hover text"}
 
-  chrome  full   tag sparks + comet line (no COMMS row or satellite since navi v6/v7)
+  chrome  full   title line + comet (no sparks, COMMS row or satellite any more)
           clean  no sparks / title line + comet / brackets; 1-unit frame
           bare   clean, and the GPS box goes too: LINK sits right under the tag
   height  map height before the theme's 1.25x (660 = half the HUD at 66%; 720 has run in game before). The car marker
@@ -68,7 +68,8 @@ TOGGLES = {
     'line': ('<Grid VerticalAlignment="Bottom" Height="1" Margin="0,0,0,-1.5" IsHitTestVisible="False">',
              '<Grid VerticalAlignment="Bottom" Height="1" Margin="0,0,0,-1.5" IsHitTestVisible="False"' + HID + '>'),   # navi v7 title line
 }
-HIDE = {'full': {'brackets', 'sat', 'comms'}, 'clean': {'comms', 'sat', 'sparks', 'streak', 'brackets', 'line'}, 'bare': {'comms', 'gps', 'sat', 'sparks', 'streak', 'brackets', 'line'}}
+HIDE = {'full': {'brackets', 'sat', 'comms', 'sparks'},   # rising sparks gone everywhere: just the comet line (2026-11-23)
+        'clean': {'comms', 'sat', 'sparks', 'streak', 'brackets', 'line'}, 'bare': {'comms', 'gps', 'sat', 'sparks', 'streak', 'brackets', 'line'}}
 
 # numbers: (regex with the number in group 2, value function of the preset)
 FRAME = ('x:Key="VCCC_Preset_MapFrame"\n                BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}"\n'
