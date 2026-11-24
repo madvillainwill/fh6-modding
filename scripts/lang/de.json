@@ -160,7 +160,8 @@
     "VCCC-DarkMode-Dim": "Kacheln noch zu hell? Probier Black Ice oder Glass.",
     "VCCC-DarkMode-Glass": "Zu dunkel? Probier Glass-Light. Pausenbildschirm schwarz? Zurück zu Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Immer noch zu dunkel? Black Ice behält den Pausenhintergrund des Spiels.",
-    "AtmosphereMax": "FPS-Einbruch? Probier Atmosphere-Lite."
+    "AtmosphereMax": "FPS-Einbruch? Probier Atmosphere-Lite.",
+    "VCCC-Weather": "Schalter aus = Vanilla: das Wetter und die Drivatare des Spiels, nichts verändert."
   },
   "tier_experimental": "experimentell (im Spiel noch nicht bestätigt)",
   "tag_experimental": "experimentell",

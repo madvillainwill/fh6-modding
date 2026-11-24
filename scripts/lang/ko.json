@@ -160,7 +160,8 @@
     "VCCC-DarkMode-Dim": "타일이 아직 너무 밝나요? Black Ice 나 Glass 를 써 보세요.",
     "VCCC-DarkMode-Glass": "너무 어둡나요? Glass-Light 를 써 보세요. 일시정지 화면이 검으면 Black Ice 로 돌아가세요.",
     "VCCC-DarkMode-Glass-Light": "아직도 어둡나요? Black Ice 는 게임 원래의 일시정지 배경을 유지합니다.",
-    "AtmosphereMax": "FPS 가 떨어지나요? Atmosphere-Lite 를 써 보세요."
+    "AtmosphereMax": "FPS 가 떨어지나요? Atmosphere-Lite 를 써 보세요.",
+    "VCCC-Weather": "스위치 끄기 = 바닐라: 게임 기본 날씨와 드라이버타, 변경 없음."
   },
   "tier_experimental": "실험적 (게임에서 아직 확인 안 됨)",
   "tag_experimental": "실험적",

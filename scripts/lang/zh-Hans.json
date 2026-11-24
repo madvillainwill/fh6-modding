@@ -160,7 +160,8 @@
     "VCCC-DarkMode-Dim": "磁贴还是太亮？试试 Black Ice 或 Glass。",
     "VCCC-DarkMode-Glass": "太暗？试试 Glass-Light。暂停界面全黑？换回 Black Ice。",
     "VCCC-DarkMode-Glass-Light": "还是太暗？Black Ice 保留游戏原本的暂停背景。",
-    "AtmosphereMax": "帧数下降？试试 Atmosphere-Lite。"
+    "AtmosphereMax": "帧数下降？试试 Atmosphere-Lite。",
+    "VCCC-Weather": "关闭开关 = 原版：游戏自带的天气和驾驶员，不做任何改动。"
   },
   "tier_experimental": "实验性（尚未在游戏中确认）",
   "tag_experimental": "实验性",

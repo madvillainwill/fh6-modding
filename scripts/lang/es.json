@@ -160,7 +160,8 @@
     "VCCC-DarkMode-Dim": "¿Las casillas siguen muy brillantes? Prueba Black Ice o Glass.",
     "VCCC-DarkMode-Glass": "¿Muy oscuro? Prueba Glass-Light. ¿Pausa en negro? Vuelve a Black Ice.",
     "VCCC-DarkMode-Glass-Light": "¿Sigue muy oscuro? Black Ice mantiene el fondo de pausa del juego.",
-    "AtmosphereMax": "¿Bajan los FPS? Prueba Atmosphere-Lite."
+    "AtmosphereMax": "¿Bajan los FPS? Prueba Atmosphere-Lite.",
+    "VCCC-Weather": "Interruptor apagado = vanilla: el clima y los drivatares del propio juego, sin cambios."
   },
   "tier_experimental": "experimental (aún sin confirmar en el juego)",
   "tag_experimental": "experimental",

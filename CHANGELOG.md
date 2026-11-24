@@ -2,8 +2,20 @@
 
 What changed between versions, newest first. Build number = commit count, so every commit is a build. Hours are active time going by the commit timestamps; the in-game testing between commits runs on top of that.
 
-## 6.0 (next)
-Not started yet. The plan is looks and tidying: cleaning out stuff that doesn't earn its spot and making the menus nicer.
+## 6.0 (builds 510-577)
+**A cleaner navi screen, the convoy as boxes, layout presets that fit every screen**
+68 commits, Nov 22-23, about 7 hours of commit time (plus a lot of mock-ups and in-game looks between them).
+
+- The minimap's corner got rebuilt from the ground up. VIBELINK// sits wide and short at the top with a thin white line under it and a comet running along it, then just two boxes: GPS// with ACTIVE in violet, and FORZALINK// with the key at the end. Press it and the four messages open right under it, centred. Everything's in the game's wide bold font, plain caps, tight, the same size, and sits the same distance in from the map frame. The radar ring moved up into the map's top-right corner.
+- The convoy list is boxes now, see-through like the map, no ugly CONVOY bar. It hangs from a fixed spot above the map, and when someone joins, a darker JOINED CONVOY box shows up on top of it and their row flashes violet.
+- ForzaLink chat messages sit in the map's bottom-left and stack up from there.
+- The drift radar shows chevrons instead of boxes.
+- Layout presets: Standard, Clean, Bare, Tight, Even, Tall and friends, each a small file, checked against the maths on eight screen sizes. Measured against a real screenshot, so the HUD lines up with the screen edge for real.
+- Map tweaks: roads ranked like a sat-nav (freeways brightest), crisp road edges, no more map shake, and your car is the small amber chevron by default.
+- New mod: Weather and Drivatars. Turns off the game's scripted weather (so photo mode weather sticks), with or without the free-roam AI cars. Switch off = vanilla.
+- The loaders: down to VML, Retro and Drift. Settings wait for Apply now. Retro got a whole new night run over a bridge into a bright city. A bunch of other looks came and went along the way.
+- Name tags sit a bit lower. The game finder also catches the Xbox app's 'Forza Horizon 6_1' style folders, which tripped up my laptop.
+
 
 ## 5.0 (builds 463-509)
 **Four loaders, a livelier GPS chip, and a telemetry wheel glow-up**

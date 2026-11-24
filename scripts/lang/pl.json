@@ -160,7 +160,8 @@
     "VCCC-DarkMode-Dim": "Kafelki wciąż za jasne? Spróbuj Black Ice albo Glass.",
     "VCCC-DarkMode-Glass": "Za ciemno? Spróbuj Glass-Light. Czarny ekran pauzy? Wróć do Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Wciąż za ciemno? Black Ice zostawia oryginalne tło pauzy.",
-    "AtmosphereMax": "Spadek FPS? Spróbuj Atmosphere-Lite."
+    "AtmosphereMax": "Spadek FPS? Spróbuj Atmosphere-Lite.",
+    "VCCC-Weather": "Przełącznik wyłączony = vanilla: pogoda i drivatary z gry, nic nie zmienione."
   },
   "tier_experimental": "eksperymentalne (jeszcze niesprawdzone w grze)",
   "tag_experimental": "eksperymentalne",

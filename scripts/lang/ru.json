@@ -160,7 +160,8 @@
     "VCCC-DarkMode-Dim": "Плитки всё ещё слишком яркие? Попробуйте Black Ice или Glass.",
     "VCCC-DarkMode-Glass": "Слишком темно? Попробуйте Glass-Light. Экран паузы чёрный? Верните Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Всё ещё темно? В Black Ice остаётся родной фон паузы.",
-    "AtmosphereMax": "Падает FPS? Попробуйте Atmosphere-Lite."
+    "AtmosphereMax": "Падает FPS? Попробуйте Atmosphere-Lite.",
+    "VCCC-Weather": "Выключатель выкл. = ванилла: погода и драйватары самой игры, без изменений."
   },
   "tier_experimental": "экспериментальное (ещё не проверено в игре)",
   "tag_experimental": "эксперимент",

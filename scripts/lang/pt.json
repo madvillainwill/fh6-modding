@@ -160,7 +160,8 @@
     "VCCC-DarkMode-Dim": "Blocos ainda claros demais? Experimente Black Ice ou Glass.",
     "VCCC-DarkMode-Glass": "Escuro demais? Experimente Glass-Light. Pausa toda preta? Volte para Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Ainda escuro demais? Black Ice mantém o fundo de pausa do jogo.",
-    "AtmosphereMax": "FPS caiu? Experimente Atmosphere-Lite."
+    "AtmosphereMax": "FPS caiu? Experimente Atmosphere-Lite.",
+    "VCCC-Weather": "Interruptor desligado = vanilla: o clima e os drivatares do próprio jogo, nada alterado."
   },
   "tier_experimental": "experimental (ainda não confirmado no jogo)",
   "tag_experimental": "experimental",

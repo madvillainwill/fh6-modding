@@ -160,7 +160,8 @@
     "VCCC-DarkMode-Dim": "Kutucuklar hâlâ çok mu parlak? Black Ice veya Glass'ı deneyin.",
     "VCCC-DarkMode-Glass": "Çok mu karanlık? Glass-Light'ı deneyin. Duraklatma ekranı siyah mı? Black Ice'a dönün.",
     "VCCC-DarkMode-Glass-Light": "Hâlâ çok mu karanlık? Black Ice oyunun kendi duraklatma arka planını korur.",
-    "AtmosphereMax": "FPS mi düştü? Atmosphere-Lite'ı deneyin."
+    "AtmosphereMax": "FPS mi düştü? Atmosphere-Lite'ı deneyin.",
+    "VCCC-Weather": "Anahtar kapalı = vanilla: oyunun kendi hava durumu ve drivatarları, hiçbir şey değişmez."
   },
   "tier_experimental": "deneysel (oyunda henüz doğrulanmadı)",
   "tag_experimental": "deneysel",

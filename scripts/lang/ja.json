@@ -160,7 +160,8 @@
     "VCCC-DarkMode-Dim": "タイルがまだ明るすぎる？ Black Ice か Glass を試してください。",
     "VCCC-DarkMode-Glass": "暗すぎる？ Glass-Light を。ポーズ画面が真っ黒なら Black Ice に戻してください。",
     "VCCC-DarkMode-Glass-Light": "まだ暗すぎる？ Black Ice はゲーム本来のポーズ背景のままです。",
-    "AtmosphereMax": "FPS が落ちる？ Atmosphere-Lite を試してください。"
+    "AtmosphereMax": "FPS が落ちる？ Atmosphere-Lite を試してください。",
+    "VCCC-Weather": "スイッチオフ = バニラ：ゲーム本来の天候とドライバター、変更なし。"
   },
   "tier_experimental": "実験的（ゲーム内で未確認）",
   "tag_experimental": "実験的",

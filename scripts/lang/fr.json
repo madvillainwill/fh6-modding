@@ -160,7 +160,8 @@
     "VCCC-DarkMode-Dim": "Tuiles encore trop lumineuses ? Essayez Black Ice ou Glass.",
     "VCCC-DarkMode-Glass": "Trop sombre ? Essayez Glass-Light. Écran de pause noir ? Revenez à Black Ice.",
     "VCCC-DarkMode-Glass-Light": "Toujours trop sombre ? Black Ice garde le fond de pause du jeu.",
-    "AtmosphereMax": "Chute de FPS ? Essayez Atmosphere-Lite."
+    "AtmosphereMax": "Chute de FPS ? Essayez Atmosphere-Lite.",
+    "VCCC-Weather": "Interrupteur coupé = vanilla : la météo et les drivatars du jeu, rien de changé."
   },
   "tier_experimental": "expérimental (pas encore vérifié en jeu)",
   "tag_experimental": "expérimental",
