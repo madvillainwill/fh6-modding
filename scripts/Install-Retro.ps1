@@ -497,6 +497,7 @@ public class CityCruise {
     }
 
     // the chrome logo, one letter at a time so each can bounce: shadow, chrome fill, palette-cycling edge, a shine sweep
+    TranslateTransform sweepMove = new TranslateTransform(); double sweepP = 1;
     public void BuildLogo(Canvas into, string text, string fontFamily, double size, double x, double y) {
         into.Children.Clear(); letterMove.Clear();
         var tf = new Typeface(new FontFamily(fontFamily), FontStyles.Italic, FontWeights.Black, FontStretches.Normal);
@@ -511,6 +512,10 @@ public class CityCruise {
         shine = new TranslateTransform(-1.2 * logoW, 0);
         var all = new Canvas(); all.RenderTransform = logoJump; into.Children.Add(all);
         double x0 = x - logoW / 2;
+        // the colour band repeats every sweepP across the word and slides one band along every 6 s
+        sweepP = Math.Round(logoW * 0.6);
+        var mask = new LinearGradientBrush(); mask.MappingMode = BrushMappingMode.Absolute; mask.StartPoint = new Point(0, bounds.Top); mask.EndPoint = new Point(0, bounds.Bottom);
+        mask.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.47)); mask.GradientStops.Add(new GradientStop(Color.FromArgb(200, 0, 0, 0), 0.58)); mask.GradientStops.Add(new GradientStop(Color.FromArgb(200, 0, 0, 0), 1));
         for (int i = 0; i < text.Length; i++) {
             double lx = F(text.Substring(0, i)).WidthIncludingTrailingWhitespace;
             var geo = F(text.Substring(i, 1)).BuildGeometry(new Point(0, 0));
@@ -526,7 +531,13 @@ public class CityCruise {
             var st = new TransformGroup(); st.Children.Add(shine); st.Children.Add(new TranslateTransform(-lx, 0)); sh.Transform = st;
             var gloss = new Path(); gloss.Data = geo; gloss.Fill = sh; gloss.RenderTransform = tg;
             Canvas.SetLeft(gloss, x0 + lx); Canvas.SetTop(gloss, y);
-            all.Children.Add(shadow); all.Children.Add(body); all.Children.Add(gloss);
+            var sw = new LinearGradientBrush(); sw.MappingMode = BrushMappingMode.Absolute; sw.StartPoint = new Point(0, 0); sw.EndPoint = new Point(sweepP, 0); sw.SpreadMethod = GradientSpreadMethod.Repeat;
+            sw.GradientStops.Add(new GradientStop(C("#4D8BFF"), 0)); sw.GradientStops.Add(new GradientStop(C("#9B5CFF"), 0.25)); sw.GradientStops.Add(new GradientStop(C("#FF4FD8"), 0.5));
+            sw.GradientStops.Add(new GradientStop(C("#2FE6D0"), 0.75)); sw.GradientStops.Add(new GradientStop(C("#4D8BFF"), 1));
+            var swt = new TransformGroup(); swt.Children.Add(sweepMove); swt.Children.Add(new TranslateTransform(-lx, 0)); sw.Transform = swt;
+            var band = new Path(); band.Data = geo; band.Fill = sw; band.OpacityMask = mask; band.RenderTransform = tg;
+            Canvas.SetLeft(band, x0 + lx); Canvas.SetTop(band, y);
+            all.Children.Add(shadow); all.Children.Add(body); all.Children.Add(band); all.Children.Add(gloss);
         }
     }
     // the song and its cues (times in song seconds); letters = which letter each note bounces
@@ -536,7 +547,7 @@ public class CityCruise {
     }
 
     Image lounge; BitmapSource[][] loungePoses; double[] loungeSink, loungeSpot; double loungeFps = 12, barX = -1, barY = -1, barW = 0;
-    Canvas[] flareFx = new Canvas[2]; RotateTransform[] flareSpin = { new RotateTransform(), new RotateTransform() }; ScaleTransform[] flareSize = { new ScaleTransform(), new ScaleTransform() };
+    Image[] ghost = new Image[3]; Polygon[] spark = new Polygon[6]; ScaleTransform[] sparkSize = new ScaleTransform[6];
     TextBlock ticker; double tickerW;
     // traffic: the same two pictures in other paints, Supras going our way in the outer left lane, RX-7s coming at us in
     // the outer right one. Each runs round a 44-unit stretch of bridge a whole number of times a loop, so it repeats.
@@ -554,29 +565,66 @@ public class CityCruise {
         scene.Children.Add(c); tCar.Add(c); tScale.Add(st); tP0.Add(p0); tV.Add(v); tLat.Add(lat); tW.Add(w); tH.Add(h); tS.Add(scale);
     }
     public void SetTicker(TextBlock tb, double width) { ticker = tb; tickerW = width; }
-    // her poses share the loop, each at its own spot on the bar; at each change a lens-flare shine swallows her and a
-    // second one, at the next spot, brings her back
+
+    // side rails like the club site's: letters stacked down a clipped strip (Latin turned sideways, or katakana
+    // upright), copies stacked so it wraps, fading out at both ends; each rail scrolls down one block every period
+    List<TranslateTransform> kanaMove = new List<TranslateTransform>(); List<double> kanaH = new List<double>(); double kanaPeriod = 12;
+    public void SetKana(Canvas into, double period) { into.Children.Clear(); kanaMove.Clear(); kanaH.Clear(); kanaPeriod = period; }
+    public void AddKana(Canvas into, double x, double top, double height, string text, bool sideways, string font, double size, string colour, double opacity) {
+        var strip = new Canvas(); strip.ClipToBounds = true; strip.Height = height; strip.IsHitTestVisible = false; strip.Opacity = opacity;
+        Canvas.SetLeft(strip, x); Canvas.SetTop(strip, top);
+        var fade = new LinearGradientBrush(); fade.StartPoint = new Point(0, 0); fade.EndPoint = new Point(0, 1);
+        fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0)); fade.GradientStops.Add(new GradientStop(Colors.Black, 0.15));
+        fade.GradientStops.Add(new GradientStop(Colors.Black, 0.85)); fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 1));
+        strip.OpacityMask = fade;
+        var ink = new SolidColorBrush((Color)ColorConverter.ConvertFromString(colour)); ink.Freeze();
+        Func<TextBlock> make = () => {
+            var tb = new TextBlock(); tb.FontFamily = new FontFamily(font); tb.FontSize = size; tb.FontWeight = FontWeights.Bold; tb.Foreground = ink;
+            if (sideways) { tb.Text = text; tb.LayoutTransform = new RotateTransform(90); }
+            else {
+                var sb = new System.Text.StringBuilder();
+                for (int i = 0; i < text.Length; i++) { if (i > 0) sb.Append('\n'); sb.Append(text[i]); }
+                tb.Text = sb.ToString(); tb.TextAlignment = TextAlignment.Center;
+                tb.LineStackingStrategy = LineStackingStrategy.BlockLineHeight; tb.LineHeight = Math.Round(size * 1.18);
+            }
+            return tb;
+        };
+        var probe = make(); probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        double h = probe.DesiredSize.Height; if (h < 1) return;
+        var stack = new StackPanel(); var mv = new TranslateTransform(0, -h); stack.RenderTransform = mv;
+        int copies = (int)Math.Ceiling(height / h) + 2;
+        for (int i = 0; i < copies; i++) stack.Children.Add(i == 0 ? probe : make());
+        strip.Width = probe.DesiredSize.Width; strip.Children.Add(stack); into.Children.Add(strip);
+        kanaMove.Add(mv); kanaH.Add(h);
+    }
+    void KanaAt(double t) {
+        for (int i = 0; i < kanaMove.Count; i++) kanaMove[i].Y = Math.Round(-kanaH[i] + (t % kanaPeriod) / kanaPeriod * kanaH[i]);
+    }
+    // her poses share the loop, each at its own spot on the bar. At each change she pulls the club site's trick: the
+    // old pose splits into fading copies that drag off towards the new spot and dissolve, while the new pose fades in
+    // with a few sparkles round her
     public void SetLounge(Image target, Canvas fx, BitmapSource[][] poses, double[] sink, double[] spot, double fps) {
         if (target == null || poses == null || poses.Length == 0) return;
         lounge = target; loungePoses = poses; loungeSink = sink; loungeSpot = spot; loungeFps = fps;
-        if (fx != null) for (int k = 0; k < 2; k++) {
-            var f = new Canvas(); f.IsHitTestVisible = false;
-            var tg = new TransformGroup(); tg.Children.Add(flareSize[k]); tg.Children.Add(flareSpin[k]);
-            var glow = new Ellipse(); glow.Width = 90; glow.Height = 90; Canvas.SetLeft(glow, -45); Canvas.SetTop(glow, -45);
-            var gb = new RadialGradientBrush(); gb.GradientStops.Add(new GradientStop(Color.FromArgb(230, 255, 255, 255), 0)); gb.GradientStops.Add(new GradientStop(Color.FromArgb(150, 255, 120, 220), 0.25)); gb.GradientStops.Add(new GradientStop(Color.FromArgb(0, 160, 90, 255), 1)); glow.Fill = gb;
-            var streak = new Rectangle(); streak.Width = 260; streak.Height = 5; Canvas.SetLeft(streak, -130); Canvas.SetTop(streak, -2.5);
-            var sb = new LinearGradientBrush(); sb.StartPoint = new Point(0, 0.5); sb.EndPoint = new Point(1, 0.5);
-            sb.GradientStops.Add(new GradientStop(Color.FromArgb(0, 94, 242, 255), 0)); sb.GradientStops.Add(new GradientStop(Color.FromArgb(220, 230, 250, 255), 0.5)); sb.GradientStops.Add(new GradientStop(Color.FromArgb(0, 94, 242, 255), 1)); streak.Fill = sb;
-            var star = Star(0, 0, 44, 3, 4, B("#FFFFFF")); star.RenderTransform = tg;
-            var ring = new Ellipse(); ring.Width = ring.Height = 54; ring.Stroke = new SolidColorBrush(Color.FromArgb(150, 255, 160, 235)); ring.StrokeThickness = 1.5; Canvas.SetLeft(ring, -27); Canvas.SetTop(ring, -27); ring.RenderTransform = new ScaleTransform(1, 1);
-            ring.RenderTransform = flareSize[k];
-            f.Children.Add(glow); f.Children.Add(streak); f.Children.Add(ring); f.Children.Add(star);
-            f.Opacity = 0; fx.Children.Add(f); flareFx[k] = f;
+        if (fx == null) return;
+        for (int k = 0; k < ghost.Length; k++) {
+            var g = new Image(); g.Stretch = Stretch.Fill; g.IsHitTestVisible = false; g.Opacity = 0;
+            RenderOptions.SetBitmapScalingMode(g, BitmapScalingMode.HighQuality);
+            fx.Children.Add(g); ghost[k] = g;
+        }
+        var glow = new DropShadowEffect(); glow.Color = C("#FF4FD8"); glow.BlurRadius = 8; glow.ShadowDepth = 0; glow.Opacity = 0.9; glow.Freeze();
+        for (int k = 0; k < spark.Length; k++) {
+            var st = Star(0, 0, k % 3 == 0 ? 10 : 6.5, 1.3, 4, B("#FFFFFF")); sparkSize[k] = new ScaleTransform(0, 0);
+            st.RenderTransform = sparkSize[k]; st.Opacity = 0; st.IsHitTestVisible = false; st.Effect = glow;
+            fx.Children.Add(st); spark[k] = st;
         }
     }
     public void SetLoungeAnchor(double x, double y, double w) { barX = x; barY = y; barW = w; LoungeAt(lastC); }   // the bar: its left, its top, its width
     public void SetLoungeSpot(int i, double f) { if (loungeSpot != null && i < loungeSpot.Length) { loungeSpot[i] = f; LoungeAt(lastC); } }   // where a pose sits along the bar (0..1)
     double lastC;
+    // where the sparkles sit round her (fractions of her picture: across from her middle, up from her feet), and when
+    // each one goes off after the change
+    static readonly double[] SparkX = { -0.38, 0.30, 0.05, 0.42, -0.12, 0.0 }, SparkY = { 0.85, 0.95, 0.35, 0.45, 1.05, 0.6 }, SparkAt = { 0.12, 0.22, 0.34, 0.46, 0.58, 0.05 };
     void LoungeAt(double c) {
         if (lounge == null || barX < 0) return;
         int n = loungePoses.Length; double slot = Loop / n; int pi = Math.Min(n - 1, (int)(c / slot)); double local = c - pi * slot;
@@ -584,26 +632,29 @@ public class CityCruise {
         double lw = fr.PixelWidth, lh = fr.PixelHeight, cx = barX + barW * loungeSpot[pi];
         lounge.Source = fr; lounge.Width = lw; lounge.Height = lh;
         lounge.Margin = new Thickness(Math.Round(cx - lw / 2), Math.Round(barY - lh + loungeSink[pi]), 0, 0);
-        // gone just as the old spot's shine peaks, back as the new one's does (0.1 s after the change)
-        lounge.Opacity = Math.Min(Clamp((slot - 0.05 - local) / 0.12), Clamp((local - 0.1) / 0.2));
-        if (flareFx[0] == null) return;
-        int nx = (pi + 1) % n; double toEnd = slot - local;
-        // shine 0: the spot she's leaving (around the end of this slot); shine 1: where she lands (the start of the slot)
-        double fOut = toEnd < 0.32 ? Math.Sin(Math.PI * (0.32 - toEnd) / 0.5) : 0;
-        double fIn = local < 0.42 ? Math.Sin(Math.PI * (local + 0.08) / 0.5) : 0;
-        int prev = (pi + n - 1) % n;
-        double outX = cx, outY = barY - lh * 0.45;
-        var pfr = loungePoses[prev][0];
-        double tailIn = local < 0.18 ? Math.Sin(Math.PI * (0.32 + local) / 0.5) : 0;   // the previous spot's shine dies away just after the change
-        FlareAt(0, fOut > 0 ? outX : barX + barW * loungeSpot[prev], fOut > 0 ? outY : barY - pfr.PixelHeight * 0.45, Math.Max(fOut, tailIn), c);
-        var nfr = loungePoses[nx][0];
-        double headOut = toEnd < 0.08 ? Math.Sin(Math.PI * (0.08 - toEnd) / 0.5) : 0;      // the next spot's shine starts just before the change
-        FlareAt(1, fIn > 0 ? cx : barX + barW * loungeSpot[nx], fIn > 0 ? barY - lh * 0.45 : barY - nfr.PixelHeight * 0.45, Math.Max(fIn, headOut), c);
-    }
-    void FlareAt(int k, double x, double y, double f, double c) {
-        var s = flareFx[k]; f = Clamp(f);
-        s.Opacity = f; Canvas.SetLeft(s, x); Canvas.SetTop(s, y);
-        flareSize[k].ScaleX = flareSize[k].ScaleY = 0.35 + 0.9 * f; flareSpin[k].Angle = c * 120 + k * 45;
+        lounge.Opacity = n < 2 ? 1 : Clamp((local - 0.05) / 0.4);   // fully there right up to the change, then fades in at the new spot
+        if (ghost[0] == null || n < 2) return;
+        // the afterimage: the old pose's last frame, three copies easing apart towards the new spot as they fade
+        int prev = (pi + n - 1) % n; var pf = loungePoses[prev];
+        var gfr = pf[(int)(Wrap(slot - 0.001, pf.Length / loungeFps) * loungeFps) % pf.Length];
+        double gw = gfr.PixelWidth, gh = gfr.PixelHeight, ox = barX + barW * loungeSpot[prev], dir = cx >= ox ? 1 : -1, u = local / 0.8;
+        for (int k = 0; k < ghost.Length; k++) {
+            var g = ghost[k];
+            if (u >= 1) { if (g.Opacity != 0) g.Opacity = 0; continue; }
+            double e = 1 - (1 - u) * (1 - u);
+            g.Source = gfr; g.Width = gw; g.Height = gh;
+            g.Margin = new Thickness(Math.Round(ox - gw / 2 + dir * (k + 1) * 28 * e), Math.Round(barY - gh + loungeSink[prev]), 0, 0);
+            g.Opacity = (0.62 - 0.16 * k) * (1 - u) * (1 - u * 0.3);
+        }
+        // the sparkles: four round her new spot, two along the trail
+        for (int k = 0; k < spark.Length; k++) {
+            double f = Pop(local, SparkAt[k], 0.45);
+            var st = spark[k];
+            if (f <= 0) { if (st.Opacity != 0) st.Opacity = 0; continue; }
+            double sx = k < 4 ? cx + lw * SparkX[k] : ox + dir * (k - 2) * 26, sy = k < 4 ? barY - lh * SparkY[k] : barY - gh * SparkY[k];
+            Canvas.SetLeft(st, Math.Round(sx)); Canvas.SetTop(st, Math.Round(sy));
+            sparkSize[k].ScaleX = sparkSize[k].ScaleY = f; st.Opacity = f;
+        }
     }
     public void SetRoadside(BitmapSource[] frames, double fps) {
         if (frames == null || frames.Length == 0) return;
@@ -728,7 +779,7 @@ public class CityCruise {
             tCar[k].Opacity = Clamp((32 - z) / 4) * Clamp((z - 0.55) / 0.3); tCar[k].Visibility = Visibility.Visible;
             Panel.SetZIndex(tCar[k], (int)(2000 - z * 100));
         }
-        lastC = c; LoungeAt(c);
+        lastC = c; LoungeAt(c); KanaAt(c);
         int beat = (int)Math.Floor(c / 1.5);   // 20 beats a loop: twinkles and flickers change on the beat
         for (int i = 0; i < stars.Length; i++) stars[i].Opacity = ((beat + (int)starPh[i]) % 4 == 0) ? 0.3 : 1;
         for (int i = 0; i < windows.Count; i++) windows[i].Opacity = (Hash(winSeed[i], beat) % 9 == 0) ? 0.15 : 1;
@@ -937,6 +988,7 @@ public class CityCruise {
             double p = Wrap(c * cycle.Length / 6, cycle.Length); int a = (int)p;   // 6 s round the colours: divides the 36 s loop
             edge.Color = Lerp(cycle[a], cycle[(a + 1) % cycle.Length], p - a);
             shine.X = (-1.2 + (Wrap(c, 6) / 1.4) * 2.4) * logoW;
+            sweepMove.X = Wrap(c, 6) / 6 * sweepP;
             Dance(t, c);
             for (int i = 0; i < letterMove.Count; i++) {   // a wave rolls through the letters (3 s, divides the loop)
                 double ph = 2 * Math.PI * (c / 3 - i / (double)letterMove.Count);
@@ -1185,6 +1237,8 @@ $xaml = @'
       <Canvas x:Name="Scene" Grid.Row="0" ClipToBounds="True">
         <Canvas.Background><SolidColorBrush Color="#04030C"/></Canvas.Background>
       </Canvas>
+      <!-- two text rails down the sky's right edge, like the club site's -->
+      <Canvas x:Name="Kana" Grid.Row="0" IsHitTestVisible="False"/>
       <Canvas x:Name="Logo" Grid.Row="0"/>
       <TextBlock x:Name="Presents" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="320,1,0,0" FontSize="13" FontStyle="Italic" Foreground="#FFC2F1" Text="madvillainwill presents"/>
       <TextBlock x:Name="Select" Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,28" FontSize="11" Foreground="#B0A6D6" IsHitTestVisible="False">
@@ -1339,7 +1393,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'Stage', 'Scene', 'Logo', 'Presents', 'Sub', 'Select', 'SubBox', 'Lounge', 'Ticker', 'LoungeFx') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'Stage', 'Scene', 'Logo', 'Presents', 'Sub', 'Select', 'SubBox', 'Lounge', 'Ticker', 'LoungeFx', 'Kana') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_retro.ico'   # its own icon (tools\make_loader_icons.py)
 if (-not (Test-Path -LiteralPath $icon)) { $icon = Join-Path $Root 'tools\launcher\vibecheck.ico' }
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
@@ -1440,6 +1494,12 @@ function New-Scene([string]$Name) {
     $script:fx.BuildLogo($ui.Logo, 'ViBECHECK', 'Arial Black', 62, 600, 14)   # smaller and off to the right, so the skyline shows
     Add-Vibunny $script:fx
     New-Ticker $script:fx
+    # the rails: VIBECHECK on its side in pink, "vibe check / drift" in violet katakana; a block every 12 s (divides the loop)
+    $script:fx.SetKana($ui.Kana, 12)
+    $dot = [string][char]0x30FB
+    $kana = -join [char[]](0x30D0, 0x30A4, 0x30D6, 0x30C1, 0x30A7, 0x30C3, 0x30AF, 0x30FB, 0x30C9, 0x30EA, 0x30D5, 0x30C8, 0x30FB)
+    $script:fx.AddKana($ui.Kana, 845, 36, 214, ('VIBECHECK  ' + $dot + '  CAR CLUB  ' + $dot + '  '), $true, 'Consolas', 11, '#FF4FD8', 0.55)
+    $script:fx.AddKana($ui.Kana, 861, 36, 214, $kana, $false, 'Yu Gothic UI, Meiryo UI, MS Gothic', 11, '#B48CFF', 0.6)
     if ($S.Player) { On-MusicStarted }
     $label = @{ city = 'City'; close = 'Close up'; desert = 'Desert run'; alt = 'Black and white' }[$Name]
     $ui.Select.Text = $label + '   -   click the scene to switch'

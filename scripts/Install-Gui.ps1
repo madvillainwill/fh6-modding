@@ -206,9 +206,14 @@ $xaml = @'
               <RowDefinition Height="Auto"/>
               <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
+            <!-- the club sign's marquee: dim bulbs all the way round, a lit run hopping from bulb to bulb -->
+            <Rectangle Grid.RowSpan="2" Margin="-11,-6,-11,-4" RadiusX="5" RadiusY="5" Stroke="#4DFF2BD6" StrokeThickness="2.2" StrokeDashArray="0 2.6" StrokeDashCap="Round" IsHitTestVisible="False"/>
+            <Rectangle x:Name="Marquee" Grid.RowSpan="2" Margin="-11,-6,-11,-4" RadiusX="5" RadiusY="5" Stroke="#FFE3F9" StrokeThickness="2.2" StrokeDashArray="0 10.4" StrokeDashCap="Round" IsHitTestVisible="False">
+              <Rectangle.Effect><DropShadowEffect Color="#FF2BD6" BlurRadius="7" ShadowDepth="0" Opacity="1"/></Rectangle.Effect>
+            </Rectangle>
             <StackPanel x:Name="TitleRow" Orientation="Horizontal" HorizontalAlignment="Left">
               <TextBlock Text="///" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FF2BD6" Margin="0,0,10,0"/>
-              <TextBlock Text="ViBECHECK" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF"/>
+              <TextBlock x:Name="TitleWord" Text="ViBECHECK" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF"/>
               <TextBlock Text="///" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FF2BD6" Margin="10,0,0,0"/>
             </StackPanel>
             <UniformGrid x:Name="SiteRow" Grid.Row="1" Rows="1" HorizontalAlignment="Left" Margin="0,-1,0,0">
@@ -239,8 +244,8 @@ $xaml = @'
             </UniformGrid>
           </Grid>
           <!-- VIBUNNY lounging by the pink stripes (shown when her frames are there) -->
-          <Image x:Name="Bunny" Height="56" VerticalAlignment="Bottom" Margin="2,0,0,-3" Stretch="Uniform" IsHitTestVisible="False" Visibility="Collapsed"/>
-          <TextBlock x:Name="Sub" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="18,0,0,0"/>
+          <Image x:Name="Bunny" Height="56" VerticalAlignment="Bottom" Margin="14,0,0,-3" Stretch="Uniform" IsHitTestVisible="False" Visibility="Collapsed"/>
+          <TextBlock x:Name="Sub" FontFamily="Segoe UI, Yu Gothic UI, Meiryo UI" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="26,0,0,0"/>
         </StackPanel>
       </DockPanel>
       <!-- label + dropdown pairs; they wrap as pairs when the window is narrow -->
@@ -386,7 +391,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'Marquee', 'TitleWord') { $ui[$n] = $win.FindName($n) }
 # VIBUNNY, the club mascot, lying next to the trailing /// : her lie pose from tools\make_vibunny.py (my own drawing,
 # kept local, 48 frames at 12 fps, a 4 s loop of ear sway, wink and blink). No frames, no bunny.
 $script:BunnyFrames = $null; $script:BunnyAt = -1
@@ -412,6 +417,65 @@ if ($script:BunnyFrames) {
         })
         $script:BunnyTimer.Start()
     }
+}
+# ---- the club site's sign, in the header: marquee bulbs, a letter that blinks out now and then, and a word of the
+# line next to it that scrambles into katakana and back ----
+# each letter of ViBECHECK gets its own brush so one can flicker on its own
+$script:TitleInk = @()
+$vbWord = $ui.TitleWord.Text; $ui.TitleWord.Text = ''
+foreach ($vbCh in $vbWord.ToCharArray()) {
+    $vbInk = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Colors]::White)
+    $vbRun = New-Object Windows.Documents.Run ([string]$vbCh); $vbRun.Foreground = $vbInk
+    [void]$ui.TitleWord.Inlines.Add($vbRun); $script:TitleInk += $vbInk
+}
+$script:SignRnd = New-Object Random 23
+function Start-Flicker([int]$i) {   # a dying neon tube: off, on, off for a beat, back on
+    $k = New-Object Windows.Media.Animation.DoubleAnimationUsingKeyFrames
+    foreach ($f in @(@(0, 0.12), @(0.05, 1), @(0.11, 0.12), @(0.28, 0.12), @(0.33, 1), @(0.4, 0.3), @(0.44, 1))) {
+        [void]$k.KeyFrames.Add((New-Object Windows.Media.Animation.DiscreteDoubleKeyFrame $f[1], ([Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromSeconds($f[0])))))
+    }
+    $script:TitleInk[$i].BeginAnimation([Windows.Media.Brush]::OpacityProperty, $k)
+}
+# the scramble: letters turn into katakana left to right, then come back left to right (Step 0..Len+10)
+function Get-Scramble([string]$Text, [int]$At, [int]$Len, [int]$Step) {
+    $c = $Text.ToCharArray()
+    for ($j = 0; $j -lt $Len; $j++) { if ($Step -ge $j -and $Step -lt 10 + $j) { $c[$At + $j] = [char](0x30A2 + $script:SignRnd.Next(0, 0x51)) } }
+    -join $c
+}
+$script:Scr = @{ Base = $null; Set = $null; At = 0; Len = 0; Step = 0 }
+function Start-Scramble {
+    $t = [string]$ui.Sub.Text
+    $words = @([regex]::Matches($t, '[A-Za-z]{3,}'))
+    if (-not $words.Count) { return }
+    $w = $words[$script:SignRnd.Next(0, $words.Count)]
+    $script:Scr.Base = $t; $script:Scr.Set = $t; $script:Scr.At = $w.Index; $script:Scr.Len = $w.Length; $script:Scr.Step = 0
+    $script:ScrTimer.Start()
+}
+if (-not ($SelfTestPng -or $TestKeys)) {
+    # the lit bulbs hop one bulb on every 0.15 s (the dash pattern is a lit bulb then three dark ones)
+    $mq = New-Object Windows.Media.Animation.DoubleAnimationUsingKeyFrames
+    for ($q = 0; $q -lt 4; $q++) { [void]$mq.KeyFrames.Add((New-Object Windows.Media.Animation.DiscreteDoubleKeyFrame (-2.6 * $q), ([Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromSeconds(0.15 * $q))))) }
+    $mq.Duration = New-Object Windows.Duration ([TimeSpan]::FromSeconds(0.6)); $mq.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
+    $ui.Marquee.BeginAnimation([Windows.Shapes.Shape]::StrokeDashOffsetProperty, $mq)
+    $script:ScrTimer = New-Object Windows.Threading.DispatcherTimer
+    $script:ScrTimer.Interval = [TimeSpan]::FromMilliseconds(45)
+    $script:ScrTimer.Add_Tick({
+        $z = $script:Scr
+        if ([string]$ui.Sub.Text -ne $z.Set) { $script:ScrTimer.Stop(); return }   # new text came in: it wins
+        $z.Step++
+        $z.Set = if ($z.Step -ge $z.Len + 10) { $z.Base } else { Get-Scramble $z.Base $z.At $z.Len $z.Step }
+        $ui.Sub.Text = $z.Set
+        if ($z.Step -ge $z.Len + 10) { $script:ScrTimer.Stop() }
+    })
+    # every few seconds one or the other: a letter flickers (more often), or a word scrambles
+    $script:SignTimer = New-Object Windows.Threading.DispatcherTimer
+    $script:SignTimer.Interval = [TimeSpan]::FromSeconds(4)
+    $script:SignTimer.Add_Tick({
+        if ($script:SignRnd.Next(0, 3) -eq 0) { if (-not $script:ScrTimer.IsEnabled) { Start-Scramble } }
+        else { Start-Flicker ($script:SignRnd.Next(0, $script:TitleInk.Count)) }
+        $script:SignTimer.Interval = [TimeSpan]::FromSeconds(3 + $script:SignRnd.NextDouble() * 4)
+    })
+    $script:SignTimer.Start()
 }
 # real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
 # (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
@@ -1084,6 +1148,11 @@ if ($SelfTestPng) {
     if (-not $d) { 'SELFTEST FAILED: no mod list'; return }
     Use-Data $d
     Set-BusyText ''
+    if ($env:VML_FXTEST) {
+        $script:TitleInk[5].Opacity = 0.12
+        $m = [regex]::Match([string]$ui.Sub.Text, 'LOADER'); if ($m.Success) { $ui.Sub.Text = Get-Scramble $ui.Sub.Text $m.Index $m.Length 6 }
+        $ui.Marquee.StrokeDashOffset = -2.6
+    }
     if ($ExpandSection) { $want = if ($ExpandSection -eq 'hud') { (T 'gui_hud_options').ToUpper() } else { (T "gui_cat_$ExpandSection").ToUpper() }; foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq $want) { $e.IsExpanded = $true } } }
     if ($ToastTest -like 'ok*') { $ui.Log.Text = "  Reinstalled 'VCCC-DarkMode-Silver' (1 of 95 files written).`r`nDone." }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze:($ToastTest -notlike '*anim') -Close }   # 'okanim' / 'failanim': run the real animations

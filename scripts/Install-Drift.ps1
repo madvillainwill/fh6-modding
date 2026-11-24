@@ -95,11 +95,14 @@ public class RetroFx {
     static Color Lerp(Color a, Color b, double f) {
         return Color.FromRgb((byte)(a.R + (b.R - a.R) * f), (byte)(a.G + (b.G - a.G) * f), (byte)(a.B + (b.B - a.B) * f));
     }
-    Color Cycle(double pos) {
+    Color Cycle(double pos) { return Cycle(palette, pos); }
+    static Color Cycle(Color[] pal, double pos) {
         pos = pos - Math.Floor(pos);
-        double p = pos * palette.Length; int i = (int)p;
-        return Lerp(palette[i % palette.Length], palette[(i + 1) % palette.Length], p - i);
+        double p = pos * pal.Length; int i = (int)p;
+        return Lerp(pal[i % pal.Length], pal[(i + 1) % pal.Length], p - i);
     }
+    // the scroller's colours: the sweep through the headline on the club site
+    static readonly Color[] sweep = { C("#4D8BFF"), C("#9B5CFF"), C("#FF4FD8"), C("#2FE6D0") };
 
     public RetroFx(Canvas stars, Canvas bars, Canvas scroll, double w, double h, double barMid, double barAmp) {
         this.stars = stars; this.bars = bars; this.scroll = scroll; W = w; this.barMid = barMid; this.barAmp = barAmp;
@@ -230,7 +233,7 @@ public class RetroFx {
             tb.Visibility = Visibility.Visible;
             Canvas.SetLeft(tb, Math.Round(x));
             Canvas.SetTop(tb, Math.Round((scrollH - 26) / 2 + Math.Sin(x * 0.018 + t * 3.2) * 7));
-            charBrush[i].Color = Cycle(x / 900.0 - t * 0.15);
+            charBrush[i].Color = Cycle(sweep, x / 700.0 - t * 0.125);   // two laps every 16 s
         }
     }
 }
@@ -793,7 +796,43 @@ public class RetroDrift {
     }
     static double Wrap(double v, double period) { v %= period; if (v < 0) v += period; return v; }
 
+    // side rails like the club site's: letters stacked down a clipped strip (Latin turned sideways, or katakana
+    // upright), copies stacked so it wraps, fading out at both ends; each rail scrolls down one block every period
+    List<TranslateTransform> kanaMove = new List<TranslateTransform>(); List<double> kanaH = new List<double>(); double kanaPeriod = 12;
+    public void SetKana(Canvas into, double period) { into.Children.Clear(); kanaMove.Clear(); kanaH.Clear(); kanaPeriod = period; }
+    public void AddKana(Canvas into, double x, double top, double height, string text, bool sideways, string font, double size, string colour, double opacity) {
+        var strip = new Canvas(); strip.ClipToBounds = true; strip.Height = height; strip.IsHitTestVisible = false; strip.Opacity = opacity;
+        Canvas.SetLeft(strip, x); Canvas.SetTop(strip, top);
+        var fade = new LinearGradientBrush(); fade.StartPoint = new Point(0, 0); fade.EndPoint = new Point(0, 1);
+        fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0)); fade.GradientStops.Add(new GradientStop(Colors.Black, 0.15));
+        fade.GradientStops.Add(new GradientStop(Colors.Black, 0.85)); fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 1));
+        strip.OpacityMask = fade;
+        var ink = new SolidColorBrush((Color)ColorConverter.ConvertFromString(colour)); ink.Freeze();
+        Func<TextBlock> make = () => {
+            var tb = new TextBlock(); tb.FontFamily = new FontFamily(font); tb.FontSize = size; tb.FontWeight = FontWeights.Bold; tb.Foreground = ink;
+            if (sideways) { tb.Text = text; tb.LayoutTransform = new RotateTransform(90); }
+            else {
+                var sb = new System.Text.StringBuilder();
+                for (int i = 0; i < text.Length; i++) { if (i > 0) sb.Append('\n'); sb.Append(text[i]); }
+                tb.Text = sb.ToString(); tb.TextAlignment = TextAlignment.Center;
+                tb.LineStackingStrategy = LineStackingStrategy.BlockLineHeight; tb.LineHeight = Math.Round(size * 1.18);
+            }
+            return tb;
+        };
+        var probe = make(); probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        double h = probe.DesiredSize.Height; if (h < 1) return;
+        var stack = new StackPanel(); var mv = new TranslateTransform(0, -h); stack.RenderTransform = mv;
+        int copies = (int)Math.Ceiling(height / h) + 2;
+        for (int i = 0; i < copies; i++) stack.Children.Add(i == 0 ? probe : make());
+        strip.Width = probe.DesiredSize.Width; strip.Children.Add(stack); into.Children.Add(strip);
+        kanaMove.Add(mv); kanaH.Add(h);
+    }
+    void KanaAt(double t) {
+        for (int i = 0; i < kanaMove.Count; i++) kanaMove[i].Y = Math.Round(-kanaH[i] + (t % kanaPeriod) / kanaPeriod * kanaH[i]);
+    }
+
     public void Frame(double t, double dt) {
+        KanaAt(Wrap(t, 16));
         for (int i = 0; i < stars.Length; i++) stars[i].Opacity = (Math.Sin(t * 1.5708 + starPhase[i]) > 0.2) ? 1 : 0.25;
         double off = (t * 4) % 1.0;
         for (int i = 0; i < sunRows.Length; i++) {
@@ -889,6 +928,8 @@ $xaml = @'
       </Grid.RowDefinitions>
       <Canvas x:Name="Stars" Grid.RowSpan="7"/>
       <Canvas x:Name="Scene" Grid.Row="0" ClipToBounds="True"/>
+      <!-- text rails down both sides of the scene, like the club site's -->
+      <Canvas x:Name="Kana" Grid.Row="0" IsHitTestVisible="False"/>
       <Canvas x:Name="Bars" Grid.Row="0" Visibility="Collapsed"/>
       <Canvas x:Name="Logo" Grid.Row="0"/>
       <!-- the menu: a double frame, pink outside, violet inside -->
@@ -961,7 +1002,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'Stage', 'Stars', 'Scene', 'Bars', 'Logo', 'Scroller', 'Rows', 'Log', 'BusyShade', 'BusyText', 'BusyHint', 'Info', 'Status', 'Bar', 'Keys', 'ScrollCanvas', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmNo', 'ConfirmYes', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt', 'PreviewBox', 'PreviewImg', 'BusyMusic') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'Stage', 'Stars', 'Scene', 'Kana', 'Bars', 'Logo', 'Scroller', 'Rows', 'Log', 'BusyShade', 'BusyText', 'BusyHint', 'Info', 'Status', 'Bar', 'Keys', 'ScrollCanvas', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmNo', 'ConfirmYes', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt', 'PreviewBox', 'PreviewImg', 'BusyMusic') { $ui[$n] = $win.FindName($n) }
 $icon = Join-Path $Root 'tools\launcher\vibecheck_drift.ico'   # the pixel sunset drift icon (tools\make_drift_icon.py)
 if (-not (Test-Path -LiteralPath $icon)) { $icon = Join-Path $Root 'tools\launcher\vibecheck.ico' }
 if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
@@ -985,6 +1026,12 @@ if (@($carNames | Where-Object { -not (Test-Path -LiteralPath (Join-Path $carDir
     } catch { $carPics = $null }
 }
 $road = New-Object RetroDrift $ui.Scene, 960, 230, 156, $carPics
+# the rails: "vibe check / drift" in pink katakana down the left, VIBECHECK on its side in teal down the right; a block
+# every 8 s (the scene loops every 16)
+$road.SetKana($ui.Kana, 8)
+$kanaDot = [string][char]0x30FB
+$road.AddKana($ui.Kana, 8, 16, 196, (-join [char[]](0x30D0, 0x30A4, 0x30D6, 0x30C1, 0x30A7, 0x30C3, 0x30AF, 0x30FB, 0x30C9, 0x30EA, 0x30D5, 0x30C8, 0x30FB)), $false, 'MS Gothic', 12, '#FF4FD8', 0.5)
+$road.AddKana($ui.Kana, 937, 16, 196, ('VIBECHECK  ' + $kanaDot + '  CAR CLUB  ' + $kanaDot + '  '), $true, 'Consolas', 12, '#2FE6D0', 0.5)
 function Draw-Logo([string]$Version, [string]$Build) {
     if ($S.LogoFor -eq "$Version/$Build") { return }   # a reload doesn't redraw (or restart) the logo
     $S.LogoFor = "$Version/$Build"
