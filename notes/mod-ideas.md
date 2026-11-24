@@ -33,3 +33,24 @@ Rated honestly: **doable** = file/XAML changes with known-working techniques; **
 - Your own car's brand logo / model name on the HUD: the HUD isn't given your car's make or model.
 - A 5th/6th ForzaLink message or custom message text: messages go through the game's network code; other players' games only know the built-in ones.
 - Type-to-filter in car select: the car list is native with no text filter hook (use sort by manufacturer + make tabs).
+
+## Horizontal build (2026-11-24)
+My notes:
+- Horizontal compass bar up top
+- Explore other ideas for a horizontal build so it scales reliably across resolutions and HUD %
+  - Anchor to top-center and size relative to screen, one reference resolution (1920x1080)
+  - Scale from screen height so ultrawide doesn't stretch it; cap bar length by width
+  - Safe-area margin from the edges for TVs and odd aspect ratios
+  - HUD % as a single root multiplier, clamped so text stays readable
+  - The bar as a repeating strip of heading ticks scrolled under a clip
+
+What the files say:
+- Heading: the minimap exposes NorthAngle (MiniMapView); the N on the radar ring already rides it. A tick strip
+  (two full turns of N / NE / E ... so no wrap maths is needed) can slide by it through a LinearTransformConverter,
+  clipped to a window. Same proven pieces as the N orbit and the comets.
+- Where: NorthAngle only lives inside the minimap control, which is anchored bottom-left and doesn't know the screen
+  width. A bar along the map's top edge is straightforward. A bar at the screen's top-centre means a big offset baked
+  per screen (like telemetry / the pop-up: 3840x1600 and 16:9 via the Screen setting).
+- Scaling: the HUD already scales from screen height (S = HUD% x min(W/1920, H/1080)), so ultrawide doesn't stretch it.
+  HUD % itself is the game's multiplier; XAML can't read or clamp it. The minimap block follows the safe area
+  (AdjustableSafeFrame); the notification layer (pop-up, FPS) doesn't.
