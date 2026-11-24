@@ -31,6 +31,7 @@ param(
     [string]$SetFx,             # HUD effects pack by name (the window's FX dropdown)
     [string]$SetFxIntensity,    # HUD effects strength 0-100 (the window's slider)
     [string]$SetEventScore,     # where the event score box sits, by name (the window's dropdown)
+    [string]$SetUiScale,        # the game's User Interface Scale in % (the window's UI scale dropdown)
     [switch]$Progress,          # with the modes above: print '@@progress n/total' lines a window turns into a filling bar
     [string]$JsonOut            # with -ListJson / -PlanJson: write the JSON to this file (UTF-8) instead of stdout
 )
@@ -226,6 +227,9 @@ $English = @{
     gui_night            = 'Map at night'
     gui_night_tip        = 'On: the dark glass under the minimap is lighter by day and darker while your headlights are on (night, bad weather). Off: it stays the same all the time.'
     gui_night_set        = 'Map at night set to {0}.'
+    gui_uiscale          = 'UI scale'
+    gui_uiscale_tip      = 'Set this to the User Interface Scale you use in the game''s settings. The minimap, radar, convoy list, speedo and telemetry then keep the size and spot they have at 66%, so they never run off the screen; the game''s own HUD bits still follow your setting.'
+    gui_uiscale_set      = 'UI scale set to {0}%.'
     opt_screen_3840x1600     = 'Ultrawide 21:9 (3840x1600). Telemetry and car select reach out into the side bands.'
     opt_screen_16_9          = 'Any 16:9 screen: 1080p, 1440p or 4K.'
     opt_angle_vanilla        = 'The game''s own tilt (60). The one tested with players in estates.'
@@ -775,6 +779,7 @@ function Update-AllBakes($mod) {
     Update-Fx $mod
     Update-EventScore $mod
     Update-ThemeLayout $mod
+    [void](Update-UiScale $mod)
 }
 function Update-NowPlaying($mod) {
     if ($mod.Name -ne $NowPlayingMod) { return }
@@ -810,7 +815,14 @@ function Get-Screen {
     $s = ''
     try { $s = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).screen } catch { }
     if ($s -in '1080p', '1440p', '4K') { $s = '16:9' }   # the old separate 16:9 picks
-    if ($Screens.Contains($s)) { $s } else { '3840x1600' }
+    if ($Screens.Contains($s)) { return $s }
+    # nothing picked yet: go by the main monitor's shape (a fresh install on a 1080p laptop got the ultrawide numbers)
+    try {
+        Add-Type -AssemblyName System.Windows.Forms
+        $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+        if ($b.Height -gt 0 -and ($b.Width / $b.Height) -lt 2.0) { return '16:9' }
+    } catch { }
+    '3840x1600'
 }
 function Update-ScreenLayout($mod) {
     if ($mod.Group -eq 'VCCC-DarkMode') {
@@ -977,6 +989,21 @@ function Update-ThemeLayout($mod) {
     if ($mod.Group -ne 'VCCC-DarkMode') { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
     [void](Invoke-PyBake 'the theme layout' @((Join-Path $repoRoot 'tools\set_theme_layout.py'), $mod.Path, (Get-Layout)))
+}
+# UI scale (the game's User Interface Scale): everything of ours was measured at 66%, so tools\set_hud_size.py scales our
+# pieces by 66 / this about the corner each hangs from, and they land where they do at 66%. Kept per PC in
+# <BackupRoot>\uiscale.json.
+$UiScales = @('50', '55', '60', '66', '70', '75', '80', '85', '90', '95', '100')
+function Get-UiScale {
+    $f = Join-Path $cfg.BackupRoot 'uiscale.json'
+    $u = ''
+    try { $u = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).uiScale } catch { }
+    if ($UiScales -contains $u) { $u } else { '66' }
+}
+function Update-UiScale($mod) {
+    if ($mod.Group -ne 'VCCC-DarkMode' -and $mod.Name -ne 'VCCC-Minimap') { return $true }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return $true }
+    Invoke-PyBake 'the UI scale' @((Join-Path $repoRoot 'tools\set_hud_size.py'), $mod.Path, (Get-UiScale))
 }
 function Update-LoadingTips($mod) {
     if ($mod.Name -ne 'VCCC-LoadingScreens') { return }
@@ -1213,7 +1240,7 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 }
 
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
-if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetArrows -or $SetMarker -or $SetLayout -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore) {
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetArrows -or $SetMarker -or $SetLayout -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore -or $SetUiScale) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $script:ProgressOn = [bool]$ListJson   # the window's bar fills while the list's mods are checked
     $mods = @(Get-ModList)
@@ -1261,6 +1288,8 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             fxIntensity = (Get-Fx).Intensity
             eventScore = Get-EventScore
             eventScores = @($EventScores.Keys)
+            uiScale  = Get-UiScale
+            uiScales = @($UiScales)
             text     = $Text
             mods     = @($mods | ForEach-Object {
                 $cat = if ($_.Category) { $_.Category } elseif ($catOf.ContainsKey($_.Group)) { $catOf[$_.Group] } else { '' }
@@ -1404,6 +1433,24 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { Update-ThemeLayout $m }
         Write-Host (L 'gui_layout_set' $SetLayout)
         Reinstall-Pending (Get-ModList | Where-Object { ($_.Name -eq 'VCCC-Minimap' -or $_.Group -eq 'VCCC-DarkMode') -and $_.State -eq 'broken' -and -not $_.Retired })
+        Exit-Job
+    }
+    if ($SetUiScale) {
+        if ($UiScales -notcontains $SetUiScale) { Write-Host "Unknown UI scale: $SetUiScale"; exit 1 }
+        $f = Join-Path $cfg.BackupRoot 'uiscale.json'
+        $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
+        [IO.File]::WriteAllText($f, ([ordered]@{ uiScale = $SetUiScale } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        $targets = @($mods | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and -not $_.Retired })
+        $ok = $true
+        foreach ($m in $targets) { if (-not (Update-UiScale $m)) { $ok = $false } }
+        if (-not $ok) {
+            # same as the angle: a bake that didn't go in keeps the old pick (and the old value goes back everywhere)
+            if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
+            foreach ($m in $targets) { [void](Update-UiScale $m) }
+            Exit-Job
+        }
+        Write-Host (L 'gui_uiscale_set' $SetUiScale)
+        Reinstall-Pending (Get-ModList | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
     if ($SetNight) {

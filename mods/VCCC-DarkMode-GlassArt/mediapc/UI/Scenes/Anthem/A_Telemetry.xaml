@@ -1432,6 +1432,8 @@
                       Opacity="0"
                       x:Name="GeneralPanel">
                     <!-- vibeLiNK telemetry: one panel on dark glass, right where the minimap sits (tools\make_telemetry.py) -->
+                    <Grid Margin="-72,-215,-82,-132" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): about the middle of the page box, where the game scales pages from -->
+                    <Grid Margin="72,215,82,132">
                     <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-82.25,0,0,-103.25" IsHitTestVisible="False">
                         <Grid.RenderTransform><TranslateTransform X="-986.2" Y="278.2"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->
                     <Grid Width="274" Height="393.14">
@@ -1577,6 +1579,7 @@
                         </Grid>
                     </Grid>
                     </Grid> <!-- /vibeLiNK telemetry -->
+                    </Grid></Grid> <!-- vibeLiNK UI scale -->
                 </Grid>
                 <Grid Height="614"
                       Opacity="0"

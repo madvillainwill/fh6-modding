@@ -830,6 +830,7 @@
               VerticalAlignment="Stretch"
               Height="Auto"
               Width="Auto">
+            <Grid RenderTransformOrigin="0,1"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): convoy pop-up, from the bottom-left -->
             <!-- vibeLiNK toast: one box right above the convoy list, same edge and width as the rows (vibeLiNK convoy pop-up) -->
             <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="212.625" Margin="0,0,0,856">
                 <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
@@ -841,6 +842,7 @@
                     <local:NotificationPopupControl.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#59C9A6FF"/></local:NotificationPopupControl.Effect>
                 </local:NotificationPopupControl>
             </Grid>
+            </Grid> <!-- vibeLiNK UI scale -->
             <local:HUD321Control HUDData.Type="HUDStatus321"
                                  Margin="0,300,0,0"
                                  VerticalAlignment="Top"
@@ -960,6 +962,7 @@
                                VerticalAlignment="Bottom"
                                Text="{Binding Subtitles.Subtitle}" />
 
+            <Grid RenderTransformOrigin="0,1"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): FPS line, from the bottom-left -->
             <!-- vibeLiNK fps: on the version line, right after "v5.0 (build N)", same small lettering; shrinks rather than run past the GPS bar (plain binding: a converter on this text hung the start screen) -->
             <Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7,0,0,4.5" MaxWidth="150" StretchDirection="DownOnly" IsHitTestVisible="False">
             <local:FZTextBlock
@@ -974,6 +977,7 @@
                 <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
             </local:FZTextBlock>
             </Viewbox> <!-- vibeLiNK type pass 2 -->
+            </Grid> <!-- vibeLiNK UI scale -->
         </Grid>
         <DockPanel x:Name="FlightingWatermark" Opacity="0.2" Visibility="{Binding ShowWatermark, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
             <local:FZTextBlock Style="{StaticResource A_Style_FZTextBlock_WatermarkBuildInfo}" DockPanel.Dock="Bottom" />

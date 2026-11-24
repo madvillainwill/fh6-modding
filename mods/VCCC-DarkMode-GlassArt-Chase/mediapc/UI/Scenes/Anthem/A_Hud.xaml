@@ -120,8 +120,10 @@
 
 
                 <Grid x:Name="HUDAnnaAndSpeedometerAndConvertibleAndLoadingSpinner">
+                    <Grid RenderTransformOrigin="0,1"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): minimap block, from the bottom-left -->
                     <local:HUDAnnaControl HUDData.Type="HUDStatusAnna" local:BindingProxy.A="{Binding DataContext.SpeedLessOrEqualOne, ElementName=VCCC_Speedo}" local:BindingProxy.B="{Binding DataContext.RPMGaugeNumbers, ElementName=VCCC_Speedo}" local:BindingProxy.C="{Binding DataContext.AreHeadlightsOn, ElementName=VCCC_Speedo}" x:Name="VCCC_Anna" RenderTransformOrigin="0,1"><local:HUDAnnaControl.RenderTransform><ScaleTransform ScaleX="1.25" ScaleY="1.25"/></local:HUDAnnaControl.RenderTransform></local:HUDAnnaControl> <!-- vibeLiNK corner: minimap block 1.25x from the bottom-left --> <!-- VCCC layout: map knows when the car is stopped / changed -->
-                    <StackPanel x:Name="HUDSpeedometerAndHUDStatusConvertible" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                    </Grid> <!-- vibeLiNK UI scale -->
+                    <StackPanel x:Name="HUDSpeedometerAndHUDStatusConvertible" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right" RenderTransformOrigin="1,1"><StackPanel.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></StackPanel.RenderTransform> <!-- vibeLiNK UI scale: from the bottom-right -->
                         <!-- pivot should be right aligned so that we can specify the correct right margin without having to think about the width-->
                         <StackPanel x:Name="ConvertibleAndLoadingSpinner" Orientation="Vertical" VerticalAlignment="Bottom" HorizontalAlignment="Right">
                             <local:HUDWaitSpinnerControl HUDData.Type="HUDStatusWaitSpinner" HorizontalAlignment="Right"/>
@@ -131,6 +133,7 @@
                     </StackPanel>
                 </Grid>
 
+                <Grid RenderTransformOrigin="0,1"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): radar, from the bottom-left -->
                 <Grid x:Name="HUDProximity"
                       HorizontalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_HorizontalAlignment}}"
                       VerticalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_VerticalAlignment}}"
@@ -140,6 +143,7 @@
                     <local:HUDProximityBlindspotControl HUDData.Type="HUDStatusProximityBlindspot"/>
                     <local:HUDProximityRadarControl HUDData.Type="HUDStatusProximityRadar"/>
                 </Grid>
+                </Grid> <!-- vibeLiNK UI scale -->
 
                 <!--SimpleStatusControls-->
                 <local:HUDWrongWayControl HUDData.Type="HUDStatusWrongWay"
@@ -175,9 +179,11 @@
                     <local:HUDEliminatorCarGradeControl HUDData.Type="HUDStatusEliminatorCarGrade" />
                 </StackPanel>
                 <!-- VCCC layout: player list on the left, above the ForzaLink/minimap block, growing upward (tools\make_hud_layout.py) -->
+                <Grid RenderTransformOrigin="0,1"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): convoy list, from the bottom-left -->
                 <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="19.7,0,0,886" RenderTransformOrigin="0,1"> <!-- vibeLiNK corner: convoy over the bigger map (and the FPS line), lined up with the GPS boxes -->
                     <local:HUDMiniLeaderboardControl.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></local:HUDMiniLeaderboardControl.RenderTransform> <!-- VCCC layout: bigger text -->
                 </local:HUDMiniLeaderboardControl>
+                </Grid> <!-- vibeLiNK UI scale -->
 
                 <!-- Notifications and Transient Controls -->
                 <local:HUDMajorNotificationControl HUDData.Type="HUDStatusMajorNotification" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,200,30,0" RenderTransformOrigin="1,0"><local:HUDMajorNotificationControl.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:HUDMajorNotificationControl.RenderTransform></local:HUDMajorNotificationControl> <!-- VCCC layout: major notifications top-right -->
@@ -187,7 +193,9 @@
 
                 <local:HUDRaceVersusControl HUDData.Type="HUDStatusRaceVersus" />
 
+                <Grid RenderTransformOrigin="0,0.5"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): XP popup, from the screen's left middle -->
                 <local:HUDCurrencyAwardControl HUDData.Type="HUDStatusCurrencyAward" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="594,0,0,0"/> <!-- vibeLiNK skill v2: one grid line right of the map (its stock spot was the map's corner) -->
+                </Grid> <!-- vibeLiNK UI scale -->
 
                 <!-- Network Controls -->
                 <local:HUDNetworkStatusControl HUDData.Type="HUDStatusNetworkStatus"/>

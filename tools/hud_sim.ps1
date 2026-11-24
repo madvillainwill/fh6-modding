@@ -103,7 +103,10 @@ function Get-Num([string]$text, [string]$pattern, [double]$default, [string]$wha
     if ($m.Success) { return [double]::Parse($m.Groups[1].Value, $Inv) }
     $warnings.Add("A_Hud: $what not found, using $default"); return $default
 }
-$annaScale = Get-Num $hudText 'x:Name="VCCC_Anna"[^>]*>\s*<local:HUDAnnaControl\.RenderTransform>\s*<ScaleTransform ScaleX="([\d.]+)"' 1.25 'minimap scale'
+$annaScale = Get-Num $hudText 'x:Name="VCCC_Anna"[^>]*>\s*<local:HUDAnnaControl\.RenderTransform>\s*(?:<TransformGroup>\s*)?<ScaleTransform ScaleX="([\d.]+)"' 1.25 'minimap scale'
+# UI scale holders (tools/make_hud_size.py): every one of our pieces scaled by the same factor about its corner
+$uiM = [regex]::Match($hudText, '<ScaleTransform ScaleY="([\d.]+)" ScaleX="[\d.]+"/>')
+$uiF = if ($uiM.Success) { [double]::Parse($uiM.Groups[1].Value, $Inv) } else { 1.0 }
 $dockM = [regex]::Match($hudText, '<Thickness x:Key="VCCC_Thickness_RadarDock">([-\d.]+),[-\d.]+,[-\d.]+,([-\d.]+)</Thickness>')
 if ($dockM.Success) { $dockL = [double]::Parse($dockM.Groups[1].Value, $Inv); $dockB = [double]::Parse($dockM.Groups[2].Value, $Inv) }
 else { $dockL = 402.5; $dockB = 45; $warnings.Add('A_Hud: radar dock not found, using 402.5,45') }
@@ -467,6 +470,9 @@ $annaXaml = '<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentat
     " x:Name=`"VCCC_Anna`" HorizontalAlignment=`"$ucH`" VerticalAlignment=`"$ucV`" Margin=`"$ucMargin`" RenderTransformOrigin=`"0,1`">" +
     '<Grid.RenderTransform><ScaleTransform ScaleX="' + (F $annaScale) + '" ScaleY="' + (F $annaScale) + '"/></Grid.RenderTransform>' +
     $body + '</Grid>'
+# the UI scale holder: the map's own margin sits inside it, so it turns about the screen corner like the radar and convoy
+$annaXaml = '<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" RenderTransformOrigin="0,1"><Grid.RenderTransform><ScaleTransform ScaleX="' +
+    (F $uiF) + '" ScaleY="' + (F $uiF) + '"/></Grid.RenderTransform>' + ($annaXaml -replace '^<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" ', '<Grid ') + '</Grid>'
 if ($DumpXaml) { [System.IO.File]::WriteAllText($DumpXaml, $annaXaml) }
 $anna = [System.Windows.Markup.XamlReader]::Parse($annaXaml)
 
@@ -476,22 +482,22 @@ $W = [int]$wh[0]; $H = [int]$wh[1]
 $S = $Scale * [Math]::Min($W / 1920.0, $H / 1080.0)
 $Wu = $W / $S; $Hu = $H / $S
 
-$ringD = 186 * $radarScale
-$ringL = $dockL - 342 * $radarScale
-$ringB = $dockB + 10 * $radarScale
+$ringD = 186 * $radarScale * $uiF
+$ringL = ($dockL - 342 * $radarScale) * $uiF
+$ringB = ($dockB + 10 * $radarScale) * $uiF
 $extras = '<Grid x:Name="Radar" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="' + (F $ringD) + '" Height="' + (F $ringD) +
     '" Margin="' + (F $ringL) + ',0,0,' + (F $ringB) + '"><Ellipse Fill="#8C000000" Stroke="#B3FFFFFF" StrokeThickness="' + (F (1.5 * $radarScale)) + '"/>' +
     '<TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#66FFFFFF" FontFamily="Bahnschrift" FontSize="14" Text="radar (approx)"/></Grid>'
 if ($spdM.Success) {
     $sR = [double]::Parse($spdM.Groups[1].Value, $Inv); $sB = [double]::Parse($spdM.Groups[2].Value, $Inv); $sS = [double]::Parse($spdM.Groups[3].Value, $Inv)
-    $sD = 288 * $sS
+    $sD = 288 * $sS * $uiF
     $extras += '<Grid x:Name="Speedo" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="' + (F $sD) + '" Height="' + (F $sD) +
-        '" Margin="0,0,' + (F ($sR + 5 * $sS)) + ',' + (F ($sB - 5.5 * $sS)) + '"><Ellipse Stroke="#59FFFFFF" StrokeThickness="2" StrokeDashArray="4 4"/>' +
+        '" Margin="0,0,' + (F (($sR + 5 * $sS) * $uiF)) + ',' + (F (($sB - 5.5 * $sS) * $uiF)) + '"><Ellipse Stroke="#59FFFFFF" StrokeThickness="2" StrokeDashArray="4 4"/>' +
         '<TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#66FFFFFF" FontFamily="Bahnschrift" FontSize="14" Text="speedo box (approx)"/></Grid>'
 }
 if ($convM.Success) {
     $cL = [double]::Parse($convM.Groups[1].Value, $Inv); $cB = [double]::Parse($convM.Groups[2].Value, $Inv)
-    $extras += '<Grid x:Name="Convoy" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="296.9" Height="38" Margin="' + (F $cL) + ',0,0,' + (F $cB) +
+    $extras += '<Grid x:Name="Convoy" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="' + (F (296.9 * $uiF)) + '" Height="' + (F (38 * $uiF)) + '" Margin="' + (F ($cL * $uiF)) + ',0,0,' + (F ($cB * $uiF)) +
         '"><Rectangle Stroke="#59FFFFFF" StrokeThickness="1.5" StrokeDashArray="4 4"/><TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Foreground="#80FFFFFF" FontFamily="Bahnschrift" FontSize="14" Text="convoy list header (approx)"/></Grid>'
 }
 
