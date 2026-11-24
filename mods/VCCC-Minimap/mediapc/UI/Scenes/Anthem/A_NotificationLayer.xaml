@@ -961,7 +961,7 @@
                                Text="{Binding Subtitles.Subtitle}" />
 
             <!-- vibeLiNK fps: on the version line, right after "v5.0 (build N)", same small lettering; shrinks rather than run past the GPS bar (plain binding: a converter on this text hung the start screen) -->
-            <Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7,0,0,4.5" MaxWidth="65" StretchDirection="DownOnly" IsHitTestVisible="False">
+            <Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7,0,0,4.5" MaxWidth="150" StretchDirection="DownOnly" IsHitTestVisible="False">
             <local:FZTextBlock
                 Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                 Text="{Binding VideoStats.FPS}"
@@ -970,7 +970,7 @@
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Left"
                 IsHitTestVisible="False"
-                FontFamily="Horizon_C" CapHeight="9" TrackingAdjust="-0.02" Color="#B3FFFFFF"> <!-- the version line's size (6.5 x 1.5625) and white -->
+                FontFamily="Horizon_C" CapHeight="10" TrackingAdjust="-0.02" Color="#E6FFFFFF"> <!-- the version line's size (6.5 x 1.5625) and white -->
                 <local:FZTextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="3" Color="#FF000000"/></local:FZTextBlock.Effect>
             </local:FZTextBlock>
             </Viewbox> <!-- vibeLiNK type pass 2 -->

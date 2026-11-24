@@ -103,7 +103,7 @@ G_ON = re.compile(r'(<!-- vibeLiNK night: dark glass under the map[^>]*-->.*?<Se
                   r'<Setter Property="Color" Value="#)([0-9A-F]{2})(050508"/>)', re.S)
 # notification layer: FPS line on the tag row, toast at the map's top-right (its width/bottom are baked per screen by
 # the installer, so the preset moves it with a translate on top of that)
-FPS = re.compile(r'(<Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin=")(-?[\d.]+,0,0,-?[\d.]+)(" MaxWidth="65")')
+FPS = re.compile(r'(<Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin=")(-?[\d.]+,0,0,-?[\d.]+)(" MaxWidth="150")')
 TOAST = re.compile(r'(<!-- vibeLiNK toast:[^\n]*\n\s*<Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="[\d.]+" Margin="0,0,0,[\d.]+">)'
                    r'(<Grid\.RenderTransform><TranslateTransform X="[-\d.]+" Y="[-\d.]+"/></Grid\.RenderTransform> <!-- vibeLiNK layout -->)?')
 
