@@ -1,5 +1,6 @@
 {
  "order": 10,
+ "label": "Full navi",
  "chrome": "full",
  "height": 660,
  "pad": "game",

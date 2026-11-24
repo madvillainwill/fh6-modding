@@ -1,5 +1,6 @@
 {
  "order": 20,
+ "label": "Clean",
  "chrome": "clean",
  "height": 660,
  "pad": "game",

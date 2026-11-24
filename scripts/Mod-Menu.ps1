@@ -29,6 +29,7 @@ param(
     [string]$SetLayout,         # minimap layout by name (the window's layout dropdown)
     [string]$SetNight,          # map mode by name (the window's dropdown)
     [string]$SetCompass,        # compass strip Off/On (the window's dropdown)
+    [string]$SetArrowSize,      # player arrow size on the minimap (the window's dropdown)
     [string]$SetFx,             # HUD effects pack by name (the window's FX dropdown)
     [string]$SetFxIntensity,    # HUD effects strength 0-100 (the window's slider)
     [string]$SetEventScore,     # where the event score box sits, by name (the window's dropdown)
@@ -208,10 +209,10 @@ $English = @{
     gui_failed           = 'Something went wrong. The log below says what.'
     gui_nothing          = 'Nothing to change.'
     gui_profile_loaded   = 'Profile "{0}" loaded into the list. Check it, then Apply.'
-    gui_screen           = 'Screen'
+    gui_screen           = 'Screen shape'
     gui_screen_tip       = 'Your screen. It decides where the telemetry table sits (ultrawide screens have spare room at the sides). Keep the game''s HUD scale at 66%.'
     gui_screen_set       = 'Screen set to {0}.'
-    gui_angle            = 'Minimap angle'
+    gui_angle            = 'Map tilt'
     gui_angle_tip        = 'The minimap camera tilt. The game sets it itself (other tilts looked the same in game), so only the game''s own is left.'
     gui_angle_set        = 'Minimap angle set to {0}.'
     gui_roads            = 'Road width'
@@ -220,69 +221,69 @@ $English = @{
     gui_arrows           = 'Arrows'
     gui_arrows_tip       = 'Player arrows on the minimap. 3D is the shaded 3D chevron. Snake (flat) is the Tuesday-night look: flat chevrons fading from bright to dark, a bit bigger and see-through, so a convoy in a line reads like one snake.'
     gui_arrows_set       = 'Arrows set to {0}.'
-    gui_marker           = 'Marker'
+    gui_marker           = 'Your arrow'
     gui_marker_tip       = 'Your marker on the minimap. Vanilla is the game''s own arrow (it squashes with the tilt and shrinks in estates). Chevron is an amber arrow, Car a little amber sports car, Car glow adds an underglow and headlight beams, Car day/night shows the beams only while your headlights are on.'
     gui_marker_set       = 'Marker set to {0}.'
-    gui_layout           = 'Layout'
+    gui_layout           = 'Navi layout'
     gui_layout_tip       = 'How the navi screen is laid out: what sits on the map, how tall it is, the gap to the screen edges and how see-through the glass is. Hover a pick for what it does; experimental ones haven''t been seen in game yet.'
     gui_layout_set       = 'Layout set to {0}.'
-    gui_night            = 'Map mode'
+    gui_night            = 'Map background'
     gui_night_tip        = 'The glass behind the minimap. Dark mode: our dark night glass all the time. Light mode: no glass, like the game''s own minimap (the frame, boxes and text stay). Auto: no glass by day, the dark glass while your headlights are on (night, bad weather).'
     gui_night_set        = 'Map mode set to {0}.'
-    gui_compass          = 'Compass'
+    gui_arrowsize        = 'Player arrow size'
+    gui_arrowsize_tip    = 'How big the other players'' arrows are on the minimap. Large makes them 1.4x, easier to spot when an estate zooms the map out (the game sends no estate signal, so it is bigger everywhere). Test: not seen in game yet.'
+    gui_arrowsize_set    = 'Player arrow size set to {0}.'
+    gui_compass          = 'Compass strip'
     gui_compass_tip      = 'A compass strip at the top centre of the screen: heading ticks that slide as you turn, with the arrows that point at players off the minimap copied into it. Experimental: not seen in game yet.'
     gui_compass_set      = 'Compass set to {0}.'
+    opt_arrowsize_normal     = 'The arrows as they are.'
+    opt_arrowsize_large_1_4x_test = 'Other players'' arrows 1.4x bigger, everywhere. (test)'
     opt_compass_off          = 'No compass strip.'
     opt_compass_on           = 'The compass strip at the top centre, with the off-screen player arrows. (experimental)'
-    gui_uiscale          = 'UI scale'
+    gui_uiscale          = 'Game UI scale'
     gui_uiscale_tip      = 'Set this to the User Interface Scale you use in the game''s settings. The minimap, radar, convoy list, speedo and telemetry then keep the size and spot they have at 66%, so they never run off the screen; the game''s own HUD bits still follow your setting.'
     gui_uiscale_set      = 'UI scale set to {0}%.'
-    opt_screen_3840x1600     = 'Ultrawide 21:9 (3840x1600). Telemetry and car select reach out into the side bands.'
-    opt_screen_16_9          = 'Any 16:9 screen: 1080p, 1440p or 4K.'
-    opt_angle_vanilla        = 'The game''s own tilt (60). The one tested with players in estates.'
-    opt_angle_top_down       = 'Straight down, flat like a paper map.'
-    opt_angle_75             = 'Mostly overhead with a slight lean.'
-    opt_angle_google         = 'Tilted to 50 for more road ahead.'
-    opt_angle_google_40      = 'Tilted to 40: the Google Maps navigation look.'
-    opt_angle_google_30      = 'The most tilt (30): low and far ahead, like a driving game map.'
-    opt_roads_stock          = 'The game''s own road width.'
-    opt_roads_snug           = 'Roads at three quarters width, crisp edges.'
-    opt_roads_balanced       = 'Roads at half width, crisp edges.'
-    opt_roads_thin           = 'Thin, crisp roads, Google style.'
-    opt_marker_vanilla       = 'The game''s own arrow. It squashes with the tilt and shrinks in estates.'
-    opt_marker_chevron       = 'A small amber chevron, the same size as everyone else''s, so it won''t cover them in a tandem.'
-    opt_marker_car           = 'A little amber top-down sports car.'
-    opt_marker_car_glow      = 'The sports car with an amber underglow and headlight beams, always on.'
-    opt_marker_car_day_night = 'The sports car with an underglow; the headlight beams show only while your headlights are on.'
-    opt_layout_standard      = 'Every extra: tag sparks, satellite, COMMS row, corner brackets, solid glass.'
+    opt_screen_ultrawide_21_9 = 'Ultrawide 21:9 (3840x1600). Telemetry and car select reach out into the side bands.'
+    opt_screen_widescreen_16_9 = 'Any 16:9 screen: 1080p, 1440p or 4K.'
+    opt_angle_game_tilt      = 'The game''s own tilt (60). The one tested with players in estates.'
+    opt_roads_full_width     = 'The game''s own road width.'
+    opt_roads_3_4_width      = 'Roads at three quarters width, crisp edges.'
+    opt_roads_half_width     = 'Roads at half width, crisp edges.'
+    opt_roads_thin_lines     = 'Thin, crisp roads, Google style.'
+    opt_marker_game_arrow    = 'The game''s own arrow. It squashes with the tilt and shrinks in estates.'
+    opt_marker_amber_chevron = 'A small amber chevron, the same size as everyone else''s, so it won''t cover them in a tandem.'
+    opt_marker_amber_car     = 'A little amber top-down sports car.'
+    opt_marker_car_with_glow = 'The sports car with an amber underglow and headlight beams, always on.'
+    opt_marker_car_glow_at_night = 'The sports car with an underglow; the headlight beams show only while your headlights are on.'
+    opt_layout_full_navi     = 'Every extra: tag sparks, satellite, COMMS row, corner brackets, solid glass.'
     opt_layout_clean         = 'No sparks, satellite, COMMS row or brackets; thin frame; the map half see-through, players at full strength.'
-    opt_layout_clean_solid   = 'Clean, with the map glass kept solid.'
-    opt_layout_clear         = 'Clean, with the map''s dark glass mostly see-through.'
-    opt_layout_bare          = 'Clean, and the GPS box goes too: only the tag and LINK / CHAT above the map.'
-    opt_layout_tight         = 'Clean, with the map, radar, convoy list and speedo one grid line from the screen edges. (experimental)'
-    opt_layout_even          = 'Clean, with every bottom corner two grid lines from the screen edges. (experimental)'
-    opt_layout_clear_tight   = 'Clear glass and one grid line from the edges. (experimental)'
-    opt_layout_bare_tight    = 'Bare, one grid line from the edges. (experimental)'
-    opt_layout_tall          = 'Clean with a taller map (720 instead of 660), everything above it moves up. (experimental)'
-    opt_layout_tall_tight    = 'Tall, one grid line from the edges. (experimental)'
-    opt_layout_tall_clear    = 'Tall with mostly see-through glass. (experimental)'
+    opt_layout_clean_solid_glass = 'Clean, with the map glass kept solid.'
+    opt_layout_clean_clear_glass = 'Clean, with the map''s dark glass mostly see-through.'
+    opt_layout_minimal       = 'Clean, and the GPS box goes too: only the tag and LINK / CHAT above the map.'
+    opt_layout_clean_close_to_edges = 'Clean, with the map, radar, convoy list and speedo one grid line from the screen edges. (experimental)'
+    opt_layout_clean_even_gaps = 'Clean, with every bottom corner two grid lines from the screen edges. (experimental)'
+    opt_layout_clear_glass_close_to_edges = 'Clear glass and one grid line from the edges. (experimental)'
+    opt_layout_minimal_close_to_edges = 'Bare, one grid line from the edges. (experimental)'
+    opt_layout_tall_map      = 'Clean with a taller map (720 instead of 660), everything above it moves up. (experimental)'
+    opt_layout_tall_map_close_to_edges = 'Tall, one grid line from the edges. (experimental)'
+    opt_layout_tall_map_clear_glass = 'Tall with mostly see-through glass. (experimental)'
     opt_night_auto           = 'No glass by day, the dark glass while your headlights are on.'
     opt_night_dark_mode      = 'Our dark night glass behind the map, day and night.'
     opt_night_light_mode     = 'No glass behind the map, like the game''s own minimap.'
-    opt_fx_off               = 'No animated effects on the HUD.'
-    opt_fx_spark             = 'Small sparks and streaks around the minimap tag.'
+    opt_fx_no_effects        = 'No animated effects on the HUD.'
+    opt_fx_sparks            = 'Small sparks and streaks around the minimap tag.'
     opt_event_game_default   = 'The event score box where the game puts it.'
-    opt_event_top_left       = 'A small event score box in the top-left corner.'
+    opt_event_top_left_column = 'A small event score box in the top-left corner.'
     opt_looks_drift          = 'Trainer-style window: two coupes tandem drift a pixel sunset.'
     opt_looks_retro          = 'Night cruise through the neon city; click the scene for the desert and other versions.'
     opt_looks_nightdrive     = 'A rainy 3am run: out of the city, up a winding mountain road on headlights only, through a tunnel and over the bridge.'
-    gui_fx               = 'FX'
+    gui_fx               = 'HUD effects'
     gui_fx_tip           = 'Animated effects on the HUD: minimap, LINK button, skill score, speedo. Off turns them all off.'
     gui_fx_set           = 'FX set to {0}.'
-    gui_fx_level         = 'Intensity'
+    gui_fx_level         = 'Effect strength'
     gui_fx_level_tip     = 'How strong the HUD effects are, from barely there to full.'
     gui_fx_level_set     = 'FX intensity set to {0}%.'
-    gui_event            = 'Event score'
+    gui_event            = 'Event score box'
     gui_event_tip        = 'Where the score box for open drift, PR stunts and zones sits: the game''s spot right under your car, or small in the top-left column with the other scores.'
     gui_event_set        = 'Event score set to {0}.'
     gui_hud_options      = 'HUD options'
@@ -984,6 +985,41 @@ function Get-ScreenAspect {
         "$($b.Width):$($b.Height)"
     } catch { '' }
 }
+# Player arrow size (test): tools\set_minimap_arrow_size.py; kept per PC in <BackupRoot>\arrowsize.json (internal name)
+$ArrowSizes = @('normal', 'large')
+function Get-ArrowSize {
+    $f = Join-Path $cfg.BackupRoot 'arrowsize.json'
+    $r = ''
+    try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).arrowSize } catch { }
+    if ($ArrowSizes -contains $r) { $r.ToLower() } else { 'normal' }
+}
+# What the windows show for each pick. The saved files and the bake tools keep the short internal names; the windows get
+# these (ListJson), and the -Set* modes take either.
+$ShownNames = @{
+    screen    = [ordered]@{ 'Ultrawide 21:9' = '3840x1600'; 'Widescreen 16:9' = '16:9' }
+    angle     = [ordered]@{ 'Game tilt' = 'Vanilla' }
+    roads     = [ordered]@{ 'Full width' = 'Stock'; '3/4 width' = 'Snug'; 'Half width' = 'Balanced'; 'Thin lines' = 'Thin' }
+    marker    = [ordered]@{ 'Game arrow' = 'Vanilla'; 'Amber chevron' = 'Chevron'; 'Amber car' = 'Car'; 'Car with glow' = 'Car glow'; 'Car, glow at night' = 'Car day/night' }
+    fx        = [ordered]@{ 'No effects' = 'Off'; 'Sparks' = 'Spark' }
+    arrowsize = [ordered]@{ 'Normal' = 'normal'; 'Large 1.4x (test)' = 'large' }
+    layout    = [ordered]@{}
+}
+foreach ($ly in $Layouts) {
+    $lbl = $ly
+    try { $j = Get-Content -LiteralPath (Join-Path $repoRoot "tools\layouts\$ly.json") -Raw | ConvertFrom-Json; if ($j.label) { $lbl = [string]$j.label } } catch { }
+    $ShownNames.layout[$lbl] = $ly
+}
+function ConvertTo-Shown([string]$Setting, [string]$Value) {
+    $m = $ShownNames[$Setting]
+    foreach ($k in $m.Keys) { if ($m[$k] -eq $Value) { return $k } }
+    $Value
+}
+function ConvertFrom-Shown([string]$Setting, [string]$Value) {
+    # a shown name or the internal one -> the internal one ($Value back if it's neither, so the caller's check refuses it)
+    $m = $ShownNames[$Setting]
+    foreach ($k in $m.Keys) { if ($k -eq $Value -or $m[$k] -eq $Value) { return $m[$k] } }
+    $Value
+}
 function Get-Compass {
     $f = Join-Path $cfg.BackupRoot 'compass.json'
     $r = ''
@@ -1012,6 +1048,7 @@ function Update-MinimapAngle($mod) {
         Marker = (Invoke-PyBake 'the minimap marker' @((Join-Path $repoRoot 'tools\set_minimap_marker.py'), $zip, (Get-Marker)))
         Night  = (Invoke-PyBake 'the map mode' @((Join-Path $repoRoot 'tools\set_minimap_night.py'), $zip, $NightModes[(Get-Night)]))
         Layout = (Invoke-PyBake 'the minimap layout' @((Join-Path $repoRoot 'tools\set_minimap_layout.py'), $zip, (Get-Layout)))
+        ArrowSize = (Invoke-PyBake 'the player arrow size' @((Join-Path $repoRoot 'tools\set_minimap_arrow_size.py'), $zip, (Get-ArrowSize)))
         # after the layout: it's placed for where the layout puts the map, and for the screen
         Compass = (Invoke-PyBake 'the compass' (@((Join-Path $repoRoot 'tools\set_minimap_compass.py'), $zip, (Get-Compass).ToLower(), '--layout', (Get-Layout), '--screen', (Get-Screen)) + $(if ($asp = Get-ScreenAspect) { @('--aspect', $asp) } else { @() })))
     }
@@ -1038,12 +1075,13 @@ function Update-Fx($mod) {
 }
 # Event score box (open drift, PR stunts, zones): the game's spot or the top-left column. Baked into DarkMode's
 # A_Hud at install by tools\set_event_score.py; kept per PC in <BackupRoot>\eventscore.json.
-$EventScores = [ordered]@{ 'Game default' = 'game'; 'Top left' = 'topleft' }
+$EventScores = [ordered]@{ 'Game default' = 'game'; 'Top-left column' = 'topleft' }
 function Get-EventScore {
     $f = Join-Path $cfg.BackupRoot 'eventscore.json'
     $e = ''
     try { $e = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).eventScore } catch { }
-    if ($EventScores.Contains($e)) { $e } else { 'Game default' }
+    if ($e -eq 'Top left') { $e = 'Top-left column' }   # its old name
+    if ($EventScores.Contains($e)) { @($EventScores.Keys | Where-Object { $_ -eq $e })[0] } else { 'Game default' }
 }
 function Update-EventScore($mod) {
     if ($mod.Group -ne 'VCCC-DarkMode') { return }
@@ -1307,12 +1345,12 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 }
 
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
-if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetArrows -or $SetMarker -or $SetLayout -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore -or $SetUiScale -or $SetCompass) {
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetArrows -or $SetMarker -or $SetLayout -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore -or $SetUiScale -or $SetCompass -or $SetArrowSize) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $script:ProgressOn = [bool]$ListJson   # the window's bar fills while the list's mods are checked
     $mods = @(Get-ModList)
     $script:ProgressOn = $false
-    if (-not ($SetNight -or $SetCompass -or $ListJson -or $PlanJson)) { Update-LegacyNight $mods; $mods = @(Get-ModList) }
+    if (-not ($SetNight -or $SetCompass -or $SetArrowSize -or $ListJson -or $PlanJson)) { Update-LegacyNight $mods; $mods = @(Get-ModList) }
     function Write-JsonResult([string]$Json) {
         # a file is the safe route: piped output of a long single line can come back broken into pieces
         if ($JsonOut) { [IO.File]::WriteAllText($JsonOut, $Json, (New-Object System.Text.UTF8Encoding $false)) }
@@ -1337,22 +1375,24 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             lang     = [string]$Lang
             theme    = $theme
             themes   = @(try { Get-LoadingThemes | Where-Object Ready | ForEach-Object { $_.Name } } catch { })
-            screen   = Get-Screen
-            screens  = @($Screens.Keys)
-            angle    = Get-Angle
-            angles   = @($Angles.Keys)
-            roads    = Get-Roads
-            roadWidths = @($RoadWidths)
+            screen   = ConvertTo-Shown 'screen' (Get-Screen)
+            screens  = @($ShownNames.screen.Keys)
+            angle    = ConvertTo-Shown 'angle' (Get-Angle)
+            angles   = @($ShownNames.angle.Keys)
+            roads    = ConvertTo-Shown 'roads' (Get-Roads)
+            roadWidths = @($ShownNames.roads.Keys)
             arrows   = Get-Arrows
             arrowStyles = @($ArrowStyles)
-            marker   = Get-Marker
-            markers  = @($Markers)
-            layout   = Get-Layout
-            layouts  = @($Layouts)
+            marker   = ConvertTo-Shown 'marker' (Get-Marker)
+            markers  = @($ShownNames.marker.Keys)
+            layout   = ConvertTo-Shown 'layout' (Get-Layout)
+            layouts  = @($ShownNames.layout.Keys)
+            arrowSize = ConvertTo-Shown 'arrowsize' (Get-ArrowSize)
+            arrowSizes = @($ShownNames.arrowsize.Keys)
             night    = Get-Night
             nightModes = @($NightModes.Keys)
-            fx       = (Get-Fx).Pack
-            fxPacks  = @($FxPacks)
+            fx       = ConvertTo-Shown 'fx' (Get-Fx).Pack
+            fxPacks  = @($ShownNames.fx.Keys)
             fxIntensity = (Get-Fx).Intensity
             eventScore = Get-EventScore
             eventScores = @($EventScores.Keys)
@@ -1405,7 +1445,9 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
     if ($NextTheme) { Invoke-Safely { Step-LoadingTheme $mods }; Exit-Job }
     if ($SetTheme) { Invoke-Safely { Step-LoadingTheme $mods $SetTheme }; Exit-Job }
     if ($SetEventScore) {
+        if ($SetEventScore -eq 'Top left') { $SetEventScore = 'Top-left column' }
         if (-not $EventScores.Contains($SetEventScore)) { Write-Host "Unknown event score spot: $SetEventScore"; exit 1 }
+        $SetEventScore = @($EventScores.Keys | Where-Object { $_ -eq $SetEventScore })[0]
         $f = Join-Path $cfg.BackupRoot 'eventscore.json'
         [IO.File]::WriteAllText($f, ([ordered]@{ eventScore = $SetEventScore } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
         foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { Update-EventScore $m }
@@ -1417,6 +1459,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         $fx = Get-Fx
         $pack = $fx.Pack; $lvl = $fx.Intensity
         if ($SetFx) {
+            $SetFx = ConvertFrom-Shown 'fx' $SetFx
             if ($FxPacks -notcontains $SetFx) { Write-Host "Unknown FX pack: $SetFx"; exit 1 }
             $pack = $SetFx
         }
@@ -1428,11 +1471,12 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         $f = Join-Path $cfg.BackupRoot 'fx.json'
         [IO.File]::WriteAllText($f, ([ordered]@{ pack = $pack; intensity = $lvl } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
         foreach ($m in $mods | Where-Object { $FxGroups -contains $_.Group -and -not $_.Retired }) { Update-Fx $m }
-        if ($SetFx) { Write-Host (L 'gui_fx_set' $pack) } else { Write-Host (L 'gui_fx_level_set' $lvl) }
+        if ($SetFx) { Write-Host (L 'gui_fx_set' (ConvertTo-Shown 'fx' $pack)) } else { Write-Host (L 'gui_fx_level_set' $lvl) }
         Reinstall-Pending (Get-ModList | Where-Object { $FxGroups -contains $_.Group -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
     if ($SetAngle) {
+        $SetAngle = ConvertFrom-Shown 'angle' $SetAngle
         if (-not $Angles.Contains($SetAngle)) { Write-Host "Unknown angle: $SetAngle"; exit 1 }
         $f = Join-Path $cfg.BackupRoot 'angle.json'
         $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
@@ -1446,11 +1490,12 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             Exit-Job
         }
         $script:Trouble = $was -or $script:Trouble   # another bake failing still shows CHECK THE LOG
-        Write-Host (L 'gui_angle_set' $SetAngle)
+        Write-Host (L 'gui_angle_set' (ConvertTo-Shown 'angle' $SetAngle))
         Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
         Exit-Job
     }
     if ($SetRoads) {
+        $SetRoads = ConvertFrom-Shown 'roads' $SetRoads
         if ($RoadWidths -notcontains $SetRoads) { Write-Host "Unknown road width: $SetRoads"; exit 1 }
         $f = Join-Path $cfg.BackupRoot 'roads.json'
         $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
@@ -1464,11 +1509,12 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             Exit-Job
         }
         $script:Trouble = $was -or $script:Trouble
-        Write-Host (L 'gui_roads_set' $SetRoads)
+        Write-Host (L 'gui_roads_set' (ConvertTo-Shown 'roads' $SetRoads))
         Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
         Exit-Job
     }
     if ($SetMarker) {
+        $SetMarker = ConvertFrom-Shown 'marker' $SetMarker
         if ($Markers -notcontains $SetMarker) { Write-Host "Unknown marker: $SetMarker"; exit 1 }
         $f = Join-Path $cfg.BackupRoot 'marker.json'
         $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
@@ -1482,11 +1528,12 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             Exit-Job
         }
         $script:Trouble = $was -or $script:Trouble
-        Write-Host (L 'gui_marker_set' $SetMarker)
+        Write-Host (L 'gui_marker_set' (ConvertTo-Shown 'marker' $SetMarker))
         Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
         Exit-Job
     }
     if ($SetLayout) {
+        $SetLayout = ConvertFrom-Shown 'layout' $SetLayout
         if ($Layouts -notcontains $SetLayout) { Write-Host "Unknown layout: $SetLayout"; exit 1 }
         $f = Join-Path $cfg.BackupRoot 'layout.json'
         $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
@@ -1501,8 +1548,27 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         }
         $script:Trouble = $was -or $script:Trouble
         foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { Update-ThemeLayout $m }
-        Write-Host (L 'gui_layout_set' $SetLayout)
+        Write-Host (L 'gui_layout_set' (ConvertTo-Shown 'layout' $SetLayout))
         Reinstall-Pending (Get-ModList | Where-Object { ($_.Name -eq 'VCCC-Minimap' -or $_.Group -eq 'VCCC-DarkMode') -and $_.State -eq 'broken' -and -not $_.Retired })
+        Exit-Job
+    }
+    if ($SetArrowSize) {
+        $pick = ConvertFrom-Shown 'arrowsize' $SetArrowSize
+        if ($ArrowSizes -notcontains $pick) { Write-Host "Unknown arrow size: $SetArrowSize"; exit 1 }
+        $pick = $pick.ToLower()
+        $f = Join-Path $cfg.BackupRoot 'arrowsize.json'
+        $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
+        [IO.File]::WriteAllText($f, ([ordered]@{ arrowSize = $pick } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        $mm = $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' } | Select-Object -First 1
+        $was = $script:Trouble
+        $r = if ($mm) { Update-MinimapAngle $mm } else { $null }
+        if ($r -and -not $r.ArrowSize) {
+            if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
+            Exit-Job
+        }
+        $script:Trouble = $was -or $script:Trouble
+        Write-Host (L 'gui_arrowsize_set' (ConvertTo-Shown 'arrowsize' $pick))
+        Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
         Exit-Job
     }
     if ($SetCompass) {
@@ -1580,12 +1646,13 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         Exit-Job
     }
     if ($SetScreen) {
+        $SetScreen = ConvertFrom-Shown 'screen' $SetScreen
         if (-not $Screens.Contains($SetScreen)) { Write-Host "Unknown screen: $SetScreen"; exit 1 }
         $f = Join-Path $cfg.BackupRoot 'screen.json'
         [IO.File]::WriteAllText($f, ([ordered]@{ screen = $SetScreen } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
         foreach ($m in $mods | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and -not $_.Retired }) { Update-ScreenLayout $m }
         foreach ($m in $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' }) { if ((Get-Compass) -eq 'On') { [void](Update-MinimapAngle $m) } }   # the compass is centred for the screen
-        Write-Host (L 'gui_screen_set' $SetScreen)
+        Write-Host (L 'gui_screen_set' (ConvertTo-Shown 'screen' $SetScreen))
         # the installed theme and minimap pick it up right away when the game is closed (otherwise they show as an update)
         Reinstall-Pending (Get-ModList | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job

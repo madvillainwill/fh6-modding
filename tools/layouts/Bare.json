@@ -1,5 +1,6 @@
 {
  "order": 40,
+ "label": "Minimal",
  "chrome": "bare",
  "height": 660,
  "pad": "game",

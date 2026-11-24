@@ -1,5 +1,6 @@
 {
  "order": 70,
+ "label": "Tall map",
  "chrome": "clean",
  "height": 720,
  "pad": "game",

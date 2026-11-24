@@ -1,5 +1,6 @@
 {
  "order": 65,
+ "label": "Minimal, close to edges",
  "chrome": "bare",
  "height": 660,
  "pad": "tight",

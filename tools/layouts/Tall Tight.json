@@ -1,5 +1,6 @@
 {
  "order": 75,
+ "label": "Tall map, close to edges",
  "chrome": "clean",
  "height": 720,
  "pad": "tight",

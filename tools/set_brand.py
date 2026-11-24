@@ -103,6 +103,10 @@ def main():
         if r.returncode == 0 and not r.stdout.startswith('night map: off'):
             raise SystemExit(f'{zpath} has the map at night switch baked on ({r.stdout.strip()}); '
                              'run set_minimap_night.py <zip> off first, or pass --any-angle')
+        r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'set_minimap_arrow_size.py'), zpath, '--show'], capture_output=True, text=True)
+        if r.returncode == 0 and not r.stdout.startswith('arrow size: normal'):
+            raise SystemExit(f'{zpath} has a per-PC arrow size baked in ({r.stdout.strip()}); '
+                             'run set_minimap_arrow_size.py <zip> normal first, or pass --any-angle')
         r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'set_minimap_compass.py'), zpath, '--show'], capture_output=True, text=True)
         if r.returncode == 0 and not r.stdout.startswith('compass: off'):
             raise SystemExit(f'{zpath} has the compass baked on ({r.stdout.strip()}); '
