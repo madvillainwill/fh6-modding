@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  The vibecheck mod installer as a slow night cruise towards a neon city (the Retro look): a lit skyline, sodium
+  The vibecheck mod installer as a slow night cruise towards a neon city (the ViBECiTY look, once called Retro): a lit skyline, sodium
   lamps, a red Supra pulling away into the lights and a yellow RX-7 coming out of them, a chrome ViBECHECK with a
   palette-cycling edge, and music (M mutes it). Square window, easy to read: section tabs, a checkbox per
   mod, a dropdown for its version, settings as dropdowns.
@@ -1043,7 +1043,7 @@ public class CityCruise {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="VML arcade" Width="896" Height="919" MinWidth="460" MinHeight="470" WindowStartupLocation="CenterScreen"
+        Title="ViBECiTY" Width="896" Height="919" MinWidth="460" MinHeight="470" WindowStartupLocation="CenterScreen"
         Background="#07040F" Foreground="#F4F1FF" FontFamily="Bahnschrift, Segoe UI" FontSize="15" UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display">
   <Window.Resources>

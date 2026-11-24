@@ -1,6 +1,6 @@
 // VML.exe (ViBECHECK Mod Loader): double-click launcher for the mod installer window (scripts\Install-Gui.ps1), same as Install-Mods.cmd.
-// The other looks, one switch each: /define:DRIFT = VML-Drift.exe (scripts\Install-Drift.ps1), /define:RETRO = VML-Retro.exe
-// (scripts\Install-Retro.ps1).
+// The other looks, one switch each: /define:DRIFT = VML-Drift.exe (scripts\Install-Drift.ps1), /define:RETRO = VML-ViBECiTY.exe
+// (scripts\Install-Retro.ps1, the ViBECiTY look), /define:NIGHTDRIVE = VML-NiGHTDRiVE.exe (scripts\Install-NightDrive.ps1).
 // No console of its own: starts Windows PowerShell hidden, in STA mode for WPF; ExecutionPolicy Bypass is for this one run only.
 // The text menu (scripts\Mod-Menu.ps1) is one click away inside the window.
 using System;
@@ -16,7 +16,9 @@ class Launcher
 #if DRIFT
         const string script = "Install-Drift.ps1", exe = "VML-Drift.exe";
 #elif RETRO
-        const string script = "Install-Retro.ps1", exe = "VML-Retro.exe";
+        const string script = "Install-Retro.ps1", exe = "VML-ViBECiTY.exe";
+#elif NIGHTDRIVE
+        const string script = "Install-NightDrive.ps1", exe = "VML-NiGHTDRiVE.exe";
 #else
         const string script = "Install-Gui.ps1", exe = "VML.exe";
 #endif

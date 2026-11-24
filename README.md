@@ -41,7 +41,8 @@ Same mods, same checks, different window. Switch under **Looks**, or start one d
 |---|---|---|
 | VML | `Install-Mods.cmd` | the normal window |
 | Drift | `Install-Drift.cmd` | a 90s trainer: 8-bit tandem drift, starfield, sine scroller |
-| Retro | `Install-Retro.cmd` | a slow night cruise with big checkboxes (a few scenes; S switches) |
+| ViBECiTY | `Install-ViBECiTY.cmd` | a slow night cruise into the neon city with big checkboxes (a few scenes; S switches) |
+| NiGHTDRiVE | `Install-NiGHTDRiVE.cmd` | the same window on a rainy 3am run: out of the city, up a touge, through a tunnel and over the bridge |
 
 Build the launcher (`tools\launcher\build.ps1`) and each one gets a `VML-<Look>.exe` too. Every look plays quiet music (M or the Disable music button turns it off for good); drop an mp3 at `scripts\vml_music.mp3` to hear your own.
 
