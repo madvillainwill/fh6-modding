@@ -3,9 +3,10 @@
 function Find-FH6GamePath {
     # Every folder holding forzahorizon6.exe, found by trying a few likely paths per drive
     # rather than crawling whole disks (about 3 s all in):
-    #   <drive>\*\*6\Content, <drive>\*\*\*6\Content   Xbox app libraries, e.g. E:\XBOX\Forza Horizon 6\Content
-    #   <library named in the drive's .GamingRoot>\*6\Content
-    #   <drive>\*\steamapps\common\*6, Program Files*\Steam\steamapps\common\*6   Steam, which has no Content folder
+    #   <drive>\*\*6*\Content, <drive>\*\*\*6*\Content   Xbox app libraries, e.g. E:\XBOX\Forza Horizon 6\Content
+    #     (6* not 6: the Xbox app names a reinstall next to an old folder 'Forza Horizon 6_1')
+    #   <library named in the drive's .GamingRoot>\*6*\Content
+    #   <drive>\*\steamapps\common\*6*, Program Files*\Steam\steamapps\common\*6*   Steam, which has no Content folder
     param(
         # Where to start looking (default: every drive root). Tests point it at a dummy tree.
         [string[]]$Roots
@@ -24,13 +25,13 @@ function Find-FH6GamePath {
             try {
                 $b = [IO.File]::ReadAllBytes($marker)
                 $rel = [Text.Encoding]::Unicode.GetString($b, 8, $b.Length - 8).Trim([char]0)   # 8-byte header, then the library folder in UTF-16
-                if ($rel) { $patterns.Add((Join-Path (Join-Path $d $rel) '*6\Content')) }
+                if ($rel) { $patterns.Add((Join-Path (Join-Path $d $rel) '*6*\Content')) }
             } catch { }
         }
-        $patterns.Add("${d}*\*6\Content")
-        $patterns.Add("${d}*\*\*6\Content")
-        $patterns.Add("${d}*\steamapps\common\*6")
-        $patterns.Add("${d}Program Files*\Steam\steamapps\common\*6")
+        $patterns.Add("${d}*\*6*\Content")
+        $patterns.Add("${d}*\*\*6*\Content")
+        $patterns.Add("${d}*\steamapps\common\*6*")
+        $patterns.Add("${d}Program Files*\Steam\steamapps\common\*6*")
     }
     $found = foreach ($p in $patterns) {
         Get-Item -Path $p -Force -ErrorAction SilentlyContinue |
