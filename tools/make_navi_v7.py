@@ -137,7 +137,7 @@ def title(t):
     t = t[:a] + blk + t[e:]
     # build line: right end of the title row, sitting on the title's baseline
     t = once(t, '<Grid HorizontalAlignment="Left" Margin="0,2,0,0" RenderTransformOrigin="0,1"> <!-- brand: terminal tag',
-             '<Grid HorizontalAlignment="Right" Margin="0,-10,0,0" RenderTransformOrigin="0,1"> <!-- navi v7: right end of the title row; brand: terminal tag')
+             '<Grid HorizontalAlignment="Right" Margin="0,-13.8,0,0" RenderTransformOrigin="0,1"> <!-- navi v7: right end of the title row; brand: terminal tag')
     return t
 
 
