@@ -1633,8 +1633,13 @@
                                        Visibility="{HUDDataBinding IsPB, Converter={StaticResource A_FZBooleanToVisibilityConverter}}" HorizontalAlignment="Center"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"> <!-- VCCC skill sparkle: score, cheers stuck on beside it -->
                         <Grid> <!-- VCCC skill extras --> <!-- score with sparks rising off it -->
-                            <local:FZTextBlock Text="{HUDDataBinding FinalScore}" CapHeight="34" Style="{StaticResource A_Style_FZTextBlock_Score}" Color="#FFFF2BD6" Effect="{StaticResource VCCC_Effect_ScorePink}" HorizontalAlignment="Center" Margin="0,0,0,0"
+                            <local:FZTextBlock Text="{HUDDataBinding FinalScore}" CapHeight="34" Style="{StaticResource A_Style_FZTextBlock_Score}" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_ScorePink}" HorizontalAlignment="Center" Margin="0,0,0,0"
+                                           RenderTransformOrigin="0.5,0.5" RenderTransform="{StaticResource A_SkewTransform_HUD_Italics}"/> <!-- vibeLiNK skill v2: white, hot pink glow -->
+                            <Grid IsHitTestVisible="False"> <!-- vibeLiNK skill v2: violet copy fading in left to right = white to violet -->
+                                <Grid.OpacityMask><LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5"><GradientStop Color="#00FFFFFF" Offset="0.15"/><GradientStop Color="#FFFFFFFF" Offset="0.9"/></LinearGradientBrush></Grid.OpacityMask>
+                                <local:FZTextBlock Text="{HUDDataBinding FinalScore}" CapHeight="34" Style="{StaticResource A_Style_FZTextBlock_Score}" Color="#FFC9A6FF" HorizontalAlignment="Center" Margin="0,0,0,0"
                                            RenderTransformOrigin="0.5,0.5" RenderTransform="{StaticResource A_SkewTransform_HUD_Italics}"/>
+                            </Grid>
                             <Grid ClipToBounds="True" IsHitTestVisible="False"> <!-- VCCC skill sparkle: glint across the digits -->
                                 <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreGlint}" Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#CCFFFFFF" Width="7" Height="70" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
                                     <local:FZMaterial.RenderTransform><TransformGroup><RotateTransform Angle="22"/><TranslateTransform/></TransformGroup></local:FZMaterial.RenderTransform>

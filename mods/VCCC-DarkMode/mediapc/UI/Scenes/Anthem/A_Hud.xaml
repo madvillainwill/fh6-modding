@@ -187,7 +187,7 @@
 
                 <local:HUDRaceVersusControl HUDData.Type="HUDStatusRaceVersus" />
 
-                <local:HUDCurrencyAwardControl HUDData.Type="HUDStatusCurrencyAward"/>
+                <local:HUDCurrencyAwardControl HUDData.Type="HUDStatusCurrencyAward" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="594,0,0,0"/> <!-- vibeLiNK skill v2: one grid line right of the map (its stock spot was the map's corner) -->
 
                 <!-- Network Controls -->
                 <local:HUDNetworkStatusControl HUDData.Type="HUDStatusNetworkStatus"/>
