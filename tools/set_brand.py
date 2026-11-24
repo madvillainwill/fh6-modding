@@ -103,6 +103,10 @@ def main():
         if r.returncode == 0 and not r.stdout.startswith('night map: off'):
             raise SystemExit(f'{zpath} has the map at night switch baked on ({r.stdout.strip()}); '
                              'run set_minimap_night.py <zip> off first, or pass --any-angle')
+        r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'set_minimap_compass.py'), zpath, '--show'], capture_output=True, text=True)
+        if r.returncode == 0 and not r.stdout.startswith('compass: off'):
+            raise SystemExit(f'{zpath} has the compass baked on ({r.stdout.strip()}); '
+                             'run set_minimap_compass.py <zip> off first, or pass --any-angle')
     ver = open(os.path.join(ROOT, 'VERSION')).read().strip()
     if build is None:
         build = int(subprocess.run(['git', '-C', ROOT, 'rev-list', '--count', 'HEAD'], capture_output=True, text=True).stdout.strip()) + 1

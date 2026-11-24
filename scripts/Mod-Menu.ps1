@@ -27,7 +27,8 @@ param(
     [string]$SetArrows,         # minimap arrow style by name (no longer shown: the vanilla player file has no arrow styles)
     [string]$SetMarker,         # minimap marker by name (the window's marker dropdown)
     [string]$SetLayout,         # minimap layout by name (the window's layout dropdown)
-    [string]$SetNight,          # map at night On/Off (the window's switch)
+    [string]$SetNight,          # map mode by name (the window's dropdown)
+    [string]$SetCompass,        # compass strip Off/On (the window's dropdown)
     [string]$SetFx,             # HUD effects pack by name (the window's FX dropdown)
     [string]$SetFxIntensity,    # HUD effects strength 0-100 (the window's slider)
     [string]$SetEventScore,     # where the event score box sits, by name (the window's dropdown)
@@ -227,6 +228,11 @@ $English = @{
     gui_night            = 'Map mode'
     gui_night_tip        = 'The glass behind the minimap. Dark mode: our dark night glass all the time. Light mode: no glass, like the game''s own minimap (the frame, boxes and text stay). Auto: no glass by day, the dark glass while your headlights are on (night, bad weather).'
     gui_night_set        = 'Map mode set to {0}.'
+    gui_compass          = 'Compass'
+    gui_compass_tip      = 'A compass strip at the top centre of the screen: heading ticks that slide as you turn, with the arrows that point at players off the minimap copied into it. Experimental: not seen in game yet.'
+    gui_compass_set      = 'Compass set to {0}.'
+    opt_compass_off          = 'No compass strip.'
+    opt_compass_on           = 'The compass strip at the top centre, with the off-screen player arrows. (experimental)'
     gui_uiscale          = 'UI scale'
     gui_uiscale_tip      = 'Set this to the User Interface Scale you use in the game''s settings. The minimap, radar, convoy list, speedo and telemetry then keep the size and spot they have at 66%, so they never run off the screen; the game''s own HUD bits still follow your setting.'
     gui_uiscale_set      = 'UI scale set to {0}%.'
@@ -254,7 +260,6 @@ $English = @{
     opt_layout_bare          = 'Clean, and the GPS box goes too: only the tag and LINK / CHAT above the map.'
     opt_layout_tight         = 'Clean, with the map, radar, convoy list and speedo one grid line from the screen edges. (experimental)'
     opt_layout_even          = 'Clean, with every bottom corner two grid lines from the screen edges. (experimental)'
-    opt_layout_compass       = 'Standard, plus a compass strip at the top centre with the off-screen player arrows in it. (experimental, 21:9 only for now)'
     opt_layout_clear_tight   = 'Clear glass and one grid line from the edges. (experimental)'
     opt_layout_bare_tight    = 'Bare, one grid line from the edges. (experimental)'
     opt_layout_tall          = 'Clean with a taller map (720 instead of 660), everything above it moves up. (experimental)'
@@ -963,6 +968,26 @@ function Update-LegacyNight($mods) {
         if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
     }
 }
+# Compass strip (experimental): tools\set_minimap_compass.py shows it and places it for the layout and screen picks;
+# kept per PC in <BackupRoot>\compass.json
+$CompassModes = @('Off', 'On')
+function Get-ScreenAspect {
+    # the main monitor's own pixel shape when it's the same kind of screen as the Screen pick (wider than 2:1 = the
+    # ultrawide pick), so the compass centres right on 16:10, 2560x1080 and the like; '' = go by the pick
+    try {
+        Add-Type -AssemblyName System.Windows.Forms
+        $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+        if ($b.Width -le 0 -or $b.Height -le 0) { return '' }
+        if ((($b.Width / $b.Height) -ge 2.0) -ne ((Get-Screen) -eq '3840x1600')) { return '' }
+        "$($b.Width):$($b.Height)"
+    } catch { '' }
+}
+function Get-Compass {
+    $f = Join-Path $cfg.BackupRoot 'compass.json'
+    $r = ''
+    try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).compass } catch { }
+    if ($CompassModes -contains $r) { @($CompassModes | Where-Object { $_ -eq $r })[0] } else { 'Off' }
+}
 function Get-Angle {
     $f = Join-Path $cfg.BackupRoot 'angle.json'
     $a = ''
@@ -985,6 +1010,8 @@ function Update-MinimapAngle($mod) {
         Marker = (Invoke-PyBake 'the minimap marker' @((Join-Path $repoRoot 'tools\set_minimap_marker.py'), $zip, (Get-Marker)))
         Night  = (Invoke-PyBake 'the map mode' @((Join-Path $repoRoot 'tools\set_minimap_night.py'), $zip, $NightModes[(Get-Night)]))
         Layout = (Invoke-PyBake 'the minimap layout' @((Join-Path $repoRoot 'tools\set_minimap_layout.py'), $zip, (Get-Layout)))
+        # after the layout: it's placed for where the layout puts the map, and for the screen
+        Compass = (Invoke-PyBake 'the compass' (@((Join-Path $repoRoot 'tools\set_minimap_compass.py'), $zip, (Get-Compass).ToLower(), '--layout', (Get-Layout), '--screen', (Get-Screen)) + $(if ($asp = Get-ScreenAspect) { @('--aspect', $asp) } else { @() })))
     }
 }
 # HUD effects (the window's FX dropdown and intensity slider): baked into the HUD mods right before they go in,
@@ -1278,12 +1305,12 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 }
 
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
-if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetArrows -or $SetMarker -or $SetLayout -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore -or $SetUiScale) {
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetArrows -or $SetMarker -or $SetLayout -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore -or $SetUiScale -or $SetCompass) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $script:ProgressOn = [bool]$ListJson   # the window's bar fills while the list's mods are checked
     $mods = @(Get-ModList)
     $script:ProgressOn = $false
-    if (-not ($SetNight -or $ListJson -or $PlanJson)) { Update-LegacyNight $mods; $mods = @(Get-ModList) }
+    if (-not ($SetNight -or $SetCompass -or $ListJson -or $PlanJson)) { Update-LegacyNight $mods; $mods = @(Get-ModList) }
     function Write-JsonResult([string]$Json) {
         # a file is the safe route: piped output of a long single line can come back broken into pieces
         if ($JsonOut) { [IO.File]::WriteAllText($JsonOut, $Json, (New-Object System.Text.UTF8Encoding $false)) }
@@ -1328,6 +1355,8 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             eventScore = Get-EventScore
             eventScores = @($EventScores.Keys)
             uiScale  = Get-UiScale
+            compass  = Get-Compass
+            compassModes = @($CompassModes)
             uiScales = @($UiScales)
             text     = $Text
             mods     = @($mods | ForEach-Object {
@@ -1474,6 +1503,25 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         Reinstall-Pending (Get-ModList | Where-Object { ($_.Name -eq 'VCCC-Minimap' -or $_.Group -eq 'VCCC-DarkMode') -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
+    if ($SetCompass) {
+        $pick = $CompassModes | Where-Object { $_ -eq $SetCompass } | Select-Object -First 1
+        if (-not $pick) { Write-Host "Unknown compass value: $SetCompass"; exit 1 }
+        $f = Join-Path $cfg.BackupRoot 'compass.json'
+        $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
+        [IO.File]::WriteAllText($f, ([ordered]@{ compass = $pick } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        $mm = $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' } | Select-Object -First 1
+        $was = $script:Trouble
+        $r = if ($mm) { Update-MinimapAngle $mm } else { $null }
+        if ($r -and -not $r.Compass) {
+            # same as the angle: a bake that didn't go in keeps the old pick
+            if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
+            Exit-Job
+        }
+        $script:Trouble = $was -or $script:Trouble
+        Write-Host (L 'gui_compass_set' $pick)
+        Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
+        Exit-Job
+    }
     if ($SetUiScale) {
         if ($UiScales -notcontains $SetUiScale) { Write-Host "Unknown UI scale: $SetUiScale"; exit 1 }
         $f = Join-Path $cfg.BackupRoot 'uiscale.json'
@@ -1534,6 +1582,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         $f = Join-Path $cfg.BackupRoot 'screen.json'
         [IO.File]::WriteAllText($f, ([ordered]@{ screen = $SetScreen } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
         foreach ($m in $mods | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and -not $_.Retired }) { Update-ScreenLayout $m }
+        foreach ($m in $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' }) { if ((Get-Compass) -eq 'On') { [void](Update-MinimapAngle $m) } }   # the compass is centred for the screen
         Write-Host (L 'gui_screen_set' $SetScreen)
         # the installed theme and minimap pick it up right away when the game is closed (otherwise they show as an update)
         Reinstall-Pending (Get-ModList | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and $_.State -eq 'broken' -and -not $_.Retired })
