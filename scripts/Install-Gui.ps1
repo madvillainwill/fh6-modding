@@ -276,7 +276,7 @@ $xaml = @'
         </StackPanel>
         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
           <TextBlock x:Name="NightLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-          <ComboBox x:Name="Night" Width="70"/>
+          <ComboBox x:Name="Night" Width="110"/>
         </StackPanel>
       </WrapPanel>
     </Grid>
