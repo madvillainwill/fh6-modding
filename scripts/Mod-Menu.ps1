@@ -224,9 +224,9 @@ $English = @{
     gui_layout           = 'Layout'
     gui_layout_tip       = 'How the navi screen is laid out: what sits on the map, how tall it is, the gap to the screen edges and how see-through the glass is. Hover a pick for what it does; experimental ones haven''t been seen in game yet.'
     gui_layout_set       = 'Layout set to {0}.'
-    gui_night            = 'Map at night'
-    gui_night_tip        = 'On: the dark glass under the minimap is lighter by day and darker while your headlights are on (night, bad weather). Off: it stays the same all the time.'
-    gui_night_set        = 'Map at night set to {0}.'
+    gui_night            = 'Map mode'
+    gui_night_tip        = 'The glass behind the minimap. Dark mode: our dark night glass all the time. Light mode: no glass, like the game''s own minimap (the frame, boxes and text stay). Auto: no glass by day, the dark glass while your headlights are on (night, bad weather).'
+    gui_night_set        = 'Map mode set to {0}.'
     gui_uiscale          = 'UI scale'
     gui_uiscale_tip      = 'Set this to the User Interface Scale you use in the game''s settings. The minimap, radar, convoy list, speedo and telemetry then keep the size and spot they have at 66%, so they never run off the screen; the game''s own HUD bits still follow your setting.'
     gui_uiscale_set      = 'UI scale set to {0}%.'
@@ -250,7 +250,7 @@ $English = @{
     opt_layout_standard      = 'Every extra: tag sparks, satellite, COMMS row, corner brackets, solid glass.'
     opt_layout_clean         = 'No sparks, satellite, COMMS row or brackets; thin frame; the map half see-through, players at full strength.'
     opt_layout_clean_solid   = 'Clean, with the map glass kept solid.'
-    opt_layout_clear         = 'Clean, with the map mostly see-through (30% glass).'
+    opt_layout_clear         = 'Clean, with the map''s dark glass mostly see-through.'
     opt_layout_bare          = 'Clean, and the GPS box goes too: only the tag and LINK / CHAT above the map.'
     opt_layout_tight         = 'Clean, with the map, radar, convoy list and speedo one grid line from the screen edges. (experimental)'
     opt_layout_even          = 'Clean, with every bottom corner two grid lines from the screen edges. (experimental)'
@@ -260,8 +260,9 @@ $English = @{
     opt_layout_tall          = 'Clean with a taller map (720 instead of 660), everything above it moves up. (experimental)'
     opt_layout_tall_tight    = 'Tall, one grid line from the edges. (experimental)'
     opt_layout_tall_clear    = 'Tall with mostly see-through glass. (experimental)'
-    opt_night_off            = 'The map glass stays the same day and night.'
-    opt_night_on             = 'Lighter map glass by day, darker while your headlights are on.'
+    opt_night_auto           = 'No glass by day, the dark glass while your headlights are on.'
+    opt_night_dark_mode      = 'Our dark night glass behind the map, day and night.'
+    opt_night_light_mode     = 'No glass behind the map, like the game''s own minimap.'
     opt_fx_off               = 'No animated effects on the HUD.'
     opt_fx_spark             = 'Small sparks and streaks around the minimap tag.'
     opt_event_game_default   = 'The event score box where the game puts it.'
@@ -810,6 +811,17 @@ $ToastPos = [ordered]@{ '3840x1600' = '212.625,856'; '16:9' = '212.625,856' }   
 # Car select stats card pushed out to the far left (tools\set_carselect_panel.py): X in page units per screen, so the
 # card sits 24.4 from the screen edge like the minimap (page box band at UI scale 66% + the card's own 76, minus 24.4).
 $CarSelectX = [ordered]@{ '3840x1600' = '-1055.2'; '16:9' = '-546.1' }
+# at another UI scale k the page box and its bands change size (the card isn't held, it grows with the game's setting):
+# band = (HUD width at k=1 / k - 1920) / 2 page units, and the 24.4 gap shrinks so it stays the minimap's held gap on screen
+$ScreenWidthAt100 = [ordered]@{ '3840x1600' = 2592.0; '16:9' = 1920.0 }
+function Get-CarSelectX {
+    $s = Get-Screen
+    $u = Get-UiScale
+    if ($u -eq '66') { return $CarSelectX[$s] }
+    $k = [double]$u / 100
+    $band = ($ScreenWidthAt100[$s] / $k - 1920) / 2
+    (-($band + 76 - 24.4 * 0.66 / $k)).ToString('0.0', [Globalization.CultureInfo]::InvariantCulture)
+}
 function Get-Screen {
     $f = Join-Path $cfg.BackupRoot 'screen.json'
     $s = ''
@@ -849,7 +861,7 @@ function Update-ScreenLayout($mod) {
             $cb = [IO.File]::ReadAllBytes($cf)
             $cbom = $cb.Length -ge 3 -and $cb[0] -eq 0xEF -and $cb[1] -eq 0xBB -and $cb[2] -eq 0xBF
             $ct = [IO.File]::ReadAllText($cf)
-            $cn = [regex]::Replace($ct, '(<TranslateTransform X=")-?[\d.]+("/></Grid.RenderTransform> <!-- vibeLiNK carselect: shift -->)', ('${1}' + $CarSelectX[(Get-Screen)] + '${2}'))
+            $cn = [regex]::Replace($ct, '(<TranslateTransform X=")-?[\d.]+("/></Grid.RenderTransform> <!-- vibeLiNK carselect: shift -->)', ('${1}' + (Get-CarSelectX) + '${2}'))
             if ($cn -ne $ct) { [IO.File]::WriteAllText($cf, $cn, (New-Object Text.UTF8Encoding $cbom)) }
         }
     }
@@ -895,7 +907,7 @@ function Get-Arrows {
     try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).arrows } catch { }
     if ($ArrowStyles -contains $r) { $r } else { 'Standard' }
 }
-# Marker and map at night (next to the arrows): tools\set_minimap_marker.py / set_minimap_night.py bake them into the
+# Marker and map mode (next to the arrows): tools\set_minimap_marker.py / set_minimap_night.py bake them into the
 # minimap's UI.zip like the angle; kept per PC in <BackupRoot>\marker.json / night.json.
 $Markers = @('Vanilla', 'Chevron', 'Car', 'Car glow', 'Car day/night')
 function Get-Marker {
@@ -904,12 +916,15 @@ function Get-Marker {
     try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).marker } catch { }
     if ($Markers -contains $r) { $r } else { 'Chevron' }
 }
-$NightModes = @('Off', 'On')
+# map mode: the glass behind the map. Dark / Light = always the night / day strength of the layout's glass, Auto = it
+# follows your headlights (the old 'Map at night' On); the name -> what set_minimap_night.py takes
+$NightModes = [ordered]@{ 'Auto' = 'auto'; 'Dark mode' = 'dark'; 'Light mode' = 'light' }
 function Get-Night {
     $f = Join-Path $cfg.BackupRoot 'night.json'
     $r = ''
     try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).night } catch { }
-    if ($NightModes -contains $r) { $r } else { 'Off' }
+    if ($r -eq 'On') { $r = 'Auto' } elseif ($r -eq 'Off') { $r = 'Dark mode' }   # saved by the old On/Off switch
+    if ($r -and $NightModes.Contains($r)) { ($NightModes.Keys | Where-Object { $_ -eq $r } | Select-Object -First 1) } else { 'Dark mode' }
 }
 # Layout (next to the marker): tools\set_minimap_layout.py bakes it into the minimap's UI.zip; kept per PC in
 # <BackupRoot>\layout.json. Runs after the night switch, which resets the glass the layout sets.
@@ -925,6 +940,28 @@ function Get-Layout {
     $r = ''
     try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).layout } catch { }
     if ($Layouts -contains $r) { $r } else { 'Standard' }
+}
+function Update-LegacyNight($mods) {
+    # 'Map at night' saved On / Off (or nothing at all, which meant Off): name the pick in the map mode terms and re-bake the
+    # staged minimap once, so it really is what the window shows (an installed minimap then shows as an update)
+    $f = Join-Path $cfg.BackupRoot 'night.json'
+    $raw = ''
+    if (Test-Path -LiteralPath $f) { try { $raw = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).night } catch { } }
+    if ($raw -and $raw -notin 'On', 'Off') { return }
+    $mm = @($mods | Where-Object { $_.Name -eq 'VCCC-Minimap' })[0]
+    if (-not $mm) { return }
+    # only for this PC's own setup: a test config (-ConfigPath to a dummy) must never bake into the repo's staged mods
+    if ($ConfigPath -and (Resolve-Path -LiteralPath $ConfigPath).Path -ne (Join-Path $repoRoot 'fh6.config.psd1')) { return }
+    if (-not (Get-PythonPath)) { return }   # nothing can bake; Get-Night already reads the old value right
+    $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
+    [IO.File]::WriteAllText($f, ([ordered]@{ night = (Get-Night) } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+    $was = $script:Trouble
+    $r = Update-MinimapAngle $mm
+    $script:Trouble = $was   # a failed migration mustn't flag the job it runs in front of; the next install reports it
+    if ($r -and -not $r.Night) {
+        # the bake didn't go in: keep the old value so it's tried again next time
+        if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
+    }
 }
 function Get-Angle {
     $f = Join-Path $cfg.BackupRoot 'angle.json'
@@ -946,7 +983,7 @@ function Update-MinimapAngle($mod) {
         Roads  = (Invoke-PyBake 'the minimap road width' @((Join-Path $repoRoot 'tools\set_minimap_roads.py'), $zip, (Get-Roads)))
         Arrows = (Invoke-PyBake 'the minimap arrows' @((Join-Path $repoRoot 'tools\set_minimap_arrows.py'), $mod.Path, (Get-Arrows)))
         Marker = (Invoke-PyBake 'the minimap marker' @((Join-Path $repoRoot 'tools\set_minimap_marker.py'), $zip, (Get-Marker)))
-        Night  = (Invoke-PyBake 'the map at night' @((Join-Path $repoRoot 'tools\set_minimap_night.py'), $zip, (Get-Night).ToLower()))
+        Night  = (Invoke-PyBake 'the map mode' @((Join-Path $repoRoot 'tools\set_minimap_night.py'), $zip, $NightModes[(Get-Night)]))
         Layout = (Invoke-PyBake 'the minimap layout' @((Join-Path $repoRoot 'tools\set_minimap_layout.py'), $zip, (Get-Layout)))
     }
 }
@@ -1003,6 +1040,7 @@ function Get-UiScale {
 function Update-UiScale($mod) {
     if ($mod.Group -ne 'VCCC-DarkMode' -and $mod.Name -ne 'VCCC-Minimap') { return $true }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return $true }
+    if ($mod.Group -eq 'VCCC-DarkMode') { Update-ScreenLayout $mod }   # the car select card's shift depends on the scale
     Invoke-PyBake 'the UI scale' @((Join-Path $repoRoot 'tools\set_hud_size.py'), $mod.Path, (Get-UiScale))
 }
 function Update-LoadingTips($mod) {
@@ -1245,6 +1283,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
     $script:ProgressOn = [bool]$ListJson   # the window's bar fills while the list's mods are checked
     $mods = @(Get-ModList)
     $script:ProgressOn = $false
+    if (-not ($SetNight -or $ListJson -or $PlanJson)) { Update-LegacyNight $mods; $mods = @(Get-ModList) }
     function Write-JsonResult([string]$Json) {
         # a file is the safe route: piped output of a long single line can come back broken into pieces
         if ($JsonOut) { [IO.File]::WriteAllText($JsonOut, $Json, (New-Object System.Text.UTF8Encoding $false)) }
@@ -1282,7 +1321,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             layout   = Get-Layout
             layouts  = @($Layouts)
             night    = Get-Night
-            nightModes = @($NightModes)
+            nightModes = @($NightModes.Keys)
             fx       = (Get-Fx).Pack
             fxPacks  = @($FxPacks)
             fxIntensity = (Get-Fx).Intensity
@@ -1454,7 +1493,8 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         Exit-Job
     }
     if ($SetNight) {
-        if ($NightModes -notcontains $SetNight) { Write-Host "Unknown map at night value: $SetNight"; exit 1 }
+        if (-not $SetNight -or -not $NightModes.Contains($SetNight)) { Write-Host "Unknown map mode: $SetNight"; exit 1 }
+        $SetNight = $NightModes.Keys | Where-Object { $_ -eq $SetNight } | Select-Object -First 1   # the list's own spelling
         $f = Join-Path $cfg.BackupRoot 'night.json'
         $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
         [IO.File]::WriteAllText($f, ([ordered]@{ night = $SetNight } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
@@ -1501,6 +1541,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
     }
 }
 
+Update-LegacyNight @(Get-ModList)   # once per start: an old Map at night value becomes a map mode, re-baked
 try {
 while ($true) {
     $mods = @(Get-ModList)

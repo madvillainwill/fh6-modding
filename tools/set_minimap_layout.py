@@ -16,9 +16,11 @@ A preset is a small JSON file in tools/layouts/ (the file name is the name in th
           tight  one grid line (12 units) at the side and the bottom
           The speedo gets the same gaps in its corner (theme side).
   ring    optional [right, up] nudge of the radar ring and its N inside the map, HUD units (default [0, 0])
-  glass   solid  85% (or 65% day / 95% lights on with map at night)
-          half   50% (50% / 80%)
-          clear  30% (30% / 60%)
+  glass   solid  dark glass 95% (committed fixed state 85%)
+          half   80% (50%)
+          clear  60% (30%)
+          Map mode (tools/set_minimap_night.py): Dark = this dark glass all the time, Light = no glass, Auto = no glass by
+          day and the dark glass while your headlights are on.
 
 Everything is set to absolute values worked out from the preset, so picks switch any way round, and Standard gives
 back the committed file byte for byte. Only kinds of change already seen working in game: hiding pieces, margins,
@@ -49,7 +51,8 @@ RING_IN = 8.75             # ring sits in the map's top-right corner, the same i
 RING_TOP = 35.625           # ...and level with GPS//'s top (map top to box top, navi v7)
 RADAR_CODE = (369.36, -10.8)   # the game shifts the ring this far from its dock (measured; layout.md radar offset)
 PADS = {'game': (7.0, 19.0), 'even': (24.0, 24.0), 'tight': (12.0, 12.0)}   # map edge to screen edge, side / bottom
-GLASS = {'solid': ('D8', 'A6', 'F2'), 'half': ('80', '80', 'CC'), 'clear': ('4D', '4D', '99')}
+GLASS = {'solid': ('D8', 'A6', 'F2'), 'half': ('80', '80', 'CC'), 'clear': ('4D', '4D', '99')}   # fixed, (old day), night
+CLEAR = '00'   # map mode Light, and Auto by day: no glass
 STACK = {'full': 0, 'clean': 0, 'bare': 25}   # navi v7: no COMMS row anywhere; bare drops GPS too   # how far LINK & co move up (navi-stack units; boxes are 25 apart)
 NOTE = 'UI/Scenes/Anthem/A_NotificationLayer.xaml'
 FRAME_COLOUR = 'CCFFFFFF'   # the map's edge: one thin light line at 80%, no corner pieces, in every layout
@@ -99,7 +102,8 @@ NUMS = [
 SCAN = '                            <local:FZMaterial VerticalAlignment="Top" Height="1" Margin="0,{y},0,0" Color="#1AFFFFFF"/>'
 SCAN_LAST = SCAN.format(y=657)
 SCAN_TAG = ' <!-- vibeLiNK layout: taller map -->'
-G_OFF = re.compile(r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_Square\}" Color="#)([0-9A-F]{2})(050508"/> <!-- VCCC 41: dark glass under the map -->)')
+G_OFF = re.compile(r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_Square\}" Color="#)([0-9A-F]{2})(050508"/> <!-- VCCC 41: dark glass under the map -->)'
+                   r'( <!-- vibeLiNK night: (dark|light) mode -->)?')   # map mode Dark / Light (tools/set_minimap_night.py)
 G_ON = re.compile(r'(<!-- vibeLiNK night: dark glass under the map[^>]*-->.*?<Setter Property="Color" Value="#)([0-9A-F]{2})(050508"/>.*?'
                   r'<Setter Property="Color" Value="#)([0-9A-F]{2})(050508"/>)', re.S)
 # notification layer: FPS line on the tag row, toast at the map's top-right (its width/bottom are baked per screen by
@@ -190,9 +194,12 @@ def scanlines(t, p):
 
 def glass(t, p):
     off, day, night = GLASS[p['glass']]
-    t, n = G_OFF.subn(rf'\g<1>{off}\g<3>', t)
+    # fixed glass: the committed strength, or the night / day one when the map mode is Dark / Light
+    # map mode Light has no glass at all, and Auto is that same no-glass look by day (the day column is from before the
+    # map modes and no longer used)
+    t, n = G_OFF.subn(lambda m: m.group(1) + {None: off, 'dark': night, 'light': CLEAR}[m.group(5)] + m.group(3) + (m.group(4) or ''), t)
     if n == 0:
-        t, n = G_ON.subn(rf'\g<1>{day}\g<3>{night}\g<5>', t)
+        t, n = G_ON.subn(rf'\g<1>{CLEAR}\g<3>{night}\g<5>', t)
     if n != 1:
         raise SystemExit(f'map glass: {n} found, expected 1')
     return t

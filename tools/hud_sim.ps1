@@ -27,6 +27,7 @@ param(
     [string]$Out = 'work\sim\hud.png',
     [string]$Screen = '3840x1600',
     [double]$Scale = 0.66,
+    [double]$UiScale = 0,           # the VML UI scale pick to simulate (0 = the one matching -Scale, as a player would set it)
     [string]$Layout = 'Standard',   # any preset in tools\layouts
     [switch]$Grid,
     [switch]$ShowTransient,
@@ -105,8 +106,9 @@ function Get-Num([string]$text, [string]$pattern, [double]$default, [string]$wha
 }
 $annaScale = Get-Num $hudText 'x:Name="VCCC_Anna"[^>]*>\s*<local:HUDAnnaControl\.RenderTransform>\s*(?:<TransformGroup>\s*)?<ScaleTransform ScaleX="([\d.]+)"' 1.25 'minimap scale'
 # UI scale holders (tools/make_hud_size.py): every one of our pieces scaled by the same factor about its corner
-$uiM = [regex]::Match($hudText, '<ScaleTransform ScaleY="([\d.]+)" ScaleX="[\d.]+"/>')
-$uiF = if ($uiM.Success) { [double]::Parse($uiM.Groups[1].Value, $Inv) } else { 1.0 }
+# taken from the parameters, never from the working copy: that holds this PC's own baked pick
+$uiF = if ($UiScale -gt 0) { 66.0 / $UiScale } else { 0.66 / $Scale }
+if (-not [regex]::IsMatch($hudText, '<ScaleTransform ScaleY="[\d.]+" ScaleX="[\d.]+"/>')) { $warnings.Add('A_Hud: no UI scale holders found, simulating without them'); $uiF = 1.0 }
 $dockM = [regex]::Match($hudText, '<Thickness x:Key="VCCC_Thickness_RadarDock">([-\d.]+),[-\d.]+,[-\d.]+,([-\d.]+)</Thickness>')
 if ($dockM.Success) { $dockL = [double]::Parse($dockM.Groups[1].Value, $Inv); $dockB = [double]::Parse($dockM.Groups[2].Value, $Inv) }
 else { $dockL = 402.5; $dockB = 45; $warnings.Add('A_Hud: radar dock not found, using 402.5,45') }

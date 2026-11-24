@@ -19,6 +19,7 @@ import argparse
 import collections
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -212,6 +213,56 @@ def package_rule(mod, inner):
     return out
 
 
+UI_HOLD = re.compile(r'<ScaleTransform ScaleY="([\d.]+)" ScaleX="[\d.]+"/>')
+UI_RADAR = re.compile(r'Value="([\d.]+)"/> <!-- vibeLiNK UI scale: radar hold -->')
+# (holders, radar entries) each live file must carry (tools/make_hud_size.py + make_hud_size_v2.py)
+LIVE_THEMES = ('VCCC-DarkMode', 'VCCC-DarkMode-Silver', 'VCCC-DarkMode-GlassArt', 'VCCC-DarkMode-GlassArt-Chase')
+HOLD_COUNT = {'A_Hud.xaml': (5, 1), 'A_Telemetry.xaml': (1, 0), 'A_NotificationLayer.xaml': (2, 0)}
+SHIFTS = {   # per-PC screen bakes (Mod-Menu Update-ScreenLayout): file -> (pattern, Mod-Menu table)
+    'A_Telemetry.xaml': (r'<TranslateTransform X="(-?[\d.]+)" Y="(-?[\d.]+)"/></Grid\.RenderTransform> <!-- vibeLiNK telemetry: shift -->', 'Screens'),
+    'A_NotificationLayer.xaml': (r'<!-- vibeLiNK toast:[^\n]*\n\s*<Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="([\d.]+)" Margin="0,0,0,([\d.]+)"', 'ToastPos'),
+    'A_CarSelect.xaml': (r'<TranslateTransform X="(-?[\d.]+)"/></Grid\.RenderTransform> <!-- vibeLiNK carselect: shift -->', 'CarSelectX'),
+}
+
+
+def per_pc_bakes_default(files, rep):
+    """UI scale and Screen are per-PC bakes into tracked files: what gets committed must be the defaults (UI scale 66,
+    Screen 3840x1600), and the UI scale holders must all be there."""
+    try:
+        menu = open(os.path.join(ROOT, 'scripts', 'Mod-Menu.ps1'), encoding='utf-8').read()
+    except OSError:
+        menu = ''
+    defaults = {}
+    for table in ('Screens', 'ToastPos', 'CarSelectX'):
+        m = re.search(r"\$" + table + r" = \[ordered\]@\{ '3840x1600' = '([^']+)'", menu)
+        if m:
+            defaults[table] = tuple(m.group(1).split(','))
+    for p in files:
+        base = os.path.basename(p)
+        if base not in HOLD_COUNT and base not in SHIFTS:
+            continue
+        try:
+            blob = git('show', ':' + p).decode('utf-8-sig', 'replace').replace('\r\n', '\n')
+        except Exception:
+            continue
+        mod = p.split('/')[1] if p.startswith('mods/') else ''
+        fix = f'run python -I tools/set_hud_size.py mods/{mod} 66 (and Screen 3840x1600 in VML) before committing'
+        if base in HOLD_COUNT:
+            holds, radars = UI_HOLD.findall(blob), UI_RADAR.findall(blob)
+            bad = set(holds + radars) - {'1'}
+            if bad:
+                rep.add('fail', p, f'UI scale baked in (holders at {", ".join(sorted(bad))}): {fix}')
+            live = (mod in LIVE_THEMES and base != 'A_NotificationLayer.xaml') or (mod == 'VCCC-Minimap' and base == 'A_NotificationLayer.xaml')
+            if live and (len(holds), len(radars)) != HOLD_COUNT[base]:
+                want = HOLD_COUNT[base]
+                rep.add('fail', p, f'UI scale holders missing ({len(holds)}/{want[0]} holders, {len(radars)}/{want[1]} radar entries): rerun tools/make_hud_size.py / make_hud_size_v2.py')
+        if base in SHIFTS:
+            pat, table = SHIFTS[base]
+            m = re.search(pat, blob)
+            if m and table in defaults and m.groups() != defaults[table]:
+                rep.add('fail', p, f'per-PC screen shift baked in ({",".join(m.groups())}, committed default {",".join(defaults[table])}): {fix}')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('paths', nargs='*', help='files or folders (default: what changed since the last commit)')
@@ -247,6 +298,8 @@ def main():
     deleted = getattr(staged_files, 'deleted', []) if a.staged else []
     fh6check.run(files, rep, ROOT, mod_of, mod_meta, package_rule, full=a.all, strict=a.all or a.staged,
                  config_everything=bool(deleted) or a.all)
+    if a.staged:
+        per_pc_bakes_default(files, rep)
 
     took = time.time() - started
     kinds = ', '.join(f'{n} {k}' for k, n in rep.kinds.most_common())

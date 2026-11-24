@@ -72,6 +72,9 @@
         <local:MappingConverter x:Key="VCCC_Converter_RadarPosition_to_Margin" Default="{StaticResource VCCC_Thickness_Zero}">
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{StaticResource VCCC_Thickness_RadarDock}"/>
         </local:MappingConverter> <!-- /VCCC radar -->
+        <local:MappingConverter x:Key="VCCC_Converter_RadarPosition_to_Hold" Default="1"> <!-- vibeLiNK UI scale 2: docked = the UI scale factor (set_hud_size.py), any other spot = the game's own -->
+            <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="1"/> <!-- vibeLiNK UI scale: radar hold -->
+        </local:MappingConverter>
 
     </Page.Resources>
 
@@ -110,6 +113,7 @@
                 <!--Always On-->
                 <local:HUDRadioControl HUDData.Type="HUDStatusRadio" />
 
+                <Grid RenderTransformOrigin="0,0"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale 2: skill score, event score box and info feed, from the top-left -->
                 <local:HUDInfoFeedControl HUDData.Type="HUDStatusInfoFeed" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,302,0,0" RenderTransformOrigin="0,0"><local:HUDInfoFeedControl.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:HUDInfoFeedControl.RenderTransform></local:HUDInfoFeedControl> <!-- VCCC layout: info feed top-left -->
 
                 <Grid x:Name="HUDSkill" HorizontalAlignment="Left" VerticalAlignment="Top" Height="260" Margin="80,36,0,0" RenderTransformOrigin="0,0"> <!-- VCCC layout: skill feed box, top-left feed --><Grid.RenderTransform><ScaleTransform ScaleX="0.95" ScaleY="0.95"/></Grid.RenderTransform>
@@ -117,6 +121,7 @@
                     <local:HUDSkillTokenControl HUDData.Type="HUDStatusSkillToken" Visibility="Collapsed"/> <!-- VCCC layout: skill token hidden -->
                     <local:HUDSkillSongControl HUDData.Type="HUDStatusSkillSong"/>
                 </Grid>
+                </Grid> <!-- vibeLiNK UI scale 2 -->
 
 
                 <Grid x:Name="HUDAnnaAndSpeedometerAndConvertibleAndLoadingSpinner">
@@ -133,7 +138,7 @@
                     </StackPanel>
                 </Grid>
 
-                <Grid RenderTransformOrigin="0,1"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): radar, from the bottom-left -->
+                <Grid RenderTransformOrigin="0,1"><Grid.RenderTransform><ScaleTransform ScaleX="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Hold}}" ScaleY="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Hold}}"/></Grid.RenderTransform> <!-- vibeLiNK UI scale 2: radar, from the bottom-left, only while docked (VCCC_Converter_RadarPosition_to_Hold) -->
                 <Grid x:Name="HUDProximity"
                       HorizontalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_HorizontalAlignment}}"
                       VerticalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_VerticalAlignment}}"
