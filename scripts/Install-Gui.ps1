@@ -20,6 +20,7 @@ param(
     [string]$TipFor,           # with -SelfTestPng: render that mod's hover tip instead of the window (previews on)
     [string]$LookFor,          # with -SelfTestPng: render the Looks dropdown's pop-out card for that look (e.g. rally)
     [string]$ToastTest,        # with -SelfTestPng: show the done card frozen ('ok' / 'fail'), or animated ('okanim' / 'failanim')
+    [string]$Season,           # with -SelfTestPng: draw this season (winter / autumn / spring / summer) instead of the saved pick
     [string]$TestKeys          # dummy-folder test: no window; click through these tokens (Btn:<name>, Switch:<mod>, Pick:<mod>:<i>, Profile:<i>), print the log
 )
 $ErrorActionPreference = 'Stop'
@@ -31,6 +32,280 @@ $Pass = ''
 if ($ConfigPath) { $Pass += " -ConfigPath `"$ConfigPath`"" }
 if ($ModsPath) { $Pass += " -ModsPath `"$ModsPath`"" }
 
+
+# the seasons' particles (snow, leaves, showers, fireworks) run every frame, so they live in C#
+if (-not ('SeasonFx' -as [type])) {
+    $refs = @([Windows.Window].Assembly.Location, [Windows.Media.Brush].Assembly.Location, [Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlSchemaContext].Assembly.Location)
+    Add-Type -ReferencedAssemblies $refs -IgnoreWarnings -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
+// the normal window's seasons: particles over the window (snow, leaves, rain and petals, fireworks) and a few things
+// behind it (a vignette, the summer night sky). Every frame in C#: a PowerShell handler at 60 fps would eat a core.
+public class SeasonFx {
+    Canvas back, front; double W, H; Random rnd = new Random(7);
+    public string Season = "";
+    Stopwatch sw = Stopwatch.StartNew(); double last = -1, T = 0;
+    class Pt { public Shape S; public double X, Y, VX, VY, Age, Life, Size, Ph, Rot, VRot, Amp, Dep, A0, Flip; public int Kind; public bool On; public ScaleTransform Sc; public RotateTransform Ro; public SolidColorBrush Br; public GradientStop G0, G1, G2; public Color Col; }
+    List<Pt> flakes = new List<Pt>(), leaves = new List<Pt>(), drops = new List<Pt>(), rings = new List<Pt>(), beads = new List<Pt>(), petals = new List<Pt>(), sparks = new List<Pt>(), rockets = new List<Pt>(), flashes = new List<Pt>();
+    List<Rectangle> stars = new List<Rectangle>(); List<double> starX = new List<double>(), starY = new List<double>(), starPh = new List<double>();
+    Rectangle vignette, sky, tint, drift; double nextLaunch = 0.2, nextBolt = 7, boltAt = -10, tintAt = -10; Color tintCol = Colors.White;
+    static Color C(string h) { return (Color)ColorConverter.ConvertFromString(h); }
+    static Color A(Color c, byte a) { return Color.FromArgb(a, c.R, c.G, c.B); }
+    double R(double a, double b) { return a + rnd.NextDouble() * (b - a); }
+
+    public SeasonFx(Canvas back, Canvas front, double w, double h) { this.back = back; this.front = front; W = Math.Max(200, w); H = Math.Max(200, h); }
+    public void Start() { CompositionTarget.Rendering -= OnFrame; CompositionTarget.Rendering += OnFrame; }
+    public void Stop() { CompositionTarget.Rendering -= OnFrame; }
+    void OnFrame(object s, EventArgs e) { double t = sw.Elapsed.TotalSeconds; double dt = last < 0 ? 0 : Math.Min(0.05, t - last); last = t; Frame(dt); }
+    // a headless picture: run the effect for a while so it's in full swing
+    public void Warm(double seconds) { for (double t = 0; t < seconds; t += 1.0 / 30) Frame(1.0 / 30); }
+    public void SetSize(double w, double h) {
+        if (w < 50 || h < 50) return;
+        double ow = W, oh = H; W = w; H = h;
+        foreach (var l in new[] { flakes, leaves, drops, petals }) foreach (var p in l) { p.X *= W / ow; p.Y *= H / oh; }
+        Layout();
+    }
+    void Layout() {
+        foreach (var r in new[] { vignette, sky, tint }) if (r != null) { r.Width = W; r.Height = H; }
+        if (drift != null) { drift.Width = W; Canvas.SetTop(drift, H - drift.Height); }
+        for (int i = 0; i < stars.Count; i++) { Canvas.SetLeft(stars[i], starX[i] * W); Canvas.SetTop(stars[i], starY[i] * H); }
+    }
+    Rectangle Full(Canvas into, Brush b) { var r = new Rectangle(); r.Width = W; r.Height = H; r.Fill = b; r.IsHitTestVisible = false; into.Children.Add(r); return r; }
+    RadialGradientBrush Vig(Color edge) {
+        var g = new RadialGradientBrush(); g.RadiusX = 0.75; g.RadiusY = 0.75;
+        g.GradientStops.Add(new GradientStop(A(edge, 0), 0.55)); g.GradientStops.Add(new GradientStop(edge, 1)); return g;
+    }
+    static RadialGradientBrush Soft(Color c) {
+        var g = new RadialGradientBrush(); g.GradientStops.Add(new GradientStop(c, 0)); g.GradientStops.Add(new GradientStop(A(c, (byte)(c.A * 0.55)), 0.45)); g.GradientStops.Add(new GradientStop(A(c, 0), 1)); g.Freeze(); return g;
+    }
+
+    public void SetSeason(string name) {
+        Season = name ?? "";
+        back.Children.Clear(); front.Children.Clear();
+        foreach (var l in new[] { flakes, leaves, drops, rings, beads, petals, sparks, rockets, flashes }) l.Clear();
+        stars.Clear(); starX.Clear(); starY.Clear(); starPh.Clear(); vignette = sky = tint = drift = null;
+        rnd = new Random(7); T = 0; nextLaunch = 0.2; nextBolt = 7; boltAt = -10; tintAt = -10;
+        if (Season == "winter") BuildWinter();
+        else if (Season == "autumn") BuildAutumn();
+        else if (Season == "spring") BuildSpring();
+        else if (Season == "summer") BuildSummer();
+        Layout();
+    }
+
+    // ---- winter: snow in three depths (the near flakes big and soft, like out of focus), frost round the edges, a drift ----
+    void BuildWinter() {
+        vignette = Full(front, Vig(Color.FromArgb(70, 150, 205, 255)));
+        var dg = new LinearGradientBrush(); dg.StartPoint = new Point(0, 0); dg.EndPoint = new Point(0, 1);
+        dg.GradientStops.Add(new GradientStop(Color.FromArgb(0, 235, 245, 255), 0)); dg.GradientStops.Add(new GradientStop(Color.FromArgb(70, 235, 245, 255), 1));
+        drift = new Rectangle(); drift.Height = 26; drift.Fill = dg; front.Children.Add(drift);
+        RadialGradientBrush small = Soft(Color.FromArgb(235, 255, 255, 255)), big = Soft(Color.FromArgb(120, 230, 242, 255));
+        for (int i = 0; i < 240; i++) {
+            var p = new Pt(); p.Dep = i < 22 ? 1.25 : R(0.2, 1);
+            p.Size = i < 22 ? R(14, 26) : 2.4 + 6.5 * p.Dep * p.Dep;
+            var e = new Ellipse(); e.Width = e.Height = p.Size; e.Fill = i < 22 ? big : small; e.IsHitTestVisible = false; p.S = e;
+            p.X = R(0, W); p.Y = R(-H, H); p.VY = 16 + 58 * Math.Min(1, p.Dep) * (i < 22 ? 1.3 : 1); p.Ph = R(0, 6.28); p.Amp = R(6, 26); p.VRot = R(0.5, 1.3);
+            p.A0 = i < 22 ? 0.55 : 0.3 + 0.7 * p.Dep;
+            front.Children.Add(e); flakes.Add(p);
+        }
+    }
+    // ---- autumn: leaves tumbling down (a maple and a plain leaf, flipping over as they turn), gusts now and then ----
+    static Geometry maple = Geometry.Parse("M0,-10 L2,-6 L6,-8.5 L5,-3 L10,-2.5 L6,1 L8,5 L3,4 L1,9 L0,6.5 L-1,9 L-3,4 L-8,5 L-6,1 L-10,-2.5 L-5,-3 L-6,-8.5 L-2,-6 Z");
+    static Geometry plain = Geometry.Parse("M0,-10 C6,-6 6.5,5 0,10 C-6.5,5 -6,-6 0,-10 Z");
+    void BuildAutumn() {
+        vignette = Full(front, Vig(Color.FromArgb(70, 255, 120, 40)));
+        string[] cols = { "#E2572B", "#F0912E", "#F6C244", "#B4401F", "#C9702A", "#8E5A2B", "#FF7A3A" };
+        for (int i = 0; i < 46; i++) {
+            var p = new Pt(); p.Dep = R(0.45, 1);
+            var path = new Path(); path.Data = (i % 3 == 0) ? plain : maple;
+            var c = C(cols[rnd.Next(cols.Length)]);
+            var g = new LinearGradientBrush(); g.StartPoint = new Point(0, 0); g.EndPoint = new Point(1, 1);
+            g.GradientStops.Add(new GradientStop(Lerp(c, Colors.White, 0.18), 0)); g.GradientStops.Add(new GradientStop(c, 0.5)); g.GradientStops.Add(new GradientStop(Lerp(c, Colors.Black, 0.35), 1));
+            path.Fill = g; path.Stroke = new SolidColorBrush(Lerp(c, Colors.Black, 0.5)); path.StrokeThickness = 0.6; path.IsHitTestVisible = false;
+            p.Size = R(0.9, 1.9) * (0.65 + 0.6 * p.Dep);
+            p.Sc = new ScaleTransform(p.Size, p.Size); p.Ro = new RotateTransform(R(0, 360));
+            var tg = new TransformGroup(); tg.Children.Add(p.Sc); tg.Children.Add(p.Ro); path.RenderTransform = tg;
+            p.S = path; p.X = R(0, W); p.Y = R(-H, H); p.VY = R(26, 58) * (0.6 + 0.5 * p.Dep); p.Amp = R(30, 80); p.VRot = R(-110, 110); p.Ph = R(0, 6.28); p.Flip = R(1.2, 3.2);
+            p.A0 = 0.55 + 0.4 * p.Dep; path.Opacity = p.A0;
+            front.Children.Add(path); leaves.Add(p);
+        }
+    }
+    static Color Lerp(Color a, Color b, double f) { return Color.FromArgb(a.A, (byte)(a.R + (b.R - a.R) * f), (byte)(a.G + (b.G - a.G) * f), (byte)(a.B + (b.B - a.B) * f)); }
+    // ---- spring: a shower slanting down, rings where it lands, beads running down the glass, blossom drifting, a far flash ----
+    void BuildSpring() {
+        vignette = Full(front, Vig(Color.FromArgb(55, 120, 220, 190)));
+        tint = Full(front, new SolidColorBrush(Color.FromArgb(255, 220, 230, 255))); tint.Opacity = 0;
+        for (int i = 0; i < 130; i++) {
+            var p = new Pt(); p.Dep = R(0.3, 1);
+            var ln = new Line(); ln.Stroke = new SolidColorBrush(Color.FromArgb((byte)(60 + 110 * p.Dep), 170, 205, 255)); ln.StrokeThickness = p.Dep > 0.8 ? 1.4 : 1; ln.IsHitTestVisible = false;
+            p.S = ln; p.X = R(0, W); p.Y = R(-H, H); p.VY = R(620, 980) * (0.7 + 0.4 * p.Dep); p.VX = -0.14 * p.VY; p.Size = R(10, 22) * (0.6 + 0.6 * p.Dep);
+            front.Children.Add(ln); drops.Add(p);
+        }
+        for (int i = 0; i < 26; i++) { var p = new Pt(); var e = new Ellipse(); e.Stroke = new SolidColorBrush(Color.FromArgb(150, 190, 220, 255)); e.StrokeThickness = 1; e.IsHitTestVisible = false; e.Visibility = Visibility.Hidden; p.S = e; front.Children.Add(e); rings.Add(p); }
+        for (int i = 0; i < 12; i++) {
+            var p = new Pt(); var e = new Ellipse(); var g = new RadialGradientBrush(); g.GradientOrigin = new Point(0.35, 0.3);
+            g.GradientStops.Add(new GradientStop(Color.FromArgb(200, 255, 255, 255), 0)); g.GradientStops.Add(new GradientStop(Color.FromArgb(60, 170, 205, 255), 0.5)); g.GradientStops.Add(new GradientStop(Color.FromArgb(110, 40, 60, 90), 1));
+            e.Fill = g; e.IsHitTestVisible = false; e.Visibility = Visibility.Hidden; p.S = e; p.Age = -R(0, 6); front.Children.Add(e); beads.Add(p);
+        }
+        string[] pc = { "#FFB7D5", "#FFD6E7", "#FF9EC7", "#FFE3EE" };
+        for (int i = 0; i < 22; i++) {
+            var p = new Pt(); var e = new Ellipse(); e.Width = R(9, 14); e.Height = e.Width * 0.62; e.Fill = new SolidColorBrush(C(pc[rnd.Next(pc.Length)])); e.IsHitTestVisible = false;
+            p.Sc = new ScaleTransform(1, 1, e.Width / 2, e.Height / 2); p.Ro = new RotateTransform(R(0, 360), e.Width / 2, e.Height / 2);
+            var tg = new TransformGroup(); tg.Children.Add(p.Sc); tg.Children.Add(p.Ro); e.RenderTransform = tg;
+            p.S = e; p.X = R(0, W); p.Y = R(-H, H); p.VY = R(22, 40); p.Amp = R(40, 90); p.VRot = R(-80, 80); p.Ph = R(0, 6.28); p.Flip = R(1.5, 3); p.A0 = R(0.6, 0.95);
+            front.Children.Add(e); petals.Add(p);
+        }
+    }
+    // ---- summer: a night sky behind the window (stars), fireworks over it: rockets with trails, bursts in five styles ----
+    static readonly string[] FW = { "#FF2BD6", "#3FE0D0", "#FFC93C", "#A66BFF", "#FF5E5E", "#FFFFFF", "#7CFF8A" };
+    void BuildSummer() {
+        var sg = new LinearGradientBrush(); sg.StartPoint = new Point(0, 0); sg.EndPoint = new Point(0, 1);
+        sg.GradientStops.Add(new GradientStop(C("#05061C"), 0)); sg.GradientStops.Add(new GradientStop(C("#0A0B24"), 0.45)); sg.GradientStops.Add(new GradientStop(C("#0D0D11"), 1));
+        sky = Full(back, sg);
+        for (int i = 0; i < 140; i++) {
+            var r = new Rectangle(); double s = rnd.NextDouble() < 0.15 ? 2 : 1; r.Width = r.Height = s; r.Fill = Brushes.White; r.IsHitTestVisible = false;
+            back.Children.Add(r); stars.Add(r); starX.Add(R(0, 1)); starY.Add(Math.Pow(R(0, 1), 1.4) * 0.7); starPh.Add(R(0, 6.28));
+        }
+        tint = Full(back, new SolidColorBrush(Colors.White)); tint.Opacity = 0;
+        for (int i = 0; i < 900; i++) { var p = new Pt(); var e = new Ellipse(); p.Br = new SolidColorBrush(Colors.White); var rg = new RadialGradientBrush(); p.G0 = new GradientStop(Colors.White, 0); p.G1 = new GradientStop(Colors.White, 0.32); p.G2 = new GradientStop(Color.FromArgb(0, 255, 255, 255), 1); rg.GradientStops.Add(p.G0); rg.GradientStops.Add(p.G1); rg.GradientStops.Add(p.G2); e.Fill = rg; e.IsHitTestVisible = false; e.Visibility = Visibility.Hidden; p.S = e; front.Children.Add(e); sparks.Add(p); }
+        for (int i = 0; i < 8; i++) { var p = new Pt(); var e = new Ellipse(); e.Width = e.Height = 4; e.Fill = Soft(Color.FromArgb(255, 255, 236, 200)); e.IsHitTestVisible = false; e.Visibility = Visibility.Hidden; p.S = e; front.Children.Add(e); rockets.Add(p); }
+        for (int i = 0; i < 8; i++) { var p = new Pt(); var e = new Ellipse(); p.Br = null; e.IsHitTestVisible = false; e.Visibility = Visibility.Hidden; p.S = e; front.Children.Add(e); flashes.Add(p); }
+    }
+    Pt Free(List<Pt> l) { foreach (var p in l) if (!p.On) return p; return null; }
+    void Spark(double x, double y, double vx, double vy, double life, double size, Color c, int kind) {
+        var p = Free(sparks); if (p == null) return;
+        p.On = true; p.X = x; p.Y = y; p.VX = vx; p.VY = vy; p.Age = 0; p.Life = life; p.Size = size * 2.2; p.Kind = kind; p.Col = c;
+        p.G0.Color = Colors.White; p.G1.Color = c; p.G2.Color = A(c, 0);
+        p.S.Width = p.S.Height = size; p.S.Visibility = Visibility.Visible;
+    }
+    void Launch() {
+        var p = Free(rockets); if (p == null) return;
+        double k = Math.Min(W, H) / 760, ty = R(0.1, 0.42) * H;
+        p.On = true; p.X = R(0.12, 0.88) * W; p.Y = H + 4; p.VX = R(-30, 30) * k; p.VY = -Math.Sqrt(2 * 230 * (H - ty)); p.Age = 0; p.Kind = rnd.Next(5);
+        p.Br = new SolidColorBrush(C(FW[rnd.Next(FW.Length)])); p.S.Visibility = Visibility.Visible;
+    }
+    void Burst(double x, double y, int kind, Color c) {
+        double k = Math.Min(W, H) / 760;
+        Color c2 = C(FW[rnd.Next(FW.Length)]);
+        int n = kind == 1 ? 56 : (kind == 2 ? 96 : 84);
+        for (int i = 0; i < n; i++) {
+            double a = 2 * Math.PI * i / n + R(-0.05, 0.05), sp;
+            if (kind == 1) sp = 230 * k;                                 // a clean ring
+            else if (kind == 2) sp = R(70, 170) * k;                     // a gold willow, slow and drooping
+            else sp = R(90, 250) * k;                                    // a peony
+            Color cc = kind == 2 ? C("#FFC93C") : (kind == 3 && i % 2 == 0 ? c2 : c);
+            double life = kind == 2 ? R(2.2, 3.0) : R(1.1, 1.9);
+            Spark(x, y, Math.Cos(a) * sp, Math.Sin(a) * sp, life, kind == 2 ? 3.0 : 3.8, cc, kind);
+        }
+        if (kind == 4) for (int i = 0; i < 30; i++) { double a = R(0, 6.28), sp = R(30, 110) * k; Spark(x, y, Math.Cos(a) * sp, Math.Sin(a) * sp, R(0.9, 1.5), 2, Colors.White, 4); }
+        var f = Free(flashes);
+        if (f != null) { f.On = true; f.X = x; f.Y = y; f.Age = 0; f.Life = 0.38; ((Ellipse)f.S).Fill = Soft(A(c, 200)); f.Size = 300 * k; f.S.Visibility = Visibility.Visible; }
+        tintCol = c; tintAt = T;
+    }
+
+    public void Frame(double dt) {
+        T += dt;
+        if (Season == "winter") {
+            double wind = 10 + 14 * Math.Sin(T * 0.23);
+            foreach (var p in flakes) {
+                double d = Math.Min(1, p.Dep);
+                p.Y += p.VY * dt; p.X += wind * d * dt;
+                if (p.Y > H + 24) { p.Y = -24; p.X = R(0, W); }
+                if (p.X > W + 24) p.X -= W + 48; else if (p.X < -24) p.X += W + 48;
+                Canvas.SetLeft(p.S, p.X + Math.Sin(T * p.VRot + p.Ph) * p.Amp - p.Size / 2); Canvas.SetTop(p.S, p.Y - p.Size / 2);
+                p.S.Opacity = p.A0 * (0.82 + 0.18 * Math.Sin(T * 2.7 + p.Ph * 3));
+            }
+        } else if (Season == "autumn") {
+            double gust = Math.Pow(Math.Max(0, Math.Sin(T * 0.31 - 1)), 4) * 140;   // a gust every 20 s or so
+            foreach (var p in leaves) {
+                p.Y += p.VY * dt; p.X += (14 + gust) * p.Dep * dt;
+                if (p.Y > H + 30) { p.Y = -30; p.X = R(-40, W); }
+                if (p.X > W + 30) p.X -= W + 60;
+                p.Ro.Angle += (p.VRot + gust * 1.5 * Math.Sign(p.VRot)) * dt;
+                p.Sc.ScaleX = p.Size * Math.Cos(T * p.Flip + p.Ph);                      // turning over as it falls
+                Canvas.SetLeft(p.S, p.X + Math.Sin(T * 0.8 + p.Ph) * p.Amp); Canvas.SetTop(p.S, p.Y + Math.Sin(T * 1.6 + p.Ph) * 6);
+            }
+        } else if (Season == "spring") {
+            foreach (var p in drops) {
+                p.Y += p.VY * dt; p.X += p.VX * dt;
+                if (p.Y > H + 20) {
+                    if (rnd.NextDouble() < 0.35) { var r = Free(rings); if (r != null) { r.On = true; r.X = p.X; r.Y = H - R(4, H * 0.3); r.Age = 0; r.Life = R(0.35, 0.6); r.Size = R(10, 22); r.S.Visibility = Visibility.Visible; } }
+                    p.Y = R(-60, -10); p.X = R(0, W * 1.15);
+                }
+                var ln = (Line)p.S; double k = p.Size / p.VY;
+                ln.X1 = p.X; ln.Y1 = p.Y; ln.X2 = p.X - p.VX * k; ln.Y2 = p.Y - p.VY * k;
+            }
+            foreach (var r in rings) {
+                if (!r.On) continue;
+                r.Age += dt; double f = r.Age / r.Life;
+                if (f >= 1) { r.On = false; r.S.Visibility = Visibility.Hidden; continue; }
+                double w = r.Size * (0.2 + f), h = w * 0.35;
+                r.S.Width = w; r.S.Height = h; Canvas.SetLeft(r.S, r.X - w / 2); Canvas.SetTop(r.S, r.Y - h / 2); r.S.Opacity = 1 - f;
+            }
+            foreach (var b in beads) {   // a drop lands on the glass, sits, then runs down
+                b.Age += dt;
+                if (b.Age < 0) continue;
+                if (!b.On) { b.On = true; b.X = R(0.03, 0.97) * W; b.Y = R(0.05, 0.6) * H; b.Size = R(4, 8); b.VY = 0; b.S.Width = b.Size; b.S.Height = b.Size * 1.15; b.S.Visibility = Visibility.Visible; }
+                if (b.Age > 1.2) { b.VY += 90 * dt; b.Y += b.VY * dt; }
+                Canvas.SetLeft(b.S, b.X - b.Size / 2); Canvas.SetTop(b.S, b.Y); b.S.Opacity = Math.Min(1, b.Age * 4);
+                if (b.Y > H + 10) { b.On = false; b.S.Visibility = Visibility.Hidden; b.Age = -R(1, 5); }
+            }
+            foreach (var p in petals) {
+                p.Y += p.VY * dt; p.X += 12 * dt;
+                if (p.Y > H + 20) { p.Y = -20; p.X = R(0, W); }
+                if (p.X > W + 20) p.X -= W + 40;
+                p.Ro.Angle += p.VRot * dt; p.Sc.ScaleY = Math.Cos(T * p.Flip + p.Ph);
+                Canvas.SetLeft(p.S, p.X + Math.Sin(T * 0.7 + p.Ph) * p.Amp); Canvas.SetTop(p.S, p.Y); p.S.Opacity = p.A0;
+            }
+            nextBolt -= dt;
+            if (nextBolt <= 0) { boltAt = T; nextBolt = R(9, 17); }
+            double bt = T - boltAt;   // far-off lightning: two quick flickers
+            tint.Opacity = bt < 0 ? 0 : 0.10 * Math.Max(Pulse(bt, 0, 0.12), 0.7 * Pulse(bt, 0.18, 0.22));
+        } else if (Season == "summer") {
+            for (int i = 0; i < stars.Count; i++) stars[i].Opacity = 0.35 + 0.65 * (0.5 + 0.5 * Math.Sin(T * (1.3 + (i % 5) * 0.4) + starPh[i]));
+            nextLaunch -= dt;
+            if (nextLaunch <= 0) {
+                Launch();
+                if (rnd.NextDouble() < 0.2) { Launch(); Launch(); }   // now and then a volley
+                nextLaunch = R(0.35, 1.0);
+            }
+            foreach (var p in rockets) {
+                if (!p.On) continue;
+                p.Age += dt; p.VY += 230 * dt; p.X += p.VX * dt; p.Y += p.VY * dt;
+                Canvas.SetLeft(p.S, p.X - 2); Canvas.SetTop(p.S, p.Y - 2);
+                if (rnd.NextDouble() < 0.8) Spark(p.X + R(-1, 1), p.Y + R(0, 3), R(-12, 12), R(10, 40), R(0.25, 0.5), 1.6, Color.FromRgb(255, 214, 160), 9);   // the trail
+                if (p.VY > -40) { p.On = false; p.S.Visibility = Visibility.Hidden; Burst(p.X, p.Y, p.Kind, p.Br.Color); }
+            }
+            double drag = Math.Exp(-1.5 * dt);
+            foreach (var p in sparks) {
+                if (!p.On) continue;
+                p.Age += dt; double f = p.Age / p.Life;
+                if (f >= 1) { p.On = false; p.S.Visibility = Visibility.Hidden; continue; }
+                p.VX *= drag; p.VY *= drag; p.VY += (p.Kind == 2 ? 70 : 55) * dt; p.X += p.VX * dt; p.Y += p.VY * dt;
+                double op = f < 0.45 ? 1 : Math.Pow((1 - f) / 0.55, 1.4);   // full bright, then it dies away
+                p.G0.Color = Lerp(Color.FromArgb(255, 255, 255, 255), p.Col, Math.Min(1, f * 2.2));   // white hot, cooling to its colour
+                if ((p.Kind == 4 || p.Kind == 0) && f > 0.6 && rnd.NextDouble() < 0.45) op *= 0.15;   // crackle at the end
+                p.S.Opacity = op; double sz = p.Size * (1 - 0.4 * f);
+                p.S.Width = p.S.Height = sz; Canvas.SetLeft(p.S, p.X - sz / 2); Canvas.SetTop(p.S, p.Y - sz / 2);
+            }
+            foreach (var p in flashes) {
+                if (!p.On) continue;
+                p.Age += dt; double f = p.Age / p.Life;
+                if (f >= 1) { p.On = false; p.S.Visibility = Visibility.Hidden; continue; }
+                double s = p.Size * (0.6 + 0.6 * f); p.S.Width = p.S.Height = s; Canvas.SetLeft(p.S, p.X - s / 2); Canvas.SetTop(p.S, p.Y - s / 2); p.S.Opacity = 1 - f;
+            }
+            double tt = T - tintAt;   // the sky lights up in the burst's colour for a moment
+            if (tint != null) { ((SolidColorBrush)tint.Fill).Color = tintCol; tint.Opacity = tt < 0 || tt > 0.6 ? 0 : 0.12 * (1 - tt / 0.6); }
+        }
+    }
+    static double Pulse(double t, double t0, double len) { double d = t - t0; return (d < 0 || d > len) ? 0 : Math.Sin(Math.PI * d / len); }
+}
+'@
+}
 
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -187,6 +462,8 @@ $xaml = @'
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="*" MinHeight="70"/>
     </Grid.RowDefinitions>
+    <!-- the season: what's behind the window (the summer night sky) and what falls over it (see SeasonFx) -->
+    <Canvas x:Name="FxBack" Grid.RowSpan="5" Margin="-22,-18,-22,-16" IsHitTestVisible="False" ClipToBounds="True"/>
     <Grid Grid.Row="0" Margin="0,0,0,12">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
@@ -207,7 +484,7 @@ $xaml = @'
               <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <!-- the club sign's marquee: dim bulbs all the way round, a lit run hopping from bulb to bulb -->
-            <Rectangle Grid.RowSpan="2" Margin="-11,-6,-11,-4" RadiusX="5" RadiusY="5" Stroke="#4DFF2BD6" StrokeThickness="2.2" StrokeDashArray="0 2.6" StrokeDashCap="Round" IsHitTestVisible="False"/>
+            <Rectangle x:Name="MarqueeDim" Grid.RowSpan="2" Margin="-11,-6,-11,-4" RadiusX="5" RadiusY="5" Stroke="#4DFF2BD6" StrokeThickness="2.2" StrokeDashArray="0 2.6" StrokeDashCap="Round" IsHitTestVisible="False"/>
             <Rectangle x:Name="Marquee" Grid.RowSpan="2" Margin="-11,-6,-11,-4" RadiusX="5" RadiusY="5" Stroke="#FFE3F9" StrokeThickness="2.2" StrokeDashArray="0 10.4" StrokeDashCap="Round" IsHitTestVisible="False">
               <Rectangle.Effect><DropShadowEffect Color="#FF2BD6" BlurRadius="7" ShadowDepth="0" Opacity="1"/></Rectangle.Effect>
             </Rectangle>
@@ -274,9 +551,14 @@ $xaml = @'
           <TextBlock x:Name="LayoutLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
           <ComboBox x:Name="Layout" Width="100"/>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+        <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
           <TextBlock x:Name="NightLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
           <ComboBox x:Name="Night" Width="110"/>
+        </StackPanel>
+        <!-- the window's season: just the look, it changes on the spot (no Apply) -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+          <TextBlock x:Name="SeasonLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <ComboBox x:Name="Season" Width="96"/>
         </StackPanel>
       </WrapPanel>
     </Grid>
@@ -357,6 +639,7 @@ $xaml = @'
     </Border>
     <!-- the "it's done" card: pops up in the middle of the window when a job finishes (Show-Toast); on success the
          window dims behind it until the click that closes it -->
+    <Canvas x:Name="FxFront" Grid.RowSpan="5" Margin="-22,-18,-22,-16" IsHitTestVisible="False" ClipToBounds="True"/>
     <Border x:Name="DoneShade" Grid.RowSpan="5" Margin="-22,-18,-22,-16" Background="#B3000000" Opacity="0" IsHitTestVisible="False"/>
     <Grid x:Name="Toast" Grid.RowSpan="5" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" RenderTransformOrigin="0.5,0.5">
       <Grid.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
@@ -395,7 +678,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'UiScale', 'UiScaleLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'Marquee', 'TitleWord') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'UiScale', 'UiScaleLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'Marquee', 'TitleWord', 'MarqueeDim', 'FxBack', 'FxFront', 'Season', 'SeasonLabel') { $ui[$n] = $win.FindName($n) }
 # VIBUNNY, the club mascot, lying next to the trailing /// : her lie pose from tools\make_vibunny.py (my own drawing,
 # kept local, 48 frames at 12 fps, a 4 s loop of ear sway, wink and blink). No frames, no bunny.
 $script:BunnyFrames = $null; $script:BunnyAt = -1
@@ -481,6 +764,58 @@ if (-not ($SelfTestPng -or $TestKeys)) {
     })
     $script:SignTimer.Start()
 }
+# ---- the season: four looks for this window, each with its own particles and accent colour ----
+# winter = snow and frost, autumn = falling leaves, spring = a shower with blossom, summer = fireworks over a night sky.
+# Your pick is kept in backups\vml_season.txt; with none, it follows the calendar.
+$SeasonFile = Join-Path (Split-Path $PSScriptRoot -Parent) 'backups\vml_season.txt'
+$SeasonList = 'winter', 'autumn', 'spring', 'summer'
+$SeasonLook = @{
+    winter = @{ Accent = '#7FD8FF'; Back = '#0B0F15' }
+    autumn = @{ Accent = '#FF8A2A'; Back = '#110D0B' }
+    spring = @{ Accent = '#5FE3A1'; Back = '#0B100E' }
+    summer = @{ Accent = '#FFC93C'; Back = '#0A0A14' }
+}
+function Get-SeasonPick {
+    if ($Season -and $SeasonList -contains $Season) { return $Season }
+    try { $v = ([IO.File]::ReadAllText($SeasonFile)).Trim(); if ($SeasonList -contains $v) { return $v } } catch { }
+    $m = (Get-Date).Month
+    if ($m -in 12, 1, 2) { 'winter' } elseif ($m -in 3, 4, 5) { 'spring' } elseif ($m -in 6, 7, 8) { 'summer' } else { 'autumn' }
+}
+$script:SeasonFx = New-Object SeasonFx $ui.FxBack, $ui.FxFront, $win.Width, $win.Height
+function Set-Season([string]$Name) {
+    $look = $SeasonLook[$Name]
+    $acc = [Windows.Media.ColorConverter]::ConvertFromString($look.Accent)
+    $script:SeasonFx.SetSeason($Name)
+    if ($ui.FxFront.ActualWidth -gt 0) { $script:SeasonFx.SetSize($ui.FxFront.ActualWidth, $ui.FxFront.ActualHeight) }
+    # the title's slashes and the sign's bulbs take the season's colour
+    $ui.TitleRow.Children[0].Foreground = New-Object Windows.Media.SolidColorBrush $acc
+    $ui.TitleRow.Children[2].Foreground = New-Object Windows.Media.SolidColorBrush $acc
+    $ui.MarqueeDim.Stroke = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromArgb(0x4D, $acc.R, $acc.G, $acc.B))
+    $ui.Marquee.Effect.Color = $acc
+    $win.Background = New-Object Windows.Media.SolidColorBrush ([Windows.Media.ColorConverter]::ConvertFromString($look.Back))
+}
+$ui.FxFront.Add_SizeChanged({ $script:SeasonFx.SetSize($ui.FxFront.ActualWidth, $ui.FxFront.ActualHeight) })
+function Fill-Seasons {
+    $S.SeasonLoading = $true
+    $ui.Season.Items.Clear()
+    $now = Get-SeasonPick
+    foreach ($n in $SeasonList) {
+        $it = New-Object Windows.Controls.ComboBoxItem
+        $it.Content = T "gui_season_$n"; if ($it.Content -eq "gui_season_$n") { $it.Content = (Get-Culture).TextInfo.ToTitleCase($n) }
+        $it.Tag = $n; [void]$ui.Season.Items.Add($it)
+        if ($n -eq $now) { $ui.Season.SelectedItem = $it }
+    }
+    $ui.Season.ToolTip = T 'gui_season_tip'; $ui.SeasonLabel.ToolTip = $ui.Season.ToolTip
+    $ui.SeasonLabel.Text = T 'gui_season'; if ($ui.SeasonLabel.Text -eq 'gui_season') { $ui.SeasonLabel.Text = 'Season' }
+    $S.SeasonLoading = $false
+}
+$ui.Season.Add_SelectionChanged({
+    if ($S.SeasonLoading -or -not $ui.Season.SelectedItem) { return }
+    $n = [string]$ui.Season.SelectedItem.Tag
+    if (-not ($SelfTestPng -or $TestKeys)) { try { New-Item -ItemType Directory -Force (Split-Path $SeasonFile) | Out-Null; [IO.File]::WriteAllText($SeasonFile, $n) } catch { } }
+    Set-Season $n   # just the look: it changes on the spot, nothing to apply
+})
+Set-Season (Get-SeasonPick)
 # real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
 # (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
 function Get-Ink($tb) {
@@ -953,6 +1288,7 @@ function Show-Log([bool]$On) {
 }
 function On-Data {
     $ui.Sub.Text = Get-LoaderName
+    if (-not $ui.Season.Items.Count) { Fill-Seasons }
     Fill-Screens
     $ui.BtnRefresh.Content = T 'gui_refresh'
     Fill-Looks
@@ -1198,6 +1534,7 @@ if ($SelfTestPng) {
     $win.Left = -10000; $win.ShowInTaskbar = $false; $win.Show()
     $win.UpdateLayout()
     [Windows.Threading.Dispatcher]::CurrentDispatcher.Invoke([Action] {}, [Windows.Threading.DispatcherPriority]::ApplicationIdle)
+    if (-not ($TipFor -or $LookFor)) { $script:SeasonFx.SetSize($ui.FxFront.ActualWidth, $ui.FxFront.ActualHeight); $script:SeasonFx.Warm(4.2); $win.UpdateLayout() }   # the season in full swing
     $c = $win.Content
     $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap ([int]$win.ActualWidth), ([int]$win.ActualHeight), 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
     $vis = New-Object Windows.Media.DrawingVisual
@@ -1234,5 +1571,5 @@ function Get-TestState([string]$What) {
     foreach ($l in @($ui.Log.Text -split "`r?`n" | Where-Object { $_ }) | Select-Object -Last 6) { 'LOG: ' + $l }
 }
 if ($TestKeys) { Start-TestKeys 980 760; return }
-$win.Add_ContentRendered({ Load-Data })   # no music in the normal window (the other looks keep it)
+$win.Add_ContentRendered({ $script:SeasonFx.SetSize($ui.FxFront.ActualWidth, $ui.FxFront.ActualHeight); $script:SeasonFx.Start(); Load-Data })   # no music in the normal window (the other looks keep it)
 [void]$win.ShowDialog()
