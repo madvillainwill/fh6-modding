@@ -248,6 +248,7 @@
   "opt_layout_clear": "Clean，地图几乎透明（玻璃 30%）。",
   "opt_layout_bare": "Clean，再去掉 GPS 框：地图上方只有标签和 LINK / CHAT。",
   "opt_layout_even": "Clean，下方两角离屏幕边缘两格网格线。（实验性）",
+  "opt_layout_compass": "标准布局，外加屏幕顶部中央的指南针条，里面显示地图外玩家的指向箭头。(实验性，目前仅限 21:9)",
   "opt_layout_clear_tight": "Clear 玻璃，离边缘一格网格线。（实验性）",
   "opt_layout_bare_tight": "Bare，离边缘一格网格线。（实验性）",
   "opt_layout_tall": "Clean 加更高的地图（660 改 720），上面的东西一起上移。（实验性）",

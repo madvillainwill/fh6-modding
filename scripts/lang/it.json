@@ -248,6 +248,7 @@
   "opt_layout_clear": "Clean, con la mappa quasi trasparente (vetro al 30%).",
   "opt_layout_bare": "Clean, e sparisce anche il riquadro GPS: solo l'etichetta e LINK / CHAT sopra la mappa.",
   "opt_layout_even": "Clean, con ogni angolo in basso a due linee di griglia dal bordo. (sperimentale)",
+  "opt_layout_compass": "Standard, più una striscia bussola in alto al centro con le frecce dei giocatori fuori mappa. (sperimentale, per ora solo 21:9)",
   "opt_layout_clear_tight": "Vetro Clear e una linea di griglia dal bordo. (sperimentale)",
   "opt_layout_bare_tight": "Bare, a una linea di griglia dal bordo. (sperimentale)",
   "opt_layout_tall": "Clean con una mappa più alta (720 invece di 660); quello sopra sale con lei. (sperimentale)",

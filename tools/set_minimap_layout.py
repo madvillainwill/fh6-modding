@@ -65,6 +65,7 @@ TOGGLES = {
     'streak': ('<Decorator ClipToBounds="True" VerticalAlignment="Bottom" Height="7" Margin="0,0,0,-4.5" IsHitTestVisible="False">',
                '<Decorator ClipToBounds="True" VerticalAlignment="Bottom" Height="7" Margin="0,0,0,-4.5" IsHitTestVisible="False"' + HID + '>'),
     'brackets': ('<Grid IsHitTestVisible="False" Margin="-2" ZPanel.ZIndex="4">', '<Grid IsHitTestVisible="False" Margin="-2" ZPanel.ZIndex="4"' + HID + '>'),
+    'compass': ('<Grid x:Name="VCCC_Compass" Grid.Column="0"', '<Grid x:Name="VCCC_Compass"' + HID + ' Grid.Column="0"'),   # experimental top strip
     'line': ('<Grid VerticalAlignment="Bottom" Height="1" Margin="0,0,0,-1.5" IsHitTestVisible="False">',
              '<Grid VerticalAlignment="Bottom" Height="1" Margin="0,0,0,-1.5" IsHitTestVisible="False"' + HID + '>'),   # navi v7 title line
 }
@@ -161,7 +162,7 @@ def geometry(p):
 
 
 def toggles(t, p):
-    hide = HIDE[p['chrome']]
+    hide = set(HIDE[p['chrome']]) | (set() if p.get('compass') else {'compass'})   # the compass strip only with "compass": true
     for key, (shown, hidden) in TOGGLES.items():
         if t.count(shown) + t.count(hidden) != 1:
             raise SystemExit(f'layout spot "{key}" not found once (hand edited, or a step script moved it)')

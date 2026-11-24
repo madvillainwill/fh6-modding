@@ -248,6 +248,7 @@
   "opt_layout_clear": "Clean で、マップをほぼ透明に（ガラス 30%）。",
   "opt_layout_bare": "Clean に加えて GPS ボックスも消します：マップの上はタグと LINK / CHAT だけ。",
   "opt_layout_even": "Clean で、下の両隅を画面端からグリッド2本分に。（試験的）",
+  "opt_layout_compass": "スタンダードに加えて、画面上部中央にマップ外のプレイヤーを指す矢印入りのコンパスバー。(試験的、現在は21:9のみ)",
   "opt_layout_clear_tight": "Clear ガラスで、画面端からグリッド1本分。（試験的）",
   "opt_layout_bare_tight": "Bare で、画面端からグリッド1本分。（試験的）",
   "opt_layout_tall": "Clean でマップを高く（660 → 720）、上のものも一緒に上がります。（試験的）",

@@ -250,6 +250,7 @@ $English = @{
     opt_layout_bare          = 'Clean, and the GPS box goes too: only the tag and LINK / CHAT above the map.'
     opt_layout_tight         = 'Clean, with the map, radar, convoy list and speedo one grid line from the screen edges. (experimental)'
     opt_layout_even          = 'Clean, with every bottom corner two grid lines from the screen edges. (experimental)'
+    opt_layout_compass       = 'Standard, plus a compass strip at the top centre with the off-screen player arrows in it. (experimental, 21:9 only for now)'
     opt_layout_clear_tight   = 'Clear glass and one grid line from the edges. (experimental)'
     opt_layout_bare_tight    = 'Bare, one grid line from the edges. (experimental)'
     opt_layout_tall          = 'Clean with a taller map (720 instead of 660), everything above it moves up. (experimental)'

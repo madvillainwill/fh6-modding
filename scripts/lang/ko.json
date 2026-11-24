@@ -248,6 +248,7 @@
   "opt_layout_clear": "Clean에 맵을 거의 투명하게(유리 30%).",
   "opt_layout_bare": "Clean에 GPS 상자도 뺍니다: 맵 위에는 태그와 LINK / CHAT만.",
   "opt_layout_even": "Clean에 아래 양쪽 모서리를 화면 가장자리에서 그리드 두 줄 거리로. (실험적)",
+  "opt_layout_compass": "표준에 더해 화면 위 가운데에 지도 밖 플레이어를 가리키는 화살표가 있는 나침반 띠. (실험적, 현재 21:9 전용)",
   "opt_layout_clear_tight": "Clear 유리에 가장자리에서 그리드 한 줄. (실험적)",
   "opt_layout_bare_tight": "Bare에 가장자리에서 그리드 한 줄. (실험적)",
   "opt_layout_tall": "Clean에 더 높은 맵(660 대신 720), 위의 것도 함께 올라갑니다. (실험적)",

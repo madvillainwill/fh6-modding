@@ -248,6 +248,7 @@
   "opt_layout_clear": "Clean, z mapą prawie przezroczystą (szkło 30%).",
   "opt_layout_bare": "Clean, i znika też ramka GPS: nad mapą tylko tag i LINK / CHAT.",
   "opt_layout_even": "Clean, każdy dolny róg dwie linie siatki od krawędzi. (eksperymentalne)",
+  "opt_layout_compass": "Standard plus pasek kompasu u góry na środku ze strzałkami graczy poza mapą. (eksperymentalne, na razie tylko 21:9)",
   "opt_layout_clear_tight": "Szkło Clear i jedna linia siatki od krawędzi. (eksperymentalne)",
   "opt_layout_bare_tight": "Bare, jedna linia siatki od krawędzi. (eksperymentalne)",
   "opt_layout_tall": "Clean z wyższą mapą (720 zamiast 660); to, co nad nią, idzie w górę. (eksperymentalne)",

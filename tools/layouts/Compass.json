@@ -1,0 +1,10 @@
+{
+ "order": 15,
+ "chrome": "full",
+ "height": 660,
+ "pad": "game",
+ "glass": "solid",
+ "compass": true,
+ "experimental": true,
+ "tip": "Standard, plus a compass strip at the top centre with the off-screen player arrows in it. Experimental, 21:9 only for now."
+}

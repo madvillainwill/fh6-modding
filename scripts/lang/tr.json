@@ -248,6 +248,7 @@
   "opt_layout_clear": "Clean, harita neredeyse saydam (%30 cam).",
   "opt_layout_bare": "Clean, GPS kutusu da gider: haritanın üstünde yalnızca etiket ve LINK / CHAT.",
   "opt_layout_even": "Clean, alt köşeler kenardan iki ızgara çizgisi uzakta. (deneysel)",
+  "opt_layout_compass": "Standart, ayrıca üst ortada harita dışındaki oyunculara oklarla bir pusula şeridi. (deneysel, şimdilik yalnızca 21:9)",
   "opt_layout_clear_tight": "Clear cam ve kenardan bir ızgara çizgisi. (deneysel)",
   "opt_layout_bare_tight": "Bare, kenardan bir ızgara çizgisi. (deneysel)",
   "opt_layout_tall": "Clean, daha uzun harita (660 yerine 720); üstündekiler de yukarı kayar. (deneysel)",

@@ -248,6 +248,7 @@
   "opt_layout_clear": "Clean, mit fast durchsichtiger Karte (30 % Glas).",
   "opt_layout_bare": "Clean, und der GPS-Kasten fällt auch weg: nur Tag und LINK / CHAT über der Karte.",
   "opt_layout_even": "Clean, alle unteren Ecken zwei Rasterlinien vom Bildschirmrand. (experimentell)",
+  "opt_layout_compass": "Standard, dazu ein Kompassstreifen oben in der Mitte mit den Pfeilen zu Spielern außerhalb der Karte. (experimentell, vorerst nur 21:9)",
   "opt_layout_clear_tight": "Clear-Glas und eine Rasterlinie vom Rand. (experimentell)",
   "opt_layout_bare_tight": "Bare, eine Rasterlinie vom Rand. (experimentell)",
   "opt_layout_tall": "Clean mit höherer Karte (720 statt 660), alles darüber rückt nach oben. (experimentell)",

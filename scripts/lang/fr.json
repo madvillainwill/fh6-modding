@@ -248,6 +248,7 @@
   "opt_layout_clear": "Clean, avec la carte presque transparente (verre à 30 %).",
   "opt_layout_bare": "Clean, et le cadre GPS part aussi : seulement le badge et LINK / CHAT au-dessus de la carte.",
   "opt_layout_even": "Clean, chaque coin du bas à deux lignes de grille du bord. (expérimental)",
+  "opt_layout_compass": "Standard, plus une bande boussole en haut au centre avec les flèches des joueurs hors de la carte. (expérimental, 21:9 seulement pour l'instant)",
   "opt_layout_clear_tight": "Verre Clear et une ligne de grille du bord. (expérimental)",
   "opt_layout_bare_tight": "Bare, à une ligne de grille du bord. (expérimental)",
   "opt_layout_tall": "Clean avec une carte plus haute (720 au lieu de 660) ; ce qui est au-dessus remonte. (expérimental)",
