@@ -488,8 +488,8 @@
                             <Style TargetType="{x:Type local:FZMaterial}">
                                 <Setter Property="Color" Value="#99000000"/>
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsInConvoy}" Value="True"><Setter Property="Color" Value="#FFC9A6FF"/></DataTrigger>
-                                    <DataTrigger Binding="{Binding IsFriend}" Value="True"><Setter Property="Color" Value="#FFC9A6FF"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding IsInConvoy}" Value="True"><Setter Property="Color" Value="#FF5FF6FF"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding IsFriend}" Value="True"><Setter Property="Color" Value="#FF5FF6FF"/></DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </local:FZMaterial.Style>
