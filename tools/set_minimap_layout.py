@@ -143,9 +143,10 @@ def north(p):
 
 
 def chat_top(p):
-    """Chat block top (stack units): its 100-tall box ends one grid line (12 HUD = 9.6 map) above the map's bottom.
+    """Chat block top (stack units): the bottom card's glass sits 8.75 HUD above the map's bottom, the same padding as
+    every other box (the glass is 1 stack unit = 1.5625 HUD inside its row, so the block ends 7.1875 HUD = 5.75 map up).
     The stack draws 1.25x from the map's top-left, nudged -1.5 up."""
-    return (p['height'] - 9.6 + 1.5) / 1.25 - 100
+    return (p['height'] - 5.75 + 1.5) / 1.25 - 100
 
 
 def geometry(p):
