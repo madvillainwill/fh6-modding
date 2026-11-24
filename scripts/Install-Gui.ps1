@@ -255,6 +255,10 @@ $xaml = @'
           <ComboBox x:Name="Screen" Width="140"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
+          <TextBlock x:Name="UiScaleLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <ComboBox x:Name="UiScale" Width="70"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
           <TextBlock x:Name="AngleLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
           <ComboBox x:Name="Angle" Width="110"/>
         </StackPanel>
@@ -391,7 +395,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'Marquee', 'TitleWord') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'UiScale', 'UiScaleLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'Marquee', 'TitleWord') { $ui[$n] = $win.FindName($n) }
 # VIBUNNY, the club mascot, lying next to the trailing /// : her lie pose from tools\make_vibunny.py (my own drawing,
 # kept local, 48 frames at 12 fps, a 4 s loop of ear sway, wink and blink). No frames, no bunny.
 $script:BunnyFrames = $null; $script:BunnyAt = -1
@@ -628,7 +632,7 @@ function Show-Confirm([string]$Title, [string]$Body, [string]$Accent = '#FF2BD6'
 
 function Set-Busy([bool]$On, [string]$What) {
     Hide-PreviewPop
-    foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Looks', 'Profiles', 'Screen', 'Angle', 'Roads', 'Marker', 'Layout', 'Night', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
+    foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Looks', 'Profiles', 'Screen', 'UiScale', 'Angle', 'Roads', 'Marker', 'Layout', 'Night', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
     # a row's version dropdown only wakes up again when its switch is on
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On -and -not ($c.Tag -is [hashtable] -and $c.Tag.Switch -and -not $c.Tag.Switch.IsChecked) }
     $S.Busy = $On
@@ -784,7 +788,7 @@ function Update-Buttons {
     foreach ($e in $ui.Sections.Children) {
         if ($e.Tag -is [hashtable]) { $e.Tag.Label.Text = T 'gui_on_count' @($e.Tag.Groups | Where-Object { $S.Sel[$_] }).Count }
     }
-    foreach ($pr in @(@('screen', 'ScreenLabel', 'gui_screen'), @('angle', 'AngleLabel', 'gui_angle'), @('roads', 'RoadsLabel', 'gui_roads'), @('marker', 'MarkerLabel', 'gui_marker'), @('layout', 'LayoutLabel', 'gui_layout'), @('night', 'NightLabel', 'gui_night'), @('fx', 'FxLabel', 'gui_fx'), @('fxlevel', 'FxLevelLabel', 'gui_fx_level'), @('event', 'EventLabel', 'gui_event'))) {
+    foreach ($pr in @(@('screen', 'ScreenLabel', 'gui_screen'), @('uiscale', 'UiScaleLabel', 'gui_uiscale'), @('angle', 'AngleLabel', 'gui_angle'), @('roads', 'RoadsLabel', 'gui_roads'), @('marker', 'MarkerLabel', 'gui_marker'), @('layout', 'LayoutLabel', 'gui_layout'), @('night', 'NightLabel', 'gui_night'), @('fx', 'FxLabel', 'gui_fx'), @('fxlevel', 'FxLevelLabel', 'gui_fx_level'), @('event', 'EventLabel', 'gui_event'))) {
         $lb = $ui[$pr[1]]; if (-not $lb) { continue }
         $on = [bool]$S.SetPending[$pr[0]]
         $lb.Text = (T $pr[2]) + $(if ($on) { ' *' } else { '' })
@@ -989,6 +993,17 @@ function Fill-Screens {
         Set-OptTip $it 'screen' $scr; [void]$ui.Screen.Items.Add($it)
         if ($scr -eq (Get-PendingOr 'screen' $S.Data.screen)) { $ui.Screen.SelectedItem = $it }
     }
+    # the game's UI scale next to it (same guard)
+    $ui.UiScaleLabel.Text = T 'gui_uiscale'
+    $ui.UiScaleLabel.ToolTip = T 'gui_uiscale_tip'; $ui.UiScale.ToolTip = T 'gui_uiscale_tip'
+    $ui.UiScale.Items.Clear()
+    foreach ($us in @($S.Data.uiScales)) {
+        if (-not $us) { continue }
+        $it = New-Object Windows.Controls.ComboBoxItem
+        $it.Content = [string]$us + '%'; $it.Tag = [string]$us
+        [void]$ui.UiScale.Items.Add($it)
+        if ($us -eq (Get-PendingOr 'uiscale' $S.Data.uiScale)) { $ui.UiScale.SelectedItem = $it }
+    }
     # the angle dropdown next to it (same guard: filling the list mustn't count as a pick)
     $ui.AngleLabel.Text = T 'gui_angle'
     $ui.AngleLabel.ToolTip = T 'gui_angle_tip'; $ui.Angle.ToolTip = T 'gui_angle_tip'
@@ -1068,7 +1083,7 @@ function Fill-Screens {
         if ($e -eq (Get-PendingOr 'event' $S.Data.eventScore)) { $ui.EventScore.SelectedItem = $it }
     }
     # a dropdown with one choice isn't a choice: hide it and its label (the minimap angle is Vanilla only now)
-    foreach ($pair in @('Screen', 'ScreenLabel'), @('Angle', 'AngleLabel'), @('Roads', 'RoadsLabel'), @('Marker', 'MarkerLabel'), @('Layout', 'LayoutLabel'), @('Night', 'NightLabel'), @('Fx', 'FxLabel'), @('EventScore', 'EventLabel')) {
+    foreach ($pair in @('Screen', 'ScreenLabel'), @('UiScale', 'UiScaleLabel'), @('Angle', 'AngleLabel'), @('Roads', 'RoadsLabel'), @('Marker', 'MarkerLabel'), @('Layout', 'LayoutLabel'), @('Night', 'NightLabel'), @('Fx', 'FxLabel'), @('EventScore', 'EventLabel')) {
         $v = if ($ui[$pair[0]].Items.Count -gt 1) { 'Visible' } else { 'Collapsed' }
         $ui[$pair[0]].Visibility = $v; $ui[$pair[1]].Visibility = $v
     }
@@ -1091,6 +1106,7 @@ $ui.EventScore.Add_SelectionChanged({ Set-DropPick 'event' $ui.EventScore })
 $ui.Fx.Add_SelectionChanged({ Set-DropPick 'fx' $ui.Fx })
 $ui.Angle.Add_SelectionChanged({ if ($ui.Angle.SelectedItem -and -not $S.ScreenLoading) { $S.AnglePick = [string]$ui.Angle.SelectedItem.Tag }; Set-DropPick 'angle' $ui.Angle })
 $ui.Roads.Add_SelectionChanged({ Set-DropPick 'roads' $ui.Roads })
+$ui.UiScale.Add_SelectionChanged({ Set-DropPick 'uiscale' $ui.UiScale })
 $ui.Marker.Add_SelectionChanged({ Set-DropPick 'marker' $ui.Marker })
 $ui.Layout.Add_SelectionChanged({ Set-DropPick 'layout' $ui.Layout })
 $ui.Night.Add_SelectionChanged({ Set-DropPick 'night' $ui.Night })

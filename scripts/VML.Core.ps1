@@ -352,6 +352,8 @@ function Get-Settings {
     $list = @()
     $list += @{ Key = 'screen'; Label = T 'gui_screen'; Tip = T 'gui_screen_tip'; Mode = '-SetScreen'; Values = @($d.screens); Current = [string]$d.screen
                 Show = { param($v) if ($v -eq '3840x1600') { $v + ' (21:9)' } elseif ($v -eq '16:9') { '16:9 (1080p, 1440p, 4K)' } else { $v } } }
+    # the game's User Interface Scale, so our HUD pieces keep their 66% size and spot (next to Screen: both are your setup)
+    if ($d.uiScales) { $list += @{ Key = 'uiscale'; Label = T 'gui_uiscale'; Tip = T 'gui_uiscale_tip'; Mode = '-SetUiScale'; Values = @($d.uiScales); Current = [string]$d.uiScale; Show = { param($v) "$v%" } } }
     $list += @{ Key = 'angle'; Label = T 'gui_angle'; Tip = T 'gui_angle_tip'; Mode = '-SetAngle'; Values = @($d.angles); Current = [string]$d.angle
                 Show = { param($v) if ($v -match '^\d+$') { $v + [char]0x00B0 } else { $v } } }
     $list += @{ Key = 'roads'; Label = T 'gui_roads'; Tip = T 'gui_roads_tip'; Mode = '-SetRoads'; Values = @($d.roadWidths); Current = [string]$d.roads; Show = { param($v) $v } }
