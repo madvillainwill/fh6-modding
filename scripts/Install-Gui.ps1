@@ -1504,16 +1504,16 @@ $ui.FxLevel.Add_ValueChanged({
     if ($S.ScreenLoading -or $null -eq $S.Data.fxIntensity) { return }
     Set-PendingSetting 'fxlevel' (T 'gui_fx_level') '-SetFxIntensity' ([string][int]$ui.FxLevel.Value) ([string][int]$S.Data.fxIntensity) $true { param($v) "$v%" }
 })
-# the other looks (Install-Drift / -Retro (ViBECiTY) / -NightDrive.ps1): same jobs, same back end; this window closes so only one installer runs
+# the other looks (Install-Retro (ViBECiTY) / -NightDrive.ps1): same jobs, same back end; this window closes so only one installer runs
 # no music in the normal window (the other looks keep it), so no music buttons either
 $ui.BtnMusic.Visibility = 'Collapsed'; $ui.BtnNoMusic.Visibility = 'Collapsed'
 function Fill-Looks {
     $S.LooksLoading = $true
     $ui.Looks.Items.Clear()
-    foreach ($l in @(@('gui_looks', $null), @('gui_drift', 'Install-Drift.ps1'), @('gui_retro', 'Install-Retro.ps1'), @('gui_nightdrive', 'Install-NightDrive.ps1'))) {
+    foreach ($l in @(@('gui_looks', $null), @('gui_retro', 'Install-Retro.ps1'), @('gui_nightdrive', 'Install-NightDrive.ps1'))) {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = T $l[0]; $it.Tag = $l[1]
-        if (-not $S.Text[$l[0]]) { $it.Content = @{ gui_looks = 'Looks'; gui_drift = 'Drift'; gui_retro = 'ViBECiTY'; gui_nightdrive = 'NiGHTDRiVE' }[$l[0]] }
+        if (-not $S.Text[$l[0]]) { $it.Content = @{ gui_looks = 'Looks'; gui_retro = 'ViBECiTY'; gui_nightdrive = 'NiGHTDRiVE' }[$l[0]] }
         if ($l[1]) {
             # hover a look: its picture (scripts\looks\<name>.jpg, tools\make_look_thumbs.ps1) pops out beside it
             $nm = $l[0] -replace '^gui_'

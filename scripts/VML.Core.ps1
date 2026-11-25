@@ -1,6 +1,6 @@
 <#
-  The shared engine behind every installer window: VML (Install-Gui.ps1) and the extra looks (Install-Drift.ps1,
-  Install-Retro.ps1). A window can set $StateOffColour, $LinearAnims and $KeepTitle before
+  The shared engine behind every installer window: VML (Install-Gui.ps1) and the extra looks (ViBECiTY =
+  Install-Retro.ps1, NiGHTDRiVE = Install-NightDrive.ps1). A window can set $StateOffColour, $LinearAnims and $KeepTitle before
   dot-sourcing it to keep its own look.
   Dot-source it after the window is built: it expects $Root, $Menu, $Pass, $VmlName, $win and the window's
   -SelfTestPng / -TestKeys params to exist. Everything that touches the game goes through Mod-Menu.ps1's
