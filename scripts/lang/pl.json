@@ -241,6 +241,7 @@
   "gui_compass_set": "Kompas ustawiony na {0}.",
   "opt_compass_off": "Bez paska kompasu.",
   "opt_compass_on": "Pasek kompasu u góry na środku, ze strzałkami do graczy poza mapą. (eksperymentalne)",
+  "opt_compass_bars": "Pasek kompasu z graczami jako grubymi paskami zamiast kropek. (test)",
   "gui_uiscale": "Skala interfejsu w grze",
   "gui_uiscale_tip": "Ustaw tu skalę interfejsu, której używasz w ustawieniach gry. Minimapa, radar, lista konwoju, prędkościomierz i telemetria zachowają wtedy rozmiar i miejsce jak przy 66 %, więc nigdy nie wyjdą poza ekran; własne elementy HUD gry nadal idą za twoim ustawieniem.",
   "gui_uiscale_set": "Skala interfejsu ustawiona na {0} %.",

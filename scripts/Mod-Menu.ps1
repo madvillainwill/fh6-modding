@@ -252,6 +252,7 @@ $English = @{
     opt_arrowsize_large_1_4x_test = 'Other players'' arrows 1.4x bigger, everywhere. (test)'
     opt_compass_off          = 'No compass strip.'
     opt_compass_on           = 'The compass strip at the top centre, with the off-screen player arrows. (experimental)'
+    opt_compass_bars         = 'The compass strip with the people as thick bars instead of dots. (test)'
     gui_uiscale          = 'Game UI scale'
     gui_uiscale_tip      = 'Set this to the User Interface Scale you use in the game''s settings. The minimap, radar, convoy list, speedo and telemetry then keep the size and spot they have at 66%, so they never run off the screen; the game''s own HUD bits still follow your setting.'
     gui_uiscale_set      = 'UI scale set to {0}%.'
@@ -979,7 +980,7 @@ function Update-LegacyNight($mods) {
 }
 # Compass strip (experimental): tools\set_minimap_compass.py shows it and places it for the layout and screen picks;
 # kept per PC in <BackupRoot>\compass.json
-$CompassModes = @('Off', 'On')
+$CompassModes = @('Off', 'On', 'Bars')   # Bars = on, people as thick bars (test)
 function Get-ScreenAspect {
     # the main monitor's own pixel shape when it's the same kind of screen as the Screen pick (wider than 2:1 = the
     # ultrawide pick), so the compass centres right on 16:10, 2560x1080 and the like; '' = go by the pick
@@ -1686,7 +1687,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         $f = Join-Path $cfg.BackupRoot 'screen.json'
         [IO.File]::WriteAllText($f, ([ordered]@{ screen = $SetScreen } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
         foreach ($m in $mods | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and -not $_.Retired }) { Update-ScreenLayout $m }
-        foreach ($m in $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' }) { if ((Get-Compass) -eq 'On') { [void](Update-MinimapAngle $m) } }   # the compass is centred for the screen
+        foreach ($m in $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' }) { if ((Get-Compass) -ne 'Off') { [void](Update-MinimapAngle $m) } }   # the compass is centred for the screen
         Write-Host (L 'gui_screen_set' (ConvertTo-Shown 'screen' $SetScreen))
         # the installed theme and minimap pick it up right away when the game is closed (otherwise they show as an update)
         Reinstall-Pending (Get-ModList | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and $_.State -eq 'broken' -and -not $_.Retired })

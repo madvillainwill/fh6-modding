@@ -241,6 +241,7 @@
   "gui_compass_set": "Bussola impostata su {0}.",
   "opt_compass_off": "Nessuna striscia di bussola.",
   "opt_compass_on": "La striscia di bussola in alto al centro, con le frecce verso i giocatori fuori dalla mappa. (sperimentale)",
+  "opt_compass_bars": "La striscia bussola con i giocatori come barre spesse invece dei punti. (test)",
   "gui_uiscale": "Scala interfaccia del gioco",
   "gui_uiscale_tip": "Imposta qui la scala dell'interfaccia che usi nelle impostazioni del gioco. Minimappa, radar, lista del convoglio, tachimetro e telemetria mantengono la dimensione e la posizione che hanno al 66 %, così non escono mai dallo schermo; i pezzi dell'HUD del gioco seguono comunque la tua impostazione.",
   "gui_uiscale_set": "Scala dell'interfaccia impostata su {0} %.",

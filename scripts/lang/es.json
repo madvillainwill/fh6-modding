@@ -241,6 +241,7 @@
   "gui_compass_set": "Brújula en {0}.",
   "opt_compass_off": "Sin franja de brújula.",
   "opt_compass_on": "La franja de brújula arriba en el centro, con las flechas a jugadores fuera del mapa. (experimental)",
+  "opt_compass_bars": "La franja de brújula con la gente como barras gruesas en vez de puntos. (prueba)",
   "gui_uiscale": "Escala de interfaz del juego",
   "gui_uiscale_tip": "Pon aquí la escala de la interfaz que usas en los ajustes del juego. El minimapa, el radar, la lista del convoy, el velocímetro y la telemetría mantienen el tamaño y el sitio que tienen al 66 %, así nunca se salen de la pantalla; las piezas del HUD del propio juego siguen tu ajuste.",
   "gui_uiscale_set": "Escala de la interfaz en {0} %.",

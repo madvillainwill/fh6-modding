@@ -241,6 +241,7 @@
   "gui_compass_set": "Boussole réglée sur {0}.",
   "opt_compass_off": "Pas de bande de boussole.",
   "opt_compass_on": "La bande de boussole en haut au centre, avec les flèches vers les joueurs hors de la carte. (expérimental)",
+  "opt_compass_bars": "La bande boussole avec les joueurs en barres épaisses au lieu de points. (test)",
   "gui_uiscale": "Échelle d'interface du jeu",
   "gui_uiscale_tip": "Mets ici l'échelle de l'interface que tu utilises dans les réglages du jeu. La minicarte, le radar, la liste du convoi, le compteur et la télémétrie gardent alors la taille et la place qu'ils ont à 66 %, donc ils ne sortent jamais de l'écran ; les éléments du HUD du jeu suivent toujours ton réglage.",
   "gui_uiscale_set": "Échelle de l'interface réglée sur {0} %.",

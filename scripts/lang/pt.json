@@ -241,6 +241,7 @@
   "gui_compass_set": "Bússola definida para {0}.",
   "opt_compass_off": "Sem faixa de bússola.",
   "opt_compass_on": "A faixa de bússola no alto, no centro, com as setas para jogadores fora do mapa. (experimental)",
+  "opt_compass_bars": "A faixa de bússola com as pessoas como barras grossas em vez de pontos. (teste)",
   "gui_uiscale": "Escala da interface do jogo",
   "gui_uiscale_tip": "Coloque aqui a escala da interface que você usa nas configurações do jogo. O minimapa, o radar, a lista do comboio, o velocímetro e a telemetria mantêm o tamanho e o lugar que têm em 66 %, então nunca saem da tela; as partes do HUD do próprio jogo continuam seguindo sua configuração.",
   "gui_uiscale_set": "Escala da interface definida para {0} %.",

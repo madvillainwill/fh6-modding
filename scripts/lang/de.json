@@ -241,6 +241,7 @@
   "gui_compass_set": "Kompass auf {0} gestellt.",
   "opt_compass_off": "Kein Kompassband.",
   "opt_compass_on": "Das Kompassband oben in der Mitte, mit den Pfeilen auf Spieler außerhalb der Karte. (experimentell)",
+  "opt_compass_bars": "Das Kompassband mit den Spielern als dicke Balken statt Punkten. (Test)",
   "gui_uiscale": "UI-Skalierung im Spiel",
   "gui_uiscale_tip": "Stell hier die Benutzeroberflächen-Skalierung aus den Spieleinstellungen ein. Minimap, Radar, Konvoiliste, Tacho und Telemetrie behalten dann Größe und Platz wie bei 66 % und laufen nie aus dem Bild; die eigenen HUD-Teile des Spiels folgen weiter deiner Einstellung.",
   "gui_uiscale_set": "UI-Skalierung auf {0} % gestellt.",

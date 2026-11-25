@@ -241,6 +241,7 @@
   "gui_compass_set": "Pusula {0} olarak ayarlandı.",
   "opt_compass_off": "Pusula şeridi yok.",
   "opt_compass_on": "Üst ortada pusula şeridi, harita dışındaki oyuncuları gösteren oklarla. (deneysel)",
+  "opt_compass_bars": "Pusula şeridinde oyuncular nokta yerine kalın çubuk olarak. (test)",
   "gui_uiscale": "Oyun arayüz ölçeği",
   "gui_uiscale_tip": "Bunu oyun ayarlarında kullandığın Kullanıcı Arayüzü Ölçeği yap. Mini harita, radar, konvoy listesi, hız göstergesi ve telemetri %66'daki boyutlarını ve yerlerini korur, böylece asla ekrandan taşmaz; oyunun kendi HUD parçaları ayarını izlemeye devam eder.",
   "gui_uiscale_set": "Arayüz ölçeği %{0} olarak ayarlandı.",
