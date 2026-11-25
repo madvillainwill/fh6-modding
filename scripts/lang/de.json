@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "Elf Ladevideos mit Themen aus den eigenen Aufnahmen des Clubs, dazu Tipps; das Thema wählst du im Installer-Fenster (T im Textmenü).",
     "VCCC-MenuMusic-Phonk": "vibecheck Drift-Phonk im Startmenü (Eigenproduktion; das Spiel blendet ihn bei Weiter aus).",
     "VCCC-MenuMusic-Trance": "vibecheck Synth-Trance-Theme im Startmenü (Eigenproduktion; blendet bei Weiter aus).",
-    "VCCC-Minimap": "ViBELiNK-GPS-Minimap auf dunklem Glas: naher Zoom, du in Bernstein, Freunde und Konvoi in Cyan, alle anderen mintgrüne Pfeile; Chat in der Karte.",
+    "VCCC-Minimap": "ViBELiNK-GPS-Minimap auf dunklem Glas: naher Zoom, du in Bernstein, Freunde und Konvoi in Cyan, alle anderen graue Pfeile; Chat in der Karte.",
     "VCCC-Minimap-NorthUp": "Dieselbe Minimap, Norden fest oben.",
     "VCCC-NameTags": "Schlichte weiße Namen über den Autos, keine Balken oder Kästen; weit entfernte Spieler bekommen kleine Zeiger, cyan für Freunde und deinen Konvoi.",
     "VCCC-SkillHUD": "Die Skill-Kette sitzt links im Feed-Stil: bleibt an einer Stelle und blendet über.",
@@ -138,7 +138,7 @@
   "tip_label": "ViBECHECK-TIPP",
   "tips": [
     "Stay sideways and in the know by tuning into twitch.tv/madvillainwill",
-    "Du bist der bernsteinfarbene Pfeil auf der Karte. Freunde und Konvoi sind cyan, alle anderen mintgrün.",
+    "Du bist der bernsteinfarbene Pfeil auf der Karte. Freunde und Konvoi sind cyan, alle anderen grau.",
     "Füg MADViLLNWiLL auf Xbox hinzu und fahr mit dem Club.",
     "Tandem-Regel Nummer eins: Folge der Linie des Leaders, nicht seinem Tempo.",
     "Stell das Annäherungsradar im HUD auf Rechts unten, dann wird es zum Kompass unten links im Navi.",

@@ -1861,3 +1861,7 @@ Opportunity review:
 | Global BindingProxy channel | Verified pattern: keyed proxies at `Shared_Hud.xaml:231, 257, 258`, read by another control (`HUDHideSeekCompassControl.xaml:368`). No mod overrides `Shared_Hud.xaml` today, so this would be a new loose app dictionary to keep in sync. |
 | Inline markup accents | Syntax verified, but literal `[TAG:...]` text appears only on the test page; confidence medium, not high. |
 | 3D tilt (ZPanel) | Verified (50 `ZPanel.Transform` mentions; property-element form at `NotificationPopupControl.xaml:654-660`). |
+
+**DG\* faces are gear-display only (checked 2026-11-24, build 624):** all five (`DG1_ArialBold`, `DG2_LCD`, `Moire`,
+`DG4_PF_Ronda_Seven`, `DG5_QuartzMS`) carry just `space " , - . / 0-9 : D N P R` (glyph table in each `.vfont`). Any
+other letter draws nothing, so `VIBELINK//` showed only `N //`. Use them for digits/gears only.

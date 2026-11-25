@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "클럽이 직접 찍은 영상으로 만든 11가지 테마 로딩 영상과 팁. 테마는 설치 프로그램 창에서 선택(텍스트 메뉴에서는 T).",
     "VCCC-MenuMusic-Phonk": "시작 메뉴에 vibecheck 드리프트 폰크 (오리지널; 계속하기를 누르면 게임이 음악을 페이드아웃).",
     "VCCC-MenuMusic-Trance": "시작 메뉴에 vibecheck 신스 트랜스 테마 (오리지널; 계속하기에서 페이드아웃).",
-    "VCCC-Minimap": "어두운 유리 위의 ViBELiNK GPS 미니맵: 가까운 줌, 나는 호박색, 친구와 컨보이는 청록색, 나머지는 민트색 화살표; 채팅은 지도 안에.",
+    "VCCC-Minimap": "어두운 유리 위의 ViBELiNK GPS 미니맵: 가까운 줌, 나는 호박색, 친구와 컨보이는 청록색, 나머지는 회색 화살표; 채팅은 지도 안에.",
     "VCCC-Minimap-NorthUp": "같은 미니맵, 북쪽이 항상 위.",
     "VCCC-NameTags": "차 위에 깔끔한 흰색 이름, 막대나 상자 없음; 멀리 있는 플레이어는 작은 포인터, 친구와 컨보이는 청록색.",
     "VCCC-SkillHUD": "스킬 체인이 왼쪽 열에 피드처럼 표시됩니다. 제자리에서 크로스페이드.",
@@ -138,7 +138,7 @@
   "tip_label": "ViBECHECK 팁",
   "tips": [
     "Stay sideways and in the know by tuning into twitch.tv/madvillainwill",
-    "지도의 호박색 화살표가 당신입니다. 친구와 컨보이는 청록색, 나머지는 민트색.",
+    "지도의 호박색 화살표가 당신입니다. 친구와 컨보이는 청록색, 나머지는 회색.",
     "Xbox에서 MADViLLNWiLL을 추가하고 클럽과 함께 달려요.",
     "탠덤 제1규칙: 리더의 속도가 아니라 라인을 따라가세요.",
     "HUD 설정에서 근접 레이더를 오른쪽 아래로 두면 내비 왼쪽 아래의 나침반이 됩니다.",

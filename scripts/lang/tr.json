@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "Kulübün kendi çekimlerinden on bir temalı yükleme videosu ve ipuçları; temayı yükleyici penceresinden seç (metin menüsünde T).",
     "VCCC-MenuMusic-Phonk": "Başlangıç menüsünde vibecheck drift phonk (özgün; Devam'a basınca oyun onu yavaşça kısıp kapatır).",
     "VCCC-MenuMusic-Trance": "Başlangıç menüsünde vibecheck synth-trance teması (özgün; Devam'da kısılır).",
-    "VCCC-Minimap": "Koyu cam üzerinde ViBELiNK GPS mini haritası: yakın zoom, sen kehribar, arkadaşlar ve konvoy camgöbeği, diğer herkes nane yeşili oklar; sohbet haritanın içinde.",
+    "VCCC-Minimap": "Koyu cam üzerinde ViBELiNK GPS mini haritası: yakın zoom, sen kehribar, arkadaşlar ve konvoy camgöbeği, diğer herkes gri oklar; sohbet haritanın içinde.",
     "VCCC-Minimap-NorthUp": "Aynı mini harita, kuzey hep yukarıda.",
     "VCCC-NameTags": "Arabaların üstünde sade beyaz isimler, çubuk ya da kutu yok; uzaktaki oyunculara küçük işaretçiler, arkadaşlar ve konvoyun için camgöbeği.",
     "VCCC-SkillHUD": "Beceri zinciri sola, akış tarzında: yerinde durur ve yumuşak geçişle değişir.",
@@ -138,7 +138,7 @@
   "tip_label": "ViBECHECK İPUCU",
   "tips": [
     "Stay sideways and in the know by tuning into twitch.tv/madvillainwill",
-    "Haritadaki kehribar ok sensin. Arkadaşlar ve konvoy camgöbeği, diğer herkes nane yeşili.",
+    "Haritadaki kehribar ok sensin. Arkadaşlar ve konvoy camgöbeği, diğer herkes gri.",
     "Xbox'ta MADViLLNWiLL'i ekle ve kulüple sür.",
     "Tandemin birinci kuralı: liderin hızını değil, çizgisini takip et.",
     "HUD ayarlarında yakınlık radarını Sağ alt yap, navinin sol altında pusula olur.",

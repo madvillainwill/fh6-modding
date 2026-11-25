@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "Onze vidéos de chargement à thème tirées des images du club, plus des astuces ; choisis le thème dans la fenêtre de l'installateur (T dans le menu texte).",
     "VCCC-MenuMusic-Phonk": "Drift phonk vibecheck sur le menu titre (original ; le jeu le coupe en fondu quand tu fais Continuer).",
     "VCCC-MenuMusic-Trance": "Thème synth-trance vibecheck sur le menu titre (original ; s'estompe sur Continuer).",
-    "VCCC-Minimap": "Minimap GPS ViBELiNK sur verre sombre : zoom rapproché, toi en ambre, amis et convoi en cyan, les autres en chevrons vert menthe ; chat dans la carte.",
+    "VCCC-Minimap": "Minimap GPS ViBELiNK sur verre sombre : zoom rapproché, toi en ambre, amis et convoi en cyan, les autres en chevrons gris ; chat dans la carte.",
     "VCCC-Minimap-NorthUp": "La même minicarte avec le nord fixé en haut.",
     "VCCC-NameTags": "Noms blancs simples au-dessus des voitures, sans barres ni cadres ; les joueurs éloignés ont de petits pointeurs, cyan pour les amis et ton convoi.",
     "VCCC-SkillHUD": "La chaîne de figures passe à gauche, façon fil d'actu : elle reste en place et fond d'une entrée à l'autre.",
@@ -138,7 +138,7 @@
   "tip_label": "ASTUCE ViBECHECK",
   "tips": [
     "Stay sideways and in the know by tuning into twitch.tv/madvillainwill",
-    "Tu es le chevron ambre sur la carte. Amis et convoi en cyan, tous les autres en vert menthe.",
+    "Tu es le chevron ambre sur la carte. Amis et convoi en cyan, tous les autres en gris.",
     "Ajoute MADViLLNWiLL sur Xbox et roule avec le club.",
     "Règle n°1 du tandem : suis la trajectoire du leader, pas sa vitesse.",
     "Réglez le radar de proximité sur En bas à droite (HUD) : il devient une boussole en bas à gauche du navi.",

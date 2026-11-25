@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "用俱乐部自己的素材制作的十一个主题加载视频，外加提示；在安装器窗口中选择主题（文字菜单中按 T）。",
     "VCCC-MenuMusic-Phonk": "开始菜单播放 vibecheck 漂移 Phonk（原创；按“继续”时由游戏将其淡出）。",
     "VCCC-MenuMusic-Trance": "开始菜单播放 vibecheck 合成器 Trance 主题（原创；按“继续”时淡出）。",
-    "VCCC-Minimap": "深色玻璃上的 ViBELiNK GPS 小地图：近距离缩放，你是琥珀色，好友和车队是青色，其他人是薄荷绿箭头；聊天在地图内。",
+    "VCCC-Minimap": "深色玻璃上的 ViBELiNK GPS 小地图：近距离缩放，你是琥珀色，好友和车队是青色，其他人是灰色箭头；聊天在地图内。",
     "VCCC-Minimap-NorthUp": "同款小地图，北方固定朝上。",
     "VCCC-NameTags": "车辆上方显示纯白名字，没有条框；远处玩家显示小指针，好友和车队为青色。",
     "VCCC-SkillHUD": "技能连击移到左侧列，信息流风格：位置固定，交叉淡入淡出。",
@@ -138,7 +138,7 @@
   "tip_label": "ViBECHECK 提示",
   "tips": [
     "Stay sideways and in the know by tuning into twitch.tv/madvillainwill",
-    "地图上的琥珀色箭头是你。好友和车队是青色，其他人是薄荷绿。",
+    "地图上的琥珀色箭头是你。好友和车队是青色，其他人是灰色。",
     "在 Xbox 上添加 MADViLLNWiLL，和车队一起跑。",
     "双车追走第一条：跟领头车的线，不是跟它的速度。",
     "在 HUD 设置中把接近雷达设为右下，它会变成导航左下角的罗盘。",

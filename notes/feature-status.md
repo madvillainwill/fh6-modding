@@ -19,7 +19,7 @@ What's in, where it stands, and what needs a look in game. "Seen" = I've seen it
 | GPS// terminal boot + swinging dish | minimap zip | boot seen ~605/608, dish is 614 |
 | COMMS// bars + 5G, FORZALINK comets | minimap zip | |
 | Compass strip (experimental, On here) | set_minimap_compass.py | dots 3x since 618, purple marks since 621 |
-| Player colours: cyan friends, mint others, amber you | make_player_cyan.py, make_navi_v9 | |
+| Player colours: cyan friends, grey others, amber you | make_player_cyan.py, make_navi_v9 | |
 | Marker same size as others | set_minimap_marker.py SMALL 1.06 | |
 | Player arrow size (Normal here) | set_minimap_arrow_size.py | |
 | Map mode Light / Dark / Auto (Auto here) | set_minimap_night.py | telemetry glass follows (Auto = dark) |

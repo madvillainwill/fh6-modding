@@ -101,7 +101,7 @@
     "VCCC-LoadingScreens": "Jedenaście tematycznych filmów ładowania z ujęć klubu, do tego porady; motyw wybierasz w oknie instalatora (T w menu tekstowym).",
     "VCCC-MenuMusic-Phonk": "Drift phonk vibecheck w menu startowym (autorski; gra płynnie go wycisza po wybraniu Kontynuuj).",
     "VCCC-MenuMusic-Trance": "Motyw synth-trance vibecheck w menu startowym (autorski; cichnie po wybraniu Kontynuuj).",
-    "VCCC-Minimap": "Minimapa GPS ViBELiNK na ciemnym szkle: bliski zoom, ty na bursztynowo, znajomi i konwój na cyjanowo, reszta to miętowe strzałki; czat w mapie.",
+    "VCCC-Minimap": "Minimapa GPS ViBELiNK na ciemnym szkle: bliski zoom, ty na bursztynowo, znajomi i konwój na cyjanowo, reszta to szare strzałki; czat w mapie.",
     "VCCC-Minimap-NorthUp": "Ta sama minimapa z północą zawsze u góry.",
     "VCCC-NameTags": "Zwykłe białe nazwy nad autami, bez pasków i ramek; dalecy gracze mają małe wskaźniki, cyjanowe dla znajomych i twojego konwoju.",
     "VCCC-SkillHUD": "Łańcuch umiejętności po lewej, w stylu feedu: stoi w miejscu i zmienia się płynnie.",
@@ -138,7 +138,7 @@
   "tip_label": "PORADA ViBECHECK",
   "tips": [
     "Stay sideways and in the know by tuning into twitch.tv/madvillainwill",
-    "Jesteś bursztynową strzałką na mapie. Znajomi i konwój na cyjanowo, reszta na miętowo.",
+    "Jesteś bursztynową strzałką na mapie. Znajomi i konwój na cyjanowo, reszta na szaro.",
     "Dodaj MADViLLNWiLL na Xboksie i jeździj z klubem.",
     "Pierwsza zasada tandemu: trzymaj linię lidera, nie jego prędkość.",
     "Ustaw radar zbliżeniowy na Prawy dół (HUD), a stanie się kompasem w lewym dolnym rogu nawigacji.",
