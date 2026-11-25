@@ -934,7 +934,7 @@
                 </Style.Triggers>
             </Style>
             <DataTemplate x:Key="VCCC_DataTemplate_ListItem_Convoy">
-                <Grid Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}" Width="196.875" Height="35.9375" Margin="0,3.125,0,0" HorizontalAlignment="Left">
+                <Grid Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}" Width="393.75" Height="35.9375" Margin="0,1,0,0" HorizontalAlignment="Left">
                     <local:FZMaterial x:Name="MainMaterial" Preset="{StaticResource VCCC_Preset_ConvoySquare}" Color="#A6050508"/> <!-- map glass by day -->
                     <local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoyEdge}" Color="#FF000000"/>
                     <Grid Style="{StaticResource VCCC_Style_ConvoyJoinFlash}"> <!-- join flash -->
@@ -1720,7 +1720,7 @@
                 </Grid.RowDefinitions>
                 <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top">
                     <ContentControl Style="{StaticResource A_Style_ContentControl_TemplateSelectionTriggersTitle}"/>
-                    <local:CommonListBox ItemsSource="{Binding Items}" Background="{x:Null}" BorderBrush="{x:Null}" BorderThickness="0" HorizontalAlignment="Left" Style="{StaticResource A_Style_ListBox_TemplateSelectionTriggersList}" ClipToBounds="True">
+                    <Grid HorizontalAlignment="Left"><local:CommonListBox ItemsSource="{Binding Items}" Background="{x:Null}" BorderBrush="{x:Null}" BorderThickness="0" HorizontalAlignment="Left" Style="{StaticResource A_Style_ListBox_TemplateSelectionTriggersList}" ClipToBounds="True">
                         <local:CommonListBox.Template>
                             <ControlTemplate TargetType="{x:Type local:CommonListBox}">
                                 <StackPanel Orientation="Vertical" IsItemsHost="True" HorizontalAlignment="Left"/>
@@ -1738,7 +1738,7 @@
                                 </Setter>
                             </Style>
                         </local:CommonListBox.ItemContainerStyle>
-                    </local:CommonListBox>
+                    </local:CommonListBox><Grid HorizontalAlignment="Left" VerticalAlignment="Top" Width="35.9375" Height="35.9375" Margin="397.75,1,0,0"> <!-- vibeLiNK thin borders: head count --><Grid.Style><Style TargetType="{x:Type Grid}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding DisplayMode}" Value="{x:Static local:MiniLeaderboardDisplayMode.Party}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Grid.Style><local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoySquare}" Color="#A6050508"/><local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoyEdge}" Color="#FF000000"/><local:FZTextBlock Text="{Binding Items.Count}" Style="{StaticResource VCCC_Style_FZTextBlock_ConvoyName}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></Grid>
                 </StackPanel>
                 <Grid Grid.Row="2" Visibility="{Binding TimeRemaining, Converter={StaticResource A_StringVisConverter}}">
                     <DockPanel Height="{StaticResource A_Double_HUDMiniLeaderboard_RowHeight}">

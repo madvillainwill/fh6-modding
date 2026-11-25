@@ -19,7 +19,7 @@
         <Thickness x:Key="A_Radar_Thickness">2</Thickness>
         <!-- VCCC radar -->
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarSquare" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="0,0,0,0"/>
-        <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_RadarRing" CornerRadius="93" Thickness="1.5"/>
+        <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_RadarRing" CornerRadius="93" Thickness="0.8"/> <!-- vibeLiNK thin borders -->
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_RadarDisc" BasedOn="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" CornerRadius="93,93,93,93"/>
         <Style x:Key="VCCC_Style_RadarSweep" TargetType="{x:Type Grid}">
             <Style.Triggers>
@@ -115,7 +115,7 @@
                                             <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="270"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="2" Height="11" Margin="0,4,0,0" Color="#AEFFFFFF"/></Grid>
                                             <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="300"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="1.5" Height="6" Margin="0,4,0,0" Color="#5CFFFFFF"/></Grid>
                                             <Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="330"/></Grid.RenderTransform><local:FZMaterial HorizontalAlignment="Center" VerticalAlignment="Top" Width="1.5" Height="6" Margin="0,4,0,0" Color="#5CFFFFFF"/></Grid>
-                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarRing}" Color="#8FFFFFFF"/> <!-- VCCC radar: the circle: a car inside it is in range -->
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_RadarRing}" Color="#FF000000"/> <!-- VCCC radar: the circle: a car inside it is in range -->
                                         </Grid>
 
                                         <Grid x:Name="Grid_Opacity" 
