@@ -88,7 +88,7 @@
   "unknown_choice": "Nieznany wybór.",
   "mods": {
     "AtmosphereMax": "Gęstsza trawa, mgła, deszcz i kurz; bez bloomu, smug światła i flar obiektywu. Kosztuje FPS.",
-    "AtmosphereMax-Lite": "Wygląd AtmosphereMax bez zjadaczy FPS (zasięg trawy, cubemapy i cienie jak w oryginale).",
+    "AtmosphereMax-Lite": "Wygląd AtmosphereMax bez zjadaczy FPS (zasięg trawy, cubemapy i cienie jak w oryginale); też bez bloomu, promieni światła i flar obiektywu.",
     "FastStartup": "Pomija czekanie na czarnym ekranie przy filmach wprowadzających.",
     "NoVignette": "Usuwa ciemne rogi ekranu.",
     "Revolusound": "Nowe audio aut: silniki, turbo, BOV, strzały z wydechu.",

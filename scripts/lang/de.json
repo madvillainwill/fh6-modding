@@ -88,7 +88,7 @@
   "unknown_choice": "Unbekannte Auswahl.",
   "mods": {
     "AtmosphereMax": "Dichteres Gras, Nebel, Regen und Staub; kein Bloom, keine Lichtstrahlen oder Lens Flares. Kostet FPS.",
-    "AtmosphereMax-Lite": "Der Atmosphäre-Look ohne die FPS-Fresser (Standard-Grasweite, Cubemaps, Schatten).",
+    "AtmosphereMax-Lite": "Der Atmosphäre-Look ohne die FPS-Fresser (Standard-Grasweite, Cubemaps, Schatten); ebenfalls kein Bloom, keine Lichtstrahlen oder Lens Flares.",
     "FastStartup": "Überspringt das Warten auf schwarzem Bildschirm bei den Intro-Videos.",
     "NoVignette": "Entfernt die dunklen Bildschirmecken.",
     "Revolusound": "Komplett neuer Auto-Sound: Motoren, Turbos, BOVs, Fehlzündungen.",

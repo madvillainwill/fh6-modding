@@ -88,7 +88,7 @@
   "unknown_choice": "Choix inconnu.",
   "mods": {
     "AtmosphereMax": "Herbe, brouillard, pluie et poussière plus denses ; sans bloom, rayons de lumière ni reflets d'objectif. Coûte des FPS.",
-    "AtmosphereMax-Lite": "Le look atmosphère sans ce qui bouffe les FPS (herbe, cubemaps et ombres d'origine).",
+    "AtmosphereMax-Lite": "Le look atmosphère sans ce qui bouffe les FPS (herbe, cubemaps et ombres d'origine); pas de bloom, de rayons de lumière ni de reflets d'objectif non plus.",
     "FastStartup": "Saute l'attente sur écran noir des vidéos d'intro.",
     "NoVignette": "Supprime les coins sombres de l'écran.",
     "Revolusound": "Refonte du son des voitures : moteurs, turbos, dump valves, retours de flamme.",

@@ -88,7 +88,7 @@
   "unknown_choice": "Bilinmeyen seçim.",
   "mods": {
     "AtmosphereMax": "Daha yoğun çim, sis, yağmur ve toz; bloom, ışık huzmesi ve lens parlaması yok. FPS düşürür.",
-    "AtmosphereMax-Lite": "FPS yiyen ayarlar olmadan atmosfer görünümü (orijinal çim mesafesi, cubemap'ler, gölgeler).",
+    "AtmosphereMax-Lite": "FPS yiyen ayarlar olmadan atmosfer görünümü (orijinal çim mesafesi, cubemap'ler, gölgeler); bloom, ışık huzmesi ya da lens parlaması da yok.",
     "FastStartup": "Giriş videolarındaki siyah ekran beklemesini atlar.",
     "NoVignette": "Ekran köşelerindeki kararmayı kaldırır.",
     "Revolusound": "Araba sesleri baştan: motorlar, turbolar, BOV'ler, egzoz patlamaları.",

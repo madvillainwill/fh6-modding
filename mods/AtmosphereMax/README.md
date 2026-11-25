@@ -1,12 +1,12 @@
 # AtmosphereMax
 
-Visual overhaul, rebased onto the current game files: farther and denser grass, fog, god rays, stronger bloom/lens flare, rain, dust and debris. Heavy on FPS. Opt-in.
+Visual overhaul, rebased onto the current game files: farther and denser grass, deeper fog, rain, dust and debris. Bloom, god rays and lens flare are all switched off (I found the glare awful), and the extra fog banks are back to stock. Heavy on FPS; Lite is the same look without the FPS hogs.
 
 - **Credit:** see Credits in the main README.
 - **Built by** `tools\make_atmospheremax.py` from the current stock files plus only AM's intended edits, so line endings, key spellings and everything AM didn't mean to change stay as the game ships them. Don't edit these files by hand; change the script and rebuild.
 - **Layer:** `media\` (in-place replacement; Deploy-Mod backs up the originals). Whether the game reads these folders from `mediapc\` is unverified.
 - **FPS warning:** the author's own changelog calls it an aggressive preset ("FPS drop possible on weak PCs") and 2.3.1 is a hotfix for an FPS collapse and rare hard freeze when breaking many trees in one forest. Expect a real cost: 36 grass shells drawn to 320 m, all 65 PatchyFog circles, 12 cubemap faces per frame, RT/surfel LODs raised, debris counts up to about x12. Measure FPS before and after in free roam (forests, rain).
-- **Offline only.** It also touches physics-side data (tyre effects, instance budgets).
+- **Calm + clean pass** (`tools\make_atmosphere_calm.py`, then `tools\make_atmosphere_clean.py`, both run after the build): bloom fully off (7 lines, cockpit too), light rays off, lens flare 0 (cockpit too), no `LensFlares.xml` shipped, and fog Settings1-7 + PatchyFog back to the stock blocks (they made a hard half-screen edge). The numbers below are AM's own edits; these lines win over them.
 
 ## What it changes (concrete numbers)
 - `tracks\DefaultTrackSettings.xml` (377 values): grass LOD 0 -> 2, LOD distance 4 -> 9, fade 75/100 -> 195/320 m, shells 2/16 -> 5/36, height x1.09, collidable drop distance 450 -> 620; fog Settings1-7 and PatchyFog (65 circles) enabled, density 1 -> 1.68, height fog 0.0013 -> 0.0045, warmer fog colour; image-based lighting on (ambient 1.10 -> 1.48, direct 0.31 -> 0.43); light rays 1 -> 6.2 intensity, 5 -> 19.5 length; sky 1.4 -> 2.05; sun specular 1000 -> 1590; global specular 5 -> 7.5; lens flare 0.4 -> 1.0 (cockpit 0.9); bloom scale 0.6 -> 1.42, weights (1.7, 0.7, 4, 1) -> (3.45, 1.42, 12.5, 1.75), cockpit bloom 0.3 -> 0.85; filmic exposure 0 -> 0.19, adaptive keys 18/85 -> 20/95; shadow end 85 -> 95; cubemap faces per frame 6 -> 12; RTAO 2.0 -> 2.6; DXR animated model distance 100 -> 180; surfel LODs 1 -> 3; wet roads (puddle range 0.2 -> 0.58, gloss 0.9 -> 0.995); wind (amplitude 0.2 -> 0.98, gusts on, speed 1.45 -> 3.65); crowds (distance 250 -> 320, size 1024 -> 1536); streaming chunk 1 -> 2 MB.
@@ -20,7 +20,7 @@ Visual overhaul, rebased onto the current game files: farther and denser grass, 
 - `weather\Presets.xml`: torrential rain threshold 1.0 -> 0.48; `weather\Presets_Island.xml`: the same RainDefinition added.
 - `cars\_library\GlobalCarAttributes.xml` (100 values on 21 lines): rain light 12 -> 44; rain/snow drops about x1.57 bigger, far more particles (e.g. 180 -> 605/s), lens water and blur up.
 - `cars\_library\SecondaryMotionSystem.xml` (7) and `ShakeBones.xml` (38): more body/part shake (antenna, mirrors, wings, wipers, shifter).
-- `lensflare\LensFlares.xml` (146 values): flare brightness about x1.95, anamorphic up to x4.7 (the changelog's "+15%" understates it).
+- `lensflare\LensFlares.xml`: AM made flares about x1.95 brighter, anamorphic up to x4.7 (its changelog said "+15%"). Not shipped anymore: flares are off.
 - `PhotoModeEffectPresets.xml` (13): Soft/Natural/Vintage/Macro presets slightly darker, vignette 0.91 -> 0.80.
 - `stripped\gs\instancebudget.xml` (2): PC high-quality route overhead 1.3 -> 1.45 and 4 -> 5.5.
 

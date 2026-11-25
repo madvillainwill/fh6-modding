@@ -88,7 +88,7 @@
   "unknown_choice": "Opción desconocida.",
   "mods": {
     "AtmosphereMax": "Hierba, niebla, lluvia y polvo más densos; sin bloom, rayos de luz ni destellos de lente. Cuesta FPS.",
-    "AtmosphereMax-Lite": "El look de la atmósfera sin lo que se come los FPS (hierba, cubemaps y sombras de serie).",
+    "AtmosphereMax-Lite": "El look de la atmósfera sin lo que se come los FPS (hierba, cubemaps y sombras de serie); tampoco bloom, rayos de luz ni destellos de lente.",
     "FastStartup": "Se salta la espera con pantalla negra de los vídeos de inicio.",
     "NoVignette": "Quita las esquinas oscuras de la pantalla.",
     "Revolusound": "Sonido de coches renovado: motores, turbos, BOV, petardeos.",
