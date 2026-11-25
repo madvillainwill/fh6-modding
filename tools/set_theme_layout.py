@@ -16,8 +16,7 @@ HUD = os.path.join('mediapc', 'UI', 'Scenes', 'Anthem', 'A_Hud.xaml')
 RADAR = re.compile(r'(<Thickness x:Key="VCCC_Thickness_RadarDock">)(-?[\d.]+),0,0,(-?[\d.]+)(</Thickness>)')
 CONVOY = re.compile(r'(<local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin=")'
                     r'(-?[\d.]+),0,0,(-?[\d.]+)(")')
-XP = re.compile(r'(<local:HUDCurrencyAwardControl HUDData.Type="HUDStatusCurrencyAward" HorizontalAlignment="Left" VerticalAlignment="Center" Margin=")'
-                r'(-?[\d.]+),0,0,(-?[\d.]+)(")')   # the XP award popup, one grid line right of the map
+# the XP award popup lives in the top-left column since make_xp_topleft.py: it doesn't follow the map
 SPEEDO = re.compile(r'(x:Name="VCCC_Speedo" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,)(-?[\d.]+),(-?[\d.]+)(")')
 
 
@@ -28,7 +27,6 @@ def values(p):
         RADAR: (g['ring'][0] + RADAR_CODE[0], g['ring'][1] + RADAR_CODE[1]),   # dock = where the ring lands minus the game's shift
         CONVOY: (19.7 + (g['map_left'] - 7), 886 + (g['map_top'] - 844)),
         SPEEDO: (-12.2 + (side - 7), 9.4 + (bottom - 19)),
-        XP: (g['map_left'] + g['map_w'] + 12, 0),   # the speedo moves the same as the map does from its game spot
     }
 
 

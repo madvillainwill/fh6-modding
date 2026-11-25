@@ -20,7 +20,7 @@ What changed between versions, newest first. Build number = commit count, so eve
 - New mods: **Remove traffic** (no traffic or festival cars, from ItsReaperGirl's True No Traffic) and **Remove transmission whine** (from TheCordisDie's, rebuilt on the current files). Quick wheelspins started as Nelethor's mod.
 - Weather and Drivatars: confirmed working in game (changed the weather in photo mode, backed out, snow turned off).
 - Telemetry: one glass panel lined up on the map's spot, the same glass as the map, no corner brackets. G-FORCE is out, and a CAMBER row (front L/R, rear L/R) is in. Accents are purple.
-- The game's Skill Chain / XP popup moved off the map's top-right corner to just right of the map. The banked skill score fades white to purple.
+- The game's Skill Chain / XP popup lives in the top-left column now, under the skill and info feeds: left-aligned, a bit smaller, a softer pop-in, and it drifts off to the top-left. The banked skill score fades white to purple.
 - The convoy list stacks up from the JOINED CONVOY box, which sits right above the map (the game sorts names alphabetically, so new people land mid-list anyway). The FPS counter is bigger, in the bottom-left. Chat cards got the same padding as every other box.
 - Black Ice pause tiles sit under 90% black (82% on the picked one): as dark as they go with the art still showing. Name tags sit 10% higher.
 - Loaders: Retro is ViBECiTY now (close-up, the Supra launching past with a big backfire), plus a new NiGHTDRiVE loader and VML-Seasons (snow, leaves, rain or summer haze). Drift is retired. Every loader has a Credits card that rolls the creators our mods grew out of, straight from the README, and a done screen with ViBECHECK in big block letters. Music on/off is kept per loader.

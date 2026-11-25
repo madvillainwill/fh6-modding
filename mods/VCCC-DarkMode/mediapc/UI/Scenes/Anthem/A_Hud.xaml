@@ -198,8 +198,8 @@
 
                 <local:HUDRaceVersusControl HUDData.Type="HUDStatusRaceVersus" />
 
-                <Grid RenderTransformOrigin="0,0.5"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): XP popup, from the screen's left middle -->
-                <local:HUDCurrencyAwardControl HUDData.Type="HUDStatusCurrencyAward" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="594,0,0,0"/> <!-- vibeLiNK skill v2: one grid line right of the map (its stock spot was the map's corner) -->
+                <Grid RenderTransformOrigin="0,0"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): XP popup, from the screen's top-left -->
+                <local:HUDCurrencyAwardControl HUDData.Type="HUDStatusCurrencyAward" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,465,0,0" RenderTransformOrigin="0,0"><local:HUDCurrencyAwardControl.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:HUDCurrencyAwardControl.RenderTransform></local:HUDCurrencyAwardControl> <!-- vibeLiNK xp top-left: under the skill and info feeds -->
                 </Grid> <!-- vibeLiNK UI scale -->
 
                 <!-- Network Controls -->
