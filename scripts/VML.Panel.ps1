@@ -15,7 +15,7 @@
 
 $Pnl = @{ Tab = $null; Rows = @(); Cur = -1; Quiet = $false }
 $PanelNames = 'Tabs', 'List', 'ListScroll', 'Info', 'Status', 'Log', 'BusyShade', 'BusyText', 'BusyHint', 'PreviewBox', 'PreviewImg',
-    'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnProfile', 'BtnRefresh', 'BtnText', 'BtnNormal', 'BtnMusic', 'BtnPreviews', 'BtnLog', 'BtnQuit', 'Keys',
+    'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnProfile', 'BtnRefresh', 'BtnText', 'BtnNormal', 'BtnMusic', 'BtnPreviews', 'BtnLog', 'BtnCredits', 'BtnQuit', 'Keys',
     'BusyMusic', 'CapApply', 'CapFix', 'CapProfile', 'CapRemoveAll', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmYes', 'ConfirmNo', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt'
 foreach ($n in $PanelNames) { if (-not $ui[$n]) { $ui[$n] = $win.FindName($n) } }
 function Res([string]$Key) { $win.FindResource($Key) }
@@ -274,7 +274,7 @@ function Switch-PanelRow($r) {
 }
 
 # ---- buttons ----
-$ButtonKeys = [ordered]@{ BtnApply = 'A'; BtnFix = 'F'; BtnRemoveAll = 'X'; BtnProfile = 'P'; BtnRefresh = 'R'; BtnText = 'T'; BtnNormal = 'N'; BtnMusic = 'M'; BtnPreviews = 'V'; BtnLog = 'L'; BtnQuit = 'ESC' }
+$ButtonKeys = [ordered]@{ BtnApply = 'A'; BtnFix = 'F'; BtnRemoveAll = 'X'; BtnProfile = 'P'; BtnRefresh = 'R'; BtnText = 'T'; BtnNormal = 'N'; BtnMusic = 'M'; BtnPreviews = 'V'; BtnLog = 'L'; BtnCredits = 'C'; BtnQuit = 'ESC' }
 foreach ($e in $ButtonKeys.GetEnumerator()) {
     $b = $ui[$e.Key]
     $b.Tag = $e.Value; $b.Focusable = $false
@@ -305,6 +305,7 @@ function Update-Buttons {
     Set-Btn 'BtnMusic' $(if ($S.Muted) { T 'retro_music_off' } else { T 'retro_music_on' }) $true
     Set-Btn 'BtnPreviews' ((T 'gui_previews') + $(if ($S.Previews) { ': ' + [char]0x2713 } else { '' })) $true
     Set-Btn 'BtnLog' (T 'gui_log') $true
+    Set-Btn 'BtnCredits' (T 'credits_button') $true
     Set-Btn 'BtnQuit' (T 'retro_quit') (-not $S.Child)
     Set-Cap 'CapApply' 'gui_cap_apply' 'Installs and removes what you ticked.'
     Set-Cap 'CapFix' 'gui_cap_fix' 'Puts mods back after a game update.'
@@ -342,6 +343,7 @@ function Invoke-Hotkey([string]$Key) {
         'M' { Switch-Music }
         'V' { Switch-Previews }
         'L' { Show-Log ($ui.Log.Visibility -ne 'Visible') }
+        'C' { Show-Credits }
         'ESC' { if ($ui.Log.Visibility -eq 'Visible') { Show-Log $false } else { Close-Window } }
     }
 }
@@ -351,7 +353,7 @@ function Invoke-Key([string]$k) {
     if ($S.DoneClose) { if ($k -eq 'Escape' -or $k -eq 'Return' -or $k -eq 'Space') { Hide-DoneCard }; return $true }
     $open = @($Pnl.Rows | Where-Object { $_.Combo -and $_.Combo.IsDropDownOpen }).Count
     if ($open) { return $false }   # an open dropdown keeps its own keys
-    if ($k -in 'M', 'L', 'V') { Invoke-Hotkey $k; return $true }
+    if ($k -in 'M', 'L', 'V', 'C') { Invoke-Hotkey $k; return $true }
     if ($ui.Log.Visibility -eq 'Visible' -and $k -eq 'Escape') { Show-Log $false; return $true }
     if ($S.Child -or -not $S.Data) { return $true }
     $cur = if ($Pnl.Cur -ge 0) { $Pnl.Rows[$Pnl.Cur] } else { $null }

@@ -109,7 +109,7 @@ function Get-LoaderName {
     $t
 }
 # the creators some of these mods grew out of (same names as the README)
-$Creators = 'HUUSTL3R, Extressado, MikeSaito, Bigdaddy2I42, TheBlackHand666, TigerHix, MadMERCY, RevoluSound Team'
+$Creators = 'HUUSTL3R, Extressado, MikeSaito, Bigdaddy2I42, TheBlackHand666, TigerHix, MadMERCY, RevoluSound Team'   # until the README's table is read (below)
 # what the normal window's log turns into when a job goes through
 $DoneArt = @'
 __   __                                       _          _  _  _  _                                         _
@@ -346,6 +346,152 @@ function Set-RowPick($r, [string]$Tag) {
     if ($S.Sel[$r.Key]) { Set-RowSelection $r.Key $r.Themes $r.Base.name }
 }
 
+
+# ---- credits: the creators whose public mods ours grew out of. The README's Credits table is the one list (creator,
+# their mod, its Nexus page); the card rolls it like the end of a film, and a click on a name opens their page ----
+function Get-Credits {
+    $f = Join-Path $Root 'README.md'; $out = @()
+    if (-not (Test-Path -LiteralPath $f)) { return $out }
+    $in = $false
+    foreach ($l in [IO.File]::ReadAllLines($f)) {
+        if ($l -match '^## Credits') { $in = $true; continue }
+        if ($in -and $l -match '^## ') { break }
+        if ($in -and $l -match '^\|\s*(?<mine>[^|]+?)\s*\|\s*\[(?<mod>[^\]]+)\]\((?<url>https?://[^)]+)\)[^|]*\|\s*(?<by>[^|]+?)\s*\|') {
+            $out += [pscustomobject]@{ By = $Matches.by; Mod = $Matches.mod; Url = $Matches.url }
+        }
+    }
+    $out
+}
+$CreditList = @(Get-Credits)
+if ($CreditList.Count) { $Creators = (@($CreditList | ForEach-Object { $_.By } | Select-Object -Unique) -join ', ') }
+function New-CreditsCard {
+    $x = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="13" Foreground="#E9EBEE">
+  <Grid x:Name="Root" Margin="30">
+    <Border CornerRadius="10" Background="#F407070E" BorderThickness="1.5" Width="560">
+      <Border.BorderBrush>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+          <GradientStop Color="#FF2BD6" Offset="0"/><GradientStop Color="#A66BFF" Offset="0.5"/><GradientStop Color="#3FE0D0" Offset="1"/>
+        </LinearGradientBrush>
+      </Border.BorderBrush>
+      <Border.Effect><DropShadowEffect Color="#C84BE8" BlurRadius="30" ShadowDepth="0" Opacity="0.6"/></Border.Effect>
+      <Grid Margin="28,22,28,18">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel HorizontalAlignment="Center">
+          <TextBlock Text="R E S P E C T &#160; T O" FontFamily="Consolas" FontSize="13" FontWeight="Bold" Foreground="#9AA3B5" HorizontalAlignment="Center"/>
+          <TextBlock Text="THE CREATORS" FontFamily="Arial Black" FontStyle="Italic" FontSize="42" HorizontalAlignment="Center" Margin="0,-2,0,0">
+            <TextBlock.Foreground>
+              <LinearGradientBrush x:Name="Sweep" StartPoint="0,0" EndPoint="1,0" SpreadMethod="Repeat">
+                <LinearGradientBrush.RelativeTransform><TranslateTransform x:Name="SweepMove"/></LinearGradientBrush.RelativeTransform>
+                <GradientStop Color="#4D8BFF" Offset="0"/><GradientStop Color="#9B5CFF" Offset="0.25"/><GradientStop Color="#FF4FD8" Offset="0.5"/>
+                <GradientStop Color="#2FE6D0" Offset="0.75"/><GradientStop Color="#4D8BFF" Offset="1"/>
+              </LinearGradientBrush>
+            </TextBlock.Foreground>
+            <TextBlock.Effect><DropShadowEffect Color="#FF2BD6" BlurRadius="14" ShadowDepth="0" Opacity="0.55"/></TextBlock.Effect>
+          </TextBlock>
+        </StackPanel>
+        <TextBlock x:Name="Sub" Grid.Row="1" TextWrapping="Wrap" TextAlignment="Center" Foreground="#AEB6C6" Margin="10,8,10,14"/>
+        <Grid x:Name="RollBox" Grid.Row="2" Height="320" ClipToBounds="True" Background="Transparent">
+          <Grid.OpacityMask>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#FF000000" Offset="0.14"/>
+              <GradientStop Color="#FF000000" Offset="0.86"/><GradientStop Color="#00000000" Offset="1"/>
+            </LinearGradientBrush>
+          </Grid.OpacityMask>
+          <StackPanel x:Name="Roll" VerticalAlignment="Top"><StackPanel.RenderTransform><TranslateTransform x:Name="RollMove"/></StackPanel.RenderTransform></StackPanel>
+        </Grid>
+        <DockPanel Grid.Row="3" Margin="0,14,0,0">
+          <Button x:Name="Close" DockPanel.Dock="Right" Padding="16,5" Background="#1C1533" Foreground="#E9EBEE" BorderBrush="#5A4A99" Cursor="Hand"/>
+          <TextBlock x:Name="Hint" Foreground="#6E7686" FontSize="11.5" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+        </DockPanel>
+      </Grid>
+    </Border>
+    <Canvas x:Name="Stars" IsHitTestVisible="False"/>
+  </Grid>
+</Window>
+"@
+    $w = [Windows.Markup.XamlReader]::Parse($x)
+    $c = @{ Win = $w }
+    foreach ($n in 'Root', 'Sweep', 'SweepMove', 'Sub', 'RollBox', 'Roll', 'RollMove', 'Close', 'Hint', 'Stars') { $c[$n] = $w.FindName($n) }
+    # English until the language table has loaded (or if a file lacks the line)
+    $en = @{ credits_sub = "Some of our mods grew out of these creators' public work. Go show them love on Nexus."; credits_hint = 'Click a name to open their page. Hover to hold the roll. Esc closes.'; credits_close = 'Close' }
+    foreach ($k in @($en.Keys)) { if ($S.Text -and $S.Text[$k]) { $en[$k] = [string]$S.Text[$k] } }
+    $c.Sub.Text = $en.credits_sub; $c.Hint.Text = $en.credits_hint; $c.Close.Content = $en.credits_close
+    $accent = '#FF4FD8', '#3FE0D0', '#B48CFF', '#FFC93C'
+    # two copies of the list, so the roll can loop without a seam
+    for ($copy = 0; $copy -lt 2; $copy++) {
+        $blk = New-Object Windows.Controls.StackPanel
+        $i = 0
+        foreach ($e in $CreditList) {
+            $one = New-Object Windows.Controls.StackPanel; $one.Margin = New-Object Windows.Thickness 0, 0, 0, 22; $one.HorizontalAlignment = 'Center'
+            $nm = New-Object Windows.Controls.TextBlock; $nm.Text = $e.By; $nm.FontSize = 24; $nm.FontWeight = 'Bold'; $nm.Foreground = Brush '#FFFFFF'
+            $nm.HorizontalAlignment = 'Center'; $nm.Cursor = 'Hand'; $nm.Tag = $e.Url; $nm.ToolTip = $e.Url
+            $nm.Add_MouseEnter({ param($sender) $sender.TextDecorations = [Windows.TextDecorations]::Underline })
+            $nm.Add_MouseLeave({ param($sender) $sender.TextDecorations = $null })
+            $nm.Add_MouseLeftButtonUp({ param($sender) try { Start-Process ([string]$sender.Tag) } catch { } })
+            $md = New-Object Windows.Controls.TextBlock; $md.Text = $e.Mod; $md.FontSize = 13.5; $md.FontWeight = 'SemiBold'; $md.Foreground = Brush $accent[$i % $accent.Count]; $md.HorizontalAlignment = 'Center'; $md.TextAlignment = 'Center'; $md.TextWrapping = 'Wrap'; $md.MaxWidth = 460
+            $id = if ($e.Url -match '/mods/(\d+)') { 'nexusmods  #' + $Matches[1] } else { '' }
+            $nx = New-Object Windows.Controls.TextBlock; $nx.Text = $id; $nx.FontSize = 11; $nx.FontFamily = New-Object Windows.Media.FontFamily 'Consolas'; $nx.Foreground = Brush '#5E6676'; $nx.HorizontalAlignment = 'Center'
+            [void]$one.Children.Add($nm); [void]$one.Children.Add($md); [void]$one.Children.Add($nx)
+            [void]$blk.Children.Add($one); $i++
+        }
+        $blk.Margin = New-Object Windows.Thickness 0, $(if ($copy -eq 0) { 110 } else { 0 }), 0, 110
+        [void]$c.Roll.Children.Add($blk)
+    }
+    # little sparkles round the card's edge
+    $spots = @(@(18, 26), @(560, 18), @(600, 140), @(8, 300), @(590, 420), @(40, 520), @(300, 8))
+    $k = 0
+    foreach ($sp in $spots) {
+        $p = New-Object Windows.Shapes.Path
+        $p.Data = [Windows.Media.Geometry]::Parse('M0,-9 L1.8,-1.8 L9,0 L1.8,1.8 L0,9 L-1.8,1.8 L-9,0 L-1.8,-1.8 Z')
+        $p.Fill = Brush @('#FFFFFF', '#FFC2F1', '#C2F6EF')[$k % 3]
+        $sc = New-Object Windows.Media.ScaleTransform 0.2, 0.2; $p.RenderTransform = $sc
+        [Windows.Controls.Canvas]::SetLeft($p, $sp[0]); [Windows.Controls.Canvas]::SetTop($p, $sp[1])
+        [void]$c.Stars.Children.Add($p)
+        $a = New-Object Windows.Media.Animation.DoubleAnimation 0.15, 1.1, ([Windows.Duration][TimeSpan]::FromSeconds(0.9))
+        $a.AutoReverse = $true; $a.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever; $a.BeginTime = [TimeSpan]::FromSeconds(0.37 * $k)
+        $sc.BeginAnimation([Windows.Media.ScaleTransform]::ScaleXProperty, $a); $sc.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty, $a)
+        $k++
+    }
+    $c
+}
+function Show-Credits {
+    if ($S0Headless) { [void]$S.LogLines.Add('credits: ' + (@($CreditList | ForEach-Object { $_.By }) -join ', ')); return }
+    if (-not $CreditList.Count) { return }
+    $c = New-CreditsCard
+    $c.Win.Owner = $win
+    $c.Close.Add_Click({ $c.Win.Close() }.GetNewClosure())
+    $c.Win.Add_KeyDown({ param($sender, $e) if ($e.Key -in 'Escape', 'Return', 'Space', 'C') { $sender.Close() } })
+    $c.Win.Add_ContentRendered({
+        # the roll: one copy's height every so many seconds, round and round; it holds still while the mouse is on it
+        $h = $c.Roll.Children[0].ActualHeight
+        if ($h -gt 0) {
+            $a = New-Object Windows.Media.Animation.DoubleAnimation 0, (-$h), ([Windows.Duration][TimeSpan]::FromSeconds($h / 26))
+            $a.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
+            $clock = $a.CreateClock(); $c.RollMove.ApplyAnimationClock([Windows.Media.TranslateTransform]::YProperty, $clock)
+            $c.RollBox.Add_MouseEnter({ $clock.Controller.Pause() }.GetNewClosure())
+            $c.RollBox.Add_MouseLeave({ $clock.Controller.Resume() }.GetNewClosure())
+        }
+        $s = New-Object Windows.Media.Animation.DoubleAnimation 0, 1, ([Windows.Duration][TimeSpan]::FromSeconds(5))
+        $s.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
+        $c.SweepMove.BeginAnimation([Windows.Media.TranslateTransform]::XProperty, $s)
+    }.GetNewClosure())
+    [void]$c.Win.ShowDialog()
+}
+# a picture of the card for the tests (nothing shown)
+function Save-CreditsPng([string]$Path) {
+    $c = New-CreditsCard
+    $root = $c.Root; $c.Win.Content = $null
+    $root.Measure((New-Object Windows.Size ([double]::PositiveInfinity), ([double]::PositiveInfinity)))
+    $sz = $root.DesiredSize; $root.Arrange((New-Object Windows.Rect 0, 0, $sz.Width, $sz.Height)); $root.UpdateLayout()
+    $c.RollMove.Y = -40
+    $bg = New-Object Windows.Controls.Grid; $bg.Background = Brush '#0D0D11'; [void]$bg.Children.Add($root)
+    $bg.Measure($sz); $bg.Arrange((New-Object Windows.Rect 0, 0, $sz.Width, $sz.Height)); $bg.UpdateLayout()
+    Save-Png $bg ([int]$sz.Width) ([int]$sz.Height) $Path
+}
+
 # ---- the settings (each one is a Mod-Menu -Set* switch) ----
 function Get-Settings {
     $d = $S.Data
@@ -360,6 +506,7 @@ function Get-Settings {
     $list += @{ Key = 'marker'; Label = T 'gui_marker'; Tip = T 'gui_marker_tip'; Mode = '-SetMarker'; Values = @($d.markers); Current = [string]$d.marker; Show = { param($v) $v } }
     if ($d.compassModes) { $list += @{ Key = 'compass'; Label = T 'gui_compass'; Tip = T 'gui_compass_tip'; Mode = '-SetCompass'; Values = @($d.compassModes); Current = [string]$d.compass; Show = { param($v) $v + $(if ($v -eq 'On') { ' (' + (T 'gui_experimental') + ')' } else { '' }) } } }
     if ($d.arrowSizes) { $list += @{ Key = 'arrowsize'; Label = T 'gui_arrowsize'; Tip = T 'gui_arrowsize_tip'; Mode = '-SetArrowSize'; Values = @($d.arrowSizes); Current = [string]$d.arrowSize; Show = { param($v) $v } } }
+    if ($d.wheelspins) { $list += @{ Key = 'wheelspin'; Label = T 'gui_wheelspin'; Tip = T 'gui_wheelspin_tip'; Mode = '-SetWheelspin'; Values = @($d.wheelspins); Current = [string]$d.wheelspin; Show = { param($v) $v } } }
     if ($d.layouts) { $list += @{ Key = 'layout'; Label = T 'gui_layout'; Tip = T 'gui_layout_tip'; Mode = '-SetLayout'; Values = @($d.layouts); Current = [string]$d.layout; Show = { param($v) $v } } }
     $list += @{ Key = 'night'; Label = T 'gui_night'; Tip = T 'gui_night_tip'; Mode = '-SetNight'; Values = @($d.nightModes); Current = [string]$d.night; Show = { param($v) $v } }
     $list += @{ Key = 'fx'; Label = T 'gui_fx'; Tip = T 'gui_fx_tip'; Mode = '-SetFx'; Values = @($d.fxPacks); Current = [string]$d.fx

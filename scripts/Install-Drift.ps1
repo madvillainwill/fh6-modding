@@ -1330,7 +1330,7 @@ function Invoke-Row($r, [string]$What) {
 }
 
 # ---- the hotkey bar ----
-$BarKeys = 'A', 'F', 'X', 'P', 'R', 'T', 'N', 'M', 'V', 'L', 'ESC'
+$BarKeys = 'A', 'F', 'X', 'P', 'R', 'T', 'N', 'M', 'V', 'L', 'C', 'ESC'
 $S.BarItems = @{}
 foreach ($k in $BarKeys) {
     $tb = New-Tb '#E9EBEE' 13
@@ -1359,6 +1359,7 @@ function Update-Buttons {
     Set-BarItem 'M' $(if ($S.Muted) { T 'retro_music_off' } else { T 'retro_music_on' }) $true
     Set-BarItem 'V' ((T 'gui_previews') + $(if ($S.Previews) { ' [X]' } else { ' [ ]' })) $true
     Set-BarItem 'L' (T 'gui_log') $true
+    Set-BarItem 'C' (T 'credits_button') $true
     Set-BarItem 'ESC' (T 'retro_quit') (-not $S.Child)
     if ($a.Running) { $ui.Status.Text = T 'gui_game_running'; $ui.Status.Foreground = Brush '#FF2A2A' }
     elseif ($ui.Status.Text -eq (T 'gui_game_running')) { $ui.Status.Text = '' }
@@ -1392,6 +1393,7 @@ function Invoke-Hotkey([string]$Key) {
         'M' { Switch-Music }
         'L' { Show-Log ($ui.Log.Visibility -ne 'Visible') }
         'V' { Switch-Previews }
+        'C' { Show-Credits }
         'ESC' { if ($ui.Log.Visibility -eq 'Visible') { Show-Log $false } else { Close-Window } }
     }
 }
@@ -1403,6 +1405,7 @@ function Invoke-Key([string]$k) {
     if ($S.DoneClose) { if ($k -eq 'Escape' -or $k -eq 'Return' -or $k -eq 'Space') { Hide-DoneCard }; return $true }
     if ($k -eq 'M') { Switch-Music; return $true }
     if ($k -eq 'L') { Invoke-Hotkey 'L'; return $true }
+    if ($k -eq 'C') { Invoke-Hotkey 'C'; return $true }
     if ($k -eq 'V') { Switch-Previews; return $true }
     if ($ui.Log.Visibility -eq 'Visible' -and $k -eq 'Escape') { Show-Log $false; return $true }
     if ($S.Child -or -not $S.Data) { return $true }

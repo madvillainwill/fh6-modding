@@ -1183,6 +1183,7 @@ $xaml = @'
                 <Button x:Name="BtnMusic" Style="{StaticResource P.Side}"/>
                 <Button x:Name="BtnPreviews" Style="{StaticResource P.Side}"/>
                 <Button x:Name="BtnLog" Style="{StaticResource P.Side}"/>
+                <Button x:Name="BtnCredits" Style="{StaticResource P.Side}"/>
               </StackPanel>
             </DockPanel>
           </Border>
