@@ -24,7 +24,7 @@ import make_minimap_vanilla_variants as mv  # noqa: E402
 import set_minimap_layout as lay  # noqa: E402
 
 HID = ' Visibility="Collapsed"'
-OPEN = re.compile(r'<Grid x:Name="VCCC_Compass"( Visibility="Collapsed")? Grid\.Column="0"')
+OPEN = re.compile(r'<Grid x:Name="VCCC_Compass"( Visibility="Collapsed")?( Style="[^"]*")? Grid\.Column="0"')   # navi v14: hide-in-drone style
 MOVE = re.compile(r'(<Grid x:Name="VCCC_Compass"[^>]*>(?:\s*<!--[^>]*-->)?\s*<Grid\.RenderTransform><TranslateTransform X=")(-?[\d.]+)(" Y=")(-?[\d.]+)("/>)')
 W = 650.0                                               # the strip, map units (x1.25 on screen); navi v9: wider
 HUD_W = {'3840x1600': 3927.3, '16:9': 2909.1}           # HUD width in units at UI scale 66% (1600 / 0.9778, 1080 / 0.66)
@@ -122,7 +122,7 @@ def main():
         t_people = t[:a] + bars(t[a:b]) + t[b:]
     else:
         t_people = t
-    t2 = OPEN.sub(lambda _: '<Grid x:Name="VCCC_Compass"' + (HID if pick == 'off' else '') + ' Grid.Column="0"', t_people)
+    t2 = OPEN.sub(lambda mm: '<Grid x:Name="VCCC_Compass"' + (HID if pick == 'off' else '') + (mm.group(2) or '') + ' Grid.Column="0"', t_people)
     t2 = MOVE.sub(lambda mm: mm.group(1) + g(dx) + mm.group(3) + g(dy) + mm.group(5), t2)
     if t2 == raw.decode('utf-8-sig'):
         print(f'compass already {pick}')

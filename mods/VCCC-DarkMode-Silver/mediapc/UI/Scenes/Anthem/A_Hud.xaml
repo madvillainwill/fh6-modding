@@ -68,7 +68,7 @@
 
         <!-- VCCC radar --> <!-- RightBottom docks the radar as a compass in the minimap's bottom-left (tools\make_radar.py) -->
         <Thickness x:Key="VCCC_Thickness_Zero">0</Thickness>
-        <Thickness x:Key="VCCC_Thickness_RadarDock">788,0,0,585.2</Thickness> <!-- vibeLiNK corner -->
+        <Thickness x:Key="VCCC_Thickness_RadarDock">790,0,0,587.2</Thickness> <!-- vibeLiNK corner -->
         <local:MappingConverter x:Key="VCCC_Converter_RadarPosition_to_Margin" Default="{StaticResource VCCC_Thickness_Zero}">
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{StaticResource VCCC_Thickness_RadarDock}"/>
         </local:MappingConverter> <!-- /VCCC radar -->
@@ -134,7 +134,7 @@
                             <local:HUDWaitSpinnerControl HUDData.Type="HUDStatusWaitSpinner" HorizontalAlignment="Right"/>
                             <local:HUDConvertibleControl HUDData.Type="HUDStatusConvertible" VerticalAlignment="Bottom" HorizontalAlignment="Right"/>
                         </StackPanel>
-                        <local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" x:Name="VCCC_Speedo" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,-12.2,9.4" RenderTransformOrigin="1,1" Visibility="{Binding IsSpeedoVisible, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><local:HUDSpeedometerControl.RenderTransform><ScaleTransform ScaleX="1.2" ScaleY="1.2"/></local:HUDSpeedometerControl.RenderTransform></local:HUDSpeedometerControl> <!-- VCCC layout: speedo size -->
+                        <local:HUDSpeedometerControl HUDData.Type="HUDStatusSpeedometer" x:Name="VCCC_Speedo" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,-10.2,11.4" RenderTransformOrigin="1,1" Visibility="{Binding IsSpeedoVisible, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><local:HUDSpeedometerControl.RenderTransform><ScaleTransform ScaleX="1.2" ScaleY="1.2"/></local:HUDSpeedometerControl.RenderTransform></local:HUDSpeedometerControl> <!-- VCCC layout: speedo size -->
                     </StackPanel>
                 </Grid>
 
@@ -185,7 +185,7 @@
                 </StackPanel>
                 <!-- VCCC layout: player list on the left, above the ForzaLink/minimap block, growing upward (tools\make_hud_layout.py) -->
                 <Grid RenderTransformOrigin="0,1"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): convoy list, from the bottom-left -->
-                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="19.7,0,0,886" RenderTransformOrigin="0,1"> <!-- vibeLiNK corner: convoy over the bigger map (and the FPS line), lined up with the GPS boxes -->
+                <local:HUDMiniLeaderboardControl HUDData.Type="HUDStatusMiniLeaderboard" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="21.7,0,0,888" RenderTransformOrigin="0,1"> <!-- vibeLiNK corner: convoy over the bigger map (and the FPS line), lined up with the GPS boxes -->
                     <local:HUDMiniLeaderboardControl.RenderTransform><TransformGroup><ScaleTransform ScaleX="1" ScaleY="1"/><TranslateTransform X="-3.95" Y="-44.125"/></TransformGroup></local:HUDMiniLeaderboardControl.RenderTransform> <!-- VCCC layout: bigger text --> <!-- vibeLiNK convoy rows: nudged -3.95,34 so the box edge sits at x 15.75 and the bottom row 12 over the map top -->
                 </local:HUDMiniLeaderboardControl>
                 </Grid> <!-- vibeLiNK UI scale -->

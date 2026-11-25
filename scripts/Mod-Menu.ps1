@@ -826,7 +826,7 @@ function Sync-NowPlaying {
 # bottom; units) so it lands right on the minimap's spot (the HUD's hidden while telemetry is open). The side shift is
 # the band minus 17.4: the HUD keeps a bit of extra room on the left, so that's where the map frame really is. Kept per
 # PC in <BackupRoot>\screen.json, not in Git.
-$Screens = [ordered]@{ '3840x1600' = '-986.2,288.4'; '16:9' = '-477.1,288.4' }   # Y +10.2 (11-25 capture: it sat ~10 px above the map)   # 1080p / 1440p / 4K all came out the same
+$Screens = [ordered]@{ '3840x1600' = '-984.2,286.4'; '16:9' = '-475.1,286.4' }   # 11-25: 2 up and over with the map   # Y +10.2 (11-25 capture: it sat ~10 px above the map)   # 1080p / 1440p / 4K all came out the same
 # The pop-up banner (convoy joins, invites) flush in the minimap's bottom-right corner, mirroring the bottom-left: its right edge
 # from the screen left, and its bottom, in HUD units (tools\make_convoy_toast.py). That page stretches like the HUD and the map
 # is anchored bottom-left, so every screen gets the same spot; kept per screen so a measured nudge can go in.

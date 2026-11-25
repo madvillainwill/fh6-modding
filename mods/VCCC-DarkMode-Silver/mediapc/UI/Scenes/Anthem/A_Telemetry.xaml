@@ -1435,7 +1435,7 @@
                     <Grid Margin="-72,-215,-82,-132" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): about the middle of the page box, where the game scales pages from -->
                     <Grid Margin="72,215,82,132">
                     <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-82.25,0,0,-103.25" IsHitTestVisible="False">
-                        <Grid.RenderTransform><TranslateTransform X="-986.2" Y="288.4"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->
+                        <Grid.RenderTransform><TranslateTransform X="-984.2" Y="286.4"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->
                     <Grid Width="274" Height="393.14">
                         <Grid.LayoutTransform><ScaleTransform ScaleX="2.0985" ScaleY="2.0985"/></Grid.LayoutTransform>
                         <Grid.Resources>

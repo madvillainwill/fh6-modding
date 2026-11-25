@@ -44,7 +44,7 @@ def expected(p):
         'map frame (Minimap)': (g['map_left'], g['map_bottom'], g['map_w'], g['map_h']),
         'ViBELiNK tag': ('top', x, STD['tag_top'] + dtop),
         'GPS box': None if p['chrome'] == 'bare' else (x, STD['gps'] + dtop),
-        'COMMS box': (x, STD['gps'] + dtop - 25 * STACK_SCALE) if p['chrome'] == 'full' else None,   # navi v12: its own row again in the full navi
+        'COMMS box': None,   # navi v13: the button reads COMMS, its own row stays hidden
         'LINK button': (x, STD['link'] + dtop + up),
         'distance chip': (x, STD['dist'] + dtop + up),
         'options list': (x, STD['options'] + dtop + up),

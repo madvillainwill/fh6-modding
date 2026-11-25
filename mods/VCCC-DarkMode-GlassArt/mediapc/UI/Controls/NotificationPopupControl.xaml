@@ -640,7 +640,8 @@
                 </Grid.RowDefinitions>
                 <local:FZMaterial Grid.Column="1"
                                   Grid.Row="1"
-                                  Style="{StaticResource A_Style_FZMaterial_Notification_Body}"/>
+                                  Visibility="Collapsed"
+                                  Style="{StaticResource A_Style_FZMaterial_Notification_Body}"/> <!-- vibeLiNK convoy pop-up: the game's light body off, so the box stays dark -->
                 <Grid Grid.Column="1"
                       Grid.Row="1"
                       MinWidth="{StaticResource A_Double_NotificationPopup_MinWidth}"

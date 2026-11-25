@@ -29,7 +29,7 @@ as the game's, just thin and white.
 Edits VCCC-DarkMode's loose Scenes/Anthem/A_Telemetry.xaml in place (safe to rerun). --themes does the same edit
 on the other live theme folders (they all ship the same A_Telemetry), so nothing has to be rebuilt after.
 
-python -I tools/make_telemetry.py [--left -65] [--bottom -113] [--scale 1.6788] [--shift-x -986.2] [--themes]
+python -I tools/make_telemetry.py [--left -65] [--bottom -113] [--scale 1.6788] [--shift-x -984.2] [--themes]
 """
 import argparse
 import os
@@ -311,7 +311,7 @@ def main():
     ap.add_argument('--left', type=float, default=-65, help='left margin inside the page grid (grid keeps 72: -65 = 7 from the box edge)')
     ap.add_argument('--bottom', type=float, default=-113, help='bottom margin inside the page grid (grid keeps 132: -113 = 19 from the box edge)')
     ap.add_argument('--scale', type=float, default=round(MAP_W * 1.25 / PANEL_W, 4), help='panel size (default: as wide as the 1.25x map)')
-    ap.add_argument('--shift-x', type=float, default=-986.2, help='render shift left = minus (side band - 17.4) in units (installer bakes it per screen)')
+    ap.add_argument('--shift-x', type=float, default=-984.2, help='render shift left = minus (side band - 17.4) in units (installer bakes it per screen)')
     ap.add_argument('--shift-y', type=float, default=278.2, help='render shift down = bottom band in units')
     ap.add_argument('--top-pad', type=float, default=0, help='ignored now: the panel is as tall as the map frame')
     ap.add_argument('--themes', action='store_true', help='also edit the other live theme folders in place')
