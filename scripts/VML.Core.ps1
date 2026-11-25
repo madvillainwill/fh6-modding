@@ -369,8 +369,8 @@ function New-CreditsCard {
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="13" Foreground="#E9EBEE">
-  <Grid x:Name="Root" Margin="30">
-    <Border CornerRadius="10" Background="#F407070E" BorderThickness="1.5" Width="560">
+  <Grid x:Name="Root" Margin="18">
+    <Border CornerRadius="10" Background="#FC07070E" BorderThickness="1.5" Width="560">
       <Border.BorderBrush>
         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
           <GradientStop Color="#FF2BD6" Offset="0"/><GradientStop Color="#A66BFF" Offset="0.5"/><GradientStop Color="#3FE0D0" Offset="1"/>
@@ -400,7 +400,8 @@ function New-CreditsCard {
               <GradientStop Color="#FF000000" Offset="0.86"/><GradientStop Color="#00000000" Offset="1"/>
             </LinearGradientBrush>
           </Grid.OpacityMask>
-          <StackPanel x:Name="Roll" VerticalAlignment="Top"><StackPanel.RenderTransform><TranslateTransform x:Name="RollMove"/></StackPanel.RenderTransform></StackPanel>
+          <!-- on a canvas, so the whole list draws (a panel would clip it to the box's height and the roll would run dry) -->
+          <Canvas><StackPanel x:Name="Roll" Width="501"><StackPanel.RenderTransform><TranslateTransform x:Name="RollMove"/></StackPanel.RenderTransform></StackPanel></Canvas>
         </Grid>
         <DockPanel Grid.Row="3" Margin="0,14,0,0">
           <Button x:Name="Close" DockPanel.Dock="Right" Padding="16,5" Background="#1C1533" Foreground="#E9EBEE" BorderBrush="#5A4A99" Cursor="Hand"/>
@@ -462,6 +463,18 @@ function Show-Credits {
     if (-not $CreditList.Count) { return }
     $c = New-CreditsCard
     $c.Win.Owner = $win
+    # fit the screen: the roll gives up height first (the title, the line under it and Close always show), and the card
+    # is kept inside the work area wherever the loader sits
+    $wa = [Windows.SystemParameters]::WorkArea
+    $c.RollBox.Height = [Math]::Max(120, [Math]::Min(320, $wa.Height - 330))
+    $c.Win.Add_Loaded({
+        param($sender)
+        $sender.MaxHeight = $wa.Height
+        if ($sender.Top + $sender.ActualHeight -gt $wa.Bottom) { $sender.Top = $wa.Bottom - $sender.ActualHeight }
+        if ($sender.Top -lt $wa.Top) { $sender.Top = $wa.Top }
+        if ($sender.Left + $sender.ActualWidth -gt $wa.Right) { $sender.Left = $wa.Right - $sender.ActualWidth }
+        if ($sender.Left -lt $wa.Left) { $sender.Left = $wa.Left }
+    }.GetNewClosure())
     $c.Close.Add_Click({ $c.Win.Close() }.GetNewClosure())
     $c.Win.Add_KeyDown({ param($sender, $e) if ($e.Key -in 'Escape', 'Return', 'Space', 'C') { $sender.Close() } })
     $c.Win.Add_ContentRendered({
@@ -486,7 +499,7 @@ function Save-CreditsPng([string]$Path) {
     $root = $c.Root; $c.Win.Content = $null
     $root.Measure((New-Object Windows.Size ([double]::PositiveInfinity), ([double]::PositiveInfinity)))
     $sz = $root.DesiredSize; $root.Arrange((New-Object Windows.Rect 0, 0, $sz.Width, $sz.Height)); $root.UpdateLayout()
-    $c.RollMove.Y = -40
+    $c.RollMove.Y = -330   # part way into the roll, to show it keeps going
     $bg = New-Object Windows.Controls.Grid; $bg.Background = Brush '#0D0D11'; [void]$bg.Children.Add($root)
     $bg.Measure($sz); $bg.Arrange((New-Object Windows.Rect 0, 0, $sz.Width, $sz.Height)); $bg.UpdateLayout()
     Save-Png $bg ([int]$sz.Width) ([int]$sz.Height) $Path
