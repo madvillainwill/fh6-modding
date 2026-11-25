@@ -301,7 +301,7 @@ function Update-Buttons {
     Set-Btn 'BtnProfile' (T 'gui_profile') $a.Profile
     Set-Btn 'BtnRefresh' (T 'gui_refresh') (-not $S.Child)
     Set-Btn 'BtnText' (T 'gui_advanced') $true
-    Set-Btn 'BtnNormal' (T 'retro_normal') (-not $S.Child)
+    Set-Btn 'BtnNormal' 'VML' (-not $S.Child)
     Set-Btn 'BtnMusic' $(if ($S.Muted) { T 'retro_music_off' } else { T 'retro_music_on' }) $true
     Set-Btn 'BtnPreviews' ((T 'gui_previews') + $(if ($S.Previews) { ': ' + [char]0x2713 } else { '' })) $true
     Set-Btn 'BtnLog' (T 'gui_log') $true
@@ -339,7 +339,7 @@ function Invoke-Hotkey([string]$Key) {
         'P' { Use-NextProfile }
         'R' { Invoke-Refresh }
         'T' { Open-TextMenu }
-        'N' { Open-Look 'Install-Gui.ps1' }
+        'N' { Open-Look 'Install-VML.ps1' }   # VML, the trainer (the main window)
         'M' { Switch-Music }
         'V' { Switch-Previews }
         'L' { Show-Log ($ui.Log.Visibility -ne 'Visible') }

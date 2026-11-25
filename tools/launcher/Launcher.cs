@@ -1,4 +1,5 @@
-// VML.exe (ViBECHECK Mod Loader): double-click launcher for the mod installer window (scripts\Install-Gui.ps1), same as Install-Mods.cmd.
+// VML.exe (ViBECHECK Mod Loader): double-click launcher for the mod loader (scriptsInstall-VML.ps1, the trainer look), same as Install-Mods.cmd.
+// VML.exe = the trainer (scripts\Install-VML.ps1); /define:SEASONS = VML-Seasons.exe (scripts\Install-Gui.ps1, the clean window).
 // The other looks, one switch each: /define:RETRO = VML-ViBECiTY.exe
 // (scripts\Install-Retro.ps1, the ViBECiTY look), /define:NIGHTDRIVE = VML-NiGHTDRiVE.exe (scripts\Install-NightDrive.ps1).
 // No console of its own: starts Windows PowerShell hidden, in STA mode for WPF; ExecutionPolicy Bypass is for this one run only.
@@ -13,12 +14,14 @@ class Launcher
     [STAThread]
     static int Main()
     {
-#if RETRO
+#if SEASONS
+        const string script = "Install-Gui.ps1", exe = "VML-Seasons.exe";
+#elif RETRO
         const string script = "Install-Retro.ps1", exe = "VML-ViBECiTY.exe";
 #elif NIGHTDRIVE
         const string script = "Install-NightDrive.ps1", exe = "VML-NiGHTDRiVE.exe";
 #else
-        const string script = "Install-Gui.ps1", exe = "VML.exe";
+        const string script = "Install-VML.ps1", exe = "VML.exe";
 #endif
         string root = AppDomain.CurrentDomain.BaseDirectory;
         string gui = Path.Combine(root, "scripts", script);
