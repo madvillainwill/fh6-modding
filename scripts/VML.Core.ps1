@@ -176,7 +176,9 @@ $MusicFade = 5.0
 $S.FadeInAt = [DateTime]::Now
 $S.MusicStart = 0.0
 $S.MusicCues = $null
-$fadeTimer = New-Object Windows.Threading.DispatcherTimer
+# render priority: a busy scene (NiGHTDRiVE draws a lot every frame) starved the default-priority timer, and the
+# volume never came up from zero
+$fadeTimer = New-Object Windows.Threading.DispatcherTimer ([Windows.Threading.DispatcherPriority]::Render)
 $fadeTimer.Interval = [TimeSpan]::FromMilliseconds(50)
 $fadeTimer.Add_Tick({ if ($S.Player) { $S.Player.Volume = $MusicVolume * (Get-MusicGain) } })
 function Get-MusicGain {
@@ -588,7 +590,7 @@ function Get-SettingValue($Setting) { $p = $S.SetPending[$Setting.Key]; if ($p) 
 function Get-PendingOr([string]$Key, $Current) { $p = $S.SetPending[$Key]; if ($p) { $p.Value } else { $Current } }
 
 # ---- running Mod-Menu.ps1 modes (as in the normal window) ----
-$timer = New-Object Windows.Threading.DispatcherTimer
+$timer = New-Object Windows.Threading.DispatcherTimer ([Windows.Threading.DispatcherPriority]::Render)   # render priority: a busy scene mustn't stall the job output
 $timer.Interval = [TimeSpan]::FromMilliseconds(150)
 $timer.Add_Tick({
     $c = $S.Child
@@ -645,7 +647,7 @@ function Set-FillText($Tb, [string]$Text, [double]$Frac) {
 # the bar starts dark and fills smoothly: it eases towards the last real progress tick, and while it waits for the next
 # one it creeps a little further (up to 15% past it), so a long step still looks alive; it never goes backwards
 $S.FillTarget = 0.0; $S.FillShown = 0.0; $S.FillTick = [DateTime]::Now
-$fillTimer = New-Object Windows.Threading.DispatcherTimer
+$fillTimer = New-Object Windows.Threading.DispatcherTimer ([Windows.Threading.DispatcherPriority]::Render)
 $fillTimer.Interval = [TimeSpan]::FromMilliseconds(40)
 $fillTimer.Add_Tick({
     $since = ([DateTime]::Now - $S.FillTick).TotalSeconds

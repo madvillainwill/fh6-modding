@@ -23,7 +23,7 @@ param(
     [switch]$BusyTest,         # with -SelfTestPng: show the checking-mods screen (with the disable-music button)
     [string]$Tab,              # with -SelfTestPng: open this tab (0 = first)
     [string]$TestKeys,         # dummy-folder test: no window, press these keys/tokens, print the log
-    [string]$SceneAt,          # with -SelfTestPng: the moment of the 40 s run to draw (seconds)
+    [string]$SceneAt,          # with -SelfTestPng: the moment of the 72 s run to draw (seconds)
     [string]$SongAt,           # with -SelfTestPng: dance the logo to the song's cues at this song time (seconds)
     [string]$GifOut            # render the 40 s run as a looping GIF and exit (no window, no music)
 )
@@ -57,7 +57,7 @@ using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 public class NightRun {
-    public const double Loop = 40;
+    public const double Loop = 72;
     const double ZC = 1.0, CS = 0.5;                       // how far ahead of the camera the car sits, how big it is
     const double SEG = 0.3, Z0 = 0.5, FAR = 30; const int NSEG = 100;   // the road in slices, out to depth 30
     const double TUN_H = 300;                              // the tunnel's height (px at depth 1)
@@ -75,7 +75,21 @@ public class NightRun {
     // rolls to a stop, and the picture goes to black for the cut back to the city
     static readonly double[] VT = { 0, 7, 9.5, 23, 24.5, 29.5, 31, 33.5, 37.5, 40 };
     static readonly double[] VV = { 3.0, 3.2, 3.6, 3.6, 5.4, 5.0, 4.0, 3.8, 0, 0 };
+    // after the forward run (to 37.5) the camera waits for the RX-7, backs up with it the whole way to just short of the
+    // city start (39-68), stands while the RX-7 takes off past it, then rolls forward again as the Supra comes back in
+    // (70-72) and reaches the start, at cruising speed, exactly as the loop comes round
+    const double T_STOP = 37.5, T_R0 = 39, T_R1 = 68, T_GO = 70, S_BACK = -3;
     static double Dist(double t) {
+        if (t >= T_STOP) {
+            double sEnd = DistKeys(T_STOP);
+            if (t < T_R0) return sEnd;
+            if (t < T_R1) return sEnd + (S_BACK - sEnd) * Ease((t - T_R0) / (T_R1 - T_R0));
+            if (t < T_GO) return S_BACK;
+            return S_BACK + 0.75 * (t - T_GO) * (t - T_GO);
+        }
+        return DistKeys(t);
+    }
+    static double DistKeys(double t) {
         double s = 0;
         for (int i = 0; i + 1 < VT.Length; i++) {
             double a = VT[i], b = VT[i + 1]; if (t <= a) break;
@@ -85,6 +99,7 @@ public class NightRun {
         return s;
     }
     static double Speed(double t) {
+        if (t >= T_STOP) return 0;
         for (int i = 0; i + 1 < VT.Length; i++) if (t < VT[i + 1]) return VV[i] + (VV[i + 1] - VV[i]) * (t - VT[i]) / (VT[i + 1] - VT[i]);
         return 0;
     }
@@ -141,9 +156,12 @@ public class NightRun {
     Ellipse aGlowL, aGlowR, aHaloL, aHaloR, wetL, wetR, beamGlow; Polygon beam; LinearGradientBrush beamBrush;
     Canvas flame; ScaleTransform flameScale; Rectangle[] smoke = new Rectangle[12];
     Ellipse[] oncoming = new Ellipse[4];
+    // the yellow RX-7: back out of the far end of the bridge as the Supra takes off, past us with a flare
+    Canvas carB; ScaleTransform bScale; double bW, bH, bFix = 1; Ellipse bLampL, bLampR, bPool, bFlare; Polygon bStar; ScaleTransform bStarSize = new ScaleTransform(1, 1);
+    const double RX_T0 = 35.3, RX_V = 8.6;
     Rectangle[] rain = new Rectangle[70]; double[] rainX = new double[70], rainY = new double[70];
 
-    public NightRun(Canvas scene, double w, double h, double horizon, BitmapSource supra) {
+    public NightRun(Canvas scene, double w, double h, double horizon, BitmapSource supra, BitmapSource rx7) {
         this.scene = scene; W = w; H = h; this.horizon = horizon; baseY = h - 8; CAMH = baseY - horizon;
         cycle = new Color[] { C("#3FE0D0"), C("#9FB8FF"), C("#FFB45A"), C("#E8ECFF"), C("#7A6BFF") };
         // the sky: deep blue-black, a little lighter low down where the haze catches far-off light
@@ -203,7 +221,7 @@ public class NightRun {
         for (int i = 0; i < facades.Length; i++) { facades[i] = new ImageBrush(Facade(new Random(100 + i))); facades[i].Stretch = Stretch.Fill; facades[i].Freeze(); }
         var rb = new Random(12); var ls = new List<double>(); var ll = new List<double>(); var lw = new List<double>(); var lh = new List<double>(); var lp = new List<int>();
         for (int side = -1; side <= 1; side += 2)
-            for (double s = -1 + (side > 0 ? 1.1 : 0); s < S_TOUGE - 2; s += 2.2 + rb.NextDouble() * 1.4) {
+            for (double s = -9 + (side > 0 ? 1.1 : 0); s < S_TOUGE - 2; s += 2.2 + rb.NextDouble() * 1.4) {
                 double bw = 200 + rb.NextDouble() * 160; ls.Add(s); ll.Add(side * (580 + bw / 2 + rb.NextDouble() * 50)); lw.Add(bw); lh.Add(260 + rb.NextDouble() * 420); lp.Add(rb.Next(4));
             }
         bldS = ls.ToArray(); bldLat = ll.ToArray(); bldW = lw.ToArray(); bldH = lh.ToArray(); bldPic = lp.ToArray();
@@ -238,6 +256,13 @@ public class NightRun {
             treadA.Add(AddTread(carA, supra, 0.0, 0.77, 0.09, 0.995)); treadA.Add(AddTread(carA, supra, 0.91, 0.77, 1.0, 0.995));
             aScale = new ScaleTransform(1, 1); aRoll = new RotateTransform(0, aW / 2, aH);
             var tg = new TransformGroup(); tg.Children.Add(aRoll); tg.Children.Add(aScale); carA.RenderTransform = tg; scene.Children.Add(carA);
+        }
+        if (rx7 != null) {
+            bPool = Glow(Color.FromArgb(150, 255, 240, 190));
+            carB = Pic(rx7, out bW, out bH); bScale = new ScaleTransform(1, 1); carB.RenderTransform = bScale; scene.Children.Add(carB);
+            if (carA != null) bFix = (aW / bW) * 0.97;   // the same real size as the Supra
+            bLampL = Glow(Color.FromArgb(235, 255, 250, 225)); bLampR = Glow(Color.FromArgb(235, 255, 250, 225));
+            bFlare = Glow(Color.FromArgb(230, 255, 252, 236)); bStar = Star(0, 0, 80, 3.5, 4, B("#FFFFFF")); bStar.RenderTransform = bStarSize; scene.Children.Add(bStar);
         }
         aHaloL = Glow(Color.FromArgb(140, 255, 30, 40)); aHaloR = Glow(Color.FromArgb(140, 255, 30, 40));
         aGlowL = Glow(Color.FromArgb(235, 255, 46, 52)); aGlowR = Glow(Color.FromArgb(235, 255, 46, 52));
@@ -318,7 +343,25 @@ public class NightRun {
     static double Pop(double c, double t0, double len) { double d = c - t0; return (d < 0 || d > len) ? 0 : Math.Sin(Math.PI * d / len); }
     static double Bounce(double d) { if (d < 0 || d > 0.45) return 0; return d < 0.05 ? d / 0.05 : Math.Exp(-(d - 0.05) / 0.09); }
     // how far the car is ahead of the camera: steady, then it launches away while the camera stops
-    static double CarAhead(double c) { return c < T_LAUNCH ? ZC : ZC + 1.6 * Math.Pow(c - T_LAUNCH, 2.3); }
+    static double CarAhead(double c) {
+        if (c < T_LAUNCH) return ZC;
+        if (c < T_GO) return ZC + 1.6 * Math.Pow(c - T_LAUNCH, 2.3);
+        double f = (c - T_GO) / (Loop - T_GO); return ZC - 0.62 * Math.Pow(1 - f, 3);   // rolling back in from behind the camera
+    }
+    // the RX-7's distance ahead of the camera: out of the far end of the bridge, up to us, along with us all the way back,
+    // then off past us into the city
+    static double RxAhead(double c) {
+        if (c < RX_T0) return -1;
+        if (c < 38.8) return Hermite((c - RX_T0) / (38.8 - RX_T0), 28, 1.15, -RX_V * (38.8 - RX_T0), 0);
+        if (c < 67.8) return 1.15 + 0.04 * Math.Sin((c - 38.8) * 2 * Math.PI / 7.25);
+        double f = (c - 67.8) / 1.4; return 1.15 - 0.9 * f * f;
+    }
+    // which car the camera rides with: the Supra (left lane) forward, the RX-7 (right lane) on the way back
+    double CamLatAt(double c, double sCam) {
+        double sup = CarLat(sCam + ZC) * 0.8, rx = HW(sCam + 1.15) * 0.25 * 0.8;
+        double w = Ease((c - 37.6) / 1.6) * (1 - Ease((c - 68.2) / 1.6));
+        return sup + (rx - sup) * w;
+    }
     // the headlights' reach on the road: bright just ahead of the car, gone by ~7 slices of depth out
     static double Head(double d, double dc) { return d < dc ? 0.35 : Math.Exp(-(d - dc) / 4.5); }
 
@@ -328,14 +371,14 @@ public class NightRun {
         // a chase cam aimed straight at the car (the line from here to it), so the car holds its spot on screen and the road
         // and the world swing round it; it sits a touch left of the middle, in its lane
         dX0 = (X(s0 + ZC) - X0) / ZC; dE0 = (E(s0 + ZC) - E0) / ZC / 0.85;
-        camLat = CarLat(s0 + ZC) * 0.8;
+        camLat = CamLatAt(c, s0);
         int zone0 = Zone(s0 + 0.2);
         double hOff = 0.85 * dE0, vpx = -dX0;   // where the vanishing point sits: the camera pitches with the hills and turns with the road
         double hz = horizon + hOff;
         lastC = c; LoungeAt(c); KanaAt(c);
         if (ticker != null && tickerW > 0) Canvas.SetLeft(ticker, -Wrap(c * Math.Max(1, Math.Round(30 * Loop / tickerW)) * tickerW / Loop, tickerW));
         // ---- the sky and the far things ----
-        int beat = (int)Math.Floor(c / 1.25);   // 32 beats a loop
+        int beat = (int)Math.Floor(c / 1.5);   // 48 beats a loop
         double mx = 92 + vpx * 0.25;
         Canvas.SetLeft(moon, mx); Canvas.SetTop(moon, 34 + hOff * 0.3); Canvas.SetLeft(moonBite, mx + 7); Canvas.SetTop(moonBite, 30 + hOff * 0.3);
         Canvas.SetLeft(moonHalo, mx - 42); Canvas.SetTop(moonHalo, -8 + hOff * 0.3);
@@ -359,13 +402,15 @@ public class NightRun {
             double xs = X(s), e = E(s), hw = HW(s);
             ed[k] = d; es[k] = s; ex[k] = PX(d, xs, 0); ey[k] = PY(d, e, 0); ehw[k] = hw / d;
         }
-        double dCar = CarAhead(c), sCar = s0 + dCar;
+        double dCar = CarAhead(c), sCar = s0 + dCar, dB = RxAhead(c);
         for (int k = 0; k < NSEG; k++) {
             int ka = k, kb = k + 1;
             double dm = (ed[ka] + ed[kb]) / 2, sm = (es[ka] + es[kb]) / 2;
             int zn = Zone(sm), zi = 3000 - (int)(dm * 90);
             bool odd = ((baseIdx + k) & 1) == 0;
             double fog = Clamp((dm - 5) / (FAR - 6)), head = Head(dm, dCar) * (c < T_LAUNCH + 1.5 ? 1 : Clamp(1 - (c - T_LAUNCH - 1.5) / 2));
+            if (dB > 0) head = Math.Max(head, dm < dB ? 0.25 + 0.55 * dm / dB : 0.12 * Math.Exp(-(dm - dB)));   // the RX-7 lights the road between it and us
+            if (c >= T_GO) head = Math.Max(head, Head(dm, dCar));
             double lamp = 0;
             if (zn == 0 && sm < S_TOUGE - 1) lamp = Math.Max(0, 1 - Math.Abs(Wrap(sm + 1.5, 3.0) - 1.5) / 1.2) * 0.55;   // pools under the lamps (every 3)
             if (zn == 3 && sm > S_BRIDGE + 0.5) lamp = Math.Max(0, 1 - Math.Abs(Wrap(sm, 3.0) - 1.5) / 1.2) * 0.45;
@@ -558,7 +603,8 @@ public class NightRun {
         double vNow = Speed(c), brake = Clamp((vNow - Speed(c + 0.6)) * 2.5);
         double kc = DDX(sCar), kAhead = DDX(sCar + 2.5);
         brake = Math.Max(brake, Clamp((Math.Abs(kAhead) - Math.Abs(kc) - 4) / 10) * EnvT(sCar));
-        if (carA != null) {
+        if (carA != null && dCar > FAR) { foreach (var e in new UIElement[] { carA, aGlowL, aGlowR, aHaloL, aHaloR, wetL, wetR, beam, beamGlow, flame }) Hide(e); foreach (var r in smoke) Hide(r); }
+        else if (carA != null) {
             double lat = CarLat(sCar);
             double s = CS / dCar, x = PX(dCar, X(sCar), lat) - aW * s / 2, yb = PY(dCar, E(sCar), 0);
             aScale.ScaleX = aScale.ScaleY = s; aRoll.Angle = Math.Max(-2.5, Math.Min(2.5, -kc * 0.1));   // a little body lean into the sweeper
@@ -604,6 +650,7 @@ public class NightRun {
         }
         // ---- the cars coming the other way: a pair of headlights rounding the bends, then one on the bridge ----
         for (int k = 0; k < 2; k++) {
+            if (k == 1 && carB != null) { Hide(oncoming[2]); Hide(oncoming[3]); continue; }
             double t0 = k == 0 ? 13.5 : 30.5, so = (k == 0 ? Dist(19) : Dist(36)) + 2 - (c - t0) * 4.5;
             double d = so - s0;
             for (int j = 0; j < 2; j++) {
@@ -614,6 +661,26 @@ public class NightRun {
                 Panel.SetZIndex(g, 3000 - (int)(d * 90) + 12);
             }
         }
+        // ---- the RX-7: out of the far end of the bridge in the oncoming lanes, past the camera with a flare ----
+        if (carB != null) {
+            double d = dB, sB = s0 + d;
+            if (d < 0.42 || d > FAR) { carB.Visibility = bLampL.Visibility = bLampR.Visibility = bPool.Visibility = bFlare.Visibility = bStar.Visibility = Visibility.Hidden; }
+            else {
+                double s = CS * bFix / d, x = PX(d, X(sB), HW(sB) * 0.25) - bW * s / 2, yb = PY(d, E(sB), 0), vis = Clamp((FAR - d) / 5);
+                bScale.ScaleX = bScale.ScaleY = s; Canvas.SetLeft(carB, x); Canvas.SetTop(carB, yb - bH * s); carB.Opacity = vis; carB.Visibility = Visibility.Visible;
+                int zi = 3000 - (int)(d * 90) + 20; Panel.SetZIndex(carB, zi);
+                double lw = bW * s * 0.4, lh = bH * s * 0.32, ly = yb - bH * s * 0.68;
+                foreach (var g in new[] { bLampL, bLampR }) { g.Width = lw; g.Height = lh; g.Opacity = vis; g.Visibility = Visibility.Visible; Panel.SetZIndex(g, zi + 1); }
+                Canvas.SetLeft(bLampL, x + bW * s * 0.25 - lw / 2); Canvas.SetTop(bLampL, ly - lh / 2); Canvas.SetLeft(bLampR, x + bW * s * 0.75 - lw / 2); Canvas.SetTop(bLampR, ly - lh / 2);
+                double pw = bW * s * 2.2, ph = bH * s * 0.7; bPool.Width = pw; bPool.Height = ph; Canvas.SetLeft(bPool, x + bW * s / 2 - pw / 2); Canvas.SetTop(bPool, yb - ph * 0.45); bPool.Opacity = vis * 0.8; bPool.Visibility = Visibility.Visible; Panel.SetZIndex(bPool, zi - 1);
+                double fl = Clamp((1.0 - d) / 0.55);   // the lights flare as it goes past us (not while it leads the way back)
+                if (fl > 0) {
+                    double fs = 60 + 260 * fl, fxp = x + bW * s * 0.5, fyp = ly;
+                    bFlare.Width = fs; bFlare.Height = fs * 0.7; Canvas.SetLeft(bFlare, fxp - fs / 2); Canvas.SetTop(bFlare, fyp - fs * 0.35); bFlare.Opacity = fl; bFlare.Visibility = Visibility.Visible; Panel.SetZIndex(bFlare, 3700);
+                    bStarSize.ScaleX = bStarSize.ScaleY = 0.4 + 1.2 * fl; Canvas.SetLeft(bStar, fxp); Canvas.SetTop(bStar, fyp); bStar.Opacity = fl; bStar.Visibility = Visibility.Visible; Panel.SetZIndex(bStar, 3701);
+                } else { bFlare.Visibility = bStar.Visibility = Visibility.Hidden; }
+            }
+        }
         // ---- the drizzle (gone in the tunnel), and the fade to black for the cut back to the city ----
         double rainOn = zone0 == 2 ? 0 : 1;
         for (int i = 0; i < rain.Length; i++) {
@@ -621,7 +688,7 @@ public class NightRun {
             r.Visibility = Visibility.Visible;
             Canvas.SetLeft(r, Wrap(rainX[i] - c * W * 2 / Loop, W)); Canvas.SetTop(r, Wrap(rainY[i] + c * H * 60 / Loop, H));
         }
-        fade.Opacity = Math.Max(Clamp((c - 38.3) / 1.4), Clamp(1 - c / 0.9));
+        fade.Opacity = 0;   // one unbroken loop (the RX-7 drives it back, the Supra rolls in from behind)
         // ---- the logo: edge colours cycle, a shine every 8 s, the colour band slides; letters dance to the song ----
         if (edge != null) {
             double p = Wrap(c * cycle.Length / 8, cycle.Length); int a = (int)p;   // 8 s round the colours: divides the 40 s loop
@@ -1388,12 +1455,12 @@ function New-Ticker($Fx) {
 function New-Scene {
     if ($script:fx) { $script:fx.Stop() }
     $ui.Scene.Children.Clear()
-    $script:fx = New-Object NightRun $ui.Scene, 880, 300, 160, (Read-Pic 'supra_rear.png')
+    $script:fx = New-Object NightRun $ui.Scene, 880, 300, 160, (Read-Pic 'supra_rear.png'), (Read-Pic 'rx7_front.png')
     $script:fx.BuildLogo($ui.Logo, 'ViBECHECK', 'Arial Black', 62, 600, 14)
     Add-Vibunny $script:fx
     New-Ticker $script:fx
-    # the rails: NiGHTDRiVE on its side in teal, "night drive / vibe check" in blue katakana; a block every 10 s
-    $script:fx.SetKana($ui.Kana, 10)
+    # the rails: NiGHTDRiVE on its side in teal, "night drive / vibe check" in blue katakana; a block every 12 s
+    $script:fx.SetKana($ui.Kana, 12)
     $dot = [string][char]0x30FB
     $kana = -join [char[]](0x30CA, 0x30A4, 0x30C8, 0x30C9, 0x30E9, 0x30A4, 0x30D6, 0x30FB, 0x30D0, 0x30A4, 0x30D6, 0x30C1, 0x30A7, 0x30C3, 0x30AF, 0x30FB)
     $script:fx.AddKana($ui.Kana, 845, 36, 214, ('NiGHTDRiVE  ' + $dot + '  VIBECHECK  ' + $dot + '  '), $true, 'Consolas', 11, '#3FE0D0', 0.5)
