@@ -110,6 +110,9 @@ def span(t):
     if a < 0 or t.count(HEAD) != 1:
         raise SystemExit('marker block not found once')
     b = t.index(STACK, a)
+    c = t.find('<!-- vibeLiNK compass (experimental)', a, b)   # the compass strip sits between the marker and the stack: never part of the marker
+    if c >= 0:
+        b = c
     return a, t.rindex('\n', 0, b) + 1
 
 
