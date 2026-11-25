@@ -39,8 +39,8 @@ Same mods, same checks, different window. Switch under **Looks**, or start one d
 
 | Look | Start | What it is |
 |---|---|---|
-| VML | `Install-Mods.cmd` | the main window, dressed as an old cracktro / trainer: copper bars, scanlines, a pixel tandem drift, sine scroller |
-| VML-Seasons | `Install-VML-Seasons.cmd` | the clean window, with seasons (snow, leaves, showers, fireworks) |
+| VML | `Install-Mods.cmd` | the normal window, with a sine scroller along the bottom |
+| VML-Seasons | `Install-VML-Seasons.cmd` | the normal window with seasons (snow, leaves, showers, fireworks) |
 | ViBECiTY | `Install-ViBECiTY.cmd` | a slow night cruise into the neon city with big checkboxes (a few scenes; S switches) |
 | NiGHTDRiVE | `Install-NiGHTDRiVE.cmd` | the same window on a rainy 3am run: out of the city, up a touge, through a tunnel and over the bridge |
 

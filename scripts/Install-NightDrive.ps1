@@ -116,8 +116,8 @@ public class NightRun {
     // the camera: where it is, which way it points (the road's slope there), and the projection
     double s0, X0, dX0, E0, dE0, camLat;
     double PX(double d, double xs, double lat) { return W / 2 + (xs + lat - X0 - camLat - dX0 * d) / d; }
-    // the car's line: the inner left lane, hanging out a touch on the sweepers
-    static double CarLat(double s) { double k = DDX(s); return -HW(s) * 0.25 - Math.Max(-60, Math.Min(60, k * 1.6)); }
+    // the car's line: the middle of the inner left lane, steady (it never drifts towards the oncoming lanes)
+    static double CarLat(double s) { return -HW(s) * 0.25; }
     double PY(double d, double es, double h) { return horizon + (CAMH - (es + h - E0 - dE0 * d * 0.85)) / d; }
 
     // ---- what's on screen ----
@@ -324,8 +324,11 @@ public class NightRun {
 
     public void Frame(double t, double dt) {
         double c = Wrap(t, Loop);
-        s0 = Dist(c); X0 = X(s0); dX0 = DX(s0 + 0.4); E0 = E(s0); dE0 = DE(s0 + 0.3);
-        camLat = CarLat(s0 + ZC) * 0.9;   // a chase cam: the car stays put, the world swings round it
+        s0 = Dist(c); X0 = X(s0); E0 = E(s0);
+        // a chase cam aimed straight at the car (the line from here to it), so the car holds its spot on screen and the road
+        // and the world swing round it; it sits a touch left of the middle, in its lane
+        dX0 = (X(s0 + ZC) - X0) / ZC; dE0 = (E(s0 + ZC) - E0) / ZC / 0.85;
+        camLat = CarLat(s0 + ZC) * 0.8;
         int zone0 = Zone(s0 + 0.2);
         double hOff = 0.85 * dE0, vpx = -dX0;   // where the vanishing point sits: the camera pitches with the hills and turns with the road
         double hz = horizon + hOff;

@@ -22,6 +22,7 @@ param(
     [string]$ToastTest,        # with -SelfTestPng: show the done card frozen ('ok' / 'fail'), or animated ('okanim' / 'failanim')
     [string]$Season,           # with -SelfTestPng: draw this season (winter / autumn / spring / summer) instead of the saved pick
     [string]$CreditsPng,       # render the credits card to this PNG and exit (nothing shown)
+    [string]$Look,             # 'seasons' = VML-Seasons (Install-Seasons.ps1 passes it); empty = VML, with the sine scroller along the bottom
     [string]$TestKeys          # dummy-folder test: no window; click through these tokens (Btn:<name>, Switch:<mod>, Pick:<mod>:<i>, Profile:<i>), print the log
 )
 $ErrorActionPreference = 'Stop'
@@ -305,13 +306,52 @@ public class SeasonFx {
     }
     static double Pulse(double t, double t0, double len) { double d = t - t0; return (d < 0 || d > len) ? 0 : Math.Sin(Math.PI * d / len); }
 }
+// the sine scroller from the old trainer look: letters riding a wave along the bottom, colours sweeping through
+public class SineScroller {
+    Canvas c; List<TextBlock> chars = new List<TextBlock>(); List<double> charX = new List<double>(); List<SolidColorBrush> brush = new List<SolidColorBrush>();
+    double textW, x0, last = -1; Stopwatch sw = Stopwatch.StartNew();
+    static readonly Color[] sweep = { Color.FromRgb(0x4D, 0x8B, 0xFF), Color.FromRgb(0x9B, 0x5C, 0xFF), Color.FromRgb(0xFF, 0x4F, 0xD8), Color.FromRgb(0x2F, 0xE6, 0xD0) };
+    public double Speed = 115;
+    public SineScroller(Canvas canvas) { c = canvas; }
+    static Color Cycle(double pos) {
+        pos -= Math.Floor(pos); double p = pos * sweep.Length; int i = (int)p; double f = p - i; Color a = sweep[i % sweep.Length], b = sweep[(i + 1) % sweep.Length];
+        return Color.FromRgb((byte)(a.R + (b.R - a.R) * f), (byte)(a.G + (b.G - a.G) * f), (byte)(a.B + (b.B - a.B) * f));
+    }
+    public void SetText(string text, double size) {
+        c.Children.Clear(); chars.Clear(); charX.Clear(); brush.Clear();
+        var ff = new FontFamily("Consolas"); var tf = new Typeface(ff, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal); double x = 0;
+        foreach (char ch in text) {
+            var tb = new TextBlock(); tb.Text = ch.ToString(); tb.FontFamily = ff; tb.FontWeight = FontWeights.Bold; tb.FontSize = size;
+            var b = new SolidColorBrush(Colors.White); tb.Foreground = b; tb.Visibility = Visibility.Collapsed;
+            var ft = new FormattedText(ch.ToString(), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, size, Brushes.White, 1.0);
+            chars.Add(tb); charX.Add(x); brush.Add(b); x += ft.WidthIncludingTrailingWhitespace; c.Children.Add(tb);
+        }
+        textW = x; x0 = c.ActualWidth > 0 ? c.ActualWidth : 1100;
+    }
+    public void SetPos(double x) { x0 = x; }
+    public void Start() { CompositionTarget.Rendering -= OnFrame; CompositionTarget.Rendering += OnFrame; }
+    public void Stop() { CompositionTarget.Rendering -= OnFrame; }
+    void OnFrame(object s, EventArgs e) { double t = sw.Elapsed.TotalSeconds; double dt = last < 0 ? 0 : Math.Min(0.1, t - last); last = t; Frame(t, dt); }
+    public void Frame(double t, double dt) {
+        if (chars.Count == 0) return;
+        double W = c.ActualWidth > 0 ? c.ActualWidth : 1100, H = c.ActualHeight > 0 ? c.ActualHeight : 40;
+        x0 -= Speed * dt; if (x0 < -textW) x0 = W;
+        for (int i = 0; i < chars.Count; i++) {
+            double x = x0 + charX[i]; var tb = chars[i];
+            if (x < -40 || x > W + 4) { if (tb.Visibility != Visibility.Collapsed) tb.Visibility = Visibility.Collapsed; continue; }
+            tb.Visibility = Visibility.Visible;
+            Canvas.SetLeft(tb, Math.Round(x)); Canvas.SetTop(tb, Math.Round((H - tb.FontSize * 1.2) / 2 + Math.Sin(x * 0.018 + t * 3.2) * 7));
+            brush[i].Color = Cycle(x / 700.0 - t * 0.125);
+        }
+    }
+}
 '@
 }
 
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="VML-Seasons" Width="1120" Height="760" MinWidth="720" MinHeight="520" WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
+        Title="VML" Width="1120" Height="760" MinWidth="720" MinHeight="520" WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
         Background="#0D0D11" Foreground="#E9EBEE" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
   <Window.Resources>
     <SolidColorBrush x:Key="Line" Color="#26FFFFFF"/>
@@ -462,9 +502,10 @@ $xaml = @'
       <RowDefinition Height="5*" MinHeight="200"/>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="*" MinHeight="70"/>
+      <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
     <!-- the season: what's behind the window (the summer night sky) and what falls over it (see SeasonFx) -->
-    <Canvas x:Name="FxBack" Grid.RowSpan="5" Margin="-22,-18,-22,-16" IsHitTestVisible="False" ClipToBounds="True"/>
+    <Canvas x:Name="FxBack" Grid.RowSpan="6" Margin="-22,-18,-22,-16" IsHitTestVisible="False" ClipToBounds="True"/>
     <Grid Grid.Row="0" Margin="0,0,0,12">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
@@ -653,9 +694,11 @@ $xaml = @'
     </Border>
     <!-- the "it's done" card: pops up in the middle of the window when a job finishes (Show-Toast); on success the
          window dims behind it until the click that closes it -->
-    <Canvas x:Name="FxFront" Grid.RowSpan="5" Margin="-22,-18,-22,-16" IsHitTestVisible="False" ClipToBounds="True"/>
-    <Border x:Name="DoneShade" Grid.RowSpan="5" Margin="-22,-18,-22,-16" Background="#B3000000" Opacity="0" IsHitTestVisible="False"/>
-    <Grid x:Name="Toast" Grid.RowSpan="5" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" RenderTransformOrigin="0.5,0.5">
+    <!-- VML's sine scroller along the bottom (the old trainer's), off in VML-Seasons -->
+    <Canvas x:Name="ScrollCanvas" Grid.Row="5" Height="40" Margin="-22,6,-22,-12" ClipToBounds="True" IsHitTestVisible="False"/>
+    <Canvas x:Name="FxFront" Grid.RowSpan="6" Margin="-22,-18,-22,-16" IsHitTestVisible="False" ClipToBounds="True"/>
+    <Border x:Name="DoneShade" Grid.RowSpan="6" Margin="-22,-18,-22,-16" Background="#B3000000" Opacity="0" IsHitTestVisible="False"/>
+    <Grid x:Name="Toast" Grid.RowSpan="6" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" RenderTransformOrigin="0.5,0.5">
       <Grid.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
       <Canvas x:Name="ToastSparks" HorizontalAlignment="Center" VerticalAlignment="Center" Width="0" Height="0"/>
       <Border x:Name="ToastCard" Background="#F2000000" BorderBrush="#FF2BD6" BorderThickness="2" CornerRadius="4" Padding="34,10,34,12">
@@ -692,7 +735,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'UiScale', 'UiScaleLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'Marquee', 'TitleWord', 'MarqueeDim', 'FxBack', 'FxFront', 'Season', 'SeasonLabel', 'Compass', 'CompassLabel', 'ArrowSize', 'ArrowSizeLabel', 'Wheelspin', 'WheelspinLabel', 'BtnCredits') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'UiScale', 'UiScaleLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'Marquee', 'TitleWord', 'MarqueeDim', 'FxBack', 'FxFront', 'Season', 'SeasonLabel', 'Compass', 'CompassLabel', 'ArrowSize', 'ArrowSizeLabel', 'Wheelspin', 'WheelspinLabel', 'BtnCredits', 'ScrollCanvas') { $ui[$n] = $win.FindName($n) }
 # VIBUNNY, the club mascot, lying next to the trailing /// : her lie pose from tools\make_vibunny.py (my own drawing,
 # kept local, 48 frames at 12 fps, a 4 s loop of ear sway, wink and blink). No frames, no bunny.
 $script:BunnyFrames = $null; $script:BunnyAt = -1
@@ -830,7 +873,15 @@ $ui.Season.Add_SelectionChanged({
     if (-not ($SelfTestPng -or $TestKeys)) { try { New-Item -ItemType Directory -Force (Split-Path $SeasonFile) | Out-Null; [IO.File]::WriteAllText($SeasonFile, $n) } catch { } }
     Set-Season $n   # just the look: it changes on the spot, nothing to apply
 })
-Set-Season (Get-SeasonPick)
+$IsSeasons = $Look -eq 'seasons'
+if ($IsSeasons) {
+    $win.Title = 'VML-Seasons'
+    $ui.ScrollCanvas.Visibility = 'Collapsed'
+    Set-Season (Get-SeasonPick)
+} else {
+    $ui.Season.Visibility = 'Collapsed'; $ui.SeasonLabel.Visibility = 'Collapsed'
+    $script:Scroller = New-Object SineScroller $ui.ScrollCanvas
+}
 # real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
 # (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
 function Get-Ink($tb) {
@@ -1299,7 +1350,8 @@ function Show-Log([bool]$On) {
 }
 function On-Data {
     $ui.Sub.Text = Get-LoaderName
-    if (-not $ui.Season.Items.Count) { Fill-Seasons }
+    if ($IsSeasons -and -not $ui.Season.Items.Count) { Fill-Seasons }
+    if ($script:Scroller) { $script:Scroller.SetText(('          ' + (T 'retro_scroll' $Creators (Get-LoaderName)) + '          '), 22) }
     Fill-Screens
     $ui.BtnRefresh.Content = T 'gui_refresh'
     Fill-Looks
@@ -1501,16 +1553,16 @@ $ui.FxLevel.Add_ValueChanged({
     if ($S.ScreenLoading -or $null -eq $S.Data.fxIntensity) { return }
     Set-PendingSetting 'fxlevel' (T 'gui_fx_level') '-SetFxIntensity' ([string][int]$ui.FxLevel.Value) ([string][int]$S.Data.fxIntensity) $true { param($v) "$v%" }
 })
-# the other looks (Install-VML (the trainer) / -Retro (ViBECiTY) / -NightDrive.ps1): same jobs, same back end; this window closes so only one installer runs
+# the other looks (VML-Seasons or VML, ViBECiTY = Install-Retro, NiGHTDRiVE = Install-NightDrive): same jobs, same back end; this window closes so only one installer runs
 # no music in the normal window (the other looks keep it), so no music buttons either
 $ui.BtnMusic.Visibility = 'Collapsed'; $ui.BtnNoMusic.Visibility = 'Collapsed'
 function Fill-Looks {
     $S.LooksLoading = $true
     $ui.Looks.Items.Clear()
-    foreach ($l in @(@('gui_looks', $null), @('gui_vml', 'Install-VML.ps1'), @('gui_retro', 'Install-Retro.ps1'), @('gui_nightdrive', 'Install-NightDrive.ps1'))) {
+    foreach ($l in @(@('gui_looks', $null), $(if ($IsSeasons) { , @('gui_vml', 'Install-Gui.ps1') } else { , @('gui_seasons', 'Install-Seasons.ps1') }), @('gui_retro', 'Install-Retro.ps1'), @('gui_nightdrive', 'Install-NightDrive.ps1'))) {
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = T $l[0]; $it.Tag = $l[1]
-        if (-not $S.Text[$l[0]]) { $it.Content = @{ gui_looks = 'Looks'; gui_vml = 'VML'; gui_retro = 'ViBECiTY'; gui_nightdrive = 'NiGHTDRiVE' }[$l[0]] }
+        if (-not $S.Text[$l[0]]) { $it.Content = @{ gui_looks = 'Looks'; gui_vml = 'VML'; gui_seasons = 'VML-Seasons'; gui_retro = 'ViBECiTY'; gui_nightdrive = 'NiGHTDRiVE' }[$l[0]] }
         if ($l[1]) {
             # hover a look: its picture (scripts\looks\<name>.jpg, tools\make_look_thumbs.ps1) pops out beside it
             $nm = $l[0] -replace '^gui_'
@@ -1583,7 +1635,8 @@ if ($SelfTestPng) {
     $win.Left = -10000; $win.ShowInTaskbar = $false; $win.Show()
     $win.UpdateLayout()
     [Windows.Threading.Dispatcher]::CurrentDispatcher.Invoke([Action] {}, [Windows.Threading.DispatcherPriority]::ApplicationIdle)
-    if (-not ($TipFor -or $LookFor)) { $script:SeasonFx.SetSize($ui.FxFront.ActualWidth, $ui.FxFront.ActualHeight); $script:SeasonFx.Warm(4.2); $win.UpdateLayout() }   # the season in full swing
+    if ($IsSeasons -and -not ($TipFor -or $LookFor)) { $script:SeasonFx.SetSize($ui.FxFront.ActualWidth, $ui.FxFront.ActualHeight); $script:SeasonFx.Warm(4.2); $win.UpdateLayout() }
+    if ($script:Scroller) { $win.UpdateLayout(); $script:Scroller.SetPos(40); $script:Scroller.Frame(1.0, 0); $win.UpdateLayout() }   # the season in full swing
     $c = $win.Content
     $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap ([int]$win.ActualWidth), ([int]$win.ActualHeight), 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
     $vis = New-Object Windows.Media.DrawingVisual
@@ -1620,5 +1673,5 @@ function Get-TestState([string]$What) {
     foreach ($l in @($ui.Log.Text -split "`r?`n" | Where-Object { $_ }) | Select-Object -Last 6) { 'LOG: ' + $l }
 }
 if ($TestKeys) { Start-TestKeys 980 760; return }
-$win.Add_ContentRendered({ $script:SeasonFx.SetSize($ui.FxFront.ActualWidth, $ui.FxFront.ActualHeight); $script:SeasonFx.Start(); Load-Data })   # no music in the normal window (the other looks keep it)
+$win.Add_ContentRendered({ if ($IsSeasons) { $script:SeasonFx.SetSize($ui.FxFront.ActualWidth, $ui.FxFront.ActualHeight); $script:SeasonFx.Start() }; if ($script:Scroller) { $script:Scroller.Start() }; Load-Data })   # no music in the normal window (the other looks keep it)
 [void]$win.ShowDialog()

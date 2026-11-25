@@ -339,7 +339,7 @@ function Invoke-Hotkey([string]$Key) {
         'P' { Use-NextProfile }
         'R' { Invoke-Refresh }
         'T' { Open-TextMenu }
-        'N' { Open-Look 'Install-VML.ps1' }   # VML, the trainer (the main window)
+        'N' { Open-Look 'Install-Gui.ps1' }   # VML, the main window
         'M' { Switch-Music }
         'V' { Switch-Previews }
         'L' { Show-Log ($ui.Log.Visibility -ne 'Visible') }
