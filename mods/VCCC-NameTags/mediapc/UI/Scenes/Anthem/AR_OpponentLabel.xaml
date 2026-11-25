@@ -420,7 +420,8 @@
                                   VerticalAlignment="Bottom"
                                   Margin="5,0,5,0"
                                   Style="{StaticResource A_Style_FZMaterial_CarLabel_H2HIcon}"
-                                  x:Name="H2HIcon" />
+                                  Opacity="0"
+                                  x:Name="H2HIcon" /> <!-- VCCC-NameTags: the interact / challenge badge over non-friends: off -->
                         <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Data_Bound/Anthem/Icons/HVTIcon.png"
                                   Width="220"
                                   Height="220"
