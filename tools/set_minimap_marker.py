@@ -57,7 +57,7 @@ CHEVRON = ('                    <Grid Width="36" Height="29.5" HorizontalAlignme
            f'                        <Path Data="{_d(_LEFT)}" Fill="#FFFFC233"/>\n'
            f'                        <Path Data="{_d(_RIGHT)}" Fill="#FFDB9600"/>\n'
            '                    </Grid>\n')
-SMALL = 0.56                       # 36 x 26 -> ~20 x 15 map units, a friend chevron's size on screen
+SMALL = 1.06                       # 11-25: the size of the non-friend chevrons on screen (measured off the 11-25 screenshot: ours was ~half)
 SMALL_CHEVRON = ('                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">\n'
                  f'                        <Grid.LayoutTransform><ScaleTransform ScaleX="{SMALL}" ScaleY="{SMALL}"/></Grid.LayoutTransform>\n'
                  + ''.join('    ' + ln + '\n' for ln in CHEVRON.splitlines())

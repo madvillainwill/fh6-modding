@@ -1008,10 +1008,10 @@ function Get-Wheelspin {
     try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).wheelspin } catch { }
     if ($Wheelspins -contains $r) { $r.ToLower() } else { 'vanilla' }
 }
-# Telemetry glass = the map glass (tools\set_telemetry_glass.py): Dark mode = the layout's dark glass, Light / Auto = none
+# Telemetry glass = the map glass (tools\set_telemetry_glass.py): Dark mode and Auto = the layout's dark glass, Light = none
 $GlassNight = @{ solid = 'F2'; half = 'CC'; clear = '99' }
 function Get-TelemetryAlpha {
-    if ($NightModes[(Get-Night)] -ne 'dark') { return '00' }
+    if ($NightModes[(Get-Night)] -eq 'light') { return '00' }   # Auto: the map's dark glass (the page can't see the headlights)
     $g = 'solid'
     try { $g = [string](Get-Content -LiteralPath (Join-Path $repoRoot "tools\layouts\$(Get-Layout).json") -Raw | ConvertFrom-Json).glass } catch { }
     if ($GlassNight.ContainsKey($g)) { $GlassNight[$g] } else { 'F2' }

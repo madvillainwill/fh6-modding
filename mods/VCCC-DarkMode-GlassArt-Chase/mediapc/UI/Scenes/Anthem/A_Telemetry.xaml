@@ -1447,7 +1447,7 @@
                             </ControlTemplate>
                         </Grid.Resources>
                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleGlass}" Color="#FFFFFFFF"/> <!-- dark glass, a touch darker at one end -->
-                        <Grid Margin="-1.19"> <!-- the map frame's white corner brackets -->
+                        <Grid Margin="-1.19" Visibility="Collapsed"> <!-- the map frame's white corner brackets; vibeLiNK telemetry v3: off -->
                             <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFFFFFFF" Width="10.72" Height="1.19" HorizontalAlignment="Left" VerticalAlignment="Top"/>
                             <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFFFFFFF" Width="1.19" Height="10.72" HorizontalAlignment="Left" VerticalAlignment="Top"/>
                             <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFFFFFFF" Width="10.72" Height="1.19" HorizontalAlignment="Right" VerticalAlignment="Top"/>
@@ -1557,10 +1557,6 @@
                             <Grid Height="21.5">
                                 <local:FZTextBlock Text="RPM" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <ContentControl Tag="{Binding RPM}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right"/>
-                            </Grid>
-                            <Grid Height="21.5">
-                                <local:FZTextBlock Text="G-FORCE" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <ContentControl Tag="{Binding GForce}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right"/>
                             </Grid>
                             <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleRule}" Color="#FFFFFFFF" Height="1" Margin="0,6,0,6"/>
                             <Grid Height="21.5">
