@@ -47,7 +47,7 @@ def close_tag(t, start, tag):
 def apply(t, ver, build):
     text = f'v{ver}, build {build}'   # navi v6: lowercase, under the name
     if MARK in t:
-        t, n = re.subn(r'(x:Name="VCCC_BrandText" Text=")[^"]*(")', rf'\g<1>{text}\g<2>', t)
+        t, n = re.subn(r'(x:Name="VCCC_BrandText" (?:Style="[^"]*" )?Text=")[^"]*(")', rf'\g<1>{text}\g<2>', t)
         assert n == 1, 'brand text'
     else:
         m = re.search(r'<Grid VerticalAlignment="Top" Height="18" Margin="5,0,0,0">\s*<local:FZTextBlock Text="v[0-9.]+"', t)
