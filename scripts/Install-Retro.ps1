@@ -1371,7 +1371,7 @@ $xaml = @'
             <TextBlock x:Name="ToastText" FontSize="40" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
             <TextBlock x:Name="ToastSub" FontSize="13" Foreground="#B9B1D9" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="600"/>
             <TextBlock x:Name="ToastHint" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-            <TextBlock x:Name="ToastArt" FontFamily="Consolas" FontSize="9" HorizontalAlignment="Center" Margin="0,12,0,0" Visibility="Collapsed">
+            <TextBlock x:Name="ToastArt" FontFamily="Consolas" FontSize="11" LineHeight="12" LineStackingStrategy="BlockLineHeight" HorizontalAlignment="Center" Margin="0,12,0,0" Visibility="Collapsed">
               <TextBlock.Foreground>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                   <GradientStop Color="#FF2BD6" Offset="0"/>

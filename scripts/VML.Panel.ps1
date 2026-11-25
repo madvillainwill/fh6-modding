@@ -79,7 +79,7 @@ function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze, [switch]$Close) {
     $stay = $Ok -and $Close   # after apply / fix / remove all: left click closes, right click or Esc returns
     $ui.ToastHint.Text = T 'gui_click_close'
     $ui.ToastHint.Visibility = if ($stay) { 'Visible' } else { 'Collapsed' }
-    $ui.ToastArt.Text = $DoneArt
+    $ui.ToastArt.Text = $DoneArt; Start-ArtShimmer $ui.ToastArt
     $ui.ToastArt.Visibility = if ($Ok) { 'Visible' } else { 'Collapsed' }
     $ui.Toast.Visibility = 'Visible'
     $ui.Toast.BeginAnimation([Windows.UIElement]::OpacityProperty, $null); $ui.Toast.Opacity = 1

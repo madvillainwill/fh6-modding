@@ -110,15 +110,49 @@ function Get-LoaderName {
 }
 # the creators some of these mods grew out of (same names as the README)
 $Creators = 'HUUSTL3R, Extressado, MikeSaito, Bigdaddy2I42, TheBlackHand666, TigerHix, MadMERCY, RevoluSound Team'   # until the README's table is read (below)
-# what the normal window's log turns into when a job goes through
-$DoneArt = @'
-__   __                                       _          _  _  _  _                                         _
-\ \ / / ___  __ _  __ _  __ _  __ _  __ _    | |__  ___ (_)(_)(_)(_)   __ __ __  ___     __ _  ___  ___  __| |
- \ V / / -_)/ _` |/ _` |/ _` |/ _` |/ _` |   | '_ \/ _ \| || || || |   \ V  V / / -_)   / _` |/ _ \/ _ \/ _` |
-  |_|  \___|\__,_|\__,_|\__,_|\__,_|\__,_|   |_.__/\___/|_||_||_||_|    \_/\_/  \___|   \__, |\___/\___/\__,_|
-                                                                                        |___/
-'@
-$DoneArt = $DoneArt.Replace("`r", '')
+# what a finished job shows: ViBECHECK in big block letters, built here from a 5x7 pixel font out of the block
+# characters (two pixel rows per text line, each pixel two characters wide), with a gradient shimmering through it
+function Get-BlockArt([string]$Text) {
+    $font = @{
+        'V' = '#...#|#...#|#...#|#...#|#...#|.#.#.|..#..'; 'i' = '.#.|...|##.|.#.|.#.|.#.|###'
+        'B' = '####.|#...#|#...#|####.|#...#|#...#|####.'; 'E' = '#####|#....|#....|####.|#....|#....|#####'
+        'C' = '.###.|#...#|#....|#....|#....|#...#|.###.'; 'H' = '#...#|#...#|#...#|#####|#...#|#...#|#...#'
+        'K' = '#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#'
+    }
+    $rows = @('', '', '', '', '', '', '', '')   # 7 rows of pixels and a blank one, so they pair up
+    foreach ($ch in $Text.ToCharArray()) {
+        $g = $font[[string]$ch]; if (-not $g) { $g = $font[([string]$ch).ToUpper()] }; if (-not $g) { continue }
+        $r = $g.Split('|')
+        for ($y = 0; $y -lt 8; $y++) { $rows[$y] += $(if ($y -lt 7) { $r[$y] } else { '.' * $r[0].Length }) + '.' }
+    }
+    $full = [string][char]0x2588; $top = [string][char]0x2580; $low = [string][char]0x2584
+    $out = New-Object Text.StringBuilder
+    for ($y = 0; $y -lt 8; $y += 2) {
+        $a = $rows[$y]; $b = $rows[$y + 1]
+        for ($x = 0; $x -lt $a.Length; $x++) {
+            $u = $a[$x] -eq '#'; $d = $b[$x] -eq '#'
+            $c = if ($u -and $d) { $full } elseif ($u) { $top } elseif ($d) { $low } else { ' ' }
+            [void]$out.Append($c + $c)
+        }
+        if ($y -lt 6) { [void]$out.Append("`n") }
+    }
+    $out.ToString()
+}
+$DoneArt = Get-BlockArt 'ViBECHECK'
+# the shimmer: the window's colours slide through the letters, with a bright sheen riding along
+$ArtColors = '#FF2BD6', '#A66BFF', '#3FE0D0'
+function Start-ArtShimmer($TextBlock) {
+    $g = New-Object Windows.Media.LinearGradientBrush; $g.StartPoint = New-Object Windows.Point 0, 0; $g.EndPoint = New-Object Windows.Point 1, 0
+    $g.SpreadMethod = 'Repeat'
+    $cols = @($ArtColors) + @($ArtColors[0]); $n = $cols.Count - 1
+    for ($i = 0; $i -le $n; $i++) { [void]$g.GradientStops.Add((New-Object Windows.Media.GradientStop ([Windows.Media.ColorConverter]::ConvertFromString($cols[$i])), ($i / $n * 0.9))) }
+    [void]$g.GradientStops.Insert(1, (New-Object Windows.Media.GradientStop ([Windows.Media.Colors]::White), 0.06))
+    $mv = New-Object Windows.Media.TranslateTransform; $g.RelativeTransform = $mv
+    $TextBlock.Foreground = $g
+    $a = New-Object Windows.Media.Animation.DoubleAnimation 0, 1, ([Windows.Duration][TimeSpan]::FromSeconds(2.4))
+    $a.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
+    $mv.BeginAnimation([Windows.Media.TranslateTransform]::XProperty, $a)
+}
 
 # ---- music: our own little tune on loop, quiet; tools\make_retro_tune.py builds it the first time ----
 function Save-Prefs {

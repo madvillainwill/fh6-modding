@@ -985,7 +985,7 @@ $xaml = @'
           <TextBlock x:Name="ToastText" FontSize="34" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
           <TextBlock x:Name="ToastSub" FontSize="13" FontWeight="Normal" Foreground="#B3FFFFFF" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="560"/>
           <TextBlock x:Name="ToastHint" FontSize="13" Foreground="#FFFFFF" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-          <TextBlock x:Name="ToastArt" FontSize="9" FontWeight="Normal" TextOptions.TextRenderingMode="Grayscale" HorizontalAlignment="Center" Margin="0,12,0,0" Visibility="Collapsed">
+          <TextBlock x:Name="ToastArt" FontSize="11" FontWeight="Normal" LineHeight="12" LineStackingStrategy="BlockLineHeight" TextOptions.TextRenderingMode="Grayscale" HorizontalAlignment="Center" Margin="0,12,0,0" Visibility="Collapsed">
             <TextBlock.Foreground>
               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                 <GradientStop Color="#A66BFF" Offset="0"/>
@@ -1158,7 +1158,7 @@ function Show-Toast([bool]$Ok, [string]$Sub, [switch]$Freeze, [switch]$Close) {
     $stay = $Ok -and $Close   # after apply / fix / remove all: left click closes, right click or Esc returns
     $ui.ToastHint.Text = T 'gui_click_close'
     $ui.ToastHint.Visibility = if ($stay) { 'Visible' } else { 'Collapsed' }
-    $ui.ToastArt.Text = $DoneArt
+    $ui.ToastArt.Text = $DoneArt; Start-ArtShimmer $ui.ToastArt
     $ui.ToastArt.Visibility = if ($Ok) { 'Visible' } else { 'Collapsed' }
     $ui.Toast.Visibility = 'Visible'
     $ui.Toast.BeginAnimation([Windows.UIElement]::OpacityProperty, $null); $ui.Toast.Opacity = 1

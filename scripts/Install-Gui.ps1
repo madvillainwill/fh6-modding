@@ -640,7 +640,7 @@ $xaml = @'
                  VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled" Padding="10,8"/>
         <!-- what the log turns into when a job goes through: violet to teal, shrinks to fit a narrow window -->
         <Viewbox x:Name="DoneArt" Visibility="Collapsed" Stretch="Uniform" StretchDirection="DownOnly" Margin="12,8" IsHitTestVisible="False">
-          <TextBlock x:Name="DoneArtText" FontFamily="Consolas" FontSize="13">
+          <TextBlock x:Name="DoneArtText" FontFamily="Consolas" FontSize="13" LineHeight="14" LineStackingStrategy="BlockLineHeight">
             <TextBlock.Foreground>
               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                 <GradientStop Color="#A66BFF" Offset="0"/>
@@ -807,6 +807,7 @@ function Set-Season([string]$Name) {
     $ui.MarqueeDim.Stroke = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromArgb(0x4D, $acc.R, $acc.G, $acc.B))
     $ui.Marquee.Effect.Color = $acc
     $win.Background = New-Object Windows.Media.SolidColorBrush ([Windows.Media.ColorConverter]::ConvertFromString($look.Back))
+    $script:SeasonNow = $Name
 }
 $ui.FxFront.Add_SizeChanged({ $script:SeasonFx.SetSize($ui.FxFront.ActualWidth, $ui.FxFront.ActualHeight) })
 function Fill-Seasons {
@@ -877,17 +878,13 @@ function Add-Log([string]$Line) {
     $ui.Log.ScrollToEnd()
 }
 
-# the only thing the log says after a job goes through
-$DoneArt = @'
-__   __                                       _          _  _  _  _                                         _
-\ \ / / ___  __ _  __ _  __ _  __ _  __ _    | |__  ___ (_)(_)(_)(_)   __ __ __  ___     __ _  ___  ___  __| |
- \ V / / -_)/ _` |/ _` |/ _` |/ _` |/ _` |   | '_ \/ _ \| || || || |   \ V  V / / -_)   / _` |/ _ \/ _ \/ _` |
-  |_|  \___|\__,_|\__,_|\__,_|\__,_|\__,_|   |_.__/\___/|_||_||_||_|    \_/\_/  \___|   \__, |\___/\___/\__,_|
-                                                                                        |___/
-'@
 function Show-DoneArt([bool]$On) {
     if (-not $ui.DoneArt) { return }
-    if ($On) { $ui.DoneArtText.Text = $DoneArt.Replace("`r", '') }
+    if ($On) {
+        $acc = if ($script:SeasonNow) { $SeasonLook[$script:SeasonNow].Accent } else { '#FF2BD6' }
+        $script:ArtColors = $acc, '#A66BFF', $acc, '#3FE0D0'   # the season's colour shimmering through
+        $ui.DoneArtText.Text = $DoneArt; Start-ArtShimmer $ui.DoneArtText
+    }
     $ui.DoneArt.Visibility = if ($On) { 'Visible' } else { 'Collapsed' }
     $ui.Log.Visibility = if ($On) { 'Hidden' } else { 'Visible' }
 }

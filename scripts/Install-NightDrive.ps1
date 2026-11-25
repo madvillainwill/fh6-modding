@@ -1269,7 +1269,7 @@ $xaml = @'
             <TextBlock x:Name="ToastText" FontSize="40" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
             <TextBlock x:Name="ToastSub" FontSize="13" Foreground="#AEBCD6" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="600"/>
             <TextBlock x:Name="ToastHint" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-            <TextBlock x:Name="ToastArt" FontFamily="Consolas" FontSize="9" HorizontalAlignment="Center" Margin="0,12,0,0" Visibility="Collapsed">
+            <TextBlock x:Name="ToastArt" FontFamily="Consolas" FontSize="11" LineHeight="12" LineStackingStrategy="BlockLineHeight" HorizontalAlignment="Center" Margin="0,12,0,0" Visibility="Collapsed">
               <TextBlock.Foreground>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                   <GradientStop Color="#3FE0D0" Offset="0"/>
@@ -1301,6 +1301,7 @@ if (Test-Path -LiteralPath $icon) { try { $win.Icon = [Windows.Media.Imaging.Bit
 $VmlName = 'nightdrive'
 . (Join-Path $PSScriptRoot 'VML.Core.ps1')
 . (Join-Path $PSScriptRoot 'VML.Panel.ps1')
+$ArtColors = '#3FE0D0', '#4D7CFF', '#FFB45A'   # the done card's shimmer in the night's colours
 
 # ---- the attract screen ----
 # the car: the Supra picture from tools\make_retro_cars.py (local only); without it the road runs empty
