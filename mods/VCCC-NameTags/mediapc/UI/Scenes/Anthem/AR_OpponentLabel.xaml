@@ -463,7 +463,8 @@
                                       RenderTransformOrigin="0.5,1"
                                       Opacity="0"
                                       Style="{StaticResource A_Style_CarLabel_StatusPill}"
-                                      x:Name="StatusPill">
+                                      Visibility="Collapsed"
+                                      x:Name="StatusPill"> <!-- VCCC-NameTags: the status / quick chat pill ("35 Action") sat right on the name, so it's gone -->
                         <FZMaterial.RenderTransform>
                             <TransformGroup>
                                 <ScaleTransform />

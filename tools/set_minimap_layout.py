@@ -54,7 +54,7 @@ RADAR_CODE = (round(342 * RADAR_SCALE + 7.2, 3), round(-10 * RADAR_SCALE, 3))   
 PADS = {'game': (7.0, 19.0), 'even': (24.0, 24.0), 'tight': (12.0, 12.0)}   # map edge to screen edge, side / bottom
 GLASS = {'solid': ('D8', 'A6', 'F2'), 'half': ('80', '80', 'CC'), 'clear': ('4D', '4D', '99')}   # fixed, (old day), night
 CLEAR = '00'   # map mode Light, and Auto by day: no glass
-STACK = {'full': 0, 'clean': 0, 'bare': 25}   # navi v7: no COMMS row anywhere; bare drops GPS too   # how far LINK & co move up (navi-stack units; boxes are 25 apart)
+STACK = {'full': -25, 'clean': 0, 'bare': 25}   # navi v12: the full navi has its COMMS row back (436 look), so LINK & co move down a row; bare drops GPS too   # how far LINK & co move up (navi-stack units; boxes are 25 apart)
 NOTE = 'UI/Scenes/Anthem/A_NotificationLayer.xaml'
 FRAME_COLOUR = 'FF000000'   # the map's edge: one thin black line, like the boxes (navi v8), in every layout
 
@@ -72,7 +72,7 @@ TOGGLES = {
     'line': ('<Grid VerticalAlignment="Bottom" Height="1" Margin="0,0,0,-1.5" IsHitTestVisible="False">',
              '<Grid VerticalAlignment="Bottom" Height="1" Margin="0,0,0,-1.5" IsHitTestVisible="False"' + HID + '>'),   # navi v7 title line
 }
-HIDE = {'full': {'brackets', 'comms', 'sparks', 'streak'},   # navi v8: satellite back   # no sparks; the title's comet moved under FORZALINK// (navi v7c)
+HIDE = {'full': {'brackets', 'sparks', 'streak'},   # navi v12: COMMS row back   # navi v8: satellite back   # no sparks; the title's comet moved under FORZALINK// (navi v7c)
         'clean': {'comms', 'sat', 'sparks', 'streak', 'brackets', 'line'}, 'bare': {'comms', 'gps', 'sat', 'sparks', 'streak', 'brackets', 'line'}}
 
 # numbers: (regex with the number in group 2, value function of the preset)

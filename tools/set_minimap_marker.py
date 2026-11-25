@@ -1,7 +1,7 @@
 """Your minimap marker, per PC (the installer's "Marker" pick), baked into a minimap UI.zip:
 
   Vanilla        the game's own arrow (a map icon: it squashes with the tilt and shrinks when the game zooms out)
-  Chevron        small amber chevron, no glow: about the size of everyone else's arrows, so it doesn't cover them in a tandem
+  Chevron        small purple chevron (palette purple, lit face fading to white), no glow: about the size of everyone else's arrows, so it doesn't cover them in a tandem
   Car            amber top-down sports car, no glow
   Car glow       sports car with an amber underglow and headlight beams, always on
   Car day/night  sports car with the underglow; beams only while your headlights are on (night, bad weather)
@@ -34,7 +34,7 @@ ROUND_GLOW = ('                    <local:FZMaterial Preset="{Roundtangle Corner
               '                    <local:FZMaterial Preset="{Roundtangle CornerRadius=20}" Width="40" Height="40" Color="#1CFFB000"/>\n')
 UNDERGLOW = ('                    <local:FZMaterial Preset="{Roundtangle CornerRadius=17}" Width="34" Height="52" Color="#26FFB000"/>\n'
              '                    <local:FZMaterial Preset="{Roundtangle CornerRadius=14}" Width="28" Height="46" Color="#3DFFB000"/>\n')
-# the chevron everyone shares (tools/make_car_arrow.py CHEV_V9), 36 wide: black edge, lit and shaded amber faces
+# the chevron everyone shares (tools/make_car_arrow.py CHEV_V9), 36 wide: black edge, lit and shaded purple faces (navi v12: was amber)
 _V9 = [(0.5, 0.20), (0.88, 0.72), (0.76, 0.82), (0.5, 0.46), (0.24, 0.82), (0.12, 0.72)]
 _K = 36 / 0.76
 _P = [((x - 0.12) * _K, (y - 0.20) * _K) for x, y in _V9]
@@ -54,8 +54,8 @@ _LEFT = _shrink([_P[0], _P[3], _P[4], _P[5]])
 _RIGHT = _shrink([_P[0], _P[1], _P[2], _P[3]])
 CHEVRON = ('                    <Grid Width="36" Height="29.5" HorizontalAlignment="Center" VerticalAlignment="Center">\n'
            f'                        <Path Data="{_d(_P)}" Fill="#C0000000"/>\n'          # silhouette = the edge
-           f'                        <Path Data="{_d(_LEFT)}" Fill="#FFFFC233"/>\n'
-           f'                        <Path Data="{_d(_RIGHT)}" Fill="#FFDB9600"/>\n'
+           f'                        <Path Data="{_d(_LEFT)}" Fill="#FFB466FF"/>\n'
+           f'                        <Path Data="{_d(_RIGHT)}" Fill="#FF9B30FF"/>\n'
            '                    </Grid>\n')
 SMALL = 1.06                       # 11-25: the size of the non-friend chevrons on screen (measured off the 11-25 screenshot: ours was ~half)
 SMALL_CHEVRON = ('                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">\n'
