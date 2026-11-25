@@ -132,7 +132,8 @@
     "VCCC-Minimap-EstateTest": "Testversion: die normale Minimap mit allen Kamerawerten auf Standard, um zu finden, was Anwesen kaputt macht. Freie Fahrt sieht aus wie Standard-Zoom. Danach zurückwechseln.",
     "VCCC-Weather": "Natürliches Wetter: das geskriptete Wetter des Spiels ist aus, ebenso die KI-Drivatare in der offenen Welt.",
     "VCCC-Weather-Drivatars": "Nur natürliches Wetter: geskriptetes Wetter aus, die KI-Drivatare bleiben in der offenen Welt.",
-    "VCCC-NoTraffic": "Kein Verkehr: Straßenverkehr und die herumfahrenden Festival-Autos sind weg, offline und online."
+    "VCCC-NoTraffic": "Kein Verkehr: Straßenverkehr und die herumfahrenden Festival-Autos sind weg, offline und online.",
+    "VCCC-NoTransmissionWhine": "Killt das Getriebeheulen bei den 12 Autos, wo es am schlimmsten ist (Renn-, Hyper- und Supercar-Getriebe)."
   },
   "tip_label": "ViBECHECK-TIPP",
   "tips": [
@@ -163,7 +164,8 @@
     "VCCC-DarkMode-Glass-Light": "Immer noch zu dunkel? Black Ice behält den Pausenhintergrund des Spiels.",
     "AtmosphereMax": "FPS-Einbruch? Probier Atmosphere-Lite.",
     "VCCC-Weather": "Schalter aus = Vanilla: das Wetter und die Drivatare des Spiels, nichts verändert.",
-    "VCCC-NoTraffic": "Schalter aus = Vanilla: der normale Verkehr des Spiels."
+    "VCCC-NoTraffic": "Schalter aus = Vanilla: der normale Verkehr des Spiels.",
+    "VCCC-NoTransmissionWhine": "Schalter aus = Vanilla-Heulen (die Kopien des Car-Audio-Pakets bleiben trotzdem leise)."
   },
   "tier_experimental": "experimentell (im Spiel noch nicht bestätigt)",
   "tag_experimental": "experimentell",
@@ -228,6 +230,11 @@
   "gui_arrowsize_set": "Größe der Spielerpfeile auf {0} gestellt.",
   "opt_arrowsize_normal": "Die Pfeile wie bisher.",
   "opt_arrowsize_large_1_4x_test": "Pfeile der anderen Spieler 1,4x größer, überall. (Test)",
+  "gui_wheelspin": "Glücksräder",
+  "gui_wheelspin_tip": "Quick lässt jedes Glücksrad und Super-Glücksrad sofort landen, ohne Anlauf und langsames Aufdecken. Vanilla ist der volle Dreh.",
+  "gui_wheelspin_set": "Glücksräder auf {0} gestellt.",
+  "opt_wheelspin_vanilla_full_spin": "Das Glücksrad des Spiels, voller Dreh und Aufdecken.",
+  "opt_wheelspin_quick": "Preise landen sofort.",
   "gui_compass": "Kompassband",
   "gui_compass_tip": "Ein Kompassband oben in der Mitte: Himmelsrichtungen, die beim Lenken mitwandern, dazu die Pfeile auf Spieler außerhalb der Minikarte. Experimentell: im Spiel noch nicht gesehen.",
   "gui_compass_set": "Kompass auf {0} gestellt.",

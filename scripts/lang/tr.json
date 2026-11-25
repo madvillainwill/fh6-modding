@@ -132,7 +132,8 @@
     "VCCC-Minimap-EstateTest": "Test sürümü: tüm kamera değerleri varsayılana alınmış normal mini harita; malikaneleri neyin bozduğunu bulmak için. Serbest sürüşte varsayılan yakınlık. Sonra geri dön.",
     "VCCC-Weather": "Doğal hava: oyunun senaryolu havası kapalı, serbest dolaşımdaki yapay zekâ drivatarları da.",
     "VCCC-Weather-Drivatars": "Yalnızca doğal hava: senaryolu hava kapalı, yapay zekâ drivatarları serbest dolaşımda kalır.",
-    "VCCC-NoTraffic": "Trafik yok: yol trafiği ve dolaşan festival arabaları kalkar, çevrimdışı ve çevrimiçi."
+    "VCCC-NoTraffic": "Trafik yok: yol trafiği ve dolaşan festival arabaları kalkar, çevrimdışı ve çevrimiçi.",
+    "VCCC-NoTransmissionWhine": "Şanzıman uğultusunu en kötü olduğu 12 arabada keser (yarış, hiper ve süper araba şanzımanları)."
   },
   "tip_label": "ViBECHECK İPUCU",
   "tips": [
@@ -163,7 +164,8 @@
     "VCCC-DarkMode-Glass-Light": "Hâlâ çok mu karanlık? Black Ice oyunun kendi duraklatma arka planını korur.",
     "AtmosphereMax": "FPS mi düştü? Atmosphere-Lite'ı deneyin.",
     "VCCC-Weather": "Anahtar kapalı = vanilla: oyunun kendi hava durumu ve drivatarları, hiçbir şey değişmez.",
-    "VCCC-NoTraffic": "Anahtar kapalı = vanilla: oyunun normal trafiği."
+    "VCCC-NoTraffic": "Anahtar kapalı = vanilla: oyunun normal trafiği.",
+    "VCCC-NoTransmissionWhine": "Anahtar kapalı = vanilla uğultu (araç ses paketinin kopyaları yine sessiz kalır)."
   },
   "tier_experimental": "deneysel (oyunda henüz doğrulanmadı)",
   "tag_experimental": "deneysel",
@@ -228,6 +230,11 @@
   "gui_arrowsize_set": "Oyuncu oku boyutu {0} olarak ayarlandı.",
   "opt_arrowsize_normal": "Oklar olduğu gibi.",
   "opt_arrowsize_large_1_4x_test": "Diğer oyuncuların okları her yerde 1,4 kat büyük. (test)",
+  "gui_wheelspin": "Çark çevirmeler",
+  "gui_wheelspin_tip": "Quick her çarkı ve süper çarkı hemen durdurur, ısınma ya da yavaş açılış yok. Vanilla tam dönüştür.",
+  "gui_wheelspin_set": "Çark çevirmeler {0} olarak ayarlandı.",
+  "opt_wheelspin_vanilla_full_spin": "Oyunun kendi çarkı, tam dönüş ve açılış.",
+  "opt_wheelspin_quick": "Ödüller hemen gelir.",
   "gui_compass": "Pusula şeridi",
   "gui_compass_tip": "Ekranın üst ortasında bir pusula şeridi: dönerken kayan yön işaretleri ve mini haritanın dışındaki oyuncuları gösteren oklar. Deneysel: oyunda henüz görülmedi.",
   "gui_compass_set": "Pusula {0} olarak ayarlandı.",

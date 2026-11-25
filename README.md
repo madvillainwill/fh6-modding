@@ -139,7 +139,9 @@ A satnav-style map of FH6 in any browser, fed by the game's built-in Data Out te
 | VCCC-FastBoot | [Fast Startup](https://www.nexusmods.com/forzahorizon6/mods/522) | TigerHix |
 | VCCC-QuietStart | [Silent Startup](https://www.nexusmods.com/forzahorizon6/mods/255) | MadMERCY |
 | VCCC-CarAudio | [RevoluSound Team Pack](https://www.nexusmods.com/forzahorizon6/mods/56) (not in this repo) | RevoluSound Team |
-| VCCC-NoTraffic | [True No Traffic](https://www.nexusmods.com/forzahorizon6/mods/541) (its values as published; the commented-out car list dropped so the file is valid XML) | ItsReaperGirl |
+| VCCC-NoTraffic | [True No Traffic](https://www.nexusmods.com/forzahorizon6/mods/541) | ItsReaperGirl |
+| VCCC-NoTransmissionWhine | [No Transmission Whine](https://www.nexusmods.com/forzahorizon6/mods/97) | TheCordisDie |
+| Wheelspins: Quick (theme setting) | [Quick Wheelspins](https://www.nexusmods.com/forzahorizon6/mods/793) | Nelethor |
 
 Everything in here has been reworked by me, and the loaders, the scripts, the rebuilds, the new mods and the videos are mine. The start-menu songs belong to their artists and aren't in the repo.
 

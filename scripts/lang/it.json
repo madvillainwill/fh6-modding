@@ -132,7 +132,8 @@
     "VCCC-Minimap-EstateTest": "Versione di prova: la minimappa normale con tutti i valori della telecamera originali, per capire cosa rompe le tenute. In giro libero zoom originale. Poi torna indietro.",
     "VCCC-Weather": "Meteo naturale: il meteo scriptato del gioco è disattivato, e anche i drivatar IA in giro per il mondo aperto.",
     "VCCC-Weather-Drivatars": "Solo meteo naturale: meteo scriptato disattivato, i drivatar IA restano nel mondo aperto.",
-    "VCCC-NoTraffic": "Niente traffico: il traffico stradale e le auto del festival in giro spariscono, offline e online."
+    "VCCC-NoTraffic": "Niente traffico: il traffico stradale e le auto del festival in giro spariscono, offline e online.",
+    "VCCC-NoTransmissionWhine": "Toglie il fischio del cambio sulle 12 auto dove è peggio (cambi da corsa, hyper e supercar)."
   },
   "tip_label": "CONSIGLIO ViBECHECK",
   "tips": [
@@ -163,7 +164,8 @@
     "VCCC-DarkMode-Glass-Light": "Ancora troppo scuro? Black Ice mantiene lo sfondo di pausa del gioco.",
     "AtmosphereMax": "Calo di FPS? Prova Atmosphere-Lite.",
     "VCCC-Weather": "Interruttore spento = vanilla: il meteo e i drivatar del gioco, niente di cambiato.",
-    "VCCC-NoTraffic": "Interruttore spento = vanilla: il traffico normale del gioco."
+    "VCCC-NoTraffic": "Interruttore spento = vanilla: il traffico normale del gioco.",
+    "VCCC-NoTransmissionWhine": "Interruttore spento = fischio vanilla (le copie del pacchetto audio restano silenziose)."
   },
   "tier_experimental": "sperimentale (non ancora verificato in gioco)",
   "tag_experimental": "sperimentale",
@@ -228,6 +230,11 @@
   "gui_arrowsize_set": "Dimensione frecce impostata su {0}.",
   "opt_arrowsize_normal": "Le frecce come sono.",
   "opt_arrowsize_large_1_4x_test": "Frecce degli altri 1,4x più grandi, ovunque. (test)",
+  "gui_wheelspin": "Ruote della fortuna",
+  "gui_wheelspin_tip": "Quick fa fermare subito ogni ruota e super ruota, senza carica né rivelazione lenta. Vanilla è il giro completo.",
+  "gui_wheelspin_set": "Ruote della fortuna impostate su {0}.",
+  "opt_wheelspin_vanilla_full_spin": "La ruota del gioco, giro completo e rivelazione.",
+  "opt_wheelspin_quick": "I premi arrivano subito.",
   "gui_compass": "Striscia bussola",
   "gui_compass_tip": "Una striscia di bussola in alto al centro: tacche di direzione che scorrono quando giri, con le frecce che puntano ai giocatori fuori dalla minimappa. Sperimentale: non ancora visto in gioco.",
   "gui_compass_set": "Bussola impostata su {0}.",

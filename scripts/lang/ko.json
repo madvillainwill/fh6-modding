@@ -132,7 +132,8 @@
     "VCCC-Minimap-EstateTest": "테스트 버전: 카메라 값을 모두 기본으로 돌린 일반 미니맵으로, 저택에서 깨지는 원인을 찾기 위한 것. 자유 주행은 기본 줌처럼 보입니다. 끝나면 돌려놓으세요.",
     "VCCC-Weather": "자연스러운 날씨: 게임의 스크립트 날씨를 끄고, 프리 로밍을 달리는 드라이바타도 끕니다.",
     "VCCC-Weather-Drivatars": "자연스러운 날씨만: 스크립트 날씨는 끄고, 드라이바타는 프리 로밍에 그대로 둡니다.",
-    "VCCC-NoTraffic": "교통 없음: 도로의 일반 차량과 돌아다니는 페스티벌 차량이 사라져. 오프라인과 온라인 모두."
+    "VCCC-NoTraffic": "교통 없음: 도로의 일반 차량과 돌아다니는 페스티벌 차량이 사라져. 오프라인과 온라인 모두.",
+    "VCCC-NoTransmissionWhine": "기어 소음이 가장 심한 12대에서 없애 줘 (레이스, 하이퍼, 슈퍼카 변속기)."
   },
   "tip_label": "ViBECHECK 팁",
   "tips": [
@@ -163,7 +164,8 @@
     "VCCC-DarkMode-Glass-Light": "아직도 어둡나요? Black Ice 는 게임 원래의 일시정지 배경을 유지합니다.",
     "AtmosphereMax": "FPS 가 떨어지나요? Atmosphere-Lite 를 써 보세요.",
     "VCCC-Weather": "스위치 끄기 = 바닐라: 게임 기본 날씨와 드라이버타, 변경 없음.",
-    "VCCC-NoTraffic": "스위치 끄면 = 바닐라: 게임 기본 교통."
+    "VCCC-NoTraffic": "스위치 끄면 = 바닐라: 게임 기본 교통.",
+    "VCCC-NoTransmissionWhine": "스위치 끄면 = 바닐라 소음 (자동차 오디오 팩의 사본은 계속 조용해)."
   },
   "tier_experimental": "실험적 (게임에서 아직 확인 안 됨)",
   "tag_experimental": "실험적",
@@ -228,6 +230,11 @@
   "gui_arrowsize_set": "플레이어 화살표 크기를 {0}(으)로 설정했어.",
   "opt_arrowsize_normal": "화살표 그대로.",
   "opt_arrowsize_large_1_4x_test": "다른 플레이어 화살표를 어디서나 1.4배로. (테스트)",
+  "gui_wheelspin": "휠스핀",
+  "gui_wheelspin_tip": "Quick은 휠스핀과 슈퍼 휠스핀을 바로 멈춰, 감기나 느린 공개 없이. Vanilla는 풀 회전.",
+  "gui_wheelspin_set": "휠스핀을 {0}(으)로 설정했어.",
+  "opt_wheelspin_vanilla_full_spin": "게임 기본 휠스핀, 풀 회전과 공개.",
+  "opt_wheelspin_quick": "상품이 바로 나와.",
   "gui_compass": "나침반 띠",
   "gui_compass_tip": "화면 위쪽 가운데의 나침반 띠: 돌 때 따라 움직이는 방위 눈금과, 미니맵 밖 플레이어를 가리키는 화살표. 실험적: 아직 게임에서 확인 안 됨.",
   "gui_compass_set": "나침반을 {0}(으)로 설정했어.",

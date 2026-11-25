@@ -29,6 +29,7 @@ param(
     [string]$SetNight,          # map mode by name (the window's dropdown)
     [string]$SetCompass,        # compass strip Off/On (the window's dropdown)
     [string]$SetArrowSize,      # player arrow size on the minimap (the window's dropdown)
+    [string]$SetWheelspin,      # wheelspin speed (the window's dropdown)
     [string]$SetFx,             # HUD effects pack by name (the window's FX dropdown)
     [string]$SetFxIntensity,    # HUD effects strength 0-100 (the window's slider)
     [string]$SetEventScore,     # where the event score box sits, by name (the window's dropdown)
@@ -235,6 +236,11 @@ $English = @{
     gui_arrowsize        = 'Player arrow size'
     gui_arrowsize_tip    = 'How big the other players'' arrows are on the minimap. Large makes them 1.4x, easier to spot when an estate zooms the map out (the game sends no estate signal, so it is bigger everywhere). Test: not seen in game yet.'
     gui_arrowsize_set    = 'Player arrow size set to {0}.'
+    gui_wheelspin        = 'Wheelspins'
+    gui_wheelspin_tip    = 'Quick lands every wheelspin and super wheelspin straight away, no wind-up or slow reveal. Vanilla is the full spin.'
+    gui_wheelspin_set    = 'Wheelspins set to {0}.'
+    opt_wheelspin_vanilla_full_spin = 'The game''s own wheelspin, full spin and reveal.'
+    opt_wheelspin_quick      = 'Prizes land straight away.'
     gui_compass          = 'Compass strip'
     gui_compass_tip      = 'A compass strip at the top centre of the screen: heading ticks that slide as you turn, with the arrows that point at players off the minimap copied into it. Experimental: not seen in game yet.'
     gui_compass_set      = 'Compass set to {0}.'
@@ -791,6 +797,7 @@ function Update-AllBakes($mod) {
     Update-EventScore $mod
     Update-ThemeLayout $mod
     [void](Update-UiScale $mod)
+    [void](Update-Wheelspin $mod)
 }
 function Update-NowPlaying($mod) {
     if ($mod.Name -ne $NowPlayingMod) { return }
@@ -987,6 +994,20 @@ function Get-ArrowSize {
     try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).arrowSize } catch { }
     if ($ArrowSizes -contains $r) { $r.ToLower() } else { 'normal' }
 }
+# Wheelspins: tools\set_wheelspin.py bakes vanilla / quick timings into the theme's wheelspin pages; kept per PC in
+# <BackupRoot>\wheelspin.json (internal name)
+$Wheelspins = @('vanilla', 'quick')
+function Get-Wheelspin {
+    $f = Join-Path $cfg.BackupRoot 'wheelspin.json'
+    $r = ''
+    try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).wheelspin } catch { }
+    if ($Wheelspins -contains $r) { $r.ToLower() } else { 'vanilla' }
+}
+function Update-Wheelspin($mod) {
+    if ($mod.Group -ne 'VCCC-DarkMode') { return $true }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return $true }
+    Invoke-PyBake 'the wheelspin speed' @((Join-Path $repoRoot 'tools\set_wheelspin.py'), $mod.Path, (Get-Wheelspin))
+}
 # What the windows show for each pick. The saved files and the bake tools keep the short internal names; the windows get
 # these (ListJson), and the -Set* modes take either.
 $ShownNames = @{
@@ -996,6 +1017,7 @@ $ShownNames = @{
     marker    = [ordered]@{ 'Vanilla (green dots)' = 'Vanilla'; 'Amber chevron' = 'Chevron'; 'Amber car' = 'Car'; 'Car with glow' = 'Car glow'; 'Car, glow at night' = 'Car day/night' }
     fx        = [ordered]@{ 'No effects' = 'Off'; 'Sparks' = 'Spark' }
     arrowsize = [ordered]@{ 'Normal' = 'normal'; 'Large 1.4x (test)' = 'large' }
+    wheelspin = [ordered]@{ 'Vanilla (full spin)' = 'vanilla'; 'Quick' = 'quick' }
     layout    = [ordered]@{}
 }
 foreach ($ly in $Layouts) {
@@ -1338,12 +1360,12 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
 }
 
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
-if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetMarker -or $SetLayout -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore -or $SetUiScale -or $SetCompass -or $SetArrowSize) {
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetMarker -or $SetLayout -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore -or $SetUiScale -or $SetCompass -or $SetArrowSize -or $SetWheelspin) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $script:ProgressOn = [bool]$ListJson   # the window's bar fills while the list's mods are checked
     $mods = @(Get-ModList)
     $script:ProgressOn = $false
-    if (-not ($SetNight -or $SetCompass -or $SetArrowSize -or $ListJson -or $PlanJson)) { Update-LegacyNight $mods; $mods = @(Get-ModList) }
+    if (-not ($SetNight -or $SetCompass -or $SetArrowSize -or $SetWheelspin -or $ListJson -or $PlanJson)) { Update-LegacyNight $mods; $mods = @(Get-ModList) }
     function Write-JsonResult([string]$Json) {
         # a file is the safe route: piped output of a long single line can come back broken into pieces
         if ($JsonOut) { [IO.File]::WriteAllText($JsonOut, $Json, (New-Object System.Text.UTF8Encoding $false)) }
@@ -1380,6 +1402,8 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             layouts  = @($ShownNames.layout.Keys)
             arrowSize = ConvertTo-Shown 'arrowsize' (Get-ArrowSize)
             arrowSizes = @($ShownNames.arrowsize.Keys)
+            wheelspin = ConvertTo-Shown 'wheelspin' (Get-Wheelspin)
+            wheelspins = @($ShownNames.wheelspin.Keys)
             night    = Get-Night
             nightModes = @($NightModes.Keys)
             fx       = ConvertTo-Shown 'fx' (Get-Fx).Pack
@@ -1541,6 +1565,25 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { Update-ThemeLayout $m }
         Write-Host (L 'gui_layout_set' (ConvertTo-Shown 'layout' $SetLayout))
         Reinstall-Pending (Get-ModList | Where-Object { ($_.Name -eq 'VCCC-Minimap' -or $_.Group -eq 'VCCC-DarkMode') -and $_.State -eq 'broken' -and -not $_.Retired })
+        Exit-Job
+    }
+    if ($SetWheelspin) {
+        $pick = ConvertFrom-Shown 'wheelspin' $SetWheelspin
+        if ($Wheelspins -notcontains $pick) { Write-Host "Unknown wheelspin value: $SetWheelspin"; exit 1 }
+        $pick = $pick.ToLower()
+        $f = Join-Path $cfg.BackupRoot 'wheelspin.json'
+        $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
+        [IO.File]::WriteAllText($f, ([ordered]@{ wheelspin = $pick } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        $targets = @($mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired })
+        $ok = $true
+        foreach ($m in $targets) { if (-not (Update-Wheelspin $m)) { $ok = $false } }
+        if (-not $ok) {
+            if ($null -ne $before) { [IO.File]::WriteAllText($f, $before, (New-Object Text.UTF8Encoding $false)) } else { Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue }
+            foreach ($m in $targets) { [void](Update-Wheelspin $m) }
+            Exit-Job
+        }
+        Write-Host (L 'gui_wheelspin_set' (ConvertTo-Shown 'wheelspin' $pick))
+        Reinstall-Pending (Get-ModList | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
     if ($SetArrowSize) {

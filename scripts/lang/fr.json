@@ -132,7 +132,8 @@
     "VCCC-Minimap-EstateTest": "Version de test : la minicarte normale avec toutes les valeurs de caméra d'origine, pour trouver ce qui casse les domaines. En balade, zoom d'origine. Reviens ensuite.",
     "VCCC-Weather": "Météo naturelle : la météo scriptée du jeu est désactivée, tout comme les drivatars IA en monde ouvert.",
     "VCCC-Weather-Drivatars": "Météo naturelle seulement : météo scriptée désactivée, les drivatars IA restent en monde ouvert.",
-    "VCCC-NoTraffic": "Pas de circulation : le trafic routier et les voitures du festival qui circulent disparaissent, hors ligne et en ligne."
+    "VCCC-NoTraffic": "Pas de circulation : le trafic routier et les voitures du festival qui circulent disparaissent, hors ligne et en ligne.",
+    "VCCC-NoTransmissionWhine": "Coupe le sifflement de boîte sur les 12 voitures où il est le pire (boîtes course, hyper et supercars)."
   },
   "tip_label": "ASTUCE ViBECHECK",
   "tips": [
@@ -163,7 +164,8 @@
     "VCCC-DarkMode-Glass-Light": "Toujours trop sombre ? Black Ice garde le fond de pause du jeu.",
     "AtmosphereMax": "Chute de FPS ? Essayez Atmosphere-Lite.",
     "VCCC-Weather": "Interrupteur coupé = vanilla : la météo et les drivatars du jeu, rien de changé.",
-    "VCCC-NoTraffic": "Interrupteur coupé = vanilla : la circulation normale du jeu."
+    "VCCC-NoTraffic": "Interrupteur coupé = vanilla : la circulation normale du jeu.",
+    "VCCC-NoTransmissionWhine": "Interrupteur coupé = sifflement vanilla (les copies du pack audio restent silencieuses)."
   },
   "tier_experimental": "expérimental (pas encore vérifié en jeu)",
   "tag_experimental": "expérimental",
@@ -228,6 +230,11 @@
   "gui_arrowsize_set": "Taille des flèches réglée sur {0}.",
   "opt_arrowsize_normal": "Les flèches telles quelles.",
   "opt_arrowsize_large_1_4x_test": "Flèches des autres joueurs 1,4x plus grandes, partout. (test)",
+  "gui_wheelspin": "Roues de la fortune",
+  "gui_wheelspin_tip": "Quick fait tomber chaque roue et super roue tout de suite, sans élan ni révélation lente. Vanilla, c'est le tour complet.",
+  "gui_wheelspin_set": "Roues de la fortune réglées sur {0}.",
+  "opt_wheelspin_vanilla_full_spin": "La roue du jeu, tour complet et révélation.",
+  "opt_wheelspin_quick": "Les lots tombent tout de suite.",
   "gui_compass": "Bande de boussole",
   "gui_compass_tip": "Une bande de boussole en haut au centre : des repères de cap qui glissent quand tu tournes, avec les flèches qui pointent vers les joueurs hors de la minicarte. Expérimental : pas encore vu en jeu.",
   "gui_compass_set": "Boussole réglée sur {0}.",

@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<EngineSynthParameters>
+  <Channel MasterVolume="0.12589253" ControlParameter="ElectricMotorRPM" LoopRPMRate="3000" GranularRPMRate="3000" MaxXFadeRPMRange="10000" RPMBufferZone="500" RPMSmoothing="10" GranuleXFade="0.05" ControlValueMin="0" MinRPM="1000" MaxRPM="50000" ControlValueFactor="1" LimiterBlendDuration="200" GranularHoldPercent="0" GranularHoldWalkHalfLength="2" GranularHoldExitThreshold="4" />
+  <VolumeCurves>
+    <VolumeCurve InputType="Throttle">
+      <Point Key="0" Value="0.7079457843841379" />
+      <Point Key="1" Value="1" />
+    </VolumeCurve>
+    <VolumeCurve InputType="NormTransmissionRPM">
+      <Point Key="0" Value="0.011992488253664665" />
+      <Point Key="0.11658735573291779" Value="0" />
+      <Point Key="1" Value="0" />
+    </VolumeCurve>
+  </VolumeCurves>
+  <GearShiftCompleteVolumeCurve>
+    <Point Key="0" Value="1" />
+    <Point Key="1000" Value="1" />
+  </GearShiftCompleteVolumeCurve>
+  <GranularBalanceMinCurve>
+    <Point Key="0" Value="0" />
+    <Point Key="50000" Value="0" />
+  </GranularBalanceMinCurve>
+  <GranularBalanceMaxCurve>
+    <Point Key="0" Value="0" />
+    <Point Key="50000" Value="0" />
+  </GranularBalanceMaxCurve>
+  <GearCrack MinRPM="4000" Volume="1" OnGearDownToo="False" AttackLength="200" AttackAmplitude="1" HoldLength="100" DecayLength="33.78745" SustainAmplitude="1" ReleaseLength="200" />
+</EngineSynthParameters>

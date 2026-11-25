@@ -132,7 +132,8 @@
     "VCCC-Minimap-EstateTest": "Versão de teste: o minimapa normal com todos os valores da câmera originais, para achar o que quebra as propriedades. No mundo livre, zoom original. Depois volte.",
     "VCCC-Weather": "Clima natural: o clima roteirizado do jogo fica desligado, assim como os drivatars de IA no mundo aberto.",
     "VCCC-Weather-Drivatars": "Só clima natural: clima roteirizado desligado, os drivatars de IA continuam no mundo aberto.",
-    "VCCC-NoTraffic": "Sem tráfego: o tráfego das estradas e os carros do festival que circulam somem, offline e online."
+    "VCCC-NoTraffic": "Sem tráfego: o tráfego das estradas e os carros do festival que circulam somem, offline e online.",
+    "VCCC-NoTransmissionWhine": "Tira o zumbido do câmbio nos 12 carros onde ele é pior (câmbios de corrida, hiper e supercarros)."
   },
   "tip_label": "DICA ViBECHECK",
   "tips": [
@@ -163,7 +164,8 @@
     "VCCC-DarkMode-Glass-Light": "Ainda escuro demais? Black Ice mantém o fundo de pausa do jogo.",
     "AtmosphereMax": "FPS caiu? Experimente Atmosphere-Lite.",
     "VCCC-Weather": "Interruptor desligado = vanilla: o clima e os drivatares do próprio jogo, nada alterado.",
-    "VCCC-NoTraffic": "Chave desligada = vanilla: o tráfego normal do jogo."
+    "VCCC-NoTraffic": "Chave desligada = vanilla: o tráfego normal do jogo.",
+    "VCCC-NoTransmissionWhine": "Chave desligada = zumbido vanilla (as cópias do pacote de áudio continuam quietas)."
   },
   "tier_experimental": "experimental (ainda não confirmado no jogo)",
   "tag_experimental": "experimental",
@@ -228,6 +230,11 @@
   "gui_arrowsize_set": "Tamanho das setas definido para {0}.",
   "opt_arrowsize_normal": "As setas como estão.",
   "opt_arrowsize_large_1_4x_test": "Setas dos outros 1,4x maiores, em todo lugar. (teste)",
+  "gui_wheelspin": "Roletas",
+  "gui_wheelspin_tip": "Quick faz cada roleta e super-roleta parar na hora, sem preparação nem revelação lenta. Vanilla é o giro completo.",
+  "gui_wheelspin_set": "Roletas definidas para {0}.",
+  "opt_wheelspin_vanilla_full_spin": "A roleta do jogo, giro completo e revelação.",
+  "opt_wheelspin_quick": "Os prêmios saem na hora.",
   "gui_compass": "Faixa de bússola",
   "gui_compass_tip": "Uma faixa de bússola no alto, no centro: marcas de direção que deslizam quando você vira, com as setas que apontam para jogadores fora do minimapa. Experimental: ainda não visto no jogo.",
   "gui_compass_set": "Bússola definida para {0}.",

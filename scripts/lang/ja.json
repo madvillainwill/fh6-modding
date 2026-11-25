@@ -132,7 +132,8 @@
     "VCCC-Minimap-EstateTest": "テスト版：カメラの値をすべて標準に戻した通常ミニマップ。エステートで壊れる原因を探すためのもの。フリーロームは標準ズームになります。終わったら戻してください。",
     "VCCC-Weather": "自然な天候：ゲームのスクリプト天候をオフにし、フリーロームを走るAIドライバターもオフにします。",
     "VCCC-Weather-Drivatars": "自然な天候のみ：スクリプト天候はオフ、AIドライバターはフリーロームに残ります。",
-    "VCCC-NoTraffic": "交通なし：道路の一般車とうろつくフェスティバルの車が消える。オフラインでもオンラインでも。"
+    "VCCC-NoTraffic": "交通なし：道路の一般車とうろつくフェスティバルの車が消える。オフラインでもオンラインでも。",
+    "VCCC-NoTransmissionWhine": "ギアのうなりが一番ひどい12台で消す（レース、ハイパー、スーパーカーのギアボックス）。"
   },
   "tip_label": "ViBECHECK ヒント",
   "tips": [
@@ -163,7 +164,8 @@
     "VCCC-DarkMode-Glass-Light": "まだ暗すぎる？ Black Ice はゲーム本来のポーズ背景のままです。",
     "AtmosphereMax": "FPS が落ちる？ Atmosphere-Lite を試してください。",
     "VCCC-Weather": "スイッチオフ = バニラ：ゲーム本来の天候とドライバター、変更なし。",
-    "VCCC-NoTraffic": "スイッチオフ = バニラ：ゲーム本来の交通。"
+    "VCCC-NoTraffic": "スイッチオフ = バニラ：ゲーム本来の交通。",
+    "VCCC-NoTransmissionWhine": "スイッチオフ = バニラのうなり（車サウンドパックのコピーは静かなまま）。"
   },
   "tier_experimental": "実験的（ゲーム内で未確認）",
   "tag_experimental": "実験的",
@@ -228,6 +230,11 @@
   "gui_arrowsize_set": "プレイヤー矢印の大きさを{0}にしました。",
   "opt_arrowsize_normal": "矢印はそのまま。",
   "opt_arrowsize_large_1_4x_test": "他プレイヤーの矢印をどこでも1.4倍に。（テスト）",
+  "gui_wheelspin": "ホイールスピン",
+  "gui_wheelspin_tip": "Quickはホイールスピンもスーパーホイールスピンも即決まる。溜めやゆっくりした演出なし。Vanillaはフル回転。",
+  "gui_wheelspin_set": "ホイールスピンを{0}にしました。",
+  "opt_wheelspin_vanilla_full_spin": "ゲーム本来のホイールスピン、フル回転と演出。",
+  "opt_wheelspin_quick": "賞品がすぐ決まる。",
   "gui_compass": "コンパス帯",
   "gui_compass_tip": "画面上部中央のコンパス帯。曲がるとスライドする方位目盛りに、ミニマップ外のプレイヤーを指す矢印も入る。実験的：まだゲーム内で未確認。",
   "gui_compass_set": "コンパスを{0}にしました。",

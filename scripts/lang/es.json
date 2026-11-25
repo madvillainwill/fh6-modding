@@ -132,7 +132,8 @@
     "VCCC-Minimap-EstateTest": "Versión de prueba: el minimapa normal con todos los valores de cámara originales, para encontrar qué rompe las fincas. En mundo libre se ve con el zoom original. Vuelve después.",
     "VCCC-Weather": "Clima natural: el clima programado del juego está desactivado, y también los drivatares de IA en el mundo abierto.",
     "VCCC-Weather-Drivatars": "Solo clima natural: clima programado desactivado, los drivatares de IA siguen en el mundo abierto.",
-    "VCCC-NoTraffic": "Sin tráfico: el tráfico de las carreteras y los coches del festival que circulan desaparecen, sin conexión y en línea."
+    "VCCC-NoTraffic": "Sin tráfico: el tráfico de las carreteras y los coches del festival que circulan desaparecen, sin conexión y en línea.",
+    "VCCC-NoTransmissionWhine": "Quita el silbido de la caja de cambios en los 12 coches donde es peor (cajas de carreras, hiper y superdeportivos)."
   },
   "tip_label": "CONSEJO ViBECHECK",
   "tips": [
@@ -163,7 +164,8 @@
     "VCCC-DarkMode-Glass-Light": "¿Sigue muy oscuro? Black Ice mantiene el fondo de pausa del juego.",
     "AtmosphereMax": "¿Bajan los FPS? Prueba Atmosphere-Lite.",
     "VCCC-Weather": "Interruptor apagado = vanilla: el clima y los drivatares del propio juego, sin cambios.",
-    "VCCC-NoTraffic": "Interruptor apagado = vanilla: el tráfico normal del juego."
+    "VCCC-NoTraffic": "Interruptor apagado = vanilla: el tráfico normal del juego.",
+    "VCCC-NoTransmissionWhine": "Interruptor apagado = silbido vanilla (las copias del pack de audio siguen en silencio)."
   },
   "tier_experimental": "experimental (aún sin confirmar en el juego)",
   "tag_experimental": "experimental",
@@ -228,6 +230,11 @@
   "gui_arrowsize_set": "Tamaño de las flechas en {0}.",
   "opt_arrowsize_normal": "Las flechas como están.",
   "opt_arrowsize_large_1_4x_test": "Flechas de los demás 1,4x más grandes, en todas partes. (prueba)",
+  "gui_wheelspin": "Ruletas",
+  "gui_wheelspin_tip": "Quick hace que cada ruleta y superruleta caiga al instante, sin arranque ni revelado lento. Vanilla es el giro completo.",
+  "gui_wheelspin_set": "Ruletas en {0}.",
+  "opt_wheelspin_vanilla_full_spin": "La ruleta del juego, giro completo y revelado.",
+  "opt_wheelspin_quick": "Los premios caen al instante.",
   "gui_compass": "Franja de brújula",
   "gui_compass_tip": "Una franja de brújula arriba en el centro: marcas de rumbo que se deslizan al girar, con las flechas que apuntan a jugadores fuera del minimapa. Experimental: aún no se ha visto en el juego.",
   "gui_compass_set": "Brújula en {0}.",
