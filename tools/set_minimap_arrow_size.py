@@ -1,6 +1,6 @@
 """Player arrow size on the minimap (the installer's pick), baked into a minimap UI.zip. Value edits only.
 
-  normal  friends / convoy 15.6, everyone else 12.48 (80%), friend glow 26.4: the committed sizes (1.2x the old ones)
+  normal  friends / convoy 15.6, everyone else 6.24 (40%), friend glow 26.4: the committed sizes (1.2x the old ones)
   large   1.4x all three (test): easier to spot zoomed out in an estate, bigger in free roam too
 
 The game only zooms the minimap out inside estates and sends no estate tag on players, so the size can't be switched
@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_minimap_vanilla_variants as mv  # noqa: E402
 
 ENTRY = 'MapProfiles/MapIncludes/MapIncludeHudVehicles.xml'
-KEYS = {'vccc_chev_size_friend': 15.6, 'vccc_chev_size_other': 12.48, 'vccc_glow_size_on': 26.4}   # 1.2x the old 13 / 10.4 / 22 (11-25)
+KEYS = {'vccc_chev_size_friend': 15.6, 'vccc_chev_size_other': 6.24, 'vccc_glow_size_on': 26.4}   # 1.2x the old 13 / 10.4 / 22 (11-25); non-friends half size (map v15)
 SIZES = {'normal': 1.0, 'large': 1.4}
 VAL = re.compile(r'(<Resource key="(vccc_chev_size_friend|vccc_chev_size_other|vccc_glow_size_on)" value=")([\d.]+)(")')
 

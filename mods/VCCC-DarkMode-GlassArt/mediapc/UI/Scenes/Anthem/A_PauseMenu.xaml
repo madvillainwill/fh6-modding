@@ -75,7 +75,7 @@
 
             <DataTemplate x:Key="H_Template_WorldMapTile">
                 <Grid>
-                    <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" />
+                    <FZMaterial Style="{StaticResource VCCC_Style_TileDim}" Visibility="Collapsed" /> <!-- the live map tile stays bright: you need to see the map -->
                     <Grid Style="{StaticResource VCCC_Style_Art_TileDim}" IsHitTestVisible="False"> <!-- VCCC GlassArt: picture over the glass (mouse clicks pass through to the tile) -->
                         <FZMaterial x:Name="MapCaptureMaterial">
                             <FZMaterial.Style>
