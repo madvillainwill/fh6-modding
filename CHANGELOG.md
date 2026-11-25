@@ -2,6 +2,30 @@
 
 What changed between versions, newest first. Build number = commit count, so every commit is a build. Hours are active time going by the commit timestamps; the in-game testing between commits runs on top of that.
 
+## Next up, becomes 7.0 (builds 578-621)
+**Purple and white, a map that tells you who's who, and a pile of new switches**
+44 commits so far, Nov 23-24, about 9 hours of commit time. None of it is seen in game yet except where it says so.
+
+- Colours got a rule: white and purple (#9B30FF) only in the UI, fading between each other or to clear. The old violet, hot pink and amber accents are gone from the navi, telemetry, skill score, speedos and menus.
+- Who's who on the map: friends and convoy are cyan, everyone else mint, you're the amber chevron. Everyone shares one folded chevron shape now, a bit wider and thicker, and your marker is the same size as the rest. The group route line is cyan, and friends on the radar match. The big world map and the pause map have their picture dimmed so winter snow stops drowning the icons.
+- The navi corner kept evolving. VIBELINK// is now in the game's own pixel font with a black outline, and every 10 s it slides with a purple afterimage and ONLINE flashes beside it. The build line sits after it and only ducks out during the slide. GPS// boots like an old terminal (dots fill, a percent counts up, then ACTIVE) and has a little dish that fades and swings. COMMS// has its signal bars and 5G back. All boxes have thin black edges and the text is bigger and all one white. Comets run under FORZALINK, around the picked message and once around the map frame at boot.
+- The radar ring is bigger and tucked in the map's top-right corner. Your car on it is the same amber chevron as on the map, and the N rides inside the ring.
+- New switches:
+  - **Compass strip** (experimental): a heading strip at the top centre that also points at off-screen players.
+  - **Map mode**: Light (no glass), Dark (night glass all the time), Auto (clear by day, dark with your headlights on). Replaces Map at night On/Off.
+  - **Game UI scale**: the map, radar, convoy list, speedo, telemetry and pop-ups keep their 66% size and spot at any in-game UI scale (the laptop test at 1080p was huge).
+  - **Player arrow size**: Normal or Large (1.4x, a test for spotting people when estates zoom the map out).
+  - **Wheelspins**: Vanilla or Quick.
+- Every dropdown says what it does now, and the vanilla pick is labelled as such, like Vanilla (green dots) or Vanilla (full width). Mods got real names too: Remove transmission whine, Killfeed style skill scores, Nametag height, Skip intro videos and so on. The dead Arrows setting is gone.
+- New mods: **Remove traffic** (no traffic or festival cars, from ItsReaperGirl's True No Traffic) and **Remove transmission whine** (from TheCordisDie's, rebuilt on the current files). Quick wheelspins started as Nelethor's mod.
+- Weather and Drivatars: confirmed working in game (changed the weather in photo mode, backed out, snow turned off).
+- Telemetry: one glass panel lined up on the map's spot, the same glass as the map, no corner brackets. G-FORCE is out, and a CAMBER row (front L/R, rear L/R) is in. Accents are purple.
+- The game's Skill Chain / XP popup moved off the map's top-right corner to just right of the map. The banked skill score fades white to purple.
+- The convoy list stacks up from the JOINED CONVOY box, which sits right above the map (the game sorts names alphabetically, so new people land mid-list anyway). The FPS counter is bigger, in the bottom-left. Chat cards got the same padding as every other box.
+- Black Ice pause tiles sit under 90% black (82% on the picked one): as dark as they go with the art still showing. Name tags sit 10% higher.
+- Loaders: Retro is ViBECiTY now (close-up, the Supra launching past with a big backfire), plus a new NiGHTDRiVE loader and VML-Seasons (snow, leaves, rain or summer haze). Drift is retired. Every loader has a Credits card that rolls the creators our mods grew out of, straight from the README, and a done screen with ViBECHECK in big block letters. Music on/off is kept per loader.
+- Fixes along the way: the compass strip went missing for two builds (the marker step ate it) and came back, the version line follows the build again, and the loading tip and mod descriptions say the new colours in all 12 languages.
+
 ## 6.0 (builds 510-577)
 **A cleaner navi screen, the convoy as boxes, layout presets that fit every screen**
 68 commits, Nov 22-23, about 7 hours of commit time (plus a lot of mock-ups and in-game looks between them).

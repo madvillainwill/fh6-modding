@@ -34,7 +34,7 @@ param(
     # lines mixed with the HUD tips that still matter
     [string[]]$Tips = @(
         'Stay sideways and in the know by tuning into twitch.tv/madvillainwill',
-        'You''re the amber arrow on the map. Convoy and friends are violet, everyone else grey.',
+        'You''re the amber chevron on the map. Friends and convoy are cyan, everyone else mint.',
         'Add MADViLLNWiLL on Xbox and roll with the club.',
         'Tandem rule one: match the lead''s line, not their speed.',
         'Set Proximity Radar to Right Bottom in HUD settings: it becomes a compass in the navi.',

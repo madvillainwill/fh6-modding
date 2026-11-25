@@ -998,11 +998,11 @@
     <!-- VCCC-DarkMode-Dim: dark layer over the code-built picture tiles (square, like their picture) -->
     <Style x:Key="VCCC_Style_TiledDim" TargetType="{x:Type local:FZMaterial}">
         <Setter Property="Preset" Value="{StaticResource A_FZMaterialPreset_FlatPanel_Base}" />
-        <Setter Property="Color" Value="#CC000000" />
+        <Setter Property="Color" Value="#E6000000" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType={x:Type local:FZButton}}, FallbackValue=False}" Value="True">
-                <Setter Property="Color" Value="#B3000000" />
+                <Setter Property="Color" Value="#D0000000" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

@@ -1527,7 +1527,7 @@
                                         <Grid Width="13" Height="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="79.5,1.5,0,0"><local:FZTextBlock Text="7" FontFamily="Horizon_C" CapHeight="4.622" Color="#CCFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid>
                                         <Grid Width="15" Height="15" HorizontalAlignment="Left" VerticalAlignment="Top" Style="{StaticResource VCCC_Style_TeleGateKnob}">
                                             <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleGateRing}" Color="#FFFFB000"/>
-                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleGateRing}" Color="#40FFB000" Margin="2"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleGateRing}" Color="#409B30FF" Margin="2"/>
                                         </Grid>
                                 </Grid>
                             </Grid>
@@ -1570,6 +1570,10 @@
                             <Grid Height="21.5">
                                 <local:FZTextBlock Text="BOOST" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <ContentControl Tag="{Binding Boost}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <Grid Height="21.5"> <!-- vibeLiNK telemetry v4: camber, F = front L / R, R = rear L / R -->
+                                <local:FZTextBlock Text="CAMBER" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><local:FZTextBlock Text="F" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="0,0,3,0"/><ContentControl Tag="{Binding TireFrontLeft.Camber}" Template="{StaticResource VCCC_Template_TeleValue}"/><local:FZTextBlock Text="/" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="3,0,3,0"/><ContentControl Tag="{Binding TireFrontRight.Camber}" Template="{StaticResource VCCC_Template_TeleValue}"/><local:FZTextBlock Text="R" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="10,0,3,0"/><ContentControl Tag="{Binding TireRearLeft.Camber}" Template="{StaticResource VCCC_Template_TeleValue}"/><local:FZTextBlock Text="/" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="3,0,3,0"/><ContentControl Tag="{Binding TireRearRight.Camber}" Template="{StaticResource VCCC_Template_TeleValue}"/></StackPanel>
                             </Grid>
                             </StackPanel>
                         </Grid>

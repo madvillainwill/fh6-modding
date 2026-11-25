@@ -11,7 +11,7 @@ white sliders), with the palette recoloured in Global_Colors.xaml:
 Plain colour swaps only, no Saturation or other effects (that's what crashed Options once).
 
 Picture tiles (pause menu, image/video tiles, Store, the code-built ones) keep Dim's flat black layer over the
-picture, set to --tile-tint (A0) and --tile-focused (88) on the picked tile. No clicks, no extra grids. I tried
+picture, set to --tile-tint (E6) and --tile-focused (D0) on the picked tile. No clicks, no extra grids. I tried
 GlassArt's flip (black base, picture on top in a see-through Grid) once and it wrecked the pause menu mouse, so no.
 Menu panels (--menu-darken): every see-through black DarkMode added on a menu page loses a quarter of what's left of
 its transparency (#66 -> #8C, #B3 -> #C6). HUD files, the map and the telemetry page are left alone.
@@ -19,7 +19,7 @@ Pause screen (--pause-dim, B3 = 70%): a flat black layer right after the game's 
 untouched), behind the tiles, no clicks, there from the first frame.
 Rerun after tools/make_darkmode_dim.ps1.
 
-python -I tools/make_darkmode_silver.py [--tile-tint A0] [--tile-focused 88] [--menu-darken 0.25] [--pause-dim B3]
+python -I tools/make_darkmode_silver.py [--tile-tint E6] [--tile-focused D0] [--menu-darken 0.25] [--pause-dim B3]
 python -I tools/make_darkmode_silver.py --tiles-only   (just the tile layers, in the Silver folder as it is)
 python -I tools/make_darkmode_silver.py --in-place     (tiles + menu panels + pause dim on the folder as it is, keeps
                                                          the installer's stamps; safe to rerun, panels darken once)
@@ -224,8 +224,8 @@ def pause_dim(alpha):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--tile-tint', default='A0', help='black over picture tiles, hex alpha (A0 = 62.5%%)')
-    ap.add_argument('--tile-focused', default='88', help='the same on the picked tile, hex alpha')
+    ap.add_argument('--tile-tint', default='E6', help='black over picture tiles, hex alpha (E6 = 90%%: as dark as it goes with the art still showing)')
+    ap.add_argument('--tile-focused', default='D0', help='the same on the picked tile, hex alpha (D0 = 82%%)')
     ap.add_argument('--menu-darken', type=float, default=0.25, help='menu panels: share of their remaining transparency to take away')
     ap.add_argument('--pause-dim', default='B3', help='black over the world behind the pause menu, hex alpha')
     ap.add_argument('--tiles-only', action='store_true', help='only set the tile layers, in place')
