@@ -176,7 +176,7 @@ function New-PanelRow($r) {
     $b.Add_MouseEnter({ param($sender) if (-not (Test-Locked)) { Select-PanelRow $sender.Tag.Index } })
     $b.Add_MouseLeave({ Hide-RowPreview })
     if ($r.Kind -eq 'mod') {
-        $g = New-ColGrid @(-1, 0, 250, 160)
+        $g = New-ColGrid @(-1, 0, 0, 0)   # the name takes whatever the rest leaves
         $cb = New-Object Windows.Controls.CheckBox
         $cb.Style = Res 'P.Check'; $cb.Content = Get-Nice $r.Base.title; $cb.VerticalAlignment = 'Center'; $cb.Focusable = $false; $cb.Tag = $r
         $cb.Add_Checked({ param($sender) if (-not $Pnl.Quiet) { Set-RowOn $sender.Tag $true; Update-PanelRow $sender.Tag; Update-Tabs; Update-Buttons } })
@@ -189,13 +189,13 @@ function New-PanelRow($r) {
         Add-Cell $g $pill 1
         if ($r.Options.Count -gt 1) {
             $co = New-Object Windows.Controls.ComboBox
-            $co.Style = Res 'P.Combo'; $co.Margin = '0,0,10,0'; $co.Focusable = $false; $co.Tag = $r
+            $co.Style = Res 'P.Combo'; $co.Margin = '0,0,10,0'; $co.Focusable = $false; $co.Tag = $r; $co.Width = 210
             foreach ($o in $r.Options) { [void]$co.Items.Add($o.Label) }
             $co.Add_SelectionChanged({ param($sender) if (-not $Pnl.Quiet -and $sender.SelectedIndex -ge 0) { $rr = $sender.Tag; Set-RowPick $rr $rr.Options[$sender.SelectedIndex].Tag; Update-PanelRow $rr; Select-PanelRow $rr.Index; Update-Buttons } })
             Add-Cell $g $co 2
             $r.Combo = $co
         }
-        $st = New-Text '' (Res 'P.Dim'); $st.HorizontalAlignment = 'Right'
+        $st = New-Text '' (Res 'P.Dim'); $st.HorizontalAlignment = 'Right'; $st.Margin = '10,0,0,0'
         Add-Cell $g $st 3
         $r.State = $st
     } else {

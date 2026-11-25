@@ -97,7 +97,7 @@ public class CityCruise {
     Canvas flame; ScaleTransform flameScale; Rectangle[] puffs = new Rectangle[4]; Rectangle[] dust = new Rectangle[12];
     class Tread { public Rectangle[] L; public double Sp; }
     List<Tread> treadA = new List<Tread>(), treadB = new List<Tread>(); double bFix = 1;
-    Polygon glint; ScaleTransform glintScale;
+    Polygon glint; ScaleTransform glintScale; double supraX, supraY; Polygon flareStar; ScaleTransform flareStarSize = new ScaleTransform(1, 1);
     Rectangle flareStreak; Ellipse flareCore; Ellipse[] flareGhosts = new Ellipse[4];
     List<TranslateTransform> letterMove = new List<TranslateTransform>(); TranslateTransform logoJump = new TranslateTransform();
     SolidColorBrush edge; TranslateTransform shine; double logoW; Color[] cycle;
@@ -317,10 +317,12 @@ public class CityCruise {
         flareStreak = new Rectangle();
         var fs = new LinearGradientBrush(); fs.StartPoint = new Point(0, 0.5); fs.EndPoint = new Point(1, 0.5);
         fs.GradientStops.Add(new GradientStop(Color.FromArgb(0, 150, 200, 255), 0)); fs.GradientStops.Add(new GradientStop(Color.FromArgb(210, 210, 235, 255), 0.5)); fs.GradientStops.Add(new GradientStop(Color.FromArgb(0, 150, 200, 255), 1));
-        flareStreak.Fill = fs; scene.Children.Add(flareStreak);
+        flareStreak.Fill = fs; scene.Children.Add(flareStreak); flareStreak.Visibility = Visibility.Hidden;
+        flareStar = Star(0, 0, 70, 3.5, 4, B("#FFFFFF")); flareStar.RenderTransform = flareStarSize; flareStar.Visibility = Visibility.Hidden; scene.Children.Add(flareStar);
         flareCore = Glow(Color.FromArgb(240, 255, 252, 235));
         string[] gc = { "#A66BFF", "#00D1C1", "#FFB347", "#FF6FD8" };
         for (int i = 0; i < 4; i++) { var cc = C(gc[i]); flareGhosts[i] = Glow(Color.FromArgb(110, cc.R, cc.G, cc.B)); }
+        BuildWelcome();
     }
     Dictionary<char, Brush> Map(string body, string light) {
         return new Dictionary<char, Brush> { {'K', B("#08080E")}, {'B', B(body)}, {'L', B(light)}, {'G', B("#121626")}, {'H', B("#6F8FC8")}, {'S', B("#141418")},
@@ -415,9 +417,9 @@ public class CityCruise {
     }
     // the lens flare from a light at (lx, ly): a streak through it, a core on it, ghosts mirrored through the middle of the frame
     void Flare(double f, double lx, double ly) {
-        if (f <= 0.01) { flareStreak.Visibility = flareCore.Visibility = Visibility.Hidden; foreach (var g in flareGhosts) g.Visibility = Visibility.Hidden; return; }
+        if (f <= 0.01) { flareStreak.Visibility = flareCore.Visibility = flareStar.Visibility = Visibility.Hidden; foreach (var g in flareGhosts) g.Visibility = Visibility.Hidden; return; }
         double sw = W * 1.5, sh = 3 + 9 * f;
-        flareStreak.Width = sw; flareStreak.Height = sh; flareStreak.Opacity = f; Canvas.SetLeft(flareStreak, lx - sw / 2); Canvas.SetTop(flareStreak, ly - sh / 2);
+        flareStarSize.ScaleX = flareStarSize.ScaleY = 0.4 + 0.9 * f; flareStar.Opacity = f; Canvas.SetLeft(flareStar, lx); Canvas.SetTop(flareStar, ly);
         double cs = 30 + 90 * f;
         flareCore.Width = cs; flareCore.Height = cs * 0.8; flareCore.Opacity = f; Canvas.SetLeft(flareCore, lx - cs / 2); Canvas.SetTop(flareCore, ly - cs * 0.4);
         double cx = W / 2, cy = H / 2;
@@ -427,7 +429,7 @@ public class CityCruise {
             var g = flareGhosts[i]; g.Width = g.Height = gs; g.Opacity = f * 0.9;
             Canvas.SetLeft(g, gx - gs / 2); Canvas.SetTop(g, gy - gs / 2); g.Visibility = Visibility.Visible; Panel.SetZIndex(g, 3000);
         }
-        flareStreak.Visibility = flareCore.Visibility = Visibility.Visible; Panel.SetZIndex(flareStreak, 3001); Panel.SetZIndex(flareCore, 3002);
+        flareCore.Visibility = flareStar.Visibility = Visibility.Visible; Panel.SetZIndex(flareCore, 3002); Panel.SetZIndex(flareStar, 3003);
     }
     static Polygon Star(double cx, double cy, double rOut, double rIn, int points, Brush fill) {
         var p = new Polygon(); p.Fill = fill; var pc = new PointCollection();
@@ -565,6 +567,47 @@ public class CityCruise {
         scene.Children.Add(c); tCar.Add(c); tScale.Add(st); tP0.Add(p0); tV.Add(v); tLat.Add(lat); tW.Add(w); tH.Add(h); tS.Add(scale);
     }
     public void SetTicker(TextBlock tb, double width) { ticker = tb; tickerW = width; }
+
+    // the welcome sign: 16-bit pixel letters (a 5x7 font, each pixel a block with a dark shadow), each row its own
+    // colour like an old console title; the letters pop in one by one as the camera stops, then blink out
+    static readonly Dictionary<char, string> PixFont = new Dictionary<char, string> {
+        {'W', "#...#|#...#|#...#|#.#.#|#.#.#|##.##|#...#"}, {'E', "#####|#....|#....|####.|#....|#....|#####"}, {'L', "#....|#....|#....|#....|#....|#....|#####"},
+        {'C', ".###.|#...#|#....|#....|#....|#...#|.###."}, {'O', ".###.|#...#|#...#|#...#|#...#|#...#|.###."}, {'M', "#...#|##.##|#.#.#|#.#.#|#...#|#...#|#...#"},
+        {'T', "#####|..#..|..#..|..#..|..#..|..#..|..#.."}, {'V', "#...#|#...#|#...#|#...#|#...#|.#.#.|..#.."}, {'i', "..#..|.....|.##..|..#..|..#..|..#..|.###."},
+        {'B', "####.|#...#|#...#|####.|#...#|#...#|####."}, {'Y', "#...#|#...#|.#.#.|..#..|..#..|..#..|..#.."}
+    };
+    List<Canvas> welcome = new List<Canvas>(); List<ScaleTransform> welcomeSize = new List<ScaleTransform>();
+    void PixLine(string text, double px, double x0, double y0, string[] rowCols) {
+        double x = x0;
+        foreach (char ch in text) {
+            string g; if (!PixFont.TryGetValue(ch, out g)) { x += px * 4; continue; }
+            var lc = new Canvas(); var sc = new ScaleTransform(0, 0, px * 2.5, px * 3.5); lc.RenderTransform = sc;
+            string[] rows = g.Split('|');
+            for (int pass = 0; pass < 2; pass++)
+                for (int ry = 0; ry < 7; ry++) for (int rx = 0; rx < 5; rx++) {
+                    if (rows[ry][rx] != '#') continue;
+                    var r = new Rectangle(); r.Width = px + 0.3; r.Height = px + 0.3;
+                    r.Fill = pass == 0 ? B("#12061F") : B(rowCols[ry]);
+                    Canvas.SetLeft(r, rx * px + (pass == 0 ? px * 0.6 : 0)); Canvas.SetTop(r, ry * px + (pass == 0 ? px * 0.6 : 0)); lc.Children.Add(r);
+                }
+            Canvas.SetLeft(lc, x); Canvas.SetTop(lc, y0); Panel.SetZIndex(lc, 3600); lc.Visibility = Visibility.Hidden;
+            scene.Children.Add(lc); welcome.Add(lc); welcomeSize.Add(sc);
+            x += px * 6;
+        }
+    }
+    void BuildWelcome() {
+        PixLine("WELCOME TO", 3, 26, 118, new[] { "#FFFFFF", "#E6F7FF", "#BDEFFF", "#8FE3FF", "#5ED3F2", "#3FBCE0", "#2A9BC4" });
+        PixLine("ViBECiTY", 5, 26, 146, new[] { "#FFE6FA", "#FFB3EC", "#FF7ADB", "#FF4FD8", "#D64BEA", "#A35CFF", "#7A5CFF" });
+    }
+    void WelcomeAt(double c) {
+        for (int i = 0; i < welcome.Count; i++) {
+            double t0 = 9.6 + i * 0.07, d = c - t0;
+            bool on = d >= 0 && c < 19.2 && !(c > 18.4 && Math.Floor(c * 8) % 2 == 0);   // pops in, holds, blinks out
+            if (!on) { if (welcome[i].Visibility != Visibility.Hidden) welcome[i].Visibility = Visibility.Hidden; continue; }
+            double k = d < 0.12 ? d / 0.12 * 1.25 : (d < 0.22 ? 1.25 - (d - 0.12) / 0.1 * 0.25 : 1);
+            welcomeSize[i].ScaleX = welcomeSize[i].ScaleY = k; welcome[i].Visibility = Visibility.Visible;
+        }
+    }
 
     // side rails like the club site's: letters stacked down a clipped strip (Latin turned sideways, or katakana
     // upright), copies stacked so it wraps, fading out at both ends; each rail scrolls down one block every period
@@ -779,7 +822,7 @@ public class CityCruise {
             tCar[k].Opacity = Clamp((32 - z) / 4) * Clamp((z - 0.55) / 0.3); tCar[k].Visibility = Visibility.Visible;
             Panel.SetZIndex(tCar[k], (int)(2000 - z * 100));
         }
-        lastC = c; LoungeAt(c); KanaAt(c);
+        lastC = c; LoungeAt(c); KanaAt(c); WelcomeAt(c);
         int beat = (int)Math.Floor(c / 1.5);   // 20 beats a loop: twinkles and flickers change on the beat
         for (int i = 0; i < stars.Length; i++) stars[i].Opacity = ((beat + (int)starPh[i]) % 4 == 0) ? 0.3 : 1;
         for (int i = 0; i < windows.Count; i++) windows[i].Opacity = (Hash(winSeed[i], beat) % 9 == 0) ? 0.15 : 1;
@@ -890,10 +933,11 @@ public class CityCruise {
         }
         // ---- the Supra: chased 0-6, both stop 6-7.5, turbo spools 7.5-9, backfires and launches 9-16.5, back from behind 28-30
         double za = -1, shakeX = 0, shakeY = 0;
+        // the camera eases to a stop (o 6-7.5) while the car rolls on at cruising speed, then launches at o 9
         if (o < 6) za = ZF;
-        else if (o < 7.5) za = ZF + 0.15 * Ease((o - 6) / 1.5);
-        else if (o < 9) { za = ZF + 0.15; double amp = 1.6 * Ease((o - 7.5) / 1.5); shakeX = amp * Math.Sin(c * 97); shakeY = amp * 0.6 * Math.Sin(c * 131); }
-        else if (o < 16.5) { double f = (o - 9) / 7.5; za = ZF + 0.15 + 45 * Math.Pow(f, 2.2); shakeY = 2.5 * Pop(o, 9, 0.35); }
+        else if (o < 7.5) { double x = (o - 6) / 1.5; za = ZF + 1.5 * V * (x - (x - (x * x * x - x * x * x * x / 2))); }
+        else if (o < 9) za = ZF + 0.75 * V + (o - 7.5) * V;
+        else if (o < 16.5) { double f = (o - 9) / 7.5; za = ZF + 2.25 * V + (o - 9) * V + 45 * Math.Pow(f, 2.2); shakeY = 2.0 * Pop(o, 9, 0.3); }
         else if (o >= 27) { double f = (o - 27) / 3; za = ZF - 0.55 * Math.Pow(1 - f, 3); }   // back from behind, passing the RX-7 at the camera
         if (za > 0) {
             double s = CS / za, lat = -LANE / za + (o < 6 ? sway * 5 / za : 0);
@@ -903,7 +947,7 @@ public class CityCruise {
             double vis = Clamp((34 - za) / 4);
             carA.Opacity = vis; carA.Visibility = Visibility.Visible;
             // tail lights always lit, brighter and wider on the brakes (6-9 s)
-            double brake = (o >= 6 && o < 9) ? 1 : 0.8, ly = yb - aH * s * (1 - (variant == "desert" ? 0.59 : 0.413));   // the interceptor's light bar sits lower
+            double brake = 0.8 + 0.2 * Pop(o, 9, 0.5), ly = yb - aH * s * (1 - (variant == "desert" ? 0.59 : 0.413));   // the interceptor's light bar sits lower
             double gw = aW * s * 0.34 * (0.85 + 0.25 * brake), gh = aH * s * 0.2 * (0.85 + 0.25 * brake);
             foreach (var g in new[] { aGlowL, aGlowR }) { g.Width = gw; g.Height = gh; g.Opacity = vis * brake; g.Visibility = Visibility.Visible; }
             Canvas.SetLeft(aGlowL, x + aW * s * 0.27 - gw / 2); Canvas.SetTop(aGlowL, ly - gh / 2);
@@ -919,16 +963,17 @@ public class CityCruise {
             Panel.SetZIndex(aHaloL, zi + 1); Panel.SetZIndex(aHaloR, zi + 1); Panel.SetZIndex(aGlowL, zi + 2); Panel.SetZIndex(aGlowR, zi + 2);
             // exhaust: spool puffs, then the backfire pops (two at launch, one at each shift)
             double ex = x + aW * s * 0.195, ey = yb - aH * s * 0.21;
-            double fp = Math.Max(Math.Max(Pop(o, 9.0, 0.14), 0.8 * Pop(o, 9.17, 0.12)), Math.Max(Math.Max(0.45 * Pop(o, 10.6, 0.1), 0.42 * Pop(o, 11.9, 0.1)), 0.4 * Pop(o, 13.2, 0.1)));
-            Roll(treadA, (travel + za) * 3 + 2.5 * Ease((o - 9) / 0.6) * (o >= 9 ? 1 : 0) * (o < 16.5 ? 1 : 0));   // a little wheelspin off the line
+            double fp = Math.Max(Math.Max(Pop(o, 9.0, 0.18), 0.9 * Pop(o, 9.22, 0.16)), Math.Max(Math.Max(0.7 * Pop(o, 10.6, 0.14), 0.6 * Pop(o, 11.9, 0.12)), 0.5 * Pop(o, 13.2, 0.12)));
+            Roll(treadA, (travel + za) * 3);
+            supraX = x + aW * s * 0.62; supraY = Math.Max(30, yb - aH * s * 0.86);   // the glint catches the top of the car (its spoiler), which is in frame even up close
             if (fp > 0) {
-                double fsz = aW * s * 0.34 * (0.6 + 0.4 * fp) / 100;
+                double fsz = aW * s * 0.5 * (0.6 + 0.4 * fp) / 100;   // a backfire you can see from back here
                 flameScale.ScaleX = flameScale.ScaleY = fsz; flame.Opacity = vis * Math.Min(1, fp * 1.6); flame.Visibility = Visibility.Visible;
                 Canvas.SetLeft(flame, ex - 50); Canvas.SetTop(flame, ey - 50); Panel.SetZIndex(flame, zi + 2);
             } else flame.Visibility = Visibility.Hidden;
             for (int k = 0; k < puffs.Length; k++) {
-                double l = o - 7.6 - k * 0.33;
-                if (l >= 0 && l < 0.9 && o < 9.3) {
+                double l = o - 9.05 - k * 0.2;   // exhaust smoke as it launches
+                if (l >= 0 && l < 0.9) {
                     double ps = (5 + 9 * l) * s * 2;
                     puffs[k].Width = puffs[k].Height = Math.Round(ps); puffs[k].Opacity = 0.5 * (1 - l / 0.9);
                     Canvas.SetLeft(puffs[k], ex - ps / 2 + (k % 2 == 0 ? -1 : 1) * 10 * l * s * 2); Canvas.SetTop(puffs[k], ey - ps / 2 - 28 * l * s * 2);
@@ -946,11 +991,13 @@ public class CityCruise {
         }
         // ---- the glint, then the RX-7: out of the city 12.3-19, the camera backs up with it 19-26, it takes off past us
         double gp = Pop(o, 13.9, 0.9);   // the twinkle as the two cars cross far down the road (depth ~22)
+        double gp2 = Pop(o, 27.25, 0.9);  // and one off the Supra's tail lights as it rolls back into view
+        if (gp2 > 0 && supraX > 0) gp = gp2 * 1.6;
         if (gp > 0) {
-            double gx = W / 2, gy = Y(22) - 4;
+            double gx = gp2 > 0 && supraX > 0 ? supraX : W / 2, gy = gp2 > 0 && supraX > 0 ? supraY : Y(22) - 4;
             glintScale.ScaleX = glintScale.ScaleY = gp; Canvas.SetLeft(glint, gx); Canvas.SetTop(glint, gy);
             glintGlow.Width = glintGlow.Height = 30 * gp; Canvas.SetLeft(glintGlow, gx - 15 * gp); Canvas.SetTop(glintGlow, gy - 15 * gp);
-            glint.Visibility = glintGlow.Visibility = Visibility.Visible; Panel.SetZIndex(glint, 1900); Panel.SetZIndex(glintGlow, 1899);
+            glint.Visibility = glintGlow.Visibility = Visibility.Visible; int gz = gp2 > 0 ? 3400 : 1900; Panel.SetZIndex(glint, gz); Panel.SetZIndex(glintGlow, gz - 1);   // the Supra's one sits over the car
         } else glint.Visibility = glintGlow.Visibility = Visibility.Hidden;
         double zb = -1, bx = 0, flash = 0;
         if (o >= 12.3 && o < 19) zb = Hermite((o - 12.3) / 6.7, 40, ZF + 0.75 * U, -10 * 6.7, -U * 6.7);
@@ -1269,7 +1316,7 @@ $xaml = @'
         </Canvas>
       </Grid>
       <!-- SiNCE '22, the neon tag from the club site, tilted on the logo's corner -->
-      <Border x:Name="Since" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="772,4,0,0" BorderBrush="#FF4FB0" BorderThickness="2" CornerRadius="3" Padding="6,1" Background="#B30A0614" IsHitTestVisible="False">
+      <Border x:Name="Since" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="768,16,0,0" BorderBrush="#FF4FB0" BorderThickness="2" CornerRadius="3" Padding="6,1" Background="#B30A0614" IsHitTestVisible="False">
         <Border.RenderTransform><RotateTransform Angle="-9"/></Border.RenderTransform>
         <Border.Effect><DropShadowEffect Color="#FF2BD6" BlurRadius="10" ShadowDepth="0" Opacity="0.9"/></Border.Effect>
         <TextBlock FontFamily="Consolas" FontSize="11" FontWeight="Bold" Foreground="#FFC2F1" Text="SiNCE '22"/>
@@ -1480,11 +1527,8 @@ function New-Ticker($Fx) {
     $ui.Ticker.Children.Clear(); [void]$ui.Ticker.Children.Add($tb)
     $Fx.SetTicker($tb, $tb.DesiredSize.Width / 2)
 }
-# the scene comes in versions; click it (or press S) to switch, and it remembers your pick
-$Scenes = 'city', 'close', 'desert', 'alt'
-$SceneFile = Join-Path $Root 'backups\retro_scene.txt'
-$script:SceneName = if ($Scene -and $Scenes -contains $Scene) { $Scene } else { try { (Get-Content -LiteralPath $SceneFile -Raw -ErrorAction Stop).Trim() } catch { 'close' } }
-if ($Scenes -notcontains $script:SceneName) { $script:SceneName = 'close' }
+# the scene: the close-up, always (the other versions stay in the scene code, unused)
+$script:SceneName = 'close'
 function New-Scene([string]$Name) {
     if ($script:fx) { $script:fx.Stop() }
     $ui.Scene.Children.Clear()
@@ -1502,15 +1546,7 @@ function New-Scene([string]$Name) {
     $script:fx.AddKana($ui.Kana, 845, 36, 214, ('VIBECHECK  ' + $dot + '  CAR CLUB  ' + $dot + '  '), $true, 'Consolas', 11, '#FF4FD8', 0.55)
     $script:fx.AddKana($ui.Kana, 861, 36, 214, $kana, $false, 'Yu Gothic UI, Meiryo UI, MS Gothic', 11, '#B48CFF', 0.6)
     if ($S.Player) { On-MusicStarted }
-    $label = @{ city = 'City'; close = 'Close up'; desert = 'Desert run'; alt = 'Black and white' }[$Name]
-    $ui.Select.Text = $label + '   -   click the scene to switch'
-}
-function Switch-Scene {
-    $i = [Array]::IndexOf($Scenes, $script:SceneName)
-    $script:SceneName = $Scenes[($i + 1) % $Scenes.Count]
-    if (-not $S0Headless) { try { [IO.File]::WriteAllText($SceneFile, $script:SceneName) } catch { } }
-    New-Scene $script:SceneName
-    $script:fx.Start()
+    $ui.Select.Text = ''
 }
 New-Scene $script:SceneName
 # SELECT YOUR MODS blinks like an insert-coin line
@@ -1526,11 +1562,7 @@ if (Test-Path -LiteralPath (Join-Path $Root '.git')) { try { $vbBuild = "$(& git
 if ($vbVer) { $ui.Sub.Text = 'MOD LOADER (VML) v' + $vbVer + $(if ($vbBuild -match '^\d+$') { ' (BUiLD ' + $vbBuild + ')' } else { '' }) }
 function On-LookData {
     $ui.Sub.Text = ((Get-LoaderName) -replace '^ViBECHECK ', '').ToUpper().Replace('(VML) V', '(VML) v').Replace('(BUILD', '(BUiLD')
-    $ui.Select.Visibility = 'Visible'   # which scene, and how to switch it (small, bottom right)
 }
-$ui.Scene.Add_MouseLeftButtonUp({ if (-not $S.Confirm -and -not $S.DoneClose) { Switch-Scene } })
-$ui.Scene.Cursor = 'Hand'
-$win.Add_KeyDown({ param($sender, $e) if ($e.Key -eq 'S' -and -not $S.Confirm -and -not $S.DoneClose -and -not $S.Child) { Switch-Scene } })
 $win.Add_Closing({
     param($sender, $e)
     if (Stop-ForClose $e) { return }   # a read gets cancelled; an install finishes first, then the window closes
