@@ -61,3 +61,10 @@ What the files say:
 - **Rules weather/drivatar fix:** no public mention anywhere of HorizonLife.rulebot.xml, ScriptedWeather or FreeroamDrivatars (searched Nexus, Steam, forums, GitHub). It seems to be passed around privately. Nexus has Traffic Off (#462, solo only, leaves drivatars) and True No Traffic (#541, drivatars stay in solo); neither removes drivatars, so ours is unusual. User-confirmed working (photo mode weather sticks; traffic / roaming AI gone). The user calls it traffic: in FH6 the FreeroamDrivatars switch may cover the roaming AI cars they see as traffic; Traffic Off (#462) / True No Traffic (#541) do traffic through XML instead and could be compared.
 - **Sound:** our VCCC-CarAudio = RevoluSound Team Pack (#56), which already does backfires (289 profiles), BOVs, turbo spool rebalance and gear cracks. Add-ons that sit on top of it: Better Turbo Induction Spools (#542, Low/Medium/Loud), Turbo and Supercharger sounds FIXED (#78, RevoluSound-compatible), Enhanced Sports Turbo (#502), STO Sound Mod (#718, supercar spools + V10/V12 backfires). Licences/permissions unchecked; RevoluSound's own licence forbids redistribution.
 - **Wheel blur:** not in our pack (AtmosphereMax's GlobalCarAttributes keeps stock BlurRim 0.5/0.5/350). No Wheel Blur (#52, twinflame33) edits GlobalCarAttributes.xml (strobing wheels possible); Horizon Overhaul (#906) smooths the rim blur instead. Ours would have to be a value edit merged into AtmosphereMax's GlobalCarAttributes (same file).
+
+## In-car screen stamp (parked 2026-11-24)
+Stamp VIBELINK// (white + purple) onto a car's infotainment screen texture: it's a flat texture in the car's own archive
+under `media\cars\`, no live data, one car at a time. First car: 1992 Nissan Skyline GT-R (the screen in the user's
+screenshot reads Uconnect-style: All Apps / Phone / FM, "No Device Connected", 12:00). Open questions: which texture in
+the car zip holds the screen, and whether the game reads car archives from `mediapc` (else a backed-up swap in
+`media`). Packing: tools/fzip_repack.py. ETA ~1 h for the first car.
