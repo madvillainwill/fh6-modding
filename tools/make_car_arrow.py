@@ -18,7 +18,7 @@ the car's heading; TransformIconOrientation does the turning.
 --preview DIR writes car_<size>.png there (needs ffmpeg): the re-encoded cell decoded
 again and tinted white, black and neon pink over a map-ish green.
 
-python -I tools/make_car_arrow.py [--shape chevron_wide|chevron_fold|chevron_bold|chevron3d|chevron|dart|arrow|car] [--preview work/cararrow]
+python -I tools/make_car_arrow.py [--shape chevron_v9|chevron_wide|chevron_fold|chevron_bold|chevron3d|chevron|dart|arrow|car] [--preview work/cararrow]
 """
 import os
 import struct
@@ -189,7 +189,27 @@ def draw_chevron_fold(size):
 
 
 CHEV_NAVI = [(0.5, 0.12), (0.91, 0.68), (0.75, 0.84), (0.5, 0.57), (0.25, 0.84), (0.09, 0.68)]
+CHEV_V9 = [(0.5, 0.20), (0.88, 0.72), (0.76, 0.82), (0.5, 0.46), (0.24, 0.82), (0.12, 0.72)]   # 11-25: a touch less thin, steeper, symmetrical
 CHEV_WIDE = [(0.5, 0.30), (0.96, 0.64), (0.86, 0.71), (0.5, 0.45), (0.14, 0.71), (0.04, 0.64)]
+
+
+def draw_chevron_v9(size):
+    """The chevron everyone shares (11-25): CHEV_V9's steeper, slightly thicker arms with the folded shading (lit left face,
+    shaded right face, fold line, black hairline edge, drop shadow). The HUD marker and the radar draw the same outline."""
+    n = size * SS
+    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
+    chev = sd_polygon(x, y, CHEV_V9)
+    shadow = sd_polygon(x - 0.03, y - 0.045, CHEV_V9)
+    rgb = np.zeros((n, n, 3))
+    a = np.clip(1 - np.maximum(shadow, 0) / 0.04, 0, 1) * 0.55
+    a[chev < 0.014] = 1.0
+    body = chev < 0
+    left = x < 0.5
+    out = np.abs(x - 0.5) / 0.5
+    rgb[body & left] = (255.0 - 40 * out[body & left])[:, None]
+    rgb[body & ~left] = (150.0 - 30 * out[body & ~left])[:, None]
+    rgb[body & (np.abs(x - 0.5) < 0.014) & (y < 0.47)] = 255.0
+    return finish(rgb, a, size)
 
 
 def draw_chevron_wide(size):
@@ -312,8 +332,8 @@ def splice(sheet, cell, size):
 
 def main():
     prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
-    shape = sys.argv[sys.argv.index('--shape') + 1] if '--shape' in sys.argv else 'chevron_wide'
-    drawer = {'chevron_wide': draw_chevron_wide, 'chevron_navi': draw_chevron_navi, 'chevron_fold': draw_chevron_fold, 'chevron_bold': draw_chevron_bold, 'chevron3d': draw_chevron3d, 'chevron': draw_chevron, 'dart': draw_dart, 'arrow': draw_arrow, 'car': draw}[shape]
+    shape = sys.argv[sys.argv.index('--shape') + 1] if '--shape' in sys.argv else 'chevron_v9'
+    drawer = {'chevron_v9': draw_chevron_v9, 'chevron_wide': draw_chevron_wide, 'chevron_navi': draw_chevron_navi, 'chevron_fold': draw_chevron_fold, 'chevron_bold': draw_chevron_bold, 'chevron3d': draw_chevron3d, 'chevron': draw_chevron, 'dart': draw_dart, 'arrow': draw_arrow, 'car': draw}[shape]
     for zpath, rel, size in SHEETS:
         stock = zipfile.ZipFile(zpath).read(ENTRY)
         if '--colour' not in sys.argv:

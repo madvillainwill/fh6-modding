@@ -34,10 +34,28 @@ ROUND_GLOW = ('                    <local:FZMaterial Preset="{Roundtangle Corner
               '                    <local:FZMaterial Preset="{Roundtangle CornerRadius=20}" Width="40" Height="40" Color="#1CFFB000"/>\n')
 UNDERGLOW = ('                    <local:FZMaterial Preset="{Roundtangle CornerRadius=17}" Width="34" Height="52" Color="#26FFB000"/>\n'
              '                    <local:FZMaterial Preset="{Roundtangle CornerRadius=14}" Width="28" Height="46" Color="#3DFFB000"/>\n')
-CHEVRON = ('                    <Grid Width="36" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center">\n'
-           '                        <Path Data="M0,26 L18,0 L36,26 L18,18 Z" Fill="#C0000000"/>\n'          # silhouette = the edge
-           '                        <Path Data="M1.4,24.6 L18,1.6 L18,16.4 Z" Fill="#FFFFC233"/>\n'
-           '                        <Path Data="M18,1.6 L34.6,24.6 L18,16.4 Z" Fill="#FFDB9600"/>\n'
+# the chevron everyone shares (tools/make_car_arrow.py CHEV_V9), 36 wide: black edge, lit and shaded amber faces
+_V9 = [(0.5, 0.20), (0.88, 0.72), (0.76, 0.82), (0.5, 0.46), (0.24, 0.82), (0.12, 0.72)]
+_K = 36 / 0.76
+_P = [((x - 0.12) * _K, (y - 0.20) * _K) for x, y in _V9]
+
+
+def _shrink(pts, k=0.86):
+    cx = sum(x for x, _ in pts) / len(pts)
+    cy = sum(y for _, y in pts) / len(pts)
+    return [(cx + (x - cx) * k, cy + (y - cy) * k) for x, y in pts]
+
+
+def _d(pts):
+    return 'M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in pts) + ' Z'
+
+
+_LEFT = _shrink([_P[0], _P[3], _P[4], _P[5]])
+_RIGHT = _shrink([_P[0], _P[1], _P[2], _P[3]])
+CHEVRON = ('                    <Grid Width="36" Height="29.5" HorizontalAlignment="Center" VerticalAlignment="Center">\n'
+           f'                        <Path Data="{_d(_P)}" Fill="#C0000000"/>\n'          # silhouette = the edge
+           f'                        <Path Data="{_d(_LEFT)}" Fill="#FFFFC233"/>\n'
+           f'                        <Path Data="{_d(_RIGHT)}" Fill="#FFDB9600"/>\n'
            '                    </Grid>\n')
 SMALL = 0.56                       # 36 x 26 -> ~20 x 15 map units, a friend chevron's size on screen
 SMALL_CHEVRON = ('                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">\n'
@@ -117,11 +135,12 @@ def main():
     v = veh_raw.decode('utf-8-sig')
     want_v = VEH_SHOWN if pick == 'Vanilla' else VEH_HIDDEN
     other_v = VEH_HIDDEN if pick == 'Vanilla' else VEH_SHOWN
-    if now == pick and want_v in v:
+    a0, b0 = span(t)
+    if now == pick and want_v in v and t[a0:b0] == block(pick):
         print(f'marker already {pick}')
         return
     entries = {}
-    if now != pick:
+    if now != pick or t[a0:b0] != block(pick):   # a redrawn shape counts as a change too
         a, b = span(t)
         t = t[:a] + block(pick) + t[b:]
         hbom = hud_raw.startswith(b'\xef\xbb\xbf')

@@ -485,7 +485,7 @@ $S = $Scale * [Math]::Min($W / 1920.0, $H / 1080.0)
 $Wu = $W / $S; $Hu = $H / $S
 
 $ringD = 186 * $radarScale * $uiF
-$ringL = ($dockL - 342 * $radarScale) * $uiF
+$ringL = ($dockL - (342 * $radarScale + 7.2)) * $uiF   # +7.2: measured in game 11-25 (set_minimap_layout RADAR_CODE)
 $ringB = ($dockB + 10 * $radarScale) * $uiF
 $extras = '<Grid x:Name="Radar" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="' + (F $ringD) + '" Height="' + (F $ringD) +
     '" Margin="' + (F $ringL) + ',0,0,' + (F $ringB) + '"><Ellipse Fill="#8C000000" Stroke="#B3FFFFFF" StrokeThickness="' + (F (1.5 * $radarScale)) + '"/>' +

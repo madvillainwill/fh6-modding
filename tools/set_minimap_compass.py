@@ -24,7 +24,7 @@ import set_minimap_layout as lay  # noqa: E402
 HID = ' Visibility="Collapsed"'
 OPEN = re.compile(r'<Grid x:Name="VCCC_Compass"( Visibility="Collapsed")? Grid\.Column="0"')
 MOVE = re.compile(r'(<Grid x:Name="VCCC_Compass"[^>]*>(?:\s*<!--[^>]*-->)?\s*<Grid\.RenderTransform><TranslateTransform X=")(-?[\d.]+)(" Y=")(-?[\d.]+)("/>)')
-W = 520.0                                               # the strip, map units (x1.25 on screen)
+W = 650.0                                               # the strip, map units (x1.25 on screen); navi v9: wider
 HUD_W = {'3840x1600': 3927.3, '16:9': 2909.1}           # HUD width in units at UI scale 66% (1600 / 0.9778, 1080 / 0.66)
 HUD_H = 1636.4
 TOP = 12.0                                              # one grid line under the top edge
