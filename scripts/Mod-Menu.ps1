@@ -802,6 +802,7 @@ function Update-AllBakes($mod) {
     Update-ThemeLayout $mod
     [void](Update-UiScale $mod)
     [void](Update-Wheelspin $mod)
+    [void](Update-TelemetryGlass $mod)
 }
 function Update-NowPlaying($mod) {
     if ($mod.Name -ne $NowPlayingMod) { return }
@@ -824,7 +825,7 @@ function Sync-NowPlaying {
 # bottom; units) so it lands right on the minimap's spot (the HUD's hidden while telemetry is open). The side shift is
 # the band minus 17.4: the HUD keeps a bit of extra room on the left, so that's where the map frame really is. Kept per
 # PC in <BackupRoot>\screen.json, not in Git.
-$Screens = [ordered]@{ '3840x1600' = '-986.2,278.2'; '16:9' = '-477.1,278.2' }   # 1080p / 1440p / 4K all came out the same
+$Screens = [ordered]@{ '3840x1600' = '-986.2,288.4'; '16:9' = '-477.1,288.4' }   # Y +10.2 (11-25 capture: it sat ~10 px above the map)   # 1080p / 1440p / 4K all came out the same
 # The pop-up banner (convoy joins, invites) flush in the minimap's bottom-right corner, mirroring the bottom-left: its right edge
 # from the screen left, and its bottom, in HUD units (tools\make_convoy_toast.py). That page stretches like the HUD and the map
 # is anchored bottom-left, so every screen gets the same spot; kept per screen so a measured nudge can go in.
@@ -1006,6 +1007,19 @@ function Get-Wheelspin {
     $r = ''
     try { $r = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).wheelspin } catch { }
     if ($Wheelspins -contains $r) { $r.ToLower() } else { 'vanilla' }
+}
+# Telemetry glass = the map glass (tools\set_telemetry_glass.py): Dark mode = the layout's dark glass, Light / Auto = none
+$GlassNight = @{ solid = 'F2'; half = 'CC'; clear = '99' }
+function Get-TelemetryAlpha {
+    if ($NightModes[(Get-Night)] -ne 'dark') { return '00' }
+    $g = 'solid'
+    try { $g = [string](Get-Content -LiteralPath (Join-Path $repoRoot "tools\layouts\$(Get-Layout).json") -Raw | ConvertFrom-Json).glass } catch { }
+    if ($GlassNight.ContainsKey($g)) { $GlassNight[$g] } else { 'F2' }
+}
+function Update-TelemetryGlass($mod) {
+    if ($mod.Group -ne 'VCCC-DarkMode') { return $true }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return $true }
+    Invoke-PyBake 'the telemetry glass' @((Join-Path $repoRoot 'tools\set_telemetry_glass.py'), $mod.Path, (Get-TelemetryAlpha))
 }
 function Update-Wheelspin($mod) {
     if ($mod.Group -ne 'VCCC-DarkMode') { return $true }
@@ -1566,7 +1580,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             Exit-Job
         }
         $script:Trouble = $was -or $script:Trouble
-        foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { Update-ThemeLayout $m }
+        foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { Update-ThemeLayout $m; [void](Update-TelemetryGlass $m) }
         Write-Host (L 'gui_layout_set' (ConvertTo-Shown 'layout' $SetLayout))
         Reinstall-Pending (Get-ModList | Where-Object { ($_.Name -eq 'VCCC-Minimap' -or $_.Group -eq 'VCCC-DarkMode') -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
@@ -1661,8 +1675,9 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             Exit-Job
         }
         $script:Trouble = $was -or $script:Trouble
+        foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { [void](Update-TelemetryGlass $m) }
         Write-Host (L 'gui_night_set' $SetNight)
-        Reinstall-Pending (Get-ModList | Where-Object { $_.Name -eq 'VCCC-Minimap' -and $_.State -eq 'broken' })
+        Reinstall-Pending (Get-ModList | Where-Object { ($_.Name -eq 'VCCC-Minimap' -or $_.Group -eq 'VCCC-DarkMode') -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
     if ($SetScreen) {

@@ -43,8 +43,8 @@
 
             <Color x:Key="A_Color_GaugeNumber">#66FFFFFF</Color> <!--40% op-->
             <Color x:Key="A_Color_GaugeNumber_Lit">#66FFFFFF</Color>
-            <Color x:Key="A_Color_GaugeNumber_Redline">#FFFF0088</Color> <!--100% op-->
-            <Color x:Key="A_Color_GaugeNumber_LitRedline">#CDFF0088</Color>
+            <Color x:Key="A_Color_GaugeNumber_Redline">#FF9B30FF</Color> <!--100% op-->
+            <Color x:Key="A_Color_GaugeNumber_LitRedline">#CD9B30FF</Color>
 
             <!-- DIGITAL -->
             <String x:Key="A_String_Digit_Digital_0">/ForzaUI;component/Textures/Data_Bound/Speedo_Digital/HUD_Dial_Speed_Digital_0.png</String>

@@ -126,7 +126,7 @@
             <Color x:Key="A_Color_MinorNotification_FestivalChallenge">#FF6214</Color>
             <Color x:Key="A_Color_MinorNotification_ChampionSeries">#1A4AB5</Color>
             <ColorAlias x:Key="A_Color_MinorNotification_CarCollection" Color="{StaticResource A_Color_MinorNotification_Pink}"/>
-            <Color x:Key="A_Color_MinorNotification_Photo">#FF0088</Color>
+            <Color x:Key="A_Color_MinorNotification_Photo">#9B30FF</Color>
             <ColorAlias x:Key="A_Color_MinorNotification_Influence" Color="{StaticResource A_Color_MinorNotification_DiscoverablePurple}"/>
 
             <local:MappingConverter x:Key="A_MappingConverter_FZMaterial_Color_FromMinorNotificationType" Default="#FFFFFFFF">

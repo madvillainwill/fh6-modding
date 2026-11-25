@@ -894,7 +894,7 @@
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsLeader}" Value="True">
-                        <Setter Property="Color" Value="#FFC9A6FF" />
+                        <Setter Property="Color" Value="#FF9B30FF" />
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
@@ -907,7 +907,7 @@
             </Style>
 
             <Style x:Key="VCCC_Style_FZMaterial_ConvoyLeaderIcon" TargetType="{x:Type local:FZMaterial}" BasedOn="{StaticResource A_Style_FZMaterial_LeaderIcon}">
-                <Setter Property="Color" Value="#FFC9A6FF" />
+                <Setter Property="Color" Value="#FF9B30FF" />
                 <Setter Property="Width" Value="20" />
                 <Setter Property="Height" Value="20" />
                 <Setter Property="Margin" Value="0" />
@@ -938,8 +938,8 @@
                     <local:FZMaterial x:Name="MainMaterial" Preset="{StaticResource VCCC_Preset_ConvoySquare}" Color="#A6050508"/> <!-- map glass by day -->
                     <local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoyEdge}" Color="#FF000000"/>
                     <Grid Style="{StaticResource VCCC_Style_ConvoyJoinFlash}"> <!-- join flash -->
-                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoySquare}" Color="#38C9A6FF"/>
-                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoyEdge}" Color="#FFC9A6FF"/>
+                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoySquare}" Color="#389B30FF"/>
+                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_ConvoyEdge}" Color="#FF9B30FF"/>
                     </Grid>
                     <DockPanel Margin="10.9375,0,8,0">
                         <Grid DockPanel.Dock="Right" Width="20" Height="20" VerticalAlignment="Center">

@@ -332,7 +332,7 @@
     <Color x:Key="A_Color_AuctionHouse_ItemSeparator">#9CB4B4B4</Color>
     <Color x:Key="A_Color_AuctionHouse_Status_WillSell">#FF3CC64F</Color>
     <Color x:Key="A_Color_AuctionHouse_Status_Winning">#FFFFF200</Color>
-    <Color x:Key="A_Color_AuctionHouse_Status_Outbid">#FFFF0088</Color>
+    <Color x:Key="A_Color_AuctionHouse_Status_Outbid">#FF9B30FF</Color>
     <Color x:Key="A_Color_AuctionHouse_Status_Lost">#FFE24040</Color>
     <Color x:Key="A_Color_AuctionHouse_Status_DidntSell">#FFE24040</Color>
     <Color x:Key="A_Color_AuctionHouse_Status_Sold">#FF3CC64F</Color>

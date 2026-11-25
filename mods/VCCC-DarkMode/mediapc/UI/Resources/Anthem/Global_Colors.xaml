@@ -7,7 +7,7 @@
     <Color
         x:Key="H_Color_Primary_Purple">#FF341735</Color>
     <Color
-        x:Key="H_Color_Primary_Pink">#FFff0088</Color>
+        x:Key="H_Color_Primary_Pink">#FF9B30FF</Color>
     <Color
         x:Key="H_Color_Primary_Yellow">#FFfff200</Color>
     <Color
@@ -332,7 +332,7 @@
     <Color x:Key="A_Color_AuctionHouse_ItemSeparator">#9CB4B4B4</Color>
     <Color x:Key="A_Color_AuctionHouse_Status_WillSell">#FF3CC64F</Color>
     <Color x:Key="A_Color_AuctionHouse_Status_Winning">#FFFFF200</Color>
-    <Color x:Key="A_Color_AuctionHouse_Status_Outbid">#FFFF0088</Color>
+    <Color x:Key="A_Color_AuctionHouse_Status_Outbid">#FF9B30FF</Color>
     <Color x:Key="A_Color_AuctionHouse_Status_Lost">#FFE24040</Color>
     <Color x:Key="A_Color_AuctionHouse_Status_DidntSell">#FFE24040</Color>
     <Color x:Key="A_Color_AuctionHouse_Status_Sold">#FF3CC64F</Color>
@@ -357,8 +357,8 @@
     <Color x:Key="A_Color_AuctionHouse_RemainingTime_EndSoon_GradientA">#FFFFF201</Color>
     <Color x:Key="A_Color_AuctionHouse_RemainingTime_EndSoon_GradientB">#00FFF201</Color>
 
-    <Color x:Key="A_Color_LoadingSpinner_Default">#FFFF2BD6</Color>
-    <Color x:Key="A_Color_LoadingSpinner_Dark">#FFFF2BD6</Color>
+    <Color x:Key="A_Color_LoadingSpinner_Default">#FF9B30FF</Color>
+    <Color x:Key="A_Color_LoadingSpinner_Dark">#FF9B30FF</Color>
 
     <ColorAlias x:Key="A_Color_NonRarity_Reward" Color="{StaticResource H_Color_Primary_Pink}" />
 

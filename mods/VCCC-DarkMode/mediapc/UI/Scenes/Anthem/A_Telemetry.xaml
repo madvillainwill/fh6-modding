@@ -17,7 +17,7 @@
     <Page.Resources>
         <DropShadowEffect x:Key="VCCC_Effect_TeleEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- vibeLiNK telemetry resources -->
         <local:LinearTransformConverter x:Key="VCCC_Converter_TeleWheel" Scale="364"/>
-        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_TeleGlass" CornerRadius="0" GradientAngle="-90" GradientColorA="#B3000000" GradientColorB="#66000000"/>
+        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_TeleGlass" CornerRadius="0" GradientAngle="-90" GradientColorA="#F2050508" GradientColorB="#F2050508"/>
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_TeleSquare" CornerRadius="0"/>
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_TeleRule" CornerRadius="0" GradientAngle="0" GradientColorA="#80FFFFFF" GradientColorB="#00FFFFFF"/>
         <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_TeleRim" CornerRadius="56" Thickness="11" GradientAngle="-90" GradientColorA="#FF3A3C41" GradientColorB="#FF0B0C0E"/>
@@ -360,7 +360,7 @@
                             </Grid.LayoutTransform>
                             <Border Background="#ffffff"
                                     x:Name="PART_Track" />
-                            <Border Background="#ff0088"
+                            <Border Background="#9B30FF"
                                     HorizontalAlignment="Left"
                                     x:Name="PART_Indicator" />
                         </Grid>
@@ -1435,12 +1435,12 @@
                     <Grid Margin="-72,-215,-82,-132" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): about the middle of the page box, where the game scales pages from -->
                     <Grid Margin="72,215,82,132">
                     <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-82.25,0,0,-103.25" IsHitTestVisible="False">
-                        <Grid.RenderTransform><TranslateTransform X="-986.2" Y="278.2"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->
+                        <Grid.RenderTransform><TranslateTransform X="-986.2" Y="288.4"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->
                     <Grid Width="274" Height="393.14">
                         <Grid.LayoutTransform><ScaleTransform ScaleX="2.0985" ScaleY="2.0985"/></Grid.LayoutTransform>
                         <Grid.Resources>
                             <ControlTemplate x:Key="VCCC_Template_TeleValueAmber" TargetType="ContentControl">
-                                <local:FastTextBlock Text="{TemplateBinding Tag}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" FontFamily="Horizon_C" Color="#FFC9A6FF" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
+                                <local:FastTextBlock Text="{TemplateBinding Tag}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" FontFamily="Horizon_C" Color="#FF9B30FF" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
                             </ControlTemplate>
                             <ControlTemplate x:Key="VCCC_Template_TeleValue" TargetType="ContentControl">
                                 <local:FastTextBlock Text="{TemplateBinding Tag}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" FontFamily="Horizon_C" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
@@ -1478,7 +1478,7 @@
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleHole}" Color="#FF0B0C0E" Width="3.4" Height="3.4" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="54.3,92.8,0,0"/>
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleRim}" Color="#FFFFFFFF" Width="112" Height="112" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,0,0,0"/>
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleStitch}" Color="#59FFFFFF" Width="93.2" Height="93.2" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9.4,9.4,0,0"/>
-                                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FFC9A6FF" Width="6" Height="11" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="53,0,0,0"/>
+                                        <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleSquare}" Color="#FF9B30FF" Width="6" Height="11" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="53,0,0,0"/>
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleHub}" Color="#FFFFFFFF" Width="38" Height="38" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="37,37,0,0"/>
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleHubRing}" Color="#99C9CED4" Width="38" Height="38" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="37,37,0,0"/>
                                         <Grid Width="475" Height="96" HorizontalAlignment="Center" VerticalAlignment="Center"> <!-- MOMO wordmark -->
@@ -1526,7 +1526,7 @@
                                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleGateDot}" Color="#FF141517" Width="13" Height="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="79.5,1.5,0,0"/>
                                         <Grid Width="13" Height="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="79.5,1.5,0,0"><local:FZTextBlock Text="7" FontFamily="Horizon_C" CapHeight="4.622" Color="#CCFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid>
                                         <Grid Width="15" Height="15" HorizontalAlignment="Left" VerticalAlignment="Top" Style="{StaticResource VCCC_Style_TeleGateKnob}">
-                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleGateRing}" Color="#FFC9A6FF"/>
+                                            <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleGateRing}" Color="#FF9B30FF"/>
                                             <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleGateRing}" Color="#40FFB000" Margin="2"/>
                                         </Grid>
                                 </Grid>

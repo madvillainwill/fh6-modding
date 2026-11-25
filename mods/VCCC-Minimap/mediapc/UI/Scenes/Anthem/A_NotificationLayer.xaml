@@ -839,7 +839,7 @@
                                                 MaxWidth="223.722"
                                                 Style="{StaticResource A_Style_FrameworkElement_NotificationPopupControl}">
                     <local:NotificationPopupControl.LayoutTransform><ScaleTransform ScaleX="0.88" ScaleY="0.88"/></local:NotificationPopupControl.LayoutTransform> <!-- vibeLiNK corner: fits right of the chips -->
-                    <local:NotificationPopupControl.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#59C9A6FF"/></local:NotificationPopupControl.Effect>
+                    <local:NotificationPopupControl.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#599B30FF"/></local:NotificationPopupControl.Effect>
                 </local:NotificationPopupControl>
             </Grid>
             </Grid> <!-- vibeLiNK UI scale -->

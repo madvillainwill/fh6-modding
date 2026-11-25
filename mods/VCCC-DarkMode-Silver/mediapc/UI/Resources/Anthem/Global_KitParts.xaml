@@ -1882,7 +1882,7 @@
                 <Style.Triggers>
                     <!-- VCCC classes: pink-teal ramp -->
                     <DataTrigger Binding="{Binding (BindingProxy.B), ConverterParameter=string, RelativeSource={RelativeSource AncestorType=Control}, Converter={CarClassConverter AllowInvalidClassID=True}}" Value="D">
-                        <Setter Property="Color" Value="#FFFF2BD6" />
+                        <Setter Property="Color" Value="#FF9B30FF" />
                     </DataTrigger>
                     <DataTrigger Binding="{Binding (BindingProxy.B), ConverterParameter=string, RelativeSource={RelativeSource AncestorType=Control}, Converter={CarClassConverter AllowInvalidClassID=True}}" Value="C">
                         <Setter Property="Color" Value="#FFD447D2" />

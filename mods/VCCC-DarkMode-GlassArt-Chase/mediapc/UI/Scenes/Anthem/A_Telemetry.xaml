@@ -17,7 +17,7 @@
     <Page.Resources>
         <DropShadowEffect x:Key="VCCC_Effect_TeleEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/> <!-- vibeLiNK telemetry resources -->
         <local:LinearTransformConverter x:Key="VCCC_Converter_TeleWheel" Scale="364"/>
-        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_TeleGlass" CornerRadius="0" GradientAngle="-90" GradientColorA="#B3000000" GradientColorB="#66000000"/>
+        <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_TeleGlass" CornerRadius="0" GradientAngle="-90" GradientColorA="#F2050508" GradientColorB="#F2050508"/>
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_TeleSquare" CornerRadius="0"/>
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_TeleRule" CornerRadius="0" GradientAngle="0" GradientColorA="#80FFFFFF" GradientColorB="#00FFFFFF"/>
         <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_TeleRim" CornerRadius="56" Thickness="11" GradientAngle="-90" GradientColorA="#FF3A3C41" GradientColorB="#FF0B0C0E"/>
@@ -360,7 +360,7 @@
                             </Grid.LayoutTransform>
                             <Border Background="#ffffff"
                                     x:Name="PART_Track" />
-                            <Border Background="#ff0088"
+                            <Border Background="#9B30FF"
                                     HorizontalAlignment="Left"
                                     x:Name="PART_Indicator" />
                         </Grid>
@@ -1435,7 +1435,7 @@
                     <Grid Margin="-72,-215,-82,-132" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): about the middle of the page box, where the game scales pages from -->
                     <Grid Margin="72,215,82,132">
                     <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-82.25,0,0,-103.25" IsHitTestVisible="False">
-                        <Grid.RenderTransform><TranslateTransform X="-986.2" Y="278.2"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->
+                        <Grid.RenderTransform><TranslateTransform X="-986.2" Y="288.4"/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->
                     <Grid Width="274" Height="393.14">
                         <Grid.LayoutTransform><ScaleTransform ScaleX="2.0985" ScaleY="2.0985"/></Grid.LayoutTransform>
                         <Grid.Resources>

@@ -14,7 +14,7 @@
     DataContext="{x:Null}">
     <UserControl.Resources>
         <ResourceDictionary>
-            <DropShadowEffect x:Key="VCCC_Effect_ScorePink" ShadowDepth="0" BlurRadius="24" Color="#FFFF2BD6"/> <!-- VCCC: banked score glow (stronger, user 2026-11-17) -->
+            <DropShadowEffect x:Key="VCCC_Effect_ScorePink" ShadowDepth="0" BlurRadius="24" Color="#FF9B30FF"/> <!-- VCCC: banked score glow (stronger, user 2026-11-17) -->
             <DropShadowEffect x:Key="VCCC_Effect_ScoreEdge" ShadowDepth="0" BlurRadius="3" Color="#FF000000"/>
             <!-- VCCC skill extras -->
             <Style x:Key="VCCC_Style_ScoreTwinkle0" TargetType="{x:Type Grid}"> <!-- VCCC skill sparkle -->
@@ -1637,7 +1637,7 @@
                                            RenderTransformOrigin="0.5,0.5" RenderTransform="{StaticResource A_SkewTransform_HUD_Italics}"/> <!-- vibeLiNK skill v2: white, hot pink glow -->
                             <Grid IsHitTestVisible="False"> <!-- vibeLiNK skill v2: violet copy fading in left to right = white to violet -->
                                 <Grid.OpacityMask><LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5"><GradientStop Color="#00FFFFFF" Offset="0.15"/><GradientStop Color="#FFFFFFFF" Offset="0.9"/></LinearGradientBrush></Grid.OpacityMask>
-                                <local:FZTextBlock Text="{HUDDataBinding FinalScore}" CapHeight="34" Style="{StaticResource A_Style_FZTextBlock_Score}" Color="#FFC9A6FF" HorizontalAlignment="Center" Margin="0,0,0,0"
+                                <local:FZTextBlock Text="{HUDDataBinding FinalScore}" CapHeight="34" Style="{StaticResource A_Style_FZTextBlock_Score}" Color="#FF9B30FF" HorizontalAlignment="Center" Margin="0,0,0,0"
                                            RenderTransformOrigin="0.5,0.5" RenderTransform="{StaticResource A_SkewTransform_HUD_Italics}"/>
                             </Grid>
                             <Grid ClipToBounds="True" IsHitTestVisible="False"> <!-- VCCC skill sparkle: glint across the digits -->
@@ -1653,8 +1653,8 @@
                             </Grid>
                             <Grid Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="116,-40,0,0" RenderTransformOrigin="0.5,0.5" Style="{StaticResource VCCC_Style_ScoreTwinkle1}" IsHitTestVisible="False">
                                 <Grid.RenderTransform><TransformGroup><ScaleTransform/><RotateTransform Angle="15"/></TransformGroup></Grid.RenderTransform>
-                                <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FFFF2BD6" Width="14" Height="1.6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FFFF2BD6" Width="1.6" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FF9B30FF" Width="14" Height="1.6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FF9B30FF" Width="1.6" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FFFFFFFF" Width="3" Height="3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Grid>
                             <Grid Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="-76,36,0,0" RenderTransformOrigin="0.5,0.5" Style="{StaticResource VCCC_Style_ScoreTwinkle2}" IsHitTestVisible="False">
@@ -1665,8 +1665,8 @@
                             </Grid>
                             <Grid Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="132,24,0,0" RenderTransformOrigin="0.5,0.5" Style="{StaticResource VCCC_Style_ScoreTwinkle3}" IsHitTestVisible="False">
                                 <Grid.RenderTransform><TransformGroup><ScaleTransform/><RotateTransform Angle="0"/></TransformGroup></Grid.RenderTransform>
-                                <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FFFF2BD6" Width="14" Height="1.6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FFFF2BD6" Width="1.6" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FF9B30FF" Width="14" Height="1.6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FF9B30FF" Width="1.6" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FFFFFFFF" Width="3" Height="3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Grid>
                             <Grid Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,-60,0,0" RenderTransformOrigin="0.5,0.5" Style="{StaticResource VCCC_Style_ScoreTwinkle4}" IsHitTestVisible="False">
@@ -1677,20 +1677,20 @@
                             </Grid>
                             <Grid Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="-148,8,0,0" RenderTransformOrigin="0.5,0.5" Style="{StaticResource VCCC_Style_ScoreTwinkle5}" IsHitTestVisible="False">
                                 <Grid.RenderTransform><TransformGroup><ScaleTransform/><RotateTransform Angle="30"/></TransformGroup></Grid.RenderTransform>
-                                <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FFFF2BD6" Width="14" Height="1.6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FFFF2BD6" Width="1.6" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FF9B30FF" Width="14" Height="1.6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FF9B30FF" Width="1.6" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 <local:FZMaterial Preset="{StaticResource A_FZMaterialPresetAdditive}" Color="#FFFFFFFF" Width="3" Height="3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Grid>
                             <Grid IsHitTestVisible="False" Margin="-40,-30,-40,0">
                                 <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark0}" Width="3" Height="3" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6,0,0,6" Color="#FFFFFFFF" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
-                                <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark1}" Width="4" Height="4" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="22,0,0,6" Color="#FFFF2BD6" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
-                                <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark2}" Width="3" Height="3" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="36,0,0,6" Color="#FFFF2BD6" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
+                                <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark1}" Width="4" Height="4" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="22,0,0,6" Color="#FF9B30FF" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
+                                <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark2}" Width="3" Height="3" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="36,0,0,6" Color="#FF9B30FF" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
                                 <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark3}" Width="4" Height="4" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="52,0,0,6" Color="#FFFFFFFF" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
-                                <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark4}" Width="3" Height="3" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="68,0,0,6" Color="#FFFF2BD6" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
-                                <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark5}" Width="4" Height="4" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="84,0,0,6" Color="#FFFF2BD6" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
+                                <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark4}" Width="3" Height="3" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="68,0,0,6" Color="#FF9B30FF" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
+                                <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark5}" Width="4" Height="4" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="84,0,0,6" Color="#FF9B30FF" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
                                 <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark6}" Width="3" Height="3" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="100,0,0,6" Color="#FFFFFFFF" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
-                                <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark7}" Width="4" Height="4" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="116,0,0,6" Color="#FFFF2BD6" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
-                                <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark8}" Width="3" Height="3" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="132,0,0,6" Color="#FFFF2BD6" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
+                                <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark7}" Width="4" Height="4" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="116,0,0,6" Color="#FF9B30FF" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
+                                <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark8}" Width="3" Height="3" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="132,0,0,6" Color="#FF9B30FF" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
                                 <local:FZMaterial Style="{StaticResource VCCC_Style_ScoreSpark9}" Width="4" Height="4" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="148,0,0,6" Color="#FFFFFFFF" Preset="{StaticResource A_FZMaterialPresetAdditive}"><local:FZMaterial.RenderTransform><TranslateTransform/></local:FZMaterial.RenderTransform></local:FZMaterial>
                             </Grid>
                         </Grid>
@@ -1721,7 +1721,7 @@
                         Height="80"
                         Width="160"
                         Margin="0,0,0,0"
-                        Color="#FFFF2BD6"
+                        Color="#FF9B30FF"
                         Preset="{StaticResource A_FZMaterialPresetAdditive}"
                         VerticalAlignment="Center"
                         HorizontalAlignment="Center">

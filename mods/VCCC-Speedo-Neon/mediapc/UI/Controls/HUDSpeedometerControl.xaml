@@ -43,8 +43,8 @@
 
             <Color x:Key="A_Color_GaugeNumber">#66FFFFFF</Color> <!--40% op-->
             <Color x:Key="A_Color_GaugeNumber_Lit">#66FFFFFF</Color>
-            <Color x:Key="A_Color_GaugeNumber_Redline">#FFFF0088</Color> <!--100% op-->
-            <Color x:Key="A_Color_GaugeNumber_LitRedline">#CDFF0088</Color>
+            <Color x:Key="A_Color_GaugeNumber_Redline">#FF9B30FF</Color> <!--100% op-->
+            <Color x:Key="A_Color_GaugeNumber_LitRedline">#CD9B30FF</Color>
 
             <!-- DIGITAL -->
             <String x:Key="A_String_Digit_Digital_0">/ForzaUI;component/Textures/Data_Bound/Speedo_Digital/HUD_Dial_Speed_Digital_0.png</String>
@@ -1761,9 +1761,9 @@
                 <Setter Property="HorizontalAlignment" Value="Center"/>
                 <Setter Property="VerticalAlignment" Value="Center"/>
                 <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsRedline}" Value="True"><Setter Property="Color" Value="#FFFF2BD6"/></DataTrigger>
+                    <DataTrigger Binding="{Binding IsRedline}" Value="True"><Setter Property="Color" Value="#FF9B30FF"/></DataTrigger>
                     <DataTrigger Binding="{Binding IsLit}" Value="True"><Setter Property="Color" Value="#FFFFFFFF"/></DataTrigger>
-                    <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsRedline}" Value="True"/><Condition Binding="{Binding IsLit}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Color" Value="#FFFF2BD6"/></MultiDataTrigger>
+                    <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsRedline}" Value="True"/><Condition Binding="{Binding IsLit}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Color" Value="#FF9B30FF"/></MultiDataTrigger>
                 </Style.Triggers>
             </Style>
             <Style x:Key="VCCC_Style_SpeedoDimH" TargetType="{x:Type Grid}"><Style.Triggers><DataTrigger Binding="{Binding SpeedLessHundred}" Value="True"><Setter Property="Opacity" Value="0.3"/></DataTrigger></Style.Triggers></Style>
@@ -1815,9 +1815,9 @@
                         </local:FZMaterial.Preset>
                     </local:FZMaterial>
                     <!-- vibeLiNK speedo: dial -->
-                    <local:FZMaterial Width="292" Height="292" HorizontalAlignment="Center" VerticalAlignment="Center" Preset="{StaticResource VCCC_Preset_SpeedoGlow}" Color="#40FF2BD6"/>
+                    <local:FZMaterial Width="292" Height="292" HorizontalAlignment="Center" VerticalAlignment="Center" Preset="{StaticResource VCCC_Preset_SpeedoGlow}" Color="#409B30FF"/>
                     <local:FZMaterial Width="288" Height="288" Preset="{StaticResource VCCC_Preset_SpeedoDisc}" Color="#D9000000"/>
-                    <local:FZMaterial Width="288" Height="288" Preset="{StaticResource VCCC_Preset_SpeedoRing}" Color="#FFFF2BD6"/>
+                    <local:FZMaterial Width="288" Height="288" Preset="{StaticResource VCCC_Preset_SpeedoRing}" Color="#FF9B30FF"/>
                     <Grid Style="{StaticResource VCCC_Style_SpeedoRingFlash}"><local:FZMaterial Width="288" Height="288" Preset="{StaticResource VCCC_Preset_SpeedoRing}" Color="#FFFFFFFF"/></Grid>
                     <Grid Margin="0,0,0,3"> <!-- vibeLiNK speedo: rev numbers in the LINK lettering, where the game puts them -->
                         <Grid Width="18" Height="18" DataContext="{Binding RPMGaugeNumbers[0]}" Visibility="{Binding IsVisible, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"><Grid.RenderTransform><TranslateTransform X="{Binding XPos}" Y="{Binding YPos}"/></Grid.RenderTransform><local:FZTextBlock Text="0" Style="{StaticResource VCCC_Style_RevNumber}" Effect="{StaticResource VCCC_Effect_SpeedoEdge}"/></Grid>
@@ -1886,7 +1886,7 @@
                     <local:FZMaterial x:Name="GearRedline" Visibility="Collapsed" Style="{StaticResource A_Style_FZMaterial_GearDisplay_ShiftLight}" Width="100" Height="100" Margin="0,0,0,0"/> <!-- Gear w/ShiftLight -->
                     <Grid HorizontalAlignment="Center" VerticalAlignment="Center"> <!-- vibeLiNK speedo: gear, flashes at the shift point -->
                         <local:FZTextBlock Text="{Binding Gear, Converter={StaticResource VCCC_Converter_GearText}, FallbackValue=N}" FontFamily="Horizon_A" CapHeight="36" HorizontalAlignment="Center" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Color="#FFFFFFFF"/>
-                        <Grid Style="{StaticResource VCCC_Style_SpeedoGearFlash}"><local:FZTextBlock Text="{Binding Gear, Converter={StaticResource VCCC_Converter_GearText}, FallbackValue=N}" FontFamily="Horizon_A" CapHeight="36" HorizontalAlignment="Center" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Color="#FFFF2BD6"/></Grid>
+                        <Grid Style="{StaticResource VCCC_Style_SpeedoGearFlash}"><local:FZTextBlock Text="{Binding Gear, Converter={StaticResource VCCC_Converter_GearText}, FallbackValue=N}" FontFamily="Horizon_A" CapHeight="36" HorizontalAlignment="Center" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Color="#FF9B30FF"/></Grid>
                     </Grid>
 
                     <Decorator x:Name="Needle" Width="0" Height="0" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -1894,9 +1894,9 @@
                             <RotateTransform Angle="{Binding NeedleAngle}" />
                         </Decorator.RenderTransform>
                         <Grid Margin="0,0,-144.5,0" Width="110" Height="180" HorizontalAlignment="Right" VerticalAlignment="Center"> <!-- vibeLiNK speedo: needle -->
-                            <local:FZMaterial Height="7" Margin="14,0,8,0" VerticalAlignment="Center" Color="#55FF2BD6"/>
+                            <local:FZMaterial Height="7" Margin="14,0,8,0" VerticalAlignment="Center" Color="#559B30FF"/>
                             <local:FZMaterial Height="2.5" Margin="14,0,8,0" VerticalAlignment="Center" Color="#FFFFFFFF"/>
-                            <Grid Style="{StaticResource VCCC_Style_SpeedoTipFlash}" Width="18" Margin="0,0,8,0" HorizontalAlignment="Right"><local:FZMaterial Height="2.5" VerticalAlignment="Center" Color="#FFFF2BD6"/></Grid>
+                            <Grid Style="{StaticResource VCCC_Style_SpeedoTipFlash}" Width="18" Margin="0,0,8,0" HorizontalAlignment="Right"><local:FZMaterial Height="2.5" VerticalAlignment="Center" Color="#FF9B30FF"/></Grid>
                         </Grid>
                     </Decorator>
                     <local:FZMaterial x:Name="SpeedUnits" Visibility="Collapsed" Style="{StaticResource A_Style_FZMaterial_Analog_SpeedUnits}"
@@ -1905,8 +1905,8 @@
                             HorizontalAlignment="Right" />
                     <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,14,4"> <!-- vibeLiNK speedo: speed -->
                         <Grid HorizontalAlignment="Right" Margin="0,0,2,4">
-                            <local:FZTextBlock Text="MPH" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.25" Color="#FFFF2BD6" HorizontalAlignment="Right" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding IsUsingMPH, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"/>
-                            <local:FZTextBlock Text="KM/H" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.25" Color="#FFFF2BD6" HorizontalAlignment="Right" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding IsUsingMPH, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"/>
+                            <local:FZTextBlock Text="MPH" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.25" Color="#FF9B30FF" HorizontalAlignment="Right" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding IsUsingMPH, Converter={StaticResource A_FZBooleanToVisibilityConverter}}"/>
+                            <local:FZTextBlock Text="KM/H" FontFamily="Horizon_A" CapHeight="9" TrackingAdjust="0.25" Color="#FF9B30FF" HorizontalAlignment="Right" Effect="{StaticResource VCCC_Effect_SpeedoEdge}" Visibility="{Binding IsUsingMPH, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}"/>
                         </Grid>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Grid Width="31" Style="{StaticResource VCCC_Style_SpeedoDimH}">

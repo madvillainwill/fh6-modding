@@ -46,16 +46,17 @@ HOST_SCALE = 1.25          # the theme draws the whole minimap block 1.25x from 
 BASE_W, BASE_H = 460, 660  # the committed map size
 MARKER_TOP = 398           # marker grid top at 660 (glow centre 426 = the vanilla car spot, 0.65 of the height)
 CAR_AT = 0.65              # PositionInViewportY -0.3: the car sits 65% down the map
-RING_D = 200.88            # the radar ring's size on screen (186 x the theme's 1.08)
-RING_IN = 8.75             # ring sits in the map's top-right corner, the same inset as the stack (navi v7)
-RING_TOP = 35.625           # ...and level with GPS//'s top (map top to box top, navi v7)
-RADAR_CODE = (369.36, -10.8)   # the game shifts the ring this far from its dock (measured; layout.md radar offset)
+RADAR_SCALE = 1.3          # the theme draws the radar this big (navi v8: was 1.08)
+RING_D = round(186 * RADAR_SCALE, 3)   # the radar ring's size on screen
+RING_IN = 4.0              # ring tucked into the map's top-right corner (navi v8)
+RING_TOP = 4.0             # ...4 under the map's top edge (navi v8)
+RADAR_CODE = (round(342 * RADAR_SCALE, 3), round(-10 * RADAR_SCALE, 3))   # the game shifts the ring this far from its dock (342 / -10 per unit of radar scale, measured)
 PADS = {'game': (7.0, 19.0), 'even': (24.0, 24.0), 'tight': (12.0, 12.0)}   # map edge to screen edge, side / bottom
 GLASS = {'solid': ('D8', 'A6', 'F2'), 'half': ('80', '80', 'CC'), 'clear': ('4D', '4D', '99')}   # fixed, (old day), night
 CLEAR = '00'   # map mode Light, and Auto by day: no glass
 STACK = {'full': 0, 'clean': 0, 'bare': 25}   # navi v7: no COMMS row anywhere; bare drops GPS too   # how far LINK & co move up (navi-stack units; boxes are 25 apart)
 NOTE = 'UI/Scenes/Anthem/A_NotificationLayer.xaml'
-FRAME_COLOUR = 'CCFFFFFF'   # the map's edge: one thin light line at 80%, no corner pieces, in every layout
+FRAME_COLOUR = 'FF000000'   # the map's edge: one thin black line, like the boxes (navi v8), in every layout
 
 # show/hide pieces: (shown, hidden) snippets, each in the file exactly once in one form or the other
 TOGGLES = {
@@ -71,7 +72,7 @@ TOGGLES = {
     'line': ('<Grid VerticalAlignment="Bottom" Height="1" Margin="0,0,0,-1.5" IsHitTestVisible="False">',
              '<Grid VerticalAlignment="Bottom" Height="1" Margin="0,0,0,-1.5" IsHitTestVisible="False"' + HID + '>'),   # navi v7 title line
 }
-HIDE = {'full': {'brackets', 'sat', 'comms', 'sparks', 'streak'},   # no sparks; the title's comet moved under FORZALINK// (navi v7c)
+HIDE = {'full': {'brackets', 'comms', 'sparks', 'streak'},   # navi v8: satellite back   # no sparks; the title's comet moved under FORZALINK// (navi v7c)
         'clean': {'comms', 'sat', 'sparks', 'streak', 'brackets', 'line'}, 'bare': {'comms', 'gps', 'sat', 'sparks', 'streak', 'brackets', 'line'}}
 
 # numbers: (regex with the number in group 2, value function of the preset)
@@ -91,7 +92,7 @@ NUMS = [
     (r'(<System:Double x:Key="A_Double_Map_Height">)([\d.]+)(</System:Double>)', lambda p: p['height']),
     (r'(HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,)([\d.]+)(,0,0" Width="56" Height="56" IsHitTestVisible="False"> <!-- vibeLiNK marker)',
      lambda p: MARKER_TOP + CAR_AT * (p['height'] - BASE_H)),
-    (r'(<Grid Width="160.7" Height="160.7" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin=")(-?[\d.]+,0,0,-?[\d.]+)'
+    (r'(<Grid Width="[\d.]+" Height="[\d.]+" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin=")(-?[\d.]+,0,0,-?[\d.]+)'
      r'(" IsHitTestVisible="False" ZPanel.ZIndex="7"> <!-- v4.9l: N orbit)',
      lambda p: '{},0,0,{}'.format(*(fmt(v) for v in north(p)))),
     (r'(x:Name="UserControl"\n    HorizontalAlignment="Left"\n    VerticalAlignment="Bottom"\n    Margin=")(-?[\d.]+,0,0,-?[\d.]+)(")',

@@ -590,7 +590,7 @@
             <Setter Property="FontFamily" Value="Horizon_C"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsConvoy}" Value="True">
-                    <Setter Property="Color" Value="#FFC9A6FF"/>
+                    <Setter Property="Color" Value="#FF9B30FF"/>
                 </DataTrigger>
             </Style.Triggers>
         </Style>

@@ -68,7 +68,7 @@
 
         <!-- VCCC radar --> <!-- RightBottom docks the radar as a compass in the minimap's bottom-left (tools\make_radar.py) -->
         <Thickness x:Key="VCCC_Thickness_Zero">0</Thickness>
-        <Thickness x:Key="VCCC_Thickness_RadarDock">741.73,0,0,596.695</Thickness> <!-- vibeLiNK corner -->
+        <Thickness x:Key="VCCC_Thickness_RadarDock">780.8,0,0,585.2</Thickness> <!-- vibeLiNK corner -->
         <local:MappingConverter x:Key="VCCC_Converter_RadarPosition_to_Margin" Default="{StaticResource VCCC_Thickness_Zero}">
             <local:MappingConverterEntry Key="{x:Static local:ProximityRadarPositionOptionsEnum.RightBottom}" Value="{StaticResource VCCC_Thickness_RadarDock}"/>
         </local:MappingConverter> <!-- /VCCC radar -->
@@ -144,7 +144,7 @@
                       VerticalAlignment="{Binding ProximityRadarPosition, Converter={StaticResource A_Converter_RadarPositionEnum_to_VerticalAlignment}}"
                       Margin="{Binding ProximityRadarPosition, Converter={StaticResource VCCC_Converter_RadarPosition_to_Margin}}"
                       RenderTransformOrigin="0,1">
-                    <Grid.RenderTransform><ScaleTransform ScaleX="1.08" ScaleY="1.08"/></Grid.RenderTransform> <!-- VCCC radar scale (vibeLiNK corner) -->
+                    <Grid.RenderTransform><ScaleTransform ScaleX="1.3" ScaleY="1.3"/></Grid.RenderTransform> <!-- VCCC radar scale (vibeLiNK corner) -->
                     <local:HUDProximityBlindspotControl HUDData.Type="HUDStatusProximityBlindspot"/>
                     <local:HUDProximityRadarControl HUDData.Type="HUDStatusProximityRadar"/>
                 </Grid>
