@@ -1,4 +1,4 @@
-// VML.exe (ViBECHECK Mod Loader): double-click launcher for the mod loader (scriptsInstall-VML.ps1, the trainer look), same as Install-Mods.cmd.
+// VML.exe (ViBECHECK Mod Loader): double-click launcher for the mod loader (scripts\Install-VML.ps1, the trainer look), same as Install-Mods.cmd.
 // VML.exe = the trainer (scripts\Install-VML.ps1); /define:SEASONS = VML-Seasons.exe (scripts\Install-Gui.ps1, the clean window).
 // The other looks, one switch each: /define:RETRO = VML-ViBECiTY.exe
 // (scripts\Install-Retro.ps1, the ViBECiTY look), /define:NIGHTDRIVE = VML-NiGHTDRiVE.exe (scripts\Install-NightDrive.ps1).

@@ -96,26 +96,28 @@ public class NightRun {
     static double EnvT(double s) { return Sm(S_TOUGE, S_TOUGE + 8, s) * (1 - Sm(S_TUN_A - 10, S_TUN_A - 1, s)); }
     static double X(double s) {
         double u = s - S_TOUGE;
-        double x = EnvT(s) * (560 * Math.Sin(2 * Math.PI * u / 26) + 170 * Math.Sin(2 * Math.PI * u / 10 + 0.7));   // the touge: long sweepers and tight esses
+        double x = EnvT(s) * 720 * Math.Sin(2 * Math.PI * u / 34);   // the touge: long, wide sweepers
         x += Sm(S_TUN_A - 2, S_TUN_A + 8, s) * (1 - Sm(S_TUN_B - 8, S_TUN_B, s)) * 220 * Math.Sin(2 * Math.PI * (s - S_TUN_A) / 25);   // the tunnel bends a little
         x += Sm(S_BRIDGE, S_BRIDGE + 10, s) * 260 * Math.Sin(2 * Math.PI * (s - S_BRIDGE) / 60);   // the bridge sweeps out over the water
         return x;
     }
     static double E(double s) {
         double climb = 260 * Sm(S_TOUGE, S_TUN_A, s);                                   // up the mountain
-        double bumps = EnvT(s) * 50 * Math.Sin(2 * Math.PI * (s - S_TOUGE) / 13);         // crests and dips
+        double bumps = EnvT(s) * 26 * Math.Sin(2 * Math.PI * (s - S_TOUGE) / 19);         // gentle crests and dips
         double down = -140 * Sm(S_TUN_A + 4, S_TUN_B, s);                                 // down through the tunnel to the bridge
         return climb + bumps + down;
     }
-    static double HW(double s) { return 330 - 120 * Sm(S_TOUGE - 4, S_TOUGE + 2, s) + 20 * Sm(S_TUN_A - 2, S_TUN_A, s) + 30 * Sm(S_TUN_B, S_BRIDGE, s); }
+    static double HW(double s) { return 500 - 80 * Sm(S_TOUGE - 4, S_TOUGE + 2, s) + 20 * Sm(S_TUN_A - 2, S_TUN_A, s) + 20 * Sm(S_TUN_B, S_BRIDGE, s); }   // two lanes each way
     static double DX(double s) { return (X(s + 0.05) - X(s - 0.05)) / 0.1; }
     static double DDX(double s) { return (X(s + 0.1) - 2 * X(s) + X(s - 0.1)) / 0.01; }
     static double DE(double s) { return (E(s + 0.05) - E(s - 0.05)) / 0.1; }
     static int Zone(double s) { return s < S_TOUGE ? 0 : (s < S_TUN_A ? 1 : (s < S_TUN_B ? 2 : 3)); }   // city, touge, tunnel, bridge
 
     // the camera: where it is, which way it points (the road's slope there), and the projection
-    double s0, X0, dX0, E0, dE0;
-    double PX(double d, double xs, double lat) { return W / 2 + (xs + lat - X0 - dX0 * d) / d; }
+    double s0, X0, dX0, E0, dE0, camLat;
+    double PX(double d, double xs, double lat) { return W / 2 + (xs + lat - X0 - camLat - dX0 * d) / d; }
+    // the car's line: the inner left lane, hanging out a touch on the sweepers
+    static double CarLat(double s) { double k = DDX(s); return -HW(s) * 0.25 - Math.Max(-60, Math.Min(60, k * 1.6)); }
     double PY(double d, double es, double h) { return horizon + (CAMH - (es + h - E0 - dE0 * d * 0.85)) / d; }
 
     // ---- what's on screen ----
@@ -124,7 +126,7 @@ public class NightRun {
     Ellipse moon, moonHalo; Rectangle[] clouds = new Rectangle[5]; double[] cloudX = new double[5], cloudY = new double[5];
     Polygon[] gnd = new Polygon[NSEG], road = new Polygon[NSEG], edL = new Polygon[NSEG], edR = new Polygon[NSEG], mid = new Polygon[NSEG];
     Polygon[] wallL = new Polygon[NSEG], wallR = new Polygon[NSEG], roof = new Polygon[NSEG], stripL = new Polygon[NSEG], stripR = new Polygon[NSEG];
-    Polygon[] railL = new Polygon[NSEG], railR = new Polygon[NSEG];
+    Polygon[] railL = new Polygon[NSEG], railR = new Polygon[NSEG], laneL = new Polygon[NSEG], laneR = new Polygon[NSEG], mid2 = new Polygon[NSEG];
     SolidColorBrush[] gndB = new SolidColorBrush[NSEG], roadB = new SolidColorBrush[NSEG], edB = new SolidColorBrush[NSEG], midB = new SolidColorBrush[NSEG], wallB = new SolidColorBrush[NSEG], roofB = new SolidColorBrush[NSEG], railB = new SolidColorBrush[NSEG];
     double[] ex = new double[NSEG + 1], ey = new double[NSEG + 1], ehw = new double[NSEG + 1], ed = new double[NSEG + 1], es = new double[NSEG + 1];
     // roadside things, each kind a pool reused as the road scrolls
@@ -194,6 +196,7 @@ public class NightRun {
             wallB[k] = new SolidColorBrush(); wallL[k] = Poly(wallB[k]); wallR[k] = Poly(wallB[k]); roof[k] = Poly(roofB[k] = new SolidColorBrush());
             stripL[k] = Poly(B("#FF9A3C")); stripR[k] = Poly(B("#FF9A3C"));
             railB[k] = new SolidColorBrush(); railL[k] = Poly(railB[k]); railR[k] = Poly(railB[k]);
+            laneL[k] = Poly(edB[k]); laneR[k] = Poly(edB[k]); mid2[k] = Poly(midB[k]);
         }
         // the city: blocks of flats both sides, a few windows still lit at this hour
         facades = new ImageBrush[4];
@@ -201,7 +204,7 @@ public class NightRun {
         var rb = new Random(12); var ls = new List<double>(); var ll = new List<double>(); var lw = new List<double>(); var lh = new List<double>(); var lp = new List<int>();
         for (int side = -1; side <= 1; side += 2)
             for (double s = -1 + (side > 0 ? 1.1 : 0); s < S_TOUGE - 2; s += 2.2 + rb.NextDouble() * 1.4) {
-                double bw = 200 + rb.NextDouble() * 160; ls.Add(s); ll.Add(side * (380 + bw / 2 + rb.NextDouble() * 50)); lw.Add(bw); lh.Add(260 + rb.NextDouble() * 420); lp.Add(rb.Next(4));
+                double bw = 200 + rb.NextDouble() * 160; ls.Add(s); ll.Add(side * (580 + bw / 2 + rb.NextDouble() * 50)); lw.Add(bw); lh.Add(260 + rb.NextDouble() * 420); lp.Add(rb.Next(4));
             }
         bldS = ls.ToArray(); bldLat = ll.ToArray(); bldW = lw.ToArray(); bldH = lh.ToArray(); bldPic = lp.ToArray();
         // chevron boards on the outside of the touge's tight bends
@@ -209,7 +212,7 @@ public class NightRun {
         double prev = 0;
         for (double s = S_TOUGE + 6; s < S_TUN_A - 6; s += 0.25) {
             double k0 = DDX(s - 0.25), k1 = DDX(s), k2 = DDX(s + 0.25);
-            if (Math.Abs(k1) > 70 && Math.Abs(k1) >= Math.Abs(k0) && Math.Abs(k1) >= Math.Abs(k2) && s - prev > 4) { cs.Add(s); cd.Add(Math.Sign(k1)); prev = s; }
+            if (Math.Abs(k1) > 15 && Math.Abs(k1) >= Math.Abs(k0) && Math.Abs(k1) >= Math.Abs(k2) && s - prev > 6) { cs.Add(s); cd.Add(Math.Sign(k1)); prev = s; }
         }
         chevS = cs.ToArray(); chevSide = cd.ToArray();
         towerS = new[] { S_BRIDGE + 7, S_BRIDGE + 31 };
@@ -321,7 +324,8 @@ public class NightRun {
 
     public void Frame(double t, double dt) {
         double c = Wrap(t, Loop);
-        s0 = Dist(c); X0 = X(s0); dX0 = DX(s0); E0 = E(s0); dE0 = DE(s0);
+        s0 = Dist(c); X0 = X(s0); dX0 = DX(s0 + 0.4); E0 = E(s0); dE0 = DE(s0 + 0.3);
+        camLat = CarLat(s0 + ZC) * 0.9;   // a chase cam: the car stays put, the world swings round it
         int zone0 = Zone(s0 + 0.2);
         double hOff = 0.85 * dE0, vpx = -dX0;   // where the vanishing point sits: the camera pitches with the hills and turns with the road
         double hz = horizon + hOff;
@@ -387,13 +391,18 @@ public class NightRun {
                 Quad(edL[k], xa - ia - la, ya, xa - ia, ya, xb - ib, yb, xb - ib - lb, yb, zi + 2);
                 Quad(edR[k], xa + ia, ya, xa + ia + la, ya, xb + ib + lb, yb, xb + ib, yb, zi + 2);
             } else { Hide(edL[k]); Hide(edR[k]); }
-            // the middle: a solid amber line on the mountain (no overtaking), dashed white elsewhere
-            bool solid = zn == 1 || zn == 2;
-            if ((solid || odd) && vis > 0.02) {
-                midB[k].Color = solid ? Color.FromArgb((byte)(255 * vis), 255, 176, 64) : Color.FromArgb((byte)(255 * vis), 230, 232, 244);
-                double ma = Math.Max(0.6, wa * 0.025), mb = Math.Max(0.6, wb * 0.025);
-                Quad(mid[k], xa - ma, ya, xa + ma, ya, xb + mb, yb, xb - mb, yb, zi + 3);
-            } else Hide(mid[k]);
+            // the middle: a double amber line; dashed white lines between the two lanes each way
+            if (vis > 0.02) {
+                midB[k].Color = Color.FromArgb((byte)(255 * vis), 255, 176, 64);
+                double ma = Math.Max(0.5, wa * 0.012), mb = Math.Max(0.5, wb * 0.012), ga = wa * 0.022, gb = wb * 0.022;
+                Quad(mid[k], xa - ga - ma, ya, xa - ga + ma, ya, xb - gb + mb, yb, xb - gb - mb, yb, zi + 3);
+                Quad(mid2[k], xa + ga - ma, ya, xa + ga + ma, ya, xb + gb + mb, yb, xb + gb - mb, yb, zi + 3);
+                if (odd) {
+                    double la2 = Math.Max(0.5, wa * 0.014), lb2 = Math.Max(0.5, wb * 0.014);
+                    Quad(laneL[k], xa - wa * 0.5 - la2, ya, xa - wa * 0.5 + la2, ya, xb - wb * 0.5 + lb2, yb, xb - wb * 0.5 - lb2, yb, zi + 3);
+                    Quad(laneR[k], xa + wa * 0.5 - la2, ya, xa + wa * 0.5 + la2, ya, xb + wb * 0.5 + lb2, yb, xb + wb * 0.5 - lb2, yb, zi + 3);
+                } else { Hide(laneL[k]); Hide(laneR[k]); }
+            } else { Hide(mid[k]); Hide(mid2[k]); Hide(laneL[k]); Hide(laneR[k]); }
             // the tunnel: walls, roof and the orange strip lights along both walls
             if (zn == 2) {
                 double ta = ya - TUN_H / ed[ka], tb = yb - TUN_H / ed[kb], wxa = wa * 1.18, wxb = wb * 1.18;
@@ -543,13 +552,11 @@ public class NightRun {
         // ---- the car ----
         double vNow = Speed(c), brake = Clamp((vNow - Speed(c + 0.6)) * 2.5);
         double kc = DDX(sCar), kAhead = DDX(sCar + 2.5);
-        brake = Math.Max(brake, Clamp((Math.Abs(kAhead) - Math.Abs(kc) - 30) / 60) * EnvT(sCar));
+        brake = Math.Max(brake, Clamp((Math.Abs(kAhead) - Math.Abs(kc) - 4) / 10) * EnvT(sCar));
         if (carA != null) {
-            double drift = EnvT(sCar) * Clamp((Math.Abs(kc) - 45) / 70);   // how far out it's hanging on the bends
-            double lat = -HW(sCar) * 0.36 - kc * 0.55;                      // the left lane, swinging wide on the bends
-            lat = Math.Max(-HW(sCar) * 0.7, Math.Min(HW(sCar) * 0.2, lat));
+            double lat = CarLat(sCar);
             double s = CS / dCar, x = PX(dCar, X(sCar), lat) - aW * s / 2, yb = PY(dCar, E(sCar), 0);
-            aScale.ScaleX = aScale.ScaleY = s; aRoll.Angle = Math.Max(-4, Math.Min(4, -kc * 0.035));
+            aScale.ScaleX = aScale.ScaleY = s; aRoll.Angle = Math.Max(-2.5, Math.Min(2.5, -kc * 0.1));   // a little body lean into the sweeper
             Canvas.SetLeft(carA, x); Canvas.SetTop(carA, yb - aH * s);
             double vis = Clamp((FAR - dCar) / 6); carA.Opacity = vis; carA.Visibility = Visibility.Visible;
             int zi = 3000 - (int)(dCar * 90) + 20; Panel.SetZIndex(carA, zi);
@@ -574,7 +581,7 @@ public class NightRun {
             // tyre smoke when it's hanging out on the bends (each puff a function of when it left the tyre)
             for (int k = 0; k < smoke.Length; k++) {
                 double age = Wrap(c + k * 0.9 / smoke.Length, 0.9), born = c - age, sb = Dist(Wrap(born, Loop)) + ZC;
-                double amt = EnvT(sb) * Clamp((Math.Abs(DDX(sb)) - 45) / 70) * (born < 0 ? 0 : 1);
+                double amt = EnvT(sb) * Clamp((Math.Abs(DDX(sb)) - 14) / 10) * (born < 0 ? 0 : 1);
                 var r = smoke[k];
                 if (amt < 0.05 || c >= T_LAUNCH) { Hide(r); continue; }
                 double side = (k % 2 == 0) ? -1 : 1, sz = (8 + 40 * age) * s * 2.2;
@@ -597,7 +604,7 @@ public class NightRun {
             for (int j = 0; j < 2; j++) {
                 var g = oncoming[k * 2 + j];
                 if (c < t0 || d < Z0 + 0.2 || d > FAR) { Hide(g); continue; }
-                double sc = 1 / d, lat = HW(so) * 0.36 + (j == 0 ? -40 : 40), x = PX(d, X(so), lat), y = PY(d, E(so), 26), gs = Math.Max(3, 70 * sc);
+                double sc = 1 / d, lat = HW(so) * 0.25 + (j == 0 ? -40 : 40), x = PX(d, X(so), lat), y = PY(d, E(so), 26), gs = Math.Max(3, 70 * sc);
                 g.Width = gs; g.Height = gs * 0.7; Canvas.SetLeft(g, x - gs / 2); Canvas.SetTop(g, y - gs * 0.35); g.Opacity = Clamp((FAR - d) / 8) * (Zone(so) == 2 ? 0 : 1); g.Visibility = Visibility.Visible;
                 Panel.SetZIndex(g, 3000 - (int)(d * 90) + 12);
             }
