@@ -133,7 +133,8 @@
     "VCCC-Weather": "Doğal hava: oyunun senaryolu havası kapalı, serbest dolaşımdaki yapay zekâ drivatarları da.",
     "VCCC-Weather-Drivatars": "Yalnızca doğal hava: senaryolu hava kapalı, yapay zekâ drivatarları serbest dolaşımda kalır.",
     "VCCC-NoTraffic": "Trafik yok: yol trafiği ve dolaşan festival arabaları kalkar, çevrimdışı ve çevrimiçi.",
-    "VCCC-NoTransmissionWhine": "Şanzıman uğultusunu en kötü olduğu 12 arabada keser (yarış, hiper ve süper araba şanzımanları)."
+    "VCCC-NoTransmissionWhine": "Şanzıman uğultusunu en kötü olduğu 12 arabada keser (yarış, hiper ve süper araba şanzımanları).",
+    "VCCC-MapDim": "Dünya haritası, duraklatma haritası ve mini haritada harita görüntüsü %40 daha koyu; kar ve kum artık simgeleri boğmuyor, yollar, simgeler ve rotalar parlak kalıyor."
   },
   "tip_label": "ViBECHECK İPUCU",
   "tips": [

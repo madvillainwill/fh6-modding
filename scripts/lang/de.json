@@ -133,7 +133,8 @@
     "VCCC-Weather": "Natürliches Wetter: das geskriptete Wetter des Spiels ist aus, ebenso die KI-Drivatare in der offenen Welt.",
     "VCCC-Weather-Drivatars": "Nur natürliches Wetter: geskriptetes Wetter aus, die KI-Drivatare bleiben in der offenen Welt.",
     "VCCC-NoTraffic": "Kein Verkehr: Straßenverkehr und die herumfahrenden Festival-Autos sind weg, offline und online.",
-    "VCCC-NoTransmissionWhine": "Killt das Getriebeheulen bei den 12 Autos, wo es am schlimmsten ist (Renn-, Hyper- und Supercar-Getriebe)."
+    "VCCC-NoTransmissionWhine": "Killt das Getriebeheulen bei den 12 Autos, wo es am schlimmsten ist (Renn-, Hyper- und Supercar-Getriebe).",
+    "VCCC-MapDim": "Das Kartenbild 40 % dunkler auf Weltkarte, Pausenkarte und Minimap, damit Schnee und Sand die Symbole nicht mehr überstrahlen; Straßen, Symbole und Routen bleiben hell."
   },
   "tip_label": "ViBECHECK-TIPP",
   "tips": [

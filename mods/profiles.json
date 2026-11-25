@@ -4,10 +4,11 @@
   {
    "name": "best",
    "exact": true,
-   "summary": "The setup I run: Black Ice menus, the minimap, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, full Atmosphere, no vignette, sunsets, splash, fast boot, car audio, natural weather, no traffic, no transmission whine.",
+   "summary": "The setup I run: Black Ice menus, the minimap with a darker map picture, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, full Atmosphere, no vignette, sunsets, splash, fast boot, car audio, natural weather, no traffic, no transmission whine.",
    "mods": [
     "VCCC-DarkMode-Silver",
     "VCCC-Minimap",
+    "VCCC-MapDim",
     "VCCC-NameTags",
     "VCCC-SkillHUD",
     "VCCC-Speedo-Minimal",

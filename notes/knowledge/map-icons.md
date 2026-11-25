@@ -470,3 +470,8 @@ Sanity check of the opportunities proposed from this note:
 | Dead `color_convoy` / `vccc_friend_fill` order test | Confirmed: `color_convoy` has 0 references (stock and current). A convoy non-friend with `car_state=convoy` matches both the silver Value (L278) and the pink Value (L287, friends OR convoy). A `convoy_race_opponent` non-friend matches only silver. |
 | Breathing pulse on convoy arrows | Risk restated: an unwritten `~scale` already acts as 1 in the HUD (guess, section 11), so "invisible at scale 0" is unlikely. The open point is whether HUD animations with `scale` keys run at all: (unverified). |
 | Distinct look for free-roam drivatars | My note on this one got cut off, so I only half checked it. The stock HUD group `vehicle_festival_ai_local` (L383-410) does include free-roam drivatars and uses `TransformViewOrientation` with `pos_drivatar`. |
+
+**Map picture tint doesn't work (2026-11-24, build 619 -> 628):** a `ColourPrimary` on the `tiles_fow` background
+symbolizers (MapIncludeMainCommon, MapProfileBrioPause) changed nothing in game: the pause map stayed bright. Darken
+the art itself instead: VCCC-MapDim scales every BC1 block's endpoints in the Map_Brio_<Season> tiles
+(`tools/make_map_dim_tiles.py`), loose under `mediapc/UI/Textures/Data_Bound/Map_Brio_<Season>/`.

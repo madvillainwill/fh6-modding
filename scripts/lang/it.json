@@ -133,7 +133,8 @@
     "VCCC-Weather": "Meteo naturale: il meteo scriptato del gioco è disattivato, e anche i drivatar IA in giro per il mondo aperto.",
     "VCCC-Weather-Drivatars": "Solo meteo naturale: meteo scriptato disattivato, i drivatar IA restano nel mondo aperto.",
     "VCCC-NoTraffic": "Niente traffico: il traffico stradale e le auto del festival in giro spariscono, offline e online.",
-    "VCCC-NoTransmissionWhine": "Toglie il fischio del cambio sulle 12 auto dove è peggio (cambi da corsa, hyper e supercar)."
+    "VCCC-NoTransmissionWhine": "Toglie il fischio del cambio sulle 12 auto dove è peggio (cambi da corsa, hyper e supercar).",
+    "VCCC-MapDim": "L'immagine della mappa più scura del 40% sulla mappa del mondo, su quella di pausa e sulla minimappa, così neve e sabbia non coprono le icone; strade, icone e percorsi restano luminosi."
   },
   "tip_label": "CONSIGLIO ViBECHECK",
   "tips": [

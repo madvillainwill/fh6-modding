@@ -26,6 +26,7 @@ What changed between versions, newest first. Build number = commit count, so eve
 - Loaders: Retro is ViBECiTY now (close-up, the Supra launching past with a big backfire), plus a new NiGHTDRiVE loader and VML-Seasons (snow, leaves, rain or summer haze). Drift is retired. Every loader has a Credits card that rolls the creators our mods grew out of, straight from the README, and a done screen with ViBECHECK in big block letters. Music on/off is kept per loader.
 - The navi went back to the build-436 look that worked: three boxes (GPS / COMMS / FORZALINK) with square bullets, wide-spaced labels and a purple ACTIVE on each, the soft white frames, and VIBELINK// in the same face with the build after it. The terminal boot, dish, bars, slide and comets all stayed.
 - Your chevron and the radar N are the same purple as everything else now (the N bigger, with a thin black edge). Name tags lost the status / quick-chat pill ("35 Action") that sat on the name.
+- New mod: **Darker map picture**. The map art itself at 60% brightness (world map, pause map, minimap), because the game ignored the tint I tried first. Roads, icons and routes stay bright.
 - The world map drew every player twice (two groups both drew arrows and the game nudged them apart): one arrow each now.
 - Fixes along the way: the compass strip went missing for two builds (the marker step ate it) and came back, the version line follows the build again, and the loading tip and mod descriptions say the new colours in all 12 languages.
 

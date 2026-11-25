@@ -40,6 +40,8 @@ gps/gps.config.json
 
 # VCCC-MapHD: level-4 map tiles are built locally from the game's map art (tools/make_map_hd.py)
 mods/VCCC-MapHD/**/*.swatchbin
+# VCCC-MapDim: darkened copies of the game's map tiles, built locally (tools/make_map_dim_tiles.py)
+mods/VCCC-MapDim/**/*.swatchbin
 
 # local launcher exe (tools/launcher/build.ps1)
 /VIBECHECK.exe

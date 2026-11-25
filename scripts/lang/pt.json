@@ -133,7 +133,8 @@
     "VCCC-Weather": "Clima natural: o clima roteirizado do jogo fica desligado, assim como os drivatars de IA no mundo aberto.",
     "VCCC-Weather-Drivatars": "Só clima natural: clima roteirizado desligado, os drivatars de IA continuam no mundo aberto.",
     "VCCC-NoTraffic": "Sem tráfego: o tráfego das estradas e os carros do festival que circulam somem, offline e online.",
-    "VCCC-NoTransmissionWhine": "Tira o zumbido do câmbio nos 12 carros onde ele é pior (câmbios de corrida, hiper e supercarros)."
+    "VCCC-NoTransmissionWhine": "Tira o zumbido do câmbio nos 12 carros onde ele é pior (câmbios de corrida, hiper e supercarros).",
+    "VCCC-MapDim": "A imagem do mapa 40% mais escura no mapa-múndi, no mapa de pausa e no minimapa, para a neve e a areia não esconderem os ícones; estradas, ícones e rotas continuam claros."
   },
   "tip_label": "DICA ViBECHECK",
   "tips": [

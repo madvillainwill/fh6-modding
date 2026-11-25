@@ -133,7 +133,8 @@
     "VCCC-Weather": "Naturalna pogoda: skryptowana pogoda gry jest wyłączona, podobnie jak drivatary SI w otwartym świecie.",
     "VCCC-Weather-Drivatars": "Tylko naturalna pogoda: skryptowana pogoda wyłączona, drivatary SI zostają w otwartym świecie.",
     "VCCC-NoTraffic": "Bez ruchu: ruch uliczny i jeżdżące auta festiwalu znikają, offline i online.",
-    "VCCC-NoTransmissionWhine": "Wycina wycie skrzyni biegów w 12 autach, gdzie jest najgorsze (skrzynie wyścigowe, hiper i supersamochody)."
+    "VCCC-NoTransmissionWhine": "Wycina wycie skrzyni biegów w 12 autach, gdzie jest najgorsze (skrzynie wyścigowe, hiper i supersamochody).",
+    "VCCC-MapDim": "Obraz mapy o 40% ciemniejszy na mapie świata, mapie pauzy i minimapie, żeby śnieg i piasek nie zagłuszały ikon; drogi, ikony i trasy zostają jasne."
   },
   "tip_label": "PORADA ViBECHECK",
   "tips": [

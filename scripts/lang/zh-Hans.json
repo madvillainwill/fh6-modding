@@ -133,7 +133,8 @@
     "VCCC-Weather": "自然天气：关闭游戏的脚本天气，也关闭自由漫游中的AI驾驶员。",
     "VCCC-Weather-Drivatars": "仅自然天气：关闭脚本天气，AI驾驶员仍留在自由漫游中。",
     "VCCC-NoTraffic": "无交通：道路上的车流和四处行驶的嘉年华车辆都消失，离线和在线都一样。",
-    "VCCC-NoTransmissionWhine": "去掉 12 辆最严重车型的变速箱啸叫（赛车、超跑和超级跑车变速箱）。"
+    "VCCC-NoTransmissionWhine": "去掉 12 辆最严重车型的变速箱啸叫（赛车、超跑和超级跑车变速箱）。",
+    "VCCC-MapDim": "世界地图、暂停地图和小地图的底图暗 40%，雪地和沙地不再淹没图标；道路、图标和路线保持明亮。"
   },
   "tip_label": "ViBECHECK 提示",
   "tips": [

@@ -133,7 +133,8 @@
     "VCCC-Weather": "Clima natural: el clima programado del juego está desactivado, y también los drivatares de IA en el mundo abierto.",
     "VCCC-Weather-Drivatars": "Solo clima natural: clima programado desactivado, los drivatares de IA siguen en el mundo abierto.",
     "VCCC-NoTraffic": "Sin tráfico: el tráfico de las carreteras y los coches del festival que circulan desaparecen, sin conexión y en línea.",
-    "VCCC-NoTransmissionWhine": "Quita el silbido de la caja de cambios en los 12 coches donde es peor (cajas de carreras, hiper y superdeportivos)."
+    "VCCC-NoTransmissionWhine": "Quita el silbido de la caja de cambios en los 12 coches donde es peor (cajas de carreras, hiper y superdeportivos).",
+    "VCCC-MapDim": "La imagen del mapa un 40% más oscura en el mapa del mundo, el de pausa y el minimapa, para que la nieve y la arena no tapen los iconos; carreteras, iconos y rutas siguen brillantes."
   },
   "tip_label": "CONSEJO ViBECHECK",
   "tips": [
