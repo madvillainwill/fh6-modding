@@ -102,7 +102,7 @@ def hud(t):
     bars = '<Grid HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,44,0" IsHitTestVisible="False"> <!-- vibeLiNK navi v8: bars'
     seg = once(seg, bars,
                f'<local:FZTextBlock Text="ACTIVE" FontFamily="Horizon_A" CapHeight="{g(9 / K)}" TrackingAdjust="0.24" Color="{PURPLE}" HorizontalAlignment="Right" '
-               f'VerticalAlignment="Center" Margin="0,0,46,0" IsHitTestVisible="False" {EDGE}/> <!-- {MARK} -->\n'
+               f'VerticalAlignment="Center" Margin="0,0,60,0" IsHitTestVisible="False" {EDGE}/> <!-- {MARK} -->\n'
                + bars.replace('IsHitTestVisible="False">', 'IsHitTestVisible="False" Visibility="Collapsed">'), 'link bars')
     t = t[:s] + seg + t[e:]
 
@@ -140,9 +140,25 @@ def hud(t):
     w = t.rindex('<Grid Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">', 0, s)
     t = t[:w] + '<Grid Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center">' + t[w + len('<Grid Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">'):]
 
+    t = link_frame(t)
     i = t.index('<UserControl.Resources>') + len('<UserControl.Resources>')
     t = t[:i] + f'\n        <!-- {MARK} (tools/make_navi_v12.py) -->' + t[i:]
     return t.replace('\n', nl)
+
+
+LINK_HAIR = ('<local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_StrokeLinkHair" '
+             'BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}" CornerRadius="0,0,0,0" Thickness="1.03"/>')
+
+
+def link_frame(t):
+    """FORZALINK's box gets the same soft white frame as GPS / COMMS (2 stack units = 3.217 in the row's 0.6216 scale)."""
+    t = once(t, LINK_HAIR, LINK_HAIR + '\n            <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_StrokeLink2" '
+             f'BasedOn="{{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}}" CornerRadius="0,0,0,0" Thickness="{g(2 / K)}"/> <!-- {MARK} -->', 'link preset')
+    s = t.index('x:Name="ChatButton"')
+    e = t.index('<Grid x:Name="VCCC_Label"', s)
+    seg = once(t[s:e], '<local:FZMaterial Preset="{StaticResource VCCC_Preset_StrokeLinkHair}" Color="#FF000000"/>',
+               f'<local:FZMaterial Preset="{{StaticResource VCCC_Preset_StrokeLink2}}" Color="#59FFFFFF"/> <!-- {MARK}: 436 frame -->', 'link frame')
+    return t[:s] + seg + t[e:]
 
 
 def radar(t):
