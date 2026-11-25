@@ -39,6 +39,6 @@ What's in, where it stands, and what needs a look in game. "Seen" = I've seen it
 
 ## Loose ends
 - `backups/angle.json` still says Google 30; it's read as Vanilla (60), harmless.
-- The `best` profile names AtmosphereMax-Lite, MenuMusic-Opana and plain LoadingLogo; I run full Atmosphere, Endless Sea and LoadingLogo-Silver. Applying `best` would swap those back.
+- The `best` profile matches what I run (updated build 622).
 - Which end of the radar chevrons is the front was never checked.
 - VERSION is still 6.0; this batch becomes 7.0 when I call it.
