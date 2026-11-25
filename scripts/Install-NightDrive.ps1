@@ -504,6 +504,8 @@ public class NightRun {
                 double rfr = 1 - (double)i / (ridgeJag.Length - 1), px = x - ow + 2 * ow * rfr, mid = 1 - Math.Abs(2 * rfr - 1);
                 rp.Add(new Point(px, y - (TUN_H + 260 + 520 * mid + 160 * ridgeJag[i]) * sc));
             }
+            rp[0] = new Point(x - ow, H + 40); rp[5] = new Point(x + ow, H + 40);   // the mountain runs down off the bottom of the frame (no floating face)
+            rp.Insert(1, new Point(x - hw * 1.6, H + 40)); rp.Insert(1, new Point(x - hw * 1.6, y)); rp.Insert(7, new Point(x + hw * 1.6, y)); rp.Insert(8, new Point(x + hw * 1.6, H + 40));
             portalRock.Points = rp;
             for (int i = 0; i < 2; i++) {
                 var pl = portalLamp[i]; double ls = Math.Max(4, 70 * sc);

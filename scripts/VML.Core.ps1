@@ -43,7 +43,8 @@ $S = @{ Data = $null; Text = @{}; Sel = @{}; Pick = @{}; Theme = $null; Child = 
         LogLines = (New-Object System.Collections.ArrayList); TunePath = $null }
 # one music switch for all the extra looks, and the previews switch shared with the normal window
 $PrefsFile = Join-Path $Root 'backups\retro.json'
-try { $S.Muted = [bool](Get-Content -LiteralPath $PrefsFile -Raw | ConvertFrom-Json).muted } catch { }
+# music on/off is kept per loader (muting one window's song no longer silences the others)
+try { $mp = Get-Content -LiteralPath $PrefsFile -Raw | ConvertFrom-Json; if ($mp.looks -and $null -ne $mp.looks.$VmlName) { $S.Muted = [bool]$mp.looks.$VmlName } } catch { }
 $UiPrefs = Join-Path $Root 'backups\ui.json'
 $PreviewDir = Join-Path $Root 'previews'
 try { $S.Previews = [bool](Get-Content -LiteralPath $UiPrefs -Raw | ConvertFrom-Json).previews } catch { }
@@ -159,7 +160,10 @@ function Save-Prefs {
     if ($S0Headless) { return }
     try {
         New-Item -ItemType Directory -Force (Split-Path $PrefsFile) | Out-Null
-        [IO.File]::WriteAllText($PrefsFile, (@{ muted = $S.Muted } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        $looks = [ordered]@{}
+        try { $old = Get-Content -LiteralPath $PrefsFile -Raw | ConvertFrom-Json; if ($old.looks) { foreach ($pp in $old.looks.PSObject.Properties) { $looks[$pp.Name] = [bool]$pp.Value } } } catch { }
+        $looks[[string]$VmlName] = [bool]$S.Muted
+        [IO.File]::WriteAllText($PrefsFile, (@{ looks = $looks } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
     } catch { }
 }
 # every song fades in over 5 s at the start (and again after each loop and after un-muting) and out over the last
