@@ -276,6 +276,7 @@
   "opt_fx_sparks": "小地图标志周围的小火花和光痕。",
   "opt_event_vanilla_under_the_car": "活动分数在游戏默认位置。",
   "opt_event_top_left_column": "活动分数缩小放在左上角。",
+  "opt_event_in_the_map_corner": "小号活动分数框放在小地图内的右下角，不会被长车队列表挡住。",
   "opt_looks_drift": "修改器风格窗口：两辆双门跑车在像素夕阳下双车漂移。",
   "opt_looks_retro": "霓虹城市夜间巡游；点击画面切换沙漠等其他版本。",
   "opt_looks_nightdrive": "凌晨三点的雨夜：驶出城市，只靠大灯爬上蜡蜒山路，穿过隧道，驶上大桥。",

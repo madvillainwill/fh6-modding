@@ -276,6 +276,7 @@
   "opt_fx_sparks": "De petites étincelles et traînées autour du logo de la mini-carte.",
   "opt_event_vanilla_under_the_car": "Le score d’événement là où le jeu le place.",
   "opt_event_top_left_column": "Un petit score d’événement en haut à gauche.",
+  "opt_event_in_the_map_corner": "Un petit score d'événement dans la minimap, en bas à droite : loin d'une longue liste de convoi.",
   "opt_looks_drift": "Fenêtre style trainer : deux coupés driftent en tandem sous un coucher de soleil en pixels.",
   "opt_looks_retro": "Balade nocturne dans la ville néon ; clique sur la scène pour le désert et les autres versions.",
   "opt_looks_nightdrive": "Virée sous la pluie à 3 h du matin : sortie de la ville, une route de montagne sinueuse aux seuls phares, un tunnel puis le pont.",

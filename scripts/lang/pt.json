@@ -276,6 +276,7 @@
   "opt_fx_sparks": "Pequenas faíscas e rastros em volta do logo do minimapa.",
   "opt_event_vanilla_under_the_car": "A pontuação do evento onde o jogo a coloca.",
   "opt_event_top_left_column": "Uma pontuação do evento pequena no canto superior esquerdo.",
+  "opt_event_in_the_map_corner": "Um placar de evento pequeno dentro do minimapa, no canto inferior direito: longe de uma lista de comboio longa.",
   "opt_looks_drift": "Janela estilo trainer: dois cupês drifitam em tandem num pôr do sol pixelado.",
   "opt_looks_retro": "Passeio noturno pela cidade neon; clique na cena para o deserto e outras versões.",
   "opt_looks_nightdrive": "Volta chuvosa às 3 da manhã: sai da cidade, sobe uma estrada de serra cheia de curvas só com os faróis, passa por um túnel e pela ponte.",

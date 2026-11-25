@@ -5,7 +5,8 @@ It's the installer's "Event score" pick, baked into DarkMode's A_Hud.xaml (every
 install. The three score controls keep their HUD types and bindings; only where they sit changes, and the info
 feed steps down to make room. Running it again with the other mode puts everything back exactly.
 
-python -I tools/set_event_score.py <mod folder> game|topleft
+python -I tools/set_event_score.py <mod folder> game|topleft|mapcorner
+  mapcorner: small, inside the minimap's bottom-right corner (the top-left box clipped behind a long convoy list)
 """
 import os
 import re
@@ -46,10 +47,43 @@ def to_topleft(t, nl):
     return t[:line_start] + slot + t[line_start:]
 
 
+CORNER_W = 400                                   # the slot's width; the box hugs its right edge
+CORNER_IN = 8                                    # in from the map's right and bottom edges
+CORNER_NOTE = 'in the map corner (installer setting)'
+TOPLEFT_NOTE = 'top-left, small (installer setting)'
+
+
+def to_corner(t, nl):
+    """From the game form: the three controls into a slot inside the map's bottom-right corner (Standard layout)."""
+    if MARK in t:
+        return t
+    import set_minimap_layout as lay
+    g = lay.geometry(lay.presets()['Standard'])
+    right, bottom = g['map_left'] + g['map_w'] - CORNER_IN, g['map_bottom'] + CORNER_IN
+    m = re.search(r'([ \t]*)' + re.escape(LINES[0]) + re.escape(nl) + r'[ \t]*' + re.escape(LINES[1])
+                  + re.escape(nl) + r'[ \t]*' + re.escape(LINES[2]) + re.escape(nl), t)
+    feed = re.search(r'(<local:HUDInfoFeedControl HUDData\.Type="HUDStatusInfoFeed"[^>]*?Margin=")(\d+),(\d+),0,0(")', t)
+    if not m or not feed:
+        return None
+    t = t[:m.start()] + m.group(1) + MARK + nl + t[m.end():]
+    feed = re.search(r'(<local:HUDInfoFeedControl HUDData\.Type="HUDStatusInfoFeed"[^>]*?Margin=")(\d+),(\d+),0,0(")', t)
+    x, y = feed.group(2), feed.group(3)
+    line_start = t.rindex(nl, 0, feed.start()) + len(nl)
+    fi = re.match(r'[ \t]*', t[line_start:]).group(0)
+    slot = (f'{fi}<Grid x:Name="VCCC_EventScore" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="{CORNER_W}" '
+            f'Margin="{round(right - CORNER_W, 3):g},0,0,{round(bottom, 3):g}" Tag="feed {x},{y}"> <!-- VCCC event score: {CORNER_NOTE} -->{nl}'
+            f'{fi}    <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" RenderTransformOrigin="1,1">{nl}'
+            f'{fi}        <Grid.RenderTransform><ScaleTransform ScaleX="{SCALE}" ScaleY="{SCALE}"/></Grid.RenderTransform>{nl}'
+            + ''.join(f'{fi}        {ln[:-2].rstrip()} HorizontalAlignment="Right" VerticalAlignment="Bottom"/>{nl}' for ln in LINES)
+            + f'{fi}    </Grid>{nl}{fi}</Grid>{nl}')
+    return t[:line_start] + slot + t[line_start:]
+
+
 def to_game(t, nl):
     if MARK not in t:
         return t
-    m = re.search(r'[ \t]*<Grid x:Name="VCCC_EventScore"[^>]*Tag="feed (\d+),(\d+)">[^\n]*\n(?:.*\n)*?[ \t]*</Grid>' + re.escape(nl), t)
+    tail = r'(?:.*\n)*?[ \t]*</Grid>\r?\n[ \t]*</Grid>' if CORNER_NOTE in t else r'(?:.*\n)*?[ \t]*</Grid>'
+    m = re.search(r'[ \t]*<Grid x:Name="VCCC_EventScore"[^>]*Tag="feed (\d+),(\d+)">[^\n]*\n' + tail + re.escape(nl), t)
     if not m:
         return None
     x, y = m.group(1), m.group(2)
@@ -62,8 +96,9 @@ def to_game(t, nl):
 
 def main():
     folder, mode = sys.argv[1], sys.argv[2]
-    if mode not in ('game', 'topleft'):
-        raise SystemExit('mode is game or topleft')
+    if mode not in ('game', 'topleft', 'mapcorner'):
+        raise SystemExit('mode is game, topleft or mapcorner')
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     done = 0
     for d, _, files in os.walk(folder):
         for f in files:
@@ -74,7 +109,12 @@ def main():
             bom = raw.startswith(b'\xef\xbb\xbf')
             t = raw.decode('utf-8-sig')
             nl = '\r\n' if '\r\n' in t else '\n'
-            new = to_topleft(t, nl) if mode == 'topleft' else to_game(t, nl)
+            if mode == 'game':
+                new = to_game(t, nl)
+            else:   # through the game form, so switching between the two spots is clean
+                want = CORNER_NOTE if mode == 'mapcorner' else TOPLEFT_NOTE
+                base = t if want in t else to_game(t, nl)
+                new = None if base is None else (base if want in base else (to_corner(base, nl) if mode == 'mapcorner' else to_topleft(base, nl)))
             if new is None:
                 print(f'skipped {p}: layout not recognised')
                 continue

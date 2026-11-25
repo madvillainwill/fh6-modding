@@ -276,6 +276,7 @@
   "opt_fx_sparks": "ミニマップのロゴの周りに小さな火花とライン。",
   "opt_event_vanilla_under_the_car": "イベントスコアはゲームの標準位置。",
   "opt_event_top_left_column": "イベントスコアを左上に小さく。",
+  "opt_event_in_the_map_corner": "小さなイベントスコアをミニマップ内の右下に。長いコンボイリストに隠れない。",
   "opt_looks_drift": "トレーナー風ウィンドウ：ピクセルの夕日の中、2台のクーペがタンデムドリフト。",
   "opt_looks_retro": "ネオンの街をナイトクルーズ。シーンをクリックで砂漠などの別バージョン。",
   "opt_looks_nightdrive": "雨の午前3時。街を抜けて、ヘッドライトだけを頼りに峠を登り、トンネルを抜けて橋へ。",

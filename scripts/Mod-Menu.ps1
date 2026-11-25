@@ -287,6 +287,7 @@ $English = @{
     opt_fx_sparks            = 'Small sparks and streaks around the minimap tag.'
     opt_event_vanilla_under_the_car = 'The event score box where the game puts it.'
     opt_event_top_left_column = 'A small event score box in the top-left corner.'
+    opt_event_in_the_map_corner = 'A small event score box inside the minimap, bottom-right: clear of a long convoy list.'
     opt_looks_drift          = 'Trainer-style window: two coupes tandem drift a pixel sunset.'
     opt_looks_retro          = 'Night cruise through the neon city; click the scene for the desert and other versions.'
     opt_looks_nightdrive     = 'A rainy 3am run: out of the city, up a winding mountain road on headlights only, through a tunnel and over the bridge.'
@@ -1109,7 +1110,7 @@ function Update-Fx($mod) {
 }
 # Event score box (open drift, PR stunts, zones): the game's spot or the top-left column. Baked into DarkMode's
 # A_Hud at install by tools\set_event_score.py; kept per PC in <BackupRoot>\eventscore.json.
-$EventScores = [ordered]@{ 'Vanilla (under the car)' = 'game'; 'Top-left column' = 'topleft' }
+$EventScores = [ordered]@{ 'Vanilla (under the car)' = 'game'; 'Top-left column' = 'topleft'; 'In the map corner' = 'mapcorner' }
 function Get-EventScore {
     $f = Join-Path $cfg.BackupRoot 'eventscore.json'
     $e = ''
