@@ -419,7 +419,11 @@ function New-CreditsCard {
     # English until the language table has loaded (or if a file lacks the line)
     $en = @{ credits_sub = "Some of our mods grew out of these creators' public work. Go show them love on Nexus."; credits_hint = 'Click a name to open their page. Hover to hold the roll. Esc closes.'; credits_close = 'Close' }
     foreach ($k in @($en.Keys)) { if ($S.Text -and $S.Text[$k]) { $en[$k] = [string]$S.Text[$k] } }
-    $c.Sub.Text = $en.credits_sub; $c.Hint.Text = $en.credits_hint; $c.Close.Content = $en.credits_close
+    # the line along the bottom is mine, in my words (the same in every language); how to use the card moves to tooltips
+    $c.Sub.Text = $en.credits_sub; $c.Close.Content = $en.credits_close
+    $c.Hint.Text = 'welcome to the total forza experience ~ i am but one of many ~'
+    $c.Hint.FontStyle = 'Italic'; $c.Hint.FontSize = 13; $c.Hint.Foreground = Brush '#C9A6FF'
+    $c.RollBox.ToolTip = $en.credits_hint; $c.Close.ToolTip = $en.credits_hint
     $accent = '#FF4FD8', '#3FE0D0', '#B48CFF', '#FFC93C'
     # two copies of the list, so the roll can loop without a seam
     for ($copy = 0; $copy -lt 2; $copy++) {
