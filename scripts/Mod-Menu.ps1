@@ -811,7 +811,10 @@ function Update-NowPlaying($mod) {
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
     Sync-NowPlayingVideos $mod
     $out = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_Splash.xaml'
-    [void](Invoke-PyBake 'the Now Playing card' @((Join-Path $repoRoot 'tools\make_splash_xaml.py'), '--now-playing', (Get-MenuSongTitle), '--out', $out))
+    # no menu song (silent start screen) = the plain screen: an empty title would reach Python as a missing argument
+    $song = [string](Get-MenuSongTitle)
+    $np = if ($song.Trim()) { @('--now-playing', $song) } else { @() }
+    [void](Invoke-PyBake 'the Now Playing card' (@((Join-Path $repoRoot 'tools\make_splash_xaml.py')) + $np + @('--out', $out)))
 }
 function Sync-NowPlaying {
     # after the menu song changed: the installed card follows it
