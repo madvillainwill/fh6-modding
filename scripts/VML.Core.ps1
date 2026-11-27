@@ -140,6 +140,32 @@ function Get-BlockArt([string]$Text) {
     $out.ToString()
 }
 $DoneArt = Get-BlockArt 'ViBECHECK'
+
+# block-letter art from any text, in any script: the words are drawn in a real font, then each pair of pixel rows
+# becomes one line of half blocks (one character per pixel, so the letters stay their own shape)
+function Get-TextArt([string]$Text, [string]$Font = 'Arial Black', [double]$Px = 15) {
+    $tf = New-Object Windows.Media.Typeface ((New-Object Windows.Media.FontFamily "$Font, Segoe UI"), [Windows.FontStyles]::Normal, [Windows.FontWeights]::Black, [Windows.FontStretches]::Normal)
+    $ft = New-Object Windows.Media.FormattedText $Text, ([Globalization.CultureInfo]::InvariantCulture), ([Windows.FlowDirection]::LeftToRight), $tf, $Px, ([Windows.Media.Brushes]::Black), 1.0
+    $w = [int][Math]::Ceiling($ft.WidthIncludingTrailingWhitespace) + 2; $h = [int][Math]::Ceiling($ft.Height) + 2
+    $dv = New-Object Windows.Media.DrawingVisual; $dc = $dv.RenderOpen(); $dc.DrawText($ft, (New-Object Windows.Point 1, 1)); $dc.Close()
+    $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap $w, $h, 96, 96, ([Windows.Media.PixelFormats]::Pbgra32); $bmp.Render($dv)
+    $buf = New-Object byte[] ($w * $h * 4); $bmp.CopyPixels($buf, $w * 4, 0)
+    $on = { param($x, $y) $y -lt $h -and $buf[($y * $w + $x) * 4 + 3] -gt 110 }
+    $rows = @(0..($h - 1) | Where-Object { $y = $_; @(0..($w - 1) | Where-Object { & $on $_ $y }).Count })
+    if (-not $rows.Count) { return $Text }
+    $cols = @(0..($w - 1) | Where-Object { $x = $_; @($rows | Where-Object { & $on $x $_ }).Count })
+    $y0 = $rows[0]; $y1 = $rows[-1]; $x0 = $cols[0]; $x1 = $cols[-1]
+    $full = [string][char]0x2588; $top = [string][char]0x2580; $low = [string][char]0x2584
+    $sb = New-Object Text.StringBuilder
+    for ($y = $y0; $y -le $y1; $y += 2) {
+        for ($x = $x0; $x -le $x1; $x++) {
+            $u = & $on $x $y; $d = ($y + 1 -le $y1) -and (& $on $x ($y + 1))
+            [void]$sb.Append($(if ($u -and $d) { $full } elseif ($u) { $top } elseif ($d) { $low } else { ' ' }))
+        }
+        if ($y + 2 -le $y1) { [void]$sb.Append("`n") }
+    }
+    $sb.ToString()
+}
 # the shimmer: the window's colours slide through the letters, with a bright sheen riding along
 $ArtColors = '#FF2BD6', '#A66BFF', '#3FE0D0'
 function Start-ArtShimmer($TextBlock) {

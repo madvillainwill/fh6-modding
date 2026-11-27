@@ -590,8 +590,8 @@ $xaml = @'
           <ComboBox x:Name="Marker" Width="130"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
-          <TextBlock x:Name="LayoutLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-          <ComboBox x:Name="Layout" Width="100"/>
+          <TextBlock x:Name="LayoutLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed"/>
+          <ComboBox x:Name="Layout" Width="100" Visibility="Collapsed"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
           <TextBlock x:Name="CompassLabel" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -630,6 +630,7 @@ $xaml = @'
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
           <StackPanel x:Name="Busy" Orientation="Horizontal" HorizontalAlignment="Center"/>
           <TextBlock x:Name="BusyHint" HorizontalAlignment="Center" Margin="0,10,0,0" Foreground="{StaticResource Dim}" FontSize="12" Visibility="Collapsed"/>
+<TextBlock x:Name="BusyWord" HorizontalAlignment="Center" Margin="0,12,0,0" FontFamily="Consolas" FontSize="8" LineHeight="8" LineStackingStrategy="BlockLineHeight" Foreground="{StaticResource Dim}" Visibility="Collapsed"/>
         </StackPanel>
         <Button x:Name="BtnNoMusic" Style="{StaticResource Primary}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,120,0,0" Visibility="Collapsed"/>
       </Grid>
@@ -735,7 +736,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'UiScale', 'UiScaleLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'Marquee', 'TitleWord', 'MarqueeDim', 'FxBack', 'FxFront', 'Season', 'SeasonLabel', 'Compass', 'CompassLabel', 'ArrowSize', 'ArrowSizeLabel', 'Wheelspin', 'WheelspinLabel', 'BtnCredits', 'ScrollCanvas') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'UiScale', 'UiScaleLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'BusyWord', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'Marquee', 'TitleWord', 'MarqueeDim', 'FxBack', 'FxFront', 'Season', 'SeasonLabel', 'Compass', 'CompassLabel', 'ArrowSize', 'ArrowSizeLabel', 'Wheelspin', 'WheelspinLabel', 'BtnCredits', 'ScrollCanvas') { $ui[$n] = $win.FindName($n) }
 # VIBUNNY, the club mascot, lying next to the trailing /// : her lie pose from tools\make_vibunny.py (my own drawing,
 # kept local, 48 frames at 12 fps, a 4 s loop of ear sway, wink and blink). No frames, no bunny.
 $script:BunnyFrames = $null; $script:BunnyAt = -1
@@ -1027,12 +1028,52 @@ function Show-Confirm([string]$Title, [string]$Body, [string]$Accent = '#FF2BD6'
     [bool]$r
 }
 
+# the loading screen's word: "vibe check" in every language the loader speaks, each in block letters like the done
+# screen's ViBECHECK, shimmering; drawn once, then cycled
+$BusyLangs = @(
+    @('VIBE CHECK', 'Arial Black'),
+    @('CHEQUEO DE VIBRA', 'Arial Black'),
+    @('CHECAGEM DE VIBE', 'Arial Black'),
+    @((-join [char[]](0x0043, 0x004F, 0x004E, 0x0054, 0x0052, 0x00D4, 0x004C, 0x0045, 0x0020, 0x0044, 0x0045, 0x0053, 0x0020, 0x0056, 0x0049, 0x0042, 0x0045, 0x0053)), 'Arial Black'),
+    @('STIMMUNGSCHECK', 'Arial Black'),
+    @('CONTROLLO VIBE', 'Arial Black'),
+    @((-join [char[]](0x0056, 0x0130, 0x0042, 0x0045, 0x0020, 0x004B, 0x004F, 0x004E, 0x0054, 0x0052, 0x004F, 0x004C, 0x00DC)), 'Arial Black'),
+    @('SPRAWDZANIE VIBE', 'Arial Black'),
+    @((-join [char[]](0x041F, 0x0420, 0x041E, 0x0412, 0x0415, 0x0420, 0x041A, 0x0410, 0x0020, 0x0412, 0x0410, 0x0419, 0x0411, 0x0410)), 'Arial Black'),
+    @((-join [char[]](0x30D0, 0x30A4, 0x30D6, 0x30C1, 0x30A7, 0x30C3, 0x30AF)), 'Yu Gothic UI'),
+    @((-join [char[]](0xBC14, 0xC774, 0xBE0C, 0x0020, 0xCCB4, 0xD06C)), 'Malgun Gothic'),
+    @((-join [char[]](0x6C1B, 0x56F4, 0x68C0, 0x67E5)), 'Microsoft YaHei')
+)
+function Get-BusyWords {
+    if (-not $script:BusyArt) { $script:BusyArt = @($BusyLangs | ForEach-Object { Get-TextArt $_[0] $_[1] 15 }) }
+    $script:BusyArt
+}
+function Set-BusyWord([bool]$On) {
+    if (-not $script:WordTimer) {
+        $script:WordWords = @(); $script:WordI = 0
+        $script:WordTimer = New-Object Windows.Threading.DispatcherTimer
+        $script:WordTimer.Interval = [TimeSpan]::FromSeconds(1.4)
+        $script:WordTimer.Add_Tick({
+            $script:WordWords = Get-BusyWords   # the text table may have arrived since the busy screen came up
+            if ($script:WordWords.Count) { $script:WordI = ($script:WordI + 1) % $script:WordWords.Count; $ui.BusyWord.Text = $script:WordWords[$script:WordI] }
+        })
+    }
+    if ($On) {
+        $script:WordWords = Get-BusyWords
+        $script:WordI = 0
+        if ($script:WordWords.Count) { $ui.BusyWord.Text = $script:WordWords[0]; $ui.BusyWord.Visibility = 'Visible'; Start-ArtShimmer $ui.BusyWord; $script:WordTimer.Start() }
+    } else {
+        $script:WordTimer.Stop(); $ui.BusyWord.Visibility = 'Collapsed'
+    }
+}
+
 function Set-Busy([bool]$On, [string]$What) {
     Hide-PreviewPop
     foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Looks', 'Profiles', 'Screen', 'UiScale', 'Angle', 'Roads', 'Marker', 'Layout', 'Compass', 'ArrowSize', 'Wheelspin', 'Night', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
     # a row's version dropdown only wakes up again when its switch is on
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On -and -not ($c.Tag -is [hashtable] -and $c.Tag.Switch -and -not $c.Tag.Switch.IsChecked) }
     $S.Busy = $On
+    Set-BusyWord $On
     if ($On) { Set-BusyText $What } else { Set-BusyText ''; Update-Buttons }
 }
 
