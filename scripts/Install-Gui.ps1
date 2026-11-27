@@ -22,6 +22,7 @@ param(
     [string]$ToastTest,        # with -SelfTestPng: show the done card frozen ('ok' / 'fail'), or animated ('okanim' / 'failanim')
     [string]$Season,           # with -SelfTestPng: draw this season (winter / autumn / spring / summer) instead of the saved pick
     [string]$CreditsPng,       # render the credits card to this PNG and exit (nothing shown)
+    [switch]$BusyTest,         # with -SelfTestPng: show the checking-mods screen (the cycling vibe check)
     [string]$Look,             # 'seasons' = VML-Seasons (Install-Seasons.ps1 passes it); empty = VML, with the sine scroller along the bottom
     [string]$TestKeys          # dummy-folder test: no window; click through these tokens (Btn:<name>, Switch:<mod>, Pick:<mod>:<i>, Profile:<i>), print the log
 )
@@ -1031,7 +1032,7 @@ function Show-Confirm([string]$Title, [string]$Body, [string]$Accent = '#FF2BD6'
 # the loading screen's word: "vibe check" in every language the loader speaks, each in block letters like the done
 # screen's ViBECHECK, shimmering; drawn once, then cycled
 $BusyLangs = @(
-    @('VIBE CHECK', 'Arial Black'),
+    @('VIBECHECK', 'Arial Black'),
     @('CHEQUEO DE VIBRA', 'Arial Black'),
     @('CHECAGEM DE VIBE', 'Arial Black'),
     @((-join [char[]](0x0043, 0x004F, 0x004E, 0x0054, 0x0052, 0x00D4, 0x004C, 0x0045, 0x0020, 0x0044, 0x0045, 0x0053, 0x0020, 0x0056, 0x0049, 0x0042, 0x0045, 0x0053)), 'Arial Black'),
@@ -1041,27 +1042,25 @@ $BusyLangs = @(
     @('SPRAWDZANIE VIBE', 'Arial Black'),
     @((-join [char[]](0x041F, 0x0420, 0x041E, 0x0412, 0x0415, 0x0420, 0x041A, 0x0410, 0x0020, 0x0412, 0x0410, 0x0419, 0x0411, 0x0410)), 'Arial Black'),
     @((-join [char[]](0x30D0, 0x30A4, 0x30D6, 0x30C1, 0x30A7, 0x30C3, 0x30AF)), 'Yu Gothic UI'),
-    @((-join [char[]](0xBC14, 0xC774, 0xBE0C, 0x0020, 0xCCB4, 0xD06C)), 'Malgun Gothic'),
+    @((-join [char[]](0xBC14, 0xC774, 0xBE0C, 0xCCB4, 0xD06C)), 'Malgun Gothic'),
     @((-join [char[]](0x6C1B, 0x56F4, 0x68C0, 0x67E5)), 'Microsoft YaHei')
 )
-function Get-BusyWords {
-    if (-not $script:BusyArt) { $script:BusyArt = @($BusyLangs | ForEach-Object { Get-TextArt $_[0] $_[1] 15 }) }
-    $script:BusyArt
+function Get-BusyWord([int]$I) {
+    if (-not $script:BusyArt) { $script:BusyArt = @{} }
+    $i = $I % $BusyLangs.Count
+    if (-not $script:BusyArt.ContainsKey($i)) { $script:BusyArt[$i] = Get-TextArt $BusyLangs[$i][0] $BusyLangs[$i][1] 15 }
+    $script:BusyArt[$i]
 }
 function Set-BusyWord([bool]$On) {
     if (-not $script:WordTimer) {
-        $script:WordWords = @(); $script:WordI = 0
-        $script:WordTimer = New-Object Windows.Threading.DispatcherTimer
+        $script:WordI = 0
+        $script:WordTimer = New-Object Windows.Threading.DispatcherTimer ([Windows.Threading.DispatcherPriority]::Render)
         $script:WordTimer.Interval = [TimeSpan]::FromSeconds(1.4)
-        $script:WordTimer.Add_Tick({
-            $script:WordWords = Get-BusyWords   # the text table may have arrived since the busy screen came up
-            if ($script:WordWords.Count) { $script:WordI = ($script:WordI + 1) % $script:WordWords.Count; $ui.BusyWord.Text = $script:WordWords[$script:WordI] }
-        })
+        $script:WordTimer.Add_Tick({ $script:WordI++; $ui.BusyWord.Text = Get-BusyWord $script:WordI })
     }
     if ($On) {
-        $script:WordWords = Get-BusyWords
         $script:WordI = 0
-        if ($script:WordWords.Count) { $ui.BusyWord.Text = $script:WordWords[0]; $ui.BusyWord.Visibility = 'Visible'; Start-ArtShimmer $ui.BusyWord; $script:WordTimer.Start() }
+        $ui.BusyWord.Text = Get-BusyWord 0; $ui.BusyWord.Visibility = 'Visible'; Start-ArtShimmer $ui.BusyWord; $script:WordTimer.Start()
     } else {
         $script:WordTimer.Stop(); $ui.BusyWord.Visibility = 'Collapsed'
     }
@@ -1642,6 +1641,7 @@ if ($SelfTestPng) {
     if (-not $d) { 'SELFTEST FAILED: no mod list'; return }
     Use-Data $d
     Set-BusyText ''
+    if ($BusyTest) { $ui.Sections.Visibility = 'Hidden'; Set-Busy $true (T 'gui_working'); $script:WordI = 3; $ui.BusyWord.Text = Get-BusyWord 3 }
     if ($env:VML_FXTEST) {
         $script:TitleInk[5].Opacity = 0.12
         $m = [regex]::Match([string]$ui.Sub.Text, 'LOADER'); if ($m.Success) { $ui.Sub.Text = Get-Scramble $ui.Sub.Text $m.Index $m.Length 6 }

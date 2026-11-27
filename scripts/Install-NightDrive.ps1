@@ -650,7 +650,7 @@ public class NightRun {
         }
         // ---- the cars coming the other way: a pair of headlights rounding the bends, then one on the bridge ----
         for (int k = 0; k < 2; k++) {
-            if (k == 1 && carB != null) { Hide(oncoming[2]); Hide(oncoming[3]); continue; }
+            if (k == 0 || carB != null) { Hide(oncoming[k * 2]); Hide(oncoming[k * 2 + 1]); continue; }   // no lights without a car
             double t0 = k == 0 ? 13.5 : 30.5, so = (k == 0 ? Dist(19) : Dist(36)) + 2 - (c - t0) * 4.5;
             double d = so - s0;
             for (int j = 0; j < 2; j++) {
