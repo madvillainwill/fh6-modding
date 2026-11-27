@@ -1,62 +1,81 @@
 {
- "_help": "Loadouts for Install-Mods.cmd (P = pick one, K = known-good). mods: names, or * for every regular mod (what A installs). except: names, or @dll for every mod that ships code. A profile that names a mod's base keeps whichever version of it you have installed (e.g. NorthUp); naming the variant switches to it.",
- "profiles": [
-  {
-   "name": "best",
-   "exact": true,
-   "summary": "The setup I run: Black Ice menus, the minimap with a darker map picture, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, full Atmosphere, no vignette, sunsets, splash, fast boot, car audio, natural weather, no traffic, no transmission whine.",
-   "mods": [
-    "VCCC-DarkMode-Silver",
-    "VCCC-Minimap",
-    "VCCC-MapDim",
-    "VCCC-NameTags",
-    "VCCC-SkillHUD",
-    "VCCC-Speedo-Minimal",
-    "VCCC-LoadingScreens",
-    "VCCC-LoadingLogo-Silver",
-    "VCCC-StartScreenVideo-NowPlaying",
-    "VCCC-MenuMusic-EndlessSea",
-    "AtmosphereMax",
-    "NoVignette",
-    "RosySunsets",
-    "VCCC-Splash",
-    "FastStartup",
-    "Revolusound",
-    "VCCC-Weather",
-    "VCCC-NoTraffic",
-    "VCCC-NoTransmissionWhine"
-   ]
-  },
-  {
-   "name": "everything",
-   "summary": "Every regular mod.",
-   "mods": [
-    "*"
-   ]
-  },
-  {
-   "name": "performance",
-   "summary": "Everything, with the Lite atmosphere instead of the full one (keeps the look, drops the FPS hogs).",
-   "mods": [
-    "*",
-    "AtmosphereMax-Lite"
-   ]
-  },
-  {
-   "name": "known-good",
-   "summary": "The set that ran crash-free on 2026-11-15 (current builds of each). Back to safe in one key.",
-   "mods": [
-    "VCCC-DarkMode",
-    "VCCC-Minimap",
-    "AtmosphereMax",
-    "RosySunsets",
-    "NoVignette",
-    "FastStartup",
-    "SilentStartMenu",
-    "VCCC-StartScreenVideo",
-    "VCCC-LoadingScreens",
-    "VCCC-LoadingLogo"
-   ]
-  }
- ]
+  "_help": "Loadouts for Install-Mods.cmd (P = pick one, K = known-good). mods: names, or * for every regular mod (what A installs). except: names, or @dll for every mod that ships code. A profile that names a mod's base keeps whichever version of it you have installed (e.g. NorthUp); naming the variant switches to it.",
+  "profiles": [
+    {
+      "name": "best",
+      "exact": true,
+      "summary": "The setup I run: Black Ice menus, the minimap, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, full Atmosphere, no vignette, sunsets, splash, fast boot, car audio, natural weather, no traffic.",
+      "mods": [
+        "VCCC-DarkMode-Silver",
+        "VCCC-Minimap",
+        "VCCC-NameTags",
+        "VCCC-SkillHUD",
+        "VCCC-Speedo-Minimal",
+        "VCCC-LoadingScreens",
+        "VCCC-LoadingLogo-Silver",
+        "VCCC-StartScreenVideo-NowPlaying",
+        "VCCC-MenuMusic-EndlessSea",
+        "AtmosphereMax",
+        "NoVignette",
+        "RosySunsets",
+        "VCCC-Splash",
+        "FastStartup",
+        "Revolusound",
+        "VCCC-Weather"
+      ]
+    },
+    {
+      "name": "4.9Final",
+      "exact": true,
+      "summary": "Everything as it was at 4.9 final (2026-11-22): Black Ice menus, minimap, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, Atmosphere Lite, no vignette, sunsets, splash, fast boot, car audio.",
+      "mods": [
+        "VCCC-DarkMode-Silver",
+        "VCCC-Minimap",
+        "VCCC-NameTags",
+        "VCCC-SkillHUD",
+        "VCCC-Speedo-Minimal",
+        "VCCC-LoadingScreens",
+        "VCCC-LoadingLogo",
+        "VCCC-StartScreenVideo-NowPlaying",
+        "VCCC-MenuMusic-Opana",
+        "AtmosphereMax-Lite",
+        "NoVignette",
+        "RosySunsets",
+        "VCCC-Splash",
+        "FastStartup",
+        "Revolusound"
+      ]
+    },
+    {
+      "name": "everything",
+      "summary": "Every regular mod.",
+      "mods": [
+        "*"
+      ]
+    },
+    {
+      "name": "performance",
+      "summary": "Everything, with the Lite atmosphere instead of the full one (keeps the look, drops the FPS hogs).",
+      "mods": [
+        "*",
+        "AtmosphereMax-Lite"
+      ]
+    },
+    {
+      "name": "known-good",
+      "summary": "The set that ran crash-free on 2026-11-15 (current builds of each). Back to safe in one key.",
+      "mods": [
+        "VCCC-DarkMode",
+        "VCCC-Minimap",
+        "AtmosphereMax",
+        "RosySunsets",
+        "NoVignette",
+        "FastStartup",
+        "SilentStartMenu",
+        "VCCC-StartScreenVideo",
+        "VCCC-LoadingScreens",
+        "VCCC-LoadingLogo"
+      ]
+    }
+  ]
 }
