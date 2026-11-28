@@ -204,7 +204,7 @@
   "gui_ok": "ViBECHECK",
   "gui_cancel": "Nah",
   "gui_close_after": "Önce değişiklikler bitiriliyor; bitince pencere kendiliğinden kapanacak.",
-  "gui_patience": "Yüklü modlara bağlı olarak birkaç dakika sürebilir",
+  "gui_patience": "Yeni bir şey kurmadan önce uygulama orijinal dosyalarını yedekleyip doğruladığı için birkaç dakika sürebilir; böylece sonra geri yüklemek ya da kaldırmak kolay olur.",
   "gui_game_running": "Forza Horizon 6 açık. Mod yüklemek veya kaldırmak için kapat.",
   "gui_working": "Çalışıyor... oyunu kapalı tut.",
   "gui_done": "Bitti.",

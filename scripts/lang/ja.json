@@ -204,7 +204,7 @@
   "gui_ok": "ViBECHECK",
   "gui_cancel": "Nah",
   "gui_close_after": "先に変更を完了します。終わったらウィンドウは自動で閉じます。",
-  "gui_patience": "インストール済みのMODによっては数分かかる場合があります",
+  "gui_patience": "新しいものを入れる前に、元のファイルをバックアップして確認するため数分かかることがあります。あとで元に戻すのもアンインストールも簡単です。",
   "gui_game_running": "Forza Horizon 6 が起動中です。MOD の追加・削除はゲームを閉じてから。",
   "gui_working": "処理中... ゲームは閉じたままに。",
   "gui_done": "完了。",

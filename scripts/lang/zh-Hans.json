@@ -204,7 +204,7 @@
   "gui_ok": "ViBECHECK",
   "gui_cancel": "Nah",
   "gui_close_after": "正在先完成更改，完成后窗口会自动关闭。",
-  "gui_patience": "根据已安装的模组，可能需要几分钟",
+  "gui_patience": "可能需要几分钟：应用会在安装新内容前备份并校验你的原版文件，之后还原或卸载都很方便。",
   "gui_game_running": "Forza Horizon 6 正在运行。请先关闭游戏再安装或移除模组。",
   "gui_working": "处理中... 请保持游戏关闭。",
   "gui_done": "完成。",

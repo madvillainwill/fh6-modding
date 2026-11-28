@@ -204,7 +204,7 @@
   "gui_ok": "ViBECHECK",
   "gui_cancel": "Nah",
   "gui_close_after": "Terminando as mudanças primeiro; a janela fecha sozinha quando acabarem.",
-  "gui_patience": "Pode levar alguns minutos, dependendo dos mods instalados",
+  "gui_patience": "Pode levar alguns minutos enquanto o app faz backup e verifica seus arquivos originais antes de instalar algo novo, para que restaurar ou desinstalar depois seja fácil.",
   "gui_game_running": "Forza Horizon 6 está aberto. Feche-o para instalar ou remover mods.",
   "gui_working": "Trabalhando... mantenha o jogo fechado.",
   "gui_done": "Pronto.",
