@@ -38,9 +38,9 @@ GRID = ('                <Grid Grid.Column="0" Grid.Row="1" HorizontalAlignment=
 ROUND_GLOW = ('                    <local:FZMaterial Preset="{Roundtangle CornerRadius=28}" Width="56" Height="56" Color="#14FFB000"/>\n'
               '                    <local:FZMaterial Preset="{Roundtangle CornerRadius=20}" Width="40" Height="40" Color="#1CFFB000"/>\n')
 AMBER_CHEVRON_GLOW = ('                    <local:FZMaterial Preset="{Roundtangle CornerRadius=22}" '
-                      'Width="44" Height="44" Color="#0EFFB000"/>\n'
+                      'Width="44" Height="44" Color="#1CFFB000"/>\n'
                       '                    <local:FZMaterial Preset="{Roundtangle CornerRadius=17}" '
-                      'Width="34" Height="34" Color="#16FFB000"/>\n')
+                      'Width="34" Height="34" Color="#2EFFB000"/>\n')
 UNDERGLOW = ('                    <local:FZMaterial Preset="{Roundtangle CornerRadius=17}" Width="34" Height="52" Color="#26FFB000"/>\n'
              '                    <local:FZMaterial Preset="{Roundtangle CornerRadius=14}" Width="28" Height="46" Color="#3DFFB000"/>\n')
 # the chevron everyone shares (tools/make_car_arrow.py CHEV_V9), 36 wide: black edge, lit and shaded purple faces (navi v12: was amber)
@@ -59,8 +59,10 @@ def _d(pts):
     return 'M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in pts) + ' Z'
 
 
-_LEFT = _shrink([_P[0], _P[3], _P[4], _P[5]])
-_RIGHT = _shrink([_P[0], _P[1], _P[2], _P[3]])
+# both faces come from one shrunk outline, so they meet down the middle with no dark seam between them
+_IN = _shrink(_P)
+_LEFT = [_IN[0], _IN[3], _IN[4], _IN[5]]
+_RIGHT = [_IN[0], _IN[1], _IN[2], _IN[3]]
 CHEVRON = ('                    <Grid Width="36" Height="29.5" HorizontalAlignment="Center" VerticalAlignment="Center">\n'
            f'                        <Path Data="{_d(_P)}" Fill="#C0000000"/>\n'          # silhouette = the edge
            f'                        <Path Data="{_d(_LEFT)}" Fill="#FFB466FF"/>\n'
