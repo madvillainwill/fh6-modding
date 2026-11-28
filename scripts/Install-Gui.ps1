@@ -965,8 +965,15 @@ $ui.Season.Add_SelectionChanged({
     Set-Season $n   # just the look: it changes on the spot, nothing to apply
 })
 $IsSeasons = $Look -eq 'seasons'
+$Classic = $false   # the old one-list layout; every look uses the top tabs now (Seasons only adds the weather)
 if ($IsSeasons) {
     $win.Title = 'VML-Seasons'
+    # the season pick lives in the header now (the old settings strip is gone)
+    $seasonPair = $ui.Season.Parent
+    [void]$seasonPair.Parent.Children.Remove($seasonPair)
+    $seasonPair.Margin = '0,0,12,0'; $seasonPair.VerticalAlignment = 'Center'
+    [Windows.Controls.DockPanel]::SetDock($seasonPair, 'Right')
+    $ui.HeadButtons.Parent.Children.Insert(0, $seasonPair)   # beside the title, where the head buttons were
     $ui.ScrollCanvas.Visibility = 'Collapsed'
     $ui.LoaderScrollCanvas.Visibility = 'Collapsed'
     Set-Season (Get-SeasonPick)
@@ -1327,7 +1334,7 @@ $mainNames = @{
     'VCCC-LoadingLogo' = 'gui_simple_spinner'
 }
 $customizationGroups = @('SilentStartMenu','VCCC-NoTransmissionWhine','Revolusound','VCCC-LoadingScreens','VCCC-LoadingLogo','VCCC-StartScreenVideo','VCCC-Splash')
-if (-not $IsSeasons) {
+if (-not $Classic) {
     $ui.LegacyList.Visibility = 'Collapsed'
     $ui.SettingsRow.Visibility = 'Collapsed'
     $ui.ApplyFooter.LastChildFill = $false
@@ -1463,8 +1470,8 @@ function Update-Buttons {
     $ui.BtnFix.Content = T 'gui_fix' $broken
     $running = [bool]$S.Data.running
     $ui.BtnApply.IsEnabled = ($n -gt 0) -and -not $running -and -not $S.Child
-    $ui.BtnFix.IsEnabled = ($broken -gt 0) -and -not $running -and -not $S.Child -and ($IsSeasons -or $n -eq 0)
-    if (-not $IsSeasons) { $ui.BtnFix.ToolTip = if ($n -gt 0) { T 'gui_simple_fix_after_apply' } else { $null } }
+    $ui.BtnFix.IsEnabled = ($broken -gt 0) -and -not $running -and -not $S.Child -and ($Classic -or $n -eq 0)
+    if (-not $Classic) { $ui.BtnFix.ToolTip = if ($n -gt 0) { T 'gui_simple_fix_after_apply' } else { $null } }
     $ui.BtnRemoveAll.IsEnabled = -not $running -and -not $S.Child -and [bool]@($S.Data.mods | Where-Object { $_.state -ne 'available' }).Count
     foreach ($e in $ui.Sections.Children) {
         if ($e.Tag -is [hashtable]) { $e.Tag.Label.Text = T 'gui_on_count' @($e.Tag.Groups | Where-Object { $S.Sel[$_] }).Count }
@@ -1493,17 +1500,17 @@ function New-Pill([string]$Text, [string]$Colour) {
 function Build-List {
     Hide-PreviewPop
     $ui.Sections.Children.Clear()
-    if (-not $IsSeasons) {
+    if (-not $Classic) {
         $ui.BaseRows.Children.Clear()
         $ui.OptionRows.Children.Clear()
     }
     $S.Controls = @()
     # base mods (plain on/off), mods with options (a dropdown), then the HUD settings strip in a section of its own
     $rows = @(Get-ModRows)
-    $categories = if ($IsSeasons) { 'base', 'options', 'hud' } else { 'game', 'customization' }
+    $categories = if ($Classic) { 'base', 'options', 'hud' } else { 'game', 'customization' }
     foreach ($cat in $categories) {
         $mine = @($rows | Where-Object {
-            if ($IsSeasons) { $_.Category -eq $cat }
+            if ($Classic) { $_.Category -eq $cat }
             else { ($_.Key -in $customizationGroups) -eq ($cat -eq 'customization') }
         } | ForEach-Object { [pscustomobject]@{ Key = $_.Key; Value = $_.Members } })
         if (-not $mine -and $cat -notin 'hud', 'customization') { continue }
@@ -1520,10 +1527,10 @@ function Build-List {
         [void]$head.Children.Add($title); [void]$head.Children.Add($summary)
         $exp.Header = $head
         $body = New-Object Windows.Controls.StackPanel
-        if (-not $IsSeasons -and $cat -eq 'game') { Add-MainModChoices $body }
+        if (-not $Classic -and $cat -eq 'game') { Add-MainModChoices $body }
         if ($cat -in 'customization', 'hud') { Add-MainMapArtwork $body }
         foreach ($g in $mine) {
-            if (-not $IsSeasons) {
+            if (-not $Classic) {
                 if ($g.Key -eq 'VCCC-DarkMode' -and 'VCCC-QuickWheelspins' -in $S.Data.mods.name) { continue }
                 if ($g.Key -eq 'VCCC-Weather' -and 'VCCC-Weather-Drivatars' -in $S.Data.mods.name -and 'VCCC-Weather-NoDrivatars' -in $S.Data.mods.name) { continue }
             }
@@ -1531,14 +1538,14 @@ function Build-List {
             $base = @($members | Where-Object { $_.name -eq $g.Key })[0]
             if (-not $base) { $base = $members[0] }
             $ordered = @($base) + @($members | Where-Object { $_.name -ne $base.name })
-            if (-not $IsSeasons -and $mainVariants.ContainsKey($g.Key)) {
+            if (-not $Classic -and $mainVariants.ContainsKey($g.Key)) {
                 $fixed = $mainVariants[$g.Key]
                 $base = @($members | Where-Object { $_.name -eq $fixed })[0]
                 if (-not $base) { continue }
             }
             $row = New-Object Windows.Controls.Grid
             $row.Margin = '0,2,0,2'; $row.Height = 30
-            $controlWidth = if ($IsSeasons) { 290 } else { 44 }
+            $controlWidth = if ($Classic) { 290 } else { 44 }
             foreach ($w in 22, 0, 0, $controlWidth) {
                 $cd = New-Object Windows.Controls.ColumnDefinition
                 $cd.Width = if ($w -eq 0) { [Windows.GridLength]::Auto } else { New-Object Windows.GridLength $w }
@@ -1550,13 +1557,13 @@ function Build-List {
             $inst = Get-Installed $members
             $dot.Fill = Brush (Get-StateColour $inst)
             $dot.ToolTip = Get-StateText $inst
-            $rowTitle = if (-not $IsSeasons -and $mainNames.ContainsKey($g.Key)) { T $mainNames[$g.Key] } else { Get-Nice $base.title }
+            $rowTitle = if (-not $Classic -and $mainNames.ContainsKey($g.Key)) { T $mainNames[$g.Key] } else { Get-Nice $base.title }
             $name = New-Text $rowTitle '#E9EBEE' 13 'SemiBold'
             # with a picture: click the name for the big view
             $pv = if ($S.Previews) { Get-PreviewPath $base $base } else { $null }
             if ($S.Previews) { Add-RowPreview $row $g.Key $members $base }
             if (-not $pv) { $name.ToolTip = New-Tip $base $base ''; [Windows.Controls.ToolTipService]::SetShowDuration($name, 60000) }
-            if (-not $IsSeasons) {
+            if (-not $Classic) {
                 if ($g.Key -eq 'VCCC-Minimap') { $name.ToolTip = T 'gui_simple_minimap_tip' }
                 if ($g.Key -eq 'VCCC-DarkMode') { $name.ToolTip = T 'gui_simple_black_ice_tip' }
             }
@@ -1581,9 +1588,9 @@ function Build-List {
             [Windows.Automation.AutomationProperties]::SetName($sw, $rowTitle)
             $cb = $null
             $themes = ($key -eq 'VCCC-LoadingScreens' -and @($S.Data.themes).Count)
-            if ($IsSeasons -and ($themes -or $members.Count -gt 1)) {
+            if ($Classic -and ($themes -or $members.Count -gt 1)) {
                 $cb = New-Object Windows.Controls.ComboBox
-                $cb.Width = if ($IsSeasons) { 210 } else { 258 }; $cb.Margin = '0,0,12,0'; $cb.VerticalAlignment = 'Center'
+                $cb.Width = if ($Classic) { 210 } else { 258 }; $cb.Margin = '0,0,12,0'; $cb.VerticalAlignment = 'Center'
                 if ($themes) {
                     foreach ($th in @($S.Data.themes)) {
                         $it = New-Object Windows.Controls.ComboBoxItem
@@ -1618,7 +1625,7 @@ function Build-List {
             $sw.Add_Click({
                 param($sender)
                 $k = $sender.Tag.Key
-                if (-not $IsSeasons) {
+                if (-not $Classic) {
                     if ($sender.IsChecked) {
                         $pick = $sender.Tag.Base
                         if (-not $mainVariants.ContainsKey($k) -and $S.Pick[$k] -and -not $sender.Tag.Themes) { $pick = $S.Pick[$k] }
@@ -1651,7 +1658,7 @@ function Build-List {
             if ($cb) { $S.Controls += $cb }
             [void]$body.Children.Add($row)
         }
-        if (-not $IsSeasons) {
+        if (-not $Classic) {
             $target = if ($cat -eq 'game') { $ui.BaseRows } else { $ui.OptionRows }
             [void]$target.Children.Add($body)
             continue
@@ -1682,7 +1689,7 @@ function Clear-Log { $ui.Log.Clear() }
 function Show-Log([bool]$On) {
     if (-not $On) { return }
     Show-DoneArt $false
-    if (-not $IsSeasons) { $ui.MainTabs.Visibility = 'Visible'; $ui.MainTabs.SelectedItem = $ui.ToolsTab }
+    if (-not $Classic) { $ui.MainTabs.Visibility = 'Visible'; $ui.MainTabs.SelectedItem = $ui.ToolsTab }
     if (-not $S.Data) {   # the list didn't come: say so, and keep the header usable
         Set-BusyText 'Could not read the mod list (see the log).'
         $ui.BtnRefresh.Content = 'Refresh'; Fill-Looks; $ui.BtnText.Content = 'Text menu'; $ui.HeadButtons.Visibility = 'Visible'
@@ -1690,7 +1697,7 @@ function Show-Log([bool]$On) {
 }
 function On-Data {
     $ui.Sub.Text = Get-LoaderName
-    if (-not $IsSeasons) {
+    if (-not $Classic) {
         $ui.BaseTab.Header = '_' + (T 'gui_simple_game')
         $ui.OptionsTab.Header = '_' + (T 'gui_simple_customization')
         $ui.ToolsTab.Header = '_' + (T 'gui_tools')
@@ -1712,7 +1719,7 @@ function On-Data {
         $script:Scroller.SetText(('          ' + $scrollText + '          '), 22)
     }
     if ($script:LoaderScroller) { $script:LoaderScroller.SetText(('     madvillainwill presents.... ' + (Get-LoaderName) + '     '), 24) }
-    if ($IsSeasons) { Fill-Screens } else {
+    if ($Classic) { Fill-Screens } else {
         $ui.PreviewLabel.Text = T 'gui_previews'
         $ui.PreviewToggle.IsChecked = [bool]$S.Previews
     }
@@ -1733,7 +1740,7 @@ function Fill-Profiles {
     $ph.Content = T 'gui_profile'; $ph.Tag = $null
     [void]$ui.Profiles.Items.Add($ph)
     foreach ($p in $S.Data.profiles) {
-        if (-not $IsSeasons -and $p.name -in 'best', '4.9Final', 'everything', 'known-good') { continue }
+        if (-not $Classic -and $p.name -in 'best', '4.9Final', 'everything', 'known-good') { continue }
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = $p.name; $it.Tag = $p; $it.ToolTip = $p.summary
         [void]$ui.Profiles.Items.Add($it)
@@ -1742,7 +1749,7 @@ function Fill-Profiles {
 }
 function On-ProfilesChanged { Fill-Profiles }
 function On-Selection {
-    if (-not $IsSeasons) {
+    if (-not $Classic) {
         $S.SetPending.Remove('wheelspin')
         Normalize-MainSelection
     }
@@ -1759,7 +1766,7 @@ function Fill-Screens {
     # the screen dropdown at the top: 21:9 vs 16:9 is all that changes (where the telemetry table sits)
     $S.ScreenLoading = $true
     $ui.ScreenLabel.Text = T 'gui_screen'
-    if ($IsSeasons) { $ui.SettingsRow.Visibility = 'Visible' }
+    if ($Classic) { $ui.SettingsRow.Visibility = 'Visible' }
     $ui.ScreenLabel.ToolTip = T 'gui_screen_tip'; $ui.Screen.ToolTip = T 'gui_screen_tip'
     $ui.Screen.Items.Clear()
     foreach ($scr in @($S.Data.screens)) {   # not $s: PowerShell names ignore case, $s IS $S
@@ -1892,7 +1899,7 @@ function Fill-Screens {
     foreach ($pair in @('Screen', 'ScreenLabel'), @('UiScale', 'UiScaleLabel'), @('Angle', 'AngleLabel'), @('Roads', 'RoadsLabel'), @('Marker', 'MarkerLabel'), @('Layout', 'LayoutLabel'), @('Compass', 'CompassLabel'), @('ArrowSize', 'ArrowSizeLabel'), @('Wheelspin', 'WheelspinLabel'), @('Night', 'NightLabel'), @('Fx', 'FxLabel'), @('EventScore', 'EventLabel')) {
         $v = if ($ui[$pair[0]].Items.Count -gt 1) { 'Visible' } else { 'Collapsed' }
         $ui[$pair[0]].Visibility = $v; $ui[$pair[1]].Visibility = $v
-        if (-not $IsSeasons -and $pair[0] -ne 'Fx' -and $pair[0] -ne 'EventScore') { $ui[$pair[0]].Parent.Visibility = $v }
+        if (-not $Classic -and $pair[0] -ne 'Fx' -and $pair[0] -ne 'EventScore') { $ui[$pair[0]].Parent.Visibility = $v }
     }
     $S.ScreenLoading = $false
 }
@@ -1984,11 +1991,11 @@ if ($SelfTestPng) {
         $m = [regex]::Match([string]$ui.Sub.Text, 'LOADER'); if ($m.Success) { $ui.Sub.Text = Get-Scramble $ui.Sub.Text $m.Index $m.Length 6 }
         $ui.Marquee.StrokeDashOffset = -2.6
     }
-    if ($ExpandSection -and -not $IsSeasons) {
+    if ($ExpandSection -and -not $Classic) {
         $tabName = @{ base = 'BaseTab'; game = 'BaseTab'; options = 'OptionsTab'; customization = 'OptionsTab'; tools = 'ToolsTab' }[$ExpandSection]
         if ($tabName) { $ui.MainTabs.SelectedItem = $ui[$tabName] }
     }
-    if ($ExpandSection -and $IsSeasons) { $want = if ($ExpandSection -eq 'hud') { (T 'gui_hud_options').ToUpper() } else { (T "gui_cat_$ExpandSection").ToUpper() }; foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq $want) { $e.IsExpanded = $true } } }
+    if ($ExpandSection -and $Classic) { $want = if ($ExpandSection -eq 'hud') { (T 'gui_hud_options').ToUpper() } else { (T "gui_cat_$ExpandSection").ToUpper() }; foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq $want) { $e.IsExpanded = $true } } }
     if ($ToastTest -like 'ok*') { $ui.Log.Text = "  Reinstalled 'VCCC-DarkMode-Silver' (1 of 95 files written).`r`nDone." }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze:($ToastTest -notlike '*anim') -Close }   # 'okanim' / 'failanim': run the real animations
     if ($LookFor) {
@@ -2041,7 +2048,7 @@ function Send-TestToken([string]$Token) {
     switch ($kind) {
         'Btn' { if ($ui[$a].IsEnabled) { $ui[$a].RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Primitives.ButtonBase]::ClickEvent))) } }
         'Choice' { foreach ($c in $S.Controls) { if ($c.Tag.Key -eq $a -and $c -is [Windows.Controls.ComboBox]) { $c.SelectedIndex = [int]$b } } }
-        'Tab' { if (-not $IsSeasons) { $ui.MainTabs.SelectedIndex = [int]$a } }
+        'Tab' { if (-not $Classic) { $ui.MainTabs.SelectedIndex = [int]$a } }
         'Switch' { foreach ($c in $S.Controls) { if ($c.Tag -is [hashtable] -and $c.Tag.Key -eq $a -and $c -is [Windows.Controls.Primitives.ToggleButton]) { $c.IsChecked = -not $c.IsChecked; $c.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Primitives.ButtonBase]::ClickEvent))) } } }
         'Pick' { foreach ($c in $S.Controls) { if ($c -is [Windows.Controls.ComboBox] -and $c.Tag.Key -eq $a) { $c.SelectedIndex = [int]$b } } }
         'Profile' { $ui.Profiles.SelectedIndex = [int]$a }

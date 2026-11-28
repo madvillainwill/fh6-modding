@@ -1144,10 +1144,9 @@ $xaml = @'
     <!-- the sections: a column of tabs down the left -->
     <Style x:Key="P.Tab" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="FontSize" Value="14"/>
-      <Setter Property="Padding" Value="12,8"/>
-      <Setter Property="Margin" Value="0,0,0,6"/>
-      <Setter Property="HorizontalAlignment" Value="Stretch"/>
-      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Padding" Value="16,8"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="Background" Value="#14102A"/>
       <Setter Property="Foreground" Value="#C9C2E6"/>
     </Style>
@@ -1325,34 +1324,57 @@ $xaml = @'
       <Border x:Name="TickerBar" Grid.Row="0" VerticalAlignment="Bottom" Height="22" Background="#D9080510" BorderBrush="#00D1C1" BorderThickness="0,1,0,1" IsHitTestVisible="False">
         <Canvas x:Name="Ticker" ClipToBounds="True"/>
       </Border>
-      <!-- the menu: sections down the left, the list on the right -->
+      <!-- the menu: sections in tabs across the top, the list under them; Tools holds the occasional stuff -->
       <Border Grid.Row="1" Margin="18,10,18,0" Background="#F20C0818" BorderBrush="#3A2C63" BorderThickness="1.5" CornerRadius="4">
         <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="210"/>
-            <ColumnDefinition Width="*"/>
-          </Grid.ColumnDefinitions>
-          <Border Background="#55000000" BorderBrush="#2E2550" BorderThickness="0,0,1.5,0">
-            <DockPanel Margin="12,12,12,12" LastChildFill="False">
-              <StackPanel x:Name="Tabs" DockPanel.Dock="Top"/>
-              <StackPanel DockPanel.Dock="Bottom">
-                <Button x:Name="BtnMusic" Style="{StaticResource P.Side}"/>
-                <Button x:Name="BtnPreviews" Style="{StaticResource P.Side}"/>
-                <Button x:Name="BtnLog" Style="{StaticResource P.Side}"/>
-                <Button x:Name="BtnCredits" Style="{StaticResource P.Side}"/>
-              </StackPanel>
-            </DockPanel>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+          <Border Background="#55000000" BorderBrush="#2E2550" BorderThickness="0,0,0,1.5" CornerRadius="3,3,0,0" Padding="9,8">
+            <WrapPanel x:Name="Tabs" KeyboardNavigation.TabNavigation="Continue"/>
           </Border>
-          <Grid Grid.Column="1">
+          <Grid Grid.Row="1">
             <ScrollViewer x:Name="ListScroll" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="6,8,6,8">
               <StackPanel x:Name="List"/>
+            </ScrollViewer>
+            <ScrollViewer x:Name="ToolsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+              <Grid Margin="16,10,16,12">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,18,0">
+                  <Button x:Name="BtnProfile" Style="{StaticResource P.Side}"/>
+                  <TextBlock x:Name="CapProfile" Style="{StaticResource P.Cap}" Margin="10,3,0,8"/>
+                  <Button x:Name="BtnSaveProfile" Style="{StaticResource P.Side}" IsEnabled="False"/>
+                  <Button x:Name="BtnFix" Style="{StaticResource P.Side}" Margin="0,12,0,0"/>
+                  <TextBlock x:Name="CapFix" Style="{StaticResource P.Cap}" Margin="10,3,0,8"/>
+                  <Button x:Name="BtnRefresh" Style="{StaticResource P.Side}"/>
+                  <Button x:Name="BtnRemoveAll" Style="{StaticResource P.Side}" Foreground="#F29AC8" Margin="0,12,0,0"/>
+                  <TextBlock x:Name="CapRemoveAll" Style="{StaticResource P.Cap}" Margin="10,3,0,8"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                  <Button x:Name="BtnMusic" Style="{StaticResource P.Side}"/>
+                  <Button x:Name="BtnPreviews" Style="{StaticResource P.Side}"/>
+                  <Button x:Name="BtnLog" Style="{StaticResource P.Side}"/>
+                  <Button x:Name="BtnCredits" Style="{StaticResource P.Side}"/>
+                  <Button x:Name="BtnText" Style="{StaticResource P.Side}" Margin="0,12,0,0"/>
+                  <Button x:Name="BtnNormal" Style="{StaticResource P.Side}"/>
+                  <Button x:Name="BtnQuit" Style="{StaticResource P.Side}"/>
+                  <TextBlock x:Name="Keys" Margin="10,12,0,0" Foreground="#8E86A8" FontSize="11.5" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Grid>
             </ScrollViewer>
             <Border x:Name="PreviewBox" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,14,12" Visibility="Collapsed" IsHitTestVisible="False"
                     Background="#0C0818" BorderBrush="#00D1C1" BorderThickness="1.5" Padding="3">
               <Image x:Name="PreviewImg" Width="300" Stretch="Uniform"/>
             </Border>
-            <TextBox x:Name="Log" Visibility="Collapsed" Background="#F70C0818" Foreground="#E6E1FA" BorderThickness="0" IsReadOnly="True"
-                     FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="12,8" Focusable="False"/>
+            <DockPanel x:Name="LogPanel" Visibility="Collapsed" Background="#F70C0818" Margin="2">
+              <Button x:Name="LogClose" DockPanel.Dock="Top" HorizontalAlignment="Right" Margin="8"/>
+              <TextBox x:Name="Log" Visibility="Collapsed" Background="#F70C0818" Foreground="#E6E1FA" BorderThickness="0" IsReadOnly="True"
+                       FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="12,8" Focusable="False"/>
+            </DockPanel>
             <Border x:Name="BusyShade" Background="#D80C0818" Visibility="Collapsed">
               <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock x:Name="BusyText" FontSize="26" FontWeight="Bold" Foreground="#FF2BD6" HorizontalAlignment="Center"/>
@@ -1363,43 +1385,21 @@ $xaml = @'
           </Grid>
         </Grid>
       </Border>
-      <TextBlock x:Name="Info" Grid.Row="2" Margin="24,10,24,0" Foreground="#C9C2E6" FontSize="13" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis"/>
-      <TextBlock x:Name="Status" Grid.Row="3" Margin="24,4,24,0" Foreground="#00D1C1" FontSize="13" TextTrimming="CharacterEllipsis"/>
-      <!-- the main actions, each with a line saying what it does -->
-      <Grid Grid.Row="4" Margin="24,12,24,0">
+      <!-- the one main action, with what's going on beside it -->
+      <Grid Grid.Row="2" Margin="24,12,24,14" MinHeight="42">
         <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
           <ColumnDefinition Width="Auto"/>
-          <ColumnDefinition Width="*"/>
-          <ColumnDefinition Width="*"/>
-          <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        <StackPanel Grid.Column="0" Margin="0,0,18,0" MaxWidth="230">
-          <Button x:Name="BtnApply" Style="{StaticResource Primary}" HorizontalAlignment="Left"/>
-          <TextBlock x:Name="CapApply" Style="{StaticResource P.Cap}"/>
+        <StackPanel Margin="0,0,20,0" VerticalAlignment="Center">
+          <TextBlock x:Name="Info" Foreground="#C9C2E6" FontSize="13" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="Status" Margin="0,3,0,0" Foreground="#00D1C1" FontSize="13" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
-        <StackPanel Grid.Column="1" Margin="0,0,14,0">
-          <Button x:Name="BtnFix" HorizontalAlignment="Left"/>
-          <TextBlock x:Name="CapFix" Style="{StaticResource P.Cap}"/>
-        </StackPanel>
-        <StackPanel Grid.Column="2" Margin="0,0,14,0">
-          <WrapPanel>
-            <Button x:Name="BtnProfile" HorizontalAlignment="Left"/>
-            <Button x:Name="BtnSaveProfile" Margin="8,0,0,0" IsEnabled="False"/>
-          </WrapPanel>
-          <TextBlock x:Name="CapProfile" Style="{StaticResource P.Cap}"/>
-        </StackPanel>
-        <StackPanel Grid.Column="3">
-          <Button x:Name="BtnRemoveAll" HorizontalAlignment="Left"/>
-          <TextBlock x:Name="CapRemoveAll" Style="{StaticResource P.Cap}"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <Button x:Name="BtnApply" Style="{StaticResource Primary}" MinHeight="38"/>
+          <TextBlock x:Name="CapApply" Style="{StaticResource P.Cap}" Visibility="Collapsed"/>
         </StackPanel>
       </Grid>
-      <DockPanel Grid.Row="5" Margin="18,10,24,10" LastChildFill="False">
-        <Button x:Name="BtnRefresh" Style="{StaticResource P.Link}"/>
-        <Button x:Name="BtnText" Style="{StaticResource P.Link}"/>
-        <Button x:Name="BtnNormal" Style="{StaticResource P.Link}"/>
-        <Button x:Name="BtnQuit" Style="{StaticResource P.Link}" DockPanel.Dock="Right"/>
-        <TextBlock x:Name="Keys" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="#5E5680" FontSize="11.5"/>
-      </DockPanel>
       <!-- the cards -->
       <Border x:Name="Shade" Grid.RowSpan="6" Background="#C8000000" Visibility="Collapsed"/>
       <Border x:Name="ConfirmCard" Grid.RowSpan="6" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"
