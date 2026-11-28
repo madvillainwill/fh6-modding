@@ -1382,7 +1382,10 @@ $xaml = @'
           <TextBlock x:Name="CapFix" Style="{StaticResource P.Cap}"/>
         </StackPanel>
         <StackPanel Grid.Column="2" Margin="0,0,14,0">
-          <Button x:Name="BtnProfile" HorizontalAlignment="Left"/>
+          <WrapPanel>
+            <Button x:Name="BtnProfile" HorizontalAlignment="Left"/>
+            <Button x:Name="BtnSaveProfile" Margin="8,0,0,0" IsEnabled="False"/>
+          </WrapPanel>
           <TextBlock x:Name="CapProfile" Style="{StaticResource P.Cap}"/>
         </StackPanel>
         <StackPanel Grid.Column="3">

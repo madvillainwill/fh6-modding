@@ -21,34 +21,34 @@
     <PowerEase x:Key="PART_A_EasingFunction_TombolaLandingEase" Power="2.5"/>
     <ElasticEase x:Key="PART_A_EasingFunction_TombolaLockInEase" Oscillations="3" Springiness="2" EasingMode="EaseOut" />
 
-    <KeyTime x:Key="PART_A_KeyTime_TombolaWindUpTime">0:0:0.66</KeyTime>
-    <KeyTime x:Key="PART_A_KeyTime_TombolaLandingTime">0:0:5.5</KeyTime>
-    <KeyTime x:Key="PART_A_KeyTime_TombolaLockInTime">0:0:6.07</KeyTime>
-    <System:TimeSpan x:Key="A_TimeSpan_TombolaLockInToCanSpinAgainDelay">0:0:1.0</System:TimeSpan>
+    <KeyTime x:Key="PART_A_KeyTime_TombolaWindUpTime">0:0:0</KeyTime>
+    <KeyTime x:Key="PART_A_KeyTime_TombolaLandingTime">0:0:0</KeyTime>
+    <KeyTime x:Key="PART_A_KeyTime_TombolaLockInTime">0:0:0</KeyTime>
+    <System:TimeSpan x:Key="A_TimeSpan_TombolaLockInToCanSpinAgainDelay">0:0:0</System:TimeSpan>
 
     <OffsetKeyTime x:Key="PART_A_KeyTime_TombolaSpinAgainTime"
                    KeyTime="{StaticResource PART_A_KeyTime_TombolaLockInTime}"
                    Offset="{StaticResource A_TimeSpan_TombolaLockInToCanSpinAgainDelay}"/>
 
-    <System:TimeSpan x:Key="PART_A_TimeSpan_TombolaSkipOffset">0:0:4.5</System:TimeSpan>
+    <System:TimeSpan x:Key="PART_A_TimeSpan_TombolaSkipOffset">0:0:0</System:TimeSpan>
     
     <!-- Remaining Spins -->
     <ElasticEase x:Key="PART_A_EasingFunction_RemainingSpinsLandingInEase" Oscillations="1" Springiness="5" EasingMode="EaseOut" />
-    <KeyTime x:Key="PART_A_KeyTime_RemainingSpinsLandTime">0:0:1.0</KeyTime>
+    <KeyTime x:Key="PART_A_KeyTime_RemainingSpinsLandTime">0:0:0</KeyTime>
 
     <!-- Logo Spin -->
     <PowerEase x:Key="PART_A_EasingFunction_TombolaLogoSpinEase_Startup" Power="2.5" EasingMode="EaseIn"/>
     <PowerEase x:Key="PART_A_EasingFunction_TombolaLogoSpinEase_LandSpin" Power="2.5"/>
 
-    <KeyTime x:Key="PART_A_KeyTime_TombolaLogoSpin_StartTime">0:0:0.5</KeyTime>
+    <KeyTime x:Key="PART_A_KeyTime_TombolaLogoSpin_StartTime">0:0:0</KeyTime>
 
     <!-- End of resources referenced from code-behind. -->
 
-    <System:TimeSpan x:Key="A_TimeSpan_TombolaSkipDisabledOffset">-0:0:0.233</System:TimeSpan>
+    <System:TimeSpan x:Key="A_TimeSpan_TombolaSkipDisabledOffset">0:0:0</System:TimeSpan>
     <System:TimeSpan x:Key="A_TimeSpan_TombolaSkipEnabledOffset">0:0:0.0</System:TimeSpan>
 
-    <System:TimeSpan x:Key="A_TimeSpan_TombolaPrizeVideoFadeOutStart">0:0:10.2</System:TimeSpan>
-    <System:TimeSpan x:Key="A_TimeSpan_TombolaPrizeVideoFadeOutEnd">0:0:10.5</System:TimeSpan>
+    <System:TimeSpan x:Key="A_TimeSpan_TombolaPrizeVideoFadeOutStart">0:0:0</System:TimeSpan>
+    <System:TimeSpan x:Key="A_TimeSpan_TombolaPrizeVideoFadeOutEnd">0:0:0</System:TimeSpan>
 
     <local:OffsetKeyTime x:Key="A_KeyTime_TombolaSkipCompleteTime"
         KeyTime="0:0:0.0"

@@ -2,6 +2,7 @@
 
   Vanilla        the game's own arrow (a map icon: it squashes with the tilt and shrinks when the game zooms out)
   Chevron        small purple chevron (palette purple, lit face fading to white), no glow: about the size of everyone else's arrows, so it doesn't cover them in a tandem
+  Amber chevron  the same shape and size in orange, with a faint amber glow
   Car            amber top-down sports car, no glow
   Car glow       sports car with an amber underglow and headlight beams, always on
   Car day/night  sports car with the underglow; beams only while your headlights are on (night, bad weather)
@@ -22,9 +23,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_minimap_vanilla_variants as mv  # noqa: E402
 import make_hud_car as car  # noqa: E402
 
-PICKS = ['Vanilla', 'Chevron', 'Car', 'Car glow', 'Car day/night']
+PICKS = ['Vanilla', 'Chevron', 'Amber chevron', 'Car', 'Car glow', 'Car day/night']
 DEFAULT = 'Chevron'                # what committed zips carry and what a PC with no pick gets
 TAG = 'vibeLiNK marker'
+RADAR = 'Controls/HUDProximityRadarControl.xaml'
+RADAR_MARK = re.compile(r'(<Viewbox [^>]+StaticResource VCCC_Converter_RadarSelf_Mark[^>]*>)(.*?)(</Viewbox>)', re.S)
+AMBER_FACES = ('#FFFFBC55', '#FFFF8A00')
+PURPLE_FACES = ('#FFB466FF', '#FF9B30FF')
 HEAD = ('                <!-- v4.9u: my arrow lives here now (the map\'s own arrow shrank and blinked under the estate zoom); '
         'the map turns with the car, so up is always right -->\n')
 STACK = '                <!-- navi v4.9: the whole navi stack 1.25x'
@@ -32,6 +37,10 @@ GRID = ('                <Grid Grid.Column="0" Grid.Row="1" HorizontalAlignment=
         'Width="56" Height="56" IsHitTestVisible="False"{vis}> <!-- {tag}: {pick} -->\n')
 ROUND_GLOW = ('                    <local:FZMaterial Preset="{Roundtangle CornerRadius=28}" Width="56" Height="56" Color="#14FFB000"/>\n'
               '                    <local:FZMaterial Preset="{Roundtangle CornerRadius=20}" Width="40" Height="40" Color="#1CFFB000"/>\n')
+AMBER_CHEVRON_GLOW = ('                    <local:FZMaterial Preset="{Roundtangle CornerRadius=22}" '
+                      'Width="44" Height="44" Color="#0EFFB000"/>\n'
+                      '                    <local:FZMaterial Preset="{Roundtangle CornerRadius=17}" '
+                      'Width="34" Height="34" Color="#16FFB000"/>\n')
 UNDERGLOW = ('                    <local:FZMaterial Preset="{Roundtangle CornerRadius=17}" Width="34" Height="52" Color="#26FFB000"/>\n'
              '                    <local:FZMaterial Preset="{Roundtangle CornerRadius=14}" Width="28" Height="46" Color="#3DFFB000"/>\n')
 # the chevron everyone shares (tools/make_car_arrow.py CHEV_V9), 36 wide: black edge, lit and shaded purple faces (navi v12: was amber)
@@ -98,9 +107,35 @@ def car_grid(beams):
     return out + '                    </Grid>\n'
 
 
+def chevron_faces(text, faces):
+    for old, new in zip(PURPLE_FACES, faces):
+        text = text.replace(old, new)
+    return text
+
+
+def radar_marker(text, pick):
+    if 'VCCC_Converter_RadarSelf_Mark' not in text:
+        return text
+    faces = AMBER_FACES if pick == 'Amber chevron' else PURPLE_FACES
+
+    def recolor(match):
+        shape = match.group(2)
+        for purple, amber, color in zip(PURPLE_FACES, AMBER_FACES, faces):
+            if shape.count(purple) + shape.count(amber) != 1:
+                raise SystemExit('expected one of each player chevron face in the radar')
+            shape = shape.replace(purple, color).replace(amber, color)
+        return match.group(1) + shape + match.group(3)
+
+    updated, count = RADAR_MARK.subn(recolor, text)
+    if count != 1:
+        raise SystemExit(f'expected one player chevron in the radar, found {count}')
+    return updated
+
+
 def block(pick):
     vis = ' Visibility="Collapsed"' if pick == 'Vanilla' else ''
-    body = {'Vanilla': ROUND_GLOW + CHEVRON, 'Chevron': SMALL_CHEVRON, 'Car': car_grid(None),
+    body = {'Vanilla': ROUND_GLOW + CHEVRON, 'Chevron': SMALL_CHEVRON,
+            'Amber chevron': AMBER_CHEVRON_GLOW + chevron_faces(SMALL_CHEVRON, AMBER_FACES), 'Car': car_grid(None),
             'Car glow': UNDERGLOW + car_grid('always'), 'Car day/night': UNDERGLOW + car_grid('lights')}[pick]
     return HEAD + GRID.format(vis=vis, tag=TAG, pick=pick) + body + '                </Grid>\n\n'
 
@@ -127,6 +162,7 @@ def main():
     zpath = args[0]
     with zipfile.ZipFile(zpath) as f:
         hud_raw, veh_raw = f.read(mv.HUD), f.read(mv.VEH)
+        radar_raw = f.read(RADAR) if RADAR in f.namelist() else None
     t = hud_raw.decode('utf-8-sig').replace('\r\n', '\n')
     now = current(t)
     if '--show' in sys.argv:
@@ -139,10 +175,13 @@ def main():
     want_v = VEH_SHOWN if pick == 'Vanilla' else VEH_HIDDEN
     other_v = VEH_HIDDEN if pick == 'Vanilla' else VEH_SHOWN
     a0, b0 = span(t)
-    if now == pick and want_v in v and t[a0:b0] == block(pick):
-        print(f'marker already {pick}')
-        return
     entries = {}
+    if radar_raw is not None:
+        radar = radar_raw.decode('utf-8-sig')
+        updated = radar_marker(radar, pick)
+        if updated != radar:
+            bom = b'\xef\xbb\xbf' if radar_raw.startswith(b'\xef\xbb\xbf') else b''
+            entries[RADAR] = bom + updated.encode('utf-8')
     if now != pick or t[a0:b0] != block(pick):   # a redrawn shape counts as a change too
         a, b = span(t)
         t = t[:a] + block(pick) + t[b:]
@@ -155,8 +194,11 @@ def main():
         v = v.replace(other_v, want_v)
         vbom = veh_raw.startswith(b'\xef\xbb\xbf')
         entries[mv.VEH] = (b'\xef\xbb\xbf' if vbom else b'') + v.encode('utf-8')
-    mv.repack(zpath, zpath, entries)
-    print(f'marker {now} -> {pick}')
+    if entries:
+        mv.repack(zpath, zpath, entries)
+        print(f'marker {now} -> {pick}')
+    else:
+        print(f'marker already {pick}')
 
 
 if __name__ == '__main__':

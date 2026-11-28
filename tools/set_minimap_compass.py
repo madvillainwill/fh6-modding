@@ -27,6 +27,10 @@ HID = ' Visibility="Collapsed"'
 OPEN = re.compile(r'<Grid x:Name="VCCC_Compass"( Visibility="Collapsed")?( Style="[^"]*")? Grid\.Column="0"')   # navi v14: hide-in-drone style
 MOVE = re.compile(r'(<Grid x:Name="VCCC_Compass"[^>]*>(?:\s*<!--[^>]*-->)?\s*<Grid\.RenderTransform><TranslateTransform X=")(-?[\d.]+)(" Y=")(-?[\d.]+)("/>)')
 W = 650.0                                               # the strip, map units (x1.25 on screen); navi v9: wider
+CLASSIC_W = 730.0
+NETWORK = 'Controls/HUDNetworkStatusControl.xaml'
+ACCENT_START = '<!-- VML north highlight -->'
+ACCENT_END = '<!-- /VML north highlight -->'
 HUD_W = {'3840x1600': 3927.3, '16:9': 2909.1}           # HUD width in units at UI scale 66% (1600 / 0.9778, 1080 / 0.66)
 HUD_H = 1636.4
 TOP = 12.0                                              # one grid line under the top edge
@@ -68,11 +72,11 @@ def hud_size(screen, aspect=None):
     return HUD_W[screen], HUD_H
 
 
-def offset(layout, screen, aspect=None):
+def offset(layout, screen, aspect=None, width=W):
     p = lay.presets()[layout]
     geo = lay.geometry(p)
     hud_w, hud_h = hud_size(screen, aspect)
-    dx = ((hud_w / 2 - W * lay.HOST_SCALE / 2) - geo['map_left']) / lay.HOST_SCALE
+    dx = ((hud_w / 2 - width * lay.HOST_SCALE / 2) - geo['map_left']) / lay.HOST_SCALE
     dy = (TOP - (hud_h - geo['map_top'])) / lay.HOST_SCALE
     return dx, dy
 
@@ -81,10 +85,66 @@ def arg(name, default):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 
 
+def compass_shape(text, active):
+    if not active and ACCENT_START not in text:
+        return text
+    # Preserve the tick spacing. A wider window reveals more bearings.
+    start = text.index('<Grid x:Name="VCCC_Compass"')
+    end = text.index('<!-- your heading -->', start) + len('<!-- your heading -->')
+    strip = text[start:end]
+    if ACCENT_START in strip:
+        a = strip.index(ACCENT_START)
+        b = strip.index(ACCENT_END, a) + len(ACCENT_END)
+        strip = strip[:a] + strip[b:]
+    old = 'Width="650" Height="44" Margin="0,0,-190,0"'
+    new = 'Width="730" Height="36" Margin="0,0,-270,0"'
+    strip = strip.replace(new, old)
+    if old not in strip:
+        raise ValueError('unknown compass dimensions')
+    marker = re.compile(r'Width="(?:2|2\.8)" Height="14" Margin="0,0,0,3" Color="#(?:FF9B30FF|FFA38BC2)"/> <!-- your heading -->')
+    if len(marker.findall(strip)) != 1:
+        raise ValueError('unknown compass heading marker')
+    strip = marker.sub('Width="2.8" Height="14" Margin="0,0,0,3" Color="#FFA38BC2"/> <!-- your heading -->' if active else
+                       'Width="2" Height="14" Margin="0,0,0,3" Color="#FF9B30FF"/> <!-- your heading -->', strip)
+    north = re.compile(r'<Grid HorizontalAlignment="Left" VerticalAlignment="Top" Width="40" Margin="([\d.]+),3,0,0"><local:FZTextBlock Text="N"[^>]+/></Grid>')
+    base, lit = '#FFA38BC2', '#FFC271FF'
+    strip = north.sub(lambda m: m[0].replace(base, '#FF9B30FF'), strip)
+    if active:
+        strip = strip.replace(old, new, 1)
+        strip = north.sub(lambda m: m[0].replace('#FF9B30FF', base), strip)
+        labels = list(north.finditer(strip))
+        if len(labels) != 3:
+            raise ValueError('compass must have three repeating north labels')
+        move = re.search(r'<Grid.RenderTransform><TranslateTransform X="\{Binding NorthAngle,[^"]+"/></Grid.RenderTransform>', strip)[0]
+        mask = ('<Grid.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="1,0">'
+                '<GradientStop Offset="0.38" Color="#00FFFFFF"/><GradientStop Offset="0.5" Color="#FFFFFFFF"/>'
+                '<GradientStop Offset="0.62" Color="#00FFFFFF"/></LinearGradientBrush></Grid.OpacityMask>')
+        # A fixed center mask lights the moving N. Conversely, a narrow fixed
+        # window samples a moving highlight to illuminate the heading marker.
+        accents = ''.join(m[0].replace(base, lit) for m in labels)
+        marker_width = 2.8
+        radius = CLASSIC_W * 0.12
+        spots = ''.join(f'<Grid Width="{g(2*radius)}" Height="14" HorizontalAlignment="Left" Margin="{g(float(m[1])+20-radius)},0,0,0">'
+                        + mask.replace('0.38"', '0"').replace('0.62"', '1"') + f'<local:FZMaterial Color="{lit}"/></Grid>' for m in labels)
+        overlay = (ACCENT_START + '<Grid ClipToBounds="True">' + mask + '<Grid Width="3900" HorizontalAlignment="Left">'
+                   + move + accents + '</Grid></Grid>'
+                   + f'<Grid Width="{marker_width}" Height="14" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,3" ClipToBounds="True">'
+                   + f'<Canvas><Grid Canvas.Left="{g((marker_width-CLASSIC_W)/2)}" Width="3900" Height="14">'
+                   + move + spots + '</Grid></Canvas></Grid>' + ACCENT_END)
+        strip = strip.replace('<!-- your heading -->', overlay + '<!-- your heading -->')
+    text = text[:start] + strip + text[end:]
+    text, count = re.subn(r'(x:Key="VCCC_Converter_CompassX" Scale="-3\.611" Add=")(?:-1625|-1585)(")',
+                          lambda m: m[1] + ('-1585' if active else '-1625') + m[2], text)
+    if count != 1:
+        raise ValueError('unknown compass heading calibration')
+    return text
+
+
 def main():
     zpath = sys.argv[1]
     with zipfile.ZipFile(zpath) as f:
         raw = f.read(mv.HUD)
+        network = f.read(NETWORK)
     t = raw.decode('utf-8-sig')
     o, m = list(OPEN.finditer(t)), list(MOVE.finditer(t))
     if len(o) != 1 or len(m) != 1:
@@ -108,7 +168,8 @@ def main():
             aspect = (aw, ah) if aw > 0 and ah > 0 else None
         except ValueError:
             raise SystemExit('--aspect wants W:H, e.g. 2560:1080')
-    dx, dy = offset(layout, screen, aspect) if pick != 'off' else offset('Standard', '3840x1600')
+    active = layout == 'Classic' and pick != 'off'
+    dx, dy = offset(layout, screen, aspect, CLASSIC_W if active else W) if pick != 'off' else offset('Standard', '3840x1600')
     if BARS_TAG in t:   # back to the dots first; bars are rebuilt from them
         a = t.index(f'<Grid IsHitTestVisible="False"> {BARS_TAG}')
         b = t.index('</Grid>', t.rindex('</local:FZMaterial>', a, t.index('<!-- navi v4.9: the whole navi stack 1.25x', a))) + len('</Grid>')
@@ -124,11 +185,21 @@ def main():
         t_people = t
     t2 = OPEN.sub(lambda mm: '<Grid x:Name="VCCC_Compass"' + (HID if pick == 'off' else '') + (mm.group(2) or '') + ' Grid.Column="0"', t_people)
     t2 = MOVE.sub(lambda mm: mm.group(1) + g(dx) + mm.group(3) + g(dy) + mm.group(5), t2)
-    if t2 == raw.decode('utf-8-sig'):
+    t2 = compass_shape(t2, active)
+    # HUDNetworkStatusControl owns the top-center event status banner.
+    network2, count = re.subn(rb'(x:Class="ForzaUI.HUDNetworkStatusControl"\s+Margin="0,)(?:13|66)(,0,0")',
+                              lambda m: m[1] + (b'66' if active else b'13') + m[2], network)
+    if count != 1:
+        raise SystemExit('network banner top margin not found once')
+    entries = {}
+    if network2 != network:
+        entries[NETWORK] = network2
+    if t2 != raw.decode('utf-8-sig'):
+        entries[mv.HUD] = (b'\xef\xbb\xbf' if raw.startswith(b'\xef\xbb\xbf') else b'') + t2.encode('utf-8')
+    if not entries:
         print(f'compass already {pick}')
         return
-    bom = raw.startswith(b'\xef\xbb\xbf')
-    mv.repack(zpath, zpath, {mv.HUD: (b'\xef\xbb\xbf' if bom else b'') + t2.encode('utf-8')})
+    mv.repack(zpath, zpath, entries)
     print(f'compass {now} -> {pick}' + (f' ({layout}, {screen}: {g(dx)},{g(dy)})' if pick != 'off' else ''))
 
 

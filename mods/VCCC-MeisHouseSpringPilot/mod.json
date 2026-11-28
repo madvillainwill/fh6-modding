@@ -1,0 +1,9 @@
+{
+  "order": 47,
+  "title": "Mei's House artwork (Spring test)",
+  "category": "map",
+  "summary": "Redraws the small neighborhood by Mei's House on one Spring terrain tile.",
+  "details": "Locally built from the original Spring tile and registered artwork. The same tile can appear in the World Map, pause map and driving minimap. Select Pause tile artwork in VML for the clearest driving comparison. Turn the mod off and apply to restore the stock tile.",
+  "optIn": true,
+  "experimental": true
+}

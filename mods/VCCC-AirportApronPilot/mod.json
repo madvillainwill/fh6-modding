@@ -1,0 +1,9 @@
+{
+  "order": 48,
+  "title": "Airport apron artwork (test)",
+  "category": "map",
+  "summary": "Adds the parked aircraft and open concrete apron at the south end of the airport.",
+  "details": "An optional four-season level-3 terrain tile for the driving minimap and detailed pause map. The game draws its roads, route and players over the artwork. Switch off and apply to remove.",
+  "experimental": true,
+  "optIn": true
+}

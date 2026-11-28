@@ -31,32 +31,20 @@ What changed between versions, newest first. Build number = commit count, so eve
 - Fixes along the way: the compass strip went missing for two builds (the marker step ate it) and came back, the version line follows the build again, and the loading tip and mod descriptions say the new colours in all 12 languages.
 
 ## 6.0 (builds 510-577)
-**A cleaner navi screen, the convoy as boxes, layout presets that fit every screen**
-68 commits, Nov 22-23, about 7 hours of commit time (plus a lot of mock-ups and in-game looks between them).
 
-- The minimap's corner got rebuilt from the ground up. VIBELINK// sits wide and short at the top with a thin white line under it and a comet running along it, then just two boxes: GPS// with ACTIVE in violet, and FORZALINK// with the key at the end. Press it and the four messages open right under it, centred. Everything's in the game's wide bold font, plain caps, tight, the same size, and sits the same distance in from the map frame. The radar ring moved up into the map's top-right corner.
-- The convoy list is boxes now, see-through like the map, no ugly CONVOY bar. It hangs from a fixed spot above the map, and when someone joins, a darker JOINED CONVOY box shows up on top of it and their row flashes violet.
-- ForzaLink chat messages sit in the map's bottom-left and stack up from there.
-- The drift radar shows chevrons instead of boxes.
-- Layout presets: Standard, Clean, Bare, Tight, Even, Tall and friends, each a small file, checked against the maths on eight screen sizes. Measured against a real screenshot, so the HUD lines up with the screen edge for real.
-- Map tweaks: roads ranked like a sat-nav (freeways brightest), crisp road edges, no more map shake, and your car is the small amber chevron by default.
-- New mod: Weather and Drivatars. Turns off the game's scripted weather (so photo mode weather sticks), with or without the free-roam AI cars. Switch off = vanilla.
-- The loaders: down to VML, Retro and Drift. Settings wait for Apply now. Retro got a whole new night run over a bridge into a bright city. A bunch of other looks came and went along the way.
-- Name tags sit a bit lower. The game finder also catches the Xbox app's 'Forza Horizon 6_1' style folders, which tripped up my laptop.
-
+- Cleaned up the navi and convoy list. ForzaLink chat fits inside the map now
+- Added layout presets and checked them at eight screen sizes
+- Loader settings wait for Apply. Kept VML, Retro and Drift
+- Added a weather and drivatars option so photo mode weather can stick. Switch it off to go back to stock
+- Fixed game detection for Xbox install folders ending in `_1`
 
 ## 5.0 (builds 463-509)
-**Four loaders, a livelier GPS chip, and a telemetry wheel glow-up**
-47 commits, Nov 22, about 1.6 hours of commit time (most of the art and testing happened between commits).
 
-- The loaders split the mod list into two groups now: base mods (plain on/off) first, then the mods with options (versions, themes, songs). A setting with only one choice hides itself.
-
-- The installer comes in four looks now: VML, Drift (the tandem drift trainer), Retro (a night cruise into a neon city) and Throwback (the word-shaped window). Each has its own icon and can have its own song, the music fades in and out properly and actually stops when you close it. Retro's intro got a lot of love: the Supra spools up, backfires and launches, the RX-7 comes out of the city, tyres roll, dust kicks up, exhaust pops on the shifts.
-- VML runs on the same engine as the other three now, so a fix lands in all four at once. Mod previews pop up as a glass card next to your mouse in every loader with the picture, the name and what it does.
-- The GPS chip on the minimap does more. After every idle screen and when you pull away, a little satellite the size of the 5G badge flips through five frames from near-white to violet, then the violet one stays and turns slowly. The ViBELiNK wordmark fades white to violet, and the FPS line moved inside the map above the version text. (I tried relabelling the FPS text and it hung the start screen, so that went straight back out.)
-- The minimap boot animation no longer replays every time you unpause or close telemetry. The idle screen waits a minute after you stop, then shows every 3 minutes. Other players' arrows lost the skill star and flash, friends and convoy get a soft white glow underneath, and on the radar non-friends are mint like on the map, with an amber N. The angle setting is just Vanilla now, because the game sets the tilt itself and the other picks did nothing.
-- Telemetry got a proper steering wheel: the MOMO wordmark on the horn button, an H-gate beside it laid out like my 7-speed, and the pedals in their own block with amber percentages. The wheel turns further than the game's own pointer so a 540 wheel reads like 1080.
-- Smaller stuff: name tags sit closer to the roof with no pointer under them, the banked skill score twinkles and the cheers sit beside it at an angle, skill text is bigger, loading themes are listed as Summer / Autumn / Winter / Spring, the launch splash is the GReddy 180SX pair, and the Now Playing card is as wide as the vibecheck badge. Code comments and notes got rewritten so they read like me.
+- Got all four loaders on the same engine, with hover previews in each
+- Split base mods from mods with options. Hid dropdowns with only one choice
+- Added the GPS satellite and fixed the minimap boot replaying after unpausing
+- Redid telemetry - MOMO wheel, 7-speed gate and pedal readouts
+- Tried renaming the FPS readout - hung the start screen, so I backed it out
 
 ## 4.6 - 4.9 (builds 360-462)
 **New VML installer, and estates finally behave**

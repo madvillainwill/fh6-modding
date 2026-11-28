@@ -22,6 +22,7 @@ param(
     [switch]$NextTheme,         # next loading-screen theme (T)
     [string]$SetTheme,          # that loading-screen theme by name (the window's theme dropdown)
     [string]$SetScreen,         # screen preset by name (the window's screen dropdown)
+    [ValidateSet('hud','pause','pause-preloaded','classic-soft')][string]$SetMapArt, # driving minimap artwork; camera and overlays stay attached
     [string]$SetAngle,          # minimap camera angle by name (the window's angle dropdown)
     [string]$SetRoads,          # minimap road width by name (the window's road dropdown)
     [string]$SetMarker,         # minimap marker by name (the window's marker dropdown)
@@ -29,6 +30,7 @@ param(
     [string]$SetNight,          # map mode by name (the window's dropdown)
     [string]$SetCompass,        # compass strip Off/On (the window's dropdown)
     [string]$SetArrowSize,      # player arrow size on the minimap (the window's dropdown)
+    [ValidateSet('Classic')][string]$SetCustomHud, # main VML's single custom minimap preset
     [string]$SetWheelspin,      # wheelspin speed (the window's dropdown)
     [string]$SetFx,             # HUD effects pack by name (the window's FX dropdown)
     [string]$SetFxIntensity,    # HUD effects strength 0-100 (the window's slider)
@@ -150,6 +152,8 @@ $English = @{
     unknown_choice       = 'Unknown choice.'
     # window installer (scripts\Install-Gui.ps1)
     gui_checking         = 'Checking your mods...'
+    gui_applying         = 'Verifying & Applying'
+    gui_apply_backups    = 'Verifies vanilla files are backed up before applying changes'
     gui_cat_menus        = 'Menus'
     gui_cat_map          = 'Map & HUD'
     gui_cat_look         = 'Look'
@@ -167,6 +171,11 @@ $English = @{
     gui_not_installed    = 'Not installed'
     gui_experimental     = 'experimental'
     gui_profile          = 'Load a profile...'
+    gui_profile_save     = 'Save profile'
+    gui_profile_name     = 'Profile name'
+    gui_profile_saved    = 'Saved profile "{0}".'
+    gui_profile_exists   = 'A profile named "{0}" already exists.'
+    gui_profile_save_failed = 'Could not save the profile. {0}'
     gui_apply            = 'Apply changes'
     gui_apply_n          = 'Apply {0} changes'
     gui_on_apply         = 'on Apply'
@@ -180,7 +189,7 @@ $English = @{
     gui_ok               = 'ViBECHECK'
     gui_cancel           = 'Nah'
     gui_close_after      = 'Finishing the changes first; the window closes by itself when they are done.'
-    gui_patience         = 'Be patient, this can take up to a minute depending on the mods and how many changes there are.'
+    gui_patience         = 'Can take a few minutes depending on mods installed'
     gui_game_running     = 'Forza Horizon 6 is running. Close it to install or remove mods.'
     gui_working          = 'Working... keep the game closed.'
     gui_done             = 'Done.'
@@ -201,11 +210,27 @@ $English = @{
     gui_season_tip       = 'This window''s season: snow in winter, falling leaves in autumn, spring showers, fireworks over a summer night sky. Just the look; nothing changes in the game.'
     retro_normal         = 'Normal window'
     retro_settings       = 'Settings'
+    gui_tools            = 'Tools'
+    gui_simple_game      = 'Game mods'
+    gui_simple_customization = 'Customization'
+    gui_simple_black_ice = 'Black Ice menus'
+    gui_simple_black_ice_tip = 'Black Ice supplies the custom HUD panels and quick wheelspin pages. Turning it off also turns those switches off.'
+    gui_simple_fix_after_apply = 'Apply or refresh your pending changes before running a repair.'
+    gui_simple_minimap   = 'Custom minimap and Forza Link'
+    gui_simple_minimap_tip = 'Compact HUD, amber chevron, compass, convoy radar and the matching Black Ice HUD panels. Turn it off for the stock minimap.'
+    gui_simple_speedo    = 'Minimal speedometer'
+    gui_simple_atmosphere = 'Atmosphere'
+    gui_simple_spinner   = 'Custom loading logo'
+    gui_simple_quick_spins = 'Quick wheelspins'
+    gui_simple_quick_spins_tip = 'Skips the wheelspin animation. Uses the Black Ice wheelspin pages.'
+    gui_simple_previous_hud = 'Previous HUD setup'
+    gui_simple_classic_amber = 'Classic Compact with amber chevron'
+    gui_close_log        = 'Close log'
     retro_music_on       = 'Music: on'
     retro_music_off      = 'Music: off'
     retro_quit           = 'Quit'
     retro_keys           = 'UP/DOWN pick   SPACE/ENTER on/off   LEFT/RIGHT version or setting   mouse works too'
-    retro_scroll         = 'madvillainwill PRESENTS {1}   ***   PICK YOUR MODS, HIT A, KEEP THE GAME CLOSED WHILE IT WORKS   ***   RESPECT TO THE CREATORS SOME OF THESE MODS GREW OUT OF: {0}   ***   GREETINGS TO EVERY DRIVER IN THE CONVOY AND THE TANDEM CREW   ***   SEE YOU ON THE ROAD   ***'
+    retro_scroll         = 'madvillainwill PRESENTS {1}   ***   CHOOSE YOUR OPTIONS, APPLY, TEST, REPEAT!   ***   RESPECT TO THE CREATORS SOME OF THESE MODS GREW OUT OF: {0}   ***   COMPLETELY OVERHAULED QOL+UI EXPERIENCE - HOW THE GAME SHOULD HAVE SHIPPED   ***   SEE YOU ON THE ROAD   ***'
     gui_looks            = 'Looks'
     gui_drift            = 'Drift'
     gui_cap_apply        = 'Installs and removes what you ticked.'
@@ -229,7 +254,7 @@ $English = @{
     gui_roads_tip        = 'How wide the roads are drawn on the minimap. The game draws them in metres, so up close they look fat next to your arrow. Stock is the game''s width, Snug is three quarters, Balanced is half, Thin is Google-style thin crisp roads.'
     gui_roads_set        = 'Road width set to {0}.'
     gui_marker           = 'Your arrow'
-    gui_marker_tip       = 'Your marker on the minimap. Vanilla is the game''s own arrow (it squashes with the tilt and shrinks in estates). Chevron is an amber arrow, Car a little amber sports car, Car glow adds an underglow and headlight beams, Car day/night shows the beams only while your headlights are on.'
+    gui_marker_tip       = 'Your marker on the minimap. Pick the game''s own arrow, a purple or amber chevron, or an amber sports car with optional headlight beams.'
     gui_marker_set       = 'Marker set to {0}.'
     gui_layout           = 'Navi layout'
     gui_layout_tip       = 'How the navi screen is laid out: what sits on the map, how tall it is, the gap to the screen edges and how see-through the glass is. Hover a pick for what it does; experimental ones haven''t been seen in game yet.'
@@ -265,10 +290,12 @@ $English = @{
     opt_roads_thin_lines     = 'Thin, crisp roads, Google style.'
     opt_marker_vanilla_green_dots = 'The game''s own arrow. It squashes with the tilt and shrinks in estates.'
     opt_marker_amber_chevron = 'A small amber chevron, the same size as everyone else''s, so it won''t cover them in a tandem.'
+    opt_marker_purple_chevron = 'A small purple chevron, the same size as everyone else''s.'
     opt_marker_amber_car     = 'A little amber top-down sports car.'
     opt_marker_car_with_glow = 'The sports car with an amber underglow and headlight beams, always on.'
     opt_marker_car_glow_at_night = 'The sports car with an underglow; the headlight beams show only while your headlights are on.'
     opt_layout_full_navi     = 'Every extra: tag sparks, satellite, COMMS row, corner brackets, solid glass.'
+    opt_layout_classic_compact = 'Matched GPS, COMMS and quick-chat rows with thin black edges and muted map art.'
     opt_layout_clean         = 'No sparks, satellite, COMMS row or brackets; thin frame; the map half see-through, players at full strength.'
     opt_layout_clean_solid_glass = 'Clean, with the map glass kept solid.'
     opt_layout_clean_clear_glass = 'Clean, with the map''s dark glass mostly see-through.'
@@ -381,6 +408,11 @@ function Get-ModList {
         $records.ContainsKey($_.Name) -or
         @(Get-ModFiles $_.FullName).Count -gt 0
     })
+    foreach ($name in $records.Keys) {
+        if ($name -notin $dirs.Name) {
+            $dirs += [pscustomobject]@{ Name = $name; FullName = (Join-Path $ModsPath $name) }
+        }
+    }
     $script:ScanDone = 0
     $list = @($dirs | ForEach-Object {
         $script:ScanDone++; Send-Progress $script:ScanDone $dirs.Count
@@ -399,7 +431,8 @@ function Get-ModList {
         $variantOf = $null
         $optIn = $false
         $experimental = $false
-        $retired = $false
+        $sourceMissing = -not (Test-Path -LiteralPath $_.FullName -PathType Container)
+        $retired = $sourceMissing
         $meta = Join-Path $_.FullName 'mod.json'
         $j = $null
         if (Test-Path -LiteralPath $meta) {
@@ -450,7 +483,8 @@ function Get-ModList {
             # the window's dropdown label for a base mod (mod.json "optionLabel", e.g. 'Silent'); default 'Standard'
             OptionLabel = $(if ($j -and $j.optionLabel) { [string]$j.optionLabel } else { '' })
             # judged on what actually gets deployed, hidden files skipped exactly as Deploy-Mod skips them
-            HasDll      = [bool](Get-ModFiles $_.FullName | Where-Object { $_.Extension -in '.dll', '.asi', '.exe' })
+            HasDll      = if ($sourceMissing) { [bool]($rec.Files | Where-Object { $_.RelPath -match '\.(dll|asi|exe)$' }) }
+                          else { [bool](Get-ModFiles $_.FullName | Where-Object { $_.Extension -in '.dll', '.asi', '.exe' }) }
         }
     } | Sort-Object Order, Name)
     foreach ($m in $list) { $script:TitleOf[$m.Name] = $m.Title }
@@ -578,10 +612,11 @@ function Switch-One($from, $to, [switch]$Yes) {
     catch { $script:Trouble = $true; Write-Host (L 'switch_cant' $to.Title $_.Exception.Message) -ForegroundColor Yellow; Write-Host (L 'switch_kept' $from.Title) -ForegroundColor Yellow; return }
     Write-Host (L 'switch_explain' $from.Title $to.Title)
     if (-not $Yes -and -not (Confirm-YesNo (L 'ask_switch' $to.Title))) { Write-Host (L 'skipped'); return }
-    & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $from.Name @cfgArgs | ForEach-Object { "  $_" }
-    if (Test-Path -LiteralPath (Join-Path (Get-InstallRecordDir $cfg) "$($from.Name).json")) {
-        $script:Trouble = $true; Write-Host (L 'switch_not_removed' $from.Title $to.Title) -ForegroundColor Yellow
-        return
+    try {
+        & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $from.Name @cfgArgs | ForEach-Object { "  $_" }
+    } catch {
+        Write-Host (L 'switch_not_removed' $from.Title $to.Title) -ForegroundColor Yellow
+        throw
     }
     # Deploy-Mod's up-front checks all passed above, so a failure here means someone started the
     # game in between or the disk hiccuped. Don't put $from back automatically: after a part-way
@@ -606,9 +641,26 @@ function Remove-One($mod) {
 # ---- profiles: whole loadouts in one go, defined in mods\profiles.json ----
 function Get-Profiles {
     $f = Join-Path $ModsPath 'profiles.json'
-    if (-not (Test-Path -LiteralPath $f)) { return @() }
-    try { @((Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).profiles | Where-Object { $_.name }) }
-    catch { Write-Host (L 'profiles_bad' $_.Exception.Message) -ForegroundColor Yellow; @() }
+    $names = @{}
+    if (Test-Path -LiteralPath $f) {
+        try {
+            foreach ($profile in (Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).profiles) {
+                if ($profile.name) { $names[$profile.name] = $true; $profile }
+            }
+        }
+        catch { Write-Host (L 'profiles_bad' $_.Exception.Message) -ForegroundColor Yellow }
+    }
+    $localProfiles = Join-Path $cfg.BackupRoot 'profiles'
+    foreach ($file in (Get-ChildItem -LiteralPath $localProfiles -Filter '*.json' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime, Name)) {
+        try {
+            $profile = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($profile.name -and $profile.exact -eq $true -and $profile.mods -is [array] -and -not $names.ContainsKey($profile.name)) {
+                $names[$profile.name] = $true
+                $profile
+            }
+        }
+        catch { Write-Host (L 'profiles_bad' $_.Exception.Message) -ForegroundColor Yellow }
+    }
 }
 
 function Get-ProfileDesired($prof, $mods) {
@@ -645,14 +697,14 @@ function Get-ProfilePlan($prof, $mods) {
     # "mods": ["*"] means every regular mod (no variants, no opt-ins). "except" knocks names back
     # out, and "@dll" in it drops anything carrying a DLL, which is what an online profile wants.
     $names = @($prof.mods | ForEach-Object { [string]$_ })
-    $except = @($prof.except | ForEach-Object { [string]$_ })
     $usable = @($mods | Where-Object { -not $_.Retired })
-    $wanted = @($usable | Where-Object {
-        ($names -contains $_.Name -or ($names -contains '*' -and -not $_.VariantOf -and -not $_.OptIn -and -not $_.Experimental)) -and
-        $except -notcontains $_.Name -and -not ($except -contains '@dll' -and $_.HasDll)
-    })
     $unknown = @($names | Where-Object { $_ -ne '*' -and -not ($usable | Where-Object Name -eq $_) })
     $desired = Get-ProfileDesired $prof $mods
+    if ($prof.exact) {
+        foreach ($retired in $mods | Where-Object { $_.Retired -and $_.State -ne 'available' -and $_.Name -in $names }) {
+            if (-not $desired.ContainsKey($retired.Group)) { $desired[$retired.Group] = $retired }
+        }
+    }
     $plan = [pscustomobject]@{ Remove = @(); Switch = @(); Install = @(); Reinstall = @(); Unknown = $unknown }
     foreach ($m in $mods | Where-Object { $_.State -ne 'available' }) {
         $d = $desired[$m.Group]
@@ -660,11 +712,36 @@ function Get-ProfilePlan($prof, $mods) {
         elseif ($d.Name -ne $m.Name) { $plan.Switch += [pscustomobject]@{ From = $m; To = $d } }
     }
     foreach ($d in $desired.Values | Sort-Object Order, Name) {
+        if ($d.Retired) { continue }
         if ($plan.Switch | Where-Object { $_.To.Name -eq $d.Name }) { continue }
         if ($d.State -eq 'available') { $plan.Install += $d }
         elseif ($d.State -eq 'broken') { $plan.Reinstall += $d }
     }
     $plan
+}
+
+function Assert-Selection($profile, $mods) {
+    if ($profile.mods -isnot [array]) { throw 'The selection must contain a mods array.' }
+    $names = @($profile.mods)
+    $selected = @($mods | Where-Object { $_.Name -in $names })
+    $unknown = @($names | Where-Object { $_ -notin $selected.Name })
+    if ($unknown.Count) { throw "Selection contains unavailable mods: $($unknown -join ', '). Refresh the list and try again." }
+    $variants = @($selected | Group-Object Group | Where-Object Count -gt 1)
+    if ($variants.Count) { throw "Choose only one version of each mod: $($variants.Name -join ', ')." }
+
+    $owned = @{}
+    foreach ($mod in $selected) {
+        if ($mod.Retired) { continue }
+        foreach ($file in Get-ModFiles $mod.Path) {
+            $relative = Get-RelativePath $mod.Path $file.FullName
+            $key = Get-LogicalPath $relative
+            $owner = $owned[$key]
+            if ($owner -and $owner.Name -ne $mod.Name) {
+                throw "The selection conflicts: $($owner.Title) and $($mod.Title) both provide $key. Choose one and try again."
+            }
+            $owned[$key] = $mod
+        }
+    }
 }
 
 function Test-PlanEmpty($plan) {
@@ -794,17 +871,24 @@ function Invoke-PyBake([string]$What, [object[]]$ArgList) {
 }
 # Every per-PC setting baked in before a mod goes in (install, reinstall, switch, and the window's setting changes).
 function Update-AllBakes($mod) {
-    Update-LoadingTips $mod
-    Update-NowPlaying $mod
-    Update-ScreenLayout $mod
-    Update-MenuLogo $mod
-    [void](Update-MinimapAngle $mod)
-    Update-Fx $mod
-    Update-EventScore $mod
-    Update-ThemeLayout $mod
-    [void](Update-UiScale $mod)
-    [void](Update-Wheelspin $mod)
-    [void](Update-TelemetryGlass $mod)
+    $previousTrouble = $script:Trouble
+    $script:Trouble = $false
+    try {
+        Update-LoadingTips $mod
+        Update-NowPlaying $mod
+        Update-ScreenLayout $mod
+        Update-MenuLogo $mod
+        [void](Update-MinimapAngle $mod)
+        Update-Fx $mod
+        Update-EventScore $mod
+        Update-ThemeLayout $mod
+        [void](Update-UiScale $mod)
+        [void](Update-Wheelspin $mod)
+        [void](Update-TelemetryGlass $mod)
+        if ($script:Trouble) { throw "Could not prepare $($mod.Title). Check the preceding messages." }
+    } finally {
+        $script:Trouble = $previousTrouble -or $script:Trouble
+    }
 }
 function Update-NowPlaying($mod) {
     if ($mod.Name -ne $NowPlayingMod) { return }
@@ -864,7 +948,7 @@ function Get-Screen {
     '3840x1600'
 }
 function Update-ScreenLayout($mod) {
-    if ($mod.Group -eq 'VCCC-DarkMode') {
+    if ((Test-Theme $mod)) {
         $f = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_Telemetry.xaml'
         $pat = '(<TranslateTransform X=")-?[\d.]+" Y="-?[\d.]+("/></Grid.RenderTransform> <!-- vibeLiNK telemetry: shift -->)'
         $xy = $Screens[(Get-Screen)] -split ','
@@ -882,7 +966,7 @@ function Update-ScreenLayout($mod) {
     $t = [IO.File]::ReadAllText($f)
     $new = [regex]::Replace($t, $pat, ('${1}' + $val + '${2}'))
     if ($new -ne $t) { [IO.File]::WriteAllText($f, $new, (New-Object Text.UTF8Encoding $bom)) }
-    if ($mod.Group -eq 'VCCC-DarkMode') {
+    if ((Test-Theme $mod)) {
         $cf = Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_CarSelect.xaml'
         if (Test-Path -LiteralPath $cf) {
             $cb = [IO.File]::ReadAllBytes($cf)
@@ -897,7 +981,7 @@ function Update-ScreenLayout($mod) {
 # into the theme right before it goes in (tools\make_menu_logos.py writes the line; no Git = no build number).
 $MenuLogoPages = @('A_CarSelect', 'A_TuningOptions', 'A_UserContentShowroom', 'A_PauseMenu')
 function Update-MenuLogo($mod) {
-    if ($mod.Group -ne 'VCCC-DarkMode') { return }
+    if (-not (Test-Theme $mod)) { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
     $verFile = Join-Path $repoRoot 'VERSION'
     $ver = if (Test-Path -LiteralPath $verFile) { "$(Get-Content -LiteralPath $verFile -TotalCount 1)".Trim() } else { '' }
@@ -928,7 +1012,7 @@ function Get-Roads {
 }
 # Marker and map mode (next to the arrows): tools\set_minimap_marker.py / set_minimap_night.py bake them into the
 # minimap's UI.zip like the angle; kept per PC in <BackupRoot>\marker.json / night.json.
-$Markers = @('Vanilla', 'Chevron', 'Car', 'Car glow', 'Car day/night')
+$Markers = @('Vanilla', 'Chevron', 'Amber chevron', 'Car', 'Car glow', 'Car day/night')
 function Get-Marker {
     $f = Join-Path $cfg.BackupRoot 'marker.json'
     $r = ''
@@ -1014,7 +1098,7 @@ function Get-Wheelspin {
     if ($Wheelspins -contains $r) { $r.ToLower() } else { 'vanilla' }
 }
 # Telemetry glass = the map glass (tools\set_telemetry_glass.py): Dark mode and Auto = the layout's dark glass, Light = none
-$GlassNight = @{ solid = 'F2'; half = 'CC'; clear = '99' }
+$GlassNight = @{ solid = 'F2'; half = 'CC'; clear = '99'; smoke = 'B8' }
 function Get-TelemetryAlpha {
     if ($NightModes[(Get-Night)] -eq 'light') { return '00' }   # Auto: the map's dark glass (the page can't see the headlights)
     $g = 'solid'
@@ -1022,12 +1106,17 @@ function Get-TelemetryAlpha {
     if ($GlassNight.ContainsKey($g)) { $GlassNight[$g] } else { 'F2' }
 }
 function Update-TelemetryGlass($mod) {
-    if ($mod.Group -ne 'VCCC-DarkMode') { return $true }
+    if (-not (Test-Theme $mod)) { return $true }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return $true }
     Invoke-PyBake 'the telemetry glass' @((Join-Path $repoRoot 'tools\set_telemetry_glass.py'), $mod.Path, (Get-TelemetryAlpha))
 }
+# A theme = a DarkMode-group mod that ships its own HUD scene. Only Quick Wheelspins sits in the group too (it shares the
+# wheelspin pages, so only one of them can be in), but it's stock menus: none of the theme bakes are for it.
+function Test-Theme($mod) {
+    $mod.Group -eq 'VCCC-DarkMode' -and (Test-Path -LiteralPath (Join-Path $mod.Path 'mediapc\UI\Scenes\Anthem\A_Hud.xaml'))
+}
 function Update-Wheelspin($mod) {
-    if ($mod.Group -ne 'VCCC-DarkMode') { return $true }
+    if (-not (Test-Theme $mod)) { return $true }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return $true }
     Invoke-PyBake 'the wheelspin speed' @((Join-Path $repoRoot 'tools\set_wheelspin.py'), $mod.Path, (Get-Wheelspin))
 }
@@ -1037,7 +1126,7 @@ $ShownNames = @{
     screen    = [ordered]@{ 'Ultrawide 21:9' = '3840x1600'; 'Widescreen 16:9' = '16:9' }
     angle     = [ordered]@{ 'Vanilla (tilted 60)' = 'Vanilla' }
     roads     = [ordered]@{ 'Vanilla (full width)' = 'Stock'; '3/4 width' = 'Snug'; 'Half width' = 'Balanced'; 'Thin lines' = 'Thin' }
-    marker    = [ordered]@{ 'Vanilla (green dots)' = 'Vanilla'; 'Amber chevron' = 'Chevron'; 'Amber car' = 'Car'; 'Car with glow' = 'Car glow'; 'Car, glow at night' = 'Car day/night' }
+    marker    = [ordered]@{ 'Vanilla (green dots)' = 'Vanilla'; 'Purple chevron' = 'Chevron'; 'Amber chevron' = 'Amber chevron'; 'Amber car' = 'Car'; 'Car with glow' = 'Car glow'; 'Car, glow at night' = 'Car day/night' }
     fx        = [ordered]@{ 'No effects' = 'Off'; 'Sparks' = 'Spark' }
     arrowsize = [ordered]@{ 'Normal' = 'normal'; 'Large 1.4x (test)' = 'large' }
     wheelspin = [ordered]@{ 'Vanilla (full spin)' = 'vanilla'; 'Quick' = 'quick' }
@@ -1071,6 +1160,20 @@ function Get-Angle {
     try { $a = [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).angle } catch { }
     if ($Angles.Contains($a)) { $a } else { 'Vanilla' }
 }
+function Get-MapArt {
+    $path = Join-Path $cfg.BackupRoot 'mapart.json'
+    try {
+        $pick = [string](Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json).mapArt
+        if ($pick -in 'pause', 'pause-preloaded', 'classic-soft') { return $pick }
+    } catch { }
+    'hud'
+}
+function Update-MinimapArtwork($mod, [string]$Pick) {
+    if ($Pick -eq 'hud' -and (Get-Layout) -eq 'Classic') { $Pick = 'classic' }
+    $zip = Join-Path $mod.Path 'mediapc\UI.zip'
+    Invoke-PyBake 'the minimap artwork' @((Join-Path $repoRoot 'tools\set_minimap_background.py'), $zip, $Pick)
+}
+
 function Update-MinimapAngle($mod) {
     if ($mod.Name -ne 'VCCC-Minimap') { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
@@ -1078,14 +1181,18 @@ function Update-MinimapAngle($mod) {
     if (-not (Test-Path -LiteralPath $zip)) { return }
     $pick = Get-Angle
     $a = @((Join-Path $repoRoot 'tools\set_minimap_angle.py'), $zip, $Angles[$pick])
+    $layout = Get-Layout
     if ($RoadsOnly -contains $pick) { $a += '--roads' }
+    # Choose the terrain pass first. The angle tool only tints the legacy HUD pass.
+    $artworkOk = Update-MinimapArtwork $mod (Get-MapArt)
     # one result per bake, so a setting change only rolls back when its own bake failed
     @{
+        Artwork = $artworkOk
         Angle  = (Invoke-PyBake 'the minimap angle' $a)
         Roads  = (Invoke-PyBake 'the minimap road width' @((Join-Path $repoRoot 'tools\set_minimap_roads.py'), $zip, (Get-Roads)))
         Marker = (Invoke-PyBake 'the minimap marker' @((Join-Path $repoRoot 'tools\set_minimap_marker.py'), $zip, (Get-Marker)))
         Night  = (Invoke-PyBake 'the map mode' @((Join-Path $repoRoot 'tools\set_minimap_night.py'), $zip, $NightModes[(Get-Night)]))
-        Layout = (Invoke-PyBake 'the minimap layout' @((Join-Path $repoRoot 'tools\set_minimap_layout.py'), $zip, (Get-Layout)))
+        Layout = (Invoke-PyBake 'the minimap layout' @((Join-Path $repoRoot 'tools\set_minimap_layout.py'), $zip, $layout))
         ArrowSize = (Invoke-PyBake 'the player arrow size' @((Join-Path $repoRoot 'tools\set_minimap_arrow_size.py'), $zip, (Get-ArrowSize)))
         # after the layout: it's placed for where the layout puts the map, and for the screen
         Compass = (Invoke-PyBake 'the compass' (@((Join-Path $repoRoot 'tools\set_minimap_compass.py'), $zip, (Get-Compass).ToLower(), '--layout', (Get-Layout), '--screen', (Get-Screen)) + $(if ($asp = Get-ScreenAspect) { @('--aspect', $asp) } else { @() })))
@@ -1122,13 +1229,13 @@ function Get-EventScore {
     if ($EventScores.Contains($e)) { @($EventScores.Keys | Where-Object { $_ -eq $e })[0] } else { 'Vanilla (under the car)' }
 }
 function Update-EventScore($mod) {
-    if ($mod.Group -ne 'VCCC-DarkMode') { return }
+    if (-not (Test-Theme $mod)) { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
     [void](Invoke-PyBake 'the event score spot' @((Join-Path $repoRoot 'tools\set_event_score.py'), $mod.Path, $EventScores[(Get-EventScore)]))
 }
 function Update-ThemeLayout($mod) {
     # the theme half of the minimap Layout pick (Tight: radar, convoy list, speedo one grid line from the edges)
-    if ($mod.Group -ne 'VCCC-DarkMode') { return }
+    if (-not (Test-Theme $mod)) { return }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return }
     [void](Invoke-PyBake 'the theme layout' @((Join-Path $repoRoot 'tools\set_theme_layout.py'), $mod.Path, (Get-Layout)))
 }
@@ -1143,9 +1250,9 @@ function Get-UiScale {
     if ($UiScales -contains $u) { $u } else { '66' }
 }
 function Update-UiScale($mod) {
-    if ($mod.Group -ne 'VCCC-DarkMode' -and $mod.Name -ne 'VCCC-Minimap') { return $true }
+    if (-not (Test-Theme $mod) -and $mod.Name -ne 'VCCC-Minimap') { return $true }
     if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) { return $true }
-    if ($mod.Group -eq 'VCCC-DarkMode') { Update-ScreenLayout $mod }   # the car select card's shift depends on the scale
+    if ((Test-Theme $mod)) { Update-ScreenLayout $mod }   # the car select card's shift depends on the scale
     Invoke-PyBake 'the UI scale' @((Join-Path $repoRoot 'tools\set_hud_size.py'), $mod.Path, (Get-UiScale))
 }
 function Update-LoadingTips($mod) {
@@ -1382,13 +1489,62 @@ function Invoke-Pick($m, $mods, [switch]$Yes, [switch]$Toggle) {
     }
 }
 
+# Main VML's custom HUD is one fixed preset. The independent installers still use the same settings files.
+$customHudConfig = [ordered]@{
+    layout = @{ layout = 'Classic' }
+    marker = @{ marker = 'Amber chevron' }
+    roads = @{ roads = 'Snug' }
+    night = @{ night = 'Light mode' }
+    compass = @{ compass = 'Bars' }
+    arrowsize = @{ arrowSize = 'normal' }
+    customhud = @{ revision = 21 }
+}
+function Test-CustomHudReady {
+    foreach ($name in $customHudConfig.Keys) {
+        $entry = $customHudConfig[$name]
+        $key = @($entry.Keys)[0]
+        try {
+            $path = Join-Path $cfg.BackupRoot "$name.json"
+            $actual = Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($actual.$key -ne $entry[$key]) { return $false }
+        } catch { return $false }
+    }
+    $true
+}
+function Set-CustomHudPreset($mods) {
+    if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { throw (L 'close_game_first') }
+    if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) {
+        throw 'The custom HUD requires the launcher''s own mods folder.'
+    }
+    $targets = @($mods | Where-Object { $_.Name -in 'VCCC-Minimap', 'VCCC-DarkMode-Silver' -and -not $_.Retired })
+    if ($targets.Count -ne 2) { throw 'The custom minimap and Black Ice files are both required.' }
+    $saved = [ordered]@{}
+    try {
+        foreach ($name in $customHudConfig.Keys) {
+            $path = Join-Path $cfg.BackupRoot "$name.json"
+            $saved[$path] = if ([IO.File]::Exists($path)) { ,([IO.File]::ReadAllBytes($path)) } else { $null }
+            $json = $customHudConfig[$name] | ConvertTo-Json -Compress
+            [IO.File]::WriteAllText($path, $json, [Text.UTF8Encoding]::new($false))
+        }
+        foreach ($mod in $targets) { Update-AllBakes $mod }
+    } catch {
+        foreach ($path in $saved.Keys) {
+            if ($null -eq $saved[$path]) { [IO.File]::Delete($path) }
+            else { [IO.File]::WriteAllBytes($path, $saved[$path]) }
+        }
+        foreach ($mod in $targets) { Invoke-Safely { Update-AllBakes $mod } }
+        throw
+    }
+    Write-Host (L 'gui_simple_classic_amber')
+}
+
 # ---- non-interactive modes for the window installer: one job, output on stdout, then exit ----
-if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetMarker -or $SetLayout -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore -or $SetUiScale -or $SetCompass -or $SetArrowSize -or $SetWheelspin) {
+if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetMarker -or $SetLayout -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore -or $SetUiScale -or $SetCompass -or $SetArrowSize -or $SetWheelspin -or $SetCustomHud -or $SetMapArt) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $script:ProgressOn = [bool]$ListJson   # the window's bar fills while the list's mods are checked
     $mods = @(Get-ModList)
     $script:ProgressOn = $false
-    if (-not ($SetNight -or $SetCompass -or $SetArrowSize -or $SetWheelspin -or $ListJson -or $PlanJson)) { Update-LegacyNight $mods; $mods = @(Get-ModList) }
+    if (-not ($SetCustomHud -or $SetMapArt -or $SetNight -or $SetCompass -or $SetArrowSize -or $SetWheelspin -or $ListJson -or $PlanJson -or $ApplySelection -or $RemoveAll)) { Update-LegacyNight $mods; $mods = @(Get-ModList) }
     function Write-JsonResult([string]$Json) {
         # a file is the safe route: piped output of a long single line can come back broken into pieces
         if ($JsonOut) { [IO.File]::WriteAllText($JsonOut, $Json, (New-Object System.Text.UTF8Encoding $false)) }
@@ -1406,6 +1562,8 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         $theme = $null
         try { $lt = Get-LoadingThemeNow; if ($lt) { $theme = $lt.Name } } catch { }
         $out = [ordered]@{
+            customHudReady = (Test-CustomHudReady)
+            mapArt = (Get-MapArt)
             version  = $ver
             build    = (Get-Build)
             gamePath = [string]$cfg.GamePath
@@ -1448,6 +1606,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
                     optionLabel = [string]$_.OptionLabel
                 }
             })
+            profileDirectory = Join-Path $cfg.BackupRoot 'profiles'
             profiles = @(Get-Profiles | ForEach-Object {
                 [ordered]@{ name = [string]$_.name; summary = [string]$_.summary; desired = @((Get-ProfileDesired $_ $mods).Values | ForEach-Object { $_.Name }) }
             })
@@ -1455,19 +1614,51 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         Write-JsonResult ($out | ConvertTo-Json -Depth 6 -Compress)
         exit 0
     }
-    if ($PlanJson) {
-        $plan = Get-ProfilePlan (Read-Selection $PlanJson) $mods
-        $out = [ordered]@{
-            remove    = @($plan.Remove | ForEach-Object { $_.Title })
-            switch    = @($plan.Switch | ForEach-Object { [ordered]@{ from = $_.From.Title; to = $_.To.Title } })
-            install   = @($plan.Install | ForEach-Object { [ordered]@{ title = $_.Title; dll = $_.HasDll } })
-            reinstall = @($plan.Reinstall | ForEach-Object { $_.Title })
-            unknown   = @($plan.Unknown)
+    if ($SetMapArt) {
+        Invoke-Safely {
+            if (Get-Process -Name $cfg.GameProcess -ErrorAction SilentlyContinue) { throw (L 'close_game_first') }
+            if ((Resolve-Path -LiteralPath $ModsPath).Path -ne (Join-Path $repoRoot 'mods')) {
+                throw 'The minimap artwork uses the launcher''s own mods folder.'
+            }
+            $minimap = $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' -and -not $_.Retired } | Select-Object -First 1
+            if (-not $minimap) { throw 'The standard custom minimap files are required.' }
+            if (Update-MinimapArtwork $minimap $SetMapArt) {
+                $path = Join-Path $cfg.BackupRoot 'mapart.json'
+                $json = @{ mapArt = $SetMapArt } | ConvertTo-Json -Compress
+                [IO.File]::WriteAllText($path, $json, [Text.UTF8Encoding]::new($false))
+                Write-Host "Minimap artwork set to $SetMapArt."
+            }
         }
-        Write-JsonResult ($out | ConvertTo-Json -Depth 4 -Compress)
-        exit 0
+        Exit-Job
     }
-    if ($ApplySelection) { Invoke-Profile (Read-Selection $ApplySelection) $mods -Yes; Exit-Job }
+    if ($SetCustomHud) {
+        Invoke-Safely { Set-CustomHudPreset $mods }
+        Exit-Job
+    }
+    if ($PlanJson) {
+        Invoke-Safely {
+            $selection = Read-Selection $PlanJson
+            Assert-Selection $selection $mods
+            $plan = Get-ProfilePlan $selection $mods
+            $out = [ordered]@{
+                remove    = @($plan.Remove | ForEach-Object { $_.Title })
+                switch    = @($plan.Switch | ForEach-Object { [ordered]@{ from = $_.From.Title; to = $_.To.Title } })
+                install   = @($plan.Install | ForEach-Object { [ordered]@{ title = $_.Title; dll = $_.HasDll } })
+                reinstall = @($plan.Reinstall | ForEach-Object { $_.Title })
+                unknown   = @($plan.Unknown)
+            }
+            Write-JsonResult ($out | ConvertTo-Json -Depth 4 -Compress)
+        }
+        Exit-Job
+    }
+    if ($ApplySelection) {
+        Invoke-Safely {
+            $selection = Read-Selection $ApplySelection
+            Assert-Selection $selection $mods
+            Invoke-Profile $selection $mods -Yes
+        }
+        Exit-Job
+    }
     if ($Fix) {
         $todo = @($mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired })
         $script:ProgressOn = $true; $n = 0
@@ -1488,9 +1679,9 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         $SetEventScore = @($EventScores.Keys | Where-Object { $_ -eq $SetEventScore })[0]
         $f = Join-Path $cfg.BackupRoot 'eventscore.json'
         [IO.File]::WriteAllText($f, ([ordered]@{ eventScore = $SetEventScore } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
-        foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { Update-EventScore $m }
+        foreach ($m in $mods | Where-Object { (Test-Theme $_) -and -not $_.Retired }) { Update-EventScore $m }
         Write-Host (L 'gui_event_set' $SetEventScore)
-        Reinstall-Pending (Get-ModList | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and $_.State -eq 'broken' -and -not $_.Retired })
+        Reinstall-Pending (Get-ModList | Where-Object { (Test-Theme $_) -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
     if ($SetFx -or $SetFxIntensity) {
@@ -1585,9 +1776,9 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             Exit-Job
         }
         $script:Trouble = $was -or $script:Trouble
-        foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { Update-ThemeLayout $m; [void](Update-TelemetryGlass $m) }
+        foreach ($m in $mods | Where-Object { (Test-Theme $_) -and -not $_.Retired }) { Update-ThemeLayout $m; [void](Update-TelemetryGlass $m) }
         Write-Host (L 'gui_layout_set' (ConvertTo-Shown 'layout' $SetLayout))
-        Reinstall-Pending (Get-ModList | Where-Object { ($_.Name -eq 'VCCC-Minimap' -or $_.Group -eq 'VCCC-DarkMode') -and $_.State -eq 'broken' -and -not $_.Retired })
+        Reinstall-Pending (Get-ModList | Where-Object { ($_.Name -eq 'VCCC-Minimap' -or (Test-Theme $_)) -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
     if ($SetWheelspin) {
@@ -1597,7 +1788,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         $f = Join-Path $cfg.BackupRoot 'wheelspin.json'
         $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
         [IO.File]::WriteAllText($f, ([ordered]@{ wheelspin = $pick } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
-        $targets = @($mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired })
+        $targets = @($mods | Where-Object { (Test-Theme $_) -and -not $_.Retired })
         $ok = $true
         foreach ($m in $targets) { if (-not (Update-Wheelspin $m)) { $ok = $false } }
         if (-not $ok) {
@@ -1606,7 +1797,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             Exit-Job
         }
         Write-Host (L 'gui_wheelspin_set' (ConvertTo-Shown 'wheelspin' $pick))
-        Reinstall-Pending (Get-ModList | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and $_.State -eq 'broken' -and -not $_.Retired })
+        Reinstall-Pending (Get-ModList | Where-Object { (Test-Theme $_) -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
     if ($SetArrowSize) {
@@ -1652,7 +1843,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         $f = Join-Path $cfg.BackupRoot 'uiscale.json'
         $before = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
         [IO.File]::WriteAllText($f, ([ordered]@{ uiScale = $SetUiScale } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
-        $targets = @($mods | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and -not $_.Retired })
+        $targets = @($mods | Where-Object { ((Test-Theme $_) -or $_.Name -eq 'VCCC-Minimap') -and -not $_.Retired })
         $ok = $true
         foreach ($m in $targets) { if (-not (Update-UiScale $m)) { $ok = $false } }
         if (-not $ok) {
@@ -1662,7 +1853,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             Exit-Job
         }
         Write-Host (L 'gui_uiscale_set' $SetUiScale)
-        Reinstall-Pending (Get-ModList | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and $_.State -eq 'broken' -and -not $_.Retired })
+        Reinstall-Pending (Get-ModList | Where-Object { ((Test-Theme $_) -or $_.Name -eq 'VCCC-Minimap') -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
     if ($SetNight) {
@@ -1680,9 +1871,9 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
             Exit-Job
         }
         $script:Trouble = $was -or $script:Trouble
-        foreach ($m in $mods | Where-Object { $_.Group -eq 'VCCC-DarkMode' -and -not $_.Retired }) { [void](Update-TelemetryGlass $m) }
+        foreach ($m in $mods | Where-Object { (Test-Theme $_) -and -not $_.Retired }) { [void](Update-TelemetryGlass $m) }
         Write-Host (L 'gui_night_set' $SetNight)
-        Reinstall-Pending (Get-ModList | Where-Object { ($_.Name -eq 'VCCC-Minimap' -or $_.Group -eq 'VCCC-DarkMode') -and $_.State -eq 'broken' -and -not $_.Retired })
+        Reinstall-Pending (Get-ModList | Where-Object { ($_.Name -eq 'VCCC-Minimap' -or (Test-Theme $_)) -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
     if ($SetScreen) {
@@ -1690,11 +1881,11 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
         if (-not $Screens.Contains($SetScreen)) { Write-Host "Unknown screen: $SetScreen"; exit 1 }
         $f = Join-Path $cfg.BackupRoot 'screen.json'
         [IO.File]::WriteAllText($f, ([ordered]@{ screen = $SetScreen } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
-        foreach ($m in $mods | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and -not $_.Retired }) { Update-ScreenLayout $m }
+        foreach ($m in $mods | Where-Object { ((Test-Theme $_) -or $_.Name -eq 'VCCC-Minimap') -and -not $_.Retired }) { Update-ScreenLayout $m }
         foreach ($m in $mods | Where-Object { $_.Name -eq 'VCCC-Minimap' }) { if ((Get-Compass) -ne 'Off') { [void](Update-MinimapAngle $m) } }   # the compass is centred for the screen
         Write-Host (L 'gui_screen_set' (ConvertTo-Shown 'screen' $SetScreen))
         # the installed theme and minimap pick it up right away when the game is closed (otherwise they show as an update)
-        Reinstall-Pending (Get-ModList | Where-Object { ($_.Group -eq 'VCCC-DarkMode' -or $_.Name -eq 'VCCC-Minimap') -and $_.State -eq 'broken' -and -not $_.Retired })
+        Reinstall-Pending (Get-ModList | Where-Object { ((Test-Theme $_) -or $_.Name -eq 'VCCC-Minimap') -and $_.State -eq 'broken' -and -not $_.Retired })
         Exit-Job
     }
 }

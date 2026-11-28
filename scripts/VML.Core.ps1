@@ -591,6 +591,16 @@ function Get-Settings {
     $list += @{ Key = 'angle'; Label = T 'gui_angle'; Tip = T 'gui_angle_tip'; Mode = '-SetAngle'; Values = @($d.angles); Current = [string]$d.angle
                 Show = { param($v) if ($v -match '^\d+$') { $v + [char]0x00B0 } else { $v } } }
     $list += @{ Key = 'roads'; Label = T 'gui_roads'; Tip = T 'gui_roads_tip'; Mode = '-SetRoads'; Values = @($d.roadWidths); Current = [string]$d.roads; Show = { param($v) $v } }
+    if ('VCCC-Minimap' -in $d.mods.name) {
+        $list += @{ Key = 'mapart'; Label = 'Minimap background'; Mode = '-SetMapArt'
+                    Tip = 'Soft road lines let the asphalt in the terrain artwork show through.'
+                    Values = @('hud', 'pause', 'classic-soft'); Current = [string]$d.mapArt
+                    Show = { param($v) switch ($v) {
+                        'classic-soft' { 'Classic artwork + soft road lines (test)' }
+                        { $_ -in 'pause', 'pause-preloaded' } { 'Pause tile artwork (test)' }
+                        default { 'Classic minimap artwork' }
+                    } } }
+    }
     $list += @{ Key = 'marker'; Label = T 'gui_marker'; Tip = T 'gui_marker_tip'; Mode = '-SetMarker'; Values = @($d.markers); Current = [string]$d.marker; Show = { param($v) $v } }
     if ($d.compassModes) { $list += @{ Key = 'compass'; Label = T 'gui_compass'; Tip = T 'gui_compass_tip'; Mode = '-SetCompass'; Values = @($d.compassModes); Current = [string]$d.compass; Show = { param($v) $v + $(if ($v -eq 'On') { ' (' + (T 'gui_experimental') + ')' } else { '' }) } } }
     if ($d.arrowSizes) { $list += @{ Key = 'arrowsize'; Label = T 'gui_arrowsize'; Tip = T 'gui_arrowsize_tip'; Mode = '-SetArrowSize'; Values = @($d.arrowSizes); Current = [string]$d.arrowSize; Show = { param($v) $v } } }
@@ -627,9 +637,9 @@ $timer.Add_Tick({
     $c = $S.Child
     if (-not $c) { $timer.Stop(); return }
     $line = $null
-    while ($c.Lines.TryDequeue([ref]$line)) { if (Read-Progress $line) { continue }; if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
+    while ($c.Lines.TryDequeue([ref]$line)) { if (Read-Progress $line) { continue }; if ($null -ne $S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($null -ne $S.JobLines) { [void]$S.JobLines.Add($line) } }
     if ($c.Finished) {
-        while ($c.Lines.TryDequeue([ref]$line)) { if (Read-Progress $line) { continue }; if ($S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($S.JobLines) { [void]$S.JobLines.Add($line) } }
+        while ($c.Lines.TryDequeue([ref]$line)) { if (Read-Progress $line) { continue }; if ($null -ne $S.Out) { [void]$S.Out.Add($line) } else { Add-Log $line }; if ($null -ne $S.JobLines) { [void]$S.JobLines.Add($line) } }
         $timer.Stop()
         $S.Child = $null
         $done = $S.OnDone; $out = $S.Out
@@ -649,9 +659,11 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
     if ($S.Child) { return }
     $S.OnDone = $OnDone
     $S.CloseOnSuccess = [bool]$CloseOnSuccess
-    $S.Out = if ($Capture) { New-Object System.Collections.ArrayList } else { $null }
-    $S.Celebrate = -not $Capture -and $ModeArgs -notmatch '^-(ListJson|PlanJson|SetTheme)\b'
-    $S.JobLines = if ($S.Celebrate) { New-Object System.Collections.ArrayList } else { $null }
+    $S.Out = $null
+    if ($Capture) { $S.Out = New-Object System.Collections.ArrayList }
+    $S.Celebrate = $ModeArgs -match '^-(ApplySelection|Fix|RemoveAll)\b'
+    $S.JobLines = $null
+    if ($S.Celebrate) { $S.JobLines = New-Object System.Collections.ArrayList }
     Hide-RowPreview
     $S.ChildMode = $ModeArgs
     Set-Busy $true $BusyText
@@ -662,16 +674,37 @@ function Start-Mode([string]$ModeArgs, [scriptblock]$OnDone, [switch]$Capture, [
 # the loading bar every look shares with VML: the busy text's letters light up violet to teal, left to right, as far as
 # the job has got (Frac 0..1); the letter at the edge fades in
 function Set-FillText($Tb, [string]$Text, [double]$Frac) {
-    $Tb.Inlines.Clear()
-    $n = $Text.Length
-    $a = [Windows.Media.Color]::FromRgb(0xA6, 0x6B, 0xFF); $b = [Windows.Media.Color]::FromRgb(0x00, 0xD1, 0xC1); $d = [Windows.Media.Color]::FromRgb(0x3A, 0x3F, 0x46)
+    if ($S.BusyGlyphText -ne $Text -or -not $S.BusyGlyphs) {
+        $Tb.Inlines.Clear()
+        $S.BusyGlyphText = $Text
+        $S.BusyGlyphs = New-Object 'System.Collections.Generic.List[System.Windows.Controls.TextBlock]'
+        [Windows.Automation.AutomationProperties]::SetName($Tb, $Text)
+        foreach ($character in $Text.ToCharArray()) {
+            $glyph = New-Object Windows.Controls.TextBlock
+            $glyph.Text = [string]$character
+            $glyph.FontSize = $Tb.FontSize
+            $glyph.FontWeight = $Tb.FontWeight
+            $glyph.FontFamily = $Tb.FontFamily
+            $glyph.RenderTransform = New-Object Windows.Media.TranslateTransform
+            $inline = New-Object Windows.Documents.InlineUIContainer
+            $inline.BaselineAlignment = 'Baseline'
+            $inline.Child = $glyph
+            [void]$Tb.Inlines.Add($inline)
+            $S.BusyGlyphs.Add($glyph)
+        }
+    }
+    $n = $S.BusyGlyphs.Count
+    $a = [Windows.Media.Color]::FromRgb(0xA6, 0x6B, 0xFF)
+    $b = [Windows.Media.Color]::FromRgb(0x00, 0xD1, 0xC1)
+    $d = [Windows.Media.Color]::FromRgb(0x78, 0x83, 0x94)
+    $time = [DateTime]::UtcNow.TimeOfDay.TotalSeconds
     for ($i = 0; $i -lt $n; $i++) {
         $f = if ($n -gt 1) { $i / ($n - 1) } else { 0 }
         $lit = [Math]::Max(0, [Math]::Min(1, $Frac * $n - $i))
         $c = [Windows.Media.Color]::FromRgb([byte]($a.R + ($b.R - $a.R) * $f), [byte]($a.G + ($b.G - $a.G) * $f), [byte]($a.B + ($b.B - $a.B) * $f))
-        $run = New-Object Windows.Documents.Run ([string]$Text[$i])
-        $run.Foreground = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromRgb([byte]($d.R + ($c.R - $d.R) * $lit), [byte]($d.G + ($c.G - $d.G) * $lit), [byte]($d.B + ($c.B - $d.B) * $lit)))
-        [void]$Tb.Inlines.Add($run)
+        $glyph = $S.BusyGlyphs[$i]
+        $glyph.Foreground = New-Object Windows.Media.SolidColorBrush ([Windows.Media.Color]::FromRgb([byte]($d.R + ($c.R - $d.R) * $lit), [byte]($d.G + ($c.G - $d.G) * $lit), [byte]($d.B + ($c.B - $d.B) * $lit)))
+        $glyph.RenderTransform.Y = 3.5 * [Math]::Sin($time * 4 - $i * 0.42)
     }
 }
 # Mod-Menu -Progress lines ('@@progress n/total'): the window's On-Progress (if it has one) shows them; never logged
@@ -731,8 +764,13 @@ function Read-Json([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path)) { return $null }
     [IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) | ConvertFrom-Json
 }
-$ListFile = Join-Path $env:TEMP "vibecheck_$($VmlName)_list.json"
-$PlanFile = Join-Path $env:TEMP "vibecheck_$($VmlName)_plan.json"
+$jobPrefix = Join-Path $env:TEMP "vibecheck_$($VmlName)_$([guid]::NewGuid().ToString('N'))"
+$ListFile = "${jobPrefix}_list.json"
+$PlanFile = "${jobPrefix}_plan.json"
+$SelectionFile = "${jobPrefix}_selection.json"
+$win.Add_Closed({
+    Remove-Item -LiteralPath $ListFile, $PlanFile, $SelectionFile -ErrorAction SilentlyContinue
+})
 function Use-Data($Data) {
     $S.Data = $Data
     $S.Text = @{}
@@ -765,13 +803,12 @@ function Get-ListNow {
 }
 function Write-Selection {
     $names = @($S.Sel.Values | Where-Object { $_ })
-    $f = Join-Path $env:TEMP "vibecheck_$($VmlName)_selection.json"
-    [IO.File]::WriteAllText($f, ([ordered]@{ name = 'selection'; exact = $true; mods = $names } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
-    $f
+    [IO.File]::WriteAllText($SelectionFile, ([ordered]@{ name = 'selection'; exact = $true; mods = $names } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+    $SelectionFile
 }
 # callbacks run later from the timer: everything they need lives in $S or a script function
 function Start-ApplySelection {
-    Start-Mode "-ApplySelection `"$($S.SelFile)`"" { param($c, $o) Add-Log ''; Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') -CloseOnSuccess
+    Start-Mode "-ApplySelection `"$($S.SelFile)`"" { param($c, $o) Add-Log ''; Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_applying') -CloseOnSuccess
 }
 function Start-Apply {
     Clear-Log; Show-Log $false
@@ -785,11 +822,11 @@ function Start-NextSetting {
     $job = $S.SetPending[$k]
     $S.SetPending.Remove($k)
     $arg = if ($job.Number) { $job.Value } else { '"' + $job.Value + '"' }
-    Start-Mode "$($job.Mode) $arg" { param($c, $o) if ($c -ne 0) { $S.SetPending.Clear(); Add-Log ''; Add-Log (T 'gui_done'); Show-Toast $false ''; Load-Data } else { Start-NextSetting } } -BusyText (T 'gui_working')
+    Start-Mode "$($job.Mode) $arg" { param($c, $o) if ($c -ne 0) { $S.SetPending.Clear(); Add-Log ''; Add-Log (T 'gui_done'); Show-Toast $false ''; Load-Data } else { Start-NextSetting } } -BusyText (T 'gui_applying')
 }
 function Start-ApplyMods {
     if ($S.ApplyTheme) {
-        Start-Mode "-SetTheme `"$($S.ApplyTheme)`"" { param($c, $o) if ($c -ne 0) { Add-Log ''; Add-Log (T 'gui_done'); Show-Toast $false ''; Load-Data } else { Start-ApplySelection } } -BusyText (T 'gui_working')
+        Start-Mode "-SetTheme `"$($S.ApplyTheme)`"" { param($c, $o) if ($c -ne 0) { Add-Log ''; Add-Log (T 'gui_done'); Show-Toast $false ''; Load-Data } else { Start-ApplySelection } } -BusyText (T 'gui_applying')
     } else { Start-ApplySelection }
 }
 function Invoke-Apply {
@@ -800,7 +837,7 @@ function Invoke-Apply {
         param($code, $out)
         $plan = $null
         try { $plan = Read-Json $PlanFile } catch { }
-        if (-not $plan) { foreach ($l in $out) { Add-Log $l }; Show-Log $true; return }
+        if ($code -ne 0 -or -not $plan) { foreach ($l in $out) { Add-Log $l }; Show-Log $true; Show-Toast $false ''; return }
         $lines = @()
         foreach ($p in $S.SetPending.Values) {
             $from = if ($p.Show) { & $p.Show $p.From } else { $p.From }; $to = if ($p.Show) { & $p.Show $p.Value } else { $p.Value }
@@ -813,7 +850,7 @@ function Invoke-Apply {
         if ($S.ApplyTheme) { $lines += '~  ' + (T 'gui_theme') + ': ' + (Get-ThemeName $S.ApplyTheme) }
         if (-not $lines) { Add-Log (T 'gui_nothing'); return }
         Show-Confirm (T 'gui_confirm_title') ($lines -join "`n") '#FF2BD6' { Start-Apply }
-    } -Capture -BusyText (T 'gui_checking')
+    } -Capture -BusyText (T 'gui_applying')
 }
 function Invoke-Fix { Clear-Log; Show-Log $false; Start-Mode '-Fix' { param($c, $o) Add-Log (T 'gui_done'); Load-Data } -BusyText (T 'gui_working') -CloseOnSuccess }
 function Invoke-RemoveAll {
@@ -830,6 +867,76 @@ function Use-Profile($p) {
     }
     On-Selection
     Add-Log (T 'gui_profile_loaded' $p.name)
+}
+function Save-CurrentProfile([string]$Name) {
+    if (Test-Locked) { return }
+    $Name = $Name.Trim()
+    if (-not $Name) { return }
+    if (@($S.Data.profiles.name) -contains $Name) {
+        Add-Log (T 'gui_profile_exists' $Name)
+        return
+    }
+
+    $names = @($S.Data.mods | Where-Object { -not $_.retired -and $S.Sel[$_.group] -eq $_.name } | ForEach-Object { $_.name })
+    $record = [ordered]@{ name = $Name; exact = $true; mods = $names }
+    $tempFile = $null
+    $hash = [Security.Cryptography.SHA256]::Create()
+    try {
+        $directory = $S.Data.profileDirectory
+        [void][IO.Directory]::CreateDirectory($directory)
+        $key = [BitConverter]::ToString($hash.ComputeHash([Text.Encoding]::UTF8.GetBytes($Name.ToUpperInvariant()))).Replace('-', '')
+        $targetFile = Join-Path $directory "$key.json"
+        $tempFile = Join-Path $directory "$([guid]::NewGuid()).tmp"
+        [IO.File]::WriteAllText($tempFile, ($record | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        [IO.File]::Move($tempFile, $targetFile)
+    }
+    catch {
+        Add-Log (T 'gui_profile_save_failed' $_.Exception.Message)
+        return
+    }
+    finally {
+        $hash.Dispose()
+        if ($tempFile) { Remove-Item -LiteralPath $tempFile -ErrorAction SilentlyContinue }
+    }
+
+    $S.Data.profiles = @($S.Data.profiles) + [pscustomobject]@{ name = $Name; summary = ''; desired = $names }
+    On-ProfilesChanged
+    Add-Log (T 'gui_profile_saved' $Name)
+}
+function Invoke-SaveProfile {
+    if (Test-Locked -or $S0Headless) { return }
+    $dialog = [Windows.Markup.XamlReader]::Parse(@"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        FontFamily="Segoe UI" FontSize="13" Background="#19191F" Foreground="#E9EBEE"
+        SizeToContent="WidthAndHeight" MinWidth="360" ResizeMode="NoResize"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FocusManager.FocusedElement="{Binding ElementName=ProfileName}">
+  <StackPanel Margin="18">
+    <TextBlock x:Name="Label" Margin="0,0,0,8"/>
+    <TextBox x:Name="ProfileName" MaxLength="80" Padding="6" Margin="0,0,0,16"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button x:Name="Cancel" MinWidth="86" Padding="8,4" Margin="0,0,8,0" IsCancel="True"/>
+      <Button x:Name="Save" MinWidth="100" Padding="8,4" IsDefault="True" IsEnabled="False"/>
+    </StackPanel>
+  </StackPanel>
+</Window>
+"@)
+    $dialog.Owner = $win
+    $dialog.Title = T 'gui_profile_save'
+    $label = T 'gui_profile_name'
+    $dialog.FindName('Label').Text = $label
+    $dialog.FindName('Cancel').Content = T 'gui_cancel'
+    $nameBox = $dialog.FindName('ProfileName')
+    [Windows.Automation.AutomationProperties]::SetName($nameBox, $label)
+    $saveButton = $dialog.FindName('Save')
+    $saveButton.Content = $dialog.Title
+    $nameBox.Add_TextChanged({ $saveButton.IsEnabled = -not [string]::IsNullOrWhiteSpace($nameBox.Text) })
+    $saveButton.Add_Click({ $dialog.DialogResult = $true })
+    if ($dialog.ShowDialog()) {
+        Save-CurrentProfile $nameBox.Text
+        Show-Log $true
+    }
 }
 function Use-NextProfile {
     $ps = @($S.Data.profiles)
@@ -872,11 +979,6 @@ function Show-RowPreview($r) {
     Show-PreviewPop $r.Border $f (Get-Nice $m.title) (Get-FullTip $m) -AtMouse:([bool]$r.Border.IsMouseOver)
 }
 function Hide-RowPreview { $S.PopFile = $null; Hide-PreviewPop }
-function New-PreviewBitmap([string]$Path, [int]$Width) {
-    $bi = New-Object Windows.Media.Imaging.BitmapImage
-    $bi.BeginInit(); $bi.UriSource = New-Object Uri $Path; $bi.CacheOption = 'OnLoad'; $bi.DecodePixelWidth = $Width; $bi.EndInit()
-    $bi
-}
 function Switch-Previews {
     $S.Previews = -not $S.Previews
     if (-not $S0Headless) {

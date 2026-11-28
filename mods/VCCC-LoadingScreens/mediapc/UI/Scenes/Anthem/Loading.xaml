@@ -378,9 +378,9 @@
         <!-- VCCC-LoadingScreens: the usual (cycling-picture) loading screens play the welcome video full-window, looping -->
         <Decorator x:Name="A_CyclingLoadingBackgrounds" Visibility="Collapsed" ClipToBounds="True">
             <Grid>
-                <MediaElement Stretch="UniformToFill" Loop="True" Source="game:/Media/UI/Videos/pgc3605_loading_6.bk2" />
+                <MediaElement Stretch="UniformToFill" Loop="True" Source="game:/Media/UI/Videos/pgc3604_loading_5.bk2" />
                 <!-- VCCC-LoadingScreens: vibecheck tips, one at a time, bottom-left (tools\make_loadingscreens_xaml.ps1 -Tips) -->
-                <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="34,0,0,36">
+                <Grid HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,36,0,0">
                     <local:FZMaterial Color="#D9000000" Margin="-14,-10,-18,-10"/>
                     <local:FZMaterial HorizontalAlignment="Left" Width="3" Color="#FFFFFFFF" Margin="-14,-10,0,-10"/>
                     <StackPanel Orientation="Vertical">
@@ -407,7 +407,7 @@
                                     </Style>
                                 </local:FZTextBlock.Style>
                             </local:FZTextBlock>
-                            <local:FZTextBlock Text="Friends are light purple arrows on the map, convoy members silver, everyone else dark." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
+                            <local:FZTextBlock Text="You're the amber chevron on the map. Friends and convoy are cyan, everyone else grey." FontFamily="Horizon_D" CapHeight="17" Color="#FFFFFFFF" Opacity="0">
                                 <local:FZTextBlock.Style>
                                     <Style TargetType="{x:Type local:FZTextBlock}">
                                         <Style.Triggers>

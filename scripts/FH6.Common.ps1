@@ -41,6 +41,19 @@ function Find-FH6GamePath {
     @($found | Sort-Object -Unique)
 }
 
+function Import-FH6DataFile {
+    param([string]$Path)
+    if (-not (Get-Command Import-PowerShellDataFile -ErrorAction SilentlyContinue)) {
+        $utility = Join-Path $PSHOME 'Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1'
+        try {
+            Import-Module -Name $utility -ErrorAction Stop
+        } catch {
+            throw "Cannot load the PowerShell Utility module needed to read $Path. $($_.Exception.Message)"
+        }
+    }
+    Import-PowerShellDataFile -LiteralPath $Path -ErrorAction Stop
+}
+
 function Get-FH6Config {
     param([string]$ConfigPath)
     $repoRoot = Split-Path $PSScriptRoot -Parent
@@ -49,7 +62,7 @@ function Get-FH6Config {
     if (-not (Test-Path -LiteralPath $ConfigPath)) { throw "Config not found: $ConfigPath" }
     $ConfigPath = (Resolve-Path -LiteralPath $ConfigPath).Path
     $isDefaultConfig = $ConfigPath -eq ([IO.Path]::GetFullPath($defaultConfig))
-    $cfg = Import-PowerShellDataFile -LiteralPath $ConfigPath
+    $cfg = Import-FH6DataFile -Path $ConfigPath
     foreach ($k in 'GamePath', 'BackupRoot', 'SnapshotDir', 'GameProcess') {
         if (-not $cfg.ContainsKey($k)) { throw "Config is missing '$k': $ConfigPath" }
     }
@@ -106,7 +119,7 @@ function Get-FH6Language {
     if (-not $want) {
         if (-not $Config) {
             if (-not $ConfigPath) { $ConfigPath = Join-Path (Split-Path $PSScriptRoot -Parent) 'fh6.config.psd1' }
-            if (Test-Path -LiteralPath $ConfigPath) { try { $Config = Import-PowerShellDataFile -LiteralPath $ConfigPath } catch { } }
+            if (Test-Path -LiteralPath $ConfigPath) { try { $Config = Import-FH6DataFile -Path $ConfigPath } catch { } }
         }
         if ($Config) { $want = "$($Config.Language)".Trim() }
     }

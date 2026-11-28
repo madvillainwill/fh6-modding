@@ -123,8 +123,16 @@ A satnav-style map of FH6 in any browser, fed by the game's built-in Data Out te
 - `Capture-Crash.cmd` records a session with Process Monitor and writes a report. **Offline only:** online, the game shuts itself down while Procmon runs. `tools\watch_game.ps1` is the online-safe version.
 - Testing tip: pick Accessibility first and let "Syncing data…" finish before you hit Continue.
 
-## How long this took
-5.0 final is build 509 (the build number is the commit count): 509 commits from Nov 14 to Nov 22, 2026, about 75 hours of commit time going by the timestamps. The in-game testing sits on top of that: close Forza, install, launch, sit through "Syncing data…", drive to the spot, check it, change one number, go again. What changed in each version is in [`CHANGELOG.md`](CHANGELOG.md).
+## How it got here
+
+- First pass - game detection, backups, uninstall and repair after updates. Rebuilt the minimap and DarkMode on current game files. [Build 178](https://github.com/madvillainwill/fh6-modding/commit/2226a1e)
+- Built out the navi HUD with player arrows, ForzaLink and radar. [Build 235](https://github.com/madvillainwill/fh6-modding/commit/ef81145)
+- Put a window on the installer. Pick your mods, see the plan, hit Apply. [Build 346](https://github.com/madvillainwill/fh6-modding/commit/7fb9de8)
+- Found why players vanished in estates - the close camera. Went back to the stock camera and gave the HUD its own car marker. [Build 462](https://github.com/madvillainwill/fh6-modding/commit/d0f8ca9)
+- **5.0** - the core was working. All four loaders on the same engine, mod previews and a pass on GPS and telemetry. [Build 509](https://github.com/madvillainwill/fh6-modding/releases/tag/release%2Fv5.0-final)
+- **6.0** - cleaned up the navi and convoy list, checked layout presets at eight screen sizes, made settings wait for Apply. [Build 577](https://github.com/madvillainwill/fh6-modding/commit/e5e0bbbf1ffcebb3269a88bf5921c715a907db88)
+
+More in the [changelog](CHANGELOG.md).
 
 ## Credits
 **Credit where it's due.** Some of these grew out of other creators' public work; what's here is my take, rebuilt my way. Their OK is still pending.
@@ -149,6 +157,16 @@ A big thank you to the original designers, and to everyone who put scripts, idea
 
 ## License
 No license yet. It's a private build for now, so please don't repost it, and the mods that grew out of other people's work are still partly theirs (see Credits).
+
+## Loader smoke test
+
+Run from the repository root in PowerShell:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\test_loaders.ps1
+```
+
+The test renders VML, VML-Seasons, ViBECiTY, and NiGHTDRiVE headlessly, then applies a tiny test mod through each loader and checks the file, backup, and install record. Each loader gets an isolated dummy game folder. Screenshots and logs are saved under `work/loader-smoke/`. A failing loader makes the command exit with code 1.
 
 ## What's in here
 - `Install-*.cmd` → `scripts\Install-Gui.ps1` and the other looks, all on one engine (`scripts\VML.Core.ps1`); `scripts\Mod-Menu.ps1` does the work underneath and is the text menu

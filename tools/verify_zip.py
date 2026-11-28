@@ -7,6 +7,9 @@ strict XML (duplicate attributes and the like; its parser lets that slide), so
 with --baseline a parse error only counts when the baseline zip's copy of that
 entry parses and ours differs from it; without one, parse errors are only
 counted. --baseline also decides which layout rules apply (uses_layout).
+When the zip shadows the same archive from media in mediapc, it must keep
+every stock entry. Audio and archives mounted by a mod's own loader have
+separate loading rules (the callers skip mods with their own loader).
 Prints one summary line (OK/FAIL) per zip plus any problems; exit code 1 on
 failure.
 
@@ -16,6 +19,7 @@ import struct
 import sys
 import zlib
 import xml.dom.minidom
+from pathlib import PureWindowsPath
 
 
 def extra_ids(extra):
@@ -36,8 +40,8 @@ def strict_ok(data):
 
 
 def entries(path):
-    """name -> decompressed data, no checks; used for the baseline. Entries that won't inflate are skipped."""
-    out = {}
+    """Stock entry names and readable XML bytes, without checking the archive."""
+    names, docs = [], {}
     buf = open(path, 'rb').read()
     eocd = buf.rfind(b'PK\x05\x06')
     _, _, _, _, count, _, cd_off, _ = struct.unpack_from('<IHHHHIIH', buf, eocd)
@@ -47,13 +51,26 @@ def entries(path):
         method, csize, nlen, xlen, clen, lho = f[4], f[8], f[10], f[11], f[12], f[16]
         name = buf[p + 46:p + 46 + nlen].decode('utf-8', 'replace')
         p += 46 + nlen + xlen + clen
+        if not name.endswith('/'):
+            names.append(name)
+        if not name.lower().endswith(('.xaml', '.xml')):
+            continue
         lnlen, lxlen = struct.unpack_from('<HH', buf, lho + 26)
         raw = buf[lho + 30 + lnlen + lxlen:lho + 30 + lnlen + lxlen + csize]
         try:
-            out[name] = raw if method == 0 else zlib.decompress(raw, -15)
+            docs[name] = raw if method == 0 else zlib.decompress(raw, -15)
         except zlib.error:
             pass
-    return out
+    return names, docs
+
+
+def shadows_stock(path, baseline):
+    mod_path = '/' + PureWindowsPath(path).as_posix().lower()
+    _, marker, relative = mod_path.rpartition('/mediapc/')
+    if not marker or relative.startswith('audio/'):
+        return False
+    stock_path = '/' + PureWindowsPath(baseline).as_posix().lower()
+    return stock_path.endswith('/media/' + relative)
 
 
 def uses_layout(path):
@@ -75,13 +92,14 @@ def uses_layout(path):
     return has1123, aligned
 
 
-def verify(path, base=None, layout=(True, True)):
+def verify(path, base=None, layout=(True, True), *, required=()):
     buf = open(path, 'rb').read()
     eocd = buf.rfind(b'PK\x05\x06')
     if eocd < 0:
         return ['no end-of-central-directory record'], 0, 0, 0
     _, _, _, _, count, cd_size, cd_off, _ = struct.unpack_from('<IHHHHIIH', buf, eocd)
     problems, xml_count, lenient = [], 0, 0
+    seen = set()
     p = cd_off
     for _ in range(count):
         (sig, _vm, _vn, _fl, method, _mt, _md, crc, csize, usize,
@@ -90,6 +108,7 @@ def verify(path, base=None, layout=(True, True)):
             problems.append(f'bad central header at {p}')
             break
         name = buf[p + 46:p + 46 + nlen].decode('utf-8', 'replace')
+        seen.add(name.lower())
         cextra = buf[p + 46 + nlen:p + 46 + nlen + xlen]
         p += 46 + nlen + xlen + clen
         lsig, = struct.unpack_from('<I', buf, lho)
@@ -125,22 +144,30 @@ def verify(path, base=None, layout=(True, True)):
                     problems.append(f'{name}: XML does not parse, but the stock copy does')
                 else:
                     lenient += 1
+    for name in required:
+        if name.lower() not in seen:
+            problems.append(f'{name}: missing stock entry (this zip replaces the whole archive)')
     return problems, count, xml_count, lenient
 
 
 def main():
     args, base, layout = sys.argv[1:], None, (True, True)
+    stock = None
+    stock_names = ()
     if args[:1] == ['--baseline']:
         # the game's copy decides whether this kind of zip needs the 4096-byte layout
-        base, layout, args = entries(args[1]), uses_layout(args[1]), args[2:]
+        stock, *args = args[1:]
+        stock_names, base = entries(stock)
+        layout = uses_layout(stock)
     bad = False
     for path in args:
         try:
-            problems, count, xml_count, lenient = verify(path, base, layout)
+            required = stock_names if stock and shadows_stock(path, stock) else ()
+            problems, count, xml_count, lenient = verify(path, base, layout, required=required)
         except Exception as e:  # truncated or not a zip at all: a failed check, not a crash
             problems, count, xml_count, lenient = [f'could not read it as a zip ({type(e).__name__}: {e})'], 0, 0, 0
         status = 'OK  ' if not problems else 'FAIL'
-        note = f' ({lenient} not strict XML, same as {"stock" if base else "game files often are"})' if lenient else ''
+        note = f' ({lenient} not strict XML, same as {"stock" if stock else "game files often are"})' if lenient else ''
         print(f'{status} {path}: {count} entries, {xml_count} XML checked{note}, {len(problems)} problem(s)')
         for pr in problems[:20]:
             print('     ' + pr)

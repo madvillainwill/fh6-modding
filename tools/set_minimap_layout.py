@@ -36,6 +36,13 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_minimap_vanilla_variants as mv  # noqa: E402
+from make_navi_alignment import (
+    COMBINED_MARK, COMPACT_KEY_MARK, GPS_SWEEP_MARK, SIGNAL_BARS_MARK,
+    SNAPSHOT_ROWS, SNAPSHOT_TITLE_MARK, STATIC_SAT_MARK, STATUS_CYCLE_MARK, TIGHT_COMMS_MARK, combine_status_rows,
+    current_row_width, polish_comms_indicators, reference_rows, replace_gps_satellite,
+    set_width, snapshot_wordmark, status_controls, steady_gps_satellite, tighten_comms, uniform_signal_bars,
+)  # noqa: E402
+from set_minimap_marker import CHEVRON, RADAR, chevron_faces  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRESETS = os.environ.get('VML_LAYOUTS') or os.path.join(HERE, 'layouts')   # VML_LAYOUTS: try presets from elsewhere
@@ -52,10 +59,11 @@ RING_IN = 4.0              # ring tucked into the map's top-right corner (navi v
 RING_TOP = 4.0             # ...4 under the map's top edge (navi v8)
 RADAR_CODE = (round(342 * RADAR_SCALE + 7.2, 3), round(-10 * RADAR_SCALE, 3))   # +7.2: the 11-25 capture had the ring 7 px left of its spot   # the game shifts the ring this far from its dock (342 / -10 per unit of radar scale, measured)
 PADS = {'game': (9.0, 21.0), 'even': (24.0, 24.0), 'tight': (12.0, 12.0)}   # map edge to screen edge, side / bottom; game = 2 up and 2 over the game's own spot (11-25: room for the FPS line)
-GLASS = {'solid': ('D8', 'A6', 'F2'), 'half': ('80', '80', 'CC'), 'clear': ('4D', '4D', '99')}   # fixed, (old day), night
+GLASS = {'solid': ('D8', 'A6', 'F2'), 'half': ('80', '80', 'CC'), 'clear': ('4D', '4D', '99'), 'smoke': ('73', '73', 'B8')}   # fixed, (old day), night
 CLEAR = '00'   # map mode Light, and Auto by day: no glass
 STACK = {'full': 0, 'clean': 0, 'bare': 25}   # navi v13: COMMS is the ForzaLink button again, its own row hidden everywhere; bare drops GPS too   # how far LINK & co move up (navi-stack units; boxes are 25 apart)
 NOTE = 'UI/Scenes/Anthem/A_NotificationLayer.xaml'
+RACE_PROGRESS = 'Controls/HUDRaceProgressControl.xaml'
 FRAME_COLOUR = 'FF000000'   # the map's edge: one thin black line, like the boxes (navi v8), in every layout
 
 # show/hide pieces: (shown, hidden) snippets, each in the file exactly once in one form or the other
@@ -79,11 +87,14 @@ HIDE = {'full': {'brackets', 'comms', 'sparks', 'streak'},   # navi v13: the COM
 FRAME = ('x:Key="VCCC_Preset_MapFrame"\n                BasedOn="{StaticResource A_FZMaterialPresetRoundtangle_FlatPanel_OuterAll3px}"\n'
          '                CornerRadius="0,0,0,0"\n                Thickness="')
 NUMS = [
-    (r'(<Decorator x:Name="BottomButtons" Width="728" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 49 - STACK[p['chrome']]),
-    (r'(<Grid x:Name="VCCC_Options" Width="126" Height="151" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 74 - STACK[p['chrome']]),
-    (r'(<Grid x:Name="VCCC_History" Width="300" Height="100" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)([\d.]+)(,0,0")', lambda p: chat_top(p)),
-    (r'(<Setter Property="Margin" Value="14,)(\d+)(,0,0"/> <!-- navi v4.0: under LINK -->)', lambda p: 79 - STACK[p['chrome']]),
-    (r'(<Decorator x:Name="VCCC_LinkComet" ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Top" Width="126" Height="4" Margin="7,)(\d+)(,0,0")', lambda p: 70 - STACK[p['chrome']]),   # comet on FORZALINK//'s bottom edge
+    (r'(<Decorator x:Name="BottomButtons" Width="728" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 49 + stack_offset(p)),
+    (r'(<Grid x:Name="VCCC_Options" Width="[\d.]+" Height="151" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 74 + stack_offset(p)),
+    (r'(<Grid x:Name="VCCC_History" Width="300" Height="100" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="[-\d.]+,)([\d.]+)(,0,0")', lambda p: chat_top(p)),
+    (r'(<Grid x:Name="VCCC_History" Width="300" Height="100" HorizontalAlignment="Left" VerticalAlignment="Top" Margin=")([-\d.]+)(,)', lambda p: 7 - convoy_column_shift(p) / ROW_SCREEN_SCALE),
+    (r'(<ScaleTransform ScaleX="1\.25" ScaleY="1\.25"/>\s*<TranslateTransform X=")([-\d.]+)(" Y="-1\.5")',
+     lambda p: -1.75 + convoy_column_shift(p) / HOST_SCALE),
+    (r'(<Setter Property="Margin" Value="14,)(\d+)(,0,0"/> <!-- navi v4.0: under LINK -->)', lambda p: 79 + stack_offset(p)),
+    (r'(<Decorator x:Name="VCCC_LinkComet" ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Top" Width="[\d.]+" Height="4" Margin="7,)(\d+)(,0,0")', lambda p: 70 + stack_offset(p)),   # comet on FORZALINK//'s bottom edge
     ('(' + re.escape(FRAME) + r')([\d.]+)("/>)', lambda p: 1),
     (r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_MapFrame\}" Color="#)([0-9A-F]{8}" Margin="-[\d.]+)("/> <!-- VCCC 27)',
      lambda p: f'{FRAME_COLOUR}" Margin="-1'),
@@ -106,11 +117,24 @@ G_OFF = re.compile(r'(<local:FZMaterial Preset="\{StaticResource VCCC_Preset_Squ
                    r'( <!-- vibeLiNK night: (dark|light) mode -->)?')   # map mode Dark / Light (tools/set_minimap_night.py)
 G_ON = re.compile(r'(<!-- vibeLiNK night: dark glass under the map[^>]*-->.*?<Setter Property="Color" Value="#)([0-9A-F]{2})(050508"/>.*?'
                   r'<Setter Property="Color" Value="#)([0-9A-F]{2})(050508"/>)', re.S)
-# notification layer: FPS line on the tag row, toast at the map's top-right (its width/bottom are baked per screen by
-# the installer, so the preset moves it with a translate on top of that)
+# The notification is anchored above the map, independent of the number of convoy rows.
 FPS = re.compile(r'(<Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin=")(-?[\d.]+,0,0,-?[\d.]+)(" MaxWidth="150")')
-TOAST = re.compile(r'(<!-- vibeLiNK toast:[^\n]*\n\s*<Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="[\d.]+" Margin="0,0,0,[\d.]+">)'
-                   r'(<Grid\.RenderTransform><TranslateTransform X="[-\d.]+" Y="[-\d.]+"/></Grid\.RenderTransform> <!-- vibeLiNK layout -->)?')
+TOAST = re.compile(r'(<!-- vibeLiNK toast:[^\n]*\n\s*<Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width=")'
+                   r'[\d.]+(" Margin="0,0,0,[\d.]+">)'
+                   r'(?:<Grid\.RenderTransform><TranslateTransform X="[-\d.]+" Y="[-\d.]+"/></Grid\.RenderTransform> <!-- vibeLiNK layout -->)?')
+TOAST_CONTROL = re.compile(r'(<local:NotificationPopupControl\b[^>]+MaxWidth=")[\d.]+(")')
+TOAST_SCALE = 0.88
+ROW_SCREEN_SCALE = 1.5625
+BASE_ROW_WIDTH = 126
+CONVOY_COMPACT_INSET = 16
+CONVOY_COUNT_GUTTER = 25  # one horizontal 12/12 plus a small gap to the names
+TOAST_SHADOW = re.compile(r'(<local:NotificationPopupControl\.Effect><DropShadowEffect ShadowDepth="0" )'
+                          r'BlurRadius="(?:16|9)" Color="#(?:59|24)9B30FF"')
+
+
+def convoy_column_shift(p):
+    # The original stack starts 8.75 HUD units inside the map frame.
+    return p.get('row_inset', 8.75) - 8.75
 
 
 def fmt(v):
@@ -137,7 +161,7 @@ def ring(p):
 def root(p):
     """Map block margin (left, bottom) in HUD units for the preset's pad."""
     side, bottom = PADS[p['pad']]
-    return side - LEFT_EXTRA, bottom
+    return p.get('frame_left', side) - LEFT_EXTRA, bottom
 
 
 def north(p):
@@ -161,12 +185,22 @@ def geometry(p):
     top = bottom + h
     return {'map_left': left, 'map_bottom': bottom, 'map_w': w, 'map_h': h, 'map_top': top,
             'fps': (left, max(1.0, round(bottom / 2 - 5, 3))),   # in the strip under the map, bottom-left
-            'toast': (round(left - 7, 3), round(-(top - 844), 3)),   # the convoy pop-up rides with the map top (it sits over the convoy list)
+            'toast': (round(left - 7, 3), round(-(top - 844), 3)),
             'ring': (left + w - RING_IN - RING_D + ring(p)[0], top - RING_TOP - RING_D + ring(p)[1])}   # radar: map's top-right
+
+
+def stack_offset(p):
+    return (25 if p.get('separate_signal') and not p.get('combined_status') else 0) - STACK[p['chrome']]
 
 
 def toggles(t, p):
     hide = set(HIDE[p['chrome']])   # the compass strip is its own setting now (tools/set_minimap_compass.py)
+    if p.get('separate_signal'):
+        hide.discard('line')
+        if p.get('combined_status'):
+            hide.add('sat')
+        else:
+            hide.discard('comms')
     for key, (shown, hidden) in TOGGLES.items():
         if t.count(shown) + t.count(hidden) != 1:
             raise SystemExit(f'layout spot "{key}" not found once (hand edited, or a step script moved it)')
@@ -206,6 +240,31 @@ def glass(t, p):
 
 
 def hud(t, p):
+    if STATUS_CYCLE_MARK in t:
+        t = status_controls(t, reverse=True)
+    if SNAPSHOT_TITLE_MARK in t:
+        t = snapshot_wordmark(t, reverse=True)
+    if GPS_SWEEP_MARK in t:
+        t = replace_gps_satellite(t, reverse=True)
+    if SIGNAL_BARS_MARK in t:
+        t = uniform_signal_bars(t, reverse=True)
+    if TIGHT_COMMS_MARK in t:
+        t = tighten_comms(t, reverse=True)
+    if STATIC_SAT_MARK in t:
+        t = steady_gps_satellite(t, reverse=True)
+    if COMPACT_KEY_MARK in t:
+        t = polish_comms_indicators(t, reverse=True)
+    if COMBINED_MARK in t:
+        t = combine_status_rows(t, reverse=True)
+    if SNAPSHOT_ROWS in t:
+        t = reference_rows(t, current_row_width(t), reverse=True)
+    if p.get('row_width') or 'Text="GPS: SYNC"' in t:
+        t = set_width(t, p.get('row_width'))
+    if p.get('separate_signal'):
+        t = reference_rows(t, p['row_width'])
+    if p.get('combined_status'):
+        t = tighten_comms(polish_comms_indicators(combine_status_rows(t)))
+        t = status_controls(snapshot_wordmark(uniform_signal_bars(replace_gps_satellite(t))))
     return glass(scanlines(numbers(toggles(t, p), p), p), p)
 
 
@@ -218,13 +277,36 @@ def note(t, p):
     if not m:
         raise SystemExit('toast line not found in the notification layer')
     dx, dy = g['toast']
+    dx += convoy_column_shift(p)
+    row_width = p.get('row_width', BASE_ROW_WIDTH)
+    width = 212.625 + (row_width - BASE_ROW_WIDTH) * ROW_SCREEN_SCALE if p.get('combined_status') else 212.625
+    control_width = round(row_width * ROW_SCREEN_SCALE / TOAST_SCALE, 3) if p.get('combined_status') else 223.722
     tail = (f'<Grid.RenderTransform><TranslateTransform X="{fmt(dx)}" Y="{fmt(dy)}"/></Grid.RenderTransform> <!-- vibeLiNK layout -->'
             if (dx, dy) != (0, 0) else '')
-    return t[:m.start()] + m.group(1) + tail + t[m.end():]
+    t = t[:m.start()] + m.group(1) + fmt(width) + m.group(2) + tail + t[m.end():]
+    t = TOAST_CONTROL.sub(lambda match: match[1] + fmt(control_width) + match[2], t, count=1)
+    shadow = 'BlurRadius="9" Color="#249B30FF"' if p.get('combined_status') else 'BlurRadius="16" Color="#599B30FF"'
+    return TOAST_SHADOW.sub(lambda match: match[1] + shadow, t, count=1)
 
 
 def read_text(raw):
     return raw.decode('utf-8-sig').replace('\r\n', '\n'), ('\r\n' if b'\r\n' in raw else '\n'), raw.startswith(b'\xef\xbb\xbf')
+
+
+def race_timer(raw, preset):
+    # Timed events use their own template. Leave the circuit and points headers alone.
+    template = rb'<ControlTemplate x:Key="A_ControlTemplate_ContentControl_TimedEvent" TargetType="ContentControl">\s*'
+    panel = rb'<StackPanel Orientation="Horizontal"'
+    pattern = rb'(' + template + panel + rb')(?: Margin="[\d.,]+")?(?= RenderTransform="\{StaticResource A_SkewTransform_HUD_Italics\}")'
+    margin = b''
+    if preset.get('combined_status'):
+        left, top = geometry(preset)['fps']
+        # The race content presenter starts one unit left and its parent one unit down.
+        margin = f' Margin="{fmt(left + 1)},{fmt(top - 1)},0,0"'.encode()
+    result, count = re.subn(pattern, lambda m: m[1] + margin, raw)
+    if count != 1:
+        raise ValueError('timed race header not found once')
+    return result
 
 
 def current(t, n, all_presets):
@@ -237,6 +319,82 @@ def current(t, n, all_presets):
     return None
 
 
+
+# Preserve the existing group filters and tint only their marker artwork.
+PLAYER_PALETTE = {
+    mv.VEH: {'vccc_chev_mint': ((170, 174, 180), (120, 255, 200)),
+             'vccc_chev_violet': ((95, 246, 255), (95, 246, 255))},
+    'MapProfiles/MapIncludes/MapIncludeMainVehicles.xml': {
+        'vccc_pm_mint': ((170, 174, 180), (120, 255, 200)),
+        'vccc_pm_violet': ((95, 246, 255), (95, 246, 255)),
+    },
+}
+PALETTE_MARK = '<!-- build 577 player palette -->'
+
+
+def player_palette(text, keys, use_reference):
+    if not use_reference and PALETTE_MARK not in text:
+        return text
+    for key, options in keys.items():
+        rgb = ' '.join(f'{name}="{color}"' for name, color in zip('rgb', options[use_reference]))
+        pattern = rf'(<Resource Key="{key}" )r="\d+" g="\d+" b="\d+"( a="255" />)( {re.escape(PALETTE_MARK)})?'
+        text, count = re.subn(pattern, lambda match: match.group(1) + rgb + match.group(2)
+                              + (' ' + PALETTE_MARK if use_reference else ''), text)
+        if count != 1:
+            raise SystemExit(f'player palette resource missing or duplicated: {key}')
+    return text
+
+
+PAUSE_PLAYER = ('<ColourPrimary r="155" g="48" b="255" a="255" /><ColourSecondary r="155" g="48" b="255" a="255" />'
+                ' <!-- you: purple (vibeLiNK map v15) -->')
+PAUSE_AMBER = ('<ColourPrimary r="255" g="170" b="48" a="255" /><ColourSecondary r="255" g="170" b="48" a="255" />'
+               ' <!-- VML amber local map chevron -->')
+
+
+def main_map_player(text, classic):
+    text = text.replace(PAUSE_AMBER, PAUSE_PLAYER)
+    if classic and text.count(PAUSE_PLAYER) == 2:
+        return text.replace(PAUSE_PLAYER, PAUSE_AMBER)
+    return text
+
+
+RADAR_CONTACTS = '<!-- VML radar contact chevrons -->'
+RADAR_CONTACTS_END = '<!-- /VML radar contact chevrons -->'
+
+
+def radar_contacts(text, classic):
+    if 'VCCC_Converter_RadarSelf_Image' not in text:
+        return text
+    if classic == (RADAR_CONTACTS in text):
+        return text
+
+    def mapper(key, default, friendly, traffic=None):
+        def entry(kind, value):
+            return f'<MappingConverterEntry Key="{{x:Static ProximityCarTypeEnum.{kind}}}" Value="{value}"/>'
+        return (f'<MappingConverter x:Key="{key}" CheckEnumKey="ProximityCarTypeEnum" Default="{default}">'
+                + entry('Friendly', friendly) + (entry('Traffic', traffic) if traffic else '') + '</MappingConverter>')
+
+    lit_key, shade_key = 'VML_RadarContactLight', 'VML_RadarContactShade'
+    resources = (RADAR_CONTACTS + mapper(lit_key, '#FFD2DBE0', '#FF9AFAFF', '#FFB6BFC7')
+                 + mapper(shade_key, '#FF8F99A2', '#FF5FF6FF', '#FF808B95') + RADAR_CONTACTS_END)
+    anchor = '</UserControl.Resources>'
+    if classic:
+        text = text.replace(anchor, resources + anchor, 1)
+    else:
+        text = text.replace(resources, '', 1)
+    shape = chevron_faces(CHEVRON, tuple(
+        f'{{Binding ProximityCarType, Converter={{StaticResource {key}}}}}' for key in (lit_key, shade_key)
+    ))
+    visibility = 'Visibility="{Binding ProximityCarType, Converter={StaticResource VCCC_Converter_RadarSelf_Image}}"'
+    chevron = (RADAR_CONTACTS + f'<Viewbox Stretch="Uniform" Opacity="{{Binding CarOpacity}}" {visibility}>'
+               + shape + '</Viewbox>' + RADAR_CONTACTS_END)
+    stock_image = re.compile(r'(<local:FZMaterial x:Name="Image_rectangle_player"\b[^>]*?)(\s*/>)', re.S)
+    if classic:
+        return stock_image.sub(lambda m: m[1].replace(visibility, 'Visibility="Collapsed"') + m[2] + chevron, text, count=1)
+    text = text.replace(chevron, '', 1)
+    return stock_image.sub(lambda m: m[1].replace('Visibility="Collapsed"', visibility) + m[2], text, count=1)
+
+
 def main():
     args = [x for x in sys.argv[1:] if not x.startswith('--')]
     allp = presets()
@@ -246,6 +404,9 @@ def main():
     zpath = args[0]
     with zipfile.ZipFile(zpath) as f:
         t, nl, bom = read_text(f.read(mv.HUD))
+        timer_raw = f.read(RACE_PROGRESS)
+        player_files = {name: f.read(name) for name in PLAYER_PALETTE if name in f.namelist()}
+        radar_raw = f.read(RADAR) if RADAR in f.namelist() else None
     npath = os.path.join(os.path.dirname(os.path.abspath(zpath)), *NOTE.split('/'))
     n, nnl, nbom = read_text(open(npath, 'rb').read())
     if '--show' in sys.argv:
@@ -255,13 +416,31 @@ def main():
     if pick not in allp:
         raise SystemExit('pick one of: ' + ', '.join(allp))
     t2, n2 = hud(t, allp[pick]), note(n, allp[pick])
-    if t2 == t and n2 == n:
+    entries = {}
+    timer = race_timer(timer_raw, allp[pick])
+    if timer != timer_raw:
+        entries[RACE_PROGRESS] = timer
+    if t2 != t:
+        entries[mv.HUD] = (b'\xef\xbb\xbf' if bom else b'') + t2.replace('\n', nl).encode('utf-8')
+    for name, raw in player_files.items():
+        old = raw.decode('utf-8-sig')
+        new = player_palette(old, PLAYER_PALETTE[name], bool(allp[pick].get('reference_palette')))
+        if name.endswith('/MapIncludeMainVehicles.xml'):
+            new = main_map_player(new, bool(allp[pick].get('combined_status')))
+        if old != new:
+            entries[name] = (b'\xef\xbb\xbf' if raw.startswith(b'\xef\xbb\xbf') else b'') + new.encode('utf-8')
+    if radar_raw is not None:
+        radar = radar_raw.decode('utf-8-sig')
+        updated = radar_contacts(radar, bool(allp[pick].get('combined_status')))
+        if radar != updated:
+            entries[RADAR] = (b'\xef\xbb\xbf' if radar_raw.startswith(b'\xef\xbb\xbf') else b'') + updated.encode('utf-8')
+    if not entries and n2 == n:
         print(f'layout already {pick}')
         return
     if n2 != n:
         open(npath, 'wb').write((b'\xef\xbb\xbf' if nbom else b'') + n2.replace('\n', nnl).encode('utf-8'))
-    if t2 != t:
-        mv.repack(zpath, zpath, {mv.HUD: (b'\xef\xbb\xbf' if bom else b'') + t2.replace('\n', nl).encode('utf-8')})
+    if entries:
+        mv.repack(zpath, zpath, entries)
     print(f'layout -> {pick}')
 
 

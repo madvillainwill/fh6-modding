@@ -331,41 +331,6 @@
             <local:FZTextBlock Text="www.vibecheckcarclub.net" FontFamily="Horizon_D" CapHeight="13" TrackingAdjust="0.08"
                                Color="#B3FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom"
                                Margin="0,0,0,40" />
-            <!-- vibecheck: now playing (the menu song), above the corner badge, slides in a second after the screen loads and stays -->
-            <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,172" IsHitTestVisible="False" Opacity="0">
-                <Grid.RenderTransform><TranslateTransform X="30"/></Grid.RenderTransform>
-                <Grid.Style>
-                    <Style TargetType="{x:Type Grid}">
-                        <Style.Triggers>
-                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                                <local:BeginUIStoryboard>
-                                    <local:UIStoryboard>
-                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
-                                        <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="0"/>
-                                        <DiscreteDoubleKeyFrame KeyTime="0:0:01.00" Value="0"/>
-                                        <LinearDoubleKeyFrame KeyTime="0:0:01.40" Value="1"/>
-                                    </DoubleAnimationUsingKeyFrames>
-                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)">
-                                        <DiscreteDoubleKeyFrame KeyTime="0:0:00.00" Value="30"/>
-                                        <DiscreteDoubleKeyFrame KeyTime="0:0:01.00" Value="30"/>
-                                        <LinearDoubleKeyFrame KeyTime="0:0:01.40" Value="0"/>
-                                    </DoubleAnimationUsingKeyFrames>
-                                    </local:UIStoryboard>
-                                </local:BeginUIStoryboard>
-                            </EventTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-                <local:FZMaterial Color="#B3000000"/>
-                <local:FZMaterial HorizontalAlignment="Right" Width="3" Color="#FFFFFFFF"/>
-                <StackPanel Orientation="Vertical" Margin="16,9,16,9">
-                    <local:FZTextBlock Text="NOW PLAYING" FontFamily="Horizon_A" CapHeight="8" TrackingAdjust="0.3" Color="#B3FFFFFF" HorizontalAlignment="Right"/>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-                        <local:FZTextBlock Text="O Pana!" FontFamily="Horizon_A" CapHeight="15" Color="#FFFFFFFF" VerticalAlignment="Center"/>
-                        <local:FZTextBlock Text="$uicideboy$" FontFamily="Horizon_A" CapHeight="11" TrackingAdjust="0.08" Color="#CCFFFFFF" VerticalAlignment="Center" Margin="12,0,0,0"/>
-                    </StackPanel>
-                </StackPanel>
-            </Grid>
         </Grid>
     </Grid>
 </Page>

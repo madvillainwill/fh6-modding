@@ -1,0 +1,17 @@
+{
+ "order": 15,
+ "label": "Classic compact",
+ "chrome": "clean",
+ "height": 660,
+ "pad": "game",
+ "glass": "clear",
+ "row_width": 152,
+ "frame_left": 23,
+ "row_inset": 4,
+ "ring": [0, 0],
+ "separate_signal": true,
+ "combined_status": true,
+ "reference_palette": true,
+ "experimental": false,
+ "tip": "Compact GPS and COMMS rows with matching text and thin black frames. Uses the Standard minimap."
+}

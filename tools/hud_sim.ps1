@@ -12,6 +12,7 @@ Styles, triggers, storyboards and effects are dropped; each element is drawn in 
 attributes plus the plain Setters of its Style (BasedOn followed inside the file). Bindings get sample values or go.
 Animated-only pieces (boot screen, idle screen, flash, chase, offline/connect copies, options list, chat cards,
 distance chip, region strip) stay hidden; -ShowTransient shows the options list, chat cards and distance chip.
+Use -ShowCommands for the open COMMS menu with sample messages.
 
 The layout pick is applied to COPIES in a temp folder (tools/set_minimap_layout.py on the zip + notification layer,
 tools/set_theme_layout.py on the theme's A_Hud). Nothing in the repo or the game folder is changed.
@@ -31,6 +32,7 @@ param(
     [string]$Layout = 'Standard',   # any preset in tools\layouts
     [switch]$Grid,
     [switch]$ShowTransient,
+    [switch]$ShowCommands,
     [double]$LeftOffset = 0,
     [string]$Theme = 'VCCC-DarkMode-Silver',
     [string]$Minimap = 'VCCC-Minimap',
@@ -284,10 +286,34 @@ function Get-RoadsXaml {
 function Get-SampleList([string]$kind) {
     if ($kind -eq 'options') {
         $rows = ''
-        # navi v7: 4 messages, chip-sized text, centred
-        foreach ($t in 'FOLLOW ME', 'NICE DRIFT!', 'THANKS', 'LET''S RACE') {
-            $rows += '<Grid Height="23" Margin="0,0,0,2"><Border Background="#E6050508" BorderBrush="#59FFFFFF" BorderThickness="1"/>' +
-                '<TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FFFFFFFF" FontFamily="Bahnschrift" FontWeight="SemiBold" FontStretch="Condensed" FontSize="' + (F (6.4 / $CapRatio)) + '" Text="' + (Esc $t) + '"/></Grid>'
+        $setters = Get-StyleSetters $Res['A_Style_FZTextBlock_AutoScrollCommandItem']
+        $cap = if ($setters.Contains('CapHeight')) { [double]::Parse($setters['CapHeight'], $Inv) } else { 7.68 }
+        $template = $Res['A_DataTemplate_SpeechItem']
+        $label = if ($template) { $template.SelectSingleNode('.//*[local-name()="FZTextBlock" and @Text="{Binding Command}"]') }
+        $keyGlyph = if ($template) { $template.SelectSingleNode('.//*[local-name()="Viewbox" and *[local-name()="ControllerButtonControl"]]') }
+        $keyDock = if ($keyGlyph -and $keyGlyph.GetAttribute('DockPanel.Dock') -eq 'Left') { 'Left' } else { 'Right' }
+        $keyWidth = if ($keyDock -eq 'Left') { '6' } else { '10' }
+        $keyOpacity = if ($keyDock -eq 'Left') { '0.6' } else { '1' }
+        $keyFont = if ($keyDock -eq 'Left') { '5' } else { '7' }
+        $keyMargin = if ($keyDock -eq 'Left') { '7,0,0,0' } else { '2,0,7,0' }
+        $align = 'Center'
+        $margin = '0'
+        if ($label -and $label.GetAttribute('HorizontalAlignment') -eq 'Left') {
+            $align = 'Left'
+            $labelInset = [double]::Parse(($label.ParentNode.GetAttribute('Margin') -split ',')[0], $Inv)
+            $itemStyle = Get-StyleSetters $Res['A_Style_FrameworkElement_CommandItem']
+            $itemInset = [double]::Parse(($itemStyle['Margin'] -split ',')[0], $Inv)
+            $margin = (F ($labelInset + $(if ($keyDock -eq 'Left') { 0 } else { $itemInset }))) + ',0,0,0'
+        }
+        $fill = (Get-StyleSetters $Res['A_Style_FZMaterial_CommandItem_Background'])['Color']
+        if (-not $fill) { $fill = '#E6050508' }
+        $key = 0
+        foreach ($t in 'Let''s go exploring!', 'Hi', 'Cheers!', 'My bad...') {
+            $key++
+            $rows += '<Grid Height="23" Margin="0,0,0,2"><Border Background="' + $fill + '" BorderBrush="#FF000000" BorderThickness="1"/>' +
+                '<DockPanel><Border DockPanel.Dock="' + $keyDock + '" Margin="' + $keyMargin + '" VerticalAlignment="Center" Width="' + $keyWidth + '" Height="' + $keyWidth + '" Opacity="' + $keyOpacity + '" Background="#CFFFFFFF">' +
+                '<TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FF050508" FontSize="' + $keyFont + '" Text="' + $key + '"/></Border>' +
+                '<TextBlock HorizontalAlignment="' + $align + '" Margin="' + $margin + '" VerticalAlignment="Center" Foreground="#FFFFFFFF" FontFamily="Bahnschrift" FontWeight="SemiBold" FontStretch="Condensed" FontSize="' + (F ($cap / $CapRatio)) + '" Text="' + (Esc $t) + '"/></DockPanel></Grid>'
         }
         return '<StackPanel VerticalAlignment="Top">' + $rows + '</StackPanel>'
     }
@@ -347,7 +373,9 @@ function Convert-Element($el, [bool]$shown) {
     # resting-state rules
     $ignoreStyleHide = $shown -or ($styleKey -match $DecorStyle)
     if ($name -and $ForceHide -contains $name) {
-        if ($ShowTransient -and $TransientShow -contains $name) { $shown = $true; $ignoreStyleHide = $true; $props['Visibility'] = 'Visible'; $props['Opacity'] = '1' }
+        if (($ShowTransient -and $TransientShow -contains $name) -or ($ShowCommands -and $name -eq 'VCCC_Options')) {
+            $shown = $true; $ignoreStyleHide = $true; $props['Visibility'] = 'Visible'; $props['Opacity'] = '1'
+        }
         else { $props['Opacity'] = '0' }
     }
     if ($ignoreStyleHide) {
@@ -414,6 +442,10 @@ function Convert-Element($el, [bool]$shown) {
             if (-not $props.Contains('Width')) { $props['Width'] = '48' }
             if (-not $props.Contains('Height')) { $props['Height'] = '48' }
             $inner = '<Ellipse Fill="#FF2B2F34" Stroke="#FFD8DCE1" StrokeThickness="3"/>'
+            if ($name -eq 'ControllerButtonControl_QuickChat') {
+                $props['Width'] = '25'; $props['Height'] = '25'
+                $inner = '<Border Background="#FFF3F3F3" CornerRadius="1"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FF111111" FontSize="17" FontWeight="Bold" Text="V"/></Border>'
+            }
             $contentKids = @()
         }
         '^CommonListBox$' {
@@ -488,7 +520,7 @@ $ringD = 186 * $radarScale * $uiF
 $ringL = ($dockL - (342 * $radarScale + 7.2)) * $uiF   # +7.2: measured in game 11-25 (set_minimap_layout RADAR_CODE)
 $ringB = ($dockB + 10 * $radarScale) * $uiF
 $extras = '<Grid x:Name="Radar" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="' + (F $ringD) + '" Height="' + (F $ringD) +
-    '" Margin="' + (F $ringL) + ',0,0,' + (F $ringB) + '"><Ellipse Fill="#8C000000" Stroke="#B3FFFFFF" StrokeThickness="' + (F (1.5 * $radarScale)) + '"/>' +
+    '" Margin="' + (F $ringL) + ',0,0,' + (F $ringB) + '"><Ellipse Fill="#8C000000" Stroke="#FF000000" StrokeThickness="' + (F (1.5 * $radarScale)) + '"/>' +
     '<TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#66FFFFFF" FontFamily="Bahnschrift" FontSize="14" Text="radar (approx)"/></Grid>'
 if ($spdM.Success) {
     $sR = [double]::Parse($spdM.Groups[1].Value, $Inv); $sB = [double]::Parse($spdM.Groups[2].Value, $Inv); $sS = [double]::Parse($spdM.Groups[3].Value, $Inv)

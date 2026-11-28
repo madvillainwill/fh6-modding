@@ -14,8 +14,8 @@
 #>
 
 $Pnl = @{ Tab = $null; Rows = @(); Cur = -1; Quiet = $false }
-$PanelNames = 'Tabs', 'List', 'ListScroll', 'Info', 'Status', 'Log', 'BusyShade', 'BusyText', 'BusyHint', 'PreviewBox', 'PreviewImg',
-    'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnProfile', 'BtnRefresh', 'BtnText', 'BtnNormal', 'BtnMusic', 'BtnPreviews', 'BtnLog', 'BtnCredits', 'BtnQuit', 'Keys',
+$PanelNames = 'Tabs', 'List', 'ListScroll', 'Info', 'Status', 'Log', 'LogPanel', 'LogClose', 'ToolsPanel', 'BusyShade', 'BusyText', 'BusyHint', 'PreviewBox', 'PreviewImg',
+    'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnProfile', 'BtnSaveProfile', 'BtnRefresh', 'BtnText', 'BtnNormal', 'BtnMusic', 'BtnPreviews', 'BtnLog', 'BtnCredits', 'BtnQuit', 'Keys',
     'BusyMusic', 'CapApply', 'CapFix', 'CapProfile', 'CapRemoveAll', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmYes', 'ConfirmNo', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt'
 foreach ($n in $PanelNames) { if (-not $ui[$n]) { $ui[$n] = $win.FindName($n) } }
 function Res([string]$Key) { $win.FindResource($Key) }
@@ -30,19 +30,22 @@ function Add-Log([string]$Line) {
     if ($Line.Trim() -and -not $S.Busy) { $ui.Status.Text = $Line.Trim(); $ui.Status.Foreground = Res 'P.Accent' }
 }
 function Clear-Log { $ui.Log.Clear() }
-function Show-Log([bool]$On) { $ui.Log.Visibility = if ($On) { 'Visible' } else { 'Collapsed' }; Update-Buttons }
-$panelBlink = New-Object Windows.Threading.DispatcherTimer
-$panelBlink.Interval = [TimeSpan]::FromMilliseconds(400)
-$panelBlink.Add_Tick({ if ($S.Busy) { $ui.BusyText.Opacity = if ($ui.BusyText.Opacity -gt 0.5) { 0.35 } else { 1 } } })
+function Show-Log([bool]$On) {
+    $visibility = if ($On) { 'Visible' } else { 'Collapsed' }
+    $ui.Log.Visibility = $visibility
+    if ($ui.LogPanel) { $ui.LogPanel.Visibility = $visibility }
+    Update-Buttons
+}
+if ($ui.LogClose) { $ui.LogClose.Add_Click({ Show-Log $false }) }
 function On-Progress([double]$Frac) { if ($S.Busy) { Set-FillText $ui.BusyText $S.BusyBase $Frac } }   # the loading bar
 function Set-Busy([bool]$On, [string]$What) {
     $S.Busy = $On
     $S.BusyBase = $What
     $ui.BusyShade.Visibility = if ($On) { 'Visible' } else { 'Collapsed' }
     $ui.BusyText.Text = $What
+    $S.BusyGlyphText = $null; $S.BusyGlyphs = $null
     $ui.BusyText.Opacity = 1
-    $ui.BusyHint.Text = if ($What -and $What -eq (T 'gui_working')) { T 'gui_patience' } else { '' }
-    if ($On) { $panelBlink.Start() } else { $panelBlink.Stop() }
+    $ui.BusyHint.Text = if ($What -eq (T 'gui_applying')) { T 'gui_apply_backups' } elseif ($What -and $What -eq (T 'gui_working')) { T 'gui_patience' } else { '' }
     Update-NoMusic
     if (Get-Command On-LookBusy -ErrorAction SilentlyContinue) { On-LookBusy $On }
     Update-Buttons
@@ -113,15 +116,17 @@ function Hide-DoneCard {
 function Get-TabList {
     $cats = @()
     foreach ($m in (Get-ModRows)) { if ($cats -notcontains $m.Category) { $cats += $m.Category } }
-    @($cats | ForEach-Object { @{ Key = "cat:$_"; Title = (Get-CategoryTitle $_); Cat = $_ } }) + @(@{ Key = 'settings'; Title = (Get-Sentence (T 'retro_settings')) })
+    foreach ($cat in $cats) { @{ Key = "cat:$cat"; Title = (Get-CategoryTitle $cat); Cat = $cat } }
+    @{ Key = 'settings'; Title = (Get-Sentence (T 'retro_settings')) }
+    if ($ui.ToolsPanel) { @{ Key = 'tools'; Title = (T 'gui_tools') } }
 }
 function Build-Tabs {
     $ui.Tabs.Children.Clear()
-    $S.TabList = Get-TabList
+    $S.TabList = @(Get-TabList)
     if (-not $Pnl.Tab -or -not @($S.TabList | Where-Object { $_.Key -eq $Pnl.Tab }).Count) { $Pnl.Tab = $S.TabList[0].Key }
     foreach ($t in $S.TabList) {
         $b = New-Object Windows.Controls.Button
-        $b.Tag = $t.Key; $b.Focusable = $false
+        $b.Tag = $t.Key; $b.Focusable = [bool]$ui.ToolsPanel
         $b.Add_Click({ param($sender) if (-not (Test-Locked)) { Show-Tab $sender.Tag } })
         [void]$ui.Tabs.Children.Add($b)
     }
@@ -136,13 +141,14 @@ function Update-Tabs {
         $count = ''
         if ($t.Cat -ne $null -and $t.Key -ne 'settings') {
             $n = @(Get-ModRows | Where-Object { $_.Category -eq $t.Cat -and $S.Sel[$_.Key] }).Count
-            $count = '  ' + $n
+            if ($n -or -not $ui.ToolsPanel) { $count = '  ' + $n }
         }
         $b.Content = $t.Title + $count
     }
 }
 function Show-Tab([string]$Key) {
     $Pnl.Tab = $Key
+    if ($ui.LogPanel -and $ui.Log.Visibility -eq 'Visible') { Show-Log $false }
     Update-Tabs
     Build-Rows
     $ui.ListScroll.ScrollToTop()
@@ -220,6 +226,12 @@ function New-PanelRow($r) {
 function Build-Rows {
     $ui.List.Children.Clear()
     $Pnl.Rows = @(); $Pnl.Cur = -1
+    if ($ui.ToolsPanel) {
+        $toolsOpen = $Pnl.Tab -eq 'tools'
+        $ui.ToolsPanel.Visibility = if ($toolsOpen) { 'Visible' } else { 'Collapsed' }
+        $ui.ListScroll.Visibility = if ($toolsOpen) { 'Collapsed' } else { 'Visible' }
+        if ($toolsOpen) { $ui.Info.Text = ''; Hide-RowPreview; return }
+    }
     if ($Pnl.Tab -eq 'settings') { foreach ($st in (Get-Settings)) { New-PanelRow @{ Kind = 'setting'; Key = $st.Key; Setting = $st } } }
     else {
         $cat = $Pnl.Tab.Substring(4)
@@ -277,7 +289,7 @@ function Switch-PanelRow($r) {
 $ButtonKeys = [ordered]@{ BtnApply = 'A'; BtnFix = 'F'; BtnRemoveAll = 'X'; BtnProfile = 'P'; BtnRefresh = 'R'; BtnText = 'T'; BtnNormal = 'N'; BtnMusic = 'M'; BtnPreviews = 'V'; BtnLog = 'L'; BtnCredits = 'C'; BtnQuit = 'ESC' }
 foreach ($e in $ButtonKeys.GetEnumerator()) {
     $b = $ui[$e.Key]
-    $b.Tag = $e.Value; $b.Focusable = $false
+    $b.Tag = $e.Value; $b.Focusable = [bool]$ui.ToolsPanel
     $b.Add_Click({ param($sender) if (-not $S.Confirm -and -not $S.DoneClose) { Invoke-Hotkey $sender.Tag } })
 }
 function Set-Btn([string]$Name, [string]$Label, [bool]$On) {
@@ -299,6 +311,8 @@ function Update-Buttons {
     Set-Btn 'BtnFix' (T 'gui_fix' $a.Broken) $a.Fix
     Set-Btn 'BtnRemoveAll' (T 'gui_remove_all') $a.RemoveAll
     Set-Btn 'BtnProfile' (T 'gui_profile') $a.Profile
+    $ui.BtnSaveProfile.Content = T 'gui_profile_save'
+    $ui.BtnSaveProfile.IsEnabled = $a.Free
     Set-Btn 'BtnRefresh' (T 'gui_refresh') (-not $S.Child)
     Set-Btn 'BtnText' (T 'gui_advanced') $true
     Set-Btn 'BtnNormal' 'VML' (-not $S.Child)
@@ -315,10 +329,14 @@ function Update-Buttons {
     elseif ($ui.Status.Text -eq (T 'gui_game_running')) { $ui.Status.Text = '' }
 }
 
+$ui.BtnSaveProfile.Add_Click({ Invoke-SaveProfile })
+
 # ---- the core's hooks ----
+function On-ProfilesChanged { Update-Buttons }
 function On-Data {
     if (Get-Command On-LookData -ErrorAction SilentlyContinue) { On-LookData }
     $ui.Keys.Text = T 'look_keys'
+    if ($ui.LogClose) { $ui.LogClose.Content = T 'gui_close_log' }
     $keep = if ($Pnl.Cur -ge 0 -and $Pnl.Cur -lt $Pnl.Rows.Count) { $Pnl.Rows[$Pnl.Cur].Key } else { $null }
     Build-Tabs
     Build-Rows
@@ -379,6 +397,8 @@ $win.Add_PreviewKeyDown({
     param($sender, $e)
     $k = [string]$e.Key
     if ($k -eq 'System') { $k = [string]$e.SystemKey }
+    if ($ui.ToolsPanel -and -not $S.Confirm -and -not $S.DoneClose -and
+        $k -in 'Return', 'Space' -and [Windows.Input.Keyboard]::FocusedElement -is [Windows.Controls.Button]) { return }
     $e.Handled = [bool](Invoke-Key $k)
 })
 $win.Add_PreviewMouseDown({
@@ -398,6 +418,8 @@ function Send-TestToken([string]$Token) {
         'Pick' { $r = Find-PanelRow $a; $r.Combo.SelectedIndex = [int]$b }
         'Set' { $r = Find-PanelRow $a; $r.Combo.SelectedIndex = [int]$b }
         'Btn' { (New-Object Windows.Automation.Peers.ButtonAutomationPeer $ui[$a]).Invoke() }
+        'SaveProfile' { Save-CurrentProfile $a }
+        'Profile' { Use-Profile $S.Data.profiles[[int]$a] }
         'Hover' { Send-Hover $Pnl.Rows[[int]$a].Border }
     }
 }

@@ -42,6 +42,7 @@ gps/gps.config.json
 mods/VCCC-MapHD/**/*.swatchbin
 # VCCC-MapDim: darkened copies of the game's map tiles, built locally (tools/make_map_dim_tiles.py)
 mods/VCCC-MapDim/**/*.swatchbin
+mods/VCCC-MeisHouseSpringPilot/**/*.swatchbin
 
 # local launcher exe (tools/launcher/build.ps1)
 /VIBECHECK.exe

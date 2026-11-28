@@ -1,1 +1,1 @@
-{"order":70,"title":"Skip intro videos","summary":"Skips the black-screen wait on the intro videos.","category":"startup","details":"Skips the black-screen waits during the intro videos at launch, so you reach the start screen sooner (TigerHix's fastboot)."}
+{"order":70,"title":"Fast Boot","summary":"Skips the black-screen wait on the intro videos.","category":"startup","details":"Skips the black-screen waits during the intro videos at launch, so you reach the start screen sooner (TigerHix's fastboot)."}

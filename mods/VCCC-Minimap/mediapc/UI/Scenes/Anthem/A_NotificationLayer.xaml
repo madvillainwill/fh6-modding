@@ -832,7 +832,7 @@
               Width="Auto">
             <Grid RenderTransformOrigin="0,1"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): convoy pop-up, from the bottom-left -->
             <!-- vibeLiNK toast: one box right above the convoy list, same edge and width as the rows (vibeLiNK convoy pop-up) -->
-            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="212.625" Margin="0,0,0,856">
+            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="212.625" Margin="0,0,0,856"><Grid.RenderTransform><TranslateTransform X="2" Y="-2"/></Grid.RenderTransform> <!-- vibeLiNK layout -->
                 <local:NotificationPopupControl HUDData.Type="HUDStatusNotificationPopup"
                                                 HorizontalAlignment="Right"
                                                 VerticalAlignment="Bottom"
@@ -964,7 +964,7 @@
 
             <Grid RenderTransformOrigin="0,1"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale (tools/make_hud_size.py): FPS line, from the bottom-left -->
             <!-- vibeLiNK fps: on the version line, right after "v5.0 (build N)", same small lettering; shrinks rather than run past the GPS bar (plain binding: a converter on this text hung the start screen) -->
-            <Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7,0,0,4.5" MaxWidth="150" StretchDirection="DownOnly" IsHitTestVisible="False">
+            <Viewbox HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="9,0,0,5.5" MaxWidth="150" StretchDirection="DownOnly" IsHitTestVisible="False">
             <local:FZTextBlock
                 Visibility="{Binding VideoStats.Visible, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                 Text="{Binding VideoStats.FPS}"

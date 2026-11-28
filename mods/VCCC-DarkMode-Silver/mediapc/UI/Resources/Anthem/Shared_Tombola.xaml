@@ -459,17 +459,17 @@
         </Grid>
     </ControlTemplate>
 
-    <KeyTime x:Key="A_KeyTime_TombolaResetTime">0:0:0.3495</KeyTime>
+    <KeyTime x:Key="A_KeyTime_TombolaResetTime">0:0:0</KeyTime>
 
-    <System:TimeSpan x:Key="A_TimeSpan_TombolaFlashOffsetFadeInStart">-0:0:0.3</System:TimeSpan>
-    <System:TimeSpan x:Key="A_TimeSpan_TombolaFlashOffsetFadeInEnd">-0:0:0.0495</System:TimeSpan>
-    <System:TimeSpan x:Key="A_TimeSpan_TombolaFlashOffsetFadeOutStart">0:0:0.0495</System:TimeSpan>
-    <System:TimeSpan x:Key="A_TimeSpan_TombolaFlashOffsetFadeOutEnd">0:0:0.3495</System:TimeSpan>
+    <System:TimeSpan x:Key="A_TimeSpan_TombolaFlashOffsetFadeInStart">0:0:0</System:TimeSpan>
+    <System:TimeSpan x:Key="A_TimeSpan_TombolaFlashOffsetFadeInEnd">0:0:0</System:TimeSpan>
+    <System:TimeSpan x:Key="A_TimeSpan_TombolaFlashOffsetFadeOutStart">0:0:0</System:TimeSpan>
+    <System:TimeSpan x:Key="A_TimeSpan_TombolaFlashOffsetFadeOutEnd">0:0:0</System:TimeSpan>
 
-    <System:TimeSpan x:Key="A_TimeSpan_TombolaPrizeGlowFadeInStart">-0:0:0.3</System:TimeSpan>
+    <System:TimeSpan x:Key="A_TimeSpan_TombolaPrizeGlowFadeInStart">0:0:0</System:TimeSpan>
     <System:TimeSpan x:Key="A_TimeSpan_TombolaPrizeGlowFadeInEnd">0:0:0.0</System:TimeSpan>
-    <System:TimeSpan x:Key="A_TimeSpan_TombolaPrizeGlowFadeOutStart">0:0:3.5</System:TimeSpan>
-    <System:TimeSpan x:Key="A_TimeSpan_TombolaPrizeGlowFadeOutEnd">0:0:3.8</System:TimeSpan>
+    <System:TimeSpan x:Key="A_TimeSpan_TombolaPrizeGlowFadeOutStart">0:0:0</System:TimeSpan>
+    <System:TimeSpan x:Key="A_TimeSpan_TombolaPrizeGlowFadeOutEnd">0:0:0</System:TimeSpan>
 
     <local:OffsetKeyTime x:Key="A_KeyTime_TombolaResetFlashFadeInStart"
         KeyTime="{StaticResource A_KeyTime_TombolaResetTime}"

@@ -28,17 +28,24 @@
         <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_TeleHubRing" CornerRadius="19" Thickness="1.5"/>
         <local:FZMaterialPresetRoundtangle x:Key="VCCC_Preset_TeleGateDot" CornerRadius="6.5"/>
         <local:FZMaterialPresetRoundtangleStroke x:Key="VCCC_Preset_TeleGateRing" CornerRadius="7.5" Thickness="1.6"/>
+                <Storyboard x:Key="VCCC_Gear_Pulse"> <!-- vibeLiNK telemetry v5: ring pulse on a gear change -->
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1" To="2.4" Duration="0:0:0.45" FillBehavior="Stop"/>
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="1" To="2.4" Duration="0:0:0.45" FillBehavior="Stop"/>
+            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.9" To="0" Duration="0:0:0.45" FillBehavior="Stop"/>
+        </Storyboard>
         <Style x:Key="VCCC_Style_TeleGateKnob" TargetType="{x:Type Grid}"> <!-- gear gate: ring on the current gear -->
             <Setter Property="Opacity" Value="0"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="RenderTransform"><Setter.Value><ScaleTransform/></Setter.Value></Setter>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding Gear}" Value="R"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="78.5,36.5,0,0"/></DataTrigger>
-                <DataTrigger Binding="{Binding Gear}" Value="1"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="0.5,0.5,0,0"/></DataTrigger>
-                <DataTrigger Binding="{Binding Gear}" Value="2"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="0.5,36.5,0,0"/></DataTrigger>
-                <DataTrigger Binding="{Binding Gear}" Value="3"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="26.5,0.5,0,0"/></DataTrigger>
-                <DataTrigger Binding="{Binding Gear}" Value="4"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="26.5,36.5,0,0"/></DataTrigger>
-                <DataTrigger Binding="{Binding Gear}" Value="5"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="52.5,0.5,0,0"/></DataTrigger>
-                <DataTrigger Binding="{Binding Gear}" Value="6"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="52.5,36.5,0,0"/></DataTrigger>
-                <DataTrigger Binding="{Binding Gear}" Value="7"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="78.5,0.5,0,0"/></DataTrigger>
+                <DataTrigger Binding="{Binding Gear}" Value="R"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="78.5,36.5,0,0"/><DataTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource VCCC_Gear_Pulse}"/></DataTrigger.EnterActions></DataTrigger>
+                <DataTrigger Binding="{Binding Gear}" Value="1"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="0.5,0.5,0,0"/><DataTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource VCCC_Gear_Pulse}"/></DataTrigger.EnterActions></DataTrigger>
+                <DataTrigger Binding="{Binding Gear}" Value="2"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="0.5,36.5,0,0"/><DataTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource VCCC_Gear_Pulse}"/></DataTrigger.EnterActions></DataTrigger>
+                <DataTrigger Binding="{Binding Gear}" Value="3"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="26.5,0.5,0,0"/><DataTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource VCCC_Gear_Pulse}"/></DataTrigger.EnterActions></DataTrigger>
+                <DataTrigger Binding="{Binding Gear}" Value="4"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="26.5,36.5,0,0"/><DataTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource VCCC_Gear_Pulse}"/></DataTrigger.EnterActions></DataTrigger>
+                <DataTrigger Binding="{Binding Gear}" Value="5"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="52.5,0.5,0,0"/><DataTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource VCCC_Gear_Pulse}"/></DataTrigger.EnterActions></DataTrigger>
+                <DataTrigger Binding="{Binding Gear}" Value="6"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="52.5,36.5,0,0"/><DataTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource VCCC_Gear_Pulse}"/></DataTrigger.EnterActions></DataTrigger>
+                <DataTrigger Binding="{Binding Gear}" Value="7"><Setter Property="Opacity" Value="1"/><Setter Property="Margin" Value="78.5,0.5,0,0"/><DataTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource VCCC_Gear_Pulse}"/></DataTrigger.EnterActions></DataTrigger>
             </Style.Triggers>
         </Style>
         <!-- /vibeLiNK telemetry -->
@@ -1443,7 +1450,7 @@
                                 <local:FastTextBlock Text="{TemplateBinding Tag}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" FontFamily="Horizon_C" Color="#FF9B30FF" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
                             </ControlTemplate>
                             <ControlTemplate x:Key="VCCC_Template_TeleValue" TargetType="ContentControl">
-                                <local:FastTextBlock Text="{TemplateBinding Tag}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" FontFamily="Horizon_C" Color="#FFFFFFFF" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
+                                <local:FastTextBlock Text="{TemplateBinding Tag}" Style="{StaticResource A_Style_TextBlock_TelemetryDefault}" FontSize="15" TextAlignment="Right" FontFamily="Horizon_C" Color="#FF9B30FF" Effect="{StaticResource VCCC_Effect_TeleEdge}"/>
                             </ControlTemplate>
                         </Grid.Resources>
                         <local:FZMaterial Preset="{StaticResource VCCC_Preset_TeleGlass}" Color="#FFFFFFFF"/> <!-- dark glass, a touch darker at one end -->
@@ -1570,10 +1577,6 @@
                             <Grid Height="21.5">
                                 <local:FZTextBlock Text="BOOST" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
                                 <ContentControl Tag="{Binding Boost}" Template="{StaticResource VCCC_Template_TeleValue}" HorizontalAlignment="Right"/>
-                            </Grid>
-                            <Grid Height="21.5"> <!-- vibeLiNK telemetry v4: camber, F = front L / R, R = rear L / R -->
-                                <local:FZTextBlock Text="CAMBER" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" HorizontalAlignment="Left"/>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><local:FZTextBlock Text="F" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="0,0,3,0"/><ContentControl Tag="{Binding TireFrontLeft.Camber}" Template="{StaticResource VCCC_Template_TeleValue}"/><local:FZTextBlock Text="/" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="3,0,3,0"/><ContentControl Tag="{Binding TireFrontRight.Camber}" Template="{StaticResource VCCC_Template_TeleValue}"/><local:FZTextBlock Text="R" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="10,0,3,0"/><ContentControl Tag="{Binding TireRearLeft.Camber}" Template="{StaticResource VCCC_Template_TeleValue}"/><local:FZTextBlock Text="/" FontFamily="Horizon_C" CapHeight="6.4" TrackingAdjust="-0.02" Color="#B3FFFFFF" VerticalAlignment="Center" Effect="{StaticResource VCCC_Effect_TeleEdge}" Margin="3,0,3,0"/><ContentControl Tag="{Binding TireRearRight.Camber}" Template="{StaticResource VCCC_Template_TeleValue}"/></StackPanel>
                             </Grid>
                             </StackPanel>
                         </Grid>

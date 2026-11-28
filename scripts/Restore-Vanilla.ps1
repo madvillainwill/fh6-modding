@@ -71,7 +71,7 @@ foreach ($rec in $targets) {
                     Remove-Item -LiteralPath $target -Force
                     Write-Warning "$($f.RelPath) had changed since it was installed; removed anyway (it isn't a game file)."
                     "Removed  $($f.RelPath)"
-                }
+                } else { $problems++ }
                 continue
             }
             # A repair or update already swapped our copy for the game's own file.
@@ -92,12 +92,12 @@ foreach ($rec in $targets) {
             if ($PSCmdlet.ShouldProcess($target, 'Restore original')) {
                 Copy-Item -LiteralPath $backup -Destination $target -Force
                 "Restored $($f.RelPath)"
-            }
-        } else {
-            if ((Test-Path -LiteralPath $target) -and $PSCmdlet.ShouldProcess($target, 'Delete file the mod added')) {
+            } else { $problems++ }
+        } elseif (Test-Path -LiteralPath $target) {
+            if ($PSCmdlet.ShouldProcess($target, 'Delete file the mod added')) {
                 Remove-Item -LiteralPath $target -Force
                 "Removed  $($f.RelPath)"
-            }
+            } else { $problems++ }
         }
     }
 
@@ -119,6 +119,11 @@ foreach ($rec in $targets) {
         }
         "Uninstalled '$($rec.ModName)'."
     } else {
-        "'$($rec.ModName)' left installed: $problems file(s) need attention (see warnings). Record kept: $recPath"
+        "'$($rec.ModName)' left installed: $problems file(s) still need attention. Record kept: $recPath"
     }
+}
+
+if (-not $WhatIfPreference) {
+    $unrestored = @($targets | Where-Object { $remaining.ContainsKey($_.ModName) } | Select-Object -ExpandProperty ModName)
+    if ($unrestored.Count) { throw "Restore incomplete for: $($unrestored -join ', '). Check the restore log for details." }
 }

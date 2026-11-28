@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  The vibecheck mod installer as a window: one row per mod, grouped in folding sections, a dropdown
+  The vibecheck mod installer as a window: tabs in VML and folding sections in Seasons, a dropdown
   where a mod comes in versions, an on/off switch where it doesn't. Apply shows the plan and asks once.
   Everything runs through Mod-Menu.ps1's non-interactive modes (-ListJson / -PlanJson / -ApplySelection /
   -Fix / -RemoveAll / -Set*), so installs still go through Deploy-Mod.ps1 / Restore-Vanilla.ps1
@@ -311,18 +311,37 @@ public class SeasonFx {
 public class SineScroller {
     Canvas c; List<TextBlock> chars = new List<TextBlock>(); List<double> charX = new List<double>(); List<SolidColorBrush> brush = new List<SolidColorBrush>();
     double textW, x0, last = -1; Stopwatch sw = Stopwatch.StartNew();
+    readonly List<Polygon> sparkles = new List<Polygon>();
     static readonly Color[] sweep = { Color.FromRgb(0x4D, 0x8B, 0xFF), Color.FromRgb(0x9B, 0x5C, 0xFF), Color.FromRgb(0xFF, 0x4F, 0xD8), Color.FromRgb(0x2F, 0xE6, 0xD0) };
     public double Speed = 115;
+    public bool WarmPalette = false;
+    static readonly Color[] warm = { Color.FromRgb(255, 196, 87), Color.FromRgb(255, 108, 111), Color.FromRgb(255, 121, 199), Color.FromRgb(255, 230, 160) };
     public SineScroller(Canvas canvas) { c = canvas; }
-    static Color Cycle(double pos) {
-        pos -= Math.Floor(pos); double p = pos * sweep.Length; int i = (int)p; double f = p - i; Color a = sweep[i % sweep.Length], b = sweep[(i + 1) % sweep.Length];
+    Color Cycle(double pos) {
+        Color[] palette = WarmPalette ? warm : sweep;
+        pos -= Math.Floor(pos); double p = pos * palette.Length; int i = (int)p; double f = p - i; Color a = palette[i % palette.Length], b = palette[(i + 1) % palette.Length];
         return Color.FromRgb((byte)(a.R + (b.R - a.R) * f), (byte)(a.G + (b.G - a.G) * f), (byte)(a.B + (b.B - a.B) * f));
     }
     public void SetText(string text, double size) {
-        c.Children.Clear(); chars.Clear(); charX.Clear(); brush.Clear();
-        var ff = new FontFamily("Consolas"); var tf = new Typeface(ff, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal); double x = 0;
+        c.Children.Clear(); chars.Clear(); charX.Clear(); brush.Clear(); sparkles.Clear();
+        for (int i = 0; i < 12; i++) {
+            double sparkleSize = i % 3 == 0 ? 4 : 2.5;
+            var star = new Polygon {
+                Fill = new SolidColorBrush(i % 3 == 0 ? Color.FromRgb(255, 235, 174) : Color.FromRgb(191, 241, 255)),
+                Points = new PointCollection { new Point(sparkleSize, 0), new Point(sparkleSize * 1.25, sparkleSize * 0.75),
+                    new Point(sparkleSize * 2, sparkleSize), new Point(sparkleSize * 1.25, sparkleSize * 1.25),
+                    new Point(sparkleSize, sparkleSize * 2), new Point(sparkleSize * 0.75, sparkleSize * 1.25),
+                    new Point(0, sparkleSize), new Point(sparkleSize * 0.75, sparkleSize * 0.75) },
+                IsHitTestVisible = false
+            };
+            sparkles.Add(star); c.Children.Add(star);
+        }
+        var ff = new FontFamily(WarmPalette ? "Arial Black" : "Consolas");
+        var weight = WarmPalette ? FontWeights.Black : FontWeights.Bold;
+        var style = WarmPalette ? FontStyles.Italic : FontStyles.Normal;
+        var tf = new Typeface(ff, style, weight, FontStretches.Normal); double x = 0;
         foreach (char ch in text) {
-            var tb = new TextBlock(); tb.Text = ch.ToString(); tb.FontFamily = ff; tb.FontWeight = FontWeights.Bold; tb.FontSize = size;
+            var tb = new TextBlock(); tb.Text = ch.ToString(); tb.FontFamily = ff; tb.FontWeight = weight; tb.FontStyle = style; tb.FontSize = size;
             var b = new SolidColorBrush(Colors.White); tb.Foreground = b; tb.Visibility = Visibility.Collapsed;
             var ft = new FormattedText(ch.ToString(), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, size, Brushes.White, 1.0);
             chars.Add(tb); charX.Add(x); brush.Add(b); x += ft.WidthIncludingTrailingWhitespace; c.Children.Add(tb);
@@ -337,6 +356,14 @@ public class SineScroller {
         if (chars.Count == 0) return;
         double W = c.ActualWidth > 0 ? c.ActualWidth : 1100, H = c.ActualHeight > 0 ? c.ActualHeight : 40;
         x0 -= Speed * dt; if (x0 < -textW) x0 = W;
+        for (int i = 0; i < sparkles.Count; i++) {
+            double phase = (t * 0.55 + i * 0.173) % 1.0;
+            double x = (i * 103.0 + t * (WarmPalette ? 12 : -9)) % (W + 16);
+            if (x < 0) x += W + 16;
+            Canvas.SetLeft(sparkles[i], Math.Round(x - 8));
+            Canvas.SetTop(sparkles[i], (double)(2 + (i * 17 % Math.Max(1, (int)H - 8))));
+            sparkles[i].Opacity = 0.8 * Math.Pow(Math.Sin(Math.PI * phase), 6);
+        }
         for (int i = 0; i < chars.Count; i++) {
             double x = x0 + charX[i]; var tb = chars[i];
             if (x < -40 || x > W + 4) { if (tb.Visibility != Visibility.Collapsed) tb.Visibility = Visibility.Collapsed; continue; }
@@ -352,7 +379,7 @@ public class SineScroller {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="VML" Width="1120" Height="760" MinWidth="720" MinHeight="520" WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
+        Title="VML - Simple mods" Width="1120" Height="760" MinWidth="720" MinHeight="520" WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
         Background="#0D0D11" Foreground="#E9EBEE" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
   <Window.Resources>
     <SolidColorBrush x:Key="Line" Color="#26FFFFFF"/>
@@ -502,7 +529,7 @@ $xaml = @'
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="5*" MinHeight="200"/>
       <RowDefinition Height="Auto"/>
-      <RowDefinition Height="*" MinHeight="70"/>
+      <RowDefinition x:Name="LogRow" Height="*" MinHeight="70"/>
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
     <!-- the season: what's behind the window (the summer night sky) and what falls over it (see SeasonFx) -->
@@ -519,9 +546,9 @@ $xaml = @'
           <Button x:Name="BtnRefresh" Margin="0,0,8,0"/>
           <Button x:Name="BtnText"/>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <DockPanel VerticalAlignment="Center" LastChildFill="True">
           <!-- /// ViBECHECK /// with www.vibecheckcarclub.net under it, stretched to the same width -->
-          <Grid VerticalAlignment="Center">
+          <Grid DockPanel.Dock="Left" VerticalAlignment="Center" Margin="45,0,0,28">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto"/>
               <RowDefinition Height="Auto"/>
@@ -532,9 +559,9 @@ $xaml = @'
               <Rectangle.Effect><DropShadowEffect Color="#FF2BD6" BlurRadius="7" ShadowDepth="0" Opacity="1"/></Rectangle.Effect>
             </Rectangle>
             <StackPanel x:Name="TitleRow" Orientation="Horizontal" HorizontalAlignment="Left">
-              <TextBlock Text="///" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FF2BD6" Margin="0,0,10,0"/>
-              <TextBlock x:Name="TitleWord" Text="ViBECHECK" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF"/>
-              <TextBlock Text="///" FontSize="30" FontWeight="Black" FontStyle="Italic" Foreground="#FF2BD6" Margin="10,0,0,0"/>
+              <TextBlock Text="///" FontSize="34" FontWeight="Black" FontStyle="Italic" Foreground="#FF2BD6" Margin="0,0,10,0"/>
+              <TextBlock x:Name="TitleWord" Text="ViBECHECK" FontSize="34" FontWeight="Black" FontStyle="Italic" Foreground="#FFFFFF"/>
+              <TextBlock Text="///" FontSize="34" FontWeight="Black" FontStyle="Italic" Foreground="#FF2BD6" Margin="10,0,0,0"/>
             </StackPanel>
             <UniformGrid x:Name="SiteRow" Grid.Row="1" Rows="1" HorizontalAlignment="Left" Margin="0,-1,0,0">
               <TextBlock Text="w" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
@@ -562,11 +589,16 @@ $xaml = @'
               <TextBlock Text="e" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
               <TextBlock Text="t" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Dim}"/>
             </UniformGrid>
+            <Canvas Grid.RowSpan="2" Panel.ZIndex="1" Width="0" Height="0" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
+              <Image x:Name="Bunny" Canvas.Left="-39" Canvas.Top="-14" Width="79" Height="90" Stretch="Uniform" Visibility="Collapsed"/>
+              <Image x:Name="BunnyLeft" Canvas.Left="182" Canvas.Top="7" Width="154" Height="77" Stretch="Uniform" Visibility="Collapsed"/>
+            </Canvas>
           </Grid>
-          <!-- VIBUNNY lounging by the pink stripes (shown when her frames are there) -->
-          <Image x:Name="Bunny" Height="56" VerticalAlignment="Bottom" Margin="14,0,0,-3" Stretch="Uniform" IsHitTestVisible="False" Visibility="Collapsed"/>
-          <TextBlock x:Name="Sub" FontFamily="Segoe UI, Yu Gothic UI, Meiryo UI" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="26,0,0,0"/>
-        </StackPanel>
+          <TextBlock x:Name="Sub" Visibility="Collapsed"/>
+          <Viewbox Margin="22,0,8,0" MaxWidth="430" MaxHeight="66" Stretch="Uniform" IsHitTestVisible="False">
+            <TextBlock x:Name="BusyWord" FontFamily="Consolas" FontSize="8" LineHeight="8" LineStackingStrategy="BlockLineHeight" Foreground="{StaticResource Dim}"/>
+          </Viewbox>
+        </DockPanel>
       </DockPanel>
       <!-- label + dropdown pairs; they wrap as pairs when the window is narrow -->
       <WrapPanel x:Name="SettingsRow" Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,-6" Visibility="Hidden">
@@ -627,18 +659,50 @@ $xaml = @'
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
       <Grid Grid.Row="0">
-        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Sections"/></ScrollViewer>
+        <ScrollViewer x:Name="LegacyList" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Sections"/></ScrollViewer>
+        <TabControl x:Name="MainTabs" Visibility="Collapsed" Background="#15151B" BorderBrush="{StaticResource Line}" Padding="0">
+          <TabControl.Resources>
+            <Style TargetType="TabItem">
+              <Setter Property="Foreground" Value="#B6BDCA"/>
+              <Setter Property="Template">
+                <Setter.Value>
+                  <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="TabFrame" Background="#191920" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,2" Padding="16,9" Margin="0,0,3,0">
+                      <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabFrame" Property="Background" Value="#252530"/></Trigger>
+                      <Trigger Property="IsSelected" Value="True">
+                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                        <Setter TargetName="TabFrame" Property="BorderBrush" Value="{StaticResource Pink}"/>
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Setter.Value>
+              </Setter>
+            </Style>
+          </TabControl.Resources>
+          <TabItem x:Name="BaseTab" Header="_Game mods">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="BaseRows" Margin="16,10"/></ScrollViewer>
+          </TabItem>
+          <TabItem x:Name="OptionsTab" Header="_Customization">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="OptionRows" Margin="16,10"/></ScrollViewer>
+          </TabItem>
+          <TabItem x:Name="ToolsTab" Header="_Tools">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ToolsPage" Margin="16,12"/></ScrollViewer>
+          </TabItem>
+        </TabControl>
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
           <StackPanel x:Name="Busy" Orientation="Horizontal" HorizontalAlignment="Center"/>
-          <TextBlock x:Name="BusyHint" HorizontalAlignment="Center" Margin="0,10,0,0" Foreground="{StaticResource Dim}" FontSize="12" Visibility="Collapsed"/>
-<TextBlock x:Name="BusyWord" HorizontalAlignment="Center" Margin="0,12,0,0" FontFamily="Consolas" FontSize="8" LineHeight="8" LineStackingStrategy="BlockLineHeight" Foreground="{StaticResource Dim}" Visibility="Collapsed"/>
+                    <TextBlock x:Name="BusyHint" HorizontalAlignment="Center" Margin="12,12,12,0" Foreground="#AEB6C6" FontSize="13" MaxWidth="420" TextWrapping="Wrap" TextAlignment="Center" Visibility="Collapsed"/>
         </StackPanel>
         <Button x:Name="BtnNoMusic" Style="{StaticResource Primary}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,120,0,0" Visibility="Collapsed"/>
       </Grid>
-      <DockPanel Grid.Row="1" Margin="0,10,0,4">
+      <DockPanel x:Name="ApplyFooter" Grid.Row="1" Margin="0,10,0,4">
         <Button x:Name="BtnApply" DockPanel.Dock="Right" Style="{StaticResource Primary}" MinWidth="170" VerticalAlignment="Top"/>
-        <WrapPanel Orientation="Horizontal">
+        <WrapPanel x:Name="ToolButtons" Orientation="Horizontal">
           <ComboBox x:Name="Profiles" Width="210" Margin="0,0,8,6"/>
+          <Button x:Name="BtnSaveProfile" Margin="0,0,8,6" IsEnabled="False"/>
           <Button x:Name="BtnFix" Margin="0,0,8,6"/>
           <Button x:Name="BtnRemoveAll" Margin="0,0,8,6"/>
           <Button x:Name="BtnCredits" Margin="0,0,8,6"/>
@@ -649,7 +713,7 @@ $xaml = @'
         </WrapPanel>
       </DockPanel>
     </Grid>
-    <GridSplitter Grid.Row="3" Height="10" HorizontalAlignment="Stretch" VerticalAlignment="Center" ResizeBehavior="PreviousAndNext"
+    <GridSplitter x:Name="LogSplitter" Grid.Row="3" Height="10" HorizontalAlignment="Stretch" VerticalAlignment="Center" ResizeBehavior="PreviousAndNext"
                   ResizeDirection="Rows" Background="Transparent" Cursor="SizeNS" ToolTip="Drag to resize the log" Focusable="False">
       <GridSplitter.Template>
         <ControlTemplate TargetType="GridSplitter">
@@ -677,7 +741,7 @@ $xaml = @'
         </WrapPanel>
       </Border>
     </ContentControl>
-    <Border Grid.Row="4" Background="#0A0A0D" BorderBrush="{StaticResource Line}" BorderThickness="1">
+    <Border x:Name="LogPanel" Grid.Row="4" Background="#0A0A0D" BorderBrush="{StaticResource Line}" BorderThickness="1">
       <Grid>
         <TextBox x:Name="Log" Background="Transparent" Foreground="#E9EBEE" BorderThickness="0" IsReadOnly="True" FontFamily="Consolas" FontSize="13"
                  VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled" Padding="10,8"/>
@@ -697,7 +761,10 @@ $xaml = @'
     <!-- the "it's done" card: pops up in the middle of the window when a job finishes (Show-Toast); on success the
          window dims behind it until the click that closes it -->
     <!-- VML's sine scroller along the bottom (the old trainer's), off in VML-Seasons -->
-    <Canvas x:Name="ScrollCanvas" Grid.Row="5" Height="40" Margin="-22,6,-22,-12" ClipToBounds="True" IsHitTestVisible="False"/>
+    <StackPanel Grid.Row="5" Margin="-22,6,-22,-12" IsHitTestVisible="False">
+      <Canvas x:Name="LoaderScrollCanvas" Height="42" ClipToBounds="True"/>
+      <Canvas x:Name="ScrollCanvas" Height="40" ClipToBounds="True"/>
+    </StackPanel>
     <Canvas x:Name="FxFront" Grid.RowSpan="6" Margin="-22,-18,-22,-16" IsHitTestVisible="False" ClipToBounds="True"/>
     <Border x:Name="DoneShade" Grid.RowSpan="6" Margin="-22,-18,-22,-16" Background="#B3000000" Opacity="0" IsHitTestVisible="False"/>
     <Grid x:Name="Toast" Grid.RowSpan="6" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" RenderTransformOrigin="0.5,0.5">
@@ -737,30 +804,52 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'UiScale', 'UiScaleLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'BusyWord', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'Marquee', 'TitleWord', 'MarqueeDim', 'FxBack', 'FxFront', 'Season', 'SeasonLabel', 'Compass', 'CompassLabel', 'ArrowSize', 'ArrowSizeLabel', 'Wheelspin', 'WheelspinLabel', 'BtnCredits', 'ScrollCanvas') { $ui[$n] = $win.FindName($n) }
-# VIBUNNY, the club mascot, lying next to the trailing /// : her lie pose from tools\make_vibunny.py (my own drawing,
-# kept local, 48 frames at 12 fps, a 4 s loop of ear sway, wink and blink). No frames, no bunny.
-$script:BunnyFrames = $null; $script:BunnyAt = -1
-$vbDir = Join-Path (Join-Path $PSScriptRoot 'vibunny') 'lie_art'
-if (Test-Path -LiteralPath $vbDir) {
-    $vbList = New-Object 'System.Collections.Generic.List[Windows.Media.Imaging.BitmapSource]'
-    foreach ($vbFile in (Get-ChildItem -LiteralPath $vbDir -Filter '*.png' | Sort-Object Name)) {
-        try { $vbPic = New-Object Windows.Media.Imaging.BitmapImage; $vbPic.BeginInit(); $vbPic.UriSource = New-Object Uri $vbFile.FullName; $vbPic.CacheOption = 'OnLoad'; $vbPic.EndInit(); $vbPic.Freeze(); $vbList.Add($vbPic) } catch { }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'UiScale', 'UiScaleLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnSaveProfile', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'BusyWord', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'BunnyLeft', 'Marquee', 'TitleWord', 'MarqueeDim', 'FxBack', 'FxFront', 'Season', 'SeasonLabel', 'Compass', 'CompassLabel', 'ArrowSize', 'ArrowSizeLabel', 'Wheelspin', 'WheelspinLabel', 'BtnCredits', 'ScrollCanvas', 'LoaderScrollCanvas', 'LegacyList', 'MainTabs', 'BaseTab', 'OptionsTab', 'ToolsTab', 'BaseRows', 'OptionRows', 'ToolsPage', 'ToolButtons', 'ApplyFooter', 'LogRow', 'LogSplitter', 'LogPanel') { $ui[$n] = $win.FindName($n) }
+# The two existing VIBUNNY poses frame the header sign.
+$script:BunnyPoses = @()
+foreach ($entry in @(@('lie_art', $ui.BunnyLeft), @('kneel_wink_art', $ui.Bunny))) {
+    $directory = Join-Path (Join-Path $PSScriptRoot 'vibunny') $entry[0]
+    $frames = New-Object 'System.Collections.Generic.List[Windows.Media.Imaging.BitmapSource]'
+    if (Test-Path -LiteralPath $directory) {
+        foreach ($file in (Get-ChildItem -LiteralPath $directory -Filter '*.png' | Sort-Object Name)) {
+            try {
+                $bitmap = New-Object Windows.Media.Imaging.BitmapImage
+                $bitmap.BeginInit(); $bitmap.UriSource = New-Object Uri $file.FullName
+                $bitmap.CacheOption = 'OnLoad'; $bitmap.EndInit(); $bitmap.Freeze()
+                $frames.Add($bitmap)
+            } catch { }
+        }
     }
-    if ($vbList.Count) { $script:BunnyFrames = $vbList.ToArray() }
+    if ($frames.Count) {
+        $target = $entry[1]
+        [Windows.Media.RenderOptions]::SetBitmapScalingMode($target, 'HighQuality')
+        $target.Source = $frames[0]; $target.Visibility = 'Visible'
+        $script:BunnyPoses += @{ Target = $target; Frames = $frames.ToArray() }
+    }
 }
-if ($script:BunnyFrames) {
-    [Windows.Media.RenderOptions]::SetBitmapScalingMode($ui.Bunny, 'HighQuality')
-    $ui.Bunny.Source = $script:BunnyFrames[0]; $ui.Bunny.Visibility = 'Visible'
-    $ui.Sub.Margin = New-Object Windows.Thickness 10, 0, 0, 0
+function Set-BunnyFrame([double]$Seconds) {
+    if (-not $script:BunnyPoses.Count) { return }
+    $slotLength = 5.0
+    $slot = [int][Math]::Floor($Seconds / $slotLength)
+    $local = $Seconds - $slot * $slotLength
+    $active = $slot % $script:BunnyPoses.Count
+    $opacity = [Math]::Min(1.0, [Math]::Min($local / 0.5, ($slotLength - $local) / 0.5))
+    for ($index = 0; $index -lt $script:BunnyPoses.Count; $index++) {
+        $pose = $script:BunnyPoses[$index]
+        $pose.Target.Opacity = if ($index -eq $active) { [Math]::Max(0.0, $opacity) } else { 0.0 }
+        if ($index -eq $active) {
+            $frame = [int][Math]::Floor($Seconds * 12) % $pose.Frames.Length
+            if ($pose.Target.Source -ne $pose.Frames[$frame]) { $pose.Target.Source = $pose.Frames[$frame] }
+        }
+    }
+}
+if ($script:BunnyPoses.Count) {
+    Set-BunnyFrame 0.5
     if (-not ($SelfTestPng -or $TestKeys)) {
         $script:BunnyClock = [Diagnostics.Stopwatch]::StartNew()
         $script:BunnyTimer = New-Object Windows.Threading.DispatcherTimer
         $script:BunnyTimer.Interval = [TimeSpan]::FromMilliseconds(40)
-        $script:BunnyTimer.Add_Tick({
-            $i = [int][Math]::Floor($script:BunnyClock.Elapsed.TotalSeconds * 12) % $script:BunnyFrames.Length
-            if ($i -ne $script:BunnyAt) { $script:BunnyAt = $i; $ui.Bunny.Source = $script:BunnyFrames[$i] }
-        })
+        $script:BunnyTimer.Add_Tick({ Set-BunnyFrame $script:BunnyClock.Elapsed.TotalSeconds })
         $script:BunnyTimer.Start()
     }
 }
@@ -879,10 +968,14 @@ $IsSeasons = $Look -eq 'seasons'
 if ($IsSeasons) {
     $win.Title = 'VML-Seasons'
     $ui.ScrollCanvas.Visibility = 'Collapsed'
+    $ui.LoaderScrollCanvas.Visibility = 'Collapsed'
     Set-Season (Get-SeasonPick)
 } else {
     $ui.Season.Visibility = 'Collapsed'; $ui.SeasonLabel.Visibility = 'Collapsed'
     $script:Scroller = New-Object SineScroller $ui.ScrollCanvas
+    $script:LoaderScroller = New-Object SineScroller $ui.LoaderScrollCanvas
+    $script:LoaderScroller.WarmPalette = $true
+    $script:LoaderScroller.Speed = 75
 }
 # real glyph outlines for a TextBlock's font: advance width, the whole ink box, and the ink of the bottom 2 px
 # (where an italic letter's foot sits; the layout box is off by the slant, which is what threw the header off)
@@ -923,7 +1016,7 @@ $StateOffColour = '#3A3F46'
 $LinearAnims = $true
 $KeepTitle = $true
 . (Join-Path $PSScriptRoot 'VML.Core.ps1')
-$S.Expanded = $null; $S.Controls = @(); $S.ScreenLoading = $false; $S.ScreenPick = $null; $S.AnglePick = $null; $S.FxTimer = $null
+$S.Expanded = $null; $S.Controls = @(); $S.ScreenLoading = $false
 
 function Add-Log([string]$Line) {
     Show-DoneArt $false   # anything new to say brings the log back
@@ -959,8 +1052,8 @@ function Set-BusyProgress([double]$Frac) {
 function Set-BusyText([string]$Text) {
     $ui.Busy.Children.Clear()
     # installs and removals can take a while: say so under the letters
-    $ui.BusyHint.Text = T 'gui_patience'
-    $ui.BusyHint.Visibility = if ($Text -and $Text -eq (T 'gui_working')) { 'Visible' } else { 'Collapsed' }
+    $ui.BusyHint.Text = if ($Text -eq (T 'gui_applying')) { T 'gui_apply_backups' } else { T 'gui_patience' }
+    $ui.BusyHint.Visibility = if ($Text -and $Text -in @((T 'gui_working'), (T 'gui_applying'))) { 'Visible' } else { 'Collapsed' }
     Reset-Fill ([bool]$Text)
     if (-not $Text) { return }
     $a = [Windows.Media.Color]::FromRgb(0xA6, 0x6B, 0xFF); $b = [Windows.Media.Color]::FromRgb(0x00, 0xD1, 0xC1)
@@ -973,20 +1066,15 @@ function Set-BusyText([string]$Text) {
         $t.FontSize = 22; $t.FontWeight = 'Black'; $t.FontStyle = 'Italic'
         $t.Foreground = New-Object Windows.Media.SolidColorBrush $c
         $t.Tag = $c   # its colour when lit (Set-BusyProgress dims the letters the bar hasn't reached)
-        $t.RenderTransformOrigin = New-Object Windows.Point 0.5, 0.5
-        $sc = New-Object Windows.Media.ScaleTransform 1, 1
-        $t.RenderTransform = $sc
+        $motion = New-Object Windows.Media.TranslateTransform
+        $t.RenderTransform = $motion
         [void]$ui.Busy.Children.Add($t)
-        $z = New-Object Windows.Media.Animation.DoubleAnimation 0.55, 1.3, ([Windows.Duration][TimeSpan]::FromSeconds(0.42))
-        $z.AutoReverse = $true; $z.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
-        $z.BeginTime = [TimeSpan]::FromSeconds(0.07 * $i)
-        $z.EasingFunction = New-Object Windows.Media.Animation.SineEase
-        $sc.BeginAnimation([Windows.Media.ScaleTransform]::ScaleXProperty, $z)
-        $sc.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty, $z)
-        $o = New-Object Windows.Media.Animation.DoubleAnimation 0.5, 1, ([Windows.Duration][TimeSpan]::FromSeconds(0.42))
-        $o.AutoReverse = $true; $o.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
-        $o.BeginTime = $z.BeginTime
-        $t.BeginAnimation([Windows.UIElement]::OpacityProperty, $o)
+        $wave = New-Object Windows.Media.Animation.DoubleAnimation -3.5, 3.5, ([Windows.Duration][TimeSpan]::FromSeconds(0.8))
+        $wave.AutoReverse = $true
+        $wave.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
+        $wave.BeginTime = [TimeSpan]::FromSeconds(0.06 * $i)
+        $wave.EasingFunction = New-Object Windows.Media.Animation.SineEase
+        $motion.BeginAnimation([Windows.Media.TranslateTransform]::YProperty, $wave)
     }
     Set-BusyProgress 0   # dark until the job gets going
 }
@@ -1055,20 +1143,31 @@ function Set-BusyWord([bool]$On) {
     if (-not $script:WordTimer) {
         $script:WordI = 0
         $script:WordTimer = New-Object Windows.Threading.DispatcherTimer ([Windows.Threading.DispatcherPriority]::Render)
-        $script:WordTimer.Interval = [TimeSpan]::FromSeconds(1.4)
-        $script:WordTimer.Add_Tick({ $script:WordI++; $ui.BusyWord.Text = Get-BusyWord $script:WordI })
+        $script:WordTimer.Interval = [TimeSpan]::FromSeconds(2.8)
+        $script:WordTimer.Add_Tick({
+            $fadeOut = New-Object Windows.Media.Animation.DoubleAnimation 1, 0, ([Windows.Duration][TimeSpan]::FromSeconds(0.2))
+            $fadeOut.Add_Completed({
+                if (-not $script:WordTimer.IsEnabled) { return }
+                $script:WordI++
+                $ui.BusyWord.Text = Get-BusyWord $script:WordI
+                $fadeIn = New-Object Windows.Media.Animation.DoubleAnimation 0, 1, ([Windows.Duration][TimeSpan]::FromSeconds(0.3))
+                $ui.BusyWord.BeginAnimation([Windows.UIElement]::OpacityProperty, $fadeIn)
+            })
+            $ui.BusyWord.BeginAnimation([Windows.UIElement]::OpacityProperty, $fadeOut)
+        })
     }
-    if ($On) {
+    if (-not $script:WordTimer.IsEnabled) {
         $script:WordI = 0
-        $ui.BusyWord.Text = Get-BusyWord 0; $ui.BusyWord.Visibility = 'Visible'; Start-ArtShimmer $ui.BusyWord; $script:WordTimer.Start()
-    } else {
-        $script:WordTimer.Stop(); $ui.BusyWord.Visibility = 'Collapsed'
+        $ui.BusyWord.Text = Get-BusyWord 0
+        $ui.BusyWord.Opacity = 1
+        Start-ArtShimmer $ui.BusyWord
+        if (-not $S0Headless) { $script:WordTimer.Start() }
     }
 }
 
 function Set-Busy([bool]$On, [string]$What) {
     Hide-PreviewPop
-    foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Looks', 'Profiles', 'Screen', 'UiScale', 'Angle', 'Roads', 'Marker', 'Layout', 'Compass', 'ArrowSize', 'Wheelspin', 'Night', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
+    foreach ($b in 'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnRefresh', 'Looks', 'Profiles', 'BtnSaveProfile', 'Screen', 'UiScale', 'Angle', 'Roads', 'Marker', 'Layout', 'Compass', 'ArrowSize', 'Wheelspin', 'Night', 'Fx', 'FxLevel', 'EventScore') { $ui[$b].IsEnabled = -not $On }
     # a row's version dropdown only wakes up again when its switch is on
     foreach ($c in $S.Controls) { $c.IsEnabled = -not $On -and -not ($c.Tag -is [hashtable] -and $c.Tag.Switch -and -not $c.Tag.Switch.IsChecked) }
     $S.Busy = $On
@@ -1211,8 +1310,152 @@ function Show-PreviewWindow([string]$Path) {
     $w.Add_KeyDown({ param($sender, $e) if ($e.Key -eq 'Escape') { $sender.Close() } })
     [void]$w.ShowDialog()
 }
+# Main VML presents one supported version of each game mod.
+$mainVariants = @{
+    'VCCC-DarkMode' = 'VCCC-DarkMode-Silver'
+    'VCCC-Minimap' = 'VCCC-Minimap'
+    'VCCC-Speedo' = 'VCCC-Speedo-Minimal'
+    'AtmosphereMax' = 'AtmosphereMax-Lite'
+    'VCCC-LoadingLogo' = 'VCCC-LoadingLogo'
+    'VCCC-StartScreenVideo' = 'VCCC-StartScreenVideo'
+}
+$mainNames = @{
+    'VCCC-DarkMode' = 'gui_simple_black_ice'
+    'VCCC-Minimap' = 'gui_simple_minimap'
+    'VCCC-Speedo' = 'gui_simple_speedo'
+    'AtmosphereMax' = 'gui_simple_atmosphere'
+    'VCCC-LoadingLogo' = 'gui_simple_spinner'
+}
+$customizationGroups = @('SilentStartMenu','VCCC-NoTransmissionWhine','Revolusound','VCCC-LoadingScreens','VCCC-LoadingLogo','VCCC-StartScreenVideo','VCCC-Splash')
+if (-not $IsSeasons) {
+    $ui.LegacyList.Visibility = 'Collapsed'
+    $ui.SettingsRow.Visibility = 'Collapsed'
+    $ui.ApplyFooter.LastChildFill = $false
+    $ui.LogSplitter.Visibility = 'Collapsed'
+    $ui.LogRow.MinHeight = 0
+    $ui.LogRow.Height = [Windows.GridLength]::new(0)
+    foreach ($panel in $ui.HeadButtons, $ui.ToolButtons, $ui.LogPanel) {
+        [void]$panel.Parent.Children.Remove($panel)
+        [void]$ui.ToolsPage.Children.Add($panel)
+    }
+    $ui.HeadButtons.HorizontalAlignment = 'Left'
+    $ui.HeadButtons.Margin = '0,0,0,12'
+    $ui.LogPanel.Margin = '0,8,0,0'
+    $ui.LogPanel.Height = 145
+}
+
+function Normalize-MainSelection {
+    $mods = @($S.Data.mods | Where-Object { -not $_.retired })
+    foreach ($key in $mainVariants.Keys) {
+        $fixed = $mainVariants[$key]
+        if ($key -eq 'VCCC-DarkMode' -and $S.Sel[$key] -eq 'VCCC-QuickWheelspins') { continue }   # stock menus + quick spins is its own pick
+        if ($S.Sel[$key] -and $fixed -in $mods.name) { $S.Sel[$key] = $fixed }
+    }
+    if ($S.Sel['VCCC-Minimap'] -eq 'VCCC-Minimap' -and 'VCCC-DarkMode-Silver' -in $mods.name) {
+        $S.Sel['VCCC-DarkMode'] = 'VCCC-DarkMode-Silver'
+    }
+
+    if ($S.Sel['VCCC-Minimap'] -eq 'VCCC-Minimap' -and $S.Data.customHudReady -eq $false) {
+        $S.SetPending['customhud'] = @{
+            Label = (T 'gui_simple_minimap'); Mode = '-SetCustomHud'; From = (T 'gui_simple_previous_hud')
+            Value = 'Classic'; Show = { param($value) if ($value -eq 'Classic') { T 'gui_simple_classic_amber' } else { $value } }
+        }
+    } else { $S.SetPending.Remove('customhud') }
+}
+
+function Get-UiTweaksChoice {
+    if ($S.Sel['VCCC-DarkMode'] -eq 'VCCC-QuickWheelspins') { return 2 }
+    if ($S.Sel['VCCC-DarkMode']) {
+        if ((Get-PendingOr 'wheelspin' $S.Data.wheelspin) -eq 'Quick') { return 1 }
+        return 0
+    }
+    3
+}
+
+function Add-MainChoice($Parent, [string]$Key, [string]$Label, $Choices, [int]$Index, $Installed, [string]$Tip) {
+    $row = New-Object Windows.Controls.DockPanel
+    $row.Height = 30; $row.Margin = '0,2,0,2'
+    $dot = New-Object Windows.Shapes.Ellipse
+    $dot.Width = 9; $dot.Height = 9; $dot.Margin = '0,0,13,0'; $dot.VerticalAlignment = 'Center'
+    $dot.Fill = Brush (Get-StateColour $Installed); $dot.ToolTip = Get-StateText $Installed
+    [Windows.Controls.DockPanel]::SetDock($dot, 'Left')
+    [void]$row.Children.Add($dot)
+    $box = New-Object Windows.Controls.ComboBox
+    $box.Width = 320; $box.VerticalAlignment = 'Center'
+    $box.ToolTip = $Tip
+    $box.Tag = @{ Key = $Key }
+    [Windows.Automation.AutomationProperties]::SetName($box, $Label)
+    foreach ($item in $Choices) { [void]$box.Items.Add($item) }
+    $box.SelectedIndex = $Index
+    [Windows.Controls.DockPanel]::SetDock($box, 'Right')
+    [void]$row.Children.Add($box)
+    $text = New-Text $Label '#E9EBEE' 13 'SemiBold'
+    $text.ToolTip = $Tip
+    [void]$row.Children.Add($text)
+    [void]$Parent.Children.Add($row)
+    $S.Controls += $box
+    $box
+}
+
+$weatherChoices = @('VCCC-Weather','VCCC-Weather-NoDrivatars','VCCC-Weather-Drivatars','')
+function Add-MainModChoices($Parent) {
+    $groups = Get-Groups
+    if ($groups.Contains('VCCC-DarkMode') -and 'VCCC-QuickWheelspins' -in @($groups['VCCC-DarkMode']).name) {
+        $installed = Get-Installed @($groups['VCCC-DarkMode'])
+        $uiTweaks = Add-MainChoice $Parent 'UiTweaks' 'UI Tweaks' @('Dark Glass','Dark Glass with Quick Wheelspins','Only Quick Wheelspins','Vanilla') (Get-UiTweaksChoice) $installed 'The custom minimap uses Black Ice. Choosing a stock menu option turns off the custom minimap.'
+        $uiTweaks.Add_SelectionChanged({
+            param($sender)
+            if ($script:SyncingMainChoices -or $sender.SelectedIndex -lt 0) { return }
+            $pick = $sender.SelectedIndex
+            $S.Sel['VCCC-DarkMode'] = switch ($pick) { 0 { 'VCCC-DarkMode-Silver' } 1 { 'VCCC-DarkMode-Silver' } 2 { 'VCCC-QuickWheelspins' } default { $null } }
+            if ($pick -ge 2) {
+                $S.Sel['VCCC-Minimap'] = $null
+                $S.SetPending.Remove('wheelspin')
+            } else {
+                Set-SettingValue (Find-Setting 'wheelspin') $(if ($pick -eq 1) { 'Quick' } else { 'Vanilla (full spin)' })
+            }
+            Normalize-MainSelection
+            foreach ($control in $S.Controls | Where-Object { $_.Tag.Key -eq 'VCCC-Minimap' }) {
+                if ($control -is [Windows.Controls.CheckBox]) { $control.IsChecked = [bool]$S.Sel['VCCC-Minimap'] }
+            }
+            Update-Buttons
+        })
+    }
+    if ($groups.Contains('VCCC-Weather') -and ($weatherChoices[0..2] | Where-Object { $_ -notin $S.Data.mods.name }).Count -eq 0) {
+        $pick = [array]::IndexOf($weatherChoices, [string]$S.Sel['VCCC-Weather'])
+        if ($pick -lt 0) { $pick = 3 }
+        $weatherBox = Add-MainChoice $Parent 'RealWorld' 'Real-world modifiers' @('Turn off drivatars + Enable photo mode weather','Turn off drivatars only','Enable photo mode weather only','Vanilla') $pick (Get-Installed $groups['VCCC-Weather']) 'Weather control lets photo mode weather stick in free roam.'
+        $weatherBox.Add_SelectionChanged({
+            param($sender)
+            if ($sender.SelectedIndex -lt 0) { return }
+            $S.Sel['VCCC-Weather'] = if ($sender.SelectedIndex -lt 3) { $weatherChoices[$sender.SelectedIndex] } else { $null }
+            Update-Buttons
+        })
+    }
+}
+
+function Add-MainMapArtwork($Parent) {
+    if ('VCCC-Minimap' -notin $S.Data.mods.name) { return }
+    $setting = Find-Setting 'mapart'
+    $choices = @($setting.Values | ForEach-Object { & $setting.Show $_ })
+    $current = Get-SettingValue $setting
+    if ($current -eq 'pause-preloaded') { $current = 'pause' }
+    $selected = [array]::IndexOf($setting.Values, $current)
+    $installed = if ($S.Data.mapArt -ne 'hud') {
+        Get-Installed ((Get-Groups)['VCCC-Minimap'])
+    }
+    $box = Add-MainChoice $Parent 'MapArtwork' $setting.Label $choices $selected $installed $setting.Tip
+    $box.Add_SelectionChanged({
+        param($sender)
+        if ($sender.SelectedIndex -lt 0) { return }
+        $art = Find-Setting 'mapart'
+        Set-SettingValue $art $art.Values[$sender.SelectedIndex]
+    })
+}
+
 function Update-Buttons {
     if (-not $S.Data) { return }
+    $ui.BtnSaveProfile.IsEnabled = -not $S.Child
     $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
     $n = Count-Changes
     $ui.BtnApply.Content = if ($n) { T 'gui_apply_n' $n } else { T 'gui_apply' }
@@ -1220,7 +1463,8 @@ function Update-Buttons {
     $ui.BtnFix.Content = T 'gui_fix' $broken
     $running = [bool]$S.Data.running
     $ui.BtnApply.IsEnabled = ($n -gt 0) -and -not $running -and -not $S.Child
-    $ui.BtnFix.IsEnabled = ($broken -gt 0) -and -not $running -and -not $S.Child
+    $ui.BtnFix.IsEnabled = ($broken -gt 0) -and -not $running -and -not $S.Child -and ($IsSeasons -or $n -eq 0)
+    if (-not $IsSeasons) { $ui.BtnFix.ToolTip = if ($n -gt 0) { T 'gui_simple_fix_after_apply' } else { $null } }
     $ui.BtnRemoveAll.IsEnabled = -not $running -and -not $S.Child -and [bool]@($S.Data.mods | Where-Object { $_.state -ne 'available' }).Count
     foreach ($e in $ui.Sections.Children) {
         if ($e.Tag -is [hashtable]) { $e.Tag.Label.Text = T 'gui_on_count' @($e.Tag.Groups | Where-Object { $S.Sel[$_] }).Count }
@@ -1249,12 +1493,25 @@ function New-Pill([string]$Text, [string]$Colour) {
 function Build-List {
     Hide-PreviewPop
     $ui.Sections.Children.Clear()
+    if (-not $IsSeasons) {
+        $ui.BaseRows.Children.Clear()
+        $ui.OptionRows.Children.Clear()
+    }
     $S.Controls = @()
     # base mods (plain on/off), mods with options (a dropdown), then the HUD settings strip in a section of its own
     $rows = @(Get-ModRows)
-    foreach ($cat in 'base', 'options', 'hud') {
-        $mine = @($rows | Where-Object { $_.Category -eq $cat } | ForEach-Object { [pscustomobject]@{ Key = $_.Key; Value = $_.Members } })
-        if (-not $mine -and $cat -ne 'hud') { continue }
+    $categories = if ($IsSeasons) { 'base', 'options', 'hud' } else { 'game', 'customization' }
+    foreach ($cat in $categories) {
+        $mine = @($rows | Where-Object {
+            if ($IsSeasons) { $_.Category -eq $cat }
+            else { ($_.Key -in $customizationGroups) -eq ($cat -eq 'customization') }
+        } | ForEach-Object { [pscustomobject]@{ Key = $_.Key; Value = $_.Members } })
+        if (-not $mine -and $cat -notin 'hud', 'customization') { continue }
+        if ($cat -eq 'game') {
+            $priority = 'VCCC-Minimap', 'VCCC-DarkMode', 'VCCC-SkillHUD', 'VCCC-Speedo'
+            $mine = @(foreach ($key in $priority) { $mine | Where-Object Key -eq $key }) +
+                @($mine | Where-Object { $_.Key -notin $priority })
+        }
         $exp = New-Object Windows.Controls.Expander
         $head = New-Object Windows.Controls.DockPanel
         $title = New-Text $(if ($cat -eq 'hud') { (T 'gui_hud_options').ToUpper() } else { (T ("gui_cat_" + $cat)).ToUpper() }) '#FFFFFF' 14 'Bold'
@@ -1263,14 +1520,26 @@ function Build-List {
         [void]$head.Children.Add($title); [void]$head.Children.Add($summary)
         $exp.Header = $head
         $body = New-Object Windows.Controls.StackPanel
+        if (-not $IsSeasons -and $cat -eq 'game') { Add-MainModChoices $body }
+        if ($cat -in 'customization', 'hud') { Add-MainMapArtwork $body }
         foreach ($g in $mine) {
+            if (-not $IsSeasons) {
+                if ($g.Key -eq 'VCCC-DarkMode' -and 'VCCC-QuickWheelspins' -in $S.Data.mods.name) { continue }
+                if ($g.Key -eq 'VCCC-Weather' -and 'VCCC-Weather-Drivatars' -in $S.Data.mods.name -and 'VCCC-Weather-NoDrivatars' -in $S.Data.mods.name) { continue }
+            }
             $members = @($g.Value)
             $base = @($members | Where-Object { $_.name -eq $g.Key })[0]
             if (-not $base) { $base = $members[0] }
             $ordered = @($base) + @($members | Where-Object { $_.name -ne $base.name })
+            if (-not $IsSeasons -and $mainVariants.ContainsKey($g.Key)) {
+                $fixed = $mainVariants[$g.Key]
+                $base = @($members | Where-Object { $_.name -eq $fixed })[0]
+                if (-not $base) { continue }
+            }
             $row = New-Object Windows.Controls.Grid
             $row.Margin = '0,2,0,2'; $row.Height = 30
-            foreach ($w in 22, 0, 0, 290) {
+            $controlWidth = if ($IsSeasons) { 290 } else { 44 }
+            foreach ($w in 22, 0, 0, $controlWidth) {
                 $cd = New-Object Windows.Controls.ColumnDefinition
                 $cd.Width = if ($w -eq 0) { [Windows.GridLength]::Auto } else { New-Object Windows.GridLength $w }
                 [void]$row.ColumnDefinitions.Add($cd)
@@ -1281,11 +1550,16 @@ function Build-List {
             $inst = Get-Installed $members
             $dot.Fill = Brush (Get-StateColour $inst)
             $dot.ToolTip = Get-StateText $inst
-            $name = New-Text (Get-Nice $base.title) '#E9EBEE' 13 'SemiBold'
+            $rowTitle = if (-not $IsSeasons -and $mainNames.ContainsKey($g.Key)) { T $mainNames[$g.Key] } else { Get-Nice $base.title }
+            $name = New-Text $rowTitle '#E9EBEE' 13 'SemiBold'
             # with a picture: click the name for the big view
             $pv = if ($S.Previews) { Get-PreviewPath $base $base } else { $null }
             if ($S.Previews) { Add-RowPreview $row $g.Key $members $base }
             if (-not $pv) { $name.ToolTip = New-Tip $base $base ''; [Windows.Controls.ToolTipService]::SetShowDuration($name, 60000) }
+            if (-not $IsSeasons) {
+                if ($g.Key -eq 'VCCC-Minimap') { $name.ToolTip = T 'gui_simple_minimap_tip' }
+                if ($g.Key -eq 'VCCC-DarkMode') { $name.ToolTip = T 'gui_simple_black_ice_tip' }
+            }
             if ($pv) {
                 $name.Cursor = 'Hand'; $name.Tag = $pv
                 $name.Add_MouseLeftButtonUp({ param($sender) if ($sender.Tag) { Show-PreviewWindow ([string]$sender.Tag) } })
@@ -1304,11 +1578,12 @@ function Build-List {
             $sw.Style = $win.FindResource('Switch')
             $sw.HorizontalAlignment = 'Right'; $sw.VerticalAlignment = 'Center'
             $sw.IsChecked = [bool]$S.Sel[$key]
+            [Windows.Automation.AutomationProperties]::SetName($sw, $rowTitle)
             $cb = $null
             $themes = ($key -eq 'VCCC-LoadingScreens' -and @($S.Data.themes).Count)
-            if ($themes -or $members.Count -gt 1) {
+            if ($IsSeasons -and ($themes -or $members.Count -gt 1)) {
                 $cb = New-Object Windows.Controls.ComboBox
-                $cb.Width = 210; $cb.Margin = '0,0,12,0'; $cb.VerticalAlignment = 'Center'
+                $cb.Width = if ($IsSeasons) { 210 } else { 258 }; $cb.Margin = '0,0,12,0'; $cb.VerticalAlignment = 'Center'
                 if ($themes) {
                     foreach ($th in @($S.Data.themes)) {
                         $it = New-Object Windows.Controls.ComboBoxItem
@@ -1343,7 +1618,26 @@ function Build-List {
             $sw.Add_Click({
                 param($sender)
                 $k = $sender.Tag.Key
-                if ($sender.IsChecked) { Set-RowSelection $k $sender.Tag.Themes $sender.Tag.Base } else { $S.Sel[$k] = $null }
+                if (-not $IsSeasons) {
+                    if ($sender.IsChecked) {
+                        $pick = $sender.Tag.Base
+                        if (-not $mainVariants.ContainsKey($k) -and $S.Pick[$k] -and -not $sender.Tag.Themes) { $pick = $S.Pick[$k] }
+                        $S.Sel[$k] = $pick
+                    } else {
+                        $S.Sel[$k] = $null
+                        if ($k -eq 'VCCC-DarkMode') { $S.Sel['VCCC-Minimap'] = $null; $S.SetPending.Remove('wheelspin') }
+                    }
+                    Normalize-MainSelection
+                    foreach ($control in $S.Controls | Where-Object { $_ -is [Windows.Controls.CheckBox] -and $_ -ne $sender }) {
+                        $control.IsChecked = [bool]$S.Sel[$control.Tag.Key]
+                    }
+                    $script:SyncingMainChoices = $true
+                    try {
+                        foreach ($control in $S.Controls | Where-Object { $_.Tag.Key -eq 'UiTweaks' }) {
+                            $control.SelectedIndex = Get-UiTweaksChoice
+                        }
+                    } finally { $script:SyncingMainChoices = $false }
+                } elseif ($sender.IsChecked) { Set-RowSelection $k $sender.Tag.Themes $sender.Tag.Base } else { $S.Sel[$k] = $null }
                 if ($sender.Tag.Combo) { $sender.Tag.Combo.IsEnabled = [bool]$sender.IsChecked }
                 Update-Buttons
             })
@@ -1356,6 +1650,11 @@ function Build-List {
             $S.Controls += $sw
             if ($cb) { $S.Controls += $cb }
             [void]$body.Children.Add($row)
+        }
+        if (-not $IsSeasons) {
+            $target = if ($cat -eq 'game') { $ui.BaseRows } else { $ui.OptionRows }
+            [void]$target.Children.Add($body)
+            continue
         }
         if ($cat -eq 'hud') {
             # the HUD settings get their own section; move the strip here (it keeps its handlers)
@@ -1383,6 +1682,7 @@ function Clear-Log { $ui.Log.Clear() }
 function Show-Log([bool]$On) {
     if (-not $On) { return }
     Show-DoneArt $false
+    if (-not $IsSeasons) { $ui.MainTabs.Visibility = 'Visible'; $ui.MainTabs.SelectedItem = $ui.ToolsTab }
     if (-not $S.Data) {   # the list didn't come: say so, and keep the header usable
         Set-BusyText 'Could not read the mod list (see the log).'
         $ui.BtnRefresh.Content = 'Refresh'; Fill-Looks; $ui.BtnText.Content = 'Text menu'; $ui.HeadButtons.Visibility = 'Visible'
@@ -1390,9 +1690,32 @@ function Show-Log([bool]$On) {
 }
 function On-Data {
     $ui.Sub.Text = Get-LoaderName
+    if (-not $IsSeasons) {
+        $ui.BaseTab.Header = '_' + (T 'gui_simple_game')
+        $ui.OptionsTab.Header = '_' + (T 'gui_simple_customization')
+        $ui.ToolsTab.Header = '_' + (T 'gui_tools')
+        Normalize-MainSelection
+        $ui.MainTabs.Visibility = 'Visible'
+    }
     if ($IsSeasons -and -not $ui.Season.Items.Count) { Fill-Seasons }
-    if ($script:Scroller) { $script:Scroller.SetText(('          ' + (T 'retro_scroll' $Creators (Get-LoaderName)) + '          '), 22) }
-    Fill-Screens
+    if ($script:Scroller) {
+        $scrollText = T 'retro_scroll' $Creators (Get-LoaderName)
+        $separator = $scrollText.IndexOf('***')
+        if ($separator -ge 0) { $scrollText = $scrollText.Substring($separator) }
+        $lastSeparator = $scrollText.LastIndexOf('***')
+        if ($lastSeparator -gt 0) {
+            $previousSeparator = $scrollText.LastIndexOf('***', $lastSeparator - 1)
+            if ($previousSeparator -ge 0) {
+                $scrollText = $scrollText.Substring(0, $previousSeparator + 3) + '   stay sidewayz   ' + $scrollText.Substring($lastSeparator)
+            }
+        }
+        $script:Scroller.SetText(('          ' + $scrollText + '          '), 22)
+    }
+    if ($script:LoaderScroller) { $script:LoaderScroller.SetText(('     madvillainwill presents.... ' + (Get-LoaderName) + '     '), 24) }
+    if ($IsSeasons) { Fill-Screens } else {
+        $ui.PreviewLabel.Text = T 'gui_previews'
+        $ui.PreviewToggle.IsChecked = [bool]$S.Previews
+    }
     $ui.BtnRefresh.Content = T 'gui_refresh'
     Fill-Looks
     $ui.BtnText.Content = T 'gui_advanced'
@@ -1400,19 +1723,31 @@ function On-Data {
     $ui.BtnRemoveAll.Content = T 'gui_remove_all'
     $ui.BtnCredits.Content = T 'credits_button'; $ui.BtnCredits.ToolTip = T 'credits_sub'
     $ui.BannerText.Text = T 'gui_game_running'
+    $ui.BtnSaveProfile.Content = T 'gui_profile_save'
+    Fill-Profiles
+    Build-List
+}
+function Fill-Profiles {
     $ui.Profiles.Items.Clear()
     $ph = New-Object Windows.Controls.ComboBoxItem
     $ph.Content = T 'gui_profile'; $ph.Tag = $null
     [void]$ui.Profiles.Items.Add($ph)
     foreach ($p in $S.Data.profiles) {
+        if (-not $IsSeasons -and $p.name -in 'best', '4.9Final', 'everything', 'known-good') { continue }
         $it = New-Object Windows.Controls.ComboBoxItem
         $it.Content = $p.name; $it.Tag = $p; $it.ToolTip = $p.summary
         [void]$ui.Profiles.Items.Add($it)
     }
     $ui.Profiles.SelectedIndex = 0
+}
+function On-ProfilesChanged { Fill-Profiles }
+function On-Selection {
+    if (-not $IsSeasons) {
+        $S.SetPending.Remove('wheelspin')
+        Normalize-MainSelection
+    }
     Build-List
 }
-function On-Selection { Build-List }
 function On-PreviewChanged { $ui.PreviewToggle.IsChecked = [bool]$S.Previews; Build-List }   # the tips are built with the rows
 
 # hover text for one dropdown entry: opt_<setting>_<value as a slug> ('Car day/night' -> opt_marker_car_day_night); no text, no tip
@@ -1424,7 +1759,7 @@ function Fill-Screens {
     # the screen dropdown at the top: 21:9 vs 16:9 is all that changes (where the telemetry table sits)
     $S.ScreenLoading = $true
     $ui.ScreenLabel.Text = T 'gui_screen'
-    $ui.SettingsRow.Visibility = 'Visible'   # hidden until the labels have text, or the empty boxes sit off the edge
+    if ($IsSeasons) { $ui.SettingsRow.Visibility = 'Visible' }
     $ui.ScreenLabel.ToolTip = T 'gui_screen_tip'; $ui.Screen.ToolTip = T 'gui_screen_tip'
     $ui.Screen.Items.Clear()
     foreach ($scr in @($S.Data.screens)) {   # not $s: PowerShell names ignore case, $s IS $S
@@ -1535,8 +1870,7 @@ function Fill-Screens {
     $ui.Fx.Items.Clear()
     foreach ($p in @($S.Data.fxPacks)) {
         $it = New-Object Windows.Controls.ComboBoxItem
-        # Signal and Glint haven't been seen in game yet
-        $it.Content = [string]$p + $(if ($p -in 'Signal', 'Glint') { '  (' + (T 'gui_experimental') + ')' } else { '' }); $it.Tag = [string]$p
+        $it.Content = [string]$p; $it.Tag = [string]$p
         Set-OptTip $it 'fx' $p; [void]$ui.Fx.Items.Add($it)
         if ($p -eq (Get-PendingOr 'fx' $S.Data.fx)) { $ui.Fx.SelectedItem = $it }
     }
@@ -1558,6 +1892,7 @@ function Fill-Screens {
     foreach ($pair in @('Screen', 'ScreenLabel'), @('UiScale', 'UiScaleLabel'), @('Angle', 'AngleLabel'), @('Roads', 'RoadsLabel'), @('Marker', 'MarkerLabel'), @('Layout', 'LayoutLabel'), @('Compass', 'CompassLabel'), @('ArrowSize', 'ArrowSizeLabel'), @('Wheelspin', 'WheelspinLabel'), @('Night', 'NightLabel'), @('Fx', 'FxLabel'), @('EventScore', 'EventLabel')) {
         $v = if ($ui[$pair[0]].Items.Count -gt 1) { 'Visible' } else { 'Collapsed' }
         $ui[$pair[0]].Visibility = $v; $ui[$pair[1]].Visibility = $v
+        if (-not $IsSeasons -and $pair[0] -ne 'Fx' -and $pair[0] -ne 'EventScore') { $ui[$pair[0]].Parent.Visibility = $v }
     }
     $S.ScreenLoading = $false
 }
@@ -1571,13 +1906,13 @@ $ui.BtnRefresh.Add_Click({ Invoke-Refresh })
 $ui.PreviewToggle.Add_Click({ if ([bool]$ui.PreviewToggle.IsChecked -ne [bool]$S.Previews) { Switch-Previews } })
 # every dropdown only queues its value; Apply runs them (Refresh drops them)
 function Set-DropPick([string]$Key, $Combo) {
-    if ($S.ScreenLoading -or -not $Combo.SelectedItem) { return }
+    if ($S.ScreenLoading -or -not $Combo.IsEnabled -or -not $Combo.SelectedItem) { return }
     $set = Find-Setting $Key
     if ($set) { Set-SettingValue $set ([string]$Combo.SelectedItem.Tag) }
 }
 $ui.EventScore.Add_SelectionChanged({ Set-DropPick 'event' $ui.EventScore })
 $ui.Fx.Add_SelectionChanged({ Set-DropPick 'fx' $ui.Fx })
-$ui.Angle.Add_SelectionChanged({ if ($ui.Angle.SelectedItem -and -not $S.ScreenLoading) { $S.AnglePick = [string]$ui.Angle.SelectedItem.Tag }; Set-DropPick 'angle' $ui.Angle })
+$ui.Angle.Add_SelectionChanged({ Set-DropPick 'angle' $ui.Angle })
 $ui.Roads.Add_SelectionChanged({ Set-DropPick 'roads' $ui.Roads })
 $ui.UiScale.Add_SelectionChanged({ Set-DropPick 'uiscale' $ui.UiScale })
 $ui.Marker.Add_SelectionChanged({ Set-DropPick 'marker' $ui.Marker })
@@ -1586,7 +1921,7 @@ $ui.Compass.Add_SelectionChanged({ Set-DropPick 'compass' $ui.Compass })
 $ui.ArrowSize.Add_SelectionChanged({ Set-DropPick 'arrowsize' $ui.ArrowSize })
 $ui.Wheelspin.Add_SelectionChanged({ Set-DropPick 'wheelspin' $ui.Wheelspin })
 $ui.Night.Add_SelectionChanged({ Set-DropPick 'night' $ui.Night })
-$ui.Screen.Add_SelectionChanged({ if ($ui.Screen.SelectedItem -and -not $S.ScreenLoading) { $S.ScreenPick = [string]$ui.Screen.SelectedItem.Tag }; Set-DropPick 'screen' $ui.Screen })
+$ui.Screen.Add_SelectionChanged({ Set-DropPick 'screen' $ui.Screen })
 # the effects slider: the exact value, queued like the dropdowns
 $ui.FxLevel.Add_ValueChanged({
     $ui.FxLevelValue.Text = ('{0}%' -f [int]$ui.FxLevel.Value)
@@ -1626,6 +1961,7 @@ $ui.Looks.Add_SelectionChanged({
     Open-Look ([string]$ui.Looks.SelectedItem.Tag)
 })
 $ui.BtnText.Add_Click({ Open-TextMenu })
+$ui.BtnSaveProfile.Add_Click({ Invoke-SaveProfile })
 $ui.Profiles.Add_SelectionChanged({
     $p = $ui.Profiles.SelectedItem.Tag
     if (-not $p) { return }
@@ -1635,19 +1971,24 @@ $ui.Profiles.Add_SelectionChanged({
 
 $ui.BtnApply.Content = 'Apply changes'
 Set-BusyText 'Checking your mods...'
+Set-BusyWord $true
 if ($CreditsPng) { Save-CreditsPng $CreditsPng; "rendered $CreditsPng"; return }
 if ($SelfTestPng) {
     $d = Get-ListNow
     if (-not $d) { 'SELFTEST FAILED: no mod list'; return }
     Use-Data $d
     Set-BusyText ''
-    if ($BusyTest) { $ui.Sections.Visibility = 'Hidden'; Set-Busy $true (T 'gui_working'); $script:WordI = 3; $ui.BusyWord.Text = Get-BusyWord 3 }
+    if ($BusyTest) { $ui.Sections.Visibility = 'Hidden'; Set-Busy $true 'LOADING...'; $script:WordI = 3; $ui.BusyWord.Text = Get-BusyWord 3 }
     if ($env:VML_FXTEST) {
         $script:TitleInk[5].Opacity = 0.12
         $m = [regex]::Match([string]$ui.Sub.Text, 'LOADER'); if ($m.Success) { $ui.Sub.Text = Get-Scramble $ui.Sub.Text $m.Index $m.Length 6 }
         $ui.Marquee.StrokeDashOffset = -2.6
     }
-    if ($ExpandSection) { $want = if ($ExpandSection -eq 'hud') { (T 'gui_hud_options').ToUpper() } else { (T "gui_cat_$ExpandSection").ToUpper() }; foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq $want) { $e.IsExpanded = $true } } }
+    if ($ExpandSection -and -not $IsSeasons) {
+        $tabName = @{ base = 'BaseTab'; game = 'BaseTab'; options = 'OptionsTab'; customization = 'OptionsTab'; tools = 'ToolsTab' }[$ExpandSection]
+        if ($tabName) { $ui.MainTabs.SelectedItem = $ui[$tabName] }
+    }
+    if ($ExpandSection -and $IsSeasons) { $want = if ($ExpandSection -eq 'hud') { (T 'gui_hud_options').ToUpper() } else { (T "gui_cat_$ExpandSection").ToUpper() }; foreach ($e in $ui.Sections.Children) { if ($e.Header.Children[0].Text -eq $want) { $e.IsExpanded = $true } } }
     if ($ToastTest -like 'ok*') { $ui.Log.Text = "  Reinstalled 'VCCC-DarkMode-Silver' (1 of 95 files written).`r`nDone." }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze:($ToastTest -notlike '*anim') -Close }   # 'okanim' / 'failanim': run the real animations
     if ($LookFor) {
@@ -1677,7 +2018,7 @@ if ($SelfTestPng) {
     $win.UpdateLayout()
     [Windows.Threading.Dispatcher]::CurrentDispatcher.Invoke([Action] {}, [Windows.Threading.DispatcherPriority]::ApplicationIdle)
     if ($IsSeasons -and -not ($TipFor -or $LookFor)) { $script:SeasonFx.SetSize($ui.FxFront.ActualWidth, $ui.FxFront.ActualHeight); $script:SeasonFx.Warm(4.2); $win.UpdateLayout() }
-    if ($script:Scroller) { $win.UpdateLayout(); $script:Scroller.SetPos(40); $script:Scroller.Frame(1.0, 0); $win.UpdateLayout() }   # the season in full swing
+    if ($script:Scroller) { $win.UpdateLayout(); $script:Scroller.SetPos(40); $script:Scroller.Frame(1.0, 0); $script:LoaderScroller.SetPos(40); $script:LoaderScroller.Frame(1.0, 0); $win.UpdateLayout() }   # the season in full swing
     $c = $win.Content
     $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap ([int]$win.ActualWidth), ([int]$win.ActualHeight), 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
     $vis = New-Object Windows.Media.DrawingVisual
@@ -1698,15 +2039,18 @@ function Invoke-Key([string]$K) { $false }
 function Send-TestToken([string]$Token) {
     $kind, $a, $b = $Token -split ':', 3
     switch ($kind) {
-        'Btn' { $ui[$a].RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Primitives.ButtonBase]::ClickEvent))) }
+        'Btn' { if ($ui[$a].IsEnabled) { $ui[$a].RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Primitives.ButtonBase]::ClickEvent))) } }
+        'Choice' { foreach ($c in $S.Controls) { if ($c.Tag.Key -eq $a -and $c -is [Windows.Controls.ComboBox]) { $c.SelectedIndex = [int]$b } } }
+        'Tab' { if (-not $IsSeasons) { $ui.MainTabs.SelectedIndex = [int]$a } }
         'Switch' { foreach ($c in $S.Controls) { if ($c.Tag -is [hashtable] -and $c.Tag.Key -eq $a -and $c -is [Windows.Controls.Primitives.ToggleButton]) { $c.IsChecked = -not $c.IsChecked; $c.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Primitives.ButtonBase]::ClickEvent))) } } }
         'Pick' { foreach ($c in $S.Controls) { if ($c -is [Windows.Controls.ComboBox] -and $c.Tag.Key -eq $a) { $c.SelectedIndex = [int]$b } } }
         'Profile' { $ui.Profiles.SelectedIndex = [int]$a }
+        'SaveProfile' { Save-CurrentProfile $a }
         'Set' { $ui[$a].SelectedIndex = [int]$b; [void]$S.LogLines.Add('queued: ' + (@($S.SetPending.Keys) -join ', ') + ' | ' + $ui.BtnApply.Content + ' | ' + ($ui[$a + 'Label'].Text)) }   # Set:<dropdown>:<i>, e.g. Set:Marker:2
     }
 }
 function Get-TestState([string]$What) {
-    if ($What -ne 'end') { return '' }
+    if ($What -ne 'end') { return ('Apply enabled: ' + $ui.BtnApply.IsEnabled) }
     'SEL: ' + ((@($S.Sel.GetEnumerator() | Sort-Object Key | ForEach-Object { "$($_.Key)=$($_.Value)" })) -join ' ')
     'INSTALLED: ' + ((@($S.Data.mods | Where-Object { $_.state -ne 'available' } | ForEach-Object { $_.name })) -join ' ')
     'APPLY: ' + $ui.BtnApply.Content + ' (' + $ui.BtnApply.IsEnabled + ')'
@@ -1714,5 +2058,5 @@ function Get-TestState([string]$What) {
     foreach ($l in @($ui.Log.Text -split "`r?`n" | Where-Object { $_ }) | Select-Object -Last 6) { 'LOG: ' + $l }
 }
 if ($TestKeys) { Start-TestKeys 980 760; return }
-$win.Add_ContentRendered({ if ($IsSeasons) { $script:SeasonFx.SetSize($ui.FxFront.ActualWidth, $ui.FxFront.ActualHeight); $script:SeasonFx.Start() }; if ($script:Scroller) { $script:Scroller.Start() }; Load-Data })   # no music in the normal window (the other looks keep it)
+$win.Add_ContentRendered({ if ($IsSeasons) { $script:SeasonFx.SetSize($ui.FxFront.ActualWidth, $ui.FxFront.ActualHeight); $script:SeasonFx.Start() }; if ($script:Scroller) { $script:Scroller.Start() }; if ($script:LoaderScroller) { $script:LoaderScroller.Start() }; Set-BusyWord $true; Load-Data })   # no music in the normal window (the other looks keep it)
 [void]$win.ShowDialog()
