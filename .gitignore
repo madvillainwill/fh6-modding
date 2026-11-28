@@ -72,3 +72,6 @@ previews/
 /scripts/drift_cars/
 /scripts/retro_cars/
 /scripts/vibunny/
+
+# Windows shortcuts carry this PC's name and paths
+*.lnk
