@@ -1398,7 +1398,6 @@ $xaml = @'
                   <Button x:Name="BtnSaveProfile" Style="{StaticResource P.Side}" IsEnabled="False"/>
                   <Button x:Name="BtnFix" Style="{StaticResource P.Side}" Margin="0,12,0,0"/>
                   <TextBlock x:Name="CapFix" Style="{StaticResource P.Cap}" Margin="10,3,0,8"/>
-                  <Button x:Name="BtnRefresh" Style="{StaticResource P.Side}"/>
                   <Button x:Name="BtnRemoveAll" Style="{StaticResource P.Side}" Foreground="#E6999E" Margin="0,12,0,0"/>
                   <TextBlock x:Name="CapRemoveAll" Style="{StaticResource P.Cap}" Margin="10,3,0,8"/>
                 </StackPanel>
@@ -1442,7 +1441,10 @@ $xaml = @'
           <TextBlock x:Name="Info" Foreground="#B6C3DC" FontSize="13" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis"/>
           <TextBlock x:Name="Status" Margin="0,3,0,0" Foreground="#FFB45A" FontSize="13" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
-        <Button x:Name="BtnApply" Grid.Column="1" Style="{StaticResource Primary}" VerticalAlignment="Center" MinHeight="38"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="BtnRefresh" VerticalAlignment="Center" MinHeight="38" Padding="16,0" Margin="0,0,10,0"/>
+          <Button x:Name="BtnApply" Style="{StaticResource Primary}" VerticalAlignment="Center" MinHeight="38"/>
+        </StackPanel>
       </Grid>
       <!-- the cards -->
       <Border x:Name="Shade" Grid.RowSpan="3" Background="#C8000000" Visibility="Collapsed"/>

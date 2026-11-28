@@ -1350,7 +1350,6 @@ $xaml = @'
                   <Button x:Name="BtnSaveProfile" Style="{StaticResource P.Side}" IsEnabled="False"/>
                   <Button x:Name="BtnFix" Style="{StaticResource P.Side}" Margin="0,12,0,0"/>
                   <TextBlock x:Name="CapFix" Style="{StaticResource P.Cap}" Margin="10,3,0,8"/>
-                  <Button x:Name="BtnRefresh" Style="{StaticResource P.Side}"/>
                   <Button x:Name="BtnRemoveAll" Style="{StaticResource P.Side}" Foreground="#F29AC8" Margin="0,12,0,0"/>
                   <TextBlock x:Name="CapRemoveAll" Style="{StaticResource P.Cap}" Margin="10,3,0,8"/>
                 </StackPanel>
@@ -1395,7 +1394,8 @@ $xaml = @'
           <TextBlock x:Name="Info" Foreground="#C9C2E6" FontSize="13" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis"/>
           <TextBlock x:Name="Status" Margin="0,3,0,0" Foreground="#00D1C1" FontSize="13" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="BtnRefresh" VerticalAlignment="Center" MinHeight="38" Padding="16,0" Margin="0,0,10,0"/>
           <Button x:Name="BtnApply" Style="{StaticResource Primary}" MinHeight="38"/>
           <TextBlock x:Name="CapApply" Style="{StaticResource P.Cap}" Visibility="Collapsed"/>
         </StackPanel>

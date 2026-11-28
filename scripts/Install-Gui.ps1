@@ -1349,6 +1349,10 @@ if (-not $Classic) {
     $ui.HeadButtons.Margin = '0,0,0,12'
     $ui.LogPanel.Margin = '0,8,0,0'
     $ui.LogPanel.Height = 145
+    [void]$ui.HeadButtons.Children.Remove($ui.BtnRefresh)   # Refresh sits beside Apply
+    $ui.BtnRefresh.Margin = '0,0,10,0'; $ui.BtnRefresh.MinWidth = 100; $ui.BtnRefresh.VerticalAlignment = 'Stretch'
+    [Windows.Controls.DockPanel]::SetDock($ui.BtnRefresh, 'Right')
+    $ui.ApplyFooter.Children.Insert(1, $ui.BtnRefresh)
     $logGrip = New-LogGrip $ui.LogPanel 80 {
         $sv = $ui.ToolsPage.Parent
         $sv.ActualHeight - $ui.LogPanel.TranslatePoint((New-Object Windows.Point 0, 0), $ui.ToolsPage).Y - 30
