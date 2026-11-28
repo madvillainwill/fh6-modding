@@ -20,7 +20,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from set_minimap_layout import PADS, STACK, geometry, presets, ring  # noqa: E402
+from set_minimap_layout import CONVOY_COUNT_GUTTER, PADS, STACK, convoy_column_shift, geometry, presets, ring  # noqa: E402
 
 SCREENS = [(3840, 1600), (3440, 1440), (2560, 1080), (3840, 2160), (2560, 1440), (1920, 1080), (1920, 1200), (1280, 720)]
 K = 0.66
@@ -39,19 +39,24 @@ def expected(p):
     side, bottom = PADS[p['pad']]
     dl, dtop, db = g['map_left'] - 7, g['map_top'] - 844, g['map_bottom'] - 19
     up = STACK[p['chrome']] * STACK_SCALE
-    x = STD['chip_x'] + dl
+    x = STD['chip_x'] + dl + convoy_column_shift(p)   # a preset can pull the rows in closer to the frame
+    # compact rows: the roster hugs the row edge and its count gutter, and the distance chip is a fixed 13 tall
+    inset = 'row_inset' in p
+    convoy = ((g['map_left'] + p['row_inset'] + 3.95 - CONVOY_COUNT_GUTTER, (875 if p.get('combined_status') else 886) + dtop)
+              if inset else (STD['convoy'][0] + dl, STD['convoy'][1] + dtop))
+    chip_trim = 0.5 * STACK_SCALE if inset else 0
     e = {
         'map frame (Minimap)': (g['map_left'], g['map_bottom'], g['map_w'], g['map_h']),
         'ViBELiNK tag': ('top', x, STD['tag_top'] + dtop),
         'GPS box': None if p['chrome'] == 'bare' else (x, STD['gps'] + dtop),
         'COMMS box': None,   # navi v13: the button reads COMMS, its own row stays hidden
         'LINK button': (x, STD['link'] + dtop + up),
-        'distance chip': (x, STD['dist'] + dtop + up),
+        'distance chip': (x, STD['dist'] + dtop + up + chip_trim),
         'options list': (x, STD['options'] + dtop + up),
-        'chat cards': (x + STD['chat_in'][0], g['map_bottom'] + STD['chat_in'][1]),
+        'chat cards': (STD['chip_x'] + dl + STD['chat_in'][0], g['map_bottom'] + STD['chat_in'][1]),
         'radar ring': g['ring'],
         'speedo box': (STD['speedo'][0] + (side - 7), STD['speedo'][1] + (bottom - 19)),
-        'convoy header': (STD['convoy'][0] + dl, STD['convoy'][1] + dtop),
+        'convoy header': convoy,
     }
     return e
 
