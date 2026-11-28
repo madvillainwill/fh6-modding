@@ -134,7 +134,10 @@
     "VCCC-Weather-Drivatars": "자연스러운 날씨만: 스크립트 날씨는 끄고, 드라이바타는 프리 로밍에 그대로 둡니다.",
     "VCCC-NoTraffic": "교통 없음: 도로의 일반 차량과 돌아다니는 페스티벌 차량이 사라져. 오프라인과 온라인 모두.",
     "VCCC-NoTransmissionWhine": "기어 소음이 가장 심한 12대에서 없애 줘 (레이스, 하이퍼, 슈퍼카 변속기).",
-    "VCCC-MapDim": "월드 맵, 일시정지 맵, 미니맵의 지도 그림을 40% 어둡게 해서 눈과 모래에 아이콘이 묻히지 않게; 도로, 아이콘, 경로는 그대로 밝게."
+    "VCCC-MapDim": "월드 맵, 일시정지 맵, 미니맵의 지도 그림을 40% 어둡게 해서 눈과 모래에 아이콘이 묻히지 않게; 도로, 아이콘, 경로는 그대로 밝게.",
+    "VCCC-QuickWheelspins": "기본 메뉴 그대로 휠스핀 애니메이션을 건너뜁니다.",
+    "VCCC-Weather-NoDrivatars": "교통, 페스티벌 차량, 자유 주행 드라이바타 없음. 날씨는 게임 그대로.",
+    "VCCC-Weather-Vanilla": "게임 기본 드라이바타와 날씨 (규칙 파일 그대로)."
   },
   "tip_label": "ViBECHECK 팁",
   "tips": [
@@ -329,5 +332,30 @@
   "gui_music_disable": "음악 끄기",
   "bake_failed": "{0}을(를) 적용하지 못했습니다: {1}",
   "python_missing": "Python을 찾지 못해 {0}이(가) 적용되지 않았습니다.",
-  "set_pending": "저장했습니다. Forza가 실행 중이라 게임을 닫고 Fix를 누르면 적용됩니다."
+  "set_pending": "저장했습니다. Forza가 실행 중이라 게임을 닫고 Fix를 누르면 적용됩니다.",
+  "gui_apply_backups": "변경 사항을 적용하기 전에 원본 파일이 백업되었는지 확인합니다",
+  "gui_applying": "확인 및 적용 중",
+  "gui_profile_exists": "\"{0}\" 프로필이 이미 있습니다.",
+  "gui_profile_name": "프로필 이름",
+  "gui_profile_save": "프로필 저장",
+  "gui_profile_save_failed": "프로필을 저장하지 못했습니다. {0}",
+  "gui_profile_saved": "\"{0}\" 프로필을 저장했습니다.",
+  "gui_simple_atmosphere": "대기 효과",
+  "gui_simple_black_ice": "Black Ice 메뉴",
+  "gui_simple_black_ice_tip": "Black Ice는 사용자 HUD 패널과 빠른 휠스핀 페이지를 제공합니다. 끄면 해당 스위치도 꺼집니다.",
+  "gui_simple_classic_amber": "Classic Compact (호박색 셰브론)",
+  "gui_simple_customization": "커스터마이즈",
+  "gui_simple_fix_after_apply": "복구하기 전에 대기 중인 변경 사항을 적용하거나 새로 고치세요.",
+  "gui_simple_game": "게임 모드",
+  "gui_simple_minimap": "사용자 미니맵과 Forza Link",
+  "gui_simple_minimap_tip": "컴팩트 HUD, 호박색 셰브론, 나침반, 컨보이 레이더, 맞춤 Black Ice HUD 패널. 끄면 기본 미니맵.",
+  "gui_simple_previous_hud": "이전 HUD 설정",
+  "gui_simple_quick_spins": "빠른 휠스핀",
+  "gui_simple_quick_spins_tip": "휠스핀 애니메이션을 건너뜁니다. Black Ice 휠스핀 페이지를 사용합니다.",
+  "gui_simple_speedo": "미니멀 속도계",
+  "gui_simple_spinner": "사용자 로딩 로고",
+  "opt_layout_classic_compact": "GPS, COMMS, 빠른 채팅 줄을 맞추고 얇은 검은 테두리와 은은한 지도 그림.",
+  "opt_marker_purple_chevron": "작은 보라색 셰브론, 다른 사람과 같은 크기.",
+  "gui_vml": "VML",
+  "gui_seasons": "VML-Seasons"
 }

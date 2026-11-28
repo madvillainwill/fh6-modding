@@ -134,7 +134,10 @@
     "VCCC-Weather-Drivatars": "仅自然天气：关闭脚本天气，AI驾驶员仍留在自由漫游中。",
     "VCCC-NoTraffic": "无交通：道路上的车流和四处行驶的嘉年华车辆都消失，离线和在线都一样。",
     "VCCC-NoTransmissionWhine": "去掉 12 辆最严重车型的变速箱啸叫（赛车、超跑和超级跑车变速箱）。",
-    "VCCC-MapDim": "世界地图、暂停地图和小地图的底图暗 40%，雪地和沙地不再淹没图标；道路、图标和路线保持明亮。"
+    "VCCC-MapDim": "世界地图、暂停地图和小地图的底图暗 40%，雪地和沙地不再淹没图标；道路、图标和路线保持明亮。",
+    "VCCC-QuickWheelspins": "跳过转盘动画，菜单保持原版样式。",
+    "VCCC-Weather-NoDrivatars": "没有交通车辆、节日车辆和自由漫游中的 Drivatar；天气保持游戏原样。",
+    "VCCC-Weather-Vanilla": "游戏原有的 Drivatar 和天气（规则文件不做改动）。"
   },
   "tip_label": "ViBECHECK 提示",
   "tips": [
@@ -329,5 +332,30 @@
   "gui_music_disable": "关闭音乐",
   "bake_failed": "无法应用{0}：{1}",
   "python_missing": "找不到 Python，所以{0}没有应用。",
-  "set_pending": "已保存。Forza 正在运行，关闭游戏并按 Fix 后生效。"
+  "set_pending": "已保存。Forza 正在运行，关闭游戏并按 Fix 后生效。",
+  "gui_apply_backups": "应用更改前确认原版文件已备份",
+  "gui_applying": "正在验证并应用",
+  "gui_profile_exists": "已有名为“{0}”的配置。",
+  "gui_profile_name": "配置名称",
+  "gui_profile_save": "保存配置",
+  "gui_profile_save_failed": "无法保存配置。{0}",
+  "gui_profile_saved": "已保存配置“{0}”。",
+  "gui_simple_atmosphere": "大气效果",
+  "gui_simple_black_ice": "Black Ice 菜单",
+  "gui_simple_black_ice_tip": "Black Ice 提供自定义 HUD 面板和快速转盘页面。关闭它也会关闭这些开关。",
+  "gui_simple_classic_amber": "Classic Compact（琥珀色箭头）",
+  "gui_simple_customization": "自定义",
+  "gui_simple_fix_after_apply": "修复前请先应用或刷新待处理的更改。",
+  "gui_simple_game": "游戏模组",
+  "gui_simple_minimap": "自定义小地图和 Forza Link",
+  "gui_simple_minimap_tip": "紧凑 HUD、琥珀色箭头、指南针、车队雷达和配套的 Black Ice HUD 面板。关闭则使用原版小地图。",
+  "gui_simple_previous_hud": "之前的 HUD 设置",
+  "gui_simple_quick_spins": "快速转盘",
+  "gui_simple_quick_spins_tip": "跳过转盘动画。使用 Black Ice 的转盘页面。",
+  "gui_simple_speedo": "极简速度表",
+  "gui_simple_spinner": "自定义加载标志",
+  "opt_layout_classic_compact": "统一的 GPS、COMMS 和快捷聊天行，细黑边，地图图像更柔和。",
+  "opt_marker_purple_chevron": "一个小小的紫色箭头，和其他人的一样大。",
+  "gui_vml": "VML",
+  "gui_seasons": "VML-Seasons"
 }

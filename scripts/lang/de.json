@@ -134,7 +134,10 @@
     "VCCC-Weather-Drivatars": "Nur natürliches Wetter: geskriptetes Wetter aus, die KI-Drivatare bleiben in der offenen Welt.",
     "VCCC-NoTraffic": "Kein Verkehr: Straßenverkehr und die herumfahrenden Festival-Autos sind weg, offline und online.",
     "VCCC-NoTransmissionWhine": "Killt das Getriebeheulen bei den 12 Autos, wo es am schlimmsten ist (Renn-, Hyper- und Supercar-Getriebe).",
-    "VCCC-MapDim": "Das Kartenbild 40 % dunkler auf Weltkarte, Pausenkarte und Minimap, damit Schnee und Sand die Symbole nicht mehr überstrahlen; Straßen, Symbole und Routen bleiben hell."
+    "VCCC-MapDim": "Das Kartenbild 40 % dunkler auf Weltkarte, Pausenkarte und Minimap, damit Schnee und Sand die Symbole nicht mehr überstrahlen; Straßen, Symbole und Routen bleiben hell.",
+    "VCCC-QuickWheelspins": "Überspringt die Glücksrad-Animationen, Menüs im Originalstil.",
+    "VCCC-Weather-NoDrivatars": "Kein Verkehr, keine Festival-Autos oder Drivatare im Free Roam; das Wetter des Spiels.",
+    "VCCC-Weather-Vanilla": "Die Drivatare und das Wetter des Spiels (seine Regeldatei, unverändert)."
   },
   "tip_label": "ViBECHECK-TIPP",
   "tips": [
@@ -329,5 +332,30 @@
   "gui_music_disable": "Musik aus",
   "bake_failed": "{0} konnte nicht angewendet werden: {1}",
   "python_missing": "Python wurde nicht gefunden, daher wurde {0} nicht angewendet.",
-  "set_pending": "Gespeichert. Forza läuft, also kommt es rein, wenn du das Spiel schließt und Fix drückst."
+  "set_pending": "Gespeichert. Forza läuft, also kommt es rein, wenn du das Spiel schließt und Fix drückst.",
+  "gui_apply_backups": "Prüft vor dem Anwenden, ob die Originaldateien gesichert sind",
+  "gui_applying": "Prüfen & Anwenden",
+  "gui_profile_exists": "Ein Profil namens \"{0}\" gibt es schon.",
+  "gui_profile_name": "Profilname",
+  "gui_profile_save": "Profil speichern",
+  "gui_profile_save_failed": "Das Profil konnte nicht gespeichert werden. {0}",
+  "gui_profile_saved": "Profil \"{0}\" gespeichert.",
+  "gui_simple_atmosphere": "Atmosphäre",
+  "gui_simple_black_ice": "Black-Ice-Menüs",
+  "gui_simple_black_ice_tip": "Black Ice liefert die eigenen HUD-Panels und die schnellen Glücksrad-Seiten. Ausschalten schaltet auch diese Schalter aus.",
+  "gui_simple_classic_amber": "Classic Compact mit gelbem Chevron",
+  "gui_simple_customization": "Anpassung",
+  "gui_simple_fix_after_apply": "Wende deine offenen Änderungen an oder lade neu, bevor du reparierst.",
+  "gui_simple_game": "Spiel-Mods",
+  "gui_simple_minimap": "Eigene Minimap und Forza Link",
+  "gui_simple_minimap_tip": "Kompaktes HUD, gelber Chevron, Kompass, Konvoi-Radar und die passenden Black-Ice-HUD-Panels. Ausschalten für die Standard-Minimap.",
+  "gui_simple_previous_hud": "Vorherige HUD-Einstellung",
+  "gui_simple_quick_spins": "Schnelle Glücksräder",
+  "gui_simple_quick_spins_tip": "Überspringt die Glücksrad-Animation. Nutzt die Black-Ice-Glücksrad-Seiten.",
+  "gui_simple_speedo": "Minimaler Tacho",
+  "gui_simple_spinner": "Eigenes Ladelogo",
+  "opt_layout_classic_compact": "GPS-, COMMS- und Schnellchat-Zeilen im gleichen Stil, dünne schwarze Kanten, gedämpfte Kartenbilder.",
+  "opt_marker_purple_chevron": "Ein kleiner lila Chevron, genauso groß wie bei allen anderen.",
+  "gui_vml": "VML",
+  "gui_seasons": "VML-Seasons"
 }

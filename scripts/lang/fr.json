@@ -134,7 +134,10 @@
     "VCCC-Weather-Drivatars": "Météo naturelle seulement : météo scriptée désactivée, les drivatars IA restent en monde ouvert.",
     "VCCC-NoTraffic": "Pas de circulation : le trafic routier et les voitures du festival qui circulent disparaissent, hors ligne et en ligne.",
     "VCCC-NoTransmissionWhine": "Coupe le sifflement de boîte sur les 12 voitures où il est le pire (boîtes course, hyper et supercars).",
-    "VCCC-MapDim": "L'image de la carte 40 % plus sombre sur la carte du monde, la carte de pause et la minimap, pour que la neige et le sable n'écrasent plus les icônes ; routes, icônes et itinéraires restent lumineux."
+    "VCCC-MapDim": "L'image de la carte 40 % plus sombre sur la carte du monde, la carte de pause et la minimap, pour que la neige et le sable n'écrasent plus les icônes ; routes, icônes et itinéraires restent lumineux.",
+    "VCCC-QuickWheelspins": "Passe les animations de la roue, menus d'origine.",
+    "VCCC-Weather-NoDrivatars": "Pas de trafic, de voitures du festival ni de drivatars en balade libre ; la météo du jeu.",
+    "VCCC-Weather-Vanilla": "Les drivatars et la météo du jeu (son fichier de règles, inchangé)."
   },
   "tip_label": "ASTUCE ViBECHECK",
   "tips": [
@@ -329,5 +332,30 @@
   "gui_music_disable": "Couper la musique",
   "bake_failed": "Impossible d'appliquer {0} : {1}",
   "python_missing": "Python introuvable, donc {0} n'a pas été appliqué.",
-  "set_pending": "Enregistré. Forza est lancé, ce sera appliqué quand tu fermeras le jeu et appuieras sur Fix."
+  "set_pending": "Enregistré. Forza est lancé, ce sera appliqué quand tu fermeras le jeu et appuieras sur Fix.",
+  "gui_apply_backups": "Vérifie que les fichiers d'origine sont sauvegardés avant d'appliquer",
+  "gui_applying": "Vérification et application",
+  "gui_profile_exists": "Un profil nommé « {0} » existe déjà.",
+  "gui_profile_name": "Nom du profil",
+  "gui_profile_save": "Enregistrer le profil",
+  "gui_profile_save_failed": "Impossible d'enregistrer le profil. {0}",
+  "gui_profile_saved": "Profil « {0} » enregistré.",
+  "gui_simple_atmosphere": "Atmosphère",
+  "gui_simple_black_ice": "Menus Black Ice",
+  "gui_simple_black_ice_tip": "Black Ice fournit les panneaux du HUD perso et les pages de roue rapide. Le désactiver désactive aussi ces interrupteurs.",
+  "gui_simple_classic_amber": "Classic Compact avec chevron ambre",
+  "gui_simple_customization": "Personnalisation",
+  "gui_simple_fix_after_apply": "Applique ou actualise tes changements en attente avant une réparation.",
+  "gui_simple_game": "Mods du jeu",
+  "gui_simple_minimap": "Minicarte perso et Forza Link",
+  "gui_simple_minimap_tip": "HUD compact, chevron ambre, boussole, radar de convoi et les panneaux HUD Black Ice assortis. Désactive pour la minicarte d'origine.",
+  "gui_simple_previous_hud": "Réglage HUD précédent",
+  "gui_simple_quick_spins": "Roues rapides",
+  "gui_simple_quick_spins_tip": "Passe l'animation de la roue. Utilise les pages de roue Black Ice.",
+  "gui_simple_speedo": "Compteur minimal",
+  "gui_simple_spinner": "Logo de chargement perso",
+  "opt_layout_classic_compact": "Lignes GPS, COMMS et chat rapide assorties, fins bords noirs, carte atténuée.",
+  "opt_marker_purple_chevron": "Un petit chevron violet, de la même taille que celui des autres.",
+  "gui_vml": "VML",
+  "gui_seasons": "VML-Seasons"
 }

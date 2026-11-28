@@ -134,7 +134,10 @@
     "VCCC-Weather-Drivatars": "Yalnızca doğal hava: senaryolu hava kapalı, yapay zekâ drivatarları serbest dolaşımda kalır.",
     "VCCC-NoTraffic": "Trafik yok: yol trafiği ve dolaşan festival arabaları kalkar, çevrimdışı ve çevrimiçi.",
     "VCCC-NoTransmissionWhine": "Şanzıman uğultusunu en kötü olduğu 12 arabada keser (yarış, hiper ve süper araba şanzımanları).",
-    "VCCC-MapDim": "Dünya haritası, duraklatma haritası ve mini haritada harita görüntüsü %40 daha koyu; kar ve kum artık simgeleri boğmuyor, yollar, simgeler ve rotalar parlak kalıyor."
+    "VCCC-MapDim": "Dünya haritası, duraklatma haritası ve mini haritada harita görüntüsü %40 daha koyu; kar ve kum artık simgeleri boğmuyor, yollar, simgeler ve rotalar parlak kalıyor.",
+    "VCCC-QuickWheelspins": "Çark animasyonlarını atlar, menüler orijinal.",
+    "VCCC-Weather-NoDrivatars": "Trafik, festival arabaları ve serbest sürüş drivatarları yok; oyunun kendi havası.",
+    "VCCC-Weather-Vanilla": "Oyunun kendi drivatarları ve havası (kural dosyası, değiştirilmeden)."
   },
   "tip_label": "ViBECHECK İPUCU",
   "tips": [
@@ -329,5 +332,30 @@
   "gui_music_disable": "Müziği kapat",
   "bake_failed": "{0} uygulanamadı: {1}",
   "python_missing": "Python bulunamadı, bu yüzden {0} uygulanmadı.",
-  "set_pending": "Kaydedildi. Forza açık; oyunu kapatıp Fix'e basınca uygulanacak."
+  "set_pending": "Kaydedildi. Forza açık; oyunu kapatıp Fix'e basınca uygulanacak.",
+  "gui_apply_backups": "Değişiklikleri uygulamadan önce orijinal dosyaların yedeklendiğini doğrular",
+  "gui_applying": "Doğrulanıyor ve uygulanıyor",
+  "gui_profile_exists": "\"{0}\" adlı bir profil zaten var.",
+  "gui_profile_name": "Profil adı",
+  "gui_profile_save": "Profili kaydet",
+  "gui_profile_save_failed": "Profil kaydedilemedi. {0}",
+  "gui_profile_saved": "\"{0}\" profili kaydedildi.",
+  "gui_simple_atmosphere": "Atmosfer",
+  "gui_simple_black_ice": "Black Ice menüleri",
+  "gui_simple_black_ice_tip": "Black Ice özel HUD panellerini ve hızlı çark sayfalarını sağlar. Kapatınca bu anahtarlar da kapanır.",
+  "gui_simple_classic_amber": "Kehribar şeritli Classic Compact",
+  "gui_simple_customization": "Özelleştirme",
+  "gui_simple_fix_after_apply": "Onarımdan önce bekleyen değişikliklerini uygula ya da yenile.",
+  "gui_simple_game": "Oyun modları",
+  "gui_simple_minimap": "Özel mini harita ve Forza Link",
+  "gui_simple_minimap_tip": "Kompakt HUD, kehribar şerit, pusula, konvoy radarı ve uyumlu Black Ice HUD panelleri. Orijinal mini harita için kapat.",
+  "gui_simple_previous_hud": "Önceki HUD ayarı",
+  "gui_simple_quick_spins": "Hızlı çarklar",
+  "gui_simple_quick_spins_tip": "Çark animasyonunu atlar. Black Ice çark sayfalarını kullanır.",
+  "gui_simple_speedo": "Sade hız göstergesi",
+  "gui_simple_spinner": "Özel yükleme logosu",
+  "opt_layout_classic_compact": "Aynı stilde GPS, COMMS ve hızlı sohbet satırları, ince siyah kenarlar, soluk harita.",
+  "opt_marker_purple_chevron": "Herkesinkiyle aynı boyutta küçük mor bir şerit.",
+  "gui_vml": "VML",
+  "gui_seasons": "VML-Seasons"
 }

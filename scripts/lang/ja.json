@@ -134,7 +134,10 @@
     "VCCC-Weather-Drivatars": "自然な天候のみ：スクリプト天候はオフ、AIドライバターはフリーロームに残ります。",
     "VCCC-NoTraffic": "交通なし：道路の一般車とうろつくフェスティバルの車が消える。オフラインでもオンラインでも。",
     "VCCC-NoTransmissionWhine": "ギアのうなりが一番ひどい12台で消す（レース、ハイパー、スーパーカーのギアボックス）。",
-    "VCCC-MapDim": "ワールドマップ・ポーズマップ・ミニマップの地図画像を40%暗く。雪や砂でアイコンが埋もれない。道路・アイコン・ルートは明るいまま。"
+    "VCCC-MapDim": "ワールドマップ・ポーズマップ・ミニマップの地図画像を40%暗く。雪や砂でアイコンが埋もれない。道路・アイコン・ルートは明るいまま。",
+    "VCCC-QuickWheelspins": "標準のメニューのまま、ホイールスピンのアニメーションを飛ばします。",
+    "VCCC-Weather-NoDrivatars": "交通、フェスティバルの車、フリーロームのドライバターなし。天候はゲームのまま。",
+    "VCCC-Weather-Vanilla": "ゲーム本来のドライバターと天候（ルールファイルはそのまま）。"
   },
   "tip_label": "ViBECHECK ヒント",
   "tips": [
@@ -329,5 +332,30 @@
   "gui_music_disable": "音楽をオフ",
   "bake_failed": "{0} を適用できませんでした: {1}",
   "python_missing": "Python が見つからないため {0} は適用されませんでした。",
-  "set_pending": "保存しました。Forza が起動中なので、ゲームを閉じて Fix を押すと反映されます。"
+  "set_pending": "保存しました。Forza が起動中なので、ゲームを閉じて Fix を押すと反映されます。",
+  "gui_apply_backups": "変更を適用する前に、元のファイルのバックアップを確認します",
+  "gui_applying": "確認して適用中",
+  "gui_profile_exists": "「{0}」というプロファイルはすでにあります。",
+  "gui_profile_name": "プロファイル名",
+  "gui_profile_save": "プロファイルを保存",
+  "gui_profile_save_failed": "プロファイルを保存できませんでした。{0}",
+  "gui_profile_saved": "プロファイル「{0}」を保存しました。",
+  "gui_simple_atmosphere": "大気",
+  "gui_simple_black_ice": "Black Ice メニュー",
+  "gui_simple_black_ice_tip": "Black Ice はカスタム HUD パネルと高速ホイールスピンのページを提供します。オフにするとそれらのスイッチもオフになります。",
+  "gui_simple_classic_amber": "Classic Compact（アンバーのシェブロン）",
+  "gui_simple_customization": "カスタマイズ",
+  "gui_simple_fix_after_apply": "修復の前に、保留中の変更を適用するか更新してください。",
+  "gui_simple_game": "ゲーム MOD",
+  "gui_simple_minimap": "カスタムミニマップと Forza Link",
+  "gui_simple_minimap_tip": "コンパクト HUD、アンバーのシェブロン、コンパス、コンボイレーダー、対応する Black Ice HUD パネル。オフで標準のミニマップ。",
+  "gui_simple_previous_hud": "以前の HUD 設定",
+  "gui_simple_quick_spins": "高速ホイールスピン",
+  "gui_simple_quick_spins_tip": "ホイールスピンのアニメーションを飛ばします。Black Ice のホイールスピンページを使います。",
+  "gui_simple_speedo": "ミニマルなスピードメーター",
+  "gui_simple_spinner": "カスタムのロード画面ロゴ",
+  "opt_layout_classic_compact": "GPS・COMMS・クイックチャットの行をそろえ、細い黒の縁取りと控えめなマップ画像。",
+  "opt_marker_purple_chevron": "小さな紫のシェブロン。ほかのプレイヤーと同じ大きさ。",
+  "gui_vml": "VML",
+  "gui_seasons": "VML-Seasons"
 }

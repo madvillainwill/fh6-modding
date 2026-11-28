@@ -134,7 +134,10 @@
     "VCCC-Weather-Drivatars": "Tylko naturalna pogoda: skryptowana pogoda wyłączona, drivatary SI zostają w otwartym świecie.",
     "VCCC-NoTraffic": "Bez ruchu: ruch uliczny i jeżdżące auta festiwalu znikają, offline i online.",
     "VCCC-NoTransmissionWhine": "Wycina wycie skrzyni biegów w 12 autach, gdzie jest najgorsze (skrzynie wyścigowe, hiper i supersamochody).",
-    "VCCC-MapDim": "Obraz mapy o 40% ciemniejszy na mapie świata, mapie pauzy i minimapie, żeby śnieg i piasek nie zagłuszały ikon; drogi, ikony i trasy zostają jasne."
+    "VCCC-MapDim": "Obraz mapy o 40% ciemniejszy na mapie świata, mapie pauzy i minimapie, żeby śnieg i piasek nie zagłuszały ikon; drogi, ikony i trasy zostają jasne.",
+    "VCCC-QuickWheelspins": "Pomija animacje koła fortuny, menu w oryginalnym stylu.",
+    "VCCC-Weather-NoDrivatars": "Bez ruchu, aut festiwalu i drivatarów w trybie swobodnym; pogoda z gry.",
+    "VCCC-Weather-Vanilla": "Drivatary i pogoda z gry (jej plik zasad, bez zmian)."
   },
   "tip_label": "PORADA ViBECHECK",
   "tips": [
@@ -329,5 +332,30 @@
   "gui_music_disable": "Wyłącz muzykę",
   "bake_failed": "Nie udało się zastosować {0}: {1}",
   "python_missing": "Nie znaleziono Pythona, więc {0} nie zostało zastosowane.",
-  "set_pending": "Zapisano. Forza działa, więc zmiana wejdzie, gdy zamkniesz grę i wciśniesz Fix."
+  "set_pending": "Zapisano. Forza działa, więc zmiana wejdzie, gdy zamkniesz grę i wciśniesz Fix.",
+  "gui_apply_backups": "Przed zastosowaniem zmian sprawdza, czy oryginalne pliki mają kopię",
+  "gui_applying": "Sprawdzanie i stosowanie",
+  "gui_profile_exists": "Profil o nazwie „{0}” już istnieje.",
+  "gui_profile_name": "Nazwa profilu",
+  "gui_profile_save": "Zapisz profil",
+  "gui_profile_save_failed": "Nie udało się zapisać profilu. {0}",
+  "gui_profile_saved": "Zapisano profil „{0}”.",
+  "gui_simple_atmosphere": "Atmosfera",
+  "gui_simple_black_ice": "Menu Black Ice",
+  "gui_simple_black_ice_tip": "Black Ice dostarcza panele własnego HUD i szybkie strony koła fortuny. Wyłączenie go wyłącza też te przełączniki.",
+  "gui_simple_classic_amber": "Classic Compact z bursztynowym szewronem",
+  "gui_simple_customization": "Personalizacja",
+  "gui_simple_fix_after_apply": "Zastosuj lub odśwież oczekujące zmiany przed naprawą.",
+  "gui_simple_game": "Mody gry",
+  "gui_simple_minimap": "Własna minimapa i Forza Link",
+  "gui_simple_minimap_tip": "Kompaktowy HUD, bursztynowy szewron, kompas, radar konwoju i pasujące panele HUD Black Ice. Wyłącz, by mieć zwykłą minimapę.",
+  "gui_simple_previous_hud": "Poprzednie ustawienie HUD",
+  "gui_simple_quick_spins": "Szybkie koła fortuny",
+  "gui_simple_quick_spins_tip": "Pomija animację koła fortuny. Używa stron koła z Black Ice.",
+  "gui_simple_speedo": "Minimalny prędkościomierz",
+  "gui_simple_spinner": "Własne logo ładowania",
+  "opt_layout_classic_compact": "Jednakowe wiersze GPS, COMMS i szybkiego czatu, cienkie czarne krawędzie, przygaszona mapa.",
+  "opt_marker_purple_chevron": "Mały fioletowy szewron, tej samej wielkości co u innych.",
+  "gui_vml": "VML",
+  "gui_seasons": "VML-Seasons"
 }
