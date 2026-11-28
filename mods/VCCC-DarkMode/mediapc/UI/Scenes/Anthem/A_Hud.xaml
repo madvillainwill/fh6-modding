@@ -114,14 +114,6 @@
                 <local:HUDRadioControl HUDData.Type="HUDStatusRadio" />
 
                 <Grid RenderTransformOrigin="0,0"><Grid.RenderTransform><ScaleTransform ScaleY="1" ScaleX="1"/></Grid.RenderTransform> <!-- vibeLiNK UI scale 2: skill score, event score box and info feed, from the top-left -->
-                <Grid x:Name="VCCC_EventScore" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="400" Margin="176,0,0,29" Tag="feed 7,345"> <!-- VCCC event score: in the map corner (installer setting) -->
-                    <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" RenderTransformOrigin="1,1">
-                        <Grid.RenderTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Grid.RenderTransform>
-                        <local:HUDStuntPartyProgressControl HUDData.Type="HUDStatusStuntPartyProgress" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
-                        <local:HUDRivalsEverywhereControl HUDData.Type="HUDStatusRivalsEverywhere" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
-                        <local:HUDStagedAmbientEventControl HUDData.Type="HUDStatusStagedAmbientEvent" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
-                    </Grid>
-                </Grid>
                 <local:HUDInfoFeedControl HUDData.Type="HUDStatusInfoFeed" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,345,0,0" RenderTransformOrigin="0,0"><local:HUDInfoFeedControl.RenderTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75"/></local:HUDInfoFeedControl.RenderTransform></local:HUDInfoFeedControl> <!-- VCCC layout: info feed top-left -->
 
                 <Grid x:Name="HUDSkill" HorizontalAlignment="Left" VerticalAlignment="Top" Height="260" Margin="80,36,0,0" RenderTransformOrigin="0,0"> <!-- VCCC layout: skill feed box, top-left feed; vibeLiNK convoy label: 1.15x --><Grid.RenderTransform><ScaleTransform ScaleX="1.15" ScaleY="1.15"/></Grid.RenderTransform>
@@ -227,7 +219,9 @@
                 <StackPanel VerticalAlignment="Bottom">
                     <local:HUDEliminatorUpgradeChoiceControl HUDData.Type="HUDStatusEliminatorUpgradeChoiceBase"/>
                     <Grid>
-                        <!-- VCCC event score: moved to the top-left column (installer setting) -->
+                        <local:HUDStuntPartyProgressControl HUDData.Type="HUDStatusStuntPartyProgress" />
+                        <local:HUDRivalsEverywhereControl HUDData.Type="HUDStatusRivalsEverywhere"/>
+                        <local:HUDStagedAmbientEventControl HUDData.Type="HUDStatusStagedAmbientEvent"/>
                     </Grid>
                     <StackPanel Margin="0,0,0,-12">
                         <local:HUDPressButtonControl HUDData.Type="HUDStatusPressButton" Margin="0"/>
