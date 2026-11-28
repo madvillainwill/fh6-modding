@@ -668,32 +668,37 @@
                        Margin="0,96,0,0">
                 <Grid Style="{StaticResource A_Style_FrameworkElement_DefaultTransition_0}">
                     <StackPanel>
-                        <Decorator HorizontalAlignment="Left"
-                                   VerticalAlignment="Top">
-                            <ContentControl Content="{Binding Title}"
-                                            Style="{StaticResource A_Style_ContentControl_ScreenTitleBlock_CarSelect}"
-                                            x:Name="TitleBlock" />
-                        </Decorator>
-
-                        <FZButtonsSelector x:Name="PART_ManufacturerItemsSelector"
-                                           HorizontalAlignment="Center"
-                                           WrapSelection="True"
-                                           ItemsSource="{Binding Groups}"
-                                           SelectedIndex="{Binding CurrentGroupIndex}"
-                                           Style="{StaticResource H_Style_TabBar_Scrolling}"
-                                           Width="1688"
-                                           Visibility="{Binding IsBarnFindsScene, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}">
-                            <FZButtonsSelector.ItemsPanel> <!-- VCCC rows: narrower make tabs -->
-                                <ItemsPanelTemplate><VirtualizingScrollPanel Style="{StaticResource H_Style_MotionBlurScrollPanel_TabBar}" ItemWidth="190" Padding="190,0,0,0" x:Name="PART_MenuGroups" /></ItemsPanelTemplate>
-                            </FZButtonsSelector.ItemsPanel>
-                            <FZButtonsSelector.ItemContainerStyle>
-                                <Style TargetType="FZButton"
-                                       BasedOn="{StaticResource H_Style_TabButton_Scrolling}">
-                                    <Setter Property="Content"
-                                            Value="{Binding Text, Converter={StringToUpper}}" />
-                                </Style>
-                            </FZButtonsSelector.ItemContainerStyle>
-                        </FZButtonsSelector>
+                        <Grid Margin="-40,0,40,0"> <!-- vibeLiNK carselect header -->
+                            <Grid.RenderTransform><TranslateTransform X="-1055.2"/></Grid.RenderTransform> <!-- vibeLiNK carselect: shift -->
+                            <StackPanel>
+                                <Decorator HorizontalAlignment="Left"
+                                           VerticalAlignment="Top">
+                                    <ContentControl Content="{Binding Title}"
+                                                    Style="{StaticResource A_Style_ContentControl_ScreenTitleBlock_CarSelect}"
+                                                    x:Name="TitleBlock" />
+                                </Decorator>
+        
+                                <FZButtonsSelector x:Name="PART_ManufacturerItemsSelector"
+                                                   HorizontalAlignment="Center"
+                                                   WrapSelection="True"
+                                                   ItemsSource="{Binding Groups}"
+                                                   SelectedIndex="{Binding CurrentGroupIndex}"
+                                                   Style="{StaticResource H_Style_TabBar_Scrolling}"
+                                                   Width="1688"
+                                                   Visibility="{Binding IsBarnFindsScene, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}">
+                                    <FZButtonsSelector.ItemsPanel> <!-- VCCC rows: narrower make tabs -->
+                                        <ItemsPanelTemplate><VirtualizingScrollPanel Style="{StaticResource H_Style_MotionBlurScrollPanel_TabBar}" ItemWidth="190" Padding="190,0,0,0" x:Name="PART_MenuGroups" /></ItemsPanelTemplate>
+                                    </FZButtonsSelector.ItemsPanel>
+                                    <FZButtonsSelector.ItemContainerStyle>
+                                        <Style TargetType="FZButton"
+                                               BasedOn="{StaticResource H_Style_TabButton_Scrolling}">
+                                            <Setter Property="Content"
+                                                    Value="{Binding Text, Converter={StringToUpper}}" />
+                                        </Style>
+                                    </FZButtonsSelector.ItemContainerStyle>
+                                </FZButtonsSelector>
+                            </StackPanel>
+                        </Grid>
 
                         <Grid Margin="0,8,0,0"
                               HorizontalAlignment="Stretch">

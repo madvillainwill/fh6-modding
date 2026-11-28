@@ -90,7 +90,7 @@ NUMS = [
     (r'(<Decorator x:Name="BottomButtons" Width="728" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 49 + stack_offset(p)),
     (r'(<Grid x:Name="VCCC_Options" Width="[\d.]+" Height="151" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7,)(\d+)(,0,0")', lambda p: 74 + stack_offset(p)),
     (r'(<Grid x:Name="VCCC_History" Width="300" Height="100" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="[-\d.]+,)([\d.]+)(,0,0")', lambda p: chat_top(p)),
-    (r'(<Grid x:Name="VCCC_History" Width="300" Height="100" HorizontalAlignment="Left" VerticalAlignment="Top" Margin=")([-\d.]+)(,)', lambda p: 7 - convoy_column_shift(p) / ROW_SCREEN_SCALE),
+    (r'(<Grid x:Name="VCCC_History" Width="300" Height="100" HorizontalAlignment="Left" VerticalAlignment="Top" Margin=")([-\d.]+)(,)', lambda p: 7),   # same left edge as the FORZALINK rows in every layout
     (r'(<ScaleTransform ScaleX="1\.25" ScaleY="1\.25"/>\s*<TranslateTransform X=")([-\d.]+)(" Y="-1\.5")',
      lambda p: -1.75 + convoy_column_shift(p) / HOST_SCALE),
     (r'(<Setter Property="Margin" Value="14,)(\d+)(,0,0"/> <!-- navi v4.0: under LINK -->)', lambda p: 79 + stack_offset(p)),

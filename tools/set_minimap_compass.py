@@ -27,7 +27,9 @@ HID = ' Visibility="Collapsed"'
 OPEN = re.compile(r'<Grid x:Name="VCCC_Compass"( Visibility="Collapsed")?( Style="[^"]*")? Grid\.Column="0"')   # navi v14: hide-in-drone style
 MOVE = re.compile(r'(<Grid x:Name="VCCC_Compass"[^>]*>(?:\s*<!--[^>]*-->)?\s*<Grid\.RenderTransform><TranslateTransform X=")(-?[\d.]+)(" Y=")(-?[\d.]+)("/>)')
 W = 650.0                                               # the strip, map units (x1.25 on screen); navi v9: wider
-CLASSIC_W = 730.0
+CLASSIC_W, CLASSIC_H = 900.0, 30.0                      # the Classic layout's strip: wider and shorter
+AMBER = '#FFFF8A00'                                     # the lit letters and heading mark (the amber chevron's shade)
+LIT_HALF, LIT_FULL = 110.0, 0.35                        # letters turn amber within 110 units of the middle, fully by 35% of that
 NETWORK = 'Controls/HUDNetworkStatusControl.xaml'
 ACCENT_START = '<!-- VML north highlight -->'
 ACCENT_END = '<!-- /VML north highlight -->'
@@ -97,44 +99,58 @@ def compass_shape(text, active):
         b = strip.index(ACCENT_END, a) + len(ACCENT_END)
         strip = strip[:a] + strip[b:]
     old = 'Width="650" Height="44" Margin="0,0,-190,0"'
-    new = 'Width="730" Height="36" Margin="0,0,-270,0"'
-    strip = strip.replace(new, old)
+    new = f'Width="{g(CLASSIC_W)}" Height="{g(CLASSIC_H)}" Margin="0,0,{g(460 - CLASSIC_W)},0"'
+    for shape in (new, 'Width="730" Height="36" Margin="0,0,-270,0"'):   # this one, and the first Classic strip
+        strip = strip.replace(shape, old)
     if old not in strip:
         raise ValueError('unknown compass dimensions')
-    marker = re.compile(r'Width="(?:2|2\.8)" Height="14" Margin="0,0,0,3" Color="#(?:FF9B30FF|FFA38BC2)"/> <!-- your heading -->')
+    marker = re.compile(r'Width="(?:2|2\.8)" Height="14" Margin="0,0,0,3" Color="#(?:FF9B30FF|FFA38BC2|FFFFFFFF)"/> <!-- your heading -->')
     if len(marker.findall(strip)) != 1:
         raise ValueError('unknown compass heading marker')
-    strip = marker.sub('Width="2.8" Height="14" Margin="0,0,0,3" Color="#FFA38BC2"/> <!-- your heading -->' if active else
+    strip = marker.sub('Width="2.8" Height="14" Margin="0,0,0,3" Color="#FFFFFFFF"/> <!-- your heading -->' if active else
                        'Width="2" Height="14" Margin="0,0,0,3" Color="#FF9B30FF"/> <!-- your heading -->', strip)
-    north = re.compile(r'<Grid HorizontalAlignment="Left" VerticalAlignment="Top" Width="40" Margin="([\d.]+),3,0,0"><local:FZTextBlock Text="N"[^>]+/></Grid>')
-    base, lit = '#FFA38BC2', '#FFC271FF'
-    strip = north.sub(lambda m: m[0].replace(base, '#FF9B30FF'), strip)
+    # N, E, S, W: white on the strip, amber as they come under the heading mark. Off = the committed purple N.
+    cardinal = re.compile(r'<Grid HorizontalAlignment="Left" VerticalAlignment="Top" Width="40" Margin="(-?[\d.]+),3,0,0">'
+                          r'<local:FZTextBlock Text="([NESW])"[^>]+/></Grid>')
+    colour = re.compile(r' Color="#[0-9A-F]{8}"')
+
+    def paint(m, north, others):
+        return colour.sub(f' Color="{north if m[2] == "N" else others}"', m[0], count=1)
+
+    strip = cardinal.sub(lambda m: paint(m, '#FF9B30FF', '#FFFFFFFF'), strip)
     if active:
         strip = strip.replace(old, new, 1)
-        strip = north.sub(lambda m: m[0].replace('#FF9B30FF', base), strip)
-        labels = list(north.finditer(strip))
-        if len(labels) != 3:
-            raise ValueError('compass must have three repeating north labels')
+        strip = cardinal.sub(lambda m: paint(m, '#FFFFFFFF', '#FFFFFFFF'), strip)
+        labels = list(cardinal.finditer(strip))
+        if len(labels) != 13 or sum(m[2] == 'N' for m in labels) != 3:
+            raise ValueError('compass must have three turns of N, E, S and W labels')
         move = re.search(r'<Grid.RenderTransform><TranslateTransform X="\{Binding NorthAngle,[^"]+"/></Grid.RenderTransform>', strip)[0]
-        mask = ('<Grid.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="1,0">'
-                '<GradientStop Offset="0.38" Color="#00FFFFFF"/><GradientStop Offset="0.5" Color="#FFFFFFFF"/>'
-                '<GradientStop Offset="0.62" Color="#00FFFFFF"/></LinearGradientBrush></Grid.OpacityMask>')
-        # A fixed center mask lights the moving N. Conversely, a narrow fixed
-        # window samples a moving highlight to illuminate the heading marker.
-        accents = ''.join(m[0].replace(base, lit) for m in labels)
+
+        def fade(*stops):
+            return ('<Grid.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="1,0">'
+                    + ''.join(f'<GradientStop Offset="{g(o)}" Color="#{a}FFFFFF"/>' for o, a in stops)
+                    + '</LinearGradientBrush></Grid.OpacityMask>')
+
+        # A fixed centre window shows amber copies of the moving letters: white outside it, amber by the time a letter
+        # reaches the middle third of the window. The heading mark does the same the other way round: a narrow fixed
+        # slit looks at amber patches that ride along with the letters.
+        half = LIT_HALF / CLASSIC_W
+        window = fade((0.5 - half, '00'), (0.5 - half * LIT_FULL, 'FF'), (0.5 + half * LIT_FULL, 'FF'), (0.5 + half, '00'))
+        patch = fade((0, '00'), (0.5 - 0.5 * LIT_FULL, 'FF'), (0.5 + 0.5 * LIT_FULL, 'FF'), (1, '00'))
+        accents = ''.join(colour.sub(f' Color="{AMBER}"', m[0], count=1) for m in labels)
         marker_width = 2.8
-        radius = CLASSIC_W * 0.12
-        spots = ''.join(f'<Grid Width="{g(2*radius)}" Height="14" HorizontalAlignment="Left" Margin="{g(float(m[1])+20-radius)},0,0,0">'
-                        + mask.replace('0.38"', '0"').replace('0.62"', '1"') + f'<local:FZMaterial Color="{lit}"/></Grid>' for m in labels)
-        overlay = (ACCENT_START + '<Grid ClipToBounds="True">' + mask + '<Grid Width="3900" HorizontalAlignment="Left">'
+        spots = ''.join(f'<Grid Width="{g(2*LIT_HALF)}" Height="14" HorizontalAlignment="Left" Margin="{g(float(m[1])+20-LIT_HALF)},0,0,0">'
+                        + patch + f'<local:FZMaterial Color="{AMBER}"/></Grid>' for m in labels)
+        overlay = (ACCENT_START + '<Grid ClipToBounds="True">' + window + '<Grid Width="3900" HorizontalAlignment="Left">'
                    + move + accents + '</Grid></Grid>'
                    + f'<Grid Width="{marker_width}" Height="14" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,3" ClipToBounds="True">'
                    + f'<Canvas><Grid Canvas.Left="{g((marker_width-CLASSIC_W)/2)}" Width="3900" Height="14">'
                    + move + spots + '</Grid></Canvas></Grid>' + ACCENT_END)
         strip = strip.replace('<!-- your heading -->', overlay + '<!-- your heading -->')
     text = text[:start] + strip + text[end:]
-    text, count = re.subn(r'(x:Key="VCCC_Converter_CompassX" Scale="-3\.611" Add=")(?:-1625|-1585)(")',
-                          lambda m: m[1] + ('-1585' if active else '-1625') + m[2], text)
+    # heading 0 puts a label's centre (1950 on the strip) under the middle of the window
+    text, count = re.subn(r'(x:Key="VCCC_Converter_CompassX" Scale="-3\.611" Add=")-[\d.]+(")',
+                          lambda m: m[1] + g((CLASSIC_W if active else W) / 2 - 1950) + m[2], text)
     if count != 1:
         raise ValueError('unknown compass heading calibration')
     return text

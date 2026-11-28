@@ -53,7 +53,7 @@ def expected(p):
         'LINK button': (x, STD['link'] + dtop + up),
         'distance chip': (x, STD['dist'] + dtop + up + chip_trim),
         'options list': (x, STD['options'] + dtop + up),
-        'chat cards': (STD['chip_x'] + dl + STD['chat_in'][0], g['map_bottom'] + STD['chat_in'][1]),
+        'chat cards': (x + STD['chat_in'][0], g['map_bottom'] + STD['chat_in'][1]),   # left edge = the rows' left edge
         'radar ring': g['ring'],
         'speedo box': (STD['speedo'][0] + (side - 7), STD['speedo'][1] + (bottom - 19)),
         'convoy header': convoy,
