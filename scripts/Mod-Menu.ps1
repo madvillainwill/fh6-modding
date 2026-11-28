@@ -1497,7 +1497,7 @@ $customHudConfig = [ordered]@{
     marker = @{ marker = 'Amber chevron' }
     roads = @{ roads = 'Snug' }
     night = @{ night = 'Light mode' }
-    compass = @{ compass = 'Bars' }
+    compass = @{ compass = 'On' }
     arrowsize = @{ arrowSize = 'normal' }
     customhud = @{ revision = 21 }
 }
