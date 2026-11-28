@@ -1349,6 +1349,11 @@ if (-not $Classic) {
     $ui.HeadButtons.Margin = '0,0,0,12'
     $ui.LogPanel.Margin = '0,8,0,0'
     $ui.LogPanel.Height = 145
+    $logGrip = New-LogGrip $ui.LogPanel 80 {
+        $sv = $ui.ToolsPage.Parent
+        $sv.ActualHeight - $ui.LogPanel.TranslatePoint((New-Object Windows.Point 0, 0), $ui.ToolsPage).Y - 30
+    }
+    [void]$ui.ToolsPage.Children.Add($logGrip)
 }
 
 function Normalize-MainSelection {

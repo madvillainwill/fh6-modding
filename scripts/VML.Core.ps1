@@ -113,6 +113,25 @@ function Get-LoaderName {
 $Creators = 'HUUSTL3R, Extressado, MikeSaito, Bigdaddy2I42, TheBlackHand666, TigerHix, MadMERCY, RevoluSound Team'   # until the README's table is read (below)
 # what a finished job shows: ViBECHECK in big block letters, built here from a 5x7 pixel font out of the block
 # characters (two pixel rows per text line, each pixel two characters wide), with a gradient shimmering through it
+# a drag bar that sets a panel's height (the log box in every window). -Up: the bar sits above the panel, so dragging up
+# makes it taller. $GetMax gives the most room there is right now.
+function New-LogGrip($Panel, [double]$Min, [scriptblock]$GetMax, [switch]$Up, [string]$Line = '#55FFFFFF') {
+    $xaml = '<Thumb xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Height="12" Cursor="SizeNS" Focusable="False" ToolTip="Drag to resize the log">' +
+        '<Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent">' +
+        '<Border Width="46" Height="4" CornerRadius="2" Background="' + $Line + '" HorizontalAlignment="Center" VerticalAlignment="Center"/>' +
+        '</Border></ControlTemplate></Thumb.Template></Thumb>'
+    $g = [Windows.Markup.XamlReader]::Parse($xaml)
+    $g.Tag = @{ Panel = $Panel; Min = $Min; GetMax = $GetMax; Up = [bool]$Up }
+    $g.Add_DragDelta({
+        param($sender, $e)
+        $t = $sender.Tag; $p = $t.Panel
+        $h = if ([double]::IsNaN($p.Height)) { $p.ActualHeight } else { $p.Height }
+        $h += if ($t.Up) { -$e.VerticalChange } else { $e.VerticalChange }
+        $max = [Math]::Max($t.Min, [double](& $t.GetMax))
+        $p.Height = [Math]::Max($t.Min, [Math]::Min($max, $h))
+    })
+    $g
+}
 function Get-BlockArt([string]$Text) {
     $font = @{
         'V' = '#...#|#...#|#...#|#...#|#...#|.#.#.|..#..'; 'i' = '.#.|...|##.|.#.|.#.|.#.|###'

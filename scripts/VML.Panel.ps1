@@ -33,10 +33,20 @@ function Clear-Log { $ui.Log.Clear() }
 function Show-Log([bool]$On) {
     $visibility = if ($On) { 'Visible' } else { 'Collapsed' }
     $ui.Log.Visibility = $visibility
-    if ($ui.LogPanel) { $ui.LogPanel.Visibility = $visibility }
+    if ($ui.LogPanel) {
+        $ui.LogPanel.Visibility = $visibility
+        if ($On -and $ui.LogPanel.VerticalAlignment -eq 'Bottom' -and [double]::IsNaN($ui.LogPanel.Height)) { $ui.LogPanel.Height = [Math]::Max(160, $ui.LogPanel.Parent.ActualHeight * 0.6) }   # first open: 60% of the room
+    }
     Update-Buttons
 }
 if ($ui.LogClose) { $ui.LogClose.Add_Click({ Show-Log $false }) }
+if ($ui.LogPanel -is [Windows.Controls.DockPanel]) {
+    # the list stays in view above it; drag the bar on top to give the log more or less room
+    $ui.LogPanel.VerticalAlignment = 'Bottom'
+    $logGrip = New-LogGrip $ui.LogPanel 110 { $ui.LogPanel.Parent.ActualHeight - 4 } -Up
+    [Windows.Controls.DockPanel]::SetDock($logGrip, 'Top')
+    $ui.LogPanel.Children.Insert(0, $logGrip)
+}
 function On-Progress([double]$Frac) { if ($S.Busy) { Set-FillText $ui.BusyText $S.BusyBase $Frac } }   # the loading bar
 function Set-Busy([bool]$On, [string]$What) {
     $S.Busy = $On
