@@ -14,7 +14,7 @@
 #>
 
 $Pnl = @{ Tab = $null; Rows = @(); Cur = -1; Quiet = $false }
-$PanelNames = 'Tabs', 'List', 'ListScroll', 'Info', 'Status', 'Log', 'LogPanel', 'LogClose', 'ToolsPanel', 'BusyShade', 'BusyText', 'BusyHint', 'PreviewBox', 'PreviewImg',
+$PanelNames = 'Tabs', 'List', 'ListScroll', 'Info', 'Status', 'Log', 'LogPanel', 'LogClose', 'ToolsPanel', 'BusyShade', 'BusyText', 'BusyVer', 'BusyHint', 'PreviewBox', 'PreviewImg',
     'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnProfile', 'BtnSaveProfile', 'BtnRefresh', 'BtnText', 'BtnNormal', 'BtnMusic', 'BtnPreviews', 'BtnLog', 'BtnCredits', 'BtnQuit', 'Keys',
     'BusyMusic', 'CapApply', 'CapFix', 'CapProfile', 'CapRemoveAll', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmYes', 'ConfirmNo', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt'
 foreach ($n in $PanelNames) { if (-not $ui[$n]) { $ui[$n] = $win.FindName($n) } }
@@ -52,6 +52,7 @@ function Set-Busy([bool]$On, [string]$What) {
     $S.Busy = $On
     $S.BusyBase = $What
     $ui.BusyShade.Visibility = if ($On) { 'Visible' } else { 'Collapsed' }
+    Set-BusyVersion $On
     $ui.BusyText.Text = $What
     $S.BusyGlyphText = $null; $S.BusyGlyphs = $null
     $ui.BusyText.Opacity = 1

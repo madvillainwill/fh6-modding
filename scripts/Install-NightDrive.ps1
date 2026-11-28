@@ -1425,6 +1425,7 @@ $xaml = @'
             <Border x:Name="BusyShade" Background="#D8070C16" Visibility="Collapsed">
               <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock x:Name="BusyText" FontSize="26" FontWeight="Bold" Foreground="#3FE0D0" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="BusyVer" HorizontalAlignment="Center" Margin="0,6,0,0" FontFamily="Consolas" FontSize="10.5" Foreground="#5E6B85" Visibility="Collapsed"/>
                 <TextBlock x:Name="BusyHint" FontSize="13" Foreground="#7D8BA6" HorizontalAlignment="Center" Margin="0,10,0,0" TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center"/>
                 <Button x:Name="BusyMusic" Style="{StaticResource Primary}" HorizontalAlignment="Center" Margin="0,22,0,0" Visibility="Collapsed"/>
               </StackPanel>

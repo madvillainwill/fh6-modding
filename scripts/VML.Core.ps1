@@ -104,6 +104,24 @@ function New-Anim([double[]]$Values, [double[]]$Times) {
     $a
 }
 # always this casing: ViBECHECK MOD LOADER (VML) v<version> (build <n>) (the (VML) teaches the short name); version from the VERSION file, build = commit count
+# 'v6.0 (build 656)' for the line under the loading bar, ready before the mod list comes in (VERSION + commit count,
+# like Mod-Menu's; no Git = no build number). Worked out once.
+function Get-VersionLine {
+    if ($null -ne $S.VersionLine) { return $S.VersionLine }
+    $root = Split-Path $PSScriptRoot -Parent
+    $v = ''; $b = ''
+    try { $v = ([IO.File]::ReadAllText((Join-Path $root 'VERSION'))).Trim() } catch { }
+    if (Test-Path -LiteralPath (Join-Path $root '.git')) { try { $b = "$(& git -C $root rev-list --count HEAD 2>$null)".Trim() } catch { } }
+    $S.VersionLine = $(if ($v) { 'v' + $v } else { '' }) + $(if ($b -match '^\d+$') { " (build $b)" } else { '' })
+    $S.VersionLine
+}
+# shows or hides that line (every window's busy screen calls this)
+function Set-BusyVersion([bool]$On) {
+    if (-not $ui.BusyVer) { return }
+    $t = if ($On) { Get-VersionLine } else { '' }
+    $ui.BusyVer.Text = $t
+    $ui.BusyVer.Visibility = if ($t) { 'Visible' } else { 'Collapsed' }
+}
 function Get-LoaderName {
     $t = 'ViBECHECK MOD LOADER (VML) v' + [string]$S.Data.version
     if ($S.Data.build) { $t += ' (build ' + $S.Data.build + ')' }

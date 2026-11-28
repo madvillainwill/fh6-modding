@@ -694,6 +694,7 @@ $xaml = @'
         </TabControl>
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
           <StackPanel x:Name="Busy" Orientation="Horizontal" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="BusyVer" HorizontalAlignment="Center" Margin="0,6,0,0" FontFamily="Consolas" FontSize="10.5" Foreground="#6E7685" Visibility="Collapsed"/>
                     <TextBlock x:Name="BusyHint" HorizontalAlignment="Center" Margin="12,12,12,0" Foreground="#AEB6C6" FontSize="13" MaxWidth="420" TextWrapping="Wrap" TextAlignment="Center" Visibility="Collapsed"/>
         </StackPanel>
         <Button x:Name="BtnNoMusic" Style="{StaticResource Primary}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,120,0,0" Visibility="Collapsed"/>
@@ -804,7 +805,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'UiScale', 'UiScaleLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnSaveProfile', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'BusyWord', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'BunnyLeft', 'Marquee', 'TitleWord', 'MarqueeDim', 'FxBack', 'FxFront', 'Season', 'SeasonLabel', 'Compass', 'CompassLabel', 'ArrowSize', 'ArrowSizeLabel', 'Wheelspin', 'WheelspinLabel', 'BtnCredits', 'ScrollCanvas', 'LoaderScrollCanvas', 'LegacyList', 'MainTabs', 'BaseTab', 'OptionsTab', 'ToolsTab', 'BaseRows', 'OptionRows', 'ToolsPage', 'ToolButtons', 'ApplyFooter', 'LogRow', 'LogSplitter', 'LogPanel') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'UiScale', 'UiScaleLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnSaveProfile', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'BusyVer', 'BusyWord', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'BunnyLeft', 'Marquee', 'TitleWord', 'MarqueeDim', 'FxBack', 'FxFront', 'Season', 'SeasonLabel', 'Compass', 'CompassLabel', 'ArrowSize', 'ArrowSizeLabel', 'Wheelspin', 'WheelspinLabel', 'BtnCredits', 'ScrollCanvas', 'LoaderScrollCanvas', 'LegacyList', 'MainTabs', 'BaseTab', 'OptionsTab', 'ToolsTab', 'BaseRows', 'OptionRows', 'ToolsPage', 'ToolButtons', 'ApplyFooter', 'LogRow', 'LogSplitter', 'LogPanel') { $ui[$n] = $win.FindName($n) }
 # The two existing VIBUNNY poses frame the header sign.
 $script:BunnyPoses = @()
 foreach ($entry in @(@('lie_art', $ui.BunnyLeft), @('kneel_wink_art', $ui.Bunny))) {
@@ -1062,6 +1063,7 @@ function Set-BusyText([string]$Text) {
     $ui.BusyHint.Text = if ($Text -eq (T 'gui_applying')) { T 'gui_apply_backups' } else { T 'gui_patience' }
     $ui.BusyHint.Visibility = if ($Text -and $Text -in @((T 'gui_working'), (T 'gui_applying'))) { 'Visible' } else { 'Collapsed' }
     Reset-Fill ([bool]$Text)
+    Set-BusyVersion ([bool]$Text)
     if (-not $Text) { return }
     $a = [Windows.Media.Color]::FromRgb(0xA6, 0x6B, 0xFF); $b = [Windows.Media.Color]::FromRgb(0x00, 0xD1, 0xC1)
     $n = [Math]::Max(1, $Text.Length - 1)
