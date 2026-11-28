@@ -357,5 +357,11 @@
   "opt_layout_classic_compact": "Aynı stilde GPS, COMMS ve hızlı sohbet satırları, ince siyah kenarlar, soluk harita.",
   "opt_marker_purple_chevron": "Herkesinkiyle aynı boyutta küçük mor bir şerit.",
   "gui_vml": "VML",
-  "gui_seasons": "VML-Seasons"
+  "gui_seasons": "VML-Seasons",
+  "scan_hint": "Bilgi: uygulama her açılışta kurulu her mod dosyasını oyunun orijinal dosyalarının yedeğiyle karşılaştırır; böylece neyin güncel olduğunu ve bir güncellemenin neyi değiştirdiğini bilir. Daha çok mod = daha uzun kontrol.",
+  "status_check": "{0} kontrol ediliyor ({1}/{2})",
+  "status_remove": "{0} kaldırılıyor, oyun dosyaları geri konuyor",
+  "status_switch": "{0} yerine {1} geçiriliyor",
+  "status_update": "{0} güncelleniyor",
+  "status_install": "{0} kuruluyor: önce oyun dosyaları yedekleniyor"
 }

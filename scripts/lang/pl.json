@@ -357,5 +357,11 @@
   "opt_layout_classic_compact": "Jednakowe wiersze GPS, COMMS i szybkiego czatu, cienkie czarne krawędzie, przygaszona mapa.",
   "opt_marker_purple_chevron": "Mały fioletowy szewron, tej samej wielkości co u innych.",
   "gui_vml": "VML",
-  "gui_seasons": "VML-Seasons"
+  "gui_seasons": "VML-Seasons",
+  "scan_hint": "Uwaga: przy każdym otwarciu aplikacja porównuje każdy zainstalowany plik moda z kopią oryginałów gry, żeby wiedzieć, co jest aktualne, a co zmieniła aktualizacja. Więcej modów = dłuższe sprawdzanie.",
+  "status_check": "Sprawdzanie {0} ({1} z {2})",
+  "status_remove": "Usuwanie {0} i przywracanie plików gry",
+  "status_switch": "Zamiana {0} na {1}",
+  "status_update": "Aktualizacja {0}",
+  "status_install": "Instalacja {0}: najpierw kopia plików gry"
 }

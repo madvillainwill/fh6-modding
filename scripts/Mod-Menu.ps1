@@ -152,6 +152,12 @@ $English = @{
     unknown_choice       = 'Unknown choice.'
     # window installer (scripts\Install-Gui.ps1)
     gui_checking         = 'Checking your mods...'
+    scan_hint            = 'Heads up: each time it opens, the app checks every installed mod file against its backup of the game''s originals, so it knows what is up to date and what a game update changed. More mods = a longer check.'
+    status_check         = 'Checking {0} ({1} of {2})'
+    status_remove        = 'Removing {0} and putting the game''s files back'
+    status_switch        = 'Switching {0} to {1}'
+    status_update        = 'Updating {0}'
+    status_install       = 'Installing {0}: backing up the game''s files first'
     gui_applying         = 'Verifying & Applying'
     gui_apply_backups    = 'Verifies vanilla files are backed up before applying changes'
     gui_cat_menus        = 'Menus'
@@ -402,6 +408,10 @@ $script:ProgressOn = $false
 function Send-Progress([int]$Done, [int]$Total) {
     if ($Progress -and $script:ProgressOn -and $Total -gt 0) { [Console]::Out.WriteLine("@@progress $Done/$Total"); [Console]::Out.Flush() }
 }
+# and what's going on, in words, for the busy screen: '@@hint <why this takes a while>', '@@status <the step right now>'
+function Send-Line([string]$Kind, [string]$Line) {
+    if ($Progress -and $script:ProgressOn) { [Console]::Out.WriteLine("@@$Kind " + ($Line -replace '\s+', ' ')); [Console]::Out.Flush() }
+}
 
 function Get-ModList {
     $records = @{}
@@ -419,6 +429,7 @@ function Get-ModList {
     $script:ScanDone = 0
     $list = @($dirs | ForEach-Object {
         $script:ScanDone++; Send-Progress $script:ScanDone $dirs.Count
+        Send-Line 'status' (L 'status_check' ($_.Name -replace '^VCCC-', '') $script:ScanDone $dirs.Count)
         # mods\<Name>\mod.json, every key optional:
         #   "order": 10              install order, lower first (also picks the menu section)
         #   "variantOf": "OtherMod"  another version of OtherMod. Only one of a group can be installed
@@ -779,13 +790,14 @@ function Invoke-Profile($prof, $mods, [switch]$Yes) {
         # removals first, so installs never trip over files a removed mod still owns
         foreach ($m in $plan.Remove) {
             Write-Host ''; Write-Host (L 'hdr_remove' $m.Title) -ForegroundColor Cyan
+            Send-Line 'status' (L 'status_remove' $m.Title)
             Invoke-Safely { & "$PSScriptRoot\Restore-Vanilla.ps1" -ModName $m.Name @cfgArgs | ForEach-Object { "  $_" } }
             & $tick
         }
-        foreach ($s in $plan.Switch) { Invoke-Safely { Switch-One $s.From $s.To -Yes }; & $tick }
+        foreach ($s in $plan.Switch) { Send-Line 'status' (L 'status_switch' $s.From.Title $s.To.Title); Invoke-Safely { Switch-One $s.From $s.To -Yes }; & $tick }
         # updates before new installs: an updated mod can drop a file a new one takes over (the speedo left DarkMode)
-        foreach ($m in $plan.Reinstall) { Invoke-Safely { Reinstall-One $m -Yes }; & $tick }
-        foreach ($m in $plan.Install) { Invoke-Safely { Install-One $m -Yes }; & $tick }
+        foreach ($m in $plan.Reinstall) { Send-Line 'status' (L 'status_update' $m.Title); Invoke-Safely { Reinstall-One $m -Yes }; & $tick }
+        foreach ($m in $plan.Install) { Send-Line 'status' (L 'status_install' $m.Title); Invoke-Safely { Install-One $m -Yes }; & $tick }
         $script:ProgressOn = $false   # later passes (rare) don't move the bar
         $before = ($plan | ConvertTo-Json -Depth 4 -Compress)
         $plan = Get-ProfilePlan $prof @(Get-ModList)
@@ -1546,6 +1558,7 @@ function Set-CustomHudPreset($mods) {
 if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $NextTheme -or $SetTheme -or $SetAngle -or $SetRoads -or $SetMarker -or $SetLayout -or $SetNight -or $SetScreen -or $SetFx -or $SetFxIntensity -or $SetEventScore -or $SetUiScale -or $SetCompass -or $SetArrowSize -or $SetWheelspin -or $SetCustomHud -or $SetMapArt) {
     try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     $script:ProgressOn = [bool]$ListJson   # the window's bar fills while the list's mods are checked
+    Send-Line 'hint' (L 'scan_hint')
     $mods = @(Get-ModList)
     $script:ProgressOn = $false
     if (-not ($SetCustomHud -or $SetMapArt -or $SetNight -or $SetCompass -or $SetArrowSize -or $SetWheelspin -or $ListJson -or $PlanJson -or $ApplySelection -or $RemoveAll)) { Update-LegacyNight $mods; $mods = @(Get-ModList) }
@@ -1666,7 +1679,7 @@ if ($ListJson -or $PlanJson -or $ApplySelection -or $Fix -or $RemoveAll -or $Nex
     if ($Fix) {
         $todo = @($mods | Where-Object { $_.State -eq 'broken' -and -not $_.Retired })
         $script:ProgressOn = $true; $n = 0
-        foreach ($m in $todo) { Invoke-Safely { Reinstall-One $m -Yes }; $n++; Send-Progress $n $todo.Count }
+        foreach ($m in $todo) { Send-Line 'status' (L 'status_update' $m.Title); Invoke-Safely { Reinstall-One $m -Yes }; $n++; Send-Progress $n $todo.Count }
         Exit-Job
     }
     if ($RemoveAll) {

@@ -357,5 +357,11 @@
   "opt_layout_classic_compact": "GPS-, COMMS- und Schnellchat-Zeilen im gleichen Stil, dünne schwarze Kanten, gedämpfte Kartenbilder.",
   "opt_marker_purple_chevron": "Ein kleiner lila Chevron, genauso groß wie bei allen anderen.",
   "gui_vml": "VML",
-  "gui_seasons": "VML-Seasons"
+  "gui_seasons": "VML-Seasons",
+  "scan_hint": "Kurz zur Info: Bei jedem Start prüft die App jede installierte Mod-Datei gegen ihre Sicherung der Originaldateien, damit sie weiß, was aktuell ist und was ein Spiel-Update geändert hat. Mehr Mods = längere Prüfung.",
+  "status_check": "Prüfe {0} ({1} von {2})",
+  "status_remove": "Entferne {0} und stelle die Spieldateien wieder her",
+  "status_switch": "Wechsle {0} zu {1}",
+  "status_update": "Aktualisiere {0}",
+  "status_install": "Installiere {0}: sichere zuerst die Spieldateien"
 }

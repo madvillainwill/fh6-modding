@@ -14,7 +14,7 @@
 #>
 
 $Pnl = @{ Tab = $null; Rows = @(); Cur = -1; Quiet = $false }
-$PanelNames = 'Tabs', 'List', 'ListScroll', 'Info', 'Status', 'Log', 'LogPanel', 'LogClose', 'ToolsPanel', 'BusyShade', 'BusyText', 'BusyVer', 'BusyHint', 'PreviewBox', 'PreviewImg',
+$PanelNames = 'Tabs', 'List', 'ListScroll', 'Info', 'Status', 'Log', 'LogPanel', 'LogClose', 'ToolsPanel', 'BusyShade', 'BusyText', 'BusyVer', 'BusyStep', 'BusyHint', 'PreviewBox', 'PreviewImg',
     'BtnApply', 'BtnFix', 'BtnRemoveAll', 'BtnProfile', 'BtnSaveProfile', 'BtnRefresh', 'BtnText', 'BtnNormal', 'BtnMusic', 'BtnPreviews', 'BtnLog', 'BtnCredits', 'BtnQuit', 'Keys',
     'BusyMusic', 'CapApply', 'CapFix', 'CapProfile', 'CapRemoveAll', 'Shade', 'ConfirmCard', 'ConfirmHead', 'ConfirmBody', 'ConfirmYes', 'ConfirmNo', 'Toast', 'ToastEdge', 'ToastText', 'ToastSub', 'ToastHint', 'ToastArt'
 foreach ($n in $PanelNames) { if (-not $ui[$n]) { $ui[$n] = $win.FindName($n) } }

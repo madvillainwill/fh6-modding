@@ -357,5 +357,11 @@
   "opt_layout_classic_compact": "GPS, COMMS, 빠른 채팅 줄을 맞추고 얇은 검은 테두리와 은은한 지도 그림.",
   "opt_marker_purple_chevron": "작은 보라색 셰브론, 다른 사람과 같은 크기.",
   "gui_vml": "VML",
-  "gui_seasons": "VML-Seasons"
+  "gui_seasons": "VML-Seasons",
+  "scan_hint": "안내: 앱은 열 때마다 설치된 모든 모드 파일을 게임 원본 백업과 비교해 무엇이 최신인지, 게임 업데이트로 무엇이 바뀌었는지 확인합니다. 모드가 많을수록 오래 걸립니다.",
+  "status_check": "{0} 확인 중 ({1}/{2})",
+  "status_remove": "{0} 제거하고 게임 파일 되돌리는 중",
+  "status_switch": "{0}에서 {1}(으)로 전환 중",
+  "status_update": "{0} 업데이트 중",
+  "status_install": "{0} 설치 중: 먼저 게임 파일 백업"
 }

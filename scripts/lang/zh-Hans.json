@@ -357,5 +357,11 @@
   "opt_layout_classic_compact": "统一的 GPS、COMMS 和快捷聊天行，细黑边，地图图像更柔和。",
   "opt_marker_purple_chevron": "一个小小的紫色箭头，和其他人的一样大。",
   "gui_vml": "VML",
-  "gui_seasons": "VML-Seasons"
+  "gui_seasons": "VML-Seasons",
+  "scan_hint": "提示：每次打开时，应用都会把每个已安装的模组文件和游戏原版文件的备份核对一遍，以确认哪些是最新的、游戏更新改了什么。模组越多，检查越久。",
+  "status_check": "正在检查 {0}（{1}/{2}）",
+  "status_remove": "正在移除 {0} 并还原游戏文件",
+  "status_switch": "正在从 {0} 切换到 {1}",
+  "status_update": "正在更新 {0}",
+  "status_install": "正在安装 {0}：先备份游戏文件"
 }

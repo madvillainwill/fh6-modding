@@ -115,8 +115,16 @@ function Get-VersionLine {
     $S.VersionLine = $(if ($v) { 'v' + $v } else { '' }) + $(if ($b -match '^\d+$') { " (build $b)" } else { '' })
     $S.VersionLine
 }
-# shows or hides that line (every window's busy screen calls this)
+# the busy screen's words from Mod-Menu: 'hint' = why it takes a while, 'status' = the step it's on right now
+function Set-BusyLine([string]$Kind, [string]$Text) {
+    $el = if ($Kind -eq 'hint') { $ui.BusyHint } else { $ui.BusyStep }
+    if (-not $el) { return }
+    $el.Text = $Text
+    $el.Visibility = if ($Text) { 'Visible' } else { 'Collapsed' }
+}
+# shows or hides the version line (every window's busy screen calls this); a new or finished job starts with no step
 function Set-BusyVersion([bool]$On) {
+    Set-BusyLine 'status' ''
     if (-not $ui.BusyVer) { return }
     $t = if ($On) { Get-VersionLine } else { '' }
     $ui.BusyVer.Text = $t
@@ -761,6 +769,7 @@ function Reset-Fill([bool]$On) {
     if ($On) { $fillTimer.Start() } else { $fillTimer.Stop() }
 }
 function Read-Progress([string]$Line) {
+    if ($Line -match '^@@(hint|status) (.*)$') { Set-BusyLine $Matches[1] $Matches[2].Trim(); return $true }   # what's going on, in words
     if ($Line -notmatch '^@@progress (\d+)/(\d+)$') { return $false }
     if ([int]$Matches[2] -gt 0) { $S.FillTarget = [Math]::Max($S.FillTarget, [int]$Matches[1] / [int]$Matches[2]); $S.FillTick = [DateTime]::Now }
     $true

@@ -357,5 +357,11 @@
   "opt_layout_classic_compact": "GPS・COMMS・クイックチャットの行をそろえ、細い黒の縁取りと控えめなマップ画像。",
   "opt_marker_purple_chevron": "小さな紫のシェブロン。ほかのプレイヤーと同じ大きさ。",
   "gui_vml": "VML",
-  "gui_seasons": "VML-Seasons"
+  "gui_seasons": "VML-Seasons",
+  "scan_hint": "お知らせ：アプリは起動するたびに、インストール済みの MOD ファイルをゲームの元ファイルのバックアップと照合し、どれが最新か、アップデートで何が変わったかを確認します。MOD が多いほど時間がかかります。",
+  "status_check": "{0} を確認中（{1}/{2}）",
+  "status_remove": "{0} を外してゲームのファイルを戻しています",
+  "status_switch": "{0} から {1} に切り替え中",
+  "status_update": "{0} を更新中",
+  "status_install": "{0} をインストール中：先にゲームのファイルをバックアップ"
 }

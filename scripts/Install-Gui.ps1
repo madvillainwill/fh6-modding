@@ -543,7 +543,7 @@ $xaml = @'
         <StackPanel x:Name="HeadButtons" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Hidden">
           <Button x:Name="BtnMusic" Margin="0,0,8,0"/>
           <ComboBox x:Name="Looks" Width="130" Margin="0,0,8,0" VerticalAlignment="Center"/>
-          <Button x:Name="BtnRefresh" Margin="0,0,8,0"/>
+          <Button x:Name="BtnRefresh" Margin="0,0,8,0" Content="Refresh"/>
           <Button x:Name="BtnText"/>
         </StackPanel>
         <DockPanel VerticalAlignment="Center" LastChildFill="True">
@@ -694,8 +694,9 @@ $xaml = @'
         </TabControl>
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
           <StackPanel x:Name="Busy" Orientation="Horizontal" HorizontalAlignment="Center"/>
-                    <TextBlock x:Name="BusyVer" HorizontalAlignment="Center" Margin="0,6,0,0" FontFamily="Consolas" FontSize="10.5" Foreground="#6E7685" Visibility="Collapsed"/>
+                    <TextBlock x:Name="BusyStep" HorizontalAlignment="Center" Margin="12,8,12,0" FontSize="12.5" Foreground="#00D1C1" MaxWidth="520" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
                     <TextBlock x:Name="BusyHint" HorizontalAlignment="Center" Margin="12,12,12,0" Foreground="#AEB6C6" FontSize="13" MaxWidth="420" TextWrapping="Wrap" TextAlignment="Center" Visibility="Collapsed"/>
+                    <TextBlock x:Name="BusyVer" HorizontalAlignment="Center" Margin="0,6,0,0" FontFamily="Consolas" FontSize="10.5" Foreground="#6E7685" Visibility="Collapsed"/>
         </StackPanel>
         <Button x:Name="BtnNoMusic" Style="{StaticResource Primary}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,120,0,0" Visibility="Collapsed"/>
       </Grid>
@@ -805,7 +806,7 @@ $work = [Windows.SystemParameters]::WorkArea
 $win.Height = [Math]::Max($win.MinHeight, [Math]::Min($win.Height, $work.Height - 24))
 $win.Width = [Math]::Max($win.MinWidth, [Math]::Min($win.Width, $work.Width - 24))
 $ui = @{}
-foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'UiScale', 'UiScaleLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnSaveProfile', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'BusyVer', 'BusyWord', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'BunnyLeft', 'Marquee', 'TitleWord', 'MarqueeDim', 'FxBack', 'FxFront', 'Season', 'SeasonLabel', 'Compass', 'CompassLabel', 'ArrowSize', 'ArrowSizeLabel', 'Wheelspin', 'WheelspinLabel', 'BtnCredits', 'ScrollCanvas', 'LoaderScrollCanvas', 'LegacyList', 'MainTabs', 'BaseTab', 'OptionsTab', 'ToolsTab', 'BaseRows', 'OptionRows', 'ToolsPage', 'ToolButtons', 'ApplyFooter', 'LogRow', 'LogSplitter', 'LogPanel') { $ui[$n] = $win.FindName($n) }
+foreach ($n in 'PreviewLabel', 'PreviewToggle', 'HudHolder', 'HudOptions', 'HudOptionsLabel', 'EventLabel', 'EventScore', 'Fx', 'FxLabel', 'FxLevel', 'FxLevelLabel', 'FxLevelValue', 'Angle', 'AngleLabel', 'Roads', 'RoadsLabel', 'Marker', 'MarkerLabel', 'Layout', 'LayoutLabel', 'Night', 'NightLabel', 'Screen', 'ScreenLabel', 'UiScale', 'UiScaleLabel', 'BtnRefresh', 'Looks', 'BtnMusic', 'BtnNoMusic', 'BtnText', 'Sub', 'Banner', 'BannerText', 'Sections', 'Busy', 'BtnApply', 'Profiles', 'BtnSaveProfile', 'BtnFix', 'BtnRemoveAll', 'Log', 'Toast', 'ToastSparks', 'ToastCard', 'ToastText', 'ToastSub', 'ToastHint', 'DoneShade', 'DoneArt', 'DoneArtText', 'BusyHint', 'BusyVer', 'BusyStep', 'BusyWord', 'ToastShine', 'TitleRow', 'SiteRow', 'HeadButtons', 'SettingsRow', 'Bunny', 'BunnyLeft', 'Marquee', 'TitleWord', 'MarqueeDim', 'FxBack', 'FxFront', 'Season', 'SeasonLabel', 'Compass', 'CompassLabel', 'ArrowSize', 'ArrowSizeLabel', 'Wheelspin', 'WheelspinLabel', 'BtnCredits', 'ScrollCanvas', 'LoaderScrollCanvas', 'LegacyList', 'MainTabs', 'BaseTab', 'OptionsTab', 'ToolsTab', 'BaseRows', 'OptionRows', 'ToolsPage', 'ToolButtons', 'ApplyFooter', 'LogRow', 'LogSplitter', 'LogPanel') { $ui[$n] = $win.FindName($n) }
 # The two existing VIBUNNY poses frame the header sign.
 $script:BunnyPoses = @()
 foreach ($entry in @(@('lie_art', $ui.BunnyLeft), @('kneel_wink_art', $ui.Bunny))) {
@@ -1997,7 +1998,7 @@ if ($SelfTestPng) {
     if (-not $d) { 'SELFTEST FAILED: no mod list'; return }
     Use-Data $d
     Set-BusyText ''
-    if ($BusyTest) { $ui.Sections.Visibility = 'Hidden'; Set-Busy $true 'LOADING...'; $script:WordI = 3; $ui.BusyWord.Text = Get-BusyWord 3 }
+    if ($BusyTest) { $ui.Sections.Visibility = 'Hidden'; Set-Busy $true 'LOADING...'; $script:WordI = 3; $ui.BusyWord.Text = Get-BusyWord 3; foreach ($l in '@@status Checking Minimap (7 of 18)', "@@hint Heads up: each time it opens, the app checks every installed mod file against its backup of the game's originals, so it knows what is up to date and what a game update changed. More mods = a longer check.") { [void](Read-Progress $l) } }
     if ($env:VML_FXTEST) {
         $script:TitleInk[5].Opacity = 0.12
         $m = [regex]::Match([string]$ui.Sub.Text, 'LOADER'); if ($m.Success) { $ui.Sub.Text = Get-Scramble $ui.Sub.Text $m.Index $m.Length 6 }

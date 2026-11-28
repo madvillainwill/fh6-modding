@@ -1425,8 +1425,9 @@ $xaml = @'
             <Border x:Name="BusyShade" Background="#D8070C16" Visibility="Collapsed">
               <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock x:Name="BusyText" FontSize="26" FontWeight="Bold" Foreground="#3FE0D0" HorizontalAlignment="Center"/>
-                <TextBlock x:Name="BusyVer" HorizontalAlignment="Center" Margin="0,6,0,0" FontFamily="Consolas" FontSize="10.5" Foreground="#5E6B85" Visibility="Collapsed"/>
+                <TextBlock x:Name="BusyStep" HorizontalAlignment="Center" Margin="12,8,12,0" FontSize="12.5" Foreground="#3FE0D0" MaxWidth="520" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
                 <TextBlock x:Name="BusyHint" FontSize="13" Foreground="#7D8BA6" HorizontalAlignment="Center" Margin="0,10,0,0" TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center"/>
+                <TextBlock x:Name="BusyVer" HorizontalAlignment="Center" Margin="0,6,0,0" FontFamily="Consolas" FontSize="10.5" Foreground="#5E6B85" Visibility="Collapsed"/>
                 <Button x:Name="BusyMusic" Style="{StaticResource Primary}" HorizontalAlignment="Center" Margin="0,22,0,0" Visibility="Collapsed"/>
               </StackPanel>
             </Border>
@@ -1443,7 +1444,7 @@ $xaml = @'
           <TextBlock x:Name="Status" Margin="0,3,0,0" Foreground="#FFB45A" FontSize="13" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-          <Button x:Name="BtnRefresh" VerticalAlignment="Center" MinHeight="38" Padding="16,0" Margin="0,0,10,0"/>
+          <Button x:Name="BtnRefresh" VerticalAlignment="Center" MinHeight="38" Padding="16,0" Margin="0,0,10,0" Content="Refresh"/>
           <Button x:Name="BtnApply" Style="{StaticResource Primary}" VerticalAlignment="Center" MinHeight="38"/>
         </StackPanel>
       </Grid>
@@ -1602,7 +1603,7 @@ if ($SelfTestPng) {
     if ($Tab) { Show-Tab $S.TabList[[int]$Tab].Key }
     if ($Pnl.Rows.Count -gt 1) { Select-PanelRow 1 }
     Add-Log 'Self-test render.'
-    if ($BusyTest) { $S.Muted = $false; Set-Busy $true 'Checking your mods...'; On-Progress 0.45 }   # the loading bar part way
+    if ($BusyTest) { $S.Muted = $false; Set-Busy $true 'Checking your mods...'; On-Progress 0.45; foreach ($l in '@@status Checking Minimap (7 of 18)', "@@hint Heads up: each time it opens, the app checks every installed mod file against its backup of the game's originals, so it knows what is up to date and what a game update changed. More mods = a longer check.") { [void](Read-Progress $l) } }   # the loading bar part way
     if ($ConfirmTest) { Show-Confirm (T 'gui_confirm_title') ("+  " + (T 'plan_install') + "  Minimap`n~  " + (T 'plan_switch') + "  VCCC-DarkMode  ->  VCCC-DarkMode-Silver`n-  " + (T 'plan_remove') + "  VCCC-SkillHUD") '#FF2BD6' { } }
     if ($ToastTest) { Show-Toast ($ToastTest -like 'ok*') $(if ($ToastTest -like 'ok*') { 'Minimap angle set to Top down.' } else { '' }) -Freeze -Close }
     $fx.Frame($(if ($SceneAt) { [double]$SceneAt } else { 3.0 }), 0)
