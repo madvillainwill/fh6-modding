@@ -669,7 +669,7 @@
                 <Grid Style="{StaticResource A_Style_FrameworkElement_DefaultTransition_0}">
                     <StackPanel>
                         <Grid Margin="-40,0,40,0"> <!-- vibeLiNK carselect header -->
-                            <Grid.RenderTransform><TranslateTransform X="-1055.2"/></Grid.RenderTransform> <!-- vibeLiNK carselect: shift -->
+                            <Grid.RenderTransform><TranslateTransform X="-1019.6"/></Grid.RenderTransform> <!-- vibeLiNK carselect: shift -->
                             <StackPanel>
                                 <Decorator HorizontalAlignment="Left"
                                            VerticalAlignment="Top">
@@ -806,7 +806,7 @@
                                   VerticalAlignment="Top"
                                   Margin="-40,0,0,0"
                                   Style="{StaticResource A_Style_FrameworkElement_CarSelectSidePanelContainer}">
-                                      <Grid.RenderTransform><TranslateTransform X="-1055.2"/></Grid.RenderTransform> <!-- vibeLiNK carselect: shift -->
+                                      <Grid.RenderTransform><TranslateTransform X="-1019.6"/></Grid.RenderTransform> <!-- vibeLiNK carselect: shift -->
                                 <DockPanel LastChildFill="True"
                                            Width="284"
                                            Height="748">

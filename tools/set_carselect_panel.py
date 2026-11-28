@@ -1,5 +1,5 @@
 """Car select: the stats card (class / PI / power / torque...) slides out to the far left of the screen so it stops
-sitting on the car tiles, with the same gap from the screen edge as the minimap (24.4 units).
+sitting on the car tiles, with the same gap from the screen edge as the minimap (60 units since build 661; it was 24.4, level with the minimap, and read as cramped).
 
 Menu pages live in a centred 1920x1080 box, and a margin can't push past that box, so it's a RenderTransform on the
 card's Grid (same trick as the telemetry table). The card's left edge sits at box 76 (frame 116 in, card -40). The
@@ -7,7 +7,7 @@ X here is for 3840x1600 at UI scale 66%; the installer re-bakes it per screen (M
 
 Done in every live theme (DarkMode, Black Ice, GlassArt, Chase). Safe to rerun. Run it after a theme rebuild.
 
-python -I tools/set_carselect_panel.py [--x -1055.2]
+python -I tools/set_carselect_panel.py [--x -1019.6]
 """
 import os
 import sys
@@ -20,7 +20,7 @@ MARK = '<!-- vibeLiNK carselect: shift -->'
 
 
 def main():
-    x = float(sys.argv[sys.argv.index('--x') + 1]) if '--x' in sys.argv else -1055.2
+    x = float(sys.argv[sys.argv.index('--x') + 1]) if '--x' in sys.argv else -1019.6
     bad = 0
     for mod in THEMES:
         p = os.path.join(ROOT, 'mods', mod, REL)

@@ -923,10 +923,11 @@ $Screens = [ordered]@{ '3840x1600' = '-984.2,286.4'; '16:9' = '-475.1,286.4' }  
 # is anchored bottom-left, so every screen gets the same spot; kept per screen so a measured nudge can go in.
 $ToastPos = [ordered]@{ '3840x1600' = '212.625,856'; '16:9' = '212.625,856' }   # right above the map, the convoy list stacks up above it
 # Car select stats card pushed out to the far left (tools\set_carselect_panel.py): X in page units per screen, so the
-# card sits 24.4 from the screen edge like the minimap (page box band at UI scale 66% + the card's own 76, minus 24.4).
-$CarSelectX = [ordered]@{ '3840x1600' = '-1055.2'; '16:9' = '-546.1' }
+# card sits 60 from the screen edge (page box band at UI scale 66% + the card's own 76, minus 60). The page title and the
+# make tabs carry the same shift line (tools\set_carselect_header.py), so they move with it.
+$CarSelectX = [ordered]@{ '3840x1600' = '-1019.6'; '16:9' = '-510.5' }
 # at another UI scale k the page box and its bands change size (the card isn't held, it grows with the game's setting):
-# band = (HUD width at k=1 / k - 1920) / 2 page units, and the 24.4 gap shrinks so it stays the minimap's held gap on screen
+# band = (HUD width at k=1 / k - 1920) / 2 page units, and the 60 gap shrinks with it so it stays the same size on screen
 $ScreenWidthAt100 = [ordered]@{ '3840x1600' = 2592.0; '16:9' = 1920.0 }
 function Get-CarSelectX {
     $s = Get-Screen
@@ -934,7 +935,7 @@ function Get-CarSelectX {
     if ($u -eq '66') { return $CarSelectX[$s] }
     $k = [double]$u / 100
     $band = ($ScreenWidthAt100[$s] / $k - 1920) / 2
-    (-($band + 76 - 24.4 * 0.66 / $k)).ToString('0.0', [Globalization.CultureInfo]::InvariantCulture)
+    (-($band + 76 - 60 * 0.66 / $k)).ToString('0.0', [Globalization.CultureInfo]::InvariantCulture)
 }
 function Get-Screen {
     $f = Join-Path $cfg.BackupRoot 'screen.json'

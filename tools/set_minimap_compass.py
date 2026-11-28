@@ -29,7 +29,10 @@ MOVE = re.compile(r'(<Grid x:Name="VCCC_Compass"[^>]*>(?:\s*<!--[^>]*-->)?\s*<Gr
 W = 650.0                                               # the strip, map units (x1.25 on screen); navi v9: wider
 CLASSIC_W, CLASSIC_H = 900.0, 30.0                      # the Classic layout's strip: wider and shorter
 AMBER = '#FFFF8A00'                                     # the lit letters and heading mark (the amber chevron's shade)
-LIT_HALF, LIT_FULL = 110.0, 0.35                        # letters turn amber within 110 units of the middle, fully by 35% of that
+BIG_CAP, BIG_TOP = 13.6, 1.0                             # the lit letters' size (the strip's letters are 9.6, 3 from the top)
+SHOWN_LABEL = '<Grid HorizontalAlignment="Left" VerticalAlignment="Top" Width="40"'
+HIDDEN_LABEL = '<Grid Opacity="0" HorizontalAlignment="Left" VerticalAlignment="Top" Width="40"'
+LIT_HALF, LIT_FULL = 110.0, 0.35                       # letters turn amber within 110 units of the middle, fully by 35% of that
 NETWORK = 'Controls/HUDNetworkStatusControl.xaml'
 ACCENT_START = '<!-- VML north highlight -->'
 ACCENT_END = '<!-- /VML north highlight -->'
@@ -98,6 +101,7 @@ def compass_shape(text, active):
         a = strip.index(ACCENT_START)
         b = strip.index(ACCENT_END, a) + len(ACCENT_END)
         strip = strip[:a] + strip[b:]
+    strip = strip.replace(HIDDEN_LABEL, SHOWN_LABEL)
     old = 'Width="650" Height="44" Margin="0,0,-190,0"'
     new = f'Width="{g(CLASSIC_W)}" Height="{g(CLASSIC_H)}" Margin="0,0,{g(460 - CLASSIC_W)},0"'
     for shape in (new, 'Width="730" Height="36" Margin="0,0,-270,0"'):   # this one, and the first Classic strip
@@ -137,11 +141,19 @@ def compass_shape(text, active):
         half = LIT_HALF / CLASSIC_W
         window = fade((0.5 - half, '00'), (0.5 - half * LIT_FULL, 'FF'), (0.5 + half * LIT_FULL, 'FF'), (0.5 + half, '00'))
         patch = fade((0, '00'), (0.5 - 0.5 * LIT_FULL, 'FF'), (0.5 + 0.5 * LIT_FULL, 'FF'), (1, '00'))
-        accents = ''.join(colour.sub(f' Color="{AMBER}"', m[0], count=1) for m in labels)
+        # The letters also grow: the strip's own N, E, S, W go invisible, a copy at the normal size shows everywhere but
+        # the middle, and a bigger amber copy shows only in the middle, so one fades into the other on the way in.
+        outside = fade((0, 'FF'), (0.5 - half, 'FF'), (0.5 - half * LIT_FULL, '00'), (0.5 + half * LIT_FULL, '00'), (0.5 + half, 'FF'), (1, 'FF'))
+        small = ''.join(m[0] for m in labels)
+        accents = ''.join(colour.sub(f' Color="{AMBER}"', m[0], count=1).replace('CapHeight="9.6"', f'CapHeight="{g(BIG_CAP)}"')
+                          .replace(f'Margin="{m[1]},3,0,0"', f'Margin="{m[1]},{g(BIG_TOP)},0,0"') for m in labels)
+        strip = cardinal.sub(lambda m: m[0].replace(SHOWN_LABEL, HIDDEN_LABEL, 1), strip)
         marker_width = 2.8
         spots = ''.join(f'<Grid Width="{g(2*LIT_HALF)}" Height="14" HorizontalAlignment="Left" Margin="{g(float(m[1])+20-LIT_HALF)},0,0,0">'
                         + patch + f'<local:FZMaterial Color="{AMBER}"/></Grid>' for m in labels)
-        overlay = (ACCENT_START + '<Grid ClipToBounds="True">' + window + '<Grid Width="3900" HorizontalAlignment="Left">'
+        overlay = (ACCENT_START + '<Grid ClipToBounds="True">' + outside + '<Grid Width="3900" HorizontalAlignment="Left">'
+                   + move + small + '</Grid></Grid>'
+                   + '<Grid ClipToBounds="True">' + window + '<Grid Width="3900" HorizontalAlignment="Left">'
                    + move + accents + '</Grid></Grid>'
                    + f'<Grid Width="{marker_width}" Height="14" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,3" ClipToBounds="True">'
                    + f'<Canvas><Grid Canvas.Left="{g((marker_width-CLASSIC_W)/2)}" Width="3900" Height="14">'
