@@ -178,6 +178,7 @@ $English = @{
     gui_profile_save_failed = 'Could not save the profile. {0}'
     gui_apply            = 'Apply changes'
     gui_apply_n          = 'Apply {0} changes'
+    gui_update_n         = 'Install {0} updates'
     gui_on_apply         = 'on Apply'
     gui_fix              = 'Fix after game update ({0})'
     gui_remove_all       = 'Remove all'

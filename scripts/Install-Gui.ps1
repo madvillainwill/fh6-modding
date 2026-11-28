@@ -1476,11 +1476,12 @@ function Update-Buttons {
     $ui.BtnSaveProfile.IsEnabled = -not $S.Child
     $ui.Banner.Visibility = if ($S.Data.running) { 'Visible' } else { 'Collapsed' }
     $n = Count-Changes
-    $ui.BtnApply.Content = if ($n) { T 'gui_apply_n' $n } else { T 'gui_apply' }
     $broken = @($S.Data.mods | Where-Object { $_.state -eq 'broken' -and -not $_.retired }).Count
+    # nothing switched but updates waiting: the main button installs them, so UPDATE READY always has a button on this tab
+    $ui.BtnApply.Content = if ($n) { T 'gui_apply_n' $n } elseif ($broken) { T 'gui_update_n' $broken } else { T 'gui_apply' }
     $ui.BtnFix.Content = T 'gui_fix' $broken
     $running = [bool]$S.Data.running
-    $ui.BtnApply.IsEnabled = ($n -gt 0) -and -not $running -and -not $S.Child
+    $ui.BtnApply.IsEnabled = (($n -gt 0) -or ($broken -gt 0)) -and -not $running -and -not $S.Child
     $ui.BtnFix.IsEnabled = ($broken -gt 0) -and -not $running -and -not $S.Child -and ($Classic -or $n -eq 0)
     if (-not $Classic) { $ui.BtnFix.ToolTip = if ($n -gt 0) { T 'gui_simple_fix_after_apply' } else { $null } }
     $ui.BtnRemoveAll.IsEnabled = -not $running -and -not $S.Child -and [bool]@($S.Data.mods | Where-Object { $_.state -ne 'available' }).Count
@@ -1916,7 +1917,7 @@ function Fill-Screens {
 }
 
 
-$ui.BtnApply.Add_Click({ Invoke-Apply })
+$ui.BtnApply.Add_Click({ if ((Count-Changes) -eq 0) { Invoke-Fix } else { Invoke-Apply } })
 $ui.BtnFix.Add_Click({ Invoke-Fix })
 $ui.BtnRemoveAll.Add_Click({ Invoke-RemoveAll })
 $ui.BtnCredits.Add_Click({ Show-Credits })
