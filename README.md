@@ -65,7 +65,7 @@ if you work on the game and something in here is a problem, tell me and it's gon
 
 ## how it stays out of trouble
 
-- every changed file is checked against the game's own copy before it goes in (`tools\validate.py`, runs before every commit).
+- every changed file is checked against the game's own copy before it goes in (`tools\validate.py`).
 - every original gets backed up and verified first, so remove really means the stock file is back.
 - after a game update one button puts back whatever the update undid. the dot by each mod says installed (white), update ready (blue) or undone by an update (amber).
 - build scripts stop if the game's files changed under them instead of guessing.
