@@ -1,7 +1,0 @@
-<CarLoadingSettings>
-    <!-- no traffic, no festival cars. stock was festival 11, traffic 18 offline / 26 online, 8 types -->
-    <FestivalSettings MaxActiveFestival="0" InitialNumFestival="0" />
-    <TrafficSettings MaxActiveTrafficOffline="0" MaxActiveTrafficOnline="0" InitialNumTraffic="0" MaxActiveTypes="0">
-        <!-- car list left out on purpose, with 0 types it never spawns anyway -->
-    </TrafficSettings>
-</CarLoadingSettings>
