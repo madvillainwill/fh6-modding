@@ -1,5 +1,5 @@
 {
-  "_help": "Loadouts for Install-Mods.cmd (P = pick one, K = known-good). mods: names, or * for every regular mod (what A installs). except: names, or @dll for every mod that ships code. A profile that names a mod's base keeps whichever version of it you have installed (e.g. NorthUp); naming the variant switches to it.",
+  "_help": "Loadouts for Install-Mods.cmd (P = pick one, K = known-good). mods: names, or * for every regular mod (what A installs). except: names to leave out. A profile that names a mod's base keeps whichever version of it you have installed (e.g. NorthUp); naming the variant switches to it.",
   "profiles": [
     {
       "name": "Vanilla",
@@ -17,7 +17,6 @@
         "VCCC-SkillHUD",
         "VCCC-NameTags",
         "VCCC-Speedo-Minimal",
-        "FastStartup",
         "NoVignette",
         "AtmosphereMax-Lite"
       ]
@@ -25,7 +24,7 @@
     {
       "name": "best",
       "exact": true,
-      "summary": "The setup I run: Black Ice menus, the minimap, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, full Atmosphere, no vignette, sunsets, splash, fast boot, car audio, natural weather, no traffic.",
+      "summary": "The setup I run: Black Ice menus, the minimap, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, full Atmosphere, no vignette, sunsets, splash.",
       "mods": [
         "VCCC-DarkMode-Silver",
         "VCCC-Minimap",
@@ -39,16 +38,13 @@
         "AtmosphereMax",
         "NoVignette",
         "RosySunsets",
-        "VCCC-Splash",
-        "FastStartup",
-        "Revolusound",
-        "VCCC-Weather"
+        "VCCC-Splash"
       ]
     },
     {
       "name": "4.9Final",
       "exact": true,
-      "summary": "Everything as it was at 4.9 final (2026-11-22): Black Ice menus, minimap, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, Atmosphere Lite, no vignette, sunsets, splash, fast boot, car audio.",
+      "summary": "The 4.9 final set (2026-11-22) minus the two DLL mods it had: Black Ice menus, minimap, name tags, skill feed, minimal speedo, loading screens, Now Playing, menu song, Atmosphere Lite, no vignette, sunsets, splash.",
       "mods": [
         "VCCC-DarkMode-Silver",
         "VCCC-Minimap",
@@ -62,9 +58,7 @@
         "AtmosphereMax-Lite",
         "NoVignette",
         "RosySunsets",
-        "VCCC-Splash",
-        "FastStartup",
-        "Revolusound"
+        "VCCC-Splash"
       ]
     },
     {
@@ -83,21 +77,19 @@
         "VCCC-SkillHUD",
         "VCCC-NameTags",
         "VCCC-Speedo-Minimal",
-        "FastStartup",
         "NoVignette"
       ],
       "exact": true
     },
     {
       "name": "known-good",
-      "summary": "The set that ran crash-free on 2026-11-15 (current builds of each). Back to safe in one key.",
+      "summary": "The set that ran crash-free on 2026-11-15, minus Fast Boot (current builds of each). Back to safe in one key.",
       "mods": [
         "VCCC-DarkMode",
         "VCCC-Minimap",
         "AtmosphereMax",
         "RosySunsets",
         "NoVignette",
-        "FastStartup",
         "SilentStartMenu",
         "VCCC-StartScreenVideo",
         "VCCC-LoadingScreens",
